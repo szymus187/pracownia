@@ -12,96 +12,184 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
-<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
-<link rel="preload" href="fonty/bodoni-moda-latin-opsz-italic.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="fonty/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonty/sofia-sans-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="pracownia.css">
 <style>
-/* Strona startowa: belka satyny z kredowymi sylwetkami (jedyny „głośny” element systemu) */
-.hero{position:relative;overflow:hidden;color:var(--kreda);isolation:isolate;
-  background:
-    radial-gradient(120% 90% at 12% -10%,rgba(255,255,255,.20),transparent 55%),
-    radial-gradient(90% 80% at 95% 115%,rgba(50,0,25,.45),transparent 60%),
-    var(--satyna);
-  --zab:16px; /* brzeg cięty nożycami zygzakowymi */
-  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--zab) 100%;
-          mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/var(--zab) 100%}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(104deg,transparent 30%,rgba(255,235,245,.55) 46%,rgba(255,255,255,0) 60%);
-  mix-blend-mode:soft-light;transform:translateX(-110%);animation:polysk var(--ruch-wolny) var(--krzywa) .25s 1 forwards}
-@keyframes polysk{to{transform:translateX(110%)}}
-.hero-w{max-width:1120px;margin:0 auto;padding:var(--o-6) var(--o-4) calc(var(--o-6) + 10px);
-  display:grid;grid-template-columns:1fr;gap:var(--o-4);align-items:end}
-@media (min-width:700px){.hero-w{padding:var(--o-6) 40px calc(var(--o-6) + 10px)}}
-@media (min-width:1000px){.hero-w{grid-template-columns:minmax(0,1fr) auto;gap:var(--o-6)}}
-.znak{font:italic 400 clamp(72px,16vw,136px)/.86 var(--szeryf);letter-spacing:-.035em;margin:0 0 var(--o-4) -.04em;color:var(--kreda);
-  text-shadow:0 1px 0 rgba(90,0,40,.25),0 12px 40px rgba(80,0,40,.35)}
-.hero p{max-width:34ch;margin:0;font-size:var(--t-l);line-height:1.45;color:rgba(255,250,252,.92)}
-.hero .install{display:none;margin-top:var(--o-3);font-size:var(--t-s);color:rgba(255,250,252,.85)}
-.hero .install.show{display:block}
-.hero-croquis{display:block;order:-1;justify-self:end;height:300px;width:auto;aspect-ratio:2800/3280;overflow:visible}
-@media (min-width:1000px){.hero-croquis{order:0;height:360px}.znak{font-size:clamp(72px,11vw,136px)}}
-.hero-croquis .z{fill:none;stroke:rgba(255,255,255,.95);stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
-.hero-croquis .d{fill:none;stroke:rgba(255,255,255,.7);stroke-width:1px;vector-effect:non-scaling-stroke;stroke-linecap:round}
-.hero-croquis .kreda-linia{stroke:rgba(255,255,255,.5);stroke-width:1px;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
-.hero-croquis text{font:400 96px var(--bezszeryf);fill:rgba(255,250,252,.85)}
-.hero-croquis .widok{font-size:100px;fill:rgba(255,250,252,.9)}
-@media (max-width:699px){.hero-croquis{height:220px}}
+/* Ekran startowy: arkusz. Lewa kolumna to dzień (znak, wyzwanie, plan, inspiracja, aplikacje)
+   i rysunek wykroju; prawa to spis wszystkich narzędzi na jednym ekranie. */
+.strona{display:grid;grid-template-columns:372px minmax(0,1fr);min-height:100vh;min-height:100dvh}
 
-/* plan na 30 dni: centymetr ze szpilką */
-.plan{display:grid;grid-template-columns:1fr;gap:var(--o-3) var(--o-6);align-items:center;margin:var(--o-4) 0 0;padding:var(--o-3) 0;
-  color:inherit;text-decoration:none;border-radius:var(--r-m)}
-@media (min-width:700px){.plan{grid-template-columns:auto 1fr}}
-.plan b{display:block;font:italic 400 var(--t-xl)/1.1 var(--szeryf)}
-.plan small{display:block;font-size:var(--t-s);color:var(--atrament-2);margin-top:2px}
-.plan .tasma{display:block;margin-top:12px}
-.plan:hover .tasma{border-color:var(--fuksja)}
+/* ----- lewa kolumna ----- */
+.bok{position:relative;display:flex;flex-direction:column;gap:14px;padding:10px 24px 0;border-right:var(--linia) solid var(--roz-linia);overflow:hidden}
+.bok>*{position:relative;z-index:1}
+.znak{margin:0 0 0 -5px;font:800 108px/.8 var(--szeryf);letter-spacing:-.012em;color:var(--roz-linia)}
 
-/* sekcje */
-.sekcja h2{display:flex;align-items:center;gap:var(--o-4)}
-.sekcja h2::after{content:"";flex:1;height:1px;background:var(--nitka);margin-top:.2em}
-.kafle.duze{grid-template-columns:1fr}
-@media (min-width:640px){.kafle.duze{grid-template-columns:1fr 1fr}}
-.duze .kafel{grid-template-columns:96px 1fr;gap:var(--o-5);min-height:168px;padding:var(--o-5) var(--o-6) var(--o-5) var(--o-5)}
-.duze .kafel b{font:400 var(--t-2xl)/1 var(--szeryf);letter-spacing:-.01em;margin-bottom:6px}
-.duze .kafel svg{stroke-width:1.2}
-/* kafle pionowe: narzędzia i nauka w jednym rzędzie na poziomym iPadzie */
-.kafle.pion{grid-template-columns:repeat(2,1fr)}
-@media (min-width:700px){.kafle.pion{grid-template-columns:repeat(3,1fr)}.kafle.pion.cztery{grid-template-columns:repeat(4,1fr)}}
-@media (min-width:1000px){.kafle.pion{grid-template-columns:repeat(5,1fr)}}
-.pion .kafel{grid-template-columns:1fr;align-content:start;gap:var(--o-3);min-height:176px;padding:var(--o-5) var(--o-4) var(--o-5) var(--o-5)}
-.pion .kafel svg{width:44px}
-@media (min-width:700px){.kafle.pion.trzy{grid-template-columns:repeat(3,1fr)}}
+/* wyzwanie dnia: jedyna żółć na ekranie. Kartę wstawia wyzwanie-dnia.js ze stylami w atrybucie, stąd !important */
+.wyzwanie-dnia:empty{display:none}
+.wyzwanie-dnia .wyzwanie-karta{display:grid!important;grid-template-columns:minmax(0,1fr) 18px!important;gap:12px!important;align-items:start!important;
+  padding:9px 0 12px 12px!important;border:0!important;border-radius:0!important;background:var(--kreda-zolta)!important;color:var(--na-kredzie)!important}
+.wyzwanie-karta>span:first-child{order:2;width:18px!important;height:auto!important;align-self:stretch;margin:-9px 0 -12px 0;border-radius:0!important;box-shadow:inset 1.5px 0 0 #141414!important}
+.wyzwanie-karta>span:last-child>span:first-child{font:600 13.5px/1.2 var(--bezszeryf)!important;color:#141414!important}
+.wyzwanie-karta>span:last-child>span:last-child{font:700 22px/1.04 var(--waski)!important;letter-spacing:-.005em;margin-top:5px!important;color:#141414!important}
+.wyzwanie-karta:hover{background:#FFD81A!important}
 
-/* wyzwanie dnia: mała karta pod centymetrem planu */
-.wyzwanie-dnia{margin:var(--o-2) 0 var(--o-4)}
-.wyzwanie-dnia a{transition:border-color var(--ruch-szybki) var(--krzywa)}
-.wyzwanie-dnia a:hover{border-color:var(--fuksja)}
+/* plan na 30 dni: dzień i miarka */
+.plan{display:block;color:inherit;text-decoration:none}
+.plan b{font:800 34px/.9 var(--szeryf);letter-spacing:-.005em}
+.plan small{margin-left:6px;font-size:14px;color:var(--atrament-2)}
+.plan .tasma{margin-top:8px}
+.plan:hover b{color:var(--fuksja)}
 
-/* skróty do aplikacji: cichy rząd pod planem, nie konkuruje z satyną */
-.aplikacje{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--o-4);margin:var(--o-2) 0 0;padding:var(--o-2) 0;
-  border-top:1px solid var(--nitka);border-bottom:1px solid var(--nitka)}
-.aplikacje>span{font:500 var(--t-xs)/1 var(--bezszeryf);letter-spacing:.12em;text-transform:uppercase;color:var(--atrament-2)}
-.aplikacje .przyciski{margin:0 0 0 calc(-1 * var(--o-2));gap:0}
-.aplikacje .btn{min-height:var(--dotyk);font-size:var(--t-s);padding:0 var(--o-2)}
+/* inspiracja dnia: moduł inspiracje-dnia.js wstawia własny styl, tu go nadpisujemy */
+#inspiracja-dnia:empty{display:none}
+#inspiracja-dnia .insp-dnia{grid-template-columns:48px minmax(0,1fr);gap:12px;margin:0;padding:0;align-items:start}
+#inspiracja-dnia .insp-dnia img{width:48px;height:60px;border:1px solid var(--roz-linia);border-radius:0;background:#fff}
+#inspiracja-dnia .insp-dnia b{font:700 14px/1.2 var(--bezszeryf);color:var(--atrament-2)}
+#inspiracja-dnia .insp-dnia span span{margin-top:1px;font:700 17px/1.1 var(--waski);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#inspiracja-dnia .insp-dnia small{font-size:13px;margin-top:2px;line-height:1.25}
+#inspiracja-dnia .insp-dnia:hover span span{text-decoration:underline;text-decoration-color:var(--roz-linia);text-decoration-thickness:1.5px}
 
-.pliki{display:grid;grid-template-columns:40px 1fr;gap:var(--o-4);align-items:start;padding:var(--o-5);border-radius:var(--r-m);background:var(--tiul)}
-.pliki svg{width:40px;height:40px;stroke:var(--fuksja);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.pliki p{margin:0}
-.sciezka{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:var(--o-3)}
-.sciezka span{font:500 var(--t-s)/1 var(--bezszeryf);background:var(--biel);border:1px solid var(--nitka);padding:9px 12px;border-radius:var(--r-s)}
-.sciezka em{color:var(--atrament-2);font-style:normal}
+/* skróty do aplikacji */
+.aplikacje{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.aplikacje>span{width:100%;font-size:14px;color:var(--atrament-2)}
+.aplikacje .przyciski{margin:0 0 0 -2px;gap:0 12px}
+.aplikacje .btn{min-height:34px;padding:0 2px;font-size:15px}
+.gdzie{margin:0;font-size:13px;line-height:1.35;color:var(--atrament-2)}
+.gdzie b{font-weight:600;color:var(--atrament)}
+.install{display:none;margin:0;font-size:13px;color:var(--atrament-2)}
+.install.show{display:block}
+
+/* element-podpis: przód i tył spódnicy w trzech rozmiarach, jak na arkuszu wykrojów */
+.wykroj{flex:1 1 0;min-height:110px;width:calc(100% + 40px);margin:-6px -16px 0 -24px;z-index:0!important}
+.wykroj path,.wykroj line{fill:none;stroke:var(--roz-linia);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.wykroj .t{stroke:var(--atrament);stroke-width:1.2}
+.wykroj text{font:600 12px var(--bezszeryf);fill:var(--fuksja)}
+
+/* ----- spis narzędzi ----- */
+.spis{display:flex;flex-direction:column;padding:6px 24px 0 0;min-height:100vh;min-height:100dvh}
+.sekcja{display:flex;flex:var(--n,1) 1 0;border-top:2px solid var(--atrament)}
+.sekcja:first-child{border-top:0}
+.sekcja.duza{flex:0 0 auto}
+.sekcja h2{flex:0 0 112px;margin:0;padding:12px 10px 0 20px;border:0;font:700 15px/1.1 var(--waski);letter-spacing:0;color:var(--atrament)}
+.spis .kafle{flex:1 1 auto;display:flex;flex-direction:column;border:0;min-width:0}
+.spis .kafel{flex:1 1 0;display:grid;grid-template-columns:216px minmax(0,1fr) 92px 116px;gap:0 12px;align-items:center;
+  min-height:30px;padding:1px 0 1px 10px;border:0;border-bottom:1px solid var(--nitka);background:var(--papier);transition:none}
+.spis .kafel:last-child{border-bottom:0}
+.spis .kafel:hover,.spis .kafel:active{background:var(--tiul)}
+.spis .kafel:focus-visible{box-shadow:inset 0 0 0 2px var(--fuksja)}
+.spis .kafel>span:first-child{display:contents}
+.spis .kafel b{font:700 24px/1 var(--waski);letter-spacing:-.008em}
+.spis .kafel small{margin:0;font-size:14px;line-height:1.12;color:var(--atrament-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pliki{display:flex;gap:3px;font:700 11.5px/1 var(--bezszeryf);white-space:nowrap}
+.pliki i{font-style:normal;border:1.2px solid var(--atrament);padding:2px 4px 1px}
+.probka{justify-self:end;text-align:right;font:700 14.5px/1.08 var(--waski);color:var(--fuksja);white-space:nowrap;font-variant-numeric:tabular-nums}
+.spis .probka svg{display:block;margin-left:auto;width:auto;height:auto;fill:none;stroke:none}
+.probka img{display:block}
+.probka .m{fill:none;stroke:var(--roz-linia);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.probka .k{fill:none;stroke:var(--atrament);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.probka .duzy{font:800 30px/1 var(--szeryf);color:var(--roz-linia)}
+
+/* dwa główne narzędzia: duże nazwy */
+.duza .kafel{flex:0 0 80px;grid-template-columns:196px minmax(0,1fr) 84px 150px}
+.duza .kafel b{font:800 60px/.8 var(--szeryf);letter-spacing:-.01em;color:var(--roz-linia)}
+.duza .kafel small{font-size:15px;color:var(--atrament);-webkit-line-clamp:3}
+.spis .probka .croquis{height:78px;width:117px}
+.croquis .z{fill:none;stroke:var(--roz-linia);stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.croquis .d{fill:none;stroke:var(--roz-linia);stroke-width:1px;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.croquis .mi{stroke:var(--atrament);stroke-width:1px;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.chipy{display:inline-grid;grid-template-columns:repeat(6,15px);gap:2px;vertical-align:middle}
+.chipy i{height:28px}
+.insp-pasek{display:flex;gap:3px;justify-content:flex-end}
+.insp-pasek img{width:26px;height:32px;object-fit:cover;background:#fff;border:1px solid var(--roz-linia)}
+
+/* ----- iPad pionowo: dzień w pasie u góry, spis pod nim ----- */
+@media (orientation:portrait),(max-width:1000px){
+  .strona{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  .bok{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:12px 28px;align-content:start;
+    padding:8px 24px 14px;border-right:0;border-bottom:var(--linia) solid var(--roz-linia)}
+  .znak{grid-column:1;font-size:150px}
+  .wyzwanie-dnia{grid-column:1}
+  .plan,#inspiracja-dnia,.aplikacje,.install{grid-column:2}
+  .gdzie{grid-column:1}
+  .plan{grid-row:1;align-self:start;margin-top:14px}
+  .plan small{display:block;margin:4px 0 0}
+  .znak{grid-row:1}.wyzwanie-dnia{grid-row:2}.gdzie{grid-row:3}
+  #inspiracja-dnia{grid-row:2}.aplikacje{grid-row:3/span 2;align-self:start}
+  .wykroj{grid-column:1;grid-row:4;align-self:end;width:calc(100% + 24px);height:84px;margin:0 0 -18px -24px}
+  .spis{min-height:0;padding:0 24px}
+  .sekcja h2{flex-basis:100px;padding-left:0}
+  .spis .kafel{grid-template-columns:214px minmax(0,1fr) 116px;min-height:32px}
+  .duza .kafel{flex-basis:72px}
+  .wykroj{height:64px}
+  .spis .kafel .pliki{display:none}
+  .duza .kafel{grid-template-columns:214px minmax(0,1fr) 180px}
+}
+/* telefon albo okno dzielone */
+@media (max-width:700px){
+  .bok{grid-template-columns:minmax(0,1fr);padding:8px 16px 16px}
+  .znak{font-size:96px}
+  .plan,#inspiracja-dnia,.aplikacje,.gdzie,.install{grid-column:1}
+  .plan{grid-row:auto;margin-top:0}
+  .wykroj{display:none}
+  .spis{padding:0 16px}
+  .sekcja{flex-direction:column}
+  .sekcja h2{flex:none;padding:12px 0 4px}
+  .spis .kafel,.duza .kafel{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;padding:8px 0;min-height:var(--dotyk);flex:none}
+  .spis .kafel small{grid-column:1}
+  .probka{grid-column:2;grid-row:1/3}
+  .duza .kafel b{font-size:48px}
+  .spis .probka .croquis{height:64px;width:96px}
+}
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="hero-w">
-    <div>
-      <h1 class="znak">Pracownia</h1>
-      <p>Szkicownik, krojownia i ściągi w jednym miejscu. Działa bez internetu, a pliki zostają na tym iPadzie.</p>
-      <p class="install" id="install">Dodaj do ekranu: w Safari dotknij Udostępnij, potem Do ekranu początkowego.</p>
-    </div>
-    <svg class="hero-croquis" viewBox="-20 150 2800 3280" aria-hidden="true" focusable="false"><g class="miary"><path class="kreda-linia" d="M0 695.9H2330"/><text x="2380" y="725.9">ramiona</text><path class="kreda-linia" d="M0 925.4H2330"/><text x="2380" y="955.4">biust</text><path class="kreda-linia" d="M0 1161.8H2330"/><text x="2380" y="1191.8">talia</text><path class="kreda-linia" d="M0 1422H2330"/><text x="2380" y="1452">biodra</text></g><g class="sylwetki"><g transform="translate(-800 0)"><g>
+<div class="strona">
+  <header class="bok">
+    <h1 class="znak">Pracownia</h1>
+    <div id="wyzwanie-dnia" class="wyzwanie-dnia"></div>
+    <a class="plan" id="plan" href="plan-30-dni.html">
+      <b id="planDzien">Plan na 30 dni</b><small id="planOpis">Zacznij od dnia 1.</small>
+      <span class="tasma" id="planTasma" style="--wartosc:0" role="progressbar" aria-label="Postęp planu na 30 dni" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
+        <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i><i>15</i><i>20</i><i>25</i><i>30</i></span>
+      </span>
+    </a>
+    <div id="inspiracja-dnia"></div>
+    <script type="module">
+      import { pokazInspiracjeDnia } from './inspiracje-dnia.js';
+      pokazInspiracjeDnia(document.getElementById('inspiracja-dnia'));
+    </script>
+    <nav class="aplikacje" aria-label="Otwórz w aplikacji">
+      <span>Otwórz w</span>
+      <div class="przyciski" data-aplikacje="procreate,designer,photo,canva,goodnotes,pinterest"></div>
+    </nav>
+    <p class="gdzie">Pliki z Pracowni są w aplikacji Pliki: <b>Na moim iPadzie › Procreate › Pakiet</b>. Działa bez internetu po pierwszym otwarciu.</p>
+    <p class="install" id="install">Dodaj do ekranu: w Safari dotknij Udostępnij, potem Do ekranu początkowego.</p>
+    <svg class="wykroj" viewBox="0 30 420 380" preserveAspectRatio="xMinYMin slice" aria-hidden="true" focusable="false">
+      <path d="M70 60c40 10 90 10 130 2l38 320H40z"/>
+      <path d="M60 52c44 12 104 12 150 2l42 336H28z" stroke-dasharray="10 5"/>
+      <path d="M50 44c48 14 118 14 170 2l46 352H16z" stroke-dasharray="14 4 2 4"/>
+      <path d="M128 68l8 62 8-62"/>
+      <path d="M190 120c36 8 84 8 122 0l30 272H170z"/>
+      <path d="M182 112c40 10 96 10 138 0l34 290H160z" stroke-dasharray="10 5"/>
+      <path d="M246 126l6 54 6-54"/>
+      <line class="t" x1="96" y1="150" x2="96" y2="330"/><path class="t" d="M91 160l5-10 5 10M91 320l5 10 5-10"/>
+      <text x="104" y="246">nitka prosta</text>
+      <text x="76" y="92">1 przód</text><text x="262" y="150">2 tył</text>
+      <text x="268" y="380">36</text><text x="296" y="380">38</text><text x="324" y="380">40</text>
+    </svg>
+  </header>
+
+  <main class="spis">
+    <section class="sekcja duza">
+      <h2>Rysuj</h2>
+      <div class="kafle">
+        <a class="kafel" href="generator-sylwetki.html">
+          <span><b>Sylwetka</b><small>Croquis 8–10 głów: przód, tył i bok. Suwaki ramion, talii, bioder i nóg.</small></span>
+          <span class="pliki"><i>PNG</i><i>SVG</i></span>
+          <span class="probka"><svg class="croquis" viewBox="20 200 2320 1550" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" focusable="false"><g class="miary"><path class="mi" d="M0 695.9H2360M0 925.4H2360M0 1161.8H2360M0 1422H2360"/></g><g class="sylwetki"><g transform="translate(-800 0)"><g>
 <path class="z" d="M1240 230C1265.9 230 1296.6 228.7 1316 245.8C1337.3 264.6 1343.1 296.9 1347.7 325C1352.8 356.3 1348.6 388.6 1344.5 420C1341.1 445.9 1335.1 471.7 1325.5 496C1319 512.3 1306.5 525.5 1297 540.3C1294.9 550.9 1291.3 561.2 1290.7 572C1289.7 589.9 1284.3 609.7 1292.2 625.8C1300.5 642.6 1317.7 654.9 1335 662.2C1362.8 673.9 1394.1 674.9 1423.6 681.2C1446.9 686.1 1471.4 686.7 1493.3 695.9C1508.3 702.1 1525.1 711.3 1531.3 726.3C1546.2 762.3 1548.4 802.4 1553.5 841C1560 891.4 1561.6 942.3 1566.1 993C1571.1 1049.2 1575.3 1105.6 1582 1161.8C1588 1212.6 1599.5 1262.7 1604.1 1313.7C1611.1 1390 1610.8 1466.8 1616.8 1543.2C1619.2 1573.8 1627.7 1603.8 1629.5 1634.4C1631.4 1668.1 1632.4 1702.2 1627.9 1735.7C1624.9 1757.9 1621.2 1782.2 1607.3 1799.8C1602.3 1806.2 1588 1797.3 1585.1 1789.7C1575.4 1764.2 1576.1 1735.8 1572.5 1708.7C1568.7 1680.6 1564.1 1652.6 1563 1624.3C1562 1599.5 1568.1 1574.7 1566.1 1550C1560.7 1482.2 1549.1 1415 1540.8 1347.4C1533.2 1285.6 1525.8 1223.7 1518.6 1161.8C1512.1 1105.5 1507.2 1049.1 1499.6 993C1494.6 955.6 1490 918 1480.6 881.5C1477.7 870.2 1469 861.3 1463.2 851.2C1461.1 870.3 1459.2 889.4 1456.9 908.6C1454.4 928.8 1453.6 949.4 1449 969.3C1440.4 1005.9 1426.9 1041.1 1417.3 1077.4C1410 1105.2 1397.4 1132.9 1398.3 1161.8C1399.6 1202 1411.1 1241.7 1423.6 1279.9C1439.7 1328.7 1472.6 1371.6 1483.8 1421.7C1493.1 1463.4 1486.3 1507.3 1483.8 1550C1479.9 1617.7 1471.6 1685.1 1464.8 1752.6C1456.8 1831.4 1450.3 1910.4 1439.5 1988.9C1428.6 2068 1406.4 2145.6 1399.9 2225.2C1395.3 2281.3 1405 2337.7 1406.2 2394C1407.1 2433.4 1408.4 2472.8 1406.2 2512.2C1401.5 2596.7 1393.2 2681 1385.7 2765.4C1377.4 2857.7 1364.4 2949.7 1358.7 3042.2C1357.5 3062.5 1362.2 3082.8 1365.1 3103C1368.6 3127.8 1376.8 3152.1 1377.7 3177.2C1378.4 3194.3 1378.6 3213.2 1369.8 3227.9C1364.6 3236.5 1351.4 3237.4 1341.3 3238C1330.5 3238.6 1316.3 3239.8 1309.7 3231.2C1300.5 3219.5 1301.6 3202.2 1301.7 3187.4C1302.1 3153.5 1311.5 3120 1311.2 3086.1C1311 3057.7 1301.7 3030 1300.2 3001.7C1296.4 2934.2 1297.8 2866.6 1295.4 2799.1C1292.6 2720.3 1285.8 2641.6 1284.3 2562.8C1283.1 2495.3 1286.9 2427.8 1287.5 2360.2C1287.9 2315.2 1288.9 2270.2 1287.5 2225.2C1284.7 2135.1 1280.1 2045.1 1274.8 1955.1C1270.6 1881.9 1265.8 1808.7 1259 1735.7C1254.2 1684.9 1246.3 1634.4 1240 1583.8C1233.7 1634.4 1225.8 1684.9 1221 1735.7C1214.2 1808.7 1209.4 1881.9 1205.2 1955.1C1199.9 2045.1 1195.3 2135.1 1192.5 2225.2C1191.1 2270.2 1192.1 2315.2 1192.5 2360.2C1193.1 2427.8 1196.9 2495.3 1195.7 2562.8C1194.2 2641.6 1187.4 2720.3 1184.6 2799.1C1182.2 2866.6 1183.6 2934.2 1179.8 3001.7C1178.3 3030 1169 3057.7 1168.8 3086.1C1168.5 3120 1177.9 3153.5 1178.3 3187.4C1178.4 3202.2 1179.5 3219.5 1170.3 3231.2C1163.7 3239.8 1149.5 3238.6 1138.7 3238C1128.6 3237.4 1115.4 3236.5 1110.2 3227.9C1101.4 3213.2 1101.6 3194.3 1102.3 3177.2C1103.2 3152.1 1111.4 3127.8 1114.9 3103C1117.8 3082.8 1122.5 3062.5 1121.3 3042.2C1115.6 2949.7 1102.6 2857.7 1094.3 2765.4C1086.8 2681 1078.5 2596.7 1073.8 2512.2C1071.6 2472.8 1072.9 2433.4 1073.8 2394C1075 2337.7 1084.7 2281.3 1080.1 2225.2C1073.6 2145.6 1051.4 2068 1040.5 1988.9C1029.7 1910.4 1023.2 1831.4 1015.2 1752.6C1008.4 1685.1 1000.1 1617.7 996.2 1550C993.7 1507.3 986.9 1463.4 996.2 1421.7C1007.4 1371.6 1040.3 1328.7 1056.4 1279.9C1068.9 1241.7 1080.4 1202 1081.7 1161.8C1082.6 1132.9 1070 1105.2 1062.7 1077.4C1053.1 1041.1 1039.6 1005.9 1031 969.3C1026.4 949.4 1025.6 928.8 1023.1 908.6C1020.8 889.4 1018.9 870.3 1016.8 851.2C1011 861.3 1002.3 870.2 999.4 881.5C990 918 985.4 955.6 980.4 993C972.8 1049.1 967.9 1105.5 961.4 1161.8C954.2 1223.7 946.8 1285.6 939.2 1347.4C930.9 1415 919.3 1482.2 913.9 1550C911.9 1574.7 918 1599.5 917 1624.3C915.9 1652.6 911.3 1680.6 907.5 1708.7C903.9 1735.8 904.6 1764.2 894.9 1789.7C892 1797.3 877.7 1806.2 872.7 1799.8C858.8 1782.2 855.1 1757.9 852.1 1735.7C847.6 1702.2 848.6 1668.1 850.5 1634.4C852.3 1603.8 860.8 1573.8 863.2 1543.2C869.2 1466.8 868.9 1390 875.9 1313.7C880.5 1262.7 892 1212.6 898 1161.8C904.7 1105.6 908.9 1049.2 913.9 993C918.4 942.3 920 891.4 926.5 841C931.6 802.4 933.8 762.3 948.7 726.3C954.9 711.3 971.7 702.1 986.7 695.9C1008.6 686.7 1033.1 686.1 1056.4 681.2C1085.9 674.9 1117.2 673.9 1145 662.2C1162.3 654.9 1179.5 642.6 1187.8 625.8C1195.7 609.7 1190.3 589.9 1189.3 572C1188.7 561.2 1185.1 550.9 1183 540.3C1173.5 525.5 1161 512.3 1154.5 496C1144.9 471.7 1138.9 445.9 1135.5 420C1131.4 388.6 1127.2 356.3 1132.3 325C1136.9 296.9 1142.7 264.6 1164 245.8C1183.4 228.7 1214.1 230 1240 230Z"/>
 <path class="d" d="M1183 540.3C1202 548.7 1219.2 565.6 1240 565.6C1260.8 565.6 1278 548.7 1297 540.3"/>
 <path class="d" d="M1252.7 702.6C1271.7 697.1 1289.9 687.6 1309.7 685.9C1330.8 684.2 1351.9 690.3 1373 692.5"/>
@@ -113,9 +201,9 @@
 <path class="d" d="M1050 1462.2C1078.5 1483.6 1105.5 1507.2 1135.5 1526.4C1158.5 1541 1184.1 1551.1 1208.3 1563.5"/>
 <path class="d" d="M1312.8 2259C1323.4 2265.7 1332 2279.2 1344.5 2279.2C1357 2279.2 1365.6 2265.7 1376.2 2259"/>
 <path class="d" d="M1167.2 2259C1156.6 2265.7 1148 2279.2 1135.5 2279.2C1123 2279.2 1114.4 2265.7 1103.8 2259"/>
-</g></g><g transform="translate(-82 0)"><defs><mask id="hero-bez-reki" maskUnits="userSpaceOnUse" x="0" y="0" width="2480" height="3508"><rect width="2480" height="3508" fill="#fff"/><path d="M1202 689.1C1221.8 683.7 1247.3 695.8 1259 712.7C1273.9 734.4 1271.4 764.2 1271.7 790.4C1272.4 863.6 1264.7 936.7 1262.2 1009.8C1260.4 1060.5 1256.2 1111.2 1259 1161.8C1261.5 1207.1 1277 1251.4 1278 1296.8C1279.1 1347.6 1269.8 1398.1 1265.3 1448.7C1262.4 1482.5 1255.3 1516.1 1255.8 1550C1256.4 1589.6 1267.9 1628.5 1268.5 1668.2C1269 1702.1 1266.6 1736.4 1259 1769.4C1255.8 1783.5 1250.3 1811.7 1236.8 1806.6C1218.6 1799.6 1217.8 1771.8 1214.7 1752.6C1209.2 1719.2 1211.5 1685.1 1211.5 1651.3C1211.5 1617.5 1216.4 1583.7 1214.7 1550C1211.1 1482.3 1201.3 1415 1195.7 1347.4C1190.8 1289 1186.3 1230.5 1183 1171.9C1180 1117.9 1180.6 1063.8 1176.7 1009.8C1172.2 947.8 1161.3 886.3 1157.7 824.2C1156 796.1 1152.1 766.5 1160.8 739.8C1167.6 719.1 1181 694.9 1202 689.1Z" fill="#000"/></mask></defs>
+</g></g><g transform="translate(-82 0)"><defs><mask id="croquis-bez-reki" maskUnits="userSpaceOnUse" x="0" y="0" width="2480" height="3508"><rect width="2480" height="3508" fill="#fff"/><path d="M1202 689.1C1221.8 683.7 1247.3 695.8 1259 712.7C1273.9 734.4 1271.4 764.2 1271.7 790.4C1272.4 863.6 1264.7 936.7 1262.2 1009.8C1260.4 1060.5 1256.2 1111.2 1259 1161.8C1261.5 1207.1 1277 1251.4 1278 1296.8C1279.1 1347.6 1269.8 1398.1 1265.3 1448.7C1262.4 1482.5 1255.3 1516.1 1255.8 1550C1256.4 1589.6 1267.9 1628.5 1268.5 1668.2C1269 1702.1 1266.6 1736.4 1259 1769.4C1255.8 1783.5 1250.3 1811.7 1236.8 1806.6C1218.6 1799.6 1217.8 1771.8 1214.7 1752.6C1209.2 1719.2 1211.5 1685.1 1211.5 1651.3C1211.5 1617.5 1216.4 1583.7 1214.7 1550C1211.1 1482.3 1201.3 1415 1195.7 1347.4C1190.8 1289 1186.3 1230.5 1183 1171.9C1180 1117.9 1180.6 1063.8 1176.7 1009.8C1172.2 947.8 1161.3 886.3 1157.7 824.2C1156 796.1 1152.1 766.5 1160.8 739.8C1167.6 719.1 1181 694.9 1202 689.1Z" fill="#000"/></mask></defs>
 <g>
-<g mask="url(#hero-bez-reki)"><path class="z" d="M1224.2 230C1258.3 230 1293.2 245.9 1319.2 268C1339.6 285.5 1344.5 315.6 1354 340.8C1358.9 353.9 1358.3 368.5 1361.9 382C1363.6 388.6 1366.4 395 1369.8 401C1375.4 410.9 1382.5 420 1388.8 429.5C1380.9 433.7 1373 437.9 1365.1 442.1C1366.1 451.6 1369.4 461.2 1368.2 470.6C1366.7 482.7 1360.3 493.7 1357.2 505.5C1355 513.8 1358.3 524.5 1352.4 530.8C1341.1 542.9 1323.9 547.7 1309.7 556.1C1301.2 563.5 1287.5 567.5 1284.3 578.3C1278.3 598.5 1282.7 620.6 1284.3 641.6C1285.9 661 1289.4 680.3 1293.8 699.2C1301 729.9 1306.9 761.3 1319.2 790.4C1338.8 837.1 1384.6 875 1388.8 925.4C1391.7 960.1 1351.9 984.7 1338.2 1016.6C1327.5 1041.3 1320.6 1067.7 1316 1094.2C1312.1 1116.4 1310.7 1139.3 1312.8 1161.8C1317.1 1207.2 1329.5 1251.5 1335 1296.8C1339 1330.4 1341.3 1364.3 1341.3 1398.1C1341.3 1448.8 1333 1499.4 1335 1550C1337.2 1606.6 1352.8 1662.2 1354 1718.8C1355.9 1808.9 1352 1899.1 1344.5 1988.9C1338.3 2062.5 1322.7 2135.1 1312.8 2208.3C1309 2236.4 1305.2 2264.5 1303.3 2292.7C1298.9 2360.2 1297 2427.8 1293.8 2495.3C1288.6 2607.8 1282.3 2720.3 1278 2832.9C1275 2911.6 1261.1 2991.1 1271.7 3069.2C1275.4 3096.5 1299.8 3117.1 1319.2 3136.7C1342.5 3160.4 1370.6 3179.1 1398.3 3197.5C1414 3207.9 1435 3210.1 1449 3222.8C1453 3226.5 1444.8 3232.9 1442.6 3238C1385.7 3238 1328.7 3238 1271.7 3238C1244.2 3238 1216.8 3238 1189.3 3238C1183 3224.5 1170.3 3212.4 1170.3 3197.5C1170.3 3165.3 1185.2 3134.8 1189.3 3103C1193.7 3069.4 1196.9 3035.5 1195.7 3001.7C1192.7 2922.7 1185.8 2843.9 1176.7 2765.4C1166.8 2680.6 1142.4 2597.4 1138.7 2512.2C1136 2450 1149.5 2388.2 1157.7 2326.5C1162.2 2292.4 1177.3 2259.5 1176.7 2225.2C1175.2 2146 1159.8 2067.7 1151.3 1988.9C1142.9 1910.1 1135 1831.3 1126 1752.6C1120.2 1701.9 1114.4 1651.1 1107 1600.6C1099.6 1549.8 1081.7 1500.1 1081.7 1448.7C1081.7 1397.4 1095.3 1346.8 1107 1296.8C1116.5 1256.5 1140.9 1219.8 1145 1178.6C1150.6 1122.6 1141 1065.9 1135.5 1009.8C1130.5 958.9 1113.3 909.1 1113.3 857.9C1113.3 812.3 1124.1 767 1135.5 722.9C1144.2 689.2 1165.6 659.6 1173.5 625.8C1179.5 600.1 1182.9 572.3 1176.7 546.6C1170.8 522.7 1148.9 505.7 1138.7 483.3C1122.4 447.4 1099.3 411.9 1097.5 372.5C1095.9 336.1 1105 295.2 1129.2 268C1151.8 242.5 1190.1 230 1224.2 230Z"/>
+<g mask="url(#croquis-bez-reki)"><path class="z" d="M1224.2 230C1258.3 230 1293.2 245.9 1319.2 268C1339.6 285.5 1344.5 315.6 1354 340.8C1358.9 353.9 1358.3 368.5 1361.9 382C1363.6 388.6 1366.4 395 1369.8 401C1375.4 410.9 1382.5 420 1388.8 429.5C1380.9 433.7 1373 437.9 1365.1 442.1C1366.1 451.6 1369.4 461.2 1368.2 470.6C1366.7 482.7 1360.3 493.7 1357.2 505.5C1355 513.8 1358.3 524.5 1352.4 530.8C1341.1 542.9 1323.9 547.7 1309.7 556.1C1301.2 563.5 1287.5 567.5 1284.3 578.3C1278.3 598.5 1282.7 620.6 1284.3 641.6C1285.9 661 1289.4 680.3 1293.8 699.2C1301 729.9 1306.9 761.3 1319.2 790.4C1338.8 837.1 1384.6 875 1388.8 925.4C1391.7 960.1 1351.9 984.7 1338.2 1016.6C1327.5 1041.3 1320.6 1067.7 1316 1094.2C1312.1 1116.4 1310.7 1139.3 1312.8 1161.8C1317.1 1207.2 1329.5 1251.5 1335 1296.8C1339 1330.4 1341.3 1364.3 1341.3 1398.1C1341.3 1448.8 1333 1499.4 1335 1550C1337.2 1606.6 1352.8 1662.2 1354 1718.8C1355.9 1808.9 1352 1899.1 1344.5 1988.9C1338.3 2062.5 1322.7 2135.1 1312.8 2208.3C1309 2236.4 1305.2 2264.5 1303.3 2292.7C1298.9 2360.2 1297 2427.8 1293.8 2495.3C1288.6 2607.8 1282.3 2720.3 1278 2832.9C1275 2911.6 1261.1 2991.1 1271.7 3069.2C1275.4 3096.5 1299.8 3117.1 1319.2 3136.7C1342.5 3160.4 1370.6 3179.1 1398.3 3197.5C1414 3207.9 1435 3210.1 1449 3222.8C1453 3226.5 1444.8 3232.9 1442.6 3238C1385.7 3238 1328.7 3238 1271.7 3238C1244.2 3238 1216.8 3238 1189.3 3238C1183 3224.5 1170.3 3212.4 1170.3 3197.5C1170.3 3165.3 1185.2 3134.8 1189.3 3103C1193.7 3069.4 1196.9 3035.5 1195.7 3001.7C1192.7 2922.7 1185.8 2843.9 1176.7 2765.4C1166.8 2680.6 1142.4 2597.4 1138.7 2512.2C1136 2450 1149.5 2388.2 1157.7 2326.5C1162.2 2292.4 1177.3 2259.5 1176.7 2225.2C1175.2 2146 1159.8 2067.7 1151.3 1988.9C1142.9 1910.1 1135 1831.3 1126 1752.6C1120.2 1701.9 1114.4 1651.1 1107 1600.6C1099.6 1549.8 1081.7 1500.1 1081.7 1448.7C1081.7 1397.4 1095.3 1346.8 1107 1296.8C1116.5 1256.5 1140.9 1219.8 1145 1178.6C1150.6 1122.6 1141 1065.9 1135.5 1009.8C1130.5 958.9 1113.3 909.1 1113.3 857.9C1113.3 812.3 1124.1 767 1135.5 722.9C1144.2 689.2 1165.6 659.6 1173.5 625.8C1179.5 600.1 1182.9 572.3 1176.7 546.6C1170.8 522.7 1148.9 505.7 1138.7 483.3C1122.4 447.4 1099.3 411.9 1097.5 372.5C1095.9 336.1 1105 295.2 1129.2 268C1151.8 242.5 1190.1 230 1224.2 230Z"/>
 <path class="d" d="M1233.7 375.7C1225.2 372.5 1215.4 360.6 1208.3 366.2C1197.9 374.3 1195.7 391 1197.3 404.1C1199.1 420.3 1204.6 439 1217.8 448.5C1224.5 453.3 1230.5 437.9 1236.8 432.6"/>
 <path class="d" d="M1306.5 2174.6C1300.2 2193.7 1288.1 2211.8 1287.5 2232C1287 2250.7 1298 2268 1303.3 2286"/>
 </g><path class="z" d="M1202 689.1C1221.8 683.7 1247.3 695.8 1259 712.7C1273.9 734.4 1271.4 764.2 1271.7 790.4C1272.4 863.6 1264.7 936.7 1262.2 1009.8C1260.4 1060.5 1256.2 1111.2 1259 1161.8C1261.5 1207.1 1277 1251.4 1278 1296.8C1279.1 1347.6 1269.8 1398.1 1265.3 1448.7C1262.4 1482.5 1255.3 1516.1 1255.8 1550C1256.4 1589.6 1267.9 1628.5 1268.5 1668.2C1269 1702.1 1266.6 1736.4 1259 1769.4C1255.8 1783.5 1250.3 1811.7 1236.8 1806.6C1218.6 1799.6 1217.8 1771.8 1214.7 1752.6C1209.2 1719.2 1211.5 1685.1 1211.5 1651.3C1211.5 1617.5 1216.4 1583.7 1214.7 1550C1211.1 1482.3 1201.3 1415 1195.7 1347.4C1190.8 1289 1186.3 1230.5 1183 1171.9C1180 1117.9 1180.6 1063.8 1176.7 1009.8C1172.2 947.8 1161.3 886.3 1157.7 824.2C1156 796.1 1152.1 766.5 1160.8 739.8C1167.6 719.1 1181 694.9 1202 689.1Z"/></g></g><g transform="translate(681 0)"><g>
@@ -128,144 +216,122 @@
 <path class="d" d="M1230.5 1580.4C1199.9 1592.8 1171.6 1619.9 1138.7 1617.5C1102.9 1614.9 1075.4 1583.8 1043.7 1566.9"/>
 <path class="d" d="M1316 2238.7C1335 2238.7 1354 2238.7 1373 2238.7"/>
 <path class="d" d="M1164 2238.7C1145 2238.7 1126 2238.7 1107 2238.7"/>
-</g></g></g><g class="podpisy"><text class="widok" x="440" y="3370" text-anchor="middle">przód</text><text class="widok" x="1184" y="3370" text-anchor="middle">bok</text><text class="widok" x="1920" y="3370" text-anchor="middle">tył</text></g></svg>
-  </div>
-</header>
-
-<main class="wrap">
-  <a class="plan" id="plan" href="plan-30-dni.html">
-    <span><b>Plan na 30 dni</b><small id="planOpis">Zacznij od dnia 1</small></span>
-    <span class="tasma" id="planTasma" style="--wartosc:0" role="progressbar" aria-label="Postęp planu na 30 dni" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
-      <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i><i>15</i><i>20</i><i>25</i><i>30</i></span>
-      <span class="tasma-szpilka" aria-hidden="true"></span>
-    </span>
-  </a>
-  <div id="inspiracja-dnia"></div>
-  <script type="module">
-    import { pokazInspiracjeDnia } from './inspiracje-dnia.js';
-    pokazInspiracjeDnia(document.getElementById('inspiracja-dnia'));
-  </script>
-
-  <div id="wyzwanie-dnia" class="wyzwanie-dnia"></div>
-
-  <nav class="aplikacje" aria-label="Twoje aplikacje">
-    <span>Twoje aplikacje</span>
-    <div class="przyciski" data-aplikacje="procreate,designer,photo,canva,goodnotes,pinterest"></div>
-  </nav>
-
-  <section class="sekcja">
-    <h2>Rysuj</h2>
-    <div class="kafle duze">
-      <a class="kafel" href="generator-sylwetki.html">
-        <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="10" r="5"/><path d="M36 15v4M27 21c3-2 15-2 18 0l2 22M27 21l-2 22M30 22c-1 8 1 14 2 18-2 4-3 8-2 12l2 16M42 22c1 8-1 14-2 18 2 4 3 8 2 12l-2 16"/><path class="r" d="M14 21h44M14 40h44M14 52h44" stroke-dasharray="2 3"/></svg>
-        <span><b>Sylwetka</b><small>Croquis 8–10 głów: przód, tył i bok. Suwaki ramion, talii, bioder i nóg. PNG i SVG.</small></span>
-      </a>
-      <a class="kafel" href="generator-wzorow.html">
-        <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="10" y="10" width="52" height="52" rx="4"/><path d="M10 23h52M10 36h52M10 49h52M23 10v52M36 10v52M49 10v52" opacity=".35"/><path class="r" d="M10 30l20-20M10 50l40-40M18 62l44-44M38 62l24-24"/></svg>
-        <span><b>Wzory</b><small>Paski, kratki, pepitka, jodełka, grochy. Własne kolory i skala, kafelek bez szwu.</small></span>
-      </a>
-    </div>
-  </section>
-
-  <section class="sekcja">
-    <h2>Narzędzia do kolekcji</h2>
-    <div class="kafle pion trzy">
-      <a class="kafel" href="narzedzia.html#wzor">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M18 8l-10 6 4 9 5-2v27h22V21l5 2 4-9-10-6c-2 4-6 6-10 6s-8-2-10-6z"/><path class="r" d="M17 28h22M17 36h22M17 44h22" stroke-dasharray="3 3"/></svg>
-        <span><b>Podgląd wzoru</b><small>Raport prosto i z przesunięciem, od razu na ubraniu.</small></span>
-      </a>
-      <a class="kafel" href="narzedzia.html#paleta">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M28 8C16 8 8 17 8 27c0 9 7 15 13 15 4 0 4-3 3-6-1-4 2-6 6-6h6c7 0 12-4 12-10C48 13 39 8 28 8z"/><circle class="r" cx="19" cy="22" r="3"/><circle cx="28" cy="16" r="3"/><circle class="r" cx="38" cy="19" r="3"/></svg>
-        <span><b>Paleta ze zdjęcia</b><small>5–8 kolorów z kodami HEX i plansza próbek.</small></span>
-      </a>
-      <a class="kafel" href="kolory.html">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="20"/><path d="M28 8v40M8 28h40" opacity=".35"/><path class="r" d="M28 14l12 21H16z"/><circle cx="28" cy="14" r="3"/><circle cx="40" cy="35" r="3"/><circle cx="16" cy="35" r="3"/></svg>
-        <span><b>Harmonie kolorów</b><small>Dopasuj kolory, sprawdź proporcje 60/30/10 i wyślij paletę do Procreate.</small></span>
-      </a>
-      <a class="kafel" href="narzedzia.html#kalk">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="18" width="40" height="20" rx="2" transform="rotate(-30 28 28)"/><path class="r" d="M17 33l3-5M22 30l2-3M26 27l3-5M31 24l2-3M35 21l3-5"/></svg>
-        <span><b>Kalkulator płótna</b><small>Centymetry i dpi na piksele i z powrotem. A5, A4, A3.</small></span>
-      </a>
-      <a class="kafel" href="narzedzia.html#rozm">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="10" width="40" height="36" rx="3"/><path d="M8 20h40M8 29h40M8 38h40M20 10v36"/><path class="r" d="M28 15h14"/></svg>
-        <span><b>Tabela rozmiarów</b><small>Rozmiar bazowy i własne skoki. CSV i PDF.</small></span>
-      </a>
-      <a class="kafel" href="narzedzia.html#kol">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="12" width="44" height="32" rx="3"/><path d="M15 20v16M24 20v16M33 20v16M42 20v16" class="r"/><path d="M6 40h44"/></svg>
-        <span><b>Zestawienie kolekcji</b><small>Rysunki z podpisami na planszy A3.</small></span>
-      </a>
-    </div>
-  </section>
-
-  <section class="sekcja">
-    <h2>Krój i szyj</h2>
-    <div class="kafle pion trzy">
-      <a class="kafel" href="pomiary.html">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="9" r="4"/><path d="M28 13v3M20 18c3-2 13-2 16 0l2 18M20 18l-2 18M23 19c-1 7 1 11 2 14-2 3-2 6-1 9l1 10M33 19c1 7-1 11-2 14 2 3 2 6 1 9l-1 10"/><path class="r" d="M16 33c4 2 20 2 24 0" stroke-dasharray="2 2"/></svg>
-        <span><b>Wymiary</b><small>Profile wymiarów z rysunkiem, gdzie mierzyć. Kopia w pliku i karta do druku.</small></span>
-      </a>
-      <a class="kafel" href="formy.html">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M14 10h16l4 36H10zM34 46l4-36h8"/><path class="r" d="M20 18v8"/></svg>
-        <span><b>Formy</b><small>Spódnice, forma góry i spodnie z Twoich wymiarów. Druk 1:1 na A4.</small></span>
-      </a>
-      <a class="kafel" href="wykroje-a4.html">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="10" width="40" height="36" rx="2"/><path d="M28 10v36M8 28h40"/><path class="r" d="M14 40c6-14 14-22 28-24" stroke-dasharray="3 3"/></svg>
-        <span><b>Wykrój na A4</b><small>PDF w formacie A0 na kartki A4 do druku w domu, w skali 1:1.</small></span>
-      </a>
-      <a class="kafel" href="wycena.html">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M12 8h24l8 8v32H12z"/><path d="M36 8v8h8"/><path d="M18 24h20M18 31h20M18 38h12"/><path class="r" d="M34 38h6"/></svg>
-        <span><b>Wycena modelu</b><small>Koszt uszycia, marża i VAT. Cena hurtowa i na metce, CSV.</small></span>
-      </a>
-      <a class="kafel" href="tkaniny.html">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M10 14h36v28H10z"/><path class="r" d="M10 21h36M10 28h36M10 35h36"/><path d="M17 14v28M24 14v28M31 14v28M38 14v28"/></svg>
-        <span><b>Tkaniny</b><small>65 tkanin i dzianin: splot, gramatura, igła, ścieg, pielęgnacja.</small></span>
-      </a>
-      <a class="kafel" href="szwy.html">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M8 24h18a4 4 0 010 8H22M48 24H30a4 4 0 000 8h4"/><path class="r" d="M28 18v20" stroke-dasharray="3 2"/></svg>
-        <span><b>Szwy i wykończenia</b><small>31 technik z przekrojem warstw i kolejnością szycia.</small></span>
-      </a>
-    </div>
-  </section>
-
-  <section class="sekcja">
-    <h2>Ucz się i buduj markę</h2>
-    <div class="kafle pion">
-      <a class="kafel" href="inspiracje.html">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="9" y="9" width="38" height="38" rx="3"/><path d="M9 39l11-11 8 8 6-6 13 13"/><circle class="r" cx="36" cy="20" r="4"/></svg>
-        <span><b>Inspiracje</b><small>Suknie, detale i ryciny z muzeów, w domenie publicznej.</small></span>
-      </a>
-      <a class="kafel" href="slownik.html">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M10 12h16a4 4 0 014 4v30a3 3 0 00-3-3H10zM46 12H34a4 4 0 00-4 4v30a3 3 0 013-3h13z"/><path class="r" d="M15 20h9M15 26h9M35 20h7M35 26h7"/></svg>
-        <span><b>Słownik mody</b><small>Polski, angielski, francuski. 179 haseł i fiszki.</small></span>
-      </a>
-      <a class="kafel" href="plan-30-dni.html">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="9" y="12" width="38" height="34" rx="3"/><path d="M9 21h38M18 8v8M38 8v8"/><path class="r" d="M18 31l4 4 8-8"/></svg>
-        <span><b>Plan na 30 dni</b><small>Codziennie 20–30 minut: od sylwetki do kolekcji.</small></span>
-      </a>
-      <a class="kafel" href="wyzwanie.html">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="12" y="8" width="32" height="40" rx="3"/><path d="M12 15h-3M12 23h-3M12 31h-3M12 39h-3"/><path d="M19 18h18M19 24h12" opacity=".5"/><path class="r" d="M21 40l12-12 3 3-12 12h-3z"/></svg>
-        <span><b>Wyzwanie dnia</b><small>Codziennie nowe zadanie do szkicownika i seria dni z rzędu.</small></span>
-      </a>
-      <a class="kafel" href="marka.html">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M10 22l14-12h22v22L32 46z"/><circle class="r" cx="38" cy="18" r="3"/><path class="r" d="M20 30l8 8"/></svg>
-        <span><b>Metki i hangtagi</b><small>Nazwa marki, kolory i krój pisma. PNG do druku.</small></span>
-      </a>
-    </div>
-  </section>
-
-  <section class="sekcja">
-    <h2>Gdzie są pliki</h2>
-    <div class="pliki">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 11a3 3 0 013-3h8l4 4h14a3 3 0 013 3v15a3 3 0 01-3 3H7a3 3 0 01-3-3z"/></svg>
-      <div>
-        <p>Sylwetki, wzory, szablony, palety i pliki PSD do Procreate są w aplikacji Pliki:</p>
-        <div class="sciezka"><span>Na moim iPadzie</span><em>›</em><span>Procreate</span><em>›</em><span>Pakiet</span></div>
+</g></g></g></svg></span>
+        </a>
+        <a class="kafel" href="generator-wzorow.html">
+          <span><b>Wzory</b><small>Paski, kratki, pepitka, jodełka, grochy. Własne kolory i skala, kafelek bez szwu.</small></span>
+          <span class="pliki"><i>PNG</i><i>JSON</i></span>
+          <span class="probka"><svg width="150" height="78" aria-hidden="true" focusable="false"><defs><pattern id="pepitka" width="44" height="44" patternTransform="scale(.42)" patternUnits="userSpaceOnUse"><path fill="var(--roz-linia)" d="M0 0h22v22H0zM22 11L33 0h11L22 22zM11 22L0 33v11l22-22zM33 44l11-11v11z"/></pattern></defs><rect width="150" height="78" fill="url(#pepitka)"/></svg></span>
+        </a>
+        <!-- miejsce na rysunek-techniczny.html (zwykły wiersz, patrz notatka w raporcie) -->
       </div>
-    </div>
-  </section>
+    </section>
 
-  <footer><span>Pracownia</span><span>Działa offline po pierwszym otwarciu</span></footer>
-</main>
+    <section class="sekcja" style="--n:6">
+      <h2>Narzędzia do kolekcji</h2>
+      <div class="kafle">
+        <a class="kafel" href="narzedzia.html#wzor">
+          <span><b>Podgląd wzoru</b><small>Raport prosto i z przesunięciem, od razu na ubraniu.</small></span>
+          <span class="pliki"><i>PNG</i></span>
+          <span class="probka"><svg width="44" height="34" viewBox="0 0 44 34" aria-hidden="true" focusable="false"><defs><pattern id="paski" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h4v1.6H0z" fill="var(--roz-linia)"/></pattern></defs><path d="M14 2l-11 6 4 7 5-2v19h20V13l5 2 4-7-11-6c-2 3-5 4-8 4s-6-1-8-4z" fill="url(#paski)"/><path class="k" d="M14 2l-11 6 4 7 5-2v19h20V13l5 2 4-7-11-6c-2 3-5 4-8 4s-6-1-8-4z"/></svg></span>
+        </a>
+        <a class="kafel" href="narzedzia.html#paleta">
+          <span><b>Paleta ze zdjęcia</b><small>5–8 kolorów z kodami HEX i plansza próbek.</small></span>
+          <span class="pliki"><i>PNG</i><i>ASE</i></span>
+          <span class="probka"><span class="chipy" aria-hidden="true"><i style="background:#E4002B"></i><i style="background:#F4E3D7"></i><i style="background:#2E3A2F"></i><i style="background:#C9A227"></i><i style="background:#7A1F3D"></i><i style="background:#141414"></i></span></span>
+        </a>
+        <a class="kafel" href="kolory.html">
+          <span><b>Harmonie kolorów</b><small>Dopasuj kolory i sprawdź proporcje na stroju.</small></span>
+          <span class="pliki"><i>PNG</i><i>ASE</i></span>
+          <span class="probka"><svg width="100" height="24" viewBox="0 0 100 24" aria-hidden="true" focusable="false"><rect width="60" height="24" fill="#1F2A44"/><rect x="60" width="30" height="24" fill="#F1E4D3"/><rect x="90" width="10" height="24" fill="#FF2E93"/><rect class="k" x=".5" y=".5" width="99" height="23"/></svg></span>
+        </a>
+        <a class="kafel" href="narzedzia.html#kalk">
+          <span><b>Kalkulator płótna</b><small>Centymetry i dpi na piksele i z powrotem.</small></span>
+          <span class="pliki"></span>
+          <span class="probka">A4, 300 dpi<br>2480 × 3508 px</span>
+        </a>
+        <a class="kafel" href="narzedzia.html#rozm">
+          <span><b>Tabela rozmiarów</b><small>Rozmiar bazowy i własne skoki.</small></span>
+          <span class="pliki"><i>CSV</i><i>PDF</i></span>
+          <span class="probka">36 &nbsp;38 &nbsp;40<br>84 &nbsp;88 &nbsp;92</span>
+        </a>
+        <a class="kafel" href="narzedzia.html#kol">
+          <span><b>Zestawienie kolekcji</b><small>Rysunki z podpisami na planszy A3.</small></span>
+          <span class="pliki"><i>PNG</i></span>
+          <span class="probka"><svg width="56" height="36" viewBox="0 0 56 36" aria-hidden="true" focusable="false"><rect class="k" x=".5" y=".5" width="55" height="35"/><path class="m" d="M9 6h4l3 22H6zM22 6h4l2 9-1 13h-6l-1-13zM35 6h4l4 22H31zM48 6h-2l-1 22h6z"/><path class="k" d="M5 31h7M18 31h7M31 31h7M43 31h7"/></svg></span>
+        </a>
+        <!-- miejsce na moodboard.html i kolekcja.html: dwa wiersze, podbij --n do 8 -->
+      </div>
+    </section>
+
+    <section class="sekcja" style="--n:6">
+      <h2>Krój i szyj</h2>
+      <div class="kafle">
+        <a class="kafel" href="pomiary.html">
+          <span><b>Wymiary</b><small>Profile wymiarów z rysunkiem, gdzie mierzyć.</small></span>
+          <span class="pliki"><i>PNG</i><i>JSON</i></span>
+          <span class="probka">biust 88, talia 70<br>biodra 96</span>
+        </a>
+        <a class="kafel" href="formy.html">
+          <span><b>Formy</b><small>Spódnice, góra i spodnie z twoich wymiarów. Druk 1:1 na A4.</small></span>
+          <span class="pliki"><i>PDF</i><i>SVG</i></span>
+          <span class="probka"><svg width="60" height="36" viewBox="0 0 60 44" aria-hidden="true" focusable="false"><path class="m" d="M14 3c7 2 23 2 30 0l8 39H6z"/><path class="m" d="M25 5l2 13 2-13"/><path class="k" d="M40 12v22M38 15l2-3 2 3M38 31l2 3 2-3"/></svg></span>
+        </a>
+        <a class="kafel" href="wykroje-a4.html">
+          <span><b>Wykrój na A4</b><small>PDF w formacie A0 na kartki A4, w skali 1:1.</small></span>
+          <span class="pliki"><i>PDF</i></span>
+          <span class="probka"><svg width="56" height="36" viewBox="0 0 60 44" aria-hidden="true" focusable="false"><path class="k" d="M1 1h58v42H1zM15.5 1v42M30 1v42M44.5 1v42M1 22h58"/><path class="m" d="M5 39C16 20 34 8 56 5"/></svg></span>
+        </a>
+        <a class="kafel" href="wycena.html">
+          <span><b>Wycena modelu</b><small>Koszt uszycia, marża i VAT. Cena hurtowa i na metce.</small></span>
+          <span class="pliki"><i>CSV</i><i>PNG</i></span>
+          <span class="probka"><span class="duzy">249 zł</span></span>
+        </a>
+        <a class="kafel" href="tkaniny.html">
+          <span><b>Tkaniny</b><small>65 tkanin i dzianin: splot, gramatura, igła, pranie.</small></span>
+          <span class="pliki"></span>
+          <span class="probka"><svg width="56" height="32" viewBox="0 0 56 32" aria-hidden="true" focusable="false"><defs><pattern id="skosny" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><path d="M0 0h6v2.4H0z" fill="var(--roz-linia)"/></pattern></defs><rect width="56" height="32" fill="url(#skosny)"/><rect class="k" x=".5" y=".5" width="55" height="31"/></svg></span>
+        </a>
+        <a class="kafel" href="szwy.html">
+          <span><b>Szwy i wykończenia</b><small>31 technik z przekrojem warstw i kolejnością szycia.</small></span>
+          <span class="pliki"></span>
+          <span class="probka">szew francuski<br>lamówka</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="sekcja" style="--n:5">
+      <h2>Ucz się i buduj markę</h2>
+      <div class="kafle">
+        <a class="kafel" href="inspiracje.html">
+          <span><b>Inspiracje</b><small>Suknie, detale i ryciny z muzeów, w domenie publicznej.</small></span>
+          <span class="pliki"><i>PNG</i></span>
+          <span class="probka insp-pasek"><img src="inspiracje/min/suknia-wizytowa-z-rekawami-gigot-1822-82085.jpg" alt="" loading="lazy" decoding="async"><img src="inspiracje/min/koronkowa-pelerynka-na-ramiona-1850-168733.jpg" alt="" loading="lazy" decoding="async"><img src="inspiracje/min/pomaranczowa-sukienka-z-kolnierzykiem-i-kies-1965-07-3-368.jpg" alt="" loading="lazy" decoding="async"></span>
+        </a>
+        <a class="kafel" href="slownik.html">
+          <span><b>Słownik mody</b><small>Polski, angielski, francuski. 179 haseł i fiszki.</small></span>
+          <span class="pliki"></span>
+          <span class="probka">szew, seam<br>la couture</span>
+        </a>
+        <a class="kafel" href="plan-30-dni.html">
+          <span><b>Plan na 30 dni</b><small>Codziennie 20–30 minut: od sylwetki do kolekcji.</small></span>
+          <span class="pliki"></span>
+          <span class="probka" id="planSpis">0 z 30</span>
+        </a>
+        <a class="kafel" href="wyzwanie.html">
+          <span><b>Wyzwanie dnia</b><small>Codziennie nowe zadanie do szkicownika.</small></span>
+          <span class="pliki"><i>PNG</i></span>
+          <span class="probka" id="wyzwanieSeria">nowe co dzień</span>
+        </a>
+        <a class="kafel" href="marka.html">
+          <span><b>Metki i hangtagi</b><small>Nazwa marki, kolory i krój pisma. PNG do druku.</small></span>
+          <span class="pliki"><i>PNG</i></span>
+          <span class="probka"><svg width="56" height="32" viewBox="0 0 56 32" aria-hidden="true" focusable="false"><path class="m" d="M10 2h44v28H10L2 16z"/><circle class="k" cx="10" cy="16" r="2.5"/><path class="k" d="M20 13h26M20 19h16"/></svg></span>
+        </a>
+      </div>
+    </section>
+  </main>
+</div>
 <script>
 (function(){
   var standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -280,20 +346,28 @@
   t.style.setProperty('--wartosc', ile / 30);
   t.setAttribute('aria-valuenow', ile);
   t.setAttribute('aria-valuetext', ile + ' z 30 dni');
-  document.getElementById('planOpis').textContent = ile === 30 ? 'Wszystkie 30 dni zrobione'
-    : ile === 0 ? 'Zacznij od dnia 1' : 'Zrobione ' + ile + ' z 30. Następny: dzień ' + nast;
+  document.getElementById('planDzien').textContent = ile === 0 ? 'Plan na 30 dni' : ile === 30 ? '30 z 30' : 'Dzień ' + nast;
+  document.getElementById('planOpis').textContent = ile === 30 ? 'Wszystkie dni zrobione.'
+    : ile === 0 ? 'Zacznij od dnia 1.' : 'z 30. Zrobione: ' + ile + '.';
+  document.getElementById('planSpis').textContent = ile + ' z 30';
   document.getElementById('plan').href = 'plan-30-dni.html' + (nast ? '#d' + nast : '');
 })();
 if ("serviceWorker" in navigator) { addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 <script src="aplikacje.js"></script>
 <script>
-// w rzędzie „Twoje aplikacje” same nazwy; pełne „Otwórz …” zostaje dla czytnika ekranu
+// w rzędzie „Otwórz w” same nazwy; pełne „Otwórz …” zostaje dla czytnika ekranu
 function samaNazwa(){ document.querySelectorAll('.aplikacje .btn').forEach(function(a){ a.setAttribute('aria-label', a.textContent); a.textContent = a.textContent.replace(/^Otwórz /, ''); }); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', samaNazwa); else samaNazwa();
 </script>
 <script src="kolory-nazwy.js"></script>
 <script src="wyzwanie-dnia.js"></script>
-<script>if (window.WyzwanieDnia) WyzwanieDnia.wstaw("#wyzwanie-dnia", {href: "wyzwanie.html"});</script>
+<script>
+if (window.WyzwanieDnia) {
+  WyzwanieDnia.wstaw("#wyzwanie-dnia", {href: "wyzwanie.html"});
+  var s = WyzwanieDnia.seria();
+  if (s) document.getElementById('wyzwanieSeria').textContent = 'seria ' + s + ' ' + (s === 1 ? 'dzień' : 'dni');
+}
+</script>
 </body>
 </html>

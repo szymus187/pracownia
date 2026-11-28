@@ -1,8 +1,8 @@
-# Pracownia: zasady wyglądu
+# Pracownia: zasady wyglądu („Arkusz”)
 
 To jest przewodnik dla każdego, kto dodaje albo poprawia stronę w Pracowni. Cały wygląd jest w `pracownia.css`. Strona podpina ten plik i używa klas opisanych niżej. Własny `<style>` na stronie jest tylko na układ specyficzny dla narzędzia (np. siatka podglądu), nigdy na nowe kolory, kroje pisma ani nowe wersje przycisków.
 
-Pierwowzór to dom mody, a nie pastelowy szablon. Róż traktujemy jak materiał (satyna, tiul, fuksja), a nie jak płaski kolor interfejsu. Słownictwo wizualne pochodzi z pracowni krawieckiej: papier konstrukcyjny, kreda krawiecka, centymetr krawiecki, szpilki, brzeg cięty nożycami zygzakowymi, ścieg.
+Pierwowzór to **arkusz wykrojów**: biały papier z siatką kropek, wszystkie linie rysowane różowym tuszem, tekst i przyciski czarnym. Róż jest płaski i zdecydowany, obok niego stoi czysta biel i czerń. Zamiast ikon pokazujemy prawdziwy wynik narzędzia: sylwetkę, raport pepitki, formę spódnicy, próbki palety, liczby z tabeli. Narzędzie jest gęste i spokojne: spis, płótno, małe panele, bez belki reklamowej.
 
 ## Szablon strony
 
@@ -18,8 +18,8 @@ Pierwowzór to dom mody, a nie pastelowy szablon. Róż traktujemy jak materiał
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
-<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 </head>
 <body>
@@ -36,71 +36,82 @@ Pierwowzór to dom mody, a nie pastelowy szablon. Róż traktujemy jak materiał
 </html>
 ```
 
-Każdą nową stronę i każdy nowy plik (także z `vendor/`) dopisz do listy `PLIKI` w `sw.js` i podbij `WERSJA`.
+Od 900 px powrót i tytuł stoją w jednym wierszu, wstęp pod nimi, a pod całym nagłówkiem biegnie różowa linia. Praca zaczyna się ok. 150 px od góry. Lead ma najwyżej dwa wiersze.
+
+Każdą nową stronę i każdy nowy plik (także z `vendor/`) dopisz do listy `PLIKI` w `sw.js` i podbij `WERSJA`. Nową stronę dopisz też jako wiersz spisu na `index.html` (patrz „Ekran startowy”).
 
 ## Tokeny
 
-Używaj zmiennych, nie wpisuj kolorów na sztywno. Tryb ciemny działa sam przez `prefers-color-scheme` (oraz `data-theme="dark"|"light"` na `<html>`).
+Używaj zmiennych, nie wpisuj kolorów na sztywno. Tryb ciemny („kalka nocą”) działa sam przez `prefers-color-scheme` oraz `data-theme="dark"|"light"` na `<html>`.
 
 ### Kolor
 
 | Token | Jasny | Ciemny | Do czego |
 |---|---|---|---|
-| `--papier` | `#FBEEF2` | `#1C0812` | tło strony (różowy papier konstrukcyjny / aksamit) |
-| `--biel` | `#FFFAFC` | `#2A1020` | karty, kafle, pola |
-| `--tiul` | `#F6D9E3` | `#3B1629` | miękkie tło: notatki, hover, segmenty |
-| `--nitka` | `#ECC9D6` | `#4A2236` | linie i obramowania kart |
-| `--nitka-mocna` | `#D9A3B8` | `#6E3651` | obramowania pól, przerywane krawędzie |
-| `--atrament` | `#2B0D1E` | `#FBE6EE` | tekst (oberżyna, nie czerń) |
-| `--atrament-2` | `#74495E` | `#D3A5B8` | tekst drugorzędny, podpisy |
-| `--fuksja` | `#B0125B` | `#FF7EB3` | akcent: przycisk główny, link, zaznaczenie, fokus |
-| `--fuksja-mocna` | `#8E0C49` | `#FFA3C8` | hover / wciśnięcie |
-| `--na-fuksji` | `#FFFAFC` | `#2B0D1E` | tekst na fuksji |
-| `--zielen`, `--zielen-tlo` | `#3F7458`, `#DCEBE1` | `#93CBA8`, `#1F3328` | tylko stan „zrobione / opanowane” |
-| `--blad` | `#A3122F` | `#FF8FA3` | błędy |
-| `--satyna` | gradient | gradient | **tylko** belka na stronie startowej i 5-pikselowy pasek u góry strony |
-| `--kreda` | `#FFFFFF` | — | linie i tekst na satynie |
+| `--papier` | `#FFFFFF` | `#15161B` | tło strony, z siatką kropek |
+| `--biel` | `#FFFFFF` | `#1D1F26` | pola formularza |
+| `--tiul` | `#FFE1EF` | `#3A1B2B` | zaznaczony wiersz, notka, hover |
+| `--nitka` | `#FF2E93` | `#FF5CA8` | linie tabel i podziały: różowy tusz |
+| `--nitka-mocna` | `#141414` | `#F4F4F4` | ramki pól i przycisków |
+| `--atrament` | `#141414` | `#F4F4F4` | tekst, przycisk główny |
+| `--atrament-2` | `#5B5B5B` | `#A9AAB3` | tekst drugorzędny, podpisy |
+| `--roz-linia` | `#FF2E93` | `#FF5CA8` | linie, rysunki, znak, tekst **od 24 px wzwyż** |
+| `--fuksja` | `#D6006E` | `#FF5CA8` | mały różowy tekst, fokus, wartości suwaków (ok. 5:1 na bieli) |
+| `--fuksja-mocna` | `#A80055` | `#FF8CC2` | wciśnięcie |
+| `--na-fuksji` | `#FFFFFF` | `#15161B` | tekst na fuksji |
+| `--kreda-zolta` | `#FFE14A` | `#FFE14A` | „dziś”, aktywna zakładka. **Raz na ekran** |
+| `--na-kredzie` | `#141414` | `#141414` | tekst na żółtej kredzie |
+| `--zielen`, `--zielen-tlo` | `#2F6B4C`, `#DDEFE4` | `#8FD1A9`, `#1C3327` | tylko stan „zrobione / opanowane” |
+| `--blad` | `#C4001A` | `#FF8FA3` | błędy |
+| `--satyna` | płaski róż | płaski róż | tylko 5-pikselowy pasek u góry strony (robi go `body`) |
+| `--kreda` | `#FFFFFF` | `#FFFFFF` | biały tekst na kolorze |
+| `--cien-1`, `--cien-2` | `none` | `none` | cieni nie ma; tokeny zostają dla zgodności |
 
 Stare nazwy (`--bg`, `--ink`, `--rose`, `--line`, `--card`, `--muted`, `--accent`, `--panel`, `--accent-ink` …) są aliasami nowych, więc istniejący kod dalej działa. W nowym kodzie pisz nowe nazwy.
 
 ### Krój pisma
 
-- `--szeryf`: **Bodoni Moda** (zmienna, z osią rozmiaru optycznego). Tylko nagłówki `h1`, `h2`, duże liczby (`.wynik`) i znak „Pracownia”.
-- `--bezszeryf`: **Jost** (geometryczny, w duchu Futury z metek domów mody). Cały interfejs: tekst, przyciski, pola, etykiety.
-- Pliki są w `fonty/` (licencja SIL OFL 1.1, `fonty/OFL-*.txt`). Żadnych zewnętrznych fontów ani CDN w czasie działania.
+Jedna rodzina, **Sofia Sans** (Lettersoup, SIL OFL 1.1, `fonty/OFL-SofiaSans.txt`), w trzech szerokościach. Pliki są przycięte do łaciny z polskimi znakami (`pyftsubset`, woff2) i leżą w `fonty/`. Żadnych zewnętrznych fontów ani CDN w czasie działania.
 
-Skala (px): `--t-xs` 13 · `--t-s` 15 · `--t-m` 17 (tekst) · `--t-l` 21 (lead) · `--t-xl` 26 · `--t-2xl` 34 (`h2`) · `--t-3xl` 40–64 (`h1`) · `--t-hero` 76–156.
+| Token | Krój | Do czego |
+|---|---|---|
+| `--szeryf` | Sofia Sans Extra Condensed 800 | znak „Pracownia”, `h1`, nazwy dwóch głównych narzędzi, duże liczby (`.wynik`). Nazwa tokenu jest historyczna |
+| `--waski` | Sofia Sans Condensed 700 | `h2`, zakładki, nazwy narzędzi w spisie i na kaflach, puste stany |
+| `--bezszeryf` | Sofia Sans 400–700 | tekst, pola, przyciski, etykiety |
 
-- `h1`: Bodoni prosty, cały tytuł jednym krojem. Nie wyróżniaj jednego słowa kursywą ani kolorem.
-- `h2`: Bodoni kursywa.
-- `h3` i etykiety: Jost 500.
-- Wagi Jost: 400 tekst, 500 etykiety i przyciski, 600 rzadko (pogrubienie w zdaniu).
+Skala (px): `--t-xs` 13 · `--t-s` 15 · `--t-m` 17 (tekst) · `--t-l` 19 (lead, zakładki) · `--t-xl` 24 · `--t-2xl` 30 (`h2`) · `--t-3xl` 52–84 (`h1`) · `--t-hero` 96–150.
 
-### Odstępy, promienie, cienie, ruch
+- `h1`: różowy, Extra Condensed 800, interlinia 0,85. Cały tytuł jednym krojem i kolorem.
+- `h2`: Condensed 700, czarny, nad nim czarna linia 2 px.
+- `h3` i etykiety pól: Sofia Sans 700.
+- Wąskie kroje nie mają kursywy. Stara reguła `italic … var(--szeryf)` daje prosty krój (tak jest zadeklarowane w `@font-face`), nie sztuczne pochylenie.
+- Bodoni Moda i Jost zostają w `fonty/` wyłącznie dla eksportu PNG (canvas) w `kolory.html` i `wyzwanie.html` (oraz w nowych stronach z eksportem). W interfejsie ich nie używaj.
+
+### Odstępy, kształty, ruch
 
 - Odstępy co 4 px: `--o-1` 4 · `--o-2` 8 · `--o-3` 12 · `--o-4` 16 · `--o-5` 24 · `--o-6` 32 · `--o-7` 48 · `--o-8` 64 · `--o-9` 96.
-- Promienie: `--r-s` 8 (pola, małe elementy) · `--r-m` 14 (karty, kafle, strefa pliku) · `--r-pill` (przyciski, segmenty, komunikat).
-- Cienie: `--cien-1` (karty, spoczynek), `--cien-2` (hover kafla, aktywny element, toast).
-- Ruch: `--ruch-szybki` 140 ms (hover, wciśnięcie), `--ruch` 260 ms (pojawianie się), krzywa `--krzywa`. Przy `prefers-reduced-motion` wszystko się wyłącza samo.
+- Promienie `--r-s`, `--r-m`, `--r-l`, `--r-pill` mają wartość 0. Wszystko jest prostokątne.
+- Linie: 1,5 px (`--linia`) dla ramek i podziałów, 2 px czarna nad `h2` i kartą, 1 px różowa między wierszami tabel.
+- Ruch: brak ruchu samoczynnego. Hover zmienia tło od razu (`--ruch-szybki` 60 ms), przyciski odwracają kolory. Przy `prefers-reduced-motion` wszystko się wyłącza samo.
 - Cel dotyku: `--dotyk` 44 px minimum. Przyciski mają 48 px.
 
 ## Komponenty
 
 ### Nagłówek strony i powrót
-`<header class="naglowek">` z `.top > a.wroc`, potem `h1` i `p.lead` (jak w szablonie wyżej). Strzałkę wstecz rysuje CSS, więc w treści linku jest samo słowo „Pracownia”.
+`<header class="naglowek">` z `.top > a.wroc`, potem `h1` i `p.lead`. Powrót to pogrubiony tekst z różowym podkreśleniem i strzałką rysowaną w CSS, bez tła i pigułki.
 
 ### Przyciski
 ```html
-<button class="btn">Pobierz PNG</button>             <!-- główny, jeden na grupę -->
-<button class="btn alt">Pobierz SVG</button>         <!-- drugorzędny (też .ghost, .secondary) -->
-<button class="btn cichy">Wyczyść</button>           <!-- cichy, tekstowy (też .quiet) -->
+<button class="btn">Pobierz PNG</button>             <!-- główny: czarny, jeden na grupę -->
+<button class="btn alt">Pobierz SVG</button>         <!-- drugorzędny: czarna ramka (też .ghost, .secondary) -->
+<button class="btn cichy">Wyczyść</button>           <!-- tekstowy z różowym podkreśleniem (też .quiet) -->
 <button class="btn mala">…</button>                  <!-- mniejszy, 44 px -->
 <div class="przyciski">…</div>                       <!-- rząd przycisków -->
 ```
-Wyłączony przycisk: atrybut `disabled`.
+Hover przycisku głównego: tło w `--roz-linia`, tekst czarny. Hover `.alt`: tło `--tiul`. Wyłączony: atrybut `disabled` (krycie 40%). Przycisk nigdy nie jest różowy w spoczynku.
 
 ### Pola
-Zwykłe `input[type=text|number|search]`, `select`, `textarea` są ostylowane globalnie. Etykieta nad polem:
+`input[type=text|number|search|email|url|date]`, `select`, `textarea` są ostylowane globalnie: czarna ramka 1,5 px, białe tło, liczby tabelaryczne. Fokus: ramka i obwódka w `--fuksja`.
 ```html
 <div class="pola">
   <label class="pole"><span>Obwód talii</span><input type="number" value="70" inputmode="decimal">podpowiedź pod polem</label>
@@ -108,18 +119,19 @@ Zwykłe `input[type=text|number|search]`, `select`, `textarea` są ostylowane gl
 ```
 
 ### Suwak (palec i Apple Pencil)
-`input[type=range]` jest ostylowany globalnie (tor 6 px, główka jak łebek szpilki, 44 px wysokości). Z wartością:
+`input[type=range]` jest ostylowany globalnie: czarny tor 2 px jak linia miarki, różowe wypełnienie do wartości, główka jako pionowa kreska (widać 4 px, pole chwytu 24 × 30 px, cała kontrolka 44 px wysokości).
 ```html
 <label class="suwak"><span>Szerokość ramion <output>1,00</output></span>
   <input type="range" min="0.8" max="1.25" step="0.01"></label>
 ```
-Wypełnienie toru do wartości (opcjonalnie):
+Wypełnienie toru do wartości:
 ```js
 function wypelnij(r){ r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
 document.querySelectorAll('input[type=range]').forEach(r => { wypelnij(r); r.addEventListener('input', () => wypelnij(r)); });
 ```
 
 ### Przełącznik segmentowy
+Komórki w czarnej ramce, zaznaczona ma czarne tło. Ramki nachodzą na siebie, więc zawijanie do drugiego wiersza nie psuje siatki.
 ```html
 <div class="seg" role="group" aria-label="Widok">
   <button aria-pressed="true">Przód</button><button aria-pressed="false">Tył</button><button aria-pressed="false">Bok</button>
@@ -128,14 +140,15 @@ document.querySelectorAll('input[type=range]').forEach(r => { wypelnij(r); r.add
 Zaznaczenie: `aria-pressed="true"`, `aria-selected="true"`, `aria-checked="true"` albo klasa `.on`.
 
 ### Strefa pliku
+Przerywana różowa ramka jak linia cięcia na wykroju.
 ```html
 <label class="drop">Dotknij, aby wybrać zdjęcie<small>PNG lub JPG, zostaje na iPadzie</small>
   <input type="file" accept="image/*"></label>
 ```
-Podczas przeciągania dodaj klasę `.nad` (albo `.over`).
+Podczas przeciągania dodaj klasę `.nad` (albo `.over`), tło zmienia się na `--tiul`.
 
 ### Zakładki
-Aktywna zakładka jest podkreślona ściegiem (przerywana linia w fuksji).
+Zwykły tekst Condensed 19 px, pod całością różowa linia. Aktywna zakładka stoi na żółtej kredzie. To jedyne użycie żółci na stronie narzędzia.
 ```html
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true">Lista</button>
@@ -143,66 +156,85 @@ Aktywna zakładka jest podkreślona ściegiem (przerywana linia w fuksji).
 </div>
 ```
 
-### Karta, kafel, notatka
+### Karta, kafel, notatka, układ
 ```html
-<div class="card">…</div>                  <!-- panel z ustawieniami lub wynikiem -->
-<div class="uwaga"><b>Uwaga.</b> …</div>   <!-- notatka na tiulu -->
-<div class="uklad">panel | podgląd</div>   <!-- 2 kolumny od 900 px: ustawienia 320–370 px + podgląd -->
+<div class="card">…</div>                  <!-- panel: czarna linia u góry, bez tła i ramki -->
+<div class="uwaga"><b>Uwaga.</b> …</div>   <!-- notka: blady róż, różowa krawędź z lewej -->
+<div class="uklad">panel | podgląd</div>   <!-- od 900 px: ustawienia 320 px | praca, między nimi różowa linia -->
 <div class="kafle">
   <a class="kafel" href="…"><svg …/><span><b>Tytuł</b><small>Co robi, jednym zdaniem.</small></span></a>
 </div>
 ```
-Ikony kafli: SVG liniowe, `viewBox="0 0 56 56"`, kontur w `--atrament`, jeden akcent z klasą `.r` w fuksji.
+Kafle poza ekranem startowym to komórki tabeli z różowych linii, bez cieni i zaokrągleń. Zaznaczony kafel (`aria-pressed="true"`, `.on`): tło `--tiul`. Ikony w kafelkach: kontur w `--roz-linia`, akcent `.r` w `--atrament`. Lepiej niż ikona: miniatura prawdziwego wyniku.
 
-### Centymetr krawiecki (postęp)
-Pasek postępu to centymetr krawiecki ze szpilką.
+Podglądy i płótna (`canvas`, rysunki SVG) zostają na białym tle `#fff`, także w trybie ciemnym, żeby kolory projektów były prawdziwe.
+
+### Miarka (postęp)
+Pasek postępu to miarka: czarna linia u góry, kreska co działkę, dłuższa co piątą, przebyta część jako różowy pasek, znacznik jako czarna pionowa kreska.
 ```html
 <div class="tasma" style="--wartosc:.4" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="12" aria-label="Postęp">
   <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i><i>15</i><i>20</i><i>25</i><i>30</i></span>
   <span class="tasma-szpilka" aria-hidden="true"></span>
 </div>
 ```
-`--wartosc` od 0 do 1. `--dzialki` (domyślnie 30) to liczba długich kresek.
+`--wartosc` od 0 do 1. `--dzialki` (domyślnie 30) to liczba krótkich kresek; długa jest co piątą.
 
 ### Pusty stan
 ```html
 <div class="pusto"><strong>Tu pojawi się paleta</strong>Najpierw wybierz zdjęcie.</div>
 ```
-(`.empty` działa tak samo.) Pusty stan mówi, co zrobić, a nie że czegoś brakuje.
+(`.empty` działa tak samo.) Przerywana różowa ramka. Pusty stan mówi, co zrobić, a nie że czegoś brakuje.
 
 ### Komunikat (toast)
 ```html
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 ```
-Pokaż klasą `.on` (albo `.show`), schowaj po ~2 s. Tekst nazywa wynik tym samym słowem co przycisk: „Pobierz PNG” → „Pobrano PNG”.
+Czarny prostokąt. Pokaż klasą `.on` (albo `.show`), schowaj po ok. 2 s. Tekst nazywa wynik tym samym słowem co przycisk: „Pobierz PNG” → „Pobrano PNG”.
 
 ### Tabele, drobne
-`table` ostylowane globalnie. `.male`: drobny tekst drugorzędny. `.wynik`: duża liczba Bodoni. `.ukryj`: ukrycie. `.sr`: tylko dla czytnika ekranu.
+`table` ostylowane globalnie: nagłówek 700 z czarną linią 2 px, wiersze rozdzielone różową linią 1 px, liczby tabelaryczne (`td.liczba` wyrównuje do prawej). Tabela nie stoi w karcie. `.male`: drobny tekst drugorzędny. `.wynik`: duża liczba Extra Condensed. `.ukryj`: ukrycie. `.sr`: tylko dla czytnika ekranu.
+
+## Ekran startowy
+
+`index.html` nie ma belki reklamowej. Poziomo dwie kolumny: wąska (372 px) z dniem, szeroka ze spisem wszystkich narzędzi. Pionowo ta sama treść leży w pasie u góry, spis pod nim. Całość mieści się na jednym ekranie w obu orientacjach: wiersze spisu dzielą wolną wysokość (`flex`), a sekcja dostaje udział równy liczbie wierszy (`style="--n:6"`).
+
+- Lewa kolumna: znak „Pracownia”, wyzwanie dnia (jedyna żółć na ekranie, kolor dnia jako pasek przy prawej krawędzi), plan na 30 dni z miarką, inspiracja dnia, skróty „Otwórz w” i jedno zdanie o plikach. Na dole rysunek wykroju.
+- Spis: `.sekcja > h2` to nazwa grupy w lewej kolumnie, `.kafel` to wiersz: nazwa, opis w jednym zdaniu, formaty plików (`.pliki > i`), miniatura wyniku (`.probka`).
+- Nowe narzędzie to nowy wiersz w odpowiedniej sekcji (podbij `--n`):
+```html
+<a class="kafel" href="nowe.html">
+  <span><b>Nazwa</b><small>Co robi, jednym zdaniem do ok. 60 znaków.</small></span>
+  <span class="pliki"><i>PNG</i></span>
+  <span class="probka">miniatura wyniku: SVG w kresce .m (róż) / .k (czerń) albo krótka liczba</span>
+</a>
+```
 
 ## Jedyny głośny element
 
-**Belka różowej satyny ze strony startowej** (`index.html`, `.hero`): satyna z połyskiem, który raz przesuwa się po tkaninie przy otwarciu, dolny brzeg cięty nożycami zygzakowymi, na niej znak „Pracownia” kursywą Bodoni i trzy sylwetki (przód, bok, tył) rysowane kredą, z liniami ramion, biustu, talii i bioder. Sylwetki pochodzą z tego samego kodu co generator sylwetki.
+**Rysunek wykroju**: przód i tył spódnicy nachodzące na siebie, w trzech rodzajach kreski (ciągła, przerywana, kreska-kropka dla rozmiarów 36, 38, 40), z nitką prostą i numerami części. Stoi na dole lewej kolumny ekranu startowego i znika pod jej krawędzią. Bez niego układ zamienia się w suchą tabelkę, więc go nie usuwaj. Na stronach narzędzi może się pojawić w pustym stanie, w kresce `--roz-linia`.
 
-Na pozostałych stronach satyna pojawia się tylko jako cienki pasek u góry (robi to `body` w CSS). **Nie kopiuj belki satyny na inne strony.** Narzędzia mają być spokojne: papier, karty, fuksja tylko tam, gdzie jest działanie.
-
-Drugi, cichy motyw systemu to **centymetr krawiecki** jako pasek postępu (`.tasma`) i **ścieg** pod aktywną zakładką.
+Drugi, cichy motyw to **miarka** jako pasek postępu (`.tasma`) i główka suwaka.
 
 ## Tak / nie
 
 Tak:
-- Fuksja tylko na rzeczach, które się klika albo które są zaznaczone. Reszta to papier, biel, tiul i atrament.
-- Jeden przycisk główny na grupę, reszta `.alt` albo `.cichy`.
-- Wszystko, co się dotyka, ma co najmniej 44 px.
-- Fokus z klawiatury jest widoczny (robi to CSS, nie wyłączaj go).
-- Podglądy i płótna (`canvas`, rysunki SVG) na białym tle `#fff`, żeby kolory były prawdziwe, także w trybie ciemnym.
+- Róż jako tusz: linie, znak, rysunki, podkreślenia linków, duże nazwy. Nigdy jako tło strony ani wypełnienie przycisku w spoczynku.
+- `#FF2E93` (`--roz-linia`) tylko na liniach i tekście od 24 px. Mniejszy różowy tekst zawsze w `--fuksja` (`#D6006E`).
+- Przycisk główny jest czarny. Jeden na grupę, reszta `.alt` albo `.cichy`.
+- Żółta kreda raz na ekran: wyzwanie dnia na starcie, aktywna zakładka na stronie narzędzia.
+- Prawdziwy wynik narzędzia zamiast ikony.
+- Wszystko, co się dotyka, ma co najmniej 44 px. Fokus z klawiatury jest widoczny (robi to CSS, nie wyłączaj go).
 
 Nie:
-- Żadnych etykiet WIELKIMI LITERAMI z rozstrzelonymi literami nad nagłówkami.
+- Żadnych gradientów (także „satyny”), cieni i zaokrągleń.
+- Żadnej żółci w więcej niż jednym miejscu na ekranie.
+- Żadnych etykiet WIELKIMI LITERAMI z rozstrzelonymi literami nad nagłówkami. Skróty formatów (PNG, PDF) to nie etykiety.
 - Żadnych ciągów „A · B · C” w interfejsie. Pisz zdaniem albo przecinkami.
 - Żadnej strzałki „→” doklejanej do przycisków i linków.
 - Żadnego wyróżniania jednego słowa w nagłówku kursywą lub kolorem.
 - Żadnych numerów 01 / 02 / 03, chyba że treść naprawdę jest kolejnością (np. dni planu).
-- Żadnych nowych kolorów, gradientów i cieni poza tokenami. Żadnych emoji w interfejsie.
+- Żadnych nowych kolorów poza tokenami. Żadnych emoji w interfejsie.
+- Żadnego ruchu samoczynnego i animacji wejścia.
 - Żadnych zewnętrznych zasobów w czasie działania (fonty, skrypty, obrazy). Wszystko lokalnie i w `sw.js`.
 - Żadnych imion ani danych osobowych w plikach (repozytorium jest publiczne).
 
@@ -211,6 +243,7 @@ Nie:
 - Po polsku, zdania od wielkiej litery, bez wielkich liter w środku („Tabela rozmiarów”, nie „Tabela Rozmiarów”).
 - Zwykłe czasowniki w trybie rozkazującym na przyciskach: „Pobierz PNG”, „Dodaj rysunek”, „Wyczyść postęp”. Nie „Zatwierdź”, nie „OK”.
 - Ta sama czynność ma tę samą nazwę wszędzie: przycisk, komunikat, podpowiedź.
+- Opis narzędzia w spisie: jedno zdanie, rzeczowo, co dostaniesz. Bez sloganów.
 - Lead pod tytułem: co zrobisz i co dostaniesz, jedno lub dwa zdania.
 - Błąd mówi, co się stało i jak to naprawić: „Ten plik to nie obraz. Wybierz PNG albo JPG.” Bez przepraszania.
 - Pusty stan zaprasza do działania: „Najpierw wybierz zdjęcie.”
