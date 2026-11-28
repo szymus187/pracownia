@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moodboard</title>
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
+.wrap.szeroko{max-width:1400px}
+.tablice{display:flex;gap:var(--o-3);overflow-x:auto;padding:var(--o-1) var(--o-1) var(--o-3);margin:0 calc(-1 * var(--o-1));-webkit-overflow-scrolling:touch}
+.tablica-kafel{flex:0 0 auto;display:grid;gap:6px;width:148px;padding:6px;border-radius:var(--r-m);border:1px solid var(--nitka);background:var(--biel);
+  color:var(--atrament);font:500 var(--t-xs)/1.25 var(--bezszeryf);text-align:left;cursor:pointer}
+.tablica-kafel[aria-current="true"]{border-color:var(--fuksja);box-shadow:0 0 0 1px var(--fuksja)}
+.tablica-kafel .min{display:grid;place-items:center;height:96px;border-radius:var(--r-s);background:var(--tiul);overflow:hidden}
+.tablica-kafel img{max-width:100%;max-height:96px;display:block;background:#fff}
+.tablica-kafel small{color:var(--atrament-2);font-weight:400}
+.tablica-kafel.nowa .min{border:1.5px dashed var(--nitka-mocna);background:transparent;font-size:var(--t-s);color:var(--fuksja)}
+.nowa-forma{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:center;margin-top:var(--o-3)}
+
+.mb{display:grid;gap:var(--o-5);margin-top:var(--o-5)}
+.mb>*{min-width:0}
+@media (min-width:1000px){.mb{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
+.narzedzia-pas{display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center;margin:0 0 var(--o-3)}
+.narzedzia-pas .historia{display:flex;gap:2px;margin-left:auto}
+.plik-btn{position:relative;overflow:hidden}
+.plik-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.tkaniny-pas{display:flex;gap:var(--o-2);overflow-x:auto;padding:var(--o-2) 0 var(--o-3);-webkit-overflow-scrolling:touch}
+.tkanina-btn{flex:0 0 auto;display:grid;gap:4px;justify-items:center;width:84px;padding:6px 4px;border-radius:var(--r-s);border:1px solid var(--nitka);
+  background:var(--biel);color:var(--atrament);font:500 12px/1.2 var(--bezszeryf);cursor:pointer}
+.tkanina-btn i{display:block;width:56px;height:56px;border-radius:4px;background-size:cover;background-color:#fff}
+.scena{position:relative;display:grid;place-items:center;min-height:320px;padding:var(--o-3);border-radius:var(--r-m);
+  background:var(--tiul);border:1px solid var(--nitka)}
+.scena.nad{border-color:var(--fuksja);box-shadow:0 0 0 2px var(--fuksja)}
+#plotno{display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:var(--cien-2);background:#fff}
+.scena .pusto{position:absolute;inset:var(--o-6);min-height:0;pointer-events:none;border:0;background:transparent}
+.scena .pusto strong{color:inherit}
+.panel{display:grid;gap:var(--o-4)}
+.panel .card{padding:var(--o-4)}
+.panel h3{margin:0 0 var(--o-3)}
+.panel .przyciski{margin:var(--o-3) 0 0;gap:var(--o-2)}
+.siatka2{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-2)}
+.kolory-wybor{display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center}
+.probka-btn{width:var(--dotyk);height:var(--dotyk);border-radius:var(--r-s);border:1px solid var(--nitka-mocna);cursor:pointer;padding:0}
+.probka-btn[aria-pressed="true"]{box-shadow:0 0 0 3px var(--biel),0 0 0 5px var(--fuksja)}
+.warstwy{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:260px;overflow:auto}
+.warstwy button{width:100%;min-height:var(--dotyk);display:flex;gap:var(--o-2);align-items:center;padding:0 var(--o-3);border:0;border-radius:var(--r-s);
+  background:transparent;color:var(--atrament);font:400 var(--t-s)/1.2 var(--bezszeryf);text-align:left;cursor:pointer}
+.warstwy button:hover{background:var(--tiul)}
+.warstwy button[aria-current="true"]{background:var(--tiul);font-weight:500}
+.warstwy i{flex:0 0 auto;width:24px;height:24px;border-radius:4px;border:1px solid var(--nitka);background:#fff center/cover}
+.warstwy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paleta{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--o-2);margin-top:var(--o-3)}
+.paleta div{border-radius:var(--r-s);overflow:hidden;border:1px solid var(--nitka);background:var(--biel);font-size:12px;line-height:1.25}
+.paleta i{display:block;height:44px}
+.paleta span{display:block;padding:4px 6px;color:var(--atrament)}
+.paleta small{display:block;padding:0 6px 6px;color:var(--atrament-2)}
+.pole-wiersz{display:flex;gap:var(--o-2);align-items:end}
+.pole-wiersz .pole{flex:1}
+label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--dotyk);font-size:var(--t-s)}
+</style>
+</head>
+<body>
+<div class="wrap szeroko">
+  <header class="naglowek">
+    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+    <h1>Moodboard</h1>
+    <p class="lead">Układaj zdjęcia, notatki, próbki kolorów i tkanin palcem albo Pencilem. Dostaniesz plik PNG do druku na A3 i paletę z tablicy.</p>
+  </header>
+
+  <section class="card" aria-labelledby="hTablice">
+    <h3 id="hTablice" style="margin-top:0">Twoje tablice</h3>
+    <div class="tablice" id="tablice"></div>
+    <div class="nowa-forma ukryj" id="nowaForma">
+      <div class="seg" role="group" aria-label="Format nowej tablicy" id="nowyFormat"></div>
+      <button class="btn mala" id="utworz" type="button">Utwórz tablicę</button>
+      <button class="btn cichy mala" id="anulujNowa" type="button">Anuluj</button>
+    </div>
+  </section>
+
+  <div class="mb">
+    <div>
+      <div class="narzedzia-pas" role="toolbar" aria-label="Dodaj na tablicę">
+        <label class="btn mala plik-btn">Dodaj zdjęcie<input id="plik" type="file" accept="image/*" multiple></label>
+        <button class="btn alt mala" id="dodajTekst" type="button">Dodaj tekst</button>
+        <label class="btn alt mala plik-btn">Dodaj kolor<input id="nowyKolor" type="color" value="#E8B4BC" aria-label="Kolor nowej próbki"></label>
+        <button class="btn alt mala" id="dodajTkanine" type="button" aria-expanded="false" aria-controls="tkaninyPas">Dodaj tkaninę</button>
+        <button class="btn alt mala" id="dodajSzpilke" type="button">Dodaj szpilkę</button>
+        <span class="historia">
+          <button class="btn cichy mala" id="cofnij" type="button" disabled>Cofnij</button>
+          <button class="btn cichy mala" id="ponow" type="button" disabled>Ponów</button>
+        </span>
+      </div>
+      <div class="tkaniny-pas ukryj" id="tkaninyPas" aria-label="Próbki tkanin"></div>
+      <div class="scena" id="scena">
+        <canvas id="plotno" aria-label="Tablica moodboardu" role="img"></canvas>
+        <div class="pusto" id="pusto"><strong>Tu powstanie moodboard</strong>Dodaj zdjęcie, tekst, kolor albo tkaninę. Zdjęcie możesz też wkleić albo przeciągnąć na tablicę.</div>
+      </div>
+      <p class="male" style="margin-top:var(--o-3)">Jednym palcem albo Pencilem przesuwasz element. Dwoma palcami powiększasz i obracasz. Kółko w rogu zmienia rozmiar, kółko nad elementem obraca. Linie pomocnicze przyciągają do środka i krawędzi.</p>
+    </div>
+
+    <aside class="panel" aria-label="Ustawienia">
+      <section class="card" id="panelEl">
+        <h3 id="elTytul">Zaznaczony element</h3>
+        <div id="elPusto" class="male">Dotknij elementu na tablicy, żeby go zmienić.</div>
+        <div id="elTresc" class="ukryj">
+          <div id="elTekst" class="ukryj">
+            <label class="pole"><span>Tekst</span><textarea id="tekst" rows="3"></textarea></label>
+            <div class="seg" role="group" aria-label="Krój" id="kroj" style="margin-top:var(--o-3)">
+              <button type="button" data-v="szeryf" aria-pressed="true" style="font-family:var(--szeryf)">Bodoni</button>
+              <button type="button" data-v="kursywa" aria-pressed="false" style="font-family:var(--szeryf);font-style:italic">Kursywa</button>
+              <button type="button" data-v="bezszeryf" aria-pressed="false">Jost</button>
+            </div>
+            <div class="seg" role="group" aria-label="Wyrównanie" id="wyrownanie" style="margin-top:var(--o-2)">
+              <button type="button" data-v="left" aria-pressed="true">Do lewej</button>
+              <button type="button" data-v="center" aria-pressed="false">Do środka</button>
+            </div>
+            <div class="kolory-wybor" id="kolorTekstu" style="margin-top:var(--o-3)" role="group" aria-label="Kolor tekstu"></div>
+          </div>
+          <div id="elKolor" class="ukryj">
+            <div class="pole-wiersz">
+              <label class="pole"><span>Kolor</span><input type="text" id="kolorHex" maxlength="7" autocomplete="off" spellcheck="false"></label>
+              <input type="color" id="kolorWybor" aria-label="Wybierz kolor">
+            </div>
+            <label class="pole" style="margin-top:var(--o-3)"><span>Nazwa</span><input type="text" id="kolorNazwa"></label>
+            <p class="male" id="kolorPodpowiedz" style="margin:6px 0 0"></p>
+          </div>
+          <div id="elTkanina" class="ukryj">
+            <div class="pole-wiersz">
+              <label class="pole"><span>Podpis</span><input type="text" id="tkaninaPodpis"></label>
+              <input type="color" id="tkaninaKolor" aria-label="Kolor tkaniny">
+            </div>
+          </div>
+          <div id="elObraz" class="ukryj">
+            <label class="check"><input type="checkbox" id="ramka"> Biała ramka z cieniem</label>
+          </div>
+          <div id="elSzpilka" class="ukryj">
+            <div class="kolory-wybor" id="kolorSzpilki" role="group" aria-label="Kolor łebka"></div>
+          </div>
+          <label class="suwak" style="margin-top:var(--o-3)"><span>Rozmiar <output id="rozmiarWyj">100%</output></span>
+            <input type="range" id="rozmiar" min="10" max="400" step="1" value="100"></label>
+          <label class="suwak"><span>Obrót <output id="obrotWyj">0°</output></span>
+            <input type="range" id="obrot" min="-180" max="180" step="1" value="0"></label>
+          <div class="siatka2" style="margin-top:var(--o-3)">
+            <button class="btn alt mala" type="button" data-warstwa="wierzch">Na wierzch</button>
+            <button class="btn alt mala" type="button" data-warstwa="spod">Na spód</button>
+            <button class="btn alt mala" type="button" data-warstwa="wyzej">Wyżej</button>
+            <button class="btn alt mala" type="button" data-warstwa="nizej">Niżej</button>
+          </div>
+          <div class="przyciski">
+            <button class="btn alt mala" type="button" id="duplikuj">Duplikuj</button>
+            <button class="btn cichy mala" type="button" id="usun">Usuń element</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Warstwy</h3>
+        <ol class="warstwy" id="warstwy" aria-label="Warstwy od góry"></ol>
+        <p class="male ukryj" id="warstwyPusto" style="margin:0">Pierwszy dodany element pojawi się tutaj.</p>
+      </section>
+
+      <section class="card">
+        <h3>Tablica</h3>
+        <label class="pole"><span>Nazwa</span><input type="text" id="nazwa" maxlength="60"></label>
+        <div style="margin-top:var(--o-3)">
+          <span class="eyebrow">Format</span>
+          <div class="seg" role="group" aria-label="Format tablicy" id="format" style="margin-top:6px"></div>
+        </div>
+        <div style="margin-top:var(--o-3)">
+          <span class="eyebrow">Tło</span>
+          <div class="kolory-wybor" id="tlo" role="group" aria-label="Tło tablicy" style="margin-top:6px"></div>
+        </div>
+        <div class="przyciski">
+          <button class="btn alt mala" type="button" id="duplikujTablice">Duplikuj tablicę</button>
+          <button class="btn cichy mala" type="button" id="usunTablice">Usuń tablicę</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Paleta z tablicy</h3>
+        <p class="male" style="margin:0">Kolory liczone ze wszystkiego, co leży na tablicy, bez tła.</p>
+        <div class="przyciski"><button class="btn alt mala" type="button" id="wyciagnij">Wyciągnij paletę z tablicy</button></div>
+        <div id="paletaWynik" class="ukryj">
+          <div class="paleta" id="paleta"></div>
+          <div class="przyciski">
+            <button class="btn alt mala" type="button" id="paletaNaTablice">Dodaj próbki na tablicę</button>
+            <button class="btn cichy mala" type="button" id="paletaDoKolekcji">Przenieś do planu kolekcji</button>
+            <a class="btn cichy mala" id="paletaKolory" href="kolory.html">Otwórz w Kolorach</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Eksport</h3>
+        <div class="seg" role="group" aria-label="Rozdzielczość" id="jakosc">
+          <button type="button" data-v="druk" aria-pressed="true">Do druku</button>
+          <button type="button" data-v="ekran" aria-pressed="false">Lżejszy plik</button>
+        </div>
+        <p class="male" id="eksportInfo" style="margin:var(--o-2) 0 0"></p>
+        <label class="check"><input type="checkbox" id="oryginaly"> Zachowuj oryginały zdjęć (ostrzejszy druk, więcej miejsca)</label>
+        <div class="przyciski"><button class="btn" type="button" id="eksport">Zapisz PNG</button></div>
+        <div class="przyciski" data-aplikacje="procreate,canva,goodnotes"></div>
+        <p class="male" id="miejsce" style="margin:0"></p>
+      </section>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="kolory-nazwy.js"></script>
+<script src="vendor/color-thief-3.5.0/color-thief.global.js"></script>
+<script src="aplikacje.js"></script>
+<script>
+'use strict';
+(function () {
+  const $ = id => document.getElementById(id);
+  const K = window.KoloryNazwy || null;
+  const CT = (window.ColorThief && typeof window.ColorThief.getPaletteSync === 'function') ? window.ColorThief : null;
+
+  /* ---------- stałe ---------- */
+  // Safari na iPadzie nie narysuje płótna większego niż 4096 × 4096 = 16 777 216 pikseli (toBlob zwraca wtedy null).
+  const LIMIT_PX = 16777216;
+  const MAX_BOK = 2400;       // zdjęcia zapisane na urządzeniu: dłuższy bok najwyżej 2400 px
+  const PODGLAD_BOK = 1200;   // kopia do rysowania na ekranie
+  const LW = 1200;            // szerokość tablicy w jednostkach logicznych (wysokość z proporcji)
+  const SZABLONY = {
+    a3: { nazwa: 'A3 poziomo', ratio: 420 / 297, mm: [420, 297] },
+    a4: { nazwa: 'A4 pion', ratio: 210 / 297, mm: [210, 297] },
+    ig: { nazwa: 'Instagram 4:5', ratio: 4 / 5, px: [1080, 1350] },
+    ipad: { nazwa: 'iPad', ratio: 2360 / 1640, px: [2360, 1640] },
+  };
+  const TLA = [['#FFFFFF', 'Biel'], ['#F7F1E8', 'Kość słoniowa'], ['#FBEEF2', 'Różowy papier'], ['#E9E4DE', 'Len'], ['#2B0D1E', 'Oberżyna'], ['#111111', 'Czerń']];
+  const KOLORY_TEKSTU = [['#2B0D1E', 'Oberżyna'], ['#111111', 'Czerń'], ['#FFFFFF', 'Biel'], ['#B0125B', 'Fuksja'], ['#74495E', 'Śliwka']];
+  const SZPILKI = [['#C8175E', 'Fuksja'], ['#F3EEE6', 'Perła'], ['#C9A44C', 'Złoto'], ['#1E1A1C', 'Czerń'], ['#2F6FB0', 'Błękit']];
+  // [id, plik, nazwa, kolor domyślny]; tekstury są szare i mieszają się z kolorem jak w tkaniny.html
+  const TEKSTURY = [
+    ['denim', 'denim.jpg', 'Denim', '#3E5A80'], ['len', 'len.jpg', 'Len', '#D9CBB0'], ['tweed', 'tweed.jpg', 'Tweed', '#8A7A6A'], ['sztruks', 'sztruks.jpg', 'Sztruks', '#8B5A3C'],
+    ['satyna-blask', 'satyna-blask.jpg', 'Satyna', '#B3245A'], ['dzianina-gladka', 'dzianina-gladka.jpg', 'Dzianina', '#C9C2BC'], ['skora', 'skora.jpg', 'Skóra', '#2A1E1A'],
+    ['futro', 'futro.jpg', 'Futro', '#C8B29A'], ['koronka', 'koronka.png', 'Koronka', '#F3EEE6'], ['tiul', 'tiul.png', 'Tiul', '#F6C6D0'],
+  ];
+  const trybTekstury = id => id === 'satyna-blask' ? 'screen' : (id === 'tiul' || id === 'koronka') ? 'source-over' : 'multiply';
+  const LS_BIEZACA = 'pracownia-moodboard-biezaca', LS_UST = 'pracownia-moodboard-ust', LS_DO_KOLEKCJI = 'pracownia-kolekcja-paleta-z-tablicy';
+
+  const czytaj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const pisz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const ust = Object.assign({ jakosc: 'druk', oryginaly: false, format: 'a3' }, czytaj(LS_UST, {}));
+  const noweId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const slug = s => (s || 'moodboard').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'moodboard';
+  const norm = h => { const c = K ? K.hexNaRgb(h) : (/^#?[0-9a-f]{6}$/i.test(h) ? 1 : null); if (!c) return null; let s = String(h).trim().replace(/^#/, ''); if (s.length === 3) s = s.split('').map(x => x + x).join(''); return '#' + s.toUpperCase(); };
+  const nazwaKoloru = hex => (K && K.najblizszy(hex)) ? K.najblizszy(hex).nazwa : hex;
+
+  let toastT = 0;
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200); }
+
+  /* ---------- IndexedDB: tablice i zdjęcia zostają na urządzeniu ---------- */
+  let db = null;
+  function otworzBaze() {
+    return new Promise((res, rej) => {
+      if (!window.indexedDB) return rej(new Error('brak IndexedDB'));
+      const r = indexedDB.open('pracownia-moodboard', 1);
+      r.onupgradeneeded = () => { for (const s of ['tablice', 'obrazy']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  function op(store, tryb, fn) {
+    return new Promise((res, rej) => {
+      if (!db) return res(tryb === 'readonly' ? undefined : null);
+      const tx = db.transaction(store, tryb); const s = tx.objectStore(store); const r = fn(s);
+      tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+  }
+  const dbGet = (s, id) => op(s, 'readonly', x => x.get(id));
+  const dbAll = s => op(s, 'readonly', x => x.getAll());
+  const dbPut = (s, v) => op(s, 'readwrite', x => x.put(v));
+  const dbDel = (s, id) => op(s, 'readwrite', x => x.delete(id));
+
+  /* ---------- obrazy ---------- */
+  const obrazy = new Map();    // id → {src (płótno podglądu), w, h}
+  const tekstury = new Map();  // id → HTMLImageElement
+  const pamiecObrazow = new Map(); // gdy nie ma IndexedDB (tryb prywatny): tylko do końca sesji
+
+  function dekoduj(blob) {
+    if (window.createImageBitmap) return createImageBitmap(blob).catch(() => dekodujImg(blob));
+    return dekodujImg(blob);
+  }
+  function dekodujImg(blob) {
+    return new Promise((res, rej) => {
+      const u = URL.createObjectURL(blob); const img = new Image();
+      img.onload = () => { res(img); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+      img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('to nie obraz')); };
+      img.src = u;
+    });
+  }
+  const zamknij = b => { if (b && b.close) b.close(); };
+  function doBloba(c, typ, q) { return new Promise(res => { try { c.toBlob(b => res(b), typ, q); } catch (e) { res(null); } }); }
+  function zmniejsz(src, w, h, bok) {
+    const s = Math.min(1, bok / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+    return c;
+  }
+  async function zapisanyObraz(id) {
+    const r = pamiecObrazow.get(id) || await dbGet('obrazy', id).catch(() => null);
+    return r || null;
+  }
+  async function wczytajObraz(id) {
+    if (obrazy.has(id)) return obrazy.get(id);
+    const r = await zapisanyObraz(id); if (!r) return null;
+    try {
+      const bmp = await dekoduj(new Blob([r.buf], { type: r.typ }));
+      const src = zmniejsz(bmp, r.w, r.h, PODGLAD_BOK); zamknij(bmp);
+      const o = { src, w: r.w, h: r.h }; obrazy.set(id, o); return o;
+    } catch (e) { return null; }
+  }
+  function wczytajTeksture(id) {
+    if (tekstury.has(id)) return Promise.resolve(tekstury.get(id));
+    const t = TEKSTURY.find(x => x[0] === id); if (!t) return Promise.resolve(null);
+    return new Promise(res => { const img = new Image(); img.onload = () => { tekstury.set(id, img); res(img); }; img.onerror = () => res(null); img.src = 'tekstury/' + t[1]; });
+  }
+
+  /* ---------- stan ---------- */
+  let tablice = [];   // wszystkie tablice
+  let T = null;       // bieżąca
+  let zazn = null;    // id zaznaczonego elementu
+  let historia = [], przyszlosc = [];
+  const wym = () => ({ W: LW, H: Math.round(LW / SZABLONY[T.szablon].ratio) });
+  const el = id => T.el.find(e => e.id === id);
+
+  function nowaTablica(szablon, nazwa) {
+    return { id: noweId(), nazwa: nazwa || 'Moodboard ' + (tablice.length + 1), szablon: szablon || 'a3', tlo: '#FFFFFF', el: [], zmiana: Date.now(), utw: Date.now(), miniatura: '' };
+  }
+
+  /* ---------- tekst ---------- */
+  const mctx = document.createElement('canvas').getContext('2d');
+  function fontTekstu(e) {
+    if (e.kroj === 'bezszeryf') return `${e.waga || 400} ${e.rozmiar}px Jost, "Avenir Next", sans-serif`;
+    return `${e.kroj === 'kursywa' ? 'italic ' : ''}400 ${e.rozmiar}px "Bodoni Moda", "Bodoni 72", Didot, serif`;
+  }
+  function linieTekstu(ctx, e) {
+    ctx.font = fontTekstu(e); const out = [];
+    for (const akapit of String(e.tekst || ' ').split('\n')) {
+      let l = '';
+      for (const s of akapit.split(/ +/)) {
+        const t = l ? l + ' ' + s : s;
+        if (l && ctx.measureText(t).width > e.w) { out.push(l); l = s; } else l = t;
+      }
+      out.push(l);
+    }
+    return out;
+  }
+  function przeliczTekst(e) { const n = linieTekstu(mctx, e).length; e.h = Math.round(n * e.rozmiar * 1.22 + e.rozmiar * 0.35); }
+
+  /* ---------- rysowanie (to samo dla ekranu, miniatury i PNG do druku) ---------- */
+  function cien(ctx, k, blur, dy, a) { ctx.shadowColor = `rgba(40,10,25,${a})`; ctx.shadowBlur = blur * k; ctx.shadowOffsetY = dy * k; ctx.shadowOffsetX = 0; }
+  function bezCienia(ctx) { ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
+  function ciemniej(hex, f) { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return 'rgb(' + c.map(v => Math.round(v * f)).join(',') + ')'; }
+  function zygzak(ctx, x, y, w, h, z) {
+    const nx = Math.max(4, Math.round(w / z)), ny = Math.max(4, Math.round(h / z)), dx = w / nx, dy = h / ny, g = z * 0.45;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    for (let i = 0; i < nx; i++) { ctx.lineTo(x + dx * (i + 0.5), y + g); ctx.lineTo(x + dx * (i + 1), y); }
+    for (let i = 0; i < ny; i++) { ctx.lineTo(x + w - g, y + dy * (i + 0.5)); ctx.lineTo(x + w, y + dy * (i + 1)); }
+    for (let i = nx; i > 0; i--) { ctx.lineTo(x + dx * (i - 0.5), y + h - g); ctx.lineTo(x + dx * (i - 1), y + h); }
+    for (let i = ny; i > 0; i--) { ctx.lineTo(x + g, y + dy * (i - 0.5)); ctx.lineTo(x, y + dy * (i - 1)); }
+    ctx.closePath();
+  }
+  function tekstWPasie(ctx, t, x, y, maxW, font, rozm) {
+    let r = rozm; ctx.font = font(r);
+    while (r > 6 && ctx.measureText(t).width > maxW) { r -= 0.5; ctx.font = font(r); }
+    ctx.fillText(t, x, y);
+  }
+  function rysujElement(ctx, e, k, zrodlo) {
+    ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.rot || 0);
+    const w = e.w, h = e.h;
+    if (e.typ === 'obraz') {
+      if (e.ramka) {
+        const p = Math.min(w, h) * 0.045;
+        cien(ctx, k, 14, 4, 0.22); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-w / 2 - p, -h / 2 - p, w + 2 * p, h + 2 * p); bezCienia(ctx);
+      }
+      if (zrodlo) ctx.drawImage(zrodlo, -w / 2, -h / 2, w, h);
+      else { ctx.fillStyle = '#EDE6EA'; ctx.fillRect(-w / 2, -h / 2, w, h); }
+    } else if (e.typ === 'tekst') {
+      const linie = linieTekstu(ctx, e), lh = e.rozmiar * 1.22;
+      ctx.fillStyle = e.kolor || '#2B0D1E'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = e.wyr === 'center' ? 'center' : 'left';
+      const x = e.wyr === 'center' ? 0 : -w / 2;
+      linie.forEach((l, i) => ctx.fillText(l, x, -h / 2 + e.rozmiar * 1.02 + i * lh));
+    } else if (e.typ === 'kolor') {
+      const p = w * 0.07, ch = h * 0.7;
+      cien(ctx, k, 10, 3, 0.18); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-w / 2, -h / 2, w, h); bezCienia(ctx);
+      ctx.fillStyle = e.hex; ctx.fillRect(-w / 2 + p, -h / 2 + p, w - 2 * p, ch - p);
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = '#2B0D1E';
+      tekstWPasie(ctx, e.nazwa || e.hex, -w / 2 + p, -h / 2 + ch + w * 0.12, w - 2 * p, r => `500 ${r}px Jost, sans-serif`, w * 0.09);
+      ctx.fillStyle = '#74495E';
+      tekstWPasie(ctx, e.hex, -w / 2 + p, -h / 2 + ch + w * 0.225, w - 2 * p, r => `400 ${r}px Jost, sans-serif`, w * 0.072);
+    } else if (e.typ === 'tkanina') {
+      const zh = e.podpis ? h * 0.82 : h, z = w / 16;
+      cien(ctx, k, 10, 3, 0.2); zygzak(ctx, -w / 2, -h / 2, w, zh, z); ctx.fillStyle = e.kolor || '#DDDDDD'; ctx.fill(); bezCienia(ctx);
+      if (zrodlo) {
+        const pat = ctx.createPattern(zrodlo, 'repeat');
+        if (pat && pat.setTransform && window.DOMMatrix) pat.setTransform(new DOMMatrix().translate(-w / 2, -h / 2).scale((w * 0.55) / zrodlo.width));
+        ctx.save(); zygzak(ctx, -w / 2, -h / 2, w, zh, z); ctx.clip();
+        ctx.globalCompositeOperation = trybTekstury(e.tekstura); ctx.fillStyle = pat || '#DDD'; ctx.fillRect(-w / 2, -h / 2, w, zh);
+        ctx.restore();
+      }
+      if (e.podpis) {
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-w / 2 + w * 0.04, -h / 2 + zh + h * 0.015, w * 0.92, h * 0.15);
+        ctx.fillStyle = '#2B0D1E'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        tekstWPasie(ctx, e.podpis, 0, -h / 2 + zh + h * 0.09, w * 0.86, r => `500 ${r}px Jost, sans-serif`, w * 0.085);
+      }
+    } else if (e.typ === 'szpilka') {
+      const r = w / 2;
+      cien(ctx, k, 4, 2, 0.3);
+      ctx.strokeStyle = '#A9A2A6'; ctx.lineWidth = Math.max(1, w * 0.1); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w * 0.55, w * 1.6); ctx.stroke();
+      const g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.08, 0, 0, r);
+      g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.35, e.hex); g.addColorStop(1, ciemniej(e.hex, 0.6));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); bezCienia(ctx);
+    }
+    ctx.restore();
+  }
+  function zrodloPodgladu(e) {
+    if (e.typ === 'obraz') { const o = obrazy.get(e.img); return o ? o.src : null; }
+    if (e.typ === 'tkanina') return tekstury.get(e.tekstura) || null;
+    return null;
+  }
+  function rysujWszystko(ctx, k, bezTla) {
+    const { W, H } = wym();
+    ctx.save(); ctx.scale(k, k);
+    if (!bezTla) { ctx.fillStyle = T.tlo; ctx.fillRect(0, 0, W, H); }
+    for (const e of T.el) rysujElement(ctx, e, k, zrodloPodgladu(e));
+    ctx.restore();
+  }
+
+  /* ---------- płótno na ekranie ---------- */
+  const plotno = $('plotno'), pctx = plotno.getContext('2d');
+  let skala = 1, dpr = 1, prowadnice = [], klatka = 0;
+  function ulozPlotno() {
+    const scena = $('scena'); const { W, H } = wym();
+    const cs = getComputedStyle(scena); const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const maxW = Math.max(200, scena.clientWidth - pad);
+    const maxH = Math.max(300, Math.min(innerHeight * 0.78, innerHeight - 120));
+    const cssW = Math.floor(Math.min(maxW, maxH * W / H)), cssH = Math.round(cssW * H / W);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    plotno.style.width = cssW + 'px'; plotno.style.height = cssH + 'px';
+    plotno.width = Math.round(cssW * dpr); plotno.height = Math.round(cssH * dpr);
+    skala = cssW / W; rysuj();
+  }
+  function rysuj() { if (!klatka) klatka = requestAnimationFrame(() => { klatka = 0; rysujTeraz(); }); }
+  function fuksja() { return getComputedStyle(document.documentElement).getPropertyValue('--fuksja').trim() || '#B0125B'; }
+  function rysujTeraz() {
+    pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.clearRect(0, 0, plotno.width, plotno.height);
+    rysujWszystko(pctx, skala * dpr);
+    const { W, H } = wym(); const f = fuksja(), k = skala * dpr;
+    pctx.save(); pctx.scale(k, k);
+    pctx.strokeStyle = f; pctx.lineWidth = 1 / skala;
+    for (const p of prowadnice) { pctx.beginPath(); if (p.x != null) { pctx.moveTo(p.x, 0); pctx.lineTo(p.x, H); } else { pctx.moveTo(0, p.y); pctx.lineTo(W, p.y); } pctx.stroke(); }
+    const e = zazn && el(zazn);
+    if (e) {
+      const u = 1 / skala; const hw = Math.max(e.w, 20 * u) / 2, hh = Math.max(e.h, 20 * u) / 2;
+      pctx.translate(e.x, e.y); pctx.rotate(e.rot || 0);
+      pctx.setLineDash([6 * u, 4 * u]); pctx.lineWidth = 1.5 * u; pctx.strokeStyle = f;
+      pctx.strokeRect(-hw - 4 * u, -hh - 4 * u, hw * 2 + 8 * u, hh * 2 + 8 * u); pctx.setLineDash([]);
+      pctx.beginPath(); pctx.moveTo(0, -hh - 4 * u); pctx.lineTo(0, -hh - 30 * u); pctx.stroke();
+      for (const [x, y] of [[hw + 4 * u, hh + 4 * u], [0, -hh - 34 * u]]) {
+        pctx.beginPath(); pctx.arc(x, y, 11 * u, 0, Math.PI * 2); pctx.fillStyle = '#FFFFFF'; pctx.fill(); pctx.lineWidth = 2 * u; pctx.stroke();
+      }
+    }
+    pctx.restore();
+    const pu = $('pusto'); pu.classList.toggle('ukryj', T.el.length > 0);
+    // podpowiedź leży na tablicy (zawsze w kolorze tła tablicy), więc jej kolor zależy od tła, nie od motywu strony
+    const c = [1, 3, 5].map(i => parseInt(T.tlo.slice(i, i + 2), 16)), jasne = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 140;
+    pu.style.color = jasne ? '#74495E' : '#F3E3EA';
+  }
+
+  /* ---------- trafienia ---------- */
+  function lokalnie(e, x, y) { const c = Math.cos(-(e.rot || 0)), s = Math.sin(-(e.rot || 0)); const dx = x - e.x, dy = y - e.y; return [dx * c - dy * s, dx * s + dy * c]; }
+  function trafiony(x, y) {
+    const min = 44 / skala / 2;
+    for (let i = T.el.length - 1; i >= 0; i--) {
+      const e = T.el[i]; const [lx, ly] = lokalnie(e, x, y);
+      const hw = Math.max(e.w / 2, min), hh = Math.max(e.h / 2, min);
+      if (e.typ === 'szpilka') { if (Math.hypot(lx, ly) <= Math.max(e.w / 2, min)) return e; continue; }
+      if (Math.abs(lx) <= hw && Math.abs(ly) <= hh) return e;
+    }
+    return null;
+  }
+  function uchwyt(x, y) {
+    const e = zazn && el(zazn); if (!e) return null;
+    const u = 1 / skala, [lx, ly] = lokalnie(e, x, y), hw = Math.max(e.w, 20 * u) / 2, hh = Math.max(e.h, 20 * u) / 2, r = 24 * u;
+    if (Math.hypot(lx - (hw + 4 * u), ly - (hh + 4 * u)) < r) return 'skala';
+    if (Math.hypot(lx, ly + hh + 34 * u) < r) return 'obrot';
+    return null;
+  }
+  function obwiednia(e) {
+    const c = Math.abs(Math.cos(e.rot || 0)), s = Math.abs(Math.sin(e.rot || 0));
+    const bw = e.w * c + e.h * s, bh = e.w * s + e.h * c;
+    return { l: e.x - bw / 2, r: e.x + bw / 2, t: e.y - bh / 2, b: e.y + bh / 2, cx: e.x, cy: e.y };
+  }
+  function przyciagnij(e) {
+    const { W, H } = wym(); const prog = 8 / skala;
+    const xs = [0, W / 2, W], ys = [0, H / 2, H];
+    for (const o of T.el) { if (o.id === e.id) continue; const b = obwiednia(o); xs.push(b.l, b.cx, b.r); ys.push(b.t, b.cy, b.b); }
+    const b = obwiednia(e); prowadnice = [];
+    let najX = null; for (const [v, d] of [[b.l, b.l - e.x], [b.cx, 0], [b.r, b.r - e.x]]) for (const x of xs) { const r = x - v; if (Math.abs(r) < prog && (!najX || Math.abs(r) < Math.abs(najX.r))) najX = { r, x }; }
+    let najY = null; for (const [v] of [[b.t], [b.cy], [b.b]]) for (const y of ys) { const r = y - v; if (Math.abs(r) < prog && (!najY || Math.abs(r) < Math.abs(najY.r))) najY = { r, y }; }
+    if (najX) { e.x += najX.r; prowadnice.push({ x: najX.x }); }
+    if (najY) { e.y += najY.r; prowadnice.push({ y: najY.y }); }
+  }
+  function przyciagnijKat(a) {
+    const krok = Math.PI / 4, n = Math.round(a / krok);
+    return Math.abs(a - n * krok) < (4 * Math.PI / 180) ? n * krok : a;
+  }
+  const normKat = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+
+  /* ---------- gesty: palec, dwa palce, Pencil, mysz ---------- */
+  const palce = new Map();
+  let gest = null, zmieniono = false, ostatnieDotkniecie = { id: null, t: 0 };
+  function punkt(ev) { const r = plotno.getBoundingClientRect(); return [(ev.clientX - r.left) / skala, (ev.clientY - r.top) / skala]; }
+  function startJednym(p) {
+    const e = zazn && el(zazn);
+    const u = uchwyt(p[0], p[1]);
+    if (u && e) { gest = { tryb: u, e, x0: e.x, y0: e.y, w0: e.w, h0: e.h, r0: e.rozmiar, rot0: e.rot || 0, d0: Math.hypot(p[0] - e.x, p[1] - e.y), a0: Math.atan2(p[1] - e.y, p[0] - e.x) }; return; }
+    const t = trafiony(p[0], p[1]);
+    if (t) {
+      const teraz = performance.now();
+      if (ostatnieDotkniecie.id === t.id && teraz - ostatnieDotkniecie.t < 380 && t.typ === 'tekst') { zaznacz(t.id); setTimeout(() => $('tekst').focus(), 50); }
+      ostatnieDotkniecie = { id: t.id, t: teraz };
+      if (zazn !== t.id) zaznacz(t.id);
+      gest = { tryb: 'ruch', e: t, px: p[0], py: p[1], x0: t.x, y0: t.y };
+    } else { if (zazn) zaznacz(null); gest = null; }
+  }
+  function startDwoma() {
+    const [a, b] = [...palce.values()];
+    let e = zazn && el(zazn);
+    if (!e) { e = trafiony((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) || trafiony(a[0], a[1]) || trafiony(b[0], b[1]); if (e) zaznacz(e.id); }
+    if (!e) { gest = null; return; }
+    gest = { tryb: 'dwa', e, x0: e.x, y0: e.y, w0: e.w, h0: e.h, r0: e.rozmiar, rot0: e.rot || 0,
+      d0: Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])), a0: Math.atan2(b[1] - a[1], b[0] - a[0]), mx0: (a[0] + b[0]) / 2, my0: (a[1] + b[1]) / 2 };
+  }
+  function skaluj(e, g, s) {
+    const minW = e.typ === 'szpilka' ? 12 : 24;
+    s = Math.max(minW / g.w0, Math.min(s, 3000 / g.w0));
+    e.w = g.w0 * s;
+    if (e.typ === 'tekst') { e.rozmiar = Math.max(6, g.r0 * s); przeliczTekst(e); } else e.h = g.h0 * s;
+  }
+  plotno.addEventListener('pointerdown', ev => {
+    ev.preventDefault(); try { plotno.setPointerCapture(ev.pointerId); } catch (x) {}
+    palce.set(ev.pointerId, punkt(ev));
+    if (palce.size === 1) startJednym(palce.get(ev.pointerId)); else if (palce.size === 2) startDwoma();
+    rysuj();
+  });
+  plotno.addEventListener('pointermove', ev => {
+    if (!palce.has(ev.pointerId)) return;
+    ev.preventDefault(); palce.set(ev.pointerId, punkt(ev));
+    if (!gest) return;
+    const e = gest.e;
+    if (gest.tryb === 'ruch' && palce.size === 1) {
+      const p = palce.get(ev.pointerId); e.x = gest.x0 + p[0] - gest.px; e.y = gest.y0 + p[1] - gest.py; przyciagnij(e);
+    } else if (gest.tryb === 'dwa' && palce.size >= 2) {
+      const [a, b] = [...palce.values()];
+      skaluj(e, gest, Math.hypot(b[0] - a[0], b[1] - a[1]) / gest.d0);
+      e.rot = przyciagnijKat(normKat(gest.rot0 + Math.atan2(b[1] - a[1], b[0] - a[0]) - gest.a0));
+      e.x = gest.x0 + (a[0] + b[0]) / 2 - gest.mx0; e.y = gest.y0 + (a[1] + b[1]) / 2 - gest.my0;
+    } else if (gest.tryb === 'skala') {
+      const p = palce.get(ev.pointerId); skaluj(e, gest, Math.hypot(p[0] - e.x, p[1] - e.y) / Math.max(1, gest.d0));
+    } else if (gest.tryb === 'obrot') {
+      const p = palce.get(ev.pointerId); e.rot = przyciagnijKat(normKat(Math.atan2(p[1] - e.y, p[0] - e.x) + Math.PI / 2));
+    }
+    zmieniono = true; rysuj(); odswiezSuwaki();
+  });
+  function koniec(ev) {
+    if (!palce.has(ev.pointerId)) return;
+    palce.delete(ev.pointerId);
+    if (palce.size === 1 && gest && gest.tryb === 'dwa') {
+      const p = [...palce.values()][0]; gest = { tryb: 'ruch', e: gest.e, px: p[0], py: p[1], x0: gest.e.x, y0: gest.e.y };
+    } else if (palce.size === 0) {
+      gest = null; prowadnice = [];
+      if (zmieniono) { zmieniono = false; zatwierdz(); }
+      rysuj();
+    }
+  }
+  plotno.addEventListener('pointerup', koniec);
+  plotno.addEventListener('pointercancel', koniec);
+  plotno.addEventListener('lostpointercapture', koniec);
+  // Safari: gesty systemowe (powiększanie strony) nie mogą przejąć dwóch palców na tablicy
+  for (const t of ['gesturestart', 'gesturechange']) plotno.addEventListener(t, ev => ev.preventDefault());
+  plotno.addEventListener('contextmenu', ev => ev.preventDefault());
+
+  document.addEventListener('keydown', ev => {
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    const e = zazn && el(zazn);
+    if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); ev.shiftKey ? ponow() : cofnij(); return; }
+    if (!e) return;
+    const krok = ev.shiftKey ? 10 : 1;
+    const ruch = { ArrowLeft: [-krok, 0], ArrowRight: [krok, 0], ArrowUp: [0, -krok], ArrowDown: [0, krok] }[ev.key];
+    if (ruch) { ev.preventDefault(); e.x += ruch[0]; e.y += ruch[1]; zatwierdz(); rysuj(); }
+    else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); usunElement(); }
+  });
+
+  /* ---------- historia i zapis ---------- */
+  const migawka = () => JSON.stringify({ el: T.el, tlo: T.tlo, szablon: T.szablon });
+  let ostatnia = '';
+  function zatwierdz() {
+    const m = migawka(); if (m === ostatnia) return;
+    historia.push(ostatnia); if (historia.length > 60) historia.shift(); przyszlosc = []; ostatnia = m;
+    odswiezHistorie(); zapiszPozniej(); rysujWarstwy();
+  }
+  function przywroc(m) {
+    const d = JSON.parse(m); T.el = d.el; T.tlo = d.tlo; T.szablon = d.szablon; ostatnia = m;
+    if (zazn && !el(zazn)) zazn = null;
+    Promise.all(T.el.map(e => e.typ === 'obraz' ? wczytajObraz(e.img) : e.typ === 'tkanina' ? wczytajTeksture(e.tekstura) : null)).then(rysuj);
+    ulozPlotno(); rysujPanel(); rysujWarstwy(); rysujFormat(); rysujTlo(); odswiezHistorie(); zapiszPozniej();
+  }
+  function cofnij() { if (!historia.length) return; przyszlosc.push(ostatnia); przywroc(historia.pop()); toast('Cofnięto'); }
+  function ponow() { if (!przyszlosc.length) return; historia.push(ostatnia); przywroc(przyszlosc.pop()); toast('Ponowiono'); }
+  function odswiezHistorie() { $('cofnij').disabled = !historia.length; $('ponow').disabled = !przyszlosc.length; }
+  $('cofnij').onclick = cofnij; $('ponow').onclick = ponow;
+
+  let zapisT = 0;
+  function zapiszPozniej() { clearTimeout(zapisT); zapisT = setTimeout(zapiszTeraz, 500); }
+  async function zapiszTeraz() {
+    clearTimeout(zapisT); zapisT = 0; if (!T) return;
+    T.zmiana = Date.now(); T.miniatura = miniatura();
+    try { await dbPut('tablice', JSON.parse(JSON.stringify(T))); } catch (e) { toast('Nie udało się zapisać tablicy. Zwolnij miejsce na iPadzie.'); }
+    rysujListe();
+  }
+  function miniatura() {
+    const { W, H } = wym(); const c = document.createElement('canvas'); const s = 280 / Math.max(W, H);
+    c.width = Math.round(W * s); c.height = Math.round(H * s);
+    rysujWszystko(c.getContext('2d'), s);
+    try { return c.toDataURL('image/jpeg', 0.72); } catch (e) { return ''; }
+  }
+  addEventListener('pagehide', () => { if (zapisT) zapiszTeraz(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && zapisT) zapiszTeraz(); });
+
+  /* ---------- dodawanie ---------- */
+  let kaskada = 0;
+  function miejsce() { const { W, H } = wym(); const o = (kaskada++ % 6) * 24; return [W / 2 - 60 + o, H / 2 - 40 + o]; }
+  function dodaj(e) { T.el.push(e); zaznacz(e.id); zatwierdz(); rysuj(); }
+  async function importuj(pliki) {
+    const lista = [...pliki].filter(Boolean); if (!lista.length) return;
+    let dodane = 0;
+    for (const f of lista) {
+      if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name || '')) { toast('Ten plik to nie obraz. Wybierz PNG albo JPG.'); continue; }
+      let bmp;
+      try { bmp = await dekoduj(f); } catch (e) { toast('Nie udało się otworzyć zdjęcia. Wybierz PNG albo JPG.'); continue; }
+      const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight;
+      const c = zmniejsz(bmp, w0, h0, MAX_BOK); zamknij(bmp);
+      const typ = /png|gif|webp/.test(f.type) ? 'image/png' : 'image/jpeg';
+      const blob = await doBloba(c, typ, 0.9); if (!blob) { toast('Zdjęcie jest za duże. Spróbuj mniejszego.'); continue; }
+      const id = noweId();
+      const rek = { id, buf: await blob.arrayBuffer(), typ, w: c.width, h: c.height };
+      if (ust.oryginaly && Math.max(w0, h0) > MAX_BOK) { rek.org = await f.arrayBuffer(); rek.orgTyp = f.type || 'image/jpeg'; }
+      try { if (db) await dbPut('obrazy', rek); else pamiecObrazow.set(id, rek); }
+      catch (e) { toast('Brak miejsca na zdjęcie. Usuń stare tablice albo wyłącz zachowywanie oryginałów.'); continue; }
+      obrazy.set(id, { src: zmniejsz(c, c.width, c.height, PODGLAD_BOK), w: c.width, h: c.height });
+      c.width = c.height = 0;
+      const { W, H } = wym(); const s = Math.min(W * 0.38 / rek.w, H * 0.5 / rek.h);
+      const [x, y] = miejsce();
+      T.el.push({ id: noweId(), typ: 'obraz', img: id, x, y, w: Math.round(rek.w * s), h: Math.round(rek.h * s), rot: 0, ramka: false });
+      dodane++;
+    }
+    if (dodane) {
+      zaznacz(T.el[T.el.length - 1].id); zatwierdz(); rysuj();
+      toast(dodane === 1 ? 'Dodano zdjęcie' : 'Dodano zdjęcia: ' + dodane);
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      pokazMiejsce();
+    }
+  }
+  $('plik').addEventListener('change', ev => { importuj(ev.target.files).then(() => { ev.target.value = ''; }); });
+  document.addEventListener('paste', ev => {
+    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    const dane = ev.clipboardData; if (!dane) return;
+    const pl = [...(dane.files || [])].filter(f => /^image\//.test(f.type));
+    if (!pl.length && dane.items) for (const it of dane.items) if (it.kind === 'file' && /^image\//.test(it.type)) { const f = it.getAsFile(); if (f) pl.push(f); }
+    if (pl.length) { ev.preventDefault(); importuj(pl); return; }
+    const t = dane.getData('text/plain');
+    if (t && t.trim()) { ev.preventDefault(); dodajTekst(t.trim().slice(0, 600)); }
+  });
+  const scena = $('scena');
+  scena.addEventListener('dragover', ev => { ev.preventDefault(); scena.classList.add('nad'); });
+  scena.addEventListener('dragleave', () => scena.classList.remove('nad'));
+  scena.addEventListener('drop', ev => { ev.preventDefault(); scena.classList.remove('nad'); if (ev.dataTransfer && ev.dataTransfer.files.length) importuj(ev.dataTransfer.files); });
+
+  function dodajTekst(t) {
+    const [x, y] = miejsce();
+    const e = { id: noweId(), typ: 'tekst', tekst: t || 'Twój tytuł', kroj: 'kursywa', wyr: 'left', rozmiar: 56, kolor: '#2B0D1E', x, y, w: 420, h: 0, rot: 0 };
+    przeliczTekst(e); dodaj(e);
+  }
+  $('dodajTekst').onclick = () => { dodajTekst(); setTimeout(() => { $('tekst').focus(); $('tekst').select(); }, 60); };
+  $('nowyKolor').addEventListener('change', ev => {
+    const hex = norm(ev.target.value) || '#E8B4BC'; const [x, y] = miejsce();
+    dodaj({ id: noweId(), typ: 'kolor', hex, nazwa: nazwaKoloru(hex), x, y, w: 150, h: 195, rot: 0 }); toast('Dodano kolor');
+  });
+  let szpilkaKolor = SZPILKI[0][1];
+  $('dodajSzpilke').onclick = () => { const [x, y] = miejsce(); dodaj({ id: noweId(), typ: 'szpilka', hex: SZPILKI.find(s => s[1] === szpilkaKolor)[0], x, y, w: 30, h: 30, rot: 0 }); };
+  $('dodajTkanine').onclick = () => { const p = $('tkaninyPas'); const ukr = p.classList.toggle('ukryj'); $('dodajTkanine').setAttribute('aria-expanded', String(!ukr)); };
+  let nazwyTkanin = {}, kolorTkanin = {};
+  function rysujTkaninyPas() {
+    const p = $('tkaninyPas'); p.innerHTML = '';
+    for (const [id, plik, nazwa, kol] of TEKSTURY) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tkanina-btn';
+      const tryb = { multiply: 'multiply', screen: 'screen' }[trybTekstury(id)] || 'normal';
+      b.innerHTML = `<i style="background-image:url('tekstury/${plik}');background-color:${kolorTkanin[id] || kol};background-blend-mode:${tryb}"></i><span></span>`;
+      b.querySelector('span').textContent = nazwa;
+      b.onclick = async () => {
+        await wczytajTeksture(id); const [x, y] = miejsce();
+        dodaj({ id: noweId(), typ: 'tkanina', tekstura: id, kolor: kolorTkanin[id] || kol, podpis: nazwyTkanin[id] || nazwa, x, y, w: 200, h: 230, rot: 0 });
+        toast('Dodano tkaninę');
+      };
+      p.appendChild(b);
+    }
+  }
+  // Nazwy tkanin z bazy tkanin (tylko odczyt): pierwsza tkanina z daną teksturą
+  fetch('tkaniny.json').then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !Array.isArray(d.tkaniny)) return;
+    for (const t of d.tkaniny) if (t.tekstura && !nazwyTkanin[t.tekstura]) { nazwyTkanin[t.tekstura] = t.pl.replace(/\s*\(.*\)\s*$/, ''); if (norm(t.kolor || '')) kolorTkanin[t.tekstura] = norm(t.kolor); }
+    rysujTkaninyPas();
+  }).catch(() => {});
+
+  /* ---------- zaznaczenie i panel ---------- */
+  function zaznacz(id) { zazn = id; rysujPanel(); rysujWarstwy(); rysuj(); }
+  const NAZWY_TYPOW = { obraz: 'Zdjęcie', tekst: 'Tekst', kolor: 'Próbka koloru', tkanina: 'Próbka tkaniny', szpilka: 'Szpilka' };
+  function seg(kont, v) { kont.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
+  function rysujPanel() {
+    const e = zazn && el(zazn);
+    $('elPusto').classList.toggle('ukryj', !!e); $('elTresc').classList.toggle('ukryj', !e);
+    $('elTytul').textContent = e ? NAZWY_TYPOW[e.typ] : 'Zaznaczony element';
+    for (const [typ, box] of [['tekst', 'elTekst'], ['kolor', 'elKolor'], ['tkanina', 'elTkanina'], ['obraz', 'elObraz'], ['szpilka', 'elSzpilka']]) $(box).classList.toggle('ukryj', !e || e.typ !== typ);
+    if (!e) return;
+    if (e.typ === 'tekst') { if (document.activeElement !== $('tekst')) $('tekst').value = e.tekst; seg($('kroj'), e.kroj); seg($('wyrownanie'), e.wyr); rysujKoloryTekstu(e); }
+    if (e.typ === 'kolor') { $('kolorHex').value = e.hex; $('kolorWybor').value = e.hex.toLowerCase(); if (document.activeElement !== $('kolorNazwa')) $('kolorNazwa').value = e.nazwa; podpowiedzKoloru(e.hex); }
+    if (e.typ === 'tkanina') { if (document.activeElement !== $('tkaninaPodpis')) $('tkaninaPodpis').value = e.podpis || ''; $('tkaninaKolor').value = (e.kolor || '#DDDDDD').toLowerCase(); }
+    if (e.typ === 'obraz') $('ramka').checked = !!e.ramka;
+    if (e.typ === 'szpilka') rysujKoloryPrzyciskow($('kolorSzpilki'), SZPILKI, e.hex, hex => { e.hex = hex; szpilkaKolor = SZPILKI.find(s => s[0] === hex)[1]; zatwierdz(); rysuj(); rysujPanel(); });
+    odswiezSuwaki();
+  }
+  function podpowiedzKoloru(hex) {
+    const n = K && K.najblizszy(hex, 3);
+    $('kolorPodpowiedz').textContent = n ? 'Najbliższe nazwy: ' + n.map(x => x.nazwa).join(', ') + '.' : '';
+  }
+  function rysujKoloryPrzyciskow(kont, lista, wartosc, fn) {
+    kont.innerHTML = '';
+    for (const [hex, nazwa] of lista) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'probka-btn'; b.style.background = hex;
+      b.setAttribute('aria-label', nazwa); b.title = nazwa; b.setAttribute('aria-pressed', String(String(wartosc).toUpperCase() === hex)); b.onclick = () => fn(hex);
+      kont.appendChild(b);
+    }
+  }
+  function rysujKoloryTekstu(e) {
+    rysujKoloryPrzyciskow($('kolorTekstu'), KOLORY_TEKSTU, e.kolor, hex => { e.kolor = hex; zatwierdz(); rysuj(); rysujKoloryTekstu(e); });
+    const inp = document.createElement('input'); inp.type = 'color'; inp.value = (e.kolor || '#2B0D1E').toLowerCase(); inp.setAttribute('aria-label', 'Inny kolor tekstu');
+    inp.oninput = () => { e.kolor = inp.value.toUpperCase(); rysuj(); }; inp.onchange = () => { zatwierdz(); };
+    $('kolorTekstu').appendChild(inp);
+  }
+  let bazowyRozmiar = null;
+  function odswiezSuwaki() {
+    const e = zazn && el(zazn); if (!e) return;
+    if (!bazowyRozmiar || bazowyRozmiar.id !== e.id) bazowyRozmiar = { id: e.id, w: e.w, h: e.h, r: e.rozmiar };
+    const proc = Math.round(e.w / bazowyRozmiar.w * 100);
+    const r = $('rozmiar'); r.value = Math.max(10, Math.min(400, proc)); $('rozmiarWyj').textContent = proc + '%';
+    const deg = Math.round((e.rot || 0) * 180 / Math.PI); $('obrot').value = deg; $('obrotWyj').textContent = deg + '°';
+    wypelnij(r); wypelnij($('obrot'));
+  }
+  function wypelnij(r) { r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+  $('rozmiar').addEventListener('input', () => {
+    const e = zazn && el(zazn); if (!e || !bazowyRozmiar) return;
+    skaluj(e, { w0: bazowyRozmiar.w, h0: bazowyRozmiar.h, r0: bazowyRozmiar.r }, $('rozmiar').value / 100);
+    $('rozmiarWyj').textContent = $('rozmiar').value + '%'; wypelnij($('rozmiar')); rysuj();
+  });
+  $('obrot').addEventListener('input', () => {
+    const e = zazn && el(zazn); if (!e) return;
+    e.rot = $('obrot').value * Math.PI / 180; $('obrotWyj').textContent = $('obrot').value + '°'; wypelnij($('obrot')); rysuj();
+  });
+  for (const id of ['rozmiar', 'obrot']) $(id).addEventListener('change', () => zatwierdz());
+  $('tekst').addEventListener('input', () => { const e = el(zazn); if (!e) return; e.tekst = $('tekst').value; przeliczTekst(e); rysuj(); rysujWarstwy(); });
+  $('tekst').addEventListener('change', () => zatwierdz());
+  $('kroj').onclick = ev => { const b = ev.target.closest('button'); const e = el(zazn); if (!b || !e) return; e.kroj = b.dataset.v; przeliczTekst(e); seg($('kroj'), e.kroj); zatwierdz(); rysuj(); };
+  $('wyrownanie').onclick = ev => { const b = ev.target.closest('button'); const e = el(zazn); if (!b || !e) return; e.wyr = b.dataset.v; seg($('wyrownanie'), e.wyr); zatwierdz(); rysuj(); };
+  function ustawKolorProbki(hex, zmienNazwe) {
+    const e = el(zazn); if (!e || e.typ !== 'kolor') return;
+    const auto = !e.nazwa || e.nazwa === nazwaKoloru(e.hex) || e.nazwa === e.hex;
+    e.hex = hex; if (auto || zmienNazwe) e.nazwa = nazwaKoloru(hex);
+    rysujPanel(); zatwierdz(); rysuj();
+  }
+  $('kolorHex').addEventListener('change', () => { const h = norm($('kolorHex').value); if (h) ustawKolorProbki(h); else { toast('To nie jest kod koloru. Wpisz np. #E8B4BC.'); rysujPanel(); } });
+  $('kolorWybor').addEventListener('input', () => { const e = el(zazn); if (e && e.typ === 'kolor') { e.hex = $('kolorWybor').value.toUpperCase(); rysuj(); } });
+  $('kolorWybor').addEventListener('change', () => ustawKolorProbki($('kolorWybor').value.toUpperCase()));
+  $('kolorNazwa').addEventListener('input', () => { const e = el(zazn); if (e) { e.nazwa = $('kolorNazwa').value; rysuj(); } });
+  $('kolorNazwa').addEventListener('change', () => zatwierdz());
+  $('tkaninaPodpis').addEventListener('input', () => { const e = el(zazn); if (e) { e.podpis = $('tkaninaPodpis').value; rysuj(); } });
+  $('tkaninaPodpis').addEventListener('change', () => zatwierdz());
+  $('tkaninaKolor').addEventListener('input', () => { const e = el(zazn); if (e) { e.kolor = $('tkaninaKolor').value.toUpperCase(); rysuj(); } });
+  $('tkaninaKolor').addEventListener('change', () => zatwierdz());
+  $('ramka').addEventListener('change', () => { const e = el(zazn); if (e) { e.ramka = $('ramka').checked; zatwierdz(); rysuj(); } });
+  document.querySelectorAll('[data-warstwa]').forEach(b => b.onclick = () => {
+    const e = el(zazn); if (!e) return; const i = T.el.indexOf(e); T.el.splice(i, 1);
+    const j = { wierzch: T.el.length, spod: 0, wyzej: Math.min(T.el.length, i + 1), nizej: Math.max(0, i - 1) }[b.dataset.warstwa];
+    T.el.splice(j, 0, e); zatwierdz(); rysuj(); rysujWarstwy();
+  });
+  $('duplikuj').onclick = () => { const e = el(zazn); if (!e) return; const d = JSON.parse(JSON.stringify(e)); d.id = noweId(); d.x += 24; d.y += 24; dodaj(d); toast('Zduplikowano'); };
+  function usunElement() { const e = el(zazn); if (!e) return; T.el.splice(T.el.indexOf(e), 1); zazn = null; zatwierdz(); rysujPanel(); rysuj(); toast('Usunięto element'); }
+  $('usun').onclick = usunElement;
+
+  function rysujWarstwy() {
+    const ol = $('warstwy'); ol.innerHTML = '';
+    $('warstwyPusto').classList.toggle('ukryj', T.el.length > 0);
+    for (let i = T.el.length - 1; i >= 0; i--) {
+      const e = T.el[i]; const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button';
+      const ik = document.createElement('i'); const sp = document.createElement('span');
+      if (e.typ === 'kolor' || e.typ === 'szpilka') ik.style.background = e.hex;
+      if (e.typ === 'tkanina') { const t = TEKSTURY.find(x => x[0] === e.tekstura); if (t) { ik.style.backgroundImage = `url('tekstury/${t[1]}')`; ik.style.backgroundColor = e.kolor || t[3]; ik.style.backgroundBlendMode = { multiply: 'multiply', screen: 'screen' }[trybTekstury(t[0])] || 'normal'; } }
+      if (e.typ === 'obraz') { const o = obrazy.get(e.img); if (o) { try { ik.style.backgroundImage = `url('${miniObrazu(e.img, o)}')`; } catch (x) {} } }
+      if (e.typ === 'tekst') { ik.style.fontFamily = 'var(--szeryf)'; ik.style.display = 'grid'; ik.style.placeItems = 'center'; ik.style.fontStyle = 'italic'; ik.style.fontSize = '14px'; ik.style.color = '#2B0D1E'; ik.style.background = T.tlo; ik.style.color = (parseInt(T.tlo.slice(1, 3), 16) > 140) ? '#2B0D1E' : '#FFFFFF'; ik.textContent = 'T'; }
+      sp.textContent = e.typ === 'tekst' ? (e.tekst || '').split('\n')[0].slice(0, 40) || 'Tekst' : e.typ === 'kolor' ? (e.nazwa || e.hex) : e.typ === 'tkanina' ? (e.podpis || 'Tkanina') : NAZWY_TYPOW[e.typ];
+      b.append(ik, sp); if (e.id === zazn) b.setAttribute('aria-current', 'true');
+      b.onclick = () => zaznacz(e.id);
+      li.appendChild(b); ol.appendChild(li);
+    }
+  }
+  const miniCache = new Map();
+  function miniObrazu(id, o) {
+    if (miniCache.has(id)) return miniCache.get(id);
+    const c = zmniejsz(o.src, o.src.width, o.src.height, 64); const u = c.toDataURL('image/jpeg', 0.7); miniCache.set(id, u); return u;
+  }
+
+  /* ---------- tablica: nazwa, format, tło, lista ---------- */
+  function rysujFormat() {
+    for (const [kont, wartosc] of [[$('format'), T.szablon], [$('nowyFormat'), ust.format]]) {
+      kont.innerHTML = '';
+      for (const [id, s] of Object.entries(SZABLONY)) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = id; b.textContent = s.nazwa; b.setAttribute('aria-pressed', String(id === wartosc)); kont.appendChild(b); }
+    }
+    pokazInfoEksportu();
+  }
+  $('format').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b || b.dataset.v === T.szablon) return;
+    const stare = wym(); T.szablon = b.dataset.v; const nowe = wym();
+    for (const e of T.el) e.y = e.y * nowe.H / stare.H;  // elementy zostają w tych samych proporcjach wysokości
+    zatwierdz(); rysujFormat(); ulozPlotno(); toast('Format: ' + SZABLONY[T.szablon].nazwa);
+  };
+  $('nowyFormat').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; ust.format = b.dataset.v; pisz(LS_UST, ust); rysujFormat(); };
+  function rysujTlo() {
+    rysujKoloryPrzyciskow($('tlo'), TLA, T.tlo, hex => { T.tlo = hex; zatwierdz(); rysuj(); rysujTlo(); });
+    const inp = document.createElement('input'); inp.type = 'color'; inp.value = T.tlo.toLowerCase(); inp.setAttribute('aria-label', 'Inne tło');
+    inp.oninput = () => { T.tlo = inp.value.toUpperCase(); rysuj(); }; inp.onchange = () => zatwierdz();
+    $('tlo').appendChild(inp);
+  }
+  $('nazwa').addEventListener('input', () => { T.nazwa = $('nazwa').value.trim() || 'Moodboard'; zapiszPozniej(); });
+  function rysujListe() {
+    const box = $('tablice'); box.innerHTML = '';
+    // kolejność stała (od najnowszej utworzonej), żeby kafle nie skakały przy każdej zmianie
+    const posort = [...tablice].sort((a, b) => (b.utw || 0) - (a.utw || 0));
+    for (const t of posort) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tablica-kafel';
+      if (t.id === T.id) b.setAttribute('aria-current', 'true');
+      const min = document.createElement('span'); min.className = 'min';
+      const src = t.id === T.id ? T.miniatura : t.miniatura;
+      if (src) { const img = document.createElement('img'); img.src = src; img.alt = ''; min.appendChild(img); }
+      const n = document.createElement('span'); n.textContent = (t.id === T.id ? T.nazwa : t.nazwa);
+      const s = document.createElement('small'); s.textContent = SZABLONY[t.szablon] ? SZABLONY[t.szablon].nazwa : '';
+      n.appendChild(document.createElement('br')); n.appendChild(s);
+      b.append(min, n); b.onclick = () => otworzTablice(t.id);
+      box.appendChild(b);
+    }
+    const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'tablica-kafel nowa';
+    nb.innerHTML = '<span class="min">Nowa tablica</span><span>Wybierz format<br><small>A3, A4, Instagram, iPad</small></span>';
+    nb.onclick = () => { $('nowaForma').classList.toggle('ukryj'); };
+    box.appendChild(nb);
+  }
+  $('anulujNowa').onclick = () => $('nowaForma').classList.add('ukryj');
+  $('utworz').onclick = async () => {
+    await zapiszTeraz();
+    const t = nowaTablica(ust.format); tablice.push(t); await dbPut('tablice', t).catch(() => {});
+    $('nowaForma').classList.add('ukryj'); await otworzTablice(t.id); toast('Utworzono tablicę');
+  };
+  $('duplikujTablice').onclick = async () => {
+    await zapiszTeraz();
+    const d = JSON.parse(JSON.stringify(T)); d.id = noweId(); d.nazwa = T.nazwa + ' (kopia)'; d.zmiana = d.utw = Date.now();
+    tablice.push(d); await dbPut('tablice', d).catch(() => {}); await otworzTablice(d.id); toast('Zduplikowano tablicę');
+  };
+  $('usunTablice').onclick = async () => {
+    if (!confirm('Usunąć tablicę „' + T.nazwa + '” razem z jej zdjęciami?')) return;
+    const id = T.id; tablice = tablice.filter(t => t.id !== id); await dbDel('tablice', id).catch(() => {});
+    await sprzatnijObrazy();
+    if (!tablice.length) { const t = nowaTablica(ust.format); tablice.push(t); await dbPut('tablice', t).catch(() => {}); }
+    T = null; await otworzTablice(tablice.sort((a, b) => b.zmiana - a.zmiana)[0].id); toast('Usunięto tablicę');
+  };
+  async function sprzatnijObrazy() {
+    // zdjęcie, którego nie używa żadna tablica, znika z urządzenia
+    if (!db) return;
+    const uzyte = new Set(); for (const t of tablice) for (const e of t.el) if (e.typ === 'obraz') uzyte.add(e.img);
+    const keys = await op('obrazy', 'readonly', s => s.getAllKeys()).catch(() => []);
+    for (const k of keys || []) if (!uzyte.has(k)) { await dbDel('obrazy', k).catch(() => {}); obrazy.delete(k); }
+    pokazMiejsce();
+  }
+  async function otworzTablice(id) {
+    if (T && T.id !== id && zapisT) await zapiszTeraz();  // zapis tylko, gdy czeka niezapisana zmiana
+    const t = tablice.find(x => x.id === id); if (!t) return;
+    T = t; zazn = null; historia = []; przyszlosc = []; ostatnia = migawka(); bazowyRozmiar = null;
+    pisz(LS_BIEZACA, id); $('nazwa').value = T.nazwa;
+    $('paletaWynik').classList.add('ukryj');
+    rysujFormat(); rysujTlo(); rysujPanel(); rysujWarstwy(); rysujListe(); odswiezHistorie(); ulozPlotno();
+    await Promise.all(T.el.map(e => e.typ === 'obraz' ? wczytajObraz(e.img) : e.typ === 'tkanina' ? wczytajTeksture(e.tekstura) : null));
+    rysuj(); rysujWarstwy();
+  }
+
+  /* ---------- paleta z tablicy ---------- */
+  function kmeans(px, k) {
+    let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const n = px.length / 3; if (!n) return [];
+    const C = [[px[0], px[1], px[2]]]; const d2 = new Float64Array(n).fill(Infinity);
+    while (C.length < k) {
+      const c = C[C.length - 1]; let suma = 0;
+      for (let i = 0; i < n; i++) { const d = (px[i * 3] - c[0]) ** 2 + (px[i * 3 + 1] - c[1]) ** 2 + (px[i * 3 + 2] - c[2]) ** 2; if (d < d2[i]) d2[i] = d; suma += d2[i]; }
+      if (!suma) break; let r = rnd() * suma, i = 0; for (; i < n - 1; i++) { r -= d2[i]; if (r <= 0) break; }
+      C.push([px[i * 3], px[i * 3 + 1], px[i * 3 + 2]]);
+    }
+    const przyp = new Int32Array(n), licz = new Array(C.length).fill(0);
+    for (let it = 0; it < 12; it++) {
+      const s = C.map(() => [0, 0, 0]); licz.fill(0);
+      for (let i = 0; i < n; i++) {
+        let b = 0, bd = Infinity;
+        for (let j = 0; j < C.length; j++) { const d = (px[i * 3] - C[j][0]) ** 2 + (px[i * 3 + 1] - C[j][1]) ** 2 + (px[i * 3 + 2] - C[j][2]) ** 2; if (d < bd) { bd = d; b = j; } }
+        przyp[i] = b; licz[b]++; s[b][0] += px[i * 3]; s[b][1] += px[i * 3 + 1]; s[b][2] += px[i * 3 + 2];
+      }
+      C.forEach((c, j) => { if (licz[j]) { c[0] = s[j][0] / licz[j]; c[1] = s[j][1] / licz[j]; c[2] = s[j][2] / licz[j]; } });
+    }
+    return C.map((c, j) => ({ hex: '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase(), udzial: licz[j] / n })).filter(c => c.udzial > 0.01).sort((a, b) => b.udzial - a.udzial);
+  }
+  let paleta = [];
+  $('wyciagnij').onclick = () => {
+    if (!T.el.length) { toast('Najpierw dodaj coś na tablicę.'); return; }
+    const { W, H } = wym(); const c = document.createElement('canvas'); const s = 360 / Math.max(W, H);
+    c.width = Math.round(W * s); c.height = Math.round(H * s);
+    const ctx = c.getContext('2d', { willReadFrequently: true }); rysujWszystko(ctx, s, true);
+    let wynik = [];
+    if (CT) {
+      try { wynik = CT.getPaletteSync(c, { colorCount: 6, quality: 2, colorSpace: 'oklch' }).map(x => ({ hex: String(x.hex()).toUpperCase(), udzial: x.proportion || 0 })); } catch (e) { wynik = []; }
+    }
+    if (!wynik.length) {
+      const d = ctx.getImageData(0, 0, c.width, c.height).data; const px = [];
+      for (let i = 0; i < d.length; i += 8) if (d[i + 3] > 200) px.push(d[i], d[i + 1], d[i + 2]);
+      wynik = kmeans(px, 6);
+    }
+    // bez powtórek: kolory bliższe niż 0,04 w OKLab łączymy
+    const out = [];
+    for (const k of wynik) { if (!norm(k.hex)) continue; if (K && out.some(o => K.deltaE(K.hexNaOklab(o.hex), K.hexNaOklab(k.hex)) < 0.04)) continue; out.push(k); }
+    paleta = out.slice(0, 6);
+    if (!paleta.length) { toast('Na tablicy nie ma jeszcze kolorów do policzenia.'); return; }
+    const box = $('paleta'); box.innerHTML = '';
+    for (const k of paleta) {
+      const d = document.createElement('div'); d.innerHTML = '<i></i><span></span><small></small>';
+      d.querySelector('i').style.background = k.hex; d.querySelector('span').textContent = nazwaKoloru(k.hex); d.querySelector('small').textContent = k.hex;
+      box.appendChild(d);
+    }
+    $('paletaKolory').href = 'kolory.html?kolor=' + encodeURIComponent(paleta[0].hex);
+    $('paletaWynik').classList.remove('ukryj'); toast('Wyciągnięto paletę: ' + paleta.length + ' kolorów');
+  };
+  $('paletaNaTablice').onclick = () => {
+    const { W, H } = wym(); const w = 120, gap = 18, start = W / 2 - (paleta.length * (w + gap) - gap) / 2 + w / 2;
+    paleta.forEach((k, i) => T.el.push({ id: noweId(), typ: 'kolor', hex: k.hex, nazwa: nazwaKoloru(k.hex), x: start + i * (w + gap), y: H - w * 0.65 - 30, w, h: w * 1.3, rot: 0 }));
+    zazn = null; zatwierdz(); rysujPanel(); rysuj(); toast('Dodano próbki na tablicę');
+  };
+  $('paletaDoKolekcji').onclick = () => {
+    pisz(LS_DO_KOLEKCJI, { kolory: paleta.map(k => k.hex), z: T.nazwa, data: new Date().toISOString().slice(0, 10) });
+    toast('Przeniesiono paletę. Otwórz plan kolekcji, żeby ją wczytać.');
+  };
+
+  /* ---------- eksport PNG ---------- */
+  function rozmiarEksportu() {
+    const sz = SZABLONY[T.szablon];
+    let W = sz.px ? sz.px[0] : Math.round(sz.mm[0] / 25.4 * 300), H = sz.px ? sz.px[1] : Math.round(sz.mm[1] / 25.4 * 300);
+    const s = Math.min(1, Math.sqrt(LIMIT_PX / (W * H)));
+    let w = Math.floor(W * s), h = Math.floor(H * s);
+    while (w * h > LIMIT_PX) { w--; h = Math.floor(w * H / W); }
+    if (ust.jakosc === 'ekran') { w = Math.round(w / 2); h = Math.round(h / 2); }
+    return { w, h, dpi: sz.mm ? Math.round(w / (sz.mm[0] / 25.4)) : null, pelne: s >= 1 };
+  }
+  function pokazInfoEksportu() {
+    if (!T) return; const r = rozmiarEksportu(), sz = SZABLONY[T.szablon];
+    let t = `${sz.nazwa}: ${r.w} × ${r.h} px`;
+    if (r.dpi) t += `, ok. ${r.dpi} dpi` + (ust.jakosc === 'druk' && !r.pelne ? ' (najwięcej, ile Safari zmieści na jednym płótnie: 16,7 mln pikseli)' : '');
+    $('eksportInfo').textContent = t + '.';
+  }
+  $('jakosc').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; ust.jakosc = b.dataset.v; pisz(LS_UST, ust); seg($('jakosc'), ust.jakosc); pokazInfoEksportu(); };
+  $('oryginaly').onchange = () => { ust.oryginaly = $('oryginaly').checked; pisz(LS_UST, ust); };
+  async function fontyGotowe() {
+    if (!document.fonts || !document.fonts.load) return;
+    await Promise.all(['400 40px "Bodoni Moda"', 'italic 400 40px "Bodoni Moda"', '400 40px Jost', '500 40px Jost'].map(f => document.fonts.load(f, 'ĄąŻż').catch(() => {})));
+  }
+  async function renderuj(w, h) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); if (!ctx) return null;
+    const { W, H } = wym(); const k = w / W;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.save(); ctx.scale(k, k); ctx.fillStyle = T.tlo; ctx.fillRect(0, 0, W, H); ctx.restore();
+    for (const e of T.el) {
+      let src = zrodloPodgladu(e), wlasne = null;
+      if (e.typ === 'obraz') {
+        // do druku: pełne zdjęcie (oryginał, jeśli jest), dekodowane po jednym, żeby nie zabrakło pamięci
+        const r = await zapisanyObraz(e.img);
+        if (r) { try { wlasne = await dekoduj(new Blob([r.org || r.buf], { type: r.org ? r.orgTyp : r.typ })); src = wlasne; } catch (x) {} }
+      }
+      ctx.save(); ctx.scale(k, k); rysujElement(ctx, e, k, src); ctx.restore();
+      zamknij(wlasne);
+    }
+    const blob = await doBloba(c, 'image/png');
+    c.width = c.height = 0;
+    return blob;
+  }
+  $('eksport').onclick = async () => {
+    const b = $('eksport'); b.disabled = true; const tekst = b.textContent; b.textContent = 'Zapisuję…';
+    try {
+      await zapiszTeraz(); await fontyGotowe();
+      let { w, h } = rozmiarEksportu(); let blob = await renderuj(w, h);
+      // gdy iPadowi zabraknie pamięci, toBlob zwraca null; wtedy mniejszy plik
+      for (let i = 0; !blob && i < 3; i++) { w = Math.round(w * 0.75); h = Math.round(h * 0.75); blob = await renderuj(w, h); }
+      if (!blob) { toast('Brak pamięci na PNG. Zamknij inne karty albo wybierz „Lżejszy plik”.'); return; }
+      const nazwa = slug(T.nazwa) + '-' + T.szablon + '-' + w + 'x' + h + '.png';
+      const arkusz = await Aplikacje.wyslij(blob, nazwa);
+      toast(arkusz ? 'Zapisano PNG' : 'Pobrano PNG');
+    } finally { b.disabled = false; b.textContent = tekst; }
+  };
+  async function pokazMiejsce() {
+    if (!navigator.storage || !navigator.storage.estimate) return;
+    try { const e = await navigator.storage.estimate(); $('miejsce').textContent = 'Zajęte na iPadzie: ' + (e.usage / 1048576).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + ' MB.'; } catch (x) {}
+  }
+
+  /* ---------- start ---------- */
+  let ukladT = 0;
+  addEventListener('resize', () => { clearTimeout(ukladT); ukladT = setTimeout(ulozPlotno, 80); });
+  window.matchMedia && matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rysuj);
+  async function start() {
+    try { db = await otworzBaze(); } catch (e) { db = null; toast('Tablice nie zapiszą się w tym trybie przeglądania. Wyłącz tryb prywatny.'); }
+    tablice = (await dbAll('tablice').catch(() => [])) || [];
+    if (!tablice.length) { const t = nowaTablica(ust.format, 'Moodboard 1'); tablice.push(t); await dbPut('tablice', t).catch(() => {}); }
+    const zap = czytaj(LS_BIEZACA, null);
+    const id = tablice.some(t => t.id === zap) ? zap : [...tablice].sort((a, b) => b.zmiana - a.zmiana)[0].id;
+    seg($('jakosc'), ust.jakosc); $('oryginaly').checked = !!ust.oryginaly;
+    rysujTkaninyPas();
+    await otworzTablice(id);
+    pokazMiejsce();
+    await fontyGotowe(); rysuj();
+    window.__moodboard = { stan: () => T, rozmiarEksportu, zaznaczony: () => zazn, skala: () => skala };
+  }
+  start();
+})();
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

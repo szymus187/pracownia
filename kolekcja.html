@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan kolekcji</title>
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
+.wybor-kolekcji{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:end}
+.wybor-kolekcji .pole{flex:1 1 240px}
+.pola-kolekcji{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:var(--o-4)}
+.pola-kolekcji .szeroko{grid-column:1/-1}
+.paleta-kol{display:flex;flex-wrap:wrap;gap:var(--o-2);margin:var(--o-3) 0}
+.kolor-chip{display:flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);padding:0 0 0 6px;border-radius:var(--r-pill);border:1px solid var(--nitka);background:var(--biel);font-size:var(--t-s)}
+.kolor-chip i{width:32px;height:32px;border-radius:var(--r-s);border:1px solid var(--nitka)}
+.kolor-chip small{color:var(--atrament-2)}
+.chip-usun{min-width:var(--dotyk);min-height:var(--dotyk);border:0;background:transparent;color:var(--atrament-2);font:400 20px/1 var(--bezszeryf);cursor:pointer;border-radius:var(--r-pill)}
+.chip-usun:hover{background:var(--tiul);color:var(--fuksja)}
+.looki{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.look{display:grid;gap:var(--o-3);align-content:start}
+.look-gora{display:flex;gap:var(--o-3);align-items:baseline}
+.look-gora .numer{font:italic 400 var(--t-xl)/1 var(--szeryf);white-space:nowrap}
+.look-gora input{flex:1}
+.look-srodek{display:grid;grid-template-columns:120px 1fr;gap:var(--o-3);align-items:start}
+.szkic{position:relative;display:grid;place-items:center;aspect-ratio:3/4;border-radius:var(--r-s);border:1.5px dashed var(--nitka-mocna);
+  background:#fff;overflow:hidden;cursor:pointer;color:#74495E;font-size:var(--t-xs);text-align:center;padding:var(--o-2)}
+.szkic.ma{border-style:solid;border-color:var(--nitka);padding:0}
+.szkic img{width:100%;height:100%;object-fit:contain;display:block}
+.szkic input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.chipy{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;min-height:var(--dotyk);padding:0 0 0 var(--o-3);border-radius:var(--r-pill);background:var(--tiul);font-size:var(--t-s)}
+.dodaj-wiersz{display:flex;gap:var(--o-2)}
+.dodaj-wiersz>*:first-child{flex:1;min-width:0}
+.etapy{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.etap{min-height:var(--dotyk);padding:4px 6px;border-radius:var(--r-s);border:1px solid var(--nitka-mocna);background:var(--biel);color:var(--atrament);
+  font:500 13px/1.15 var(--bezszeryf);cursor:pointer;text-align:center}
+.etap.zrobiony{background:var(--zielen-tlo);border-color:var(--zielen);color:var(--atrament)}
+.etap.nastepny{border:2px dashed var(--fuksja)}
+.look-dol{display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center}
+.look-dol .odstep{flex:1}
+.etykieta{font:500 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament)}
+.podglad-lineup{background:#fff;border:1px solid var(--nitka);border-radius:var(--r-m);overflow:hidden;box-shadow:var(--cien-1)}
+.podglad-lineup canvas{display:block;width:100%;height:auto}
+.terminy{list-style:none;margin:0;padding:0;display:grid;gap:var(--o-2)}
+.terminy li{display:grid;grid-template-columns:1fr auto;gap:var(--o-1) var(--o-3);padding:var(--o-3) var(--o-4);border-radius:var(--r-m);background:var(--biel);border:1px solid var(--nitka)}
+.terminy .kiedy{text-align:right;font-variant-numeric:tabular-nums}
+.terminy .po{color:var(--blad);font-weight:500}
+.terminy .gotowe{color:var(--zielen);font-weight:500}
+.terminy .koncowy{border-color:var(--fuksja)}
+.postep-tabela td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}
+.liczby{display:flex;flex-wrap:wrap;gap:var(--o-6);margin:var(--o-4) 0}
+.liczby div{display:grid}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="naglowek">
+    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+    <h1>Plan kolekcji</h1>
+    <p class="lead">Rozpisz looki, tkaniny i terminy, odhaczaj kolejne etapy pracy. Dostaniesz lineup całej kolekcji w PNG na A3 i tabelę CSV.</p>
+  </header>
+
+  <section class="card" aria-labelledby="hKol">
+    <h3 id="hKol" class="sr">Kolekcja</h3>
+    <div class="wybor-kolekcji">
+      <label class="pole"><span>Kolekcja</span><select id="wyborKolekcji"></select></label>
+      <button class="btn alt mala" type="button" id="nowaKolekcja">Nowa kolekcja</button>
+      <button class="btn cichy mala" type="button" id="usunKolekcje">Usuń kolekcję</button>
+    </div>
+    <div class="pola-kolekcji">
+      <label class="pole"><span>Nazwa kolekcji</span><input type="text" id="kNazwa" maxlength="80" placeholder="np. Kreda i jedwab"></label>
+      <label class="pole"><span>Sezon</span><input type="text" id="kSezon" list="sezony" maxlength="40" placeholder="np. Jesień–zima 2027"></label>
+      <label class="pole"><span>Termin oddania kolekcji</span><input type="date" id="kTermin"></label>
+      <label class="pole szeroko"><span>Temat</span><textarea id="kTemat" rows="2" maxlength="400" placeholder="Skąd bierze się kolekcja: epoka, miejsce, materiał, nastrój."></textarea></label>
+    </div>
+    <datalist id="sezony"></datalist>
+
+    <h3>Paleta</h3>
+    <div class="paleta-kol" id="paleta"></div>
+    <div class="pusto ukryj" id="paletaPusto" style="min-height:0;padding:var(--o-4)">Dodaj kolory albo wczytaj paletę z Kolorów lub z moodboardu.</div>
+    <div class="przyciski">
+      <label class="btn alt mala" style="position:relative;overflow:hidden">Dodaj kolor<input type="color" id="nowyKolor" value="#e8b4bc" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer" aria-label="Kolor do palety"></label>
+      <label class="pole" style="flex:1 1 220px;max-width:320px"><span class="sr">Wczytaj paletę z Kolorów</span><select id="zKolorow"><option value="">Wczytaj paletę z Kolorów</option></select></label>
+      <button class="btn cichy mala ukryj" type="button" id="zMoodboardu">Wczytaj paletę z moodboardu</button>
+      <a class="btn cichy mala" id="doKolorow" href="kolory.html">Otwórz w Kolorach</a>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" id="zakladki" style="margin-top:var(--o-6)">
+    <button role="tab" aria-selected="true" aria-controls="tLooki" id="zLooki">Looki</button>
+    <button role="tab" aria-selected="false" aria-controls="tLineup" id="zLineup">Lineup</button>
+    <button role="tab" aria-selected="false" aria-controls="tPostep" id="zPostep">Postęp i terminy</button>
+    <button role="tab" aria-selected="false" aria-controls="tKopia" id="zKopia">Kopia</button>
+  </div>
+
+  <section id="tLooki" role="tabpanel" aria-labelledby="zLooki">
+    <div class="looki" id="looki"></div>
+    <div class="pusto ukryj" id="lookiPusto"><strong>Tu pojawią się looki</strong>Dodaj pierwszy look i wybierz do niego szkic.</div>
+    <div class="przyciski"><button class="btn" type="button" id="dodajLook">Dodaj look</button></div>
+    <datalist id="ubrania"></datalist>
+  </section>
+
+  <section id="tLineup" role="tabpanel" aria-labelledby="zLineup" class="ukryj">
+    <p class="male">Wszystkie looki obok siebie jak na wybiegu, w kolejności z zakładki Looki. Plik ma format A3 poziomo.</p>
+    <div class="podglad-lineup"><canvas id="lineup" width="1400" height="990" role="img" aria-label="Lineup kolekcji"></canvas></div>
+    <div class="przyciski">
+      <label class="check" style="display:flex;gap:var(--o-2);align-items:center;min-height:var(--dotyk)"><input type="checkbox" id="lPaleta" checked> Paleta na planszy</label>
+      <label class="check" style="display:flex;gap:var(--o-2);align-items:center;min-height:var(--dotyk)"><input type="checkbox" id="lTkaniny" checked> Tkaniny pod lookami</label>
+    </div>
+    <div class="przyciski"><button class="btn" type="button" id="lineupPng">Zapisz lineup PNG</button></div>
+    <p class="male" id="lineupInfo"></p>
+    <div class="przyciski" data-aplikacje="procreate,canva,goodnotes"></div>
+  </section>
+
+  <section id="tPostep" role="tabpanel" aria-labelledby="zPostep" class="ukryj">
+    <div class="liczby" id="liczby"></div>
+    <div class="tasma" id="tasma" style="--wartosc:0;--dzialki:10" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Postęp kolekcji w procentach">
+      <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>20</i><i>40</i><i>60</i><i>80</i><i>100</i></span>
+      <span class="tasma-szpilka" aria-hidden="true"></span>
+    </div>
+    <h2>Etapy</h2>
+    <div class="card" style="padding:var(--o-3) var(--o-4)"><table class="postep-tabela"><thead><tr><th>Etap</th><th>Gotowe</th><th>Jeszcze czeka</th></tr></thead><tbody id="etapyTabela"></tbody></table></div>
+    <h2>Terminy</h2>
+    <ul class="terminy" id="terminy"></ul>
+    <div class="przyciski"><button class="btn alt" type="button" id="csv">Zapisz CSV</button></div>
+  </section>
+
+  <section id="tKopia" role="tabpanel" aria-labelledby="zKopia" class="ukryj">
+    <p class="male">Kopia to jeden plik JSON z całą kolekcją i szkicami. Zapisz ją w Plikach albo na iCloud, zanim wyczyścisz Safari albo zmienisz iPada.</p>
+    <div class="przyciski">
+      <button class="btn" type="button" id="kopiaZapisz">Zapisz kopię JSON</button>
+    </div>
+    <label class="drop" style="margin-top:var(--o-4)" id="kopiaStrefa">Dotknij, aby wczytać kopię<small>Plik JSON zapisany w Planie kolekcji. Wczytana kolekcja dołączy do listy.</small>
+      <input type="file" id="kopiaPlik" accept="application/json,.json"></label>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="kolory-nazwy.js"></script>
+<script src="aplikacje.js"></script>
+<script>
+'use strict';
+(function () {
+  const $ = id => document.getElementById(id);
+  const K = window.KoloryNazwy || null;
+  const LIMIT_PX = 16777216;  // Safari na iPadzie: płótno najwyżej 4096 × 4096 pikseli
+  const MAX_BOK = 2400;
+  const ETAPY = ['Moodboard', 'Szkice', 'Rysunek techniczny', 'Forma', 'Próba', 'Uszycie'];
+  const GRUPY = { bawelna: 'Bawełna', len: 'Len', welna: 'Wełna', jedwab: 'Jedwab', dzianina: 'Dzianiny', celulozowe: 'Wiskoza i inne włókna celulozowe', syntetyczne: 'Syntetyczne', specjalne: 'Koronka, skóra i inne' };
+  const UBRANIA = ['sukienka', 'spódnica', 'spodnie', 'żakiet', 'marynarka', 'płaszcz', 'kurtka', 'koszula', 'bluzka', 'top', 'gorset', 'kamizelka', 'sweter', 'kardigan', 'body', 'kombinezon', 'szorty', 'peleryna', 'trencz', 'suknia wieczorowa'];
+  const LS_BIEZACA = 'pracownia-kolekcja-biezaca', LS_Z_TABLICY = 'pracownia-kolekcja-paleta-z-tablicy', LS_PALETY_KOLORY = 'pracownia-kolory-palety', LS_UST = 'pracownia-kolekcja-ust';
+  const czytaj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const pisz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const usun = k => { try { localStorage.removeItem(k); } catch (e) {} };
+  const noweId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const slug = s => (s || 'kolekcja').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'kolekcja';
+  const norm = h => { let s = String(h || '').trim().replace(/^#/, ''); if (s.length === 3) s = s.split('').map(x => x + x).join(''); return /^[0-9a-f]{6}$/i.test(s) ? '#' + s.toUpperCase() : null; };
+  const nazwaKoloru = hex => (K && K.najblizszy(hex)) ? K.najblizszy(hex).nazwa : hex;
+  const ust = Object.assign({ paleta: true, tkaniny: true }, czytaj(LS_UST, {}));
+  let toastT = 0;
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+
+  /* ---------- IndexedDB ---------- */
+  let db = null; const pamiec = { kolekcje: new Map(), obrazy: new Map() };
+  function otworzBaze() {
+    return new Promise((res, rej) => {
+      if (!window.indexedDB) return rej(new Error('brak'));
+      const r = indexedDB.open('pracownia-kolekcja', 1);
+      r.onupgradeneeded = () => { for (const s of ['kolekcje', 'obrazy']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  function op(store, tryb, fn) {
+    if (!db) { // bez IndexedDB (tryb prywatny): pamięć do końca sesji
+      const m = pamiec[store];
+      return Promise.resolve(fn({ get: id => ({ result: m.get(id) }), getAll: () => ({ result: [...m.values()] }), put: v => { m.set(v.id, v); return {}; }, delete: id => { m.delete(id); return {}; }, getAllKeys: () => ({ result: [...m.keys()] }) }).result);
+    }
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, tryb); const r = fn(tx.objectStore(store));
+      tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+  }
+  const dbGet = (s, id) => op(s, 'readonly', x => x.get(id));
+  const dbAll = s => op(s, 'readonly', x => x.getAll());
+  const dbPut = (s, v) => op(s, 'readwrite', x => x.put(v));
+  const dbDel = (s, id) => op(s, 'readwrite', x => x.delete(id));
+
+  /* ---------- obrazy szkiców ---------- */
+  const adresy = new Map();  // id → objectURL
+  function dekoduj(blob) {
+    if (window.createImageBitmap) return createImageBitmap(blob).catch(() => dekodujImg(blob));
+    return dekodujImg(blob);
+  }
+  function dekodujImg(blob) {
+    return new Promise((res, rej) => { const u = URL.createObjectURL(blob); const i = new Image(); i.onload = () => { res(i); setTimeout(() => URL.revokeObjectURL(u), 1000); }; i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('obraz')); }; i.src = u; });
+  }
+  const doBloba = (c, t, q) => new Promise(r => { try { c.toBlob(b => r(b), t, q); } catch (e) { r(null); } });
+  async function adresSzkicu(id) {
+    if (!id) return null; if (adresy.has(id)) return adresy.get(id);
+    const r = await dbGet('obrazy', id).catch(() => null); if (!r) return null;
+    const u = URL.createObjectURL(new Blob([r.buf], { type: r.typ })); adresy.set(id, u); return u;
+  }
+  async function zapiszSzkic(plik) {
+    if (!/^image\//.test(plik.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(plik.name || '')) { toast('Ten plik to nie obraz. Wybierz PNG albo JPG.'); return null; }
+    let b; try { b = await dekoduj(plik); } catch (e) { toast('Nie udało się otworzyć szkicu. Wybierz PNG albo JPG.'); return null; }
+    const w0 = b.width || b.naturalWidth, h0 = b.height || b.naturalHeight, s = Math.min(1, MAX_BOK / Math.max(w0, h0));
+    const c = document.createElement('canvas'); c.width = Math.round(w0 * s); c.height = Math.round(h0 * s);
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+    const typ = /png|webp|gif/.test(plik.type) ? 'image/png' : 'image/jpeg';
+    if (typ === 'image/jpeg') { x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, c.width, c.height); }
+    x.drawImage(b, 0, 0, c.width, c.height); if (b.close) b.close();
+    const blob = await doBloba(c, typ, 0.9); if (!blob) { toast('Szkic jest za duży. Spróbuj mniejszego pliku.'); return null; }
+    const id = noweId();
+    try { await dbPut('obrazy', { id, buf: await blob.arrayBuffer(), typ, w: c.width, h: c.height }); }
+    catch (e) { toast('Brak miejsca na szkic. Usuń stare kolekcje albo zapisz kopię i wyczyść.'); return null; }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    return id;
+  }
+
+  /* ---------- stan ---------- */
+  let kolekcje = [], C = null;
+  const nowaKolekcja = n => ({ id: noweId(), nazwa: n || 'Nowa kolekcja', temat: '', sezon: '', termin: '', paleta: [], looki: [], utw: Date.now(), zmiana: Date.now() });
+  const nowyLook = () => ({ id: noweId(), nazwa: '', szkic: null, ubrania: [], tkaniny: [], etap: 0, termin: '', notatka: '' });
+  let zapisT = 0;
+  function zapiszPozniej() { clearTimeout(zapisT); zapisT = setTimeout(zapiszTeraz, 400); }
+  async function zapiszTeraz() {
+    clearTimeout(zapisT); zapisT = 0; if (!C) return; C.zmiana = Date.now();
+    try { await dbPut('kolekcje', JSON.parse(JSON.stringify(C))); } catch (e) { toast('Nie udało się zapisać. Zwolnij miejsce na iPadzie.'); }
+  }
+  addEventListener('pagehide', () => { if (zapisT) zapiszTeraz(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && zapisT) zapiszTeraz(); });
+  function zmiana(odswiez) { zapiszPozniej(); if (odswiez !== false) odswiezWidoki(); }
+
+  /* ---------- tkaniny z bazy (tylko odczyt) ---------- */
+  let tkaniny = [];
+  const zaladowaneTkaniny = fetch('tkaniny.json').then(r => r.ok ? r.json() : null).then(d => { tkaniny = d && Array.isArray(d.tkaniny) ? d.tkaniny : []; }).catch(() => { tkaniny = []; });
+  function opcjeTkanin() {
+    if (!tkaniny.length) return '<option value="">Dodaj tkaninę</option>';
+    let h = '<option value="">Dodaj tkaninę</option>';
+    for (const [g, n] of Object.entries(GRUPY)) {
+      const G = tkaniny.filter(t => t.grupa === g); if (!G.length) continue;
+      h += `<optgroup label="${esc(n)}">` + G.map(t => `<option value="${esc(t.pl)}">${esc(t.pl)}</option>`).join('') + '</optgroup>';
+    }
+    return h;
+  }
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- pola kolekcji ---------- */
+  function sezony() {
+    const r = new Date().getFullYear(); const l = [];
+    for (const y of [r, r + 1]) l.push(`Wiosna–lato ${y}`, `Jesień–zima ${y}`, `Resort ${y}`, `Pre-fall ${y}`);
+    $('sezony').innerHTML = l.map(s => `<option value="${s}">`).join('');
+    $('ubrania').innerHTML = UBRANIA.map(s => `<option value="${s}">`).join('');
+  }
+  function rysujKolekcje() {
+    $('wyborKolekcji').innerHTML = [...kolekcje].sort((a, b) => (b.utw || 0) - (a.utw || 0)).map(k => `<option value="${k.id}">${esc(k.nazwa || 'Bez nazwy')}</option>`).join('');
+    $('wyborKolekcji').value = C.id;
+    $('kNazwa').value = C.nazwa; $('kSezon').value = C.sezon; $('kTermin').value = C.termin; $('kTemat').value = C.temat;
+  }
+  $('kNazwa').addEventListener('input', () => { C.nazwa = $('kNazwa').value; const o = $('wyborKolekcji').selectedOptions[0]; if (o) o.textContent = C.nazwa || 'Bez nazwy'; zmiana(false); rysujLineupPozniej(); });
+  $('kSezon').addEventListener('input', () => { C.sezon = $('kSezon').value; zmiana(false); rysujLineupPozniej(); });
+  $('kTemat').addEventListener('input', () => { C.temat = $('kTemat').value; zmiana(false); rysujLineupPozniej(); });
+  $('kTermin').addEventListener('change', () => { C.termin = $('kTermin').value; zmiana(); });
+  $('wyborKolekcji').addEventListener('change', async () => { await zapiszTeraz(); otworz($('wyborKolekcji').value); });
+  $('nowaKolekcja').onclick = async () => {
+    await zapiszTeraz(); const k = nowaKolekcja('Kolekcja ' + (kolekcje.length + 1)); k.looki.push(nowyLook());
+    kolekcje.push(k); await dbPut('kolekcje', k).catch(() => {}); otworz(k.id); toast('Utworzono kolekcję'); $('kNazwa').focus(); $('kNazwa').select();
+  };
+  $('usunKolekcje').onclick = async () => {
+    if (!confirm('Usunąć kolekcję „' + (C.nazwa || 'Bez nazwy') + '” razem ze szkicami? Najpierw możesz zapisać kopię JSON.')) return;
+    const id = C.id; kolekcje = kolekcje.filter(k => k.id !== id); await dbDel('kolekcje', id).catch(() => {});
+    await sprzatnij();
+    if (!kolekcje.length) { const k = nowaKolekcja(); kolekcje.push(k); await dbPut('kolekcje', k).catch(() => {}); }
+    C = null; otworz(kolekcje[0].id); toast('Usunięto kolekcję');
+  };
+  async function sprzatnij() {
+    const uzyte = new Set(); for (const k of kolekcje) for (const l of k.looki) if (l.szkic) uzyte.add(l.szkic);
+    const klucze = await op('obrazy', 'readonly', s => s.getAllKeys()).catch(() => []);
+    for (const id of klucze || []) if (!uzyte.has(id)) { await dbDel('obrazy', id).catch(() => {}); if (adresy.has(id)) { URL.revokeObjectURL(adresy.get(id)); adresy.delete(id); } }
+  }
+
+  /* ---------- paleta ---------- */
+  function rysujPalete() {
+    const box = $('paleta'); box.innerHTML = '';
+    $('paletaPusto').classList.toggle('ukryj', C.paleta.length > 0);
+    C.paleta.forEach((hex, i) => {
+      const d = document.createElement('span'); d.className = 'kolor-chip';
+      d.innerHTML = `<i style="background:${hex}"></i><span>${esc(nazwaKoloru(hex))} <small>${hex}</small></span><button type="button" class="chip-usun" aria-label="Usuń kolor ${esc(nazwaKoloru(hex))}">×</button>`;
+      d.querySelector('button').onclick = () => { C.paleta.splice(i, 1); zmiana(); };
+      box.appendChild(d);
+    });
+    $('doKolorow').href = 'kolory.html' + (C.paleta[0] ? '?kolor=' + encodeURIComponent(C.paleta[0]) : '');
+    // palety zapisane w Kolorach (tylko odczyt)
+    const zap = czytaj(LS_PALETY_KOLORY, []);
+    $('zKolorow').innerHTML = '<option value="">' + (zap.length ? 'Wczytaj paletę z Kolorów' : 'W Kolorach nie ma jeszcze zapisanych palet') + '</option>' + zap.map((p, i) => `<option value="${i}">${esc(p.nazwa)} (${(p.kolory || []).length})</option>`).join('');
+    $('zKolorow').disabled = !zap.length;
+    const zt = czytaj(LS_Z_TABLICY, null);
+    $('zMoodboardu').classList.toggle('ukryj', !(zt && Array.isArray(zt.kolory) && zt.kolory.length));
+    if (zt && zt.z) $('zMoodboardu').textContent = 'Wczytaj paletę z moodboardu „' + zt.z + '”';
+  }
+  function dodajKolory(lista) { let n = 0; for (const h of lista) { const x = norm(h); if (x && !C.paleta.includes(x) && C.paleta.length < 16) { C.paleta.push(x); n++; } } zmiana(); return n; }
+  $('nowyKolor').addEventListener('change', () => { const n = dodajKolory([$('nowyKolor').value]); toast(n ? 'Dodano kolor' : 'Ten kolor już jest w palecie'); });
+  $('zKolorow').addEventListener('change', () => {
+    const p = czytaj(LS_PALETY_KOLORY, [])[$('zKolorow').value]; if (!p) return;
+    const n = dodajKolory(p.kolory || []); toast(n ? 'Wczytano paletę „' + p.nazwa + '”' : 'Te kolory już są w palecie');
+  });
+  $('zMoodboardu').onclick = () => {
+    const zt = czytaj(LS_Z_TABLICY, null); if (!zt) return;
+    const n = dodajKolory(zt.kolory); usun(LS_Z_TABLICY); toast(n ? 'Wczytano paletę z moodboardu' : 'Te kolory już są w palecie'); rysujPalete();
+  };
+
+  /* ---------- looki ---------- */
+  const etapNazwa = i => ETAPY[i] || '';
+  function rysujLooki() {
+    const box = $('looki'); box.innerHTML = '';
+    $('lookiPusto').classList.toggle('ukryj', C.looki.length > 0);
+    const opcje = opcjeTkanin();
+    C.looki.forEach((l, i) => {
+      const a = document.createElement('article'); a.className = 'card look'; a.dataset.id = l.id;
+      a.innerHTML = `
+        <div class="look-gora"><span class="numer">Look ${i + 1}</span><label class="sr" for="n${l.id}">Nazwa looku ${i + 1}</label>
+          <input type="text" id="n${l.id}" data-a="nazwa" maxlength="60" placeholder="Nazwa looku" value="${esc(l.nazwa)}"></div>
+        <div class="look-srodek">
+          <label class="szkic${l.szkic ? ' ma' : ''}" data-a="szkic">${l.szkic ? '<img alt="Szkic looku ' + (i + 1) + '">' : 'Dotknij, aby dodać szkic'}<input type="file" accept="image/*" aria-label="Szkic looku ${i + 1}"></label>
+          <div style="display:grid;gap:var(--o-3)">
+            <div><span class="etykieta">Ubrania</span>
+              <div class="chipy" data-a="ubrania-lista" style="margin:6px 0"></div>
+              <div class="dodaj-wiersz"><input type="text" list="ubrania" data-a="ubranie" placeholder="np. żakiet" aria-label="Dodaj ubranie do looku ${i + 1}"><button class="btn alt mala" type="button" data-a="dodaj-ubranie">Dodaj</button></div></div>
+            <div><span class="etykieta">Tkaniny</span>
+              <div class="chipy" data-a="tkaniny-lista" style="margin:6px 0"></div>
+              <select data-a="tkanina" aria-label="Dodaj tkaninę do looku ${i + 1}">${opcje}</select></div>
+          </div>
+        </div>
+        <div><span class="etykieta">Etap pracy</span><div class="etapy" role="group" aria-label="Etapy looku ${i + 1}" style="margin-top:6px"></div></div>
+        <div class="pola" style="grid-template-columns:1fr">
+          <label class="pole"><span>Termin looku</span><input type="date" data-a="termin" value="${esc(l.termin)}"></label>
+          <label class="pole"><span>Notatka</span><textarea data-a="notatka" rows="2" maxlength="600" placeholder="Co zostało do zrobienia, uwagi z korekty.">${esc(l.notatka)}</textarea></label>
+        </div>
+        <div class="look-dol">
+          <button class="btn cichy mala" type="button" data-a="wczesniej" ${i === 0 ? 'disabled' : ''}>Wcześniej</button>
+          <button class="btn cichy mala" type="button" data-a="pozniej" ${i === C.looki.length - 1 ? 'disabled' : ''}>Później</button>
+          <span class="odstep"></span>
+          ${l.szkic ? '<button class="btn cichy mala" type="button" data-a="usun-szkic">Usuń szkic</button>' : ''}
+          <button class="btn cichy mala" type="button" data-a="usun">Usuń look</button>
+        </div>`;
+      const q = s => a.querySelector(`[data-a="${s}"]`);
+      if (l.szkic) adresSzkicu(l.szkic).then(u => { const im = a.querySelector('.szkic img'); if (u && im) im.src = u; });
+      const chipy = (kont, lista, nazwa) => {
+        kont.innerHTML = '';
+        lista.forEach((t, j) => {
+          const c = document.createElement('span'); c.className = 'chip'; c.innerHTML = `<span>${esc(t)}</span><button type="button" class="chip-usun" aria-label="Usuń ${esc(t)}">×</button>`;
+          c.querySelector('button').onclick = () => { lista.splice(j, 1); zmiana(false); chipy(kont, lista, nazwa); rysujLineupPozniej(); };
+          kont.appendChild(c);
+        });
+        if (!lista.length) kont.innerHTML = `<span class="male">${nazwa}</span>`;
+      };
+      chipy(q('ubrania-lista'), l.ubrania, 'Jeszcze bez ubrań.');
+      chipy(q('tkaniny-lista'), l.tkaniny, 'Jeszcze bez tkanin.');
+      const et = a.querySelector('.etapy');
+      ETAPY.forEach((n, k) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'etap' + (k < l.etap ? ' zrobiony' : '') + (k === l.etap ? ' nastepny' : '');
+        b.textContent = n; b.setAttribute('aria-pressed', String(k < l.etap));
+        b.onclick = () => { l.etap = (l.etap === k + 1) ? k : k + 1; zmiana(); toast(l.etap === 6 ? 'Look ' + (i + 1) + ' uszyty' : 'Look ' + (i + 1) + ': gotowe etapy ' + l.etap + ' z 6'); };
+        et.appendChild(b);
+      });
+      q('nazwa').addEventListener('input', ev => { l.nazwa = ev.target.value; zmiana(false); rysujLineupPozniej(); });
+      const dodajUbranie = () => { const v = q('ubranie').value.trim(); if (!v) return; l.ubrania.push(v); q('ubranie').value = ''; zmiana(false); chipy(q('ubrania-lista'), l.ubrania, 'Jeszcze bez ubrań.'); q('ubranie').focus(); };
+      q('dodaj-ubranie').onclick = dodajUbranie;
+      q('ubranie').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); dodajUbranie(); } });
+      q('tkanina').addEventListener('change', ev => { const v = ev.target.value; if (v && !l.tkaniny.includes(v)) { l.tkaniny.push(v); zmiana(false); chipy(q('tkaniny-lista'), l.tkaniny, 'Jeszcze bez tkanin.'); rysujLineupPozniej(); } ev.target.value = ''; });
+      q('termin').addEventListener('change', ev => { l.termin = ev.target.value; zmiana(false); });
+      q('notatka').addEventListener('input', ev => { l.notatka = ev.target.value; zmiana(false); });
+      a.querySelector('.szkic input').addEventListener('change', async ev => {
+        const f = ev.target.files[0]; if (!f) return; const id = await zapiszSzkic(f); if (!id) return;
+        const stary = l.szkic; l.szkic = id; await zapiszTeraz(); if (stary) await sprzatnij(); odswiezWidoki(); toast('Dodano szkic');
+      });
+      const u = q('usun-szkic'); if (u) u.onclick = async () => { l.szkic = null; await zapiszTeraz(); await sprzatnij(); odswiezWidoki(); toast('Usunięto szkic'); };
+      q('wczesniej').onclick = () => { C.looki.splice(i - 1, 0, C.looki.splice(i, 1)[0]); zmiana(); };
+      q('pozniej').onclick = () => { C.looki.splice(i + 1, 0, C.looki.splice(i, 1)[0]); zmiana(); };
+      q('usun').onclick = async () => {
+        if (!confirm('Usunąć look ' + (i + 1) + (l.nazwa ? ' „' + l.nazwa + '”' : '') + '?')) return;
+        C.looki.splice(i, 1); await zapiszTeraz(); await sprzatnij(); odswiezWidoki(); toast('Usunięto look');
+      };
+      box.appendChild(a);
+    });
+  }
+  $('dodajLook').onclick = () => {
+    C.looki.push(nowyLook()); zmiana(); toast('Dodano look ' + C.looki.length);
+    const ost = $('looki').lastElementChild; if (ost) { ost.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => ost.querySelector('[data-a="nazwa"]').focus({ preventScroll: true }), 300); }
+  };
+
+  /* ---------- terminy i postęp ---------- */
+  const dzis = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const dniDo = s => { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return Math.round((new Date(y, m - 1, d) - dzis()) / 86400000); };
+  const dataPl = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  function odmiana(n, a, b, c) { n = Math.abs(n); if (n === 1) return a; const d = n % 10, s = n % 100; return (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? b : c; }
+  function opisDni(n) {
+    if (n === 0) return 'dziś';
+    if (n === 1) return 'jutro';
+    if (n > 0) return 'za ' + n + ' ' + odmiana(n, 'dzień', 'dni', 'dni');
+    return (-n) + ' ' + odmiana(n, 'dzień', 'dni', 'dni') + ' po terminie';
+  }
+  const nazwaLooku = (l, i) => 'Look ' + (i + 1) + (l.nazwa ? ': ' + l.nazwa : '');
+  function rysujPostep() {
+    const n = C.looki.length, suma = C.looki.reduce((s, l) => s + l.etap, 0);
+    const w = n ? suma / (6 * n) : 0, uszyte = C.looki.filter(l => l.etap === 6).length;
+    const t = $('tasma'); t.style.setProperty('--wartosc', w.toFixed(3)); t.setAttribute('aria-valuenow', Math.round(w * 100));
+    const dk = dniDo(C.termin);
+    $('liczby').innerHTML = `<div><span class="wynik">${Math.round(w * 100)}%</span><span class="male">całej pracy</span></div>
+      <div><span class="wynik">${uszyte} z ${n}</span><span class="male">uszyte looki</span></div>` +
+      (dk != null ? `<div><span class="wynik">${dk >= 0 ? dk : -dk}</span><span class="male">${dk >= 0 ? odmiana(dk, 'dzień', 'dni', 'dni') + ' do oddania kolekcji' : odmiana(dk, 'dzień', 'dni', 'dni') + ' po terminie oddania'}</span></div>` : '');
+    $('etapyTabela').innerHTML = ETAPY.map((e, k) => {
+      const gotowe = C.looki.filter(l => l.etap > k).length;
+      const czeka = C.looki.map((l, i) => l.etap > k ? null : 'Look ' + (i + 1)).filter(Boolean);
+      return `<tr><td>${e}</td><td>${gotowe} z ${n}</td><td>${czeka.length ? esc(czeka.join(', ')) : '<span style="color:var(--zielen)">wszystkie gotowe</span>'}</td></tr>`;
+    }).join('');
+    const wpisy = C.looki.map((l, i) => ({ l, i, d: dniDo(l.termin) }));
+    wpisy.sort((a, b) => (a.d == null) - (b.d == null) || (a.d - b.d) || (a.i - b.i));
+    const ul = $('terminy'); ul.innerHTML = '';
+    const pozycje = wpisy.map(({ l, i, d }) => ({ d, html: `<li><span><b style="font-weight:500">${esc(nazwaLooku(l, i))}</b><br><span class="male">${l.etap === 6 ? 'Uszyty' : 'Następny etap: ' + etapNazwa(l.etap).toLowerCase()}</span></span>
+      <span class="kiedy">${l.termin ? dataPl(l.termin) : '<span class="male">bez terminu</span>'}<br>${d == null ? '' : l.etap === 6 ? '<span class="gotowe">gotowe</span>' : `<span class="${d < 0 ? 'po' : 'male'}">${opisDni(d)}</span>`}</span></li>` }));
+    if (C.termin) {
+      const html = `<li class="koncowy"><span><b style="font-weight:500">Oddanie kolekcji</b><br><span class="male">${esc(C.nazwa || 'Kolekcja')}</span></span><span class="kiedy">${dataPl(C.termin)}<br><span class="${dk < 0 && uszyte < n ? 'po' : 'male'}">${opisDni(dk)}</span></span></li>`;
+      const j = pozycje.findIndex(p => p.d == null || p.d > dk); pozycje.splice(j < 0 ? pozycje.length : j, 0, { d: dk, html });
+    }
+    ul.innerHTML = pozycje.map(p => p.html).join('') || '<li><span class="male">Dodaj termin looku albo termin oddania kolekcji.</span><span></span></li>';
+  }
+
+  /* ---------- lineup ---------- */
+  const SZ = '"Bodoni Moda", "Bodoni 72", Didot, serif', BZ = 'Jost, "Avenir Next", sans-serif';
+  async function fontyGotowe() {
+    if (!document.fonts || !document.fonts.load) return;
+    await Promise.all(['400 40px "Bodoni Moda"', 'italic 400 40px "Bodoni Moda"', '400 40px Jost', '500 40px Jost'].map(f => document.fonts.load(f, 'ĄąŻż').catch(() => {})));
+  }
+  function przytnij(ctx, t, maxW) {
+    if (ctx.measureText(t).width <= maxW) return t;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t.trimEnd() + '…';
+  }
+  function zawin(ctx, t, maxW, maxL) {
+    const slowa = String(t).split(/\s+/); const out = []; let l = '';
+    for (const s of slowa) { const n = l ? l + ' ' + s : s; if (l && ctx.measureText(n).width > maxW) { out.push(l); l = s; } else l = n; }
+    if (l) out.push(l);
+    if (out.length > maxL) { out.length = maxL; out[maxL - 1] = przytnij(ctx, out[maxL - 1] + '…', maxW).replace(/……$/, '…'); }
+    return out.map(x => przytnij(ctx, x, maxW));
+  }
+  // rysuje planszę W × H; obrazy: id → źródło do drawImage
+  function rysujPlansze(ctx, W, H, obrazy) {
+    const u = W / 1400, m = 56 * u;
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = '#2B0D1E';
+    ctx.font = `400 ${50 * u}px ${SZ}`; ctx.fillText(przytnij(ctx, C.nazwa || 'Kolekcja', W * 0.6), m, m + 40 * u);
+    ctx.font = `400 ${17 * u}px ${BZ}`; ctx.fillStyle = '#74495E';
+    const pod = [C.sezon, C.temat].filter(Boolean).join('. ');
+    if (pod) zawin(ctx, pod, W * 0.6, 2).forEach((l, i) => ctx.fillText(l, m, m + 74 * u + i * 23 * u));
+    // paleta w prawym górnym rogu
+    if (ust.paleta && C.paleta.length) {
+      const s = 34 * u, g = 8 * u, n = C.paleta.length; let x = W - m - n * s - (n - 1) * g;
+      C.paleta.forEach((h, i) => { ctx.fillStyle = h; ctx.fillRect(x + i * (s + g), m + 6 * u, s, s); ctx.strokeStyle = '#ECC9D6'; ctx.lineWidth = 1 * u; ctx.strokeRect(x + i * (s + g), m + 6 * u, s, s); });
+      ctx.font = `400 ${11 * u}px ${BZ}`; ctx.fillStyle = '#74495E'; ctx.textAlign = 'right';
+      ctx.fillText(przytnij(ctx, C.paleta.map(nazwaKoloru).join(', '), W * 0.36), W - m, m + s + 26 * u); ctx.textAlign = 'left';
+    }
+    const n = C.looki.length, gora = 180 * u, podloga = H - (ust.tkaniny ? 150 : 118) * u;
+    if (!n) { ctx.font = `italic 400 ${30 * u}px ${SZ}`; ctx.fillStyle = '#74495E'; ctx.textAlign = 'center'; ctx.fillText('Dodaj looki, żeby zobaczyć lineup', W / 2, H / 2); return; }
+    const kol = (W - 2 * m) / n, bw = kol * 0.88, bh = podloga - gora;
+    // wybieg: linia podłogi
+    ctx.strokeStyle = '#D9A3B8'; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.moveTo(m, podloga + 8 * u); ctx.lineTo(W - m, podloga + 8 * u); ctx.stroke();
+    C.looki.forEach((l, i) => {
+      const cx = m + kol * (i + 0.5);
+      const o = l.szkic && obrazy.get(l.szkic);
+      if (o) {
+        const sw = o.width || o.naturalWidth, sh = o.height || o.naturalHeight, s = Math.min(bw / sw, bh / sh);
+        ctx.drawImage(o, cx - sw * s / 2, podloga - sh * s, sw * s, sh * s);
+      } else {
+        ctx.setLineDash([6 * u, 5 * u]); ctx.strokeStyle = '#D9A3B8'; ctx.lineWidth = 1.2 * u;
+        const pw = Math.min(bw, bh * 0.34); ctx.strokeRect(cx - pw / 2, gora + bh * 0.1, pw, bh * 0.9); ctx.setLineDash([]);
+        ctx.font = `400 ${13 * u}px ${BZ}`; ctx.fillStyle = '#74495E'; ctx.textAlign = 'center'; ctx.fillText('bez szkicu', cx, gora + bh * 0.55);
+      }
+      ctx.textAlign = 'center'; ctx.fillStyle = '#2B0D1E';
+      ctx.font = `italic 400 ${Math.min(22, kol / u / 6) * u}px ${SZ}`; ctx.fillText('Look ' + (i + 1), cx, podloga + 40 * u);
+      ctx.font = `500 ${Math.min(15, kol / u / 8) * u}px ${BZ}`; ctx.fillText(przytnij(ctx, l.nazwa || '', bw), cx, podloga + 62 * u);
+      if (ust.tkaniny && l.tkaniny.length) {
+        ctx.font = `400 ${Math.min(12, kol / u / 10) * u}px ${BZ}`; ctx.fillStyle = '#74495E';
+        zawin(ctx, l.tkaniny.join(', '), bw, 3).forEach((t, j) => ctx.fillText(t, cx, podloga + 84 * u + j * 16 * u));
+      }
+    });
+    ctx.textAlign = 'right'; ctx.font = `400 ${11 * u}px ${BZ}`; ctx.fillStyle = '#74495E';
+    ctx.fillText('Pracownia, ' + new Date().toLocaleDateString('pl-PL'), W - m, H - 20 * u);
+  }
+  const podgladObrazy = new Map();  // id → mniejsza kopia do podglądu
+  async function obrazyPodgladu() {
+    for (const l of C.looki) if (l.szkic && !podgladObrazy.has(l.szkic)) {
+      const r = await dbGet('obrazy', l.szkic).catch(() => null); if (!r) continue;
+      try {
+        const b = await dekoduj(new Blob([r.buf], { type: r.typ })); const s = Math.min(1, 900 / Math.max(r.w, r.h));
+        const c = document.createElement('canvas'); c.width = Math.round(r.w * s); c.height = Math.round(r.h * s); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); if (b.close) b.close();
+        podgladObrazy.set(l.szkic, c);
+      } catch (e) {}
+    }
+    return podgladObrazy;
+  }
+  let lineupT = 0;
+  function rysujLineupPozniej() { clearTimeout(lineupT); lineupT = setTimeout(rysujLineup, 150); }
+  async function rysujLineup() {
+    if ($('tLineup').classList.contains('ukryj')) return;
+    const c = $('lineup'); const W = 1400 * 2, H = Math.round(W * 297 / 420);
+    if (c.width !== W) { c.width = W; c.height = H; }
+    await fontyGotowe(); const ob = await obrazyPodgladu();
+    rysujPlansze(c.getContext('2d'), W, H, ob);
+    const r = rozmiarA3(); $('lineupInfo').textContent = `Plik: ${r.w} × ${r.h} px, ok. ${r.dpi} dpi na A3 (najwięcej, ile Safari zmieści na jednym płótnie).`;
+  }
+  function rozmiarA3() {
+    const W0 = Math.round(420 / 25.4 * 300), H0 = Math.round(297 / 25.4 * 300); const s = Math.min(1, Math.sqrt(LIMIT_PX / (W0 * H0)));
+    let w = Math.floor(W0 * s), h = Math.floor(H0 * s); while (w * h > LIMIT_PX) { w--; h = Math.floor(w * H0 / W0); }
+    return { w, h, dpi: Math.round(w / (420 / 25.4)) };
+  }
+  $('lPaleta').onchange = () => { ust.paleta = $('lPaleta').checked; pisz(LS_UST, ust); rysujLineup(); };
+  $('lTkaniny').onchange = () => { ust.tkaniny = $('lTkaniny').checked; pisz(LS_UST, ust); rysujLineup(); };
+  async function wyslij(blob, nazwa, gotowe) { const ark = await Aplikacje.wyslij(blob, nazwa); toast(ark ? gotowe : gotowe.replace(/^Zapisano/, 'Pobrano')); }
+  $('lineupPng').onclick = async () => {
+    const b = $('lineupPng'); b.disabled = true; const t = b.textContent; b.textContent = 'Zapisuję…';
+    try {
+      await zapiszTeraz(); await fontyGotowe();
+      let { w, h } = rozmiarA3(), blob = null;
+      for (let p = 0; p < 4 && !blob; p++) {
+        const ob = new Map();
+        for (const l of C.looki) if (l.szkic && !ob.has(l.szkic)) { const r = await dbGet('obrazy', l.szkic).catch(() => null); if (r) { try { ob.set(l.szkic, await dekoduj(new Blob([r.buf], { type: r.typ }))); } catch (e) {} } }
+        const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
+        if (ctx) { ctx.imageSmoothingQuality = 'high'; rysujPlansze(ctx, w, h, ob); blob = await doBloba(c, 'image/png'); }
+        c.width = c.height = 0; ob.forEach(o => o.close && o.close());
+        if (!blob) { w = Math.round(w * 0.75); h = Math.round(h * 0.75); }
+      }
+      if (!blob) { toast('Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.'); return; }
+      await wyslij(blob, slug(C.nazwa) + '-lineup-a3.png', 'Zapisano lineup PNG');
+    } finally { b.disabled = false; b.textContent = t; }
+  };
+
+  /* ---------- CSV ---------- */
+  $('csv').onclick = () => {
+    const pole = v => { const s = String(v == null ? '' : v); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const w = [['Look', 'Nazwa', 'Ubrania', 'Tkaniny', 'Gotowe etapy', 'Następny etap', 'Termin', 'Dni do terminu', 'Notatka']];
+    C.looki.forEach((l, i) => w.push([i + 1, l.nazwa, l.ubrania.join(', '), l.tkaniny.join(', '), l.etap + ' z 6', l.etap === 6 ? 'uszyty' : etapNazwa(l.etap).toLowerCase(), l.termin, l.termin ? dniDo(l.termin) : '', l.notatka]));
+    // średnik i BOM: Numbers i Excel po polsku otwierają to od razu w kolumnach
+    const csv = '﻿' + w.map(r => r.map(pole).join(';')).join('\r\n');
+    wyslij(new Blob([csv], { type: 'text/csv;charset=utf-8' }), slug(C.nazwa) + '-plan.csv', 'Zapisano CSV');
+  };
+
+  /* ---------- kopia JSON ---------- */
+  const doBase64 = buf => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+  const zBase64 = s => { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+  $('kopiaZapisz').onclick = async () => {
+    await zapiszTeraz();
+    const obrazy = {};
+    for (const l of C.looki) if (l.szkic && !obrazy[l.szkic]) { const r = await dbGet('obrazy', l.szkic).catch(() => null); if (r) obrazy[l.szkic] = { typ: r.typ, w: r.w, h: r.h, dane: doBase64(r.buf) }; }
+    const kopia = { format: 'pracownia-plan-kolekcji', wersja: 1, zapisano: new Date().toISOString(), kolekcja: C, obrazy };
+    await wyslij(new Blob([JSON.stringify(kopia)], { type: 'application/json' }), slug(C.nazwa) + '-kopia-' + new Date().toISOString().slice(0, 10) + '.json', 'Zapisano kopię JSON');
+  };
+  async function wczytajKopie(f) {
+    let d; try { d = JSON.parse(await f.text()); } catch (e) { toast('To nie jest plik JSON. Wybierz kopię zapisaną w Planie kolekcji.'); return; }
+    if (!d || d.format !== 'pracownia-plan-kolekcji' || !d.kolekcja || !Array.isArray(d.kolekcja.looki)) { toast('Ten plik to nie kopia Planu kolekcji. Wybierz inny plik JSON.'); return; }
+    await zapiszTeraz();
+    const k = d.kolekcja, mapa = {};
+    for (const [id, o] of Object.entries(d.obrazy || {})) {
+      const nowe = noweId(); mapa[id] = nowe;
+      try { await dbPut('obrazy', { id: nowe, buf: zBase64(o.dane), typ: o.typ || 'image/jpeg', w: o.w, h: o.h }); } catch (e) { toast('Brak miejsca na szkice z kopii.'); }
+    }
+    const istnieje = kolekcje.find(x => x.id === k.id);
+    const nowa = {
+      id: istnieje ? noweId() : (k.id || noweId()), nazwa: String(k.nazwa || 'Kolekcja z kopii') + (istnieje ? ' (z kopii)' : ''), temat: String(k.temat || ''), sezon: String(k.sezon || ''),
+      termin: /^\d{4}-\d{2}-\d{2}$/.test(k.termin || '') ? k.termin : '', paleta: (k.paleta || []).map(norm).filter(Boolean), utw: Date.now(), zmiana: Date.now(),
+      looki: k.looki.map(l => ({ id: noweId(), nazwa: String(l.nazwa || ''), szkic: l.szkic ? (mapa[l.szkic] || null) : null, ubrania: (l.ubrania || []).map(String), tkaniny: (l.tkaniny || []).map(String),
+        etap: Math.max(0, Math.min(6, parseInt(l.etap, 10) || 0)), termin: /^\d{4}-\d{2}-\d{2}$/.test(l.termin || '') ? l.termin : '', notatka: String(l.notatka || '') })),
+    };
+    kolekcje.push(nowa); await dbPut('kolekcje', nowa).catch(() => {});
+    otworz(nowa.id); toast('Wczytano kopię „' + nowa.nazwa + '”');
+  }
+  $('kopiaPlik').addEventListener('change', async ev => { const f = ev.target.files[0]; if (f) await wczytajKopie(f); ev.target.value = ''; });
+  const strefa = $('kopiaStrefa');
+  strefa.addEventListener('dragover', ev => { ev.preventDefault(); strefa.classList.add('nad'); });
+  strefa.addEventListener('dragleave', () => strefa.classList.remove('nad'));
+  strefa.addEventListener('drop', ev => { ev.preventDefault(); strefa.classList.remove('nad'); const f = ev.dataTransfer.files[0]; if (f) wczytajKopie(f); });
+
+  /* ---------- zakładki ---------- */
+  const ZAK = [['zLooki', 'tLooki'], ['zLineup', 'tLineup'], ['zPostep', 'tPostep'], ['zKopia', 'tKopia']];
+  function pokazZakladke(z) {
+    for (const [b, p] of ZAK) { $(b).setAttribute('aria-selected', String(b === z)); $(p).classList.toggle('ukryj', b !== z); }
+    ust.zakladka = z; pisz(LS_UST, ust);
+    if (z === 'zLineup') rysujLineup();
+    if (z === 'zPostep') rysujPostep();
+  }
+  for (const [b] of ZAK) $(b).onclick = () => pokazZakladke(b);
+  $('zakladki').addEventListener('keydown', ev => {
+    const i = ZAK.findIndex(([b]) => b === document.activeElement.id); if (i < 0) return;
+    const j = ev.key === 'ArrowRight' ? (i + 1) % ZAK.length : ev.key === 'ArrowLeft' ? (i + ZAK.length - 1) % ZAK.length : -1;
+    if (j >= 0) { ev.preventDefault(); $(ZAK[j][0]).focus(); pokazZakladke(ZAK[j][0]); }
+  });
+
+  function odswiezWidoki() { rysujPalete(); rysujLooki(); rysujPostep(); rysujLineupPozniej(); }
+  function otworz(id) {
+    C = kolekcje.find(k => k.id === id) || kolekcje[0]; pisz(LS_BIEZACA, C.id);
+    rysujKolekcje(); odswiezWidoki();
+  }
+
+  /* ---------- start ---------- */
+  async function start() {
+    try { db = await otworzBaze(); } catch (e) { db = null; toast('Plan nie zapisze się w tym trybie przeglądania. Wyłącz tryb prywatny.'); }
+    kolekcje = (await dbAll('kolekcje').catch(() => [])) || [];
+    if (!kolekcje.length) { const k = nowaKolekcja('Moja kolekcja'); k.looki.push(nowyLook()); kolekcje.push(k); await dbPut('kolekcje', k).catch(() => {}); }
+    sezony(); $('lPaleta').checked = !!ust.paleta; $('lTkaniny').checked = !!ust.tkaniny;
+    await zaladowaneTkaniny;
+    const zap = czytaj(LS_BIEZACA, null);
+    otworz(kolekcje.some(k => k.id === zap) ? zap : kolekcje[0].id);
+    if (ust.zakladka && $(ust.zakladka)) pokazZakladke(ust.zakladka);
+    window.__kolekcja = { stan: () => C, rozmiarA3 };
+  }
+  start();
+})();
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

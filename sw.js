@@ -1,5 +1,5 @@
 // Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
-const WERSJA = 'pracownia-v11';
+const WERSJA = 'pracownia-v12';
 const OBRAZY = 'pracownia-inspiracje-obrazy'; // bez wersji: przeżywa podbicie WERSJA
 const OBRAZY_LIMIT = 450;
 const PLIKI = ["./", "index.html", "generator-sylwetki.html", "generator-wzorow.html", "narzedzia.html", "formy.html", "slownik.html", "plan-30-dni.html", "marka.html", "pracownia.css", "manifest.webmanifest", "ikony/ikona-180.png", "ikony/ikona-192.png", "ikony/ikona-512.png", "ikony/favicon-32.png", "ikony/ikona-maska-512.png",
@@ -15,6 +15,7 @@ const PLIKI = ["./", "index.html", "generator-sylwetki.html", "generator-wzorow.
   "narzedzia-wspolne.js", "narzedzia-wzor.js", "narzedzia-paleta.js", "narzedzia-kalk.js", "narzedzia-rozm.js", "narzedzia-kol.js",
   "vendor/color-thief-3.5.0/color-thief.global.js",
   "inspiracje.html", "inspiracje.json", "inspiracje-dnia.js",
+  "moodboard.html", "kolekcja.html",
   "kolory.html", "kolory-nazwy.js", "wyzwanie.html", "wyzwanie-dnia.js", "swatches.js",
   // Biblioteki PDF (ok. 2,4 MB) są w cache od instalacji, żeby wykrój działał offline od pierwszego razu,
   // także podgląd i pomijanie pustych kartek (pdf.js + worker). Licencje nie muszą być w cache.
