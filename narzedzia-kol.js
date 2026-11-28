@@ -113,6 +113,8 @@
     renderItems();
     if (kol.length > MAX) toast('Na jednej planszy mieści się 15 rysunków.');
   };
+  // „Wklej obraz” (np. rysunek skopiowany w Procreate); ⌘V obsługuje narzedzia-wspolne.js
+  if (window.Wklej) Wklej.podlacz({ po: $('#kolDrop'), sluchaj: false, naObrazy: f => NZ.PLIKI.kol(f), toast });
   $('#kolItems').addEventListener('input', e => {
     const p = e.target.closest('.pozycja'), k = e.target.dataset.k; if (!p || !k) return;
     const it = kol[+p.dataset.i]; it[k] = e.target.value;

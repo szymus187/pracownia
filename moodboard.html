@@ -218,6 +218,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
 <script src="kolory-nazwy.js"></script>
 <script src="vendor/color-thief-3.5.0/color-thief.global.js"></script>
 <script src="aplikacje.js"></script>
+<script src="wklej.js"></script>
 <script>
 'use strict';
 (function () {
@@ -686,6 +687,8 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
     const t = dane.getData('text/plain');
     if (t && t.trim()) { ev.preventDefault(); dodajTekst(t.trim().slice(0, 600)); }
   });
+  // „Wklej obraz” (np. warstwa skopiowana w Procreate); zdarzenie paste obsługuje kod wyżej
+  if (window.Wklej) Wklej.podlacz({ obok: $('plik').closest('label'), sluchaj: false, naObrazy: pl => importuj(pl), toast });
   const scena = $('scena');
   scena.addEventListener('dragover', ev => { ev.preventDefault(); scena.classList.add('nad'); });
   scena.addEventListener('dragleave', () => scena.classList.remove('nad'));

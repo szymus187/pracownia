@@ -39,6 +39,7 @@
     let arkusz = false;
     if (g.Aplikacje && g.Aplikacje.wyslij) {
       try { arkusz = await g.Aplikacje.wyslij(blob, name); } catch (e) { saveBlob(blob, name); }
+      if (arkusz && g.Aplikacje.ostatniWynik === 'anulowano') return;   // zamknięte okno udostępniania: cisza
     } else {
       const file = new File([blob], name, { type: blob.type || 'application/octet-stream' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -167,7 +168,8 @@
     addEventListener('dragover', e => e.preventDefault());
     addEventListener('drop', e => e.preventDefault());
     document.addEventListener('paste', e => {
-      const f = obrazy(e.clipboardData && e.clipboardData.files);
+      // Wklej.zZdarzenia czyta też e.clipboardData.items (Safari, obraz skopiowany w Procreate)
+      const f = g.Wklej ? g.Wklej.zZdarzenia(e) : obrazy(e.clipboardData && e.clipboardData.files);
       if (!f.length) return;          // zwykły tekst wkleja się do pól jak zawsze
       const t = aktywna();
       if (!PLIKI[t]) { toast('Wklejony obraz trafia do podglądu wzoru, palety albo kolekcji. Otwórz jedną z tych zakładek.'); return; }

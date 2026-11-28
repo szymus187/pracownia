@@ -269,6 +269,8 @@
     napisStrefy($('#palDrop'), 'Zmień zdjęcie: ' + f.name);
     analizuj();
   };
+  // „Wklej obraz” (np. warstwa skopiowana w Procreate); ⌘V obsługuje narzedzia-wspolne.js
+  if (window.Wklej) Wklej.podlacz({ po: $('#palDrop'), sluchaj: false, naObrazy: f => NZ.PLIKI.paleta(f), toast });
   // pipeta: kolor spod palca z przeskalowanego canvasa
   $('#palImgBox').addEventListener('click', e => {
     const im = e.target.closest('img.foto'); if (!im || !pal.data) return;

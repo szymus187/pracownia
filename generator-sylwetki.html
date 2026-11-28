@@ -205,6 +205,7 @@ details p{margin:0 0 10px}
             <li>Zmniejsz krycie warstwy do około 30% i zablokuj ją. Albo zaznacz „Jasna linia w pliku”, wtedy nie musisz zmieniać krycia.</li>
             <li>Rysuj ubranie na nowej warstwie powyżej.</li>
           </ol>
+          <p>„PSD z warstwami” otwiera się w Procreate (Galeria, Importuj) jako praca z warstwami Papier, Siatka, Sylwetka i Ubranie. Siatka i sylwetka są już przygaszone, rysuj na warstwie Ubranie.</p>
           <p>Płótno A4 300 dpi (2480 × 3508 px) pasuje 1:1. Kilka sylwetek trafia na A4 poziomo (3508 × 2480 px). Stuknij dwa razy w wartość przy suwaku, żeby ją przywrócić. Strona działa bez internetu.</p>
         </details>
       </section>
@@ -215,6 +216,7 @@ details p{margin:0 0 10px}
           <button class="btn alt" id="png" type="button">Pobierz PNG</button>
           <button class="btn alt" id="svg" type="button">Pobierz SVG</button>
         </div>
+        <button class="btn alt" id="psd" type="button">PSD z warstwami (Procreate)</button>
         <div class="inne">
           <button class="btn cichy mala" id="kopiuj" type="button" hidden>Kopiuj PNG</button>
           <span class="male" id="apl-l" hidden>Otwórz:</span>
@@ -570,6 +572,7 @@ details p{margin:0 0 10px}
 </script>
 <script src="pomiary-store.js"></script>
 <script src="aplikacje.js"></script>
+<script src="psd.js"></script>
 <script>
 (function () {
   'use strict';
@@ -990,6 +993,7 @@ details p{margin:0 0 10px}
     if (window.Aplikacje && Aplikacje.wyslij) {
       // arkusz udostępniania iOS: Procreate, Designer, Photo, Zapisz obraz; bez niego zwykłe pobranie
       return Aplikacje.wyslij(b, n).then(function (ok) {
+        if (Aplikacje.ostatniWynik === 'anulowano') return;   // zamknięte okno udostępniania: cisza
         toast(ok ? 'Gotowe. PNG ma ' + tloOpis() + ', 300 dpi.' : 'Safari nie pozwoliło udostępnić, więc plik się pobrał: ' + n);
       });
     }
@@ -1024,6 +1028,88 @@ details p{margin:0 0 10px}
       }, function () { throw new Error('Nie udało się skopiować. Użyj „Pobierz PNG”.'); }));
     });
   }
+
+  /* ---------- PSD z warstwami do Procreate ---------- */
+  // Te same warstwy co sprawdzone szablony: Papier (biel), Siatka (59%), Sylwetka (40%), Ubranie (pusta).
+  // Siatka bez kreski sylwetki: z rysunku z siatką wycinam sylwetkę poszerzoną o 3 px.
+  function svgNaCanvas(svg) {
+    var m = /viewBox="0 0 (\d+) (\d+)"/.exec(svg), W = +m[1], H = +m[2];
+    var s = svg.replace(/ width="[^"]*" height="[^"]*"/, ' width="' + W + '" height="' + H + '"');
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        cv.getContext('2d').drawImage(img, 0, 0, W, H);
+        resolve(cv);
+      };
+      img.onerror = function () { reject(new Error('Nie udało się narysować sylwetki. Spróbuj jeszcze raz.')); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+    });
+  }
+  function psdSvg(withGrid) {
+    var o = opts(true);
+    o.grid = withGrid; o.opacity = 1; o.background = null;
+    if (st.zestaw === '3w') return C.buildLineupSVG(o, 3, ['front', 'side', 'back']);
+    if (isLineup()) return C.buildLineupSVG(o, +st.zestaw);
+    return C.buildSVG(o);
+  }
+  // maska sylwetki (alfa > 8) poszerzona o r px w każdą stronę (kwadrat 7 × 7 jak MaxFilter(7))
+  function poszerz(maska, W, H, r) {
+    var tmp = new Uint8Array(W * H), out = new Uint8Array(W * H), x, y, d, i;
+    for (y = 0; y < H; y++) {
+      var row = y * W;
+      for (d = r + 1, x = 0; x < W; x++) { d = maska[row + x] ? 0 : d + 1; if (d <= r) tmp[row + x] = 1; }
+      for (d = r + 1, x = W - 1; x >= 0; x--) { d = maska[row + x] ? 0 : d + 1; if (d <= r) tmp[row + x] = 1; }
+    }
+    for (x = 0; x < W; x++) {
+      for (d = r + 1, y = 0; y < H; y++) { i = y * W + x; d = tmp[i] ? 0 : d + 1; if (d <= r) out[i] = 1; }
+      for (d = r + 1, y = H - 1; y >= 0; y--) { i = y * W + x; d = tmp[i] ? 0 : d + 1; if (d <= r) out[i] = 1; }
+    }
+    return out;
+  }
+  function psdNazwa() { return fileName('psd').replace(/-jasna|-biale/g, '').replace(/-siatka/, ''); }
+  var psdCache = null;
+  function psdKey() { var o = opts(true); delete o.opacity; delete o.background; return JSON.stringify([o, st.zestaw]); }
+  function makePsd() {
+    return Promise.all([svgNaCanvas(psdSvg(true)), svgNaCanvas(psdSvg(false))]).then(function (cv) {
+      var siatka = cv[0], syl = cv[1], W = syl.width, H = syl.height;
+      var sx = siatka.getContext('2d'), gd = sx.getImageData(0, 0, W, H);
+      var sd = syl.getContext('2d').getImageData(0, 0, W, H).data, m = new Uint8Array(W * H), i;
+      for (i = 0; i < W * H; i++) m[i] = sd[i * 4 + 3] > 8 ? 1 : 0;
+      var pm = poszerz(m, W, H, 3), g = gd.data;
+      for (i = 0; i < W * H; i++) if (pm[i]) g[i * 4 + 3] = 0;
+      sx.putImageData(gd, 0, 0);
+      gd = null; m = pm = null;
+      var blob = PSD.zapisz({ width: W, height: H, warstwy: [
+        { nazwa: 'Papier', kolor: '#ffffff' },
+        { nazwa: 'Siatka', canvas: siatka, krycie: 150, ukryta: !st.gridExport },
+        { nazwa: 'Sylwetka', canvas: syl, krycie: 102 },
+        { nazwa: 'Ubranie' }
+      ] });
+      siatka.width = siatka.height = syl.width = syl.height = 0; // zwolnij pamięć (iPad)
+      return blob;
+    });
+  }
+  var psdBtn = $('psd');
+  function wyslijPsd(b) {
+    var n = psdNazwa();
+    var p = window.Aplikacje && Aplikacje.wyslij ? Aplikacje.wyslij(b, n, { opis: 'PSD do Procreate' }) : Promise.resolve((download(b, n), false));
+    return p.then(function (ok) {
+      toast(ok ? 'Gotowe. W Procreate: Galeria, Importuj, ' + n + '. Rysuj na warstwie Ubranie.'
+        : 'Pobrano PSD: ' + n + '. W Procreate: Galeria, Importuj.');
+    });
+  }
+  psdBtn.addEventListener('click', function () {
+    if (psdBtn.getAttribute('aria-busy')) return;
+    var k = psdKey();
+    if (psdCache && psdCache.key === k) { busy(psdBtn, wyslijPsd(psdCache.blob)); return; }
+    toast('Przygotowuję PSD z warstwami…');
+    busy(psdBtn, new Promise(function (r) { setTimeout(r, 30); }).then(makePsd).then(function (b) {
+      if (psdKey() === k) psdCache = { key: k, blob: b };
+      return wyslijPsd(b);
+    }));
+  });
+  window.__psdTest = { makePsd: makePsd, psdNazwa: psdNazwa };
 
   /* ---------- skróty klawiatury (Magic Keyboard) ---------- */
   document.addEventListener('keydown', function (e) {

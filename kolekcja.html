@@ -145,6 +145,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="kolory-nazwy.js"></script>
 <script src="aplikacje.js"></script>
+<script src="wklej.js"></script>
 <script>
 'use strict';
 (function () {
@@ -347,6 +348,7 @@
           <button class="btn cichy mala" type="button" data-a="wczesniej" ${i === 0 ? 'disabled' : ''}>Wcześniej</button>
           <button class="btn cichy mala" type="button" data-a="pozniej" ${i === C.looki.length - 1 ? 'disabled' : ''}>Później</button>
           <span class="odstep"></span>
+          <button class="btn cichy mala" type="button" data-a="wklej">Wklej obraz</button>
           ${l.szkic ? '<button class="btn cichy mala" type="button" data-a="usun-szkic">Usuń szkic</button>' : ''}
           <button class="btn cichy mala" type="button" data-a="usun">Usuń look</button>
         </div>`;
@@ -377,10 +379,8 @@
       q('tkanina').addEventListener('change', ev => { const v = ev.target.value; if (v && !l.tkaniny.includes(v)) { l.tkaniny.push(v); zmiana(false); chipy(q('tkaniny-lista'), l.tkaniny, 'Jeszcze bez tkanin.'); rysujLineupPozniej(); } ev.target.value = ''; });
       q('termin').addEventListener('change', ev => { l.termin = ev.target.value; zmiana(false); });
       q('notatka').addEventListener('input', ev => { l.notatka = ev.target.value; zmiana(false); });
-      a.querySelector('.szkic input').addEventListener('change', async ev => {
-        const f = ev.target.files[0]; if (!f) return; const id = await zapiszSzkic(f); if (!id) return;
-        const stary = l.szkic; l.szkic = id; await zapiszTeraz(); if (stary) await sprzatnij(); odswiezWidoki(); toast('Dodano szkic');
-      });
+      a.querySelector('.szkic input').addEventListener('change', ev => { const f = ev.target.files[0]; if (f) ustawSzkic(l, f); });
+      if (window.Wklej) Wklej.podlacz({ przycisk: q('wklej'), sluchaj: false, naObrazy: pl => { wybranyLook = l.id; return ustawSzkic(l, pl[0]); }, toast });
       const u = q('usun-szkic'); if (u) u.onclick = async () => { l.szkic = null; await zapiszTeraz(); await sprzatnij(); odswiezWidoki(); toast('Usunięto szkic'); };
       q('wczesniej').onclick = () => { C.looki.splice(i - 1, 0, C.looki.splice(i, 1)[0]); zmiana(); };
       q('pozniej').onclick = () => { C.looki.splice(i + 1, 0, C.looki.splice(i, 1)[0]); zmiana(); };
@@ -391,6 +391,23 @@
       box.appendChild(a);
     });
   }
+  async function ustawSzkic(l, f) {
+    const id = await zapiszSzkic(f); if (!id) return;
+    const stary = l.szkic; l.szkic = id; await zapiszTeraz(); if (stary) await sprzatnij(); odswiezWidoki(); toast('Dodano szkic');
+  }
+  // wklejony obraz (⌘V albo pole „Wklej”) trafia do looku, którego ostatnio dotykałaś;
+  // bez wyboru do pierwszego looku bez szkicu, a gdy looków nie ma, powstaje nowy
+  let wybranyLook = null;
+  ['pointerdown', 'focusin'].forEach(t => $('looki').addEventListener(t, ev => { const a = ev.target.closest('.look'); if (a) wybranyLook = a.dataset.id; }));
+  if (window.Wklej) Wklej.podlacz({
+    toast,
+    naObrazy: pl => {
+      let l = C.looki.find(x => x.id === wybranyLook) || C.looki.find(x => !x.szkic);
+      if (!l) { l = nowyLook(); C.looki.push(l); zmiana(); }
+      wybranyLook = l.id;
+      return ustawSzkic(l, pl[0]);
+    }
+  });
   $('dodajLook').onclick = () => {
     C.looki.push(nowyLook()); zmiana(); toast('Dodano look ' + C.looki.length);
     const ost = $('looki').lastElementChild; if (ost) { ost.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => ost.querySelector('[data-a="nazwa"]').focus({ preventScroll: true }), 300); }
