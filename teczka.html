@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teczka</title>
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
+.filtry{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-items:end}
+.filtry .szukaj{grid-column:1/-1}
+@media (min-width:900px){.filtry{grid-template-columns:minmax(240px,2fr) repeat(3,minmax(150px,1fr)) auto}.filtry .szukaj{grid-column:auto}}
+.filtry .pole{margin:0}
+.miejsce{display:grid;gap:var(--o-3) var(--o-6);margin:var(--o-5) 0 0}
+@media (min-width:900px){.miejsce{grid-template-columns:minmax(0,1fr) auto;align-items:end}}
+.miejsce .przyciski{margin:0}
+.miejsce p{margin:0 0 var(--o-2)}
+.potwierdz{margin-top:var(--o-3)}
+.potwierdz .przyciski{margin:var(--o-3) 0 0}
+.licznik{margin:var(--o-5) 0 0}
+.dzien h2{display:flex;gap:var(--o-3);align-items:baseline}
+.dzien h2 small{font:400 var(--t-s)/1 var(--bezszeryf);color:var(--atrament-2)}
+.wpisy .kafel{grid-template-columns:88px minmax(0,1fr);min-height:112px}
+.wpisy.os{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.wpisy .kafel b{font-size:var(--t-l);overflow-wrap:anywhere}
+.wpisy .kafel .tagi{color:var(--fuksja)}
+.wpisy.siatka{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+.wpisy.siatka .kafel{grid-template-columns:1fr;align-items:start;align-content:start;gap:var(--o-2)}
+.wpisy.siatka .kafel b{font-size:var(--t-m)}
+.mini{display:grid;place-items:center;aspect-ratio:1;overflow:hidden;background:#fff;outline:1px solid var(--nitka)}
+.mini img{display:block;width:100%;height:100%;object-fit:contain}
+.mini.ogolna{background:transparent}
+.mini svg{width:70%;height:auto}
+.kafel .mini svg text{fill:var(--fuksja);stroke:none;font:700 15px var(--bezszeryf)}
+.podglad-duzy{display:grid;place-items:center;min-height:320px;background:#fff;outline:1px solid var(--nitka)}
+.podglad-duzy img,.podglad-duzy canvas{display:block;max-width:100%;max-height:min(78vh,900px);width:auto;height:auto}
+.podglad-duzy.ogolna{background:transparent}
+.podglad-duzy svg{width:120px;height:auto;fill:none;stroke:var(--roz-linia);stroke-width:1.5}
+.podglad-duzy svg text{fill:var(--fuksja);stroke:none;font:700 15px var(--bezszeryf)}
+@media (max-width:899px){.szczegol .podglad-duzy{order:-1;min-height:200px}.podglad-duzy img,.podglad-duzy canvas{max-height:48vh}}
+.szczegol h2{margin-top:0;overflow-wrap:anywhere}
+.szczegol table{margin-bottom:var(--o-4)}
+.szczegol td:first-child{width:38%}
+.tagi-edycja{display:flex;flex-wrap:wrap;gap:var(--o-2);margin:var(--o-2) 0 var(--o-3)}
+.tag{display:inline-flex;align-items:center;gap:2px;min-height:var(--dotyk);padding:0 0 0 var(--o-3);border:1px solid var(--nitka);font-size:var(--t-s)}
+.tag button{min-width:var(--dotyk);min-height:calc(var(--dotyk) - 2px);border:0;background:transparent;color:var(--atrament-2);font:400 20px/1 var(--bezszeryf);cursor:pointer}
+.tag button:hover{background:var(--tiul);color:var(--fuksja)}
+.nowy-tag{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--o-2);align-items:center}
+.szczegol textarea{width:100%;min-height:120px}
+.wroc-lista{margin:0 0 var(--o-4)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="naglowek">
+    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+    <h1>Teczka</h1>
+    <p class="lead">Każdy plik wysłany albo pobrany z narzędzi Pracowni trafia tu sam, z datą i miniaturą. Wyślesz go jeszcze raz albo wrócisz do narzędzia w tym samym stanie.</p>
+  </header>
+
+  <section id="widokListy">
+    <div class="filtry" id="filtry">
+      <label class="pole szukaj"><span>Szukaj</span><input type="search" id="szukaj" placeholder="Nazwa pliku, notatka, tag" autocomplete="off"></label>
+      <label class="pole"><span>Narzędzie</span><select id="fNarzedzie"><option value="">Wszystkie</option></select></label>
+      <label class="pole"><span>Typ</span><select id="fTyp"><option value="">Wszystkie</option></select></label>
+      <label class="pole"><span>Tag</span><select id="fTag"><option value="">Wszystkie</option></select></label>
+      <div class="seg" role="group" aria-label="Widok" id="widok">
+        <button type="button" data-v="os" aria-pressed="true">Oś czasu</button><button type="button" data-v="siatka" aria-pressed="false">Siatka</button>
+      </div>
+    </div>
+
+    <div class="miejsce">
+      <div>
+        <p id="miejsceOpis" class="male">Sprawdzam miejsce…</p>
+        <div class="tasma" id="miarka" style="--wartosc:0" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Miejsce zajęte przez Teczkę">
+          <span class="tasma-liczby" aria-hidden="true" id="miarkaLiczby"></span>
+          <span class="tasma-szpilka" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="przyciski">
+        <button class="btn mala" id="eksport" type="button">Eksportuj wszystko</button>
+        <button class="btn alt mala ukryj" id="zapiszZip" type="button">Zapisz ZIP</button>
+        <button class="btn cichy mala" id="wyczysc" type="button">Wyczyść stare</button>
+      </div>
+    </div>
+    <div class="uwaga potwierdz ukryj" id="potwierdzCzysc" role="alertdialog" aria-labelledby="czyscTekst">
+      <span id="czyscTekst"></span>
+      <div class="przyciski"><button class="btn mala" type="button" id="czyscTak">Wyczyść stare</button><button class="btn cichy mala" type="button" id="czyscNie">Zostaw</button></div>
+    </div>
+    <div class="tasma ukryj" id="postepZip" style="--wartosc:0" role="progressbar" aria-label="Składanie ZIP" aria-valuemin="0" aria-valuemax="100"></div>
+
+    <p class="male licznik" id="licznik" aria-live="polite"></p>
+    <div id="lista"></div>
+  </section>
+
+  <section id="widokSzczegolu" class="ukryj" aria-labelledby="sNazwa">
+    <button class="btn cichy wroc-lista" type="button" id="doListy">Wróć do Teczki</button>
+    <div class="uklad szczegol">
+      <div>
+        <h2 id="sNazwa" tabindex="-1"></h2>
+        <table><tbody id="sMeta"></tbody></table>
+        <div class="przyciski">
+          <button class="btn" type="button" id="sWyslij">Wyślij ponownie</button>
+          <a class="btn alt" id="sOtworz" href="./">Otwórz ponownie</a>
+          <button class="btn cichy" type="button" id="sUsun">Usuń</button>
+        </div>
+        <p class="male ukryj" id="sBezOryginalu"></p>
+        <div class="uwaga potwierdz ukryj" id="potwierdzUsun" role="alertdialog" aria-labelledby="usunTekst">
+          <span id="usunTekst"></span>
+          <div class="przyciski"><button class="btn mala" type="button" id="usunTak">Usuń z Teczki</button><button class="btn cichy mala" type="button" id="usunNie">Zostaw</button></div>
+        </div>
+
+        <h3>Tagi</h3>
+        <div class="tagi-edycja" id="sTagi"></div>
+        <form class="nowy-tag" id="fTagNowy" autocomplete="off">
+          <label class="sr" for="tagNowy">Nowy tag</label>
+          <input type="text" id="tagNowy" list="tagiPodpowiedzi" placeholder="np. jesień, zaliczenie" enterkeyhint="done">
+          <button class="btn alt mala" type="submit">Dodaj tag</button>
+        </form>
+        <datalist id="tagiPodpowiedzi"></datalist>
+
+        <h3><label for="sNotatka">Notatka</label></h3>
+        <textarea id="sNotatka" placeholder="Co to jest, dla kogo, co poprawić"></textarea>
+        <p class="male" id="sNotatkaStan">Notatka zapisuje się sama.</p>
+      </div>
+      <div class="podglad-duzy" id="sPodglad"></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="swatches.js"></script>
+<script src="aplikacje.js"></script>
+<script>
+'use strict';
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const T = Aplikacje.teczka;
+  const st = { wpisy: [], widok: 'os', szukaj: '', narzedzie: '', typ: '', tag: '', otwarty: null, plik: null, zip: null };
+  try { const v = localStorage.getItem('pracownia-teczka-widok'); if (v === 'siatka' || v === 'os') st.widok = v; } catch (e) {}
+
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MB = 1024 * 1024;
+  function rozmiar(b) {
+    if (b < 1024) return b + ' B';
+    if (b < MB) return Math.max(1, Math.round(b / 1024)) + ' kB';
+    return (b / MB).toFixed(b < 10 * MB ? 1 : 0).replace('.', ',') + ' MB';
+  }
+  const typTekst = (w) => (T.rozszerzenie(w.nazwa) || (w.typ || '').split('/').pop() || 'plik').toUpperCase();
+  const dzienKlucz = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  function dzienTekst(t) {
+    const k = dzienKlucz(t), dzis = new Date();
+    if (k === dzienKlucz(dzis)) return 'Dziś';
+    if (k === dzienKlucz(dzis.getTime() - 864e5)) return 'Wczoraj';
+    const d = new Date(t), o = { weekday: 'long', day: 'numeric', month: 'long' };
+    if (d.getFullYear() !== dzis.getFullYear()) o.year = 'numeric';
+    const s = d.toLocaleDateString('pl-PL', o);
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  const godzina = (t) => new Date(t).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+  const pelnaData = (t) => new Date(t).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + godzina(t);
+  function odm(n, a, b, c) { const d = n % 10, s = n % 100; return n === 1 ? a : (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? b : c; }
+  // tylko adresy z tej samej strony (Teczka nie otwiera obcych linków)
+  function bezpiecznyAdres(u) {
+    if (!u) return '';
+    try { const a = new URL(u, location.href); return a.origin === location.origin && /^https?:$/.test(a.protocol) ? a.href : ''; } catch (e) { return ''; }
+  }
+
+  /* ---------- miniatury ---------- */
+  const adresy = new Map(); // id → objectURL miniatury
+  function adresMiniatury(w) {
+    if (!w.miniatura) return '';
+    const a = adresy.get(w.id), klucz = w.mRozmiar + ':' + w.mW + ':' + w.mH;
+    if (a && a.klucz === klucz) return a.url;
+    if (a) URL.revokeObjectURL(a.url);
+    const url = URL.createObjectURL(w.miniatura); adresy.set(w.id, { url, klucz });
+    return url;
+  }
+  const ikonaPliku = (w) => {
+    const t = typTekst(w).slice(0, 8), dlugi = t.length > 4 ? ' textLength="38" lengthAdjust="spacingAndGlyphs"' : '';
+    return '<svg viewBox="0 0 60 72" aria-hidden="true"><path d="M8 3h30l14 14v52H8z"/><path d="M38 3v14h14"/><text x="30" y="52" text-anchor="middle"' + dlugi + '>' + esc(t) + '</text></svg>';
+  };
+  function miniHtml(w) {
+    const u = adresMiniatury(w);
+    return u ? '<span class="mini"><img alt="" loading="lazy" decoding="async" src="' + u + '"></span>' : '<span class="mini ogolna">' + ikonaPliku(w) + '</span>';
+  }
+  // miniatury PDF powstają tutaj (pdf.js tylko w Teczce), po kolei
+  const kolejka = []; let kolejkaPracuje = false;
+  function dopiszMiniatury() {
+    st.wpisy.forEach((w) => { if (!w.miniatura && w.oryginal && !w.bezMiniatury && T.rodzaj(w.typ, w.nazwa) !== 'inny' && !kolejka.includes(w.id)) kolejka.push(w.id); });
+    if (kolejkaPracuje) return;
+    kolejkaPracuje = true;
+    (async () => {
+      while (kolejka.length) {
+        const id = kolejka.shift();
+        try {
+          const b = await T.plik(id), w = st.wpisy.find((x) => x.id === id); if (!b || !w) continue;
+          const m = await T.miniatura(b, w.nazwa);
+          await T.zmien(id, m ? { miniatura: m.blob, mW: m.w, mH: m.h, mRozmiar: m.blob.size } : { bezMiniatury: true });
+        } catch (e) {}
+      }
+      kolejkaPracuje = false;
+    })();
+  }
+
+  /* ---------- lista ---------- */
+  function pasuje(w) {
+    if (st.narzedzie && w.narzedzie !== st.narzedzie) return false;
+    if (st.typ && typTekst(w) !== st.typ) return false;
+    if (st.tag && !(w.tagi || []).includes(st.tag)) return false;
+    if (st.szukaj) {
+      const q = st.szukaj.toLowerCase(), t = [w.nazwa, w.narzedzieNazwa, w.notatka, w.opis, (w.tagi || []).join(' ')].join(' ').toLowerCase();
+      if (!q.split(/\s+/).filter(Boolean).every((s) => t.includes(s))) return false;
+    }
+    return true;
+  }
+  function opcje(sel, wartosci, biezaca) {
+    sel.innerHTML = '<option value="">Wszystkie</option>' + wartosci.map(([v, n]) => '<option value="' + esc(v) + '">' + esc(n) + '</option>').join('');
+    sel.value = wartosci.some(([v]) => v === biezaca) ? biezaca : '';
+    return sel.value;
+  }
+  function filtry() {
+    const narz = new Map(), typy = new Set(), tagi = new Set();
+    st.wpisy.forEach((w) => { narz.set(w.narzedzie, w.narzedzieNazwa || w.narzedzie); typy.add(typTekst(w)); (w.tagi || []).forEach((t) => tagi.add(t)); });
+    const sortPl = (a, b) => a[1].localeCompare(b[1], 'pl');
+    st.narzedzie = opcje($('fNarzedzie'), [...narz].sort(sortPl), st.narzedzie);
+    st.typ = opcje($('fTyp'), [...typy].sort().map((t) => [t, t]), st.typ);
+    st.tag = opcje($('fTag'), [...tagi].map((t) => [t, t]).sort(sortPl), st.tag);
+    $('tagiPodpowiedzi').innerHTML = [...tagi].map((t) => '<option value="' + esc(t) + '">').join('');
+  }
+  function kafel(w) {
+    const opis = [st.widok === 'os' ? godzina(w.kiedy) : dzienTekst(w.kiedy) + ', ' + godzina(w.kiedy), w.narzedzieNazwa, typTekst(w) + ' ' + rozmiar(w.rozmiar)];
+    return '<a class="kafel" href="#plik=' + encodeURIComponent(w.id) + '" data-id="' + esc(w.id) + '">' + miniHtml(w) +
+      '<span><b>' + esc(w.nazwa) + '</b><small>' + esc(opis.join(', ')) + (w.oryginal ? '' : '. Sama miniatura') + '</small>' +
+      (w.tagi && w.tagi.length ? '<small class="tagi">' + esc(w.tagi.join(', ')) + '</small>' : '') +
+      (w.notatka && st.widok === 'os' ? '<small>' + esc(w.notatka.slice(0, 90)) + (w.notatka.length > 90 ? '…' : '') + '</small>' : '') + '</span></a>';
+  }
+  function rysujListe() {
+    const el = $('lista');
+    document.querySelectorAll('#widok button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === st.widok)));
+    if (!st.wpisy.length) {
+      $('licznik').textContent = '';
+      el.innerHTML = '<div class="pusto"><svg viewBox="0 0 64 56" aria-hidden="true"><path d="M4 14h56v38H4z"/><path d="M24 14V7h16v7"/><path d="M4 28h56" stroke-dasharray="4 3"/></svg>' +
+        '<strong>Teczka zapełnia się sama</strong>Wyślij albo pobierz plik z dowolnego narzędzia, na przykład sylwetkę, wzór, formę albo paletę. Trafi tu z datą i miniaturą.' +
+        '<a class="btn alt mala" href="./">Otwórz spis narzędzi</a></div>';
+      return;
+    }
+    const widoczne = st.wpisy.filter(pasuje);
+    $('licznik').textContent = widoczne.length === st.wpisy.length ? st.wpisy.length + ' ' + odm(st.wpisy.length, 'plik', 'pliki', 'plików') + ' w Teczce.'
+      : 'Pasuje ' + widoczne.length + ' z ' + st.wpisy.length + ' ' + odm(st.wpisy.length, 'pliku', 'plików', 'plików') + '.';
+    if (!widoczne.length) {
+      el.innerHTML = '<div class="pusto"><strong>Nic nie pasuje</strong>Zmień filtr albo wyczyść wyszukiwanie.<button class="btn alt mala" type="button" id="bezFiltrow">Pokaż wszystko</button></div>';
+      $('bezFiltrow').onclick = () => { st.szukaj = st.narzedzie = st.typ = st.tag = ''; $('szukaj').value = ''; filtry(); rysujListe(); };
+      return;
+    }
+    if (st.widok === 'siatka') { el.innerHTML = '<div class="kafle wpisy siatka">' + widoczne.map(kafel).join('') + '</div>'; return; }
+    const dni = [];
+    widoczne.forEach((w) => { const k = dzienKlucz(w.kiedy); if (!dni.length || dni[dni.length - 1].k !== k) dni.push({ k, t: w.kiedy, w: [] }); dni[dni.length - 1].w.push(w); });
+    el.innerHTML = dni.map((d) => '<section class="dzien"><h2>' + esc(dzienTekst(d.t)) + ' <small>' + d.w.length + ' ' + odm(d.w.length, 'plik', 'pliki', 'plików') + '</small></h2>' +
+      '<div class="kafle wpisy os">' + d.w.map(kafel).join('') + '</div></section>').join('');
+  }
+
+  /* ---------- miejsce ---------- */
+  async function rysujMiejsce() {
+    try {
+      const z = await T.zajete(), proc = Math.min(1, z.bajty / z.limit), mbLim = z.limit / MB;
+      const krok = mbLim / 6, fmt = (v) => (mbLim >= 60 ? Math.round(v) : Math.round(v * 10) / 10).toString().replace('.', ',');
+      $('miarka').style.setProperty('--wartosc', proc.toFixed(4));
+      $('miarka').setAttribute('aria-valuenow', String(Math.round(proc * 100)));
+      $('miarka').setAttribute('aria-valuetext', rozmiar(z.bajty) + ' z ' + rozmiar(z.limit));
+      $('miarkaLiczby').innerHTML = Array.from({ length: 7 }, (_, i) => '<i>' + fmt(krok * i) + '</i>').join('');
+      const same = z.wpisy - z.oryginaly;
+      $('miejsceOpis').textContent = 'Teczka zajmuje ' + rozmiar(z.bajty) + ' z ' + rozmiar(z.limit) + '. ' +
+        (z.wpisy ? z.oryginaly + ' ' + odm(z.oryginaly, 'oryginał', 'oryginały', 'oryginałów') + (same ? ', ' + same + ' ' + odm(same, 'sama miniatura', 'same miniatury', 'samych miniatur') : '') + '. ' : '') +
+        'Gdy zabraknie miejsca, najpierw znikają najstarsze oryginały, miniatury i notatki zostają.';
+      $('eksport').disabled = !z.wpisy;
+    } catch (e) { $('miejsceOpis').textContent = 'Safari nie daje tu dostępu do pamięci (tryb prywatny?). Teczka nie zapisuje plików.'; }
+  }
+
+  async function wczytaj() {
+    try { st.wpisy = await T.lista(); } catch (e) { st.wpisy = []; }
+    const zywe = new Set(st.wpisy.map((w) => w.id));
+    for (const [id, a] of adresy) if (!zywe.has(id)) { URL.revokeObjectURL(a.url); adresy.delete(id); }
+    filtry(); rysujListe(); rysujMiejsce(); dopiszMiniatury();
+    if (st.otwarty) {
+      const w = st.wpisy.find((x) => x.id === st.otwarty.id);
+      if (!w) zamknijSzczegol(); else { st.otwarty = w; rysujMeta(w); }
+    }
+  }
+  let odswiezT = 0;
+  const odswiezPozniej = () => { clearTimeout(odswiezT); odswiezT = setTimeout(wczytaj, 120); };
+  addEventListener('teczka', odswiezPozniej);
+  try { new BroadcastChannel('pracownia-teczka').onmessage = odswiezPozniej; } catch (e) {}
+  addEventListener('pageshow', (e) => { if (e.persisted) wczytaj(); });
+
+  $('szukaj').addEventListener('input', (e) => { st.szukaj = e.target.value.trim(); rysujListe(); });
+  $('fNarzedzie').addEventListener('change', (e) => { st.narzedzie = e.target.value; rysujListe(); });
+  $('fTyp').addEventListener('change', (e) => { st.typ = e.target.value; rysujListe(); });
+  $('fTag').addEventListener('change', (e) => { st.tag = e.target.value; rysujListe(); });
+  document.querySelectorAll('#widok button').forEach((b) => b.addEventListener('click', () => {
+    st.widok = b.dataset.v; try { localStorage.setItem('pracownia-teczka-widok', st.widok); } catch (e) {} rysujListe();
+  }));
+
+  /* ---------- szczegół ---------- */
+  let adresPodgladu = '';
+  function rysujMeta(w) {
+    $('sNazwa').textContent = w.nazwa;
+    const wiersze = [['Narzędzie', esc(w.narzedzieNazwa || w.narzedzie)], ['Kiedy', esc(pelnaData(w.kiedy))], ['Typ', esc(typTekst(w))], ['Rozmiar', esc(rozmiar(w.rozmiar))],
+      ['Oryginał', w.oryginal ? 'W Teczce' : w.zaDuzy ? 'Za duży na Teczkę (ponad ' + rozmiar(T.LIMIT_PLIKU) + '), jest tylko miniatura' : 'Zdjęty, żeby zrobić miejsce. Jest miniatura']];
+    if (w.opis) wiersze.push(['Opis', esc(w.opis)]);
+    $('sMeta').innerHTML = wiersze.map(([a, b]) => '<tr><td class="male">' + a + '</td><td>' + b + '</td></tr>').join('');
+    $('sTagi').innerHTML = (w.tagi || []).length ? w.tagi.map((t, i) => '<span class="tag">' + esc(t) + '<button type="button" data-i="' + i + '" aria-label="Usuń tag ' + esc(t) + '">×</button></span>').join('') : '<span class="male">Bez tagów.</span>';
+    if (document.activeElement !== $('sNotatka')) $('sNotatka').value = w.notatka || '';
+    const wz = bezpiecznyAdres(w.wznow), strona = bezpiecznyAdres(w.strona || (w.narzedzie + '.html'));
+    $('sOtworz').textContent = wz ? 'Otwórz ponownie' : 'Otwórz narzędzie';
+    $('sOtworz').href = wz || strona || './';
+    $('sWyslij').disabled = !w.oryginal;
+    $('sBezOryginalu').classList.toggle('ukryj', !!w.oryginal);
+    $('sBezOryginalu').textContent = wz ? 'Oryginału już tu nie ma. „Otwórz ponownie” wraca do narzędzia w tym samym stanie, tam zrobisz plik jeszcze raz.'
+      : 'Oryginału już tu nie ma. Otwórz narzędzie i zrób plik jeszcze raz.';
+  }
+  async function rysujPodglad(w, b) {
+    const el = $('sPodglad'); el.classList.remove('ogolna');
+    if (adresPodgladu) { URL.revokeObjectURL(adresPodgladu); adresPodgladu = ''; }
+    const r = T.rodzaj(w.typ, w.nazwa);
+    if (b && (r === 'obraz' || r === 'svg')) {
+      adresPodgladu = URL.createObjectURL(b);
+      el.innerHTML = '<img alt="Podgląd: ' + esc(w.nazwa) + '" src="' + adresPodgladu + '">'; return;
+    }
+    const zMini = () => {
+      const u = adresMiniatury(w);
+      if (u) el.innerHTML = '<img alt="Miniatura: ' + esc(w.nazwa) + '" src="' + u + '">';
+      else { el.classList.add('ogolna'); el.innerHTML = ikonaPliku(w).replace('aria-hidden="true"', 'role="img" aria-label="Plik ' + esc(typTekst(w)) + '"'); }
+    };
+    zMini();
+    if (b && r === 'pdf') {
+      try {
+        const m = await T.miniatura(b, w.nazwa, { max: 1400, typ: 'image/png' });
+        if (m && st.otwarty && st.otwarty.id === w.id) { adresPodgladu = URL.createObjectURL(m.blob); el.innerHTML = '<img alt="Pierwsza strona: ' + esc(w.nazwa) + '" src="' + adresPodgladu + '">'; }
+      } catch (e) {}
+    }
+  }
+  async function otworzSzczegol(id) {
+    let w = st.wpisy.find((x) => x.id === id);
+    if (!w) { try { w = await T.wpis(id); } catch (e) {} }
+    if (!w) { zamknijSzczegol(true); return; }
+    st.otwarty = w; st.plik = null; schowajPotwierdzenie();
+    rysujMeta(w);
+    $('widokListy').classList.add('ukryj'); $('widokSzczegolu').classList.remove('ukryj');
+    scrollTo({ top: 0 });
+    try { $('sNazwa').focus({ preventScroll: true }); } catch (e) {}
+    $('sPodglad').innerHTML = '';
+    // oryginał wczytany od razu: „Wyślij ponownie” musi otworzyć arkusz w tym samym dotknięciu
+    try { st.plik = w.oryginal ? await T.plik(id) : null; } catch (e) { st.plik = null; }
+    if (st.otwarty !== w) return;
+    if (w.oryginal && !st.plik) { $('sWyslij').disabled = true; }
+    rysujPodglad(w, st.plik);
+  }
+  function zamknijSzczegol(zmienHash) {
+    st.otwarty = null; st.plik = null;
+    if (adresPodgladu) { URL.revokeObjectURL(adresPodgladu); adresPodgladu = ''; }
+    $('widokSzczegolu').classList.add('ukryj'); $('widokListy').classList.remove('ukryj');
+    if (zmienHash && location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
+  function zHasha() {
+    const m = /^#plik=(.+)$/.exec(location.hash);
+    if (m) otworzSzczegol(decodeURIComponent(m[1]));
+    else if (st.otwarty) {
+      const id = st.otwarty.id; zamknijSzczegol();
+      const k = document.querySelector('.kafel[data-id="' + CSS.escape(id) + '"]'); if (k) { k.scrollIntoView({ block: 'center' }); k.focus(); }
+    }
+  }
+  addEventListener('hashchange', zHasha);
+  $('doListy').addEventListener('click', () => { if (history.length > 1 && st.wszedlZListy) history.back(); else { location.hash = ''; zHasha(); } });
+  $('lista').addEventListener('click', (e) => { if (e.target.closest('.kafel[data-id]')) st.wszedlZListy = true; });
+
+  $('sWyslij').addEventListener('click', async () => {
+    const w = st.otwarty; if (!w || !st.plik) return;
+    const wynik = await Aplikacje.wyslijPlik(st.plik, w.nazwa, { teczka: false }); // bez nowego wpisu
+    if (wynik === 'udostepniono') toast('Wysłano ponownie');
+    else if (wynik === 'pobrano') toast('Pobrano plik ponownie');
+  });
+
+  async function zmienOtwarty(zmiany) {
+    const w = st.otwarty; if (!w) return;
+    const nowy = await T.zmien(w.id, zmiany);
+    if (nowy) { st.otwarty = nowy; const i = st.wpisy.findIndex((x) => x.id === w.id); if (i >= 0) st.wpisy[i] = nowy; }
+    return nowy;
+  }
+  $('fTagNowy').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const w = st.otwarty; if (!w) return;
+    const nowe = $('tagNowy').value.split(',').map((t) => t.trim().replace(/\s+/g, ' ').slice(0, 40)).filter(Boolean);
+    if (!nowe.length) return;
+    $('tagNowy').value = '';
+    const n = await zmienOtwarty({ tagi: Array.from(new Set([...(w.tagi || []), ...nowe])) });
+    if (n) { rysujMeta(n); toast(nowe.length > 1 ? 'Dodano tagi' : 'Dodano tag'); }
+  });
+  $('sTagi').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-i]'); const w = st.otwarty; if (!b || !w) return;
+    const t = (w.tagi || []).slice(); t.splice(+b.dataset.i, 1);
+    const n = await zmienOtwarty({ tagi: t }); if (n) { rysujMeta(n); toast('Usunięto tag'); }
+  });
+  let notatkaT = 0;
+  $('sNotatka').addEventListener('input', () => {
+    clearTimeout(notatkaT); $('sNotatkaStan').textContent = 'Zapisuję…';
+    notatkaT = setTimeout(async () => { await zmienOtwarty({ notatka: $('sNotatka').value }); $('sNotatkaStan').textContent = 'Zapisano notatkę.'; }, 500);
+  });
+
+  function schowajPotwierdzenie() { $('potwierdzUsun').classList.add('ukryj'); $('potwierdzCzysc').classList.add('ukryj'); }
+  $('sUsun').addEventListener('click', () => {
+    const w = st.otwarty; if (!w) return;
+    $('usunTekst').textContent = 'Usunąć „' + w.nazwa + '” z Teczki? Znikną oryginał, miniatura, tagi i notatka. Kopie w Plikach i w aplikacjach zostają.';
+    $('potwierdzUsun').classList.remove('ukryj'); $('usunTak').focus();
+  });
+  $('usunNie').addEventListener('click', () => { $('potwierdzUsun').classList.add('ukryj'); $('sUsun').focus(); });
+  $('usunTak').addEventListener('click', async () => {
+    const w = st.otwarty; if (!w) return;
+    await T.usun(w.id);
+    st.wpisy = st.wpisy.filter((x) => x.id !== w.id);
+    zamknijSzczegol(true); toast('Usunięto z Teczki'); wczytaj();
+  });
+
+  /* ---------- wyczyść stare ---------- */
+  const DNI = 30;
+  $('wyczysc').addEventListener('click', () => {
+    const granica = Date.now() - DNI * 864e5, stare = st.wpisy.filter((w) => w.oryginal && w.kiedy < granica);
+    if (!stare.length) { toast('Nie ma oryginałów starszych niż ' + DNI + ' dni'); return; }
+    const b = stare.reduce((a, w) => a + (w.rozmiar || 0), 0);
+    $('czyscTekst').textContent = 'Zdjąć ' + stare.length + ' ' + odm(stare.length, 'oryginał starszy', 'oryginały starsze', 'oryginałów starszych') + ' niż ' + DNI + ' dni (' + rozmiar(b) + ')? Miniatury, tagi i notatki zostają.';
+    $('potwierdzCzysc').classList.remove('ukryj'); $('czyscTak').focus();
+  });
+  $('czyscNie').addEventListener('click', () => { $('potwierdzCzysc').classList.add('ukryj'); $('wyczysc').focus(); });
+  $('czyscTak').addEventListener('click', async () => {
+    $('potwierdzCzysc').classList.add('ukryj');
+    const n = await T.wyczyscStare(DNI);
+    toast('Wyczyszczono ' + n + ' ' + odm(n, 'oryginał', 'oryginały', 'oryginałów'));
+    wczytaj();
+  });
+
+  /* ---------- eksport: ZIP (metoda STORE, CRC-32 ze swatches.js) ---------- */
+  // Części ZIP to Bloby, więc oryginały nie są kopiowane do jednej wielkiej tablicy w pamięci.
+  const enc = new TextEncoder();
+  function dosCzas(t) {
+    const d = new Date(t);
+    return { czas: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), data: ((Math.max(1980, d.getFullYear()) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate() };
+  }
+  async function zipBlob(pliki, postep) {
+    const czesci = [], centralne = []; let offset = 0;
+    for (let i = 0; i < pliki.length; i++) {
+      const p = pliki[i], nazwa = enc.encode(p.nazwa), dane = new Uint8Array(await p.blob.arrayBuffer());
+      const crc = Swatches.crc32(dane), len = dane.length, { czas, data } = dosCzas(p.kiedy);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, czas, true); lh.setUint16(12, data, true); lh.setUint32(14, crc, true); lh.setUint32(18, len, true); lh.setUint32(22, len, true);
+      lh.setUint16(26, nazwa.length, true); lh.setUint16(28, 0, true);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, czas, true); ch.setUint16(14, data, true); ch.setUint32(16, crc, true); ch.setUint32(20, len, true); ch.setUint32(24, len, true);
+      ch.setUint16(28, nazwa.length, true); ch.setUint32(42, offset, true);
+      czesci.push(new Uint8Array(lh.buffer), nazwa, p.blob);
+      centralne.push(new Uint8Array(ch.buffer), nazwa);
+      offset += 30 + nazwa.length + len;
+      if (postep) postep((i + 1) / pliki.length);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    const rozmiarCD = centralne.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, pliki.length, true); e.setUint16(10, pliki.length, true);
+    e.setUint32(12, rozmiarCD, true); e.setUint32(16, offset, true);
+    return new Blob([...czesci, ...centralne, new Uint8Array(e.buffer)], { type: 'application/zip' });
+  }
+  const bezpiecznaNazwa = (s) => String(s).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').slice(0, 120) || 'plik';
+  $('eksport').addEventListener('click', async () => {
+    const b = $('eksport'); if (b.disabled) return;
+    b.disabled = true; b.textContent = 'Składam ZIP…';
+    $('postepZip').classList.remove('ukryj'); $('postepZip').style.setProperty('--wartosc', 0);
+    try {
+      const wpisy = await T.lista(), pliki = [], zajete = new Set();
+      const unikalna = (n) => { let k = n, i = 2; const m = /^(.*?)(\.[^.]*)?$/.exec(n); while (zajete.has(k)) k = m[1] + ' (' + (i++) + ')' + (m[2] || ''); zajete.add(k); return k; };
+      for (const w of wpisy) {
+        const dzien = dzienKlucz(w.kiedy);
+        if (w.oryginal) { const o = await T.plik(w.id); if (o) { w.plikWZip = unikalna(dzien + '/' + bezpiecznaNazwa(w.nazwa)); pliki.push({ nazwa: w.plikWZip, blob: o, kiedy: w.kiedy }); continue; } }
+        if (w.miniatura) { w.plikWZip = unikalna('miniatury/' + dzien + '/' + bezpiecznaNazwa(w.nazwa.replace(/\.[^.]*$/, '')) + '.jpg'); pliki.push({ nazwa: w.plikWZip, blob: w.miniatura, kiedy: w.kiedy }); }
+      }
+      const spis = wpisy.map((w) => ({ plik: w.plikWZip || null, nazwa: w.nazwa, narzedzie: w.narzedzieNazwa, kiedy: new Date(w.kiedy).toISOString(), typ: w.typ, rozmiar: w.rozmiar,
+        oryginal: !!w.oryginal, tagi: w.tagi || [], notatka: w.notatka || '', opis: w.opis || '', wznow: bezpiecznyAdres(w.wznow) || null }));
+      pliki.push({ nazwa: 'teczka.json', blob: new Blob([JSON.stringify(spis, null, 2)], { type: 'application/json' }), kiedy: Date.now() });
+      const zip = await zipBlob(pliki, (p) => $('postepZip').style.setProperty('--wartosc', p.toFixed(3)));
+      st.zip = { blob: zip, nazwa: 'teczka-' + dzienKlucz(Date.now()) + '.zip', n: pliki.length - 1 };
+      window.__teczka.ostatniZip = { rozmiar: zip.size, pliki: pliki.map((p) => p.nazwa) };
+      // arkusz udostępniania wymaga świeżego dotknięcia, więc zapis to drugi przycisk
+      $('zapiszZip').textContent = 'Zapisz ZIP (' + rozmiar(zip.size) + ')';
+      $('zapiszZip').classList.remove('ukryj'); $('zapiszZip').focus();
+      toast('ZIP gotowy: ' + st.zip.n + ' ' + odm(st.zip.n, 'plik', 'pliki', 'plików'));
+    } catch (e) {
+      console.error(e); toast('Brak pamięci na ZIP. Zamknij inne karty albo wyczyść stare pliki.');
+    } finally { b.disabled = false; b.textContent = 'Eksportuj wszystko'; $('postepZip').classList.add('ukryj'); }
+  });
+  $('zapiszZip').addEventListener('click', async () => {
+    if (!st.zip) return;
+    const wynik = await Aplikacje.wyslijPlik(st.zip.blob, st.zip.nazwa, { teczka: false });
+    if (wynik === 'anulowano') return;
+    toast(wynik === 'udostepniono' ? 'Zapisano ZIP' : 'Pobrano ZIP');
+    $('zapiszZip').classList.add('ukryj'); st.zip = null;
+  });
+
+  window.__teczka = { st, wczytaj, zipBlob, otworzSzczegol };
+  wczytaj().then(zHasha);
+})();
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

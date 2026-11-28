@@ -169,6 +169,16 @@
     return {};
   }
   const zap = wczytajStan();
+  // „Otwórz ponownie” z Teczki: #o=<opcje JSON>&w=<widok>; R.popraw odrzuca wartości spoza list
+  let zHasha = null;
+  try {
+    if (/^#o=/.test(location.hash)) {
+      const h = new URLSearchParams(location.hash.slice(1));
+      zHasha = {opcje: JSON.parse(h.get('o')), widok: h.get('w')};
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  } catch (e) { zHasha = null; }
+  if (zHasha && zHasha.opcje && typeof zHasha.opcje === 'object') { zap.opcje = zHasha.opcje; if (zHasha.widok) zap.widok = zHasha.widok; } else zHasha = null;
   const st = {
     o: R.popraw(zap.opcje || R.domyslne('sukienka')),
     widok: ['oba', 'przod', 'tyl'].includes(zap.widok) ? zap.widok : 'oba',
@@ -287,6 +297,11 @@
   function slug(t) {
     const m = {'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z'};
     return String(t).toLowerCase().replace(/[ąćęłńóśźż]/g, (z) => m[z]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'rysunek';
+  }
+  // dla Teczki: adres, który otwiera ten sam rysunek (#o=opcje&w=widok)
+  function teczkaMeta() {
+    const h = new URLSearchParams({o: JSON.stringify(st.o), w: st.widok});
+    return {wznow: location.origin + location.pathname + '#' + h.toString(), opis: R.opis(st.o)};
   }
   function nazwaPliku(ext, przed) {
     const n = st.karta.model.trim() || ({top: 'top', koszula: 'koszula', sukienka: 'sukienka', spodnica: 'spodnica', spodnie: 'spodnie', zakiet: 'zakiet'})[st.o.baza];
@@ -515,22 +530,24 @@
     const gotowy = zGotowych('png');
     if (!gotowy) toast('Przygotowuję PNG…');
     const b = gotowy || await zrobPng(), n = nazwaPliku('png');
-    const ok = await Aplikacje.wyslij(b, n);
+    const ok = await Aplikacje.wyslij(b, n, teczkaMeta());
+    if (Aplikacje.ostatniWynik === 'anulowano') return;
     toast(ok ? 'Wysłano PNG. A4, 300 dpi, przezroczyste tło.' : 'Safari nie pozwoliło udostępnić, więc plik się pobrał: ' + n);
   })()));
   $('pobierz-png').addEventListener('click', (e) => zajety(e.currentTarget, (async () => {
-    const b = await plik('png', zrobPng), n = nazwaPliku('png'); pobierz(b, n); toast('Pobrano PNG: ' + n);
+    const b = await plik('png', zrobPng), n = nazwaPliku('png'); pobierz(b, n); Aplikacje.zapiszDoTeczki(b, n, teczkaMeta()); toast('Pobrano PNG: ' + n);
   })()));
-  $('pobierz-svg').addEventListener('click', () => { const n = nazwaPliku('svg'); pobierz(zrobSvg(), n); toast('Pobrano SVG: ' + n); });
+  $('pobierz-svg').addEventListener('click', () => { const n = nazwaPliku('svg'), b = zrobSvg(); pobierz(b, n); Aplikacje.zapiszDoTeczki(b, n, teczkaMeta()); toast('Pobrano SVG: ' + n); });
   $('karta').addEventListener('click', (e) => zajety(e.currentTarget, (async () => {
     const gotowy = zGotowych('pdf');
     if (!gotowy) toast('Przygotowuję kartę…');
     const b = gotowy || await zrobPdf(), n = nazwaPliku('pdf', 'karta-techniczna');
-    const ok = await Aplikacje.wyslij(b, n);
+    const ok = await Aplikacje.wyslij(b, n, teczkaMeta());
+    if (Aplikacje.ostatniWynik === 'anulowano') return;
     toast(ok ? 'Wstawiono rysunek do karty technicznej: ' + n : 'Pobrano kartę techniczną: ' + n);
   })()));
   $('karta-png').addEventListener('click', (e) => zajety(e.currentTarget, (async () => {
-    const b = await zrobKartePng(), n = nazwaPliku('png', 'karta-techniczna'); pobierz(b, n); toast('Pobrano kartę PNG: ' + n);
+    const b = await zrobKartePng(), n = nazwaPliku('png', 'karta-techniczna'); pobierz(b, n); Aplikacje.zapiszDoTeczki(b, n, teczkaMeta()); toast('Pobrano kartę PNG: ' + n);
   })()));
 
   /* ---------- zapisane projekty ---------- */
@@ -563,6 +580,7 @@
   window.KreatorRysunku = {stan: st, zmiana, zrobPng, zrobPdf, zrobKartePng, zrobSvg};
 
   odswiezKontrolki(); rysuj(); rysujProjekty(); planuj();
+  if (zHasha) { zapisz(); toast('Otworzono rysunek z Teczki'); }
 })();
 </script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>

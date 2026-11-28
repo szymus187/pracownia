@@ -1,5 +1,5 @@
 // Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
-const WERSJA = 'pracownia-v17';
+const WERSJA = 'pracownia-v18';
 const OBRAZY = 'pracownia-inspiracje-obrazy'; // bez wersji: przeżywa podbicie WERSJA
 const OBRAZY_LIMIT = 450;
 const PLIKI = ["./", "index.html", "generator-sylwetki.html", "generator-wzorow.html", "narzedzia.html", "formy.html", "slownik.html", "plan-30-dni.html", "marka.html", "pracownia.css", "manifest.webmanifest", "ikony/ikona-180.png", "ikony/ikona-192.png", "ikony/ikona-512.png", "ikony/favicon-32.png", "ikony/ikona-maska-512.png",
@@ -17,8 +17,8 @@ const PLIKI = ["./", "index.html", "generator-sylwetki.html", "generator-wzorow.
   "inspiracje.html", "inspiracje.json", "inspiracje-dnia.js",
   "moodboard.html", "kolekcja.html", "rysunek-techniczny.html", "rysunek-techniczny-czesci.js",
   "kolory.html", "kolory-nazwy.js", "wyzwanie.html", "wyzwanie-dnia.js", "swatches.js",
-  "przeliczniki.html", "przeliczniki-dane.js", "portfolio.html", "ilustracja.html", "ilustracja-rysunki.js",
-  // później: "teczka.html", "gry.html" i moduł postępów, gdy pliki będą w repo (addAll przerywa instalację na brakującym pliku)
+  "przeliczniki.html", "przeliczniki-dane.js", "portfolio.html", "ilustracja.html", "ilustracja-rysunki.js", "teczka.html",
+  // później: "gry.html" i moduł postępów, gdy pliki będą w repo (addAll przerywa instalację na brakującym pliku)
   // Biblioteki PDF (ok. 2,4 MB) są w cache od instalacji, żeby wykrój działał offline od pierwszego razu,
   // także podgląd i pomijanie pustych kartek (pdf.js + worker). Licencje nie muszą być w cache.
   "vendor/pdf-lib-2.11.1/pdf-lib.min.js", "vendor/pdfjs-6.5.438/pdf.min.mjs", "vendor/pdfjs-6.5.438/pdf.worker.min.mjs"];

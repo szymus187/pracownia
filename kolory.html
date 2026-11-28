@@ -453,6 +453,7 @@ const plikAse = kolory => Swatches.aseBlob(kolory.map(hex => ({hex, nazwa: hex +
 async function wyslij(blob, plik, ok){
   const arkusz = await Aplikacje.wyslij(blob, plik);
   $('aplikacjePo').classList.remove('ukryj');
+  if (Aplikacje.ostatniWynik === 'anulowano') return;
   toast(arkusz ? ok : 'Pobrano ' + plik);
 }
 // Sofia Sans na płótno: FontFace ładuje pliki przed rysowaniem, inaczej Safari bierze krój zastępczy
@@ -531,7 +532,7 @@ $('zapisz').onclick = () => {
 };
 $('doProcreate').onclick = () => { const n = nazwaWpisana(); wyslij(plikSwatches(n, biezacaPaleta()), slug(n) + '.swatches', 'Wysłano do Procreate'); };
 $('doAse').onclick = () => { const n = nazwaWpisana(); wyslij(plikAse(biezacaPaleta()), slug(n) + '.ase', 'Wysłano do Affinity'); };
-$('doPng').onclick = async () => { const n = nazwaWpisana(); pobierz(await kartaPng(n, biezacaPaleta()), slug(n) + '.png'); toast('Pobrano kartę PNG'); };
+$('doPng').onclick = async () => { const n = nazwaWpisana(), b = await kartaPng(n, biezacaPaleta()); pobierz(b, slug(n) + '.png'); Aplikacje.zapiszDoTeczki(b, slug(n) + '.png'); toast('Pobrano kartę PNG'); };
 
 /* ---------- zdarzenia ---------- */
 $('picker').addEventListener('input', e => ustawBaze(e.target.value, 'picker'));

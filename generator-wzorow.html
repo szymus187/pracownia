@@ -918,7 +918,7 @@ function przygotuj() {
 async function wyslij(g) {
   if (!g) return zaDuzy();
   let ok = false;
-  try { ok = window.Aplikacje ? await Aplikacje.wyslij(g.blob, g.name) : (pobierz(g.blob, g.name), false); }
+  try { ok = window.Aplikacje ? await Aplikacje.wyslij(g.blob, g.name, teczkaMeta()) : (pobierz(g.blob, g.name), false); }
   catch (e) { pobierz(g.blob, g.name); }
   const moze = !!(navigator.canShare && (() => { try { return navigator.canShare({ files: [new File([g.blob], g.name, { type: 'image/png' })] }); } catch (e) { return false; } })());
   if (!ok) toast(moze ? 'Nie udało się udostępnić. Zapisuję plik w Pobranych.' : `Pobrano PNG ${rozmiarTxt(st.rozmiar)} px. Znajdziesz go w aplikacji Pliki, w folderze Pobrane.`);
@@ -940,6 +940,7 @@ $('plachta').onclick = async () => {
   ctx.fillStyle = ctx.createPattern(kaf, 'repeat'); ctx.fillRect(0, 0, 4096, 4096); kaf.width = 0;
   const b = await doBloba(c); if (!b) return zaDuzy();
   pobierz(b, nazwaPliku('plachta', 'png', '4096'));
+  if (window.Aplikacje && Aplikacje.zapiszDoTeczki) Aplikacje.zapiszDoTeczki(b, nazwaPliku('plachta', 'png', '4096'), teczkaMeta());
   toast('Pobrano płachtę 4096 px. Znajdziesz ją w aplikacji Pliki, w folderze Pobrane.');
 };
 
@@ -957,6 +958,7 @@ $('ziarno').onclick = async () => {
   });
   if (!b) return zaDuzy();
   pobierz(b, `ziarno-${k}-2048.png`);
+  if (window.Aplikacje && Aplikacje.zapiszDoTeczki) Aplikacje.zapiszDoTeczki(b, `ziarno-${k}-2048.png`, teczkaMeta());
   toast('Pobrano ziarno pędzla 2048 px. Znajdziesz je w aplikacji Pliki, w folderze Pobrane.');
 };
 
@@ -1009,9 +1011,14 @@ $('kopiaPlik').onchange = async e => {
     toast(`Wczytano kopię: ${u.length} ulubionych, ${p.length} palet.`);
   } catch (x) { toast('Ten plik to nie kopia wzorów. Wybierz plik pracownia-wzory-kopia.json.'); }
 };
-$('link').onclick = async () => {
+// link do wzoru: ten sam adres trafia do Teczki jako „Otwórz ponownie”
+function linkDoWzoru() {
   const h = new URLSearchParams({ k: st.k, c: kolory().map(c => c.slice(1)).join(','), p: JSON.stringify(par()) });
-  const adres = location.origin + location.pathname + '#' + h.toString();
+  return location.origin + location.pathname + '#' + h.toString();
+}
+function teczkaMeta() { return { wznow: linkDoWzoru(), opis: W.P[st.k].nazwa + ', ' + kolory().length + ' ' + (kolory().length === 1 ? 'kolor' : kolory().length < 5 ? 'kolory' : 'kolorów') }; }
+$('link').onclick = async () => {
+  const adres = linkDoWzoru();
   try { await navigator.clipboard.writeText(adres); toast('Skopiowano link do wzoru. Wklej go koleżance.'); }
   catch (e) { window.prompt('Skopiuj link do wzoru:', adres); }
 };

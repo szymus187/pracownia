@@ -1,9 +1,41 @@
-// Skróty do aplikacji na iPadzie. Adresy odczytane z zainstalowanych aplikacji (28.11.2026);
-// otwarcie Procreate sprawdzone na iPadzie: Safari pyta „Otworzyć w Procreate?”, potem aplikacja startuje.
+// Skróty do aplikacji na iPadzie, wspólny zapis plików i Teczka (historia wszystkiego, co wyszło z narzędzi).
+// Adresy odczytane z zainstalowanych aplikacji (28.11.2026); otwarcie Procreate sprawdzone na iPadzie:
+// Safari pyta „Otworzyć w Procreate?”, potem aplikacja startuje.
+//
 // Użycie:
 //   <div class="przyciski" data-aplikacje="procreate,designer,photo,canva"></div>
 //   <script src="aplikacje.js"></script>
-// albo z JS: Aplikacje.otworz("procreate"), Aplikacje.wyslij(blob, "sylwetka.png").
+//
+// API (wszystko na window.Aplikacje):
+//   otworz(id)                         otwiera aplikację z LISTA
+//   wyslij(blob, nazwa, meta?)         → Promise<boolean>
+//       Arkusz udostępniania iOS („Procreate”, „Designer 2”, „Zapisz w Plikach”), a gdy przeglądarka nie umie
+//       udostępniać plików: zwykłe pobranie. Przy okazji zapisuje plik w Teczce (IndexedDB 'pracownia-teczka').
+//       Wynik jest ZGODNY WSTECZ: true = arkusz się otworzył (udostępniono albo anulowano), false = plik pobrany.
+//       Szczegół ('udostepniono' | 'anulowano' | 'pobrano') jest w Aplikacje.ostatniWynik zaraz po await,
+//       albo jako wynik wyslijPlik(). Anulowanie zostaje truthy celowo: strony, które piszą
+//       toast(ok ? 'Zapisano' : 'Pobrano'), nie mogą po zamknięciu arkusza twierdzić, że plik się pobrał.
+//       Strona, która chce milczeć po anulowaniu, sprawdza: if (Aplikacje.ostatniWynik === 'anulowano') return;
+//   wyslijPlik(blob, nazwa, meta?)     → Promise<'udostepniono'|'anulowano'|'pobrano'>  (to samo, wynik tekstem)
+//   zapiszDoTeczki(blob, nazwa, meta?) → Promise<id|null>  tylko zapis w Teczce, bez arkusza i bez pobrania
+//                                        (np. dla plików, które narzędzie pobiera samo). Nigdy nie rzuca.
+//   meta (wszystko opcjonalne):
+//       wznow     adres, który otwiera narzędzie w tym samym stanie, np. 'generator-wzorow.html#k=…'
+//       tagi      ['jesień', 'zaliczenie']
+//       opis      krótki opis wyniku (np. „Pepitka, 3 kolory”)
+//       narzedzie identyfikator narzędzia; domyślnie nazwa pliku strony z location.pathname bez .html
+//       teczka    false = nie zapisuj w Teczce (np. „Wyślij ponownie” z samej Teczki, żeby nie było duplikatu)
+//   teczka                             API Teczki dla teczka.html (lista, liczba, wpis, plik, zmien, usun, zajete, limit,
+//                                        przytnij, wyczyscStare, miniatura, LIMIT_PLIKU, LIMIT_RAZEM)
+//
+// Teczka: wpis {id, kiedy, narzedzie, narzedzieNazwa, strona, nazwa, typ, rozmiar, oryginal, zaDuzy,
+//   miniatura (Blob JPEG ≤ 400 px albo null), mW, mH, mRozmiar, tagi, notatka, opis, wznow}. Oryginał leży
+//   osobno (magazyn 'pliki'), żeby lista ładowała tylko miniatury. Oryginały do 25 MB; większe zostają jako
+//   sama miniatura. Gdy całość przekroczy limit (300 MB albo połowa przydziału przeglądarki), najstarsze
+//   oryginały są zdejmowane (miniatura, notatka i tagi zostają). Ten sam plik z tego samego narzędzia w ciągu
+//   10 minut (np. po anulowaniu i ponownej próbie) odświeża istniejący wpis zamiast dodawać nowy.
+//   W bazie pliki i miniatury są zapisane jako ArrayBuffer + typ (nie Blob); lista() i wpis() oddają miniaturę jako Blob.
+//   Miniatura PDF powstaje dopiero w Teczce (pdf.js nie ładuje się na stronach narzędzi).
 (function () {
   const LISTA = {
     procreate: { nazwa: "Procreate", url: "si.savage.procreate://" },
@@ -16,31 +48,327 @@
     pliki: { nazwa: "Pliki", url: "shareddocuments://" },
   };
 
+  // nazwy narzędzi w Teczce (strona bez .html → nazwa)
+  const NARZEDZIA = {
+    "generator-sylwetki": "Generator sylwetki", "generator-wzorow": "Generator wzorów", formy: "Formy podstawowe",
+    "rysunek-techniczny": "Rysunek techniczny", ilustracja: "Ilustracja modowa", kolory: "Harmonie kolorów",
+    moodboard: "Moodboard", kolekcja: "Plan kolekcji", portfolio: "Portfolio", "wykroje-a4": "Wykrój na A4",
+    narzedzia: "Narzędzia projektantki", wyzwanie: "Wyzwanie dnia", marka: "Metki i hangtagi", wycena: "Wycena modelu",
+    pomiary: "Wymiary", przeliczniki: "Przeliczniki", tkaniny: "Tkaniny", szwy: "Szwy i wykończenia",
+    inspiracje: "Inspiracje", "plan-30-dni": "Plan na 30 dni", index: "Pracownia", teczka: "Teczka",
+  };
+  const BAZA = (document.currentScript && document.currentScript.src) || document.baseURI;
+
   function otworz(id) {
     const a = LISTA[id];
     if (a) location.href = a.url;
   }
 
-  // Wysyła plik przez arkusz udostępniania iOS: tam jest „Procreate”, „Designer 2”, „Zapisz w Plikach”.
-  // Zwraca true, jeśli arkusz się otworzył; false, gdy przeglądarka nie umie udostępniać plików
-  // (wtedy plik zostaje pobrany zwykłym sposobem).
-  async function wyslij(blob, nazwaPliku) {
-    const plik = new File([blob], nazwaPliku, { type: blob.type || "application/octet-stream" });
-    if (navigator.canShare && navigator.canShare({ files: [plik] })) {
-      try {
-        await navigator.share({ files: [plik] });
-        return true;
-      } catch (e) {
-        if (e && e.name === "AbortError") return true;
+  /* ---------------- Teczka: IndexedDB ---------------- */
+  const MB = 1024 * 1024;
+  const T = { DB: "pracownia-teczka", LIMIT_PLIKU: 25 * MB, LIMIT_RAZEM: 300 * MB, MAX_WPISOW: 2000, MINIATURA: 400, DUPLIKAT_MS: 10 * 60 * 1000 };
+  let dbObietnica = null;
+  function baza() {
+    if (!dbObietnica) {
+      dbObietnica = new Promise((res, rej) => {
+        if (!window.indexedDB) return rej(new Error("brak IndexedDB"));
+        const r = indexedDB.open(T.DB, 1);
+        r.onupgradeneeded = () => {
+          const d = r.result;
+          if (!d.objectStoreNames.contains("wpisy")) d.createObjectStore("wpisy", { keyPath: "id" }).createIndex("kiedy", "kiedy");
+          if (!d.objectStoreNames.contains("pliki")) d.createObjectStore("pliki", { keyPath: "id" });
+        };
+        r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); dbObietnica = null; }; res(d); };
+        r.onerror = () => rej(r.error);
+        r.onblocked = () => rej(new Error("baza zablokowana"));
+      });
+      dbObietnica.catch(() => { dbObietnica = null; });
+    }
+    return dbObietnica;
+  }
+  // tx(['wpisy'], 'readwrite', (s) => s.wynik(s.wpisy.get(id))) → Promise z wynikiem żądania podanego do s.wynik
+  async function tx(magazyny, tryb, fn) {
+    const d = await baza();
+    return new Promise((res, rej) => {
+      const t = d.transaction(magazyny, tryb), s = {};
+      let wynik;
+      magazyny.forEach((m) => { s[m] = t.objectStore(m); });
+      s.wynik = (req) => { req.onsuccess = () => { wynik = req.result; }; return req; };
+      fn(s);
+      t.oncomplete = () => res(wynik);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error || new Error("przerwano"));
+    });
+  }
+  // Pliki i miniatury leżą w bazie jako ArrayBuffer + typ, nie jako Blob: tak jak w Planie kolekcji i Portfolio
+  // (Bloby w IndexedDB bywały zawodne w starszym Safari, a WebKit poza Apple ich nie zapisuje).
+  // Na zewnątrz wpis ma pole `miniatura` jako Blob (albo null).
+  const zBufora = new WeakMap();
+  function zOdczytu(w) {
+    if (!w) return w;
+    let m = null;
+    if (w.mBuf) { m = new Blob([w.mBuf], { type: w.mTyp || "image/jpeg" }); zBufora.set(m, w.mBuf); }
+    return Object.assign(w, { miniatura: m });
+  }
+  async function doZapisu(w) {
+    const r = Object.assign({}, w);
+    delete r.miniatura;
+    if (w.miniatura instanceof Blob) { r.mBuf = zBufora.get(w.miniatura) || (await w.miniatura.arrayBuffer()); r.mTyp = w.miniatura.type || "image/jpeg"; }
+    else r.mBuf = null;
+    return r;
+  }
+  const lista = () => tx(["wpisy"], "readonly", (s) => s.wynik(s.wpisy.getAll())).then((w) => (w || []).map(zOdczytu).sort((a, b) => b.kiedy - a.kiedy));
+  const liczba = () => tx(["wpisy"], "readonly", (s) => s.wynik(s.wpisy.count()));
+  const wpis = (id) => tx(["wpisy"], "readonly", (s) => s.wynik(s.wpisy.get(id))).then(zOdczytu);
+  const plik = (id) => tx(["pliki"], "readonly", (s) => s.wynik(s.pliki.get(id)))
+    .then((p) => (p && p.buf ? new Blob([p.buf], { type: p.typ || "application/octet-stream" }) : null));
+  async function zmien(id, zmiany) {
+    const w = await wpis(id);
+    if (!w) return null;
+    const nowy = Object.assign({}, w, zmiany, { id }), zapis = await doZapisu(nowy);
+    await tx(["wpisy"], "readwrite", (s) => s.wpisy.put(zapis));
+    oglos({ zmiana: id });
+    return nowy;
+  }
+  async function usun(id) {
+    await tx(["wpisy", "pliki"], "readwrite", (s) => { s.wpisy.delete(id); s.pliki.delete(id); });
+    oglos({ usunieto: id });
+  }
+  // zdejmuje oryginał, zostawia wpis z miniaturą
+  async function bezOryginalu(w) {
+    const zapis = await doZapisu(Object.assign({}, w, { oryginal: false, zdjetyOryginal: Date.now() }));
+    await tx(["wpisy", "pliki"], "readwrite", (s) => { s.pliki.delete(w.id); s.wpisy.put(zapis); });
+  }
+
+  const liczBajty = (w) => (w.oryginal ? w.rozmiar || 0 : 0) + (w.mRozmiar || 0);
+  async function limit() {
+    let l = T.LIMIT_RAZEM;
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        const e = await navigator.storage.estimate();
+        if (e && e.quota) l = Math.min(l, Math.floor(e.quota * 0.5));
+      }
+    } catch (e) {}
+    return Math.max(l, 1);
+  }
+  async function zajete() {
+    const w = await lista();
+    return { bajty: w.reduce((a, x) => a + liczBajty(x), 0), limit: await limit(), wpisy: w.length, oryginaly: w.filter((x) => x.oryginal).length };
+  }
+  // zdejmuje najstarsze oryginały, aż zajęte ≤ limitBajtow; ponad MAX_WPISOW usuwa całe najstarsze wpisy
+  async function przytnij(limitBajtow, oszczedz) {
+    const lim = limitBajtow != null ? Math.max(0, limitBajtow) : await limit();
+    const w = await lista(); // od najnowszych
+    let suma = w.reduce((a, x) => a + liczBajty(x), 0), zdjete = 0, usuniete = 0;
+    for (let i = w.length - 1; i >= 0 && suma > lim; i--) {
+      const x = w[i];
+      if (!x.oryginal || x.id === oszczedz) continue;
+      await bezOryginalu(x); suma -= x.rozmiar || 0; zdjete++;
+    }
+    for (let i = w.length - 1; i >= T.MAX_WPISOW; i--) {
+      if (w[i].id === oszczedz) continue;
+      await tx(["wpisy", "pliki"], "readwrite", (s) => { s.wpisy.delete(w[i].id); s.pliki.delete(w[i].id); });
+      usuniete++;
+    }
+    if (zdjete || usuniete) oglos({ przycieto: zdjete + usuniete });
+    return { zdjete, usuniete, bajty: suma, limit: lim };
+  }
+  // zdejmuje oryginały starsze niż `dni` dni; zwraca ich liczbę
+  async function wyczyscStare(dni) {
+    const granica = Date.now() - (dni == null ? 30 : dni) * 864e5;
+    const w = (await lista()).filter((x) => x.oryginal && x.kiedy < granica);
+    for (const x of w) await bezOryginalu(x);
+    if (w.length) oglos({ przycieto: w.length });
+    return w.length;
+  }
+
+  let kanal = null;
+  function oglos(wiad) {
+    try { if (!kanal && window.BroadcastChannel) kanal = new BroadcastChannel(T.DB); if (kanal) kanal.postMessage(wiad); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent("teczka", { detail: wiad })); } catch (e) {}
+  }
+
+  /* ---------------- miniatury ---------------- */
+  const rozszerzenie = (n) => { const m = /\.([a-z0-9]{1,8})$/i.exec(n || ""); return m ? m[1].toLowerCase() : ""; };
+  function rodzaj(typ, nazwa) {
+    const r = rozszerzenie(nazwa);
+    if (/svg/.test(typ || "") || r === "svg") return "svg";
+    if (/pdf/.test(typ || "") || r === "pdf") return "pdf";
+    if (/^image\//.test(typ || "") || /^(png|jpe?g|webp|gif|avif)$/.test(r)) return "obraz";
+    return "inny";
+  }
+  function plotno(w, h) { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+  const doBloba = (c, typ, q) => new Promise((res) => { try { c.toBlob((b) => res(b), typ || "image/jpeg", q || 0.82); } catch (e) { res(null); } });
+  function zmniejsz(zrodlo, sw, sh, max) {
+    if (!(sw > 0) || !(sh > 0)) return null;
+    const s = Math.min(1, (max || T.MINIATURA) / Math.max(sw, sh));
+    const c = plotno(sw * s, sh * s), ctx = c.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); // przezroczyste PNG na białym, jak na arkuszu
+    ctx.drawImage(zrodlo, 0, 0, c.width, c.height);
+    return c;
+  }
+  function obrazZUrl(url) {
+    return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("obraz")); i.src = url; });
+  }
+  async function miniObrazu(blob, max) {
+    if (window.createImageBitmap) {
+      try { const b = await createImageBitmap(blob); const c = zmniejsz(b, b.width, b.height, max); if (b.close) b.close(); if (c) return c; } catch (e) {}
+    }
+    const u = URL.createObjectURL(blob);
+    try { const i = await obrazZUrl(u); return zmniejsz(i, i.naturalWidth, i.naturalHeight, max); } finally { URL.revokeObjectURL(u); }
+  }
+  async function miniSvg(blob, max) {
+    let tekst = await blob.text();
+    // Safari nie rysuje SVG bez width/height w pikselach; dopisz je z viewBox
+    try {
+      const d = new DOMParser().parseFromString(tekst, "image/svg+xml"), s = d.documentElement;
+      if (s && s.nodeName.toLowerCase() === "svg") {
+        const vb = (s.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+        const ws = s.getAttribute("width") || "", hs = s.getAttribute("height") || "";
+        const wPx = /^[\d.]+(px)?$/.test(ws.trim()) && /^[\d.]+(px)?$/.test(hs.trim());
+        if (!wPx && vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+          const k = 1200 / Math.max(vb[2], vb[3]);
+          s.setAttribute("width", vb[2] * k); s.setAttribute("height", vb[3] * k);
+          tekst = new XMLSerializer().serializeToString(d);
+        }
+      }
+    } catch (e) {}
+    const u = URL.createObjectURL(new Blob([tekst], { type: "image/svg+xml" }));
+    try { const i = await obrazZUrl(u); return zmniejsz(i, i.naturalWidth || 1200, i.naturalHeight || 1200, max); } finally { URL.revokeObjectURL(u); }
+  }
+  let pdfjsObietnica = null;
+  function pdfjs() {
+    if (!pdfjsObietnica) {
+      const src = new URL("vendor/pdfjs-6.5.438/pdf.min.mjs", BAZA).href, worker = new URL("vendor/pdfjs-6.5.438/pdf.worker.min.mjs", BAZA).href;
+      pdfjsObietnica = import(src).then((m) => { m.GlobalWorkerOptions.workerSrc = worker; return m; });
+      pdfjsObietnica.catch(() => { pdfjsObietnica = null; });
+    }
+    return pdfjsObietnica;
+  }
+  async function miniPdf(blob, max) {
+    const lib = await pdfjs();
+    const zadanie = lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false }), doc = await zadanie.promise;
+    try {
+      const s = await doc.getPage(1), v0 = s.getViewport({ scale: 1 });
+      const v = s.getViewport({ scale: (max || T.MINIATURA) / Math.max(v0.width, v0.height) });
+      const c = plotno(v.width, v.height), ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      await s.render({ canvasContext: ctx, viewport: v, canvas: c }).promise;
+      return c;
+    } finally { try { zadanie.destroy(); } catch (e) {} }
+  }
+  // → Promise<{blob, w, h} | null>. opcje: {max: px, pdf: false (pomiń PDF), typ: 'image/jpeg'|'image/png'}
+  async function miniatura(blob, nazwa, opcje) {
+    const o = opcje || {}, r = rodzaj(blob && blob.type, nazwa), max = o.max || T.MINIATURA;
+    let c = null;
+    try {
+      if (r === "obraz") c = await miniObrazu(blob, max);
+      else if (r === "svg") c = await miniSvg(blob, max);
+      else if (r === "pdf" && o.pdf !== false) c = await miniPdf(blob, max);
+    } catch (e) { c = null; try { console.warn("Teczka: brak miniatury dla " + nazwa, e); } catch (_) {} }
+    if (!c) return null;
+    const b = await doBloba(c, o.typ || "image/jpeg", 0.82);
+    const wynik = b ? { blob: b, w: c.width, h: c.height } : null;
+    c.width = c.height = 0;
+    return wynik;
+  }
+
+  /* ---------------- zapis w Teczce ---------------- */
+  let poprosonoOTrwalosc = false;
+  function narzedzieStrony(meta) {
+    const strona = location.pathname.split("/").pop() || "index.html";
+    const id = (meta && meta.narzedzie) || strona.replace(/\.html?$/i, "") || "index";
+    return { id, nazwa: NARZEDZIA[id] || document.title || id, strona: /\.html?$/i.test(strona) ? strona : "index.html" };
+  }
+  async function zapiszDoTeczkiSurowo(blob, nazwa, meta) {
+    meta = meta || {};
+    if (!blob || meta.teczka === false) return null;
+    nazwa = String(nazwa || "plik");
+    const n = narzedzieStrony(meta), teraz = Date.now(), typ = blob.type || "application/octet-stream", rozmiar = blob.size || 0;
+    const lim = await limit();
+    const zaDuzy = rozmiar > T.LIMIT_PLIKU || rozmiar > lim * 0.9;
+    const wszystkie = await lista();
+    const dup = wszystkie.find((w) => w.narzedzie === n.id && w.nazwa === nazwa && w.rozmiar === rozmiar && teraz - w.kiedy < T.DUPLIKAT_MS);
+    const id = dup ? dup.id : teraz.toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+    const tagi = [].concat((dup && dup.tagi) || [], Array.isArray(meta.tagi) ? meta.tagi : []).map((t) => String(t).trim()).filter(Boolean);
+    const w = Object.assign({ miniatura: null, mW: 0, mH: 0, mRozmiar: 0 }, dup || {}, {
+      id, kiedy: teraz, narzedzie: n.id, narzedzieNazwa: n.nazwa, strona: n.strona, nazwa, typ, rozmiar,
+      oryginal: !zaDuzy, zaDuzy, tagi: Array.from(new Set(tagi)),
+      notatka: (dup && dup.notatka) || "", opis: meta.opis || (dup && dup.opis) || "", wznow: meta.wznow || (dup && dup.wznow) || "",
+    });
+    const buf = zaDuzy ? null : await blob.arrayBuffer();
+    const zapisz = async (zOryginalem) => {
+      const zapis = await doZapisu(zOryginalem ? w : Object.assign(w, { oryginal: false }));
+      await tx(["wpisy", "pliki"], "readwrite", (s) => {
+        if (zOryginalem) s.pliki.put({ id, buf, typ }); else s.pliki.delete(id);
+        s.wpisy.put(zapis);
+      });
+    };
+    if (!zaDuzy) await przytnij(lim - rozmiar, id).catch(() => {});
+    // najpierw oryginał i wpis (strona może zaraz zniknąć), miniatura dopiero potem
+    try { await zapisz(!zaDuzy); }
+    catch (e) {
+      // brak miejsca (QuotaExceededError): zwolnij połowę limitu i spróbuj jeszcze raz, w ostateczności sam wpis
+      await przytnij(Math.floor(lim / 2), id).catch(() => {});
+      try { await zapisz(!zaDuzy); } catch (e2) { await zapisz(false); }
+    }
+    oglos({ nowy: id });
+    if (!poprosonoOTrwalosc) {
+      poprosonoOTrwalosc = true;
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+    }
+    if (!w.miniatura) {
+      const mini = await miniatura(blob, nazwa, { pdf: false });
+      if (mini) {
+        Object.assign(w, { miniatura: mini.blob, mW: mini.w, mH: mini.h, mRozmiar: mini.blob.size });
+        const teraz2 = await wpis(id);
+        if (teraz2) {
+          const zapis = await doZapisu(Object.assign(teraz2, { miniatura: mini.blob, mW: mini.w, mH: mini.h, mRozmiar: mini.blob.size }));
+          await tx(["wpisy"], "readwrite", (s) => s.wpisy.put(zapis));
+          oglos({ zmiana: id });
+        }
       }
     }
-    const url = URL.createObjectURL(plik);
+    return id;
+  }
+  // zapisy idą po kolei: dwa szybkie zapisy tego samego pliku muszą zobaczyć się nawzajem (bez duplikatu)
+  let kolejkaZapisow = Promise.resolve();
+  function zapiszDoTeczki(blob, nazwa, meta) {
+    const p = kolejkaZapisow.then(() => zapiszDoTeczkiSurowo(blob, nazwa, meta))
+      .catch((e) => { try { console.warn("Teczka: nie zapisano pliku", e); } catch (_) {} return null; });
+    kolejkaZapisow = p;
+    return p;
+  }
+
+  /* ---------------- wysyłanie ---------------- */
+  function pobierz(plikDoPobrania, nazwaPliku) {
+    const url = URL.createObjectURL(plikDoPobrania);
     const link = Object.assign(document.createElement("a"), { href: url, download: nazwaPliku });
     document.body.appendChild(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    return false;
+  }
+  // Arkusz udostępniania musi ruszyć w tym samym dotknięciu (Safari), więc zapis w Teczce startuje dopiero
+  // po wywołaniu share() albo kliknięciu linku pobierania i nikt na niego nie czeka.
+  async function wyslijPlik(blob, nazwaPliku, meta) {
+    const p = new File([blob], nazwaPliku, { type: blob.type || "application/octet-stream" });
+    let udostepnianie = null, wynik = "pobrano", moze = false;
+    try { moze = !!(navigator.canShare && navigator.canShare({ files: [p] })); } catch (e) {}
+    if (moze) { try { udostepnianie = navigator.share({ files: [p] }); } catch (e) { udostepnianie = Promise.reject(e); } }
+    else pobierz(p, nazwaPliku);
+    zapiszDoTeczki(blob, nazwaPliku, meta);
+    if (udostepnianie) {
+      try { await udostepnianie; wynik = "udostepniono"; }
+      catch (e) { if (e && e.name === "AbortError") wynik = "anulowano"; else pobierz(p, nazwaPliku); }
+    }
+    api.ostatniWynik = wynik;
+    return wynik;
+  }
+  // zgodne wstecz: true = arkusz się otworzył (udostępniono albo anulowano), false = pobrano
+  async function wyslij(blob, nazwaPliku, meta) {
+    return (await wyslijPlik(blob, nazwaPliku, meta)) !== "pobrano";
   }
 
   function wstawPrzyciski(el) {
@@ -57,7 +385,13 @@
     }
   }
 
-  window.Aplikacje = { LISTA, otworz, wyslij };
+  const teczka = {
+    get LIMIT_PLIKU() { return T.LIMIT_PLIKU; }, set LIMIT_PLIKU(v) { T.LIMIT_PLIKU = v; },
+    get LIMIT_RAZEM() { return T.LIMIT_RAZEM; }, set LIMIT_RAZEM(v) { T.LIMIT_RAZEM = v; },
+    NARZEDZIA, lista, liczba, wpis, plik, zmien, usun, zajete, limit, przytnij, wyczyscStare, miniatura, rodzaj, rozszerzenie, pdfjs,
+  };
+  const api = { LISTA, otworz, wyslij, wyslijPlik, zapiszDoTeczki, teczka, ostatniWynik: null };
+  window.Aplikacje = api;
   const start = () => document.querySelectorAll("[data-aplikacje]").forEach(wstawPrzyciski);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();

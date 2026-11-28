@@ -543,7 +543,7 @@
   }
   $('lPaleta').onchange = () => { ust.paleta = $('lPaleta').checked; pisz(LS_UST, ust); rysujLineup(); };
   $('lTkaniny').onchange = () => { ust.tkaniny = $('lTkaniny').checked; pisz(LS_UST, ust); rysujLineup(); };
-  async function wyslij(blob, nazwa, gotowe) { const ark = await Aplikacje.wyslij(blob, nazwa); toast(ark ? gotowe : gotowe.replace(/^Zapisano/, 'Pobrano')); }
+  async function wyslij(blob, nazwa, gotowe) { const ark = await Aplikacje.wyslij(blob, nazwa); if (Aplikacje.ostatniWynik === 'anulowano') return; toast(ark ? gotowe : gotowe.replace(/^Zapisano/, 'Pobrano')); }
   $('lineupPng').onclick = async () => {
     const b = $('lineupPng'); b.disabled = true; const t = b.textContent; b.textContent = 'Zapisuję…';
     try {

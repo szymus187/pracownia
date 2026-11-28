@@ -1035,6 +1035,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
       if (!blob) { toast('Brak pamięci na PNG. Zamknij inne karty albo wybierz „Lżejszy plik”.'); return; }
       const nazwa = slug(T.nazwa) + '-' + T.szablon + '-' + w + 'x' + h + '.png';
       const arkusz = await Aplikacje.wyslij(blob, nazwa);
+      if (Aplikacje.ostatniWynik === 'anulowano') return;
       toast(arkusz ? 'Zapisano PNG' : 'Pobrano PNG');
     } finally { b.disabled = false; b.textContent = tekst; }
   };

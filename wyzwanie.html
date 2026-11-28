@@ -239,11 +239,13 @@ $('udostepnij').onclick = async () => {
   const blob = await karta(biezace), nazwa = 'wyzwanie-' + biezace.data + '.png';
   const plik = new File([blob], nazwa, {type:'image/png'});
   if (navigator.canShare && navigator.canShare({files:[plik]})){
-    try { await navigator.share({files:[plik], title:'Wyzwanie dnia', text:biezace.zdania[0]}); return; }
+    // własny arkusz (z tytułem i tekstem) omija Aplikacje.wyslij, więc do Teczki zapisujemy osobno
+    try { await navigator.share({files:[plik], title:'Wyzwanie dnia', text:biezace.zdania[0]}); Aplikacje.zapiszDoTeczki(blob, nazwa); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nazwa;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  Aplikacje.zapiszDoTeczki(blob, nazwa);
   toast('Pobrano kartę PNG');
 };
 

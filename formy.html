@@ -232,8 +232,10 @@ function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('
 function wyslijPlik(blob, nazwa, gotowe){
   const rzad = document.querySelectorAll('.aplikacje');
   if (navigator.maxTouchPoints > 0) rzad.forEach(r => r.hidden = false);
-  const p = window.Aplikacje ? Aplikacje.wyslij(blob, nazwa) : Promise.resolve(pobierz(blob, nazwa) || false);
-  return p.then(ok => toast(ok ? gotowe : 'Pobrano plik ' + nazwa));
+  // Teczka: „Otwórz ponownie” wraca do tej samej zakładki (wymiary są zapamiętane na iPadzie)
+  const meta = {wznow: location.origin + location.pathname + (location.hash || '')};
+  const p = window.Aplikacje ? Aplikacje.wyslij(blob, nazwa, meta) : Promise.resolve(pobierz(blob, nazwa) || false);
+  return p.then(ok => { if (window.Aplikacje && Aplikacje.ostatniWynik === 'anulowano') return; toast(ok ? gotowe : 'Pobrano plik ' + nazwa); });
 }
 
 /* ---------- geometria spódnicy (cm, oś y w dół) ---------- */

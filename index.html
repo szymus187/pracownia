@@ -270,13 +270,11 @@
     <section class="sekcja">
       <h2>Twoja praca</h2>
       <div class="kafle">
-        <!-- Teczka: odkomentuj, gdy w repo będzie teczka.html (dopisz ją też do PLIKI w sw.js).
-             Miniatura: liczba plików z teczki, wpisywana skryptem jak „0 z 30” przy planie.
         <a class="kafel" href="teczka.html">
           <span><b>Teczka</b><small>Wszystko, co zapisano w Pracowni, od najnowszego. Wyślij jeszcze raz.</small></span>
           <span class="pliki"></span>
           <span class="probka" id="teczkaSpis">0 plików</span>
-        </a> -->
+        </a>
         <a class="kafel" href="moodboard.html">
           <span><b>Moodboard</b><small>Zdjęcia, kolory i tkaniny na jednej tablicy. PNG na A3 i paleta.</small></span>
           <span class="pliki"><i>PNG</i></span>
@@ -439,6 +437,7 @@ if ("serviceWorker" in navigator) { addEventListener("load", function(){ navigat
 </script>
 <script src="aplikacje.js"></script>
 <script>
+if (window.Aplikacje && Aplikacje.teczka && Aplikacje.teczka.liczba) Aplikacje.teczka.liczba().then(function (n) { var d = n % 10, s = n % 100; document.getElementById('teczkaSpis').textContent = n + ' ' + (n === 1 ? 'plik' : (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? 'pliki' : 'plików'); }).catch(function () {});
 // w rzędzie „Otwórz w” same nazwy; pełne „Otwórz …” zostaje dla czytnika ekranu
 function samaNazwa(){ document.querySelectorAll('.aplikacje .btn').forEach(function(a){ a.setAttribute('aria-label', a.textContent); a.textContent = a.textContent.replace(/^Otwórz /, ''); }); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', samaNazwa); else samaNazwa();
