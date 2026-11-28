@@ -140,6 +140,11 @@
       <span class="tasma-szpilka" aria-hidden="true"></span>
     </span>
   </a>
+  <div id="inspiracja-dnia"></div>
+  <script type="module">
+    import { pokazInspiracjeDnia } from './inspiracje-dnia.js';
+    pokazInspiracjeDnia(document.getElementById('inspiracja-dnia'));
+  </script>
 
   <div id="wyzwanie-dnia" class="wyzwanie-dnia"></div>
 
@@ -224,7 +229,11 @@
 
   <section class="sekcja">
     <h2>Ucz się i buduj markę</h2>
-    <div class="kafle pion cztery">
+    <div class="kafle pion">
+      <a class="kafel" href="inspiracje.html">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="9" y="9" width="38" height="38" rx="3"/><path d="M9 39l11-11 8 8 6-6 13 13"/><circle class="r" cx="36" cy="20" r="4"/></svg>
+        <span><b>Inspiracje</b><small>Suknie, detale i ryciny z muzeów, w domenie publicznej.</small></span>
+      </a>
       <a class="kafel" href="slownik.html">
         <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M10 12h16a4 4 0 014 4v30a3 3 0 00-3-3H10zM46 12H34a4 4 0 00-4 4v30a3 3 0 013-3h13z"/><path class="r" d="M15 20h9M15 26h9M35 20h7M35 26h7"/></svg>
         <span><b>Słownik mody</b><small>Polski, angielski, francuski. 179 haseł i fiszki.</small></span>

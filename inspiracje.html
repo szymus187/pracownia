@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inspiracje</title>
+<meta name="description" content="Biblioteka inspiracji z kolekcji muzealnych w domenie publicznej: rękawy, kołnierze, draperie, gorsety, okrycia, suknie, hafty, tkaniny, akcesoria i ryciny modowe.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* układ specyficzny dla galerii; kolory i kroje tylko z tokenów pracownia.css */
+.dzien{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--o-5);align-items:center;margin-bottom:var(--o-6)}
+@media (min-width:700px){.dzien{grid-template-columns:minmax(200px,300px) 1fr}}
+.dzien-obraz{display:block;padding:0;border:0;background:#fff;border-radius:var(--r-m);overflow:hidden;cursor:zoom-in;aspect-ratio:4/5;box-shadow:var(--cien-1)}
+.dzien-obraz img{width:100%;height:100%;object-fit:contain;display:block}
+.dzien h2{margin-top:0}
+.dzien .male{margin-bottom:var(--o-4)}
+
+.filtry{display:grid;gap:var(--o-3);margin-bottom:var(--o-4)}
+.filtry-wiersz{display:flex;gap:var(--o-3);flex-wrap:wrap;align-items:center}
+.filtry-wiersz input[type=search]{flex:1 1 280px}
+.etykieta{font:500 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament-2);margin:var(--o-2) 0 calc(-1 * var(--o-1))}
+.seg.chipy{display:flex;width:100%;gap:var(--o-2);padding:0;background:transparent;border:0;border-radius:0}
+.seg.chipy button{flex:0 1 auto;border:1px solid var(--nitka)}
+.seg.chipy button[aria-pressed="true"]{border-color:var(--atrament)}
+.stan{display:flex;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap;align-items:baseline;margin:var(--o-3) 0 var(--o-4)}
+.stan a{font-size:var(--t-s)}
+
+.siatka{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+@media (min-width:1000px){.siatka{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))}}
+.obraz{display:grid;grid-template-rows:auto 1fr;padding:0;border:1px solid var(--nitka);border-radius:var(--r-m);background:var(--biel);
+  color:inherit;text-align:left;font:inherit;cursor:zoom-in;overflow:hidden;
+  transition:border-color var(--ruch-szybki) var(--krzywa),box-shadow var(--ruch) var(--krzywa),transform var(--ruch-szybki) var(--krzywa)}
+.obraz:hover{border-color:var(--nitka-mocna);box-shadow:var(--cien-2)}
+.obraz:active{transform:scale(.985)}
+.obraz:focus-visible{border-radius:var(--r-m)}
+.obraz .ramka{aspect-ratio:4/5;background:#fff;display:block}
+.obraz img{width:100%;height:100%;object-fit:contain;display:block}
+.obraz .opis{padding:var(--o-2) var(--o-3) var(--o-3);display:grid;gap:2px}
+.obraz .opis b{font:500 var(--t-s)/1.3 var(--bezszeryf);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.obraz .opis small{font-size:var(--t-xs);color:var(--atrament-2);line-height:1.35}
+.wiecej{display:flex;justify-content:center;margin-top:var(--o-5)}
+
+.pinterest{display:grid;gap:var(--o-2) var(--o-5);grid-template-columns:repeat(auto-fill,minmax(230px,1fr));padding:0;margin:0;list-style:none}
+.pinterest li{border-bottom:1px solid var(--nitka);padding:var(--o-2) 0}
+.pinterest a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
+.zrodla dt{font-weight:500;margin-top:var(--o-3)}
+.zrodla dd{margin:var(--o-1) 0 0;color:var(--atrament-2);font-size:var(--t-s)}
+
+/* podgląd na cały ekran */
+.lightbox{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:auto 1fr auto;background:var(--papier);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.lightbox[hidden]{display:none}
+.lb-gora{display:flex;justify-content:space-between;align-items:center;gap:var(--o-2);padding:var(--o-2) var(--o-4)}
+.lb-licznik{font-size:var(--t-s);color:var(--atrament-2);font-variant-numeric:tabular-nums}
+.lb-scena{position:relative;overflow:hidden;touch-action:none;background:#fff;cursor:grab;user-select:none;-webkit-user-select:none}
+.lb-scena.ciagnie{cursor:grabbing}
+.lb-scena img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:0 0;will-change:transform;-webkit-user-drag:none;pointer-events:none}
+.lb-nawigacja{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid var(--nitka-mocna);
+  background:color-mix(in srgb,var(--biel) 88%,transparent);color:var(--atrament);cursor:pointer;display:grid;place-items:center}
+.lb-nawigacja:hover{background:var(--tiul)}
+.lb-nawigacja::before{content:"";width:11px;height:11px;border:solid currentColor;border-width:0 0 1.5px 1.5px}
+.lb-poprz{left:var(--o-3)} .lb-poprz::before{transform:translateX(2px) rotate(45deg)}
+.lb-nast{right:var(--o-3)} .lb-nast::before{transform:translateX(-2px) rotate(-135deg)}
+.lb-dol{padding:var(--o-3) var(--o-4) var(--o-4);border-top:1px solid var(--nitka);display:grid;gap:var(--o-2);max-height:42vh;overflow:auto}
+@media (min-width:900px){.lb-dol{grid-template-columns:1fr auto;align-items:center;gap:var(--o-2) var(--o-5)}}
+.lb-dol h2{font:italic 400 var(--t-xl)/1.15 var(--szeryf);margin:0}
+.lb-dol p{margin:0}
+.lb-dol .przyciski{margin:0}
+.lb-podpowiedz{font-size:var(--t-xs);color:var(--atrament-2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="naglowek">
+    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+    <h1>Inspiracje</h1>
+    <p class="lead">Suknie, detale, akcesoria i ryciny modowe z muzeów, wszystkie w domenie publicznej. Powiększ, zapisz do Zdjęć albo prosto do Procreate i szkicuj.</p>
+  </header>
+
+  <section class="dzien" id="dzien" aria-labelledby="dzien-tytul">
+    <button class="dzien-obraz" id="dzien-obraz" type="button" aria-label="Powiększ inspirację dnia"><img alt="" id="dzien-img"></button>
+    <div>
+      <h2 id="dzien-tytul">Inspiracja dnia</h2>
+      <p id="dzien-nazwa"></p>
+      <p class="male" id="dzien-meta"></p>
+      <div class="przyciski">
+        <button class="btn" id="losuj" type="button">Losuj inspirację</button>
+        <button class="btn alt" id="dzien-otworz" type="button">Powiększ</button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Galeria">
+    <div class="filtry">
+      <div class="filtry-wiersz">
+        <input type="search" id="szukaj" placeholder="Szukaj: rękaw, haft, kapelusz, 1890, Worth" aria-label="Szukaj w inspiracjach" autocomplete="off">
+      </div>
+      <p class="etykieta" id="etykieta-motyw">Motyw</p>
+      <div class="seg chipy" id="motywy" role="group" aria-labelledby="etykieta-motyw"></div>
+      <p class="etykieta" id="etykieta-epoka">Epoka</p>
+      <div class="seg chipy" id="epoki" role="group" aria-labelledby="etykieta-epoka"></div>
+    </div>
+    <div class="stan">
+      <p class="male" id="ile" aria-live="polite"></p>
+      <a id="pin-link" href="https://pl.pinterest.com/" target="_blank" rel="noopener" hidden></a>
+    </div>
+    <div class="siatka" id="siatka"></div>
+    <div class="pusto ukryj" id="pusto"><strong>Nic tu nie pasuje</strong>Zmień motyw albo epokę albo wyczyść wyszukiwanie.<button class="btn alt mala" id="wyczysc" type="button">Pokaż wszystko</button></div>
+    <div class="wiecej"><button class="btn alt ukryj" id="wiecej" type="button">Pokaż więcej</button></div>
+  </section>
+
+  <section aria-labelledby="pin-tytul">
+    <h2 id="pin-tytul">Więcej na Pintereście</h2>
+    <p class="male">To tylko linki do wyszukiwania. Obrazy z Pinteresta należą do ich autorów: oglądaj je jako podgląd, a w portfolio rysuj po swojemu.</p>
+    <ul class="pinterest" id="pinterest"></ul>
+  </section>
+
+  <section aria-labelledby="zrodla-tytul">
+    <h2 id="zrodla-tytul">Źródła i licencje</h2>
+    <p>Każdy obraz pochodzi z otwartych zbiorów muzealnych i ma sprawdzoną licencję zapisaną przy obrazie. Muzea nie wymagają podpisu przy domenie publicznej, ale go podajemy, bo to uczciwe i pomaga wrócić do źródła.</p>
+    <dl class="zrodla">
+      <dt>The Metropolitan Museum of Art, Nowy Jork</dt>
+      <dd>Program Open Access. Bierzemy tylko obiekty, które API muzeum oznacza jako domenę publiczną (isPublicDomain), udostępnione na licencji CC0 1.0. <a href="https://www.metmuseum.org/hubs/open-access" target="_blank" rel="noopener">Met Open Access</a></dd>
+      <dt>Rijksmuseum, Amsterdam</dt>
+      <dd>Obrazy oznaczone przez muzeum znakiem Public Domain Mark 1.0, opisy na licencji CC0 1.0. Ryciny, przy których muzeum zastrzega prawa (część „Gazette du Bon Ton” z lat 20.), pominęliśmy. <a href="https://data.rijksmuseum.nl/policy/" target="_blank" rel="noopener">Zasady danych Rijksmuseum</a></dd>
+      <dt>Smithsonian Institution, Waszyngton</dt>
+      <dd>National Museum of African American History and Culture (w tym kolekcja Black Fashion Museum) oraz Cooper Hewitt, Smithsonian Design Museum. Tylko zdjęcia oznaczone w Smithsonian Open Access jako CC0 1.0. <a href="https://www.si.edu/openaccess" target="_blank" rel="noopener">Smithsonian Open Access</a></dd>
+    </dl>
+    <p class="male">Nie ma tu zdjęć z pokazów, Pinteresta, WGSN ani magazynów. Prace projektantów, którzy zmarli po 1955 roku, mogą być w Polsce i UE nadal chronione prawem autorskim, więc ich nie pokazujemy, nawet jeśli muzeum udostępnia zdjęcie.</p>
+  </section>
+
+  <footer><span>Inspiracje w Pracowni</span><span id="stopka-ile"></span></footer>
+</div>
+
+<div class="lightbox" id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lb-tytul">
+  <div class="lb-gora">
+    <button class="btn cichy mala" id="lb-zamknij" type="button">Zamknij</button>
+    <span class="lb-licznik" id="lb-licznik"></span>
+    <button class="btn cichy mala" id="lb-reset" type="button">Dopasuj</button>
+  </div>
+  <div class="lb-scena" id="lb-scena">
+    <img id="lb-img" alt="">
+    <button class="lb-nawigacja lb-poprz" id="lb-poprz" type="button" aria-label="Poprzedni obraz"></button>
+    <button class="lb-nawigacja lb-nast" id="lb-nast" type="button" aria-label="Następny obraz"></button>
+  </div>
+  <div class="lb-dol">
+    <div>
+      <h2 id="lb-tytul"></h2>
+      <p class="male" id="lb-meta"></p>
+      <p class="male" id="lb-licencja"></p>
+      <p class="lb-podpowiedz">Rozsuń dwa palce albo stuknij dwa razy, żeby powiększyć. Przesuń w bok, żeby przejść dalej.</p>
+    </div>
+    <div class="przyciski">
+      <button class="btn" id="lb-zapisz" type="button">Zapisz do Zdjęć lub Procreate</button>
+      <a class="btn alt" id="lb-zrodlo" href="#" target="_blank" rel="noopener">Strona w muzeum</a>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { wczytajInspiracje, wybierzNaDzien } from './inspiracje-dnia.js';
+
+const $ = id => document.getElementById(id);
+const NA_STRONE = 48;
+let DANE = null, widoczne = [], pokazane = 0;
+const filtr = { motyw: '', epoka: '', tekst: '' };
+
+const toastEl = $('toast'); let toastT;
+function toast(t) { toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2200); }
+
+const bezOgonkow = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
+const meta = o => [o.data, o.tworca, o.muzeum].filter(Boolean).join(', ');
+
+function chipy(el, lista, klucz) {
+  el.innerHTML = '';
+  const wszystkie = [{ id: '', nazwa: 'Wszystkie' }, ...lista];
+  for (const m of wszystkie) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = m.nazwa; b.dataset.id = m.id;
+    b.setAttribute('aria-pressed', String(filtr[klucz] === m.id));
+    b.addEventListener('click', () => { filtr[klucz] = m.id; odswiezChipy(); filtruj(); });
+    el.append(b);
+  }
+}
+function odswiezChipy() {
+  for (const [el, k] of [[$('motywy'), 'motyw'], [$('epoki'), 'epoka']])
+    el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === filtr[k])));
+}
+
+function filtruj() {
+  const slowa = bezOgonkow(filtr.tekst).split(/\s+/).filter(Boolean);
+  widoczne = DANE.obrazy.filter(o =>
+    (!filtr.motyw || o.motyw === filtr.motyw) &&
+    (!filtr.epoka || o.epoka === filtr.epoka) &&
+    slowa.every(s => o._szukaj.includes(s)));
+  $('siatka').innerHTML = ''; pokazane = 0; dorysuj();
+  const n = widoczne.length;
+  $('ile').textContent = n === DANE.obrazy.length ? `${n} obrazów` : `${n} z ${DANE.obrazy.length} obrazów`;
+  $('pusto').classList.toggle('ukryj', n > 0);
+  const m = DANE.motywy.find(x => x.id === filtr.motyw);
+  const pin = $('pin-link');
+  if (m) { pin.hidden = false; pin.href = m.pinterest; pin.textContent = `Szukaj „${m.nazwa.toLowerCase()}” na Pintereście`; }
+  else pin.hidden = true;
+}
+
+function kafel(o, i) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'obraz';
+  b.setAttribute('aria-label', `${o.tytul}, ${o.data}. Powiększ`);
+  b.innerHTML = '<span class="ramka"><img loading="lazy" decoding="async" alt=""></span><span class="opis"><b></b><small></small></span>';
+  const img = b.querySelector('img'); img.src = o.miniatura; img.width = o.mw; img.height = o.mh;
+  b.querySelector('b').textContent = o.tytul;
+  b.querySelector('small').textContent = `${o.data}, ${o.muzeum_krotko}`;
+  b.addEventListener('click', () => otworz(widoczne, i));
+  return b;
+}
+function dorysuj() {
+  const frag = document.createDocumentFragment();
+  const do_ = Math.min(widoczne.length, pokazane + NA_STRONE);
+  for (let i = pokazane; i < do_; i++) frag.append(kafel(widoczne[i], i));
+  $('siatka').append(frag); pokazane = do_;
+  $('wiecej').classList.toggle('ukryj', pokazane >= widoczne.length);
+}
+
+/* ---------- podgląd: przybliżanie palcami, przeciąganie, przesuwanie ---------- */
+const lb = $('lb'), scena = $('lb-scena'), lbImg = $('lb-img');
+let lista = [], poz = 0, ostatniFokus = null;
+let s = 1, tx = 0, ty = 0, bazowa = 1;          // skala względem dopasowania, przesunięcie w px
+const wsk = new Map(); let gest = null, ostatnieStukniecie = 0;
+
+function dopasuj() {
+  const r = scena.getBoundingClientRect();
+  const w = lbImg.naturalWidth || 1, h = lbImg.naturalHeight || 1;
+  bazowa = Math.min(r.width / w, r.height / h) * 0.96;
+  s = 1; tx = 0; ty = 0; rysuj();
+}
+function ogranicz() {
+  const r = scena.getBoundingClientRect();
+  const w = lbImg.naturalWidth * bazowa * s, h = lbImg.naturalHeight * bazowa * s;
+  const mx = Math.max(0, (w - r.width) / 2), my = Math.max(0, (h - r.height) / 2);
+  tx = Math.min(mx, Math.max(-mx, tx)); ty = Math.min(my, Math.max(-my, ty));
+}
+function rysuj() {
+  const k = bazowa * s, w = lbImg.naturalWidth * k, h = lbImg.naturalHeight * k;
+  lbImg.style.width = lbImg.naturalWidth + 'px';
+  lbImg.style.transform = `translate(${-w / 2 + tx}px, ${-h / 2 + ty}px) scale(${k})`;
+}
+function zoomWokol(nowa, cx, cy) {
+  const r = scena.getBoundingClientRect();
+  nowa = Math.min(8, Math.max(1, nowa));
+  const px = cx - r.left - r.width / 2, py = cy - r.top - r.height / 2;
+  tx = px - (px - tx) * (nowa / s); ty = py - (py - ty) * (nowa / s); s = nowa;
+  ogranicz(); rysuj();
+}
+scena.addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
+  scena.setPointerCapture(e.pointerId);
+  wsk.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (wsk.size === 1) {
+    const teraz = Date.now();
+    if (teraz - ostatnieStukniecie < 300) { zoomWokol(s > 1.05 ? 1 : 2.5, e.clientX, e.clientY); if (s === 1) { tx = ty = 0; rysuj(); } ostatnieStukniecie = 0; }
+    else ostatnieStukniecie = teraz;
+    gest = { typ: 'ciag', x: e.clientX, y: e.clientY, tx, ty, start: e.clientX, czas: teraz };
+    scena.classList.add('ciagnie');
+  } else if (wsk.size === 2) {
+    const [a, b] = [...wsk.values()];
+    gest = { typ: 'szczypanie', d: Math.hypot(a.x - b.x, a.y - b.y), s };
+  }
+});
+scena.addEventListener('pointermove', e => {
+  if (!wsk.has(e.pointerId)) return;
+  wsk.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (gest?.typ === 'szczypanie' && wsk.size >= 2) {
+    const [a, b] = [...wsk.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    zoomWokol(gest.s * d / gest.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
+  } else if (gest?.typ === 'ciag' && s > 1) {
+    tx = gest.tx + e.clientX - gest.x; ty = gest.ty + e.clientY - gest.y; ogranicz(); rysuj();
+  }
+});
+function koniec(e) {
+  if (!wsk.has(e.pointerId)) return;
+  wsk.delete(e.pointerId);
+  if (gest?.typ === 'ciag' && s <= 1.01) {
+    const dx = e.clientX - gest.start;
+    if (Math.abs(dx) > 60 && Date.now() - gest.czas < 700) idz(dx < 0 ? 1 : -1);
+  }
+  if (wsk.size === 0) { gest = null; scena.classList.remove('ciagnie'); }
+  else if (wsk.size === 1) { const [p] = [...wsk.values()]; gest = { typ: 'ciag', x: p.x, y: p.y, tx, ty, start: p.x, czas: 0 }; }
+}
+scena.addEventListener('pointerup', koniec);
+scena.addEventListener('pointercancel', koniec);
+scena.addEventListener('wheel', e => { e.preventDefault(); zoomWokol(s * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); }, { passive: false });
+// Safari na iPadzie: zablokuj systemowe przybliżanie strony w podglądzie
+for (const t of ['gesturestart', 'gesturechange']) scena.addEventListener(t, e => e.preventDefault());
+addEventListener('resize', () => { if (!lb.hidden) dopasuj(); });
+
+function pokaz() {
+  const o = lista[poz];
+  $('lb-licznik').textContent = `${poz + 1} z ${lista.length}`;
+  $('lb-tytul').textContent = o.tytul;
+  $('lb-meta').textContent = meta(o) + (o.tytul_oryg && o.tytul_oryg !== o.tytul ? `. W muzeum: ${o.tytul_oryg.length > 110 ? o.tytul_oryg.slice(0, 108).trim() + '…' : o.tytul_oryg}` : '');
+  const lic = $('lb-licencja'); lic.textContent = 'Licencja: ';
+  const a = document.createElement('a'); a.href = o.licencja_url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = o.licencja;
+  lic.append(a);
+  $('lb-zrodlo').href = o.url;
+  lbImg.alt = o.tytul;
+  lbImg.style.transform = 'translate(-50%,-50%) scale(0)';
+  lbImg.onload = dopasuj;
+  lbImg.src = o.plik;
+  $('lb-poprz').hidden = $('lb-nast').hidden = lista.length < 2;
+  history.replaceState(null, '', '#obraz=' + encodeURIComponent(o.id));
+}
+function idz(k) { poz = (poz + k + lista.length) % lista.length; pokaz(); }
+function otworz(l, i) {
+  lista = l; poz = i; ostatniFokus = document.activeElement;
+  lb.hidden = false; document.documentElement.style.overflow = 'hidden';
+  pokaz(); $('lb-zamknij').focus();
+}
+function zamknij() {
+  lb.hidden = true; document.documentElement.style.overflow = '';
+  history.replaceState(null, '', location.pathname + location.search);
+  ostatniFokus?.focus?.();
+}
+$('lb-zamknij').addEventListener('click', zamknij);
+$('lb-reset').addEventListener('click', dopasuj);
+$('lb-poprz').addEventListener('click', () => idz(-1));
+$('lb-nast').addEventListener('click', () => idz(1));
+addEventListener('keydown', e => {
+  if (lb.hidden) return;
+  if (e.key === 'Escape') zamknij();
+  else if (e.key === 'ArrowLeft') idz(-1);
+  else if (e.key === 'ArrowRight') idz(1);
+  else if (e.key === 'Tab') { // fokus zostaje w podglądzie
+    const f = [...lb.querySelectorAll('button:not([hidden]),a[href]')];
+    const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+  }
+});
+
+/* ---------- zapis do Zdjęć / Procreate ---------- */
+$('lb-zapisz').addEventListener('click', async () => {
+  const o = lista[poz];
+  const nazwa = o.plik.split('/').pop();
+  try {
+    const blob = await (await fetch(o.plik)).blob();
+    const plik = new File([blob], nazwa, { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [plik] })) {
+      await navigator.share({ files: [plik], title: o.tytul });
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = nazwa;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('Pobrano obraz');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    toast('Nie udało się zapisać. Sprawdź połączenie i spróbuj jeszcze raz.');
+  }
+});
+
+/* ---------- start ---------- */
+function ustawDzien(o, etykieta) {
+  $('dzien-img').src = o.miniatura_duza || o.miniatura;
+  $('dzien-img').alt = o.tytul;
+  $('dzien-tytul').textContent = etykieta;
+  $('dzien-nazwa').textContent = o.tytul;
+  $('dzien-meta').textContent = meta(o);
+  const otw = () => otworz([o], 0);
+  $('dzien-obraz').onclick = otw; $('dzien-otworz').onclick = otw;
+}
+
+try {
+  DANE = await wczytajInspiracje('inspiracje.json');
+  for (const o of DANE.obrazy) {
+    const m = DANE.motywy.find(x => x.id === o.motyw), ep = DANE.epoki.find(x => x.id === o.epoka);
+    o._szukaj = bezOgonkow([o.tytul, o.tytul_oryg, o.data, o.tworca, o.muzeum, m?.nazwa, ep?.nazwa, (o.slowa || []).join(' ')].join(' '));
+  }
+  chipy($('motywy'), DANE.motywy, 'motyw');
+  chipy($('epoki'), DANE.epoki, 'epoka');
+  const ul = $('pinterest');
+  for (const m of DANE.motywy) {
+    const li = document.createElement('li'); const a = document.createElement('a');
+    a.href = m.pinterest; a.target = '_blank'; a.rel = 'noopener'; a.textContent = m.nazwa;
+    li.append(a); ul.append(li);
+  }
+  $('stopka-ile').textContent = `${DANE.obrazy.length} obrazów z domeny publicznej`;
+  ustawDzien(wybierzNaDzien(DANE.obrazy), 'Inspiracja dnia');
+  $('losuj').addEventListener('click', () => {
+    const pula = widoczne.length ? widoczne : DANE.obrazy;
+    const o = pula[Math.floor(Math.random() * pula.length)];
+    ustawDzien(o, 'Wylosowana inspiracja');
+    otworz(pula, pula.indexOf(o));
+  });
+  let t;
+  $('szukaj').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { filtr.tekst = e.target.value; filtruj(); }, 120); });
+  $('wiecej').addEventListener('click', dorysuj);
+  $('wyczysc').addEventListener('click', () => { filtr.motyw = filtr.epoka = filtr.tekst = ''; $('szukaj').value = ''; odswiezChipy(); filtruj(); });
+  filtruj();
+  const zHasha = () => {
+    const h = decodeURIComponent((location.hash.match(/obraz=([^&]+)/) || [])[1] || '');
+    if (!h || (!lb.hidden && lista[poz]?.id === h)) return;
+    const i = DANE.obrazy.findIndex(o => o.id === h);
+    if (i >= 0) otworz(DANE.obrazy, i);
+  };
+  zHasha();
+  addEventListener('hashchange', zHasha);
+} catch (e) {
+  console.warn(e);
+  $('siatka').innerHTML = '<div class="pusto"><strong>Galeria się nie wczytała</strong>Połącz się z internetem i odśwież stronę.</div>';
+}
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
