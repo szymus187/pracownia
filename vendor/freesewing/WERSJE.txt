@@ -1,0 +1,18 @@
+FreeSewing dla Pracowni — pliki zbudowane lokalnie (bez CDN), ES modules, cel: Safari 16+.
+
+Wersje (npm):
+  @freesewing/core, config, core-plugins, plugin-annotations, plugin-bust, plugin-measurements,
+  plugin-mirror, plugin-round, plugin-sprinkle, plugin-bin-pack, plugin-ringsector, plugin-transform,
+  plugin-theme, library, snapseries, brian                                   4.10.2
+  @freesewing/penelope, sandy, bella, waralee, breanna                       4.10.2
+  bezier-js 6.1.4 · hooks 0.3.2 · lodash.clonedeep/get/set/unset 4.x         (MIT)
+
+Pliki:
+  wspolne.mjs   rdzeń (core + wtyczki + zależności), ładowany przez każdy wzór
+  core.mjs      eksport API rdzenia + pluginTheme
+  penelope.mjs  sandy.mjs  bella.mjs  waralee.mjs  breanna.mjs   (eksport: Klasa, about, i18n)
+
+Importy JSON (`with {type:'json'}`) są wklejone w kod — brak import attributes.
+Zbudowane esbuild 0.28.2: --bundle --splitting --format=esm --target=safari16 --minify.
+Skrypt: zbuduj.sh (esbuild, skrypt poza repozytorium)
+Licencje: LICENSE-*.txt (wszystko MIT).
