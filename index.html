@@ -12,24 +12,24 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
-<meta name="theme-color" content="#fbf0f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1a1116" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFF5F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1216" media="(prefers-color-scheme: dark)">
 <style>
 :root{
-  --paper:#fbf0f3; --card:#fffafb; --ink:#2b1922; --muted:#7c5a6b; --line:#f0d6de;
-  --rose:#b03a68; --rose-soft:#f9dde7; --on-rose:#ffffff; --shadow:0 1px 2px rgba(80,20,45,.05),0 8px 24px rgba(120,30,70,.08);
+  --bg:#FFF5F8; --surface:#FFFFFF; --surface-2:#FCE8EF; --ink:#2B1A22; --ink-2:#6B4F5C; --line:#F0D3DE; --accent:#C2255C; --accent-soft:#F9D6E3;
+  --paper:var(--bg); --card:var(--surface); --muted:var(--ink-2); --rose:var(--accent); --rose-soft:var(--accent-soft); --on-rose:#ffffff; --shadow:0 1px 2px rgba(80,20,45,.05),0 8px 24px rgba(120,30,70,.08);
   --serif:"Bodoni 72","Didot","Bodoni MT",Georgia,"Times New Roman",serif;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --paper:#1a1116; --card:#25171e; --ink:#f7e9ef; --muted:#c7a2b3; --line:#42293a;
-    --rose:#f28db4; --rose-soft:#44223a; --on-rose:#2a0d1b; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+    --bg:#1A1216; --surface:#24191F; --surface-2:#2E2028; --ink:#F6E9EF; --ink-2:#C9AEBB; --line:#3E2C35; --accent:#F06595; --accent-soft:#4A2636;
+    --on-rose:#2B0E1A; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
   }
 }
 :root[data-theme="dark"]{
-  --paper:#1a1116; --card:#25171e; --ink:#f7e9ef; --muted:#c7a2b3; --line:#42293a;
-  --rose:#f28db4; --rose-soft:#44223a; --on-rose:#2a0d1b; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  --bg:#1A1216; --surface:#24191F; --surface-2:#2E2028; --ink:#F6E9EF; --ink-2:#C9AEBB; --line:#3E2C35; --accent:#F06595; --accent-soft:#4A2636;
+  --on-rose:#2B0E1A; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}

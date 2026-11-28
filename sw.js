@@ -1,5 +1,5 @@
 // Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
-const WERSJA = 'pracownia-v2';
+const WERSJA = 'pracownia-v3';
 const PLIKI = ["./", "index.html", "generator-sylwetki.html", "generator-wzorow.html", "narzedzia.html", "formy.html", "slownik.html", "plan-30-dni.html", "marka.html", "pracownia.css", "manifest.webmanifest", "ikony/ikona-180.png", "ikony/ikona-192.png", "ikony/ikona-512.png", "ikony/favicon-32.png"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(WERSJA).then(c => c.addAll(PLIKI)).then(() => self.skipWaiting()));
