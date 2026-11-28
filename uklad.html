@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Układ na tkaninie</title>
+<meta name="description" content="Układ elementów formy na belce tkaniny: złożenie, kierunek, raport, nitka prosta. Długość, metry do kupienia, wykorzystanie, PNG i PDF.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* tylko układ tego narzędzia; kolory z tokenów, podgląd na białym (DESIGN.md) */
+.tk-panel h3{margin:var(--o-5) 0 var(--o-2)}
+.tk-panel h3:first-child{margin-top:0}
+.tk-panel .seg{display:flex}
+.tk-panel .pole+.pole{margin-top:var(--o-3)}
+.tk-wiersz{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-3)}
+.tk-check{display:flex;gap:var(--o-3);align-items:center;min-height:var(--dotyk);font-size:var(--t-s);cursor:pointer}
+.tk-check small{display:block;color:var(--atrament-2);font-size:var(--t-xs)}
+.tk-szer-inna[hidden]{display:none}
+.tk-zrodlo{margin:0 0 var(--o-3)}
+.tk-prost{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,.8fr)) 44px 44px;gap:6px;align-items:center;margin-bottom:6px}
+.tk-prost input[type=text],.tk-prost input[type=number]{min-height:44px;padding:6px 8px;width:100%}
+.tk-prost-nag{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,.8fr)) 44px 44px;gap:6px;font-size:var(--t-xs);color:var(--atrament-2);margin-bottom:4px}
+.tk-prost .x{min-height:44px;width:44px;border:0;background:transparent;color:var(--atrament-2);font-size:22px;cursor:pointer}
+.tk-prost .x:hover{background:var(--tiul);color:var(--fuksja)}
+.tk-prost label{display:flex;justify-content:center}
+.tk-wynik{display:grid;grid-template-columns:auto 1fr;gap:var(--o-2) var(--o-6);align-items:end}
+.tk-wynik .male{margin:0}
+.tk-liczby{display:flex;gap:var(--o-6);flex-wrap:wrap}
+.tk-liczby b{display:block;font:700 var(--t-xl)/1.1 var(--waski);font-variant-numeric:tabular-nums}
+.tk-narzedzia{display:flex;flex-wrap:wrap;gap:var(--o-2) var(--o-3);align-items:center;margin:var(--o-4) 0 var(--o-3)}
+.tk-narzedzia .seg{margin-left:auto}
+.tk-podpowiedz{margin:0 0 var(--o-2)}
+.tk-plotno{background:#fff;border:1px solid var(--nitka);overflow:hidden;position:relative}
+.tk-plotno svg{display:block;width:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tk-el{cursor:grab;touch-action:none}
+.tk-el.ciagnie{cursor:grabbing}
+.tk-el:focus{outline:none}
+.tk-el:focus-visible .kontur{stroke:#D6006E;stroke-width:3}
+#tkUwagi p{margin:0 0 var(--o-1)}
+#tkUwagi p:last-child{margin:0}
+#tkUwagi[hidden],.aplikacje[hidden],#tkDoWyceny[hidden],.tk-prost-nag[hidden]{display:none}
+#tkElementy td input[type=checkbox]{vertical-align:middle}
+#tkElementy td.lp{width:2.5em}
+.tk-porownanie{margin-top:var(--o-2)}
+@media (max-width:899px){ .tk-panel{order:2} .tk-praca{order:1} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="naglowek">
+  <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+  <h1>Układ na tkaninie</h1>
+  <p class="lead">Ułóż elementy formy na belce tkaniny z nitką prostą, złożeniem i raportem. Dostaniesz długość układu, metry do kupienia i plik do krojowni.</p>
+</header>
+
+<div class="uklad">
+  <div class="card tk-panel">
+    <h3>Elementy</h3>
+    <p class="male tk-zrodlo" id="tkZrodlo">Wczytuję formę z Form.</p>
+    <label class="pole"><span>Forma</span>
+      <select id="tkWzor"><option value="">Jak w Formach</option></select></label>
+    <div class="przyciski"><a class="btn cichy mala" href="formy.html#wzory">Zmień wymiary w Formach</a></div>
+
+    <h3>Prostokąty</h3>
+    <p class="male">Pasek, odszycie, falbana. Wpisz wymiar do krojenia, razem z zapasem.</p>
+    <div class="tk-prost-nag" id="tkProstNag" hidden><span>Nazwa</span><span>Szer.</span><span>Dł.</span><span>Ile</span><span>Złoż.</span><span></span></div>
+    <div id="tkProst"></div>
+    <div class="przyciski"><button class="btn alt mala" id="tkDodaj" type="button">Dodaj prostokąt</button></div>
+
+    <h3>Tkanina</h3>
+    <div class="pole"><span>Szerokość belki</span>
+      <div class="seg" role="group" aria-label="Szerokość belki" id="tkSzer">
+        <button type="button" data-szer="140" aria-pressed="true">140 cm</button>
+        <button type="button" data-szer="150" aria-pressed="false">150 cm</button>
+        <button type="button" data-szer="inna" aria-pressed="false">Inna</button>
+      </div></div>
+    <label class="pole tk-szer-inna" id="tkSzerInnaPole" hidden><span>Inna szerokość (cm)</span><input type="number" id="tkSzerInna" inputmode="decimal" min="40" max="320" step="1" value="110"></label>
+    <div class="pole"><span>Warstwy</span>
+      <div class="seg" role="group" aria-label="Warstwy" id="tkWarstwa">
+        <button type="button" data-w="zlozona" aria-pressed="true">Na złożeniu</button>
+        <button type="button" data-w="pojedyncza" aria-pressed="false">Pojedyncza</button>
+      </div>
+      <span class="male" id="tkWarstwaOpis"></span></div>
+    <div class="pole"><span>Kierunek tkaniny</span>
+      <div class="seg" role="group" aria-label="Kierunek tkaniny" id="tkKier">
+        <button type="button" data-k="0" aria-pressed="true">Bez kierunku</button>
+        <button type="button" data-k="1" aria-pressed="false">Jednokierunkowa</button>
+      </div>
+      <span class="male">Jednokierunkowa: welur, sztruks, nadruk w jedną stronę. Elementy nie obracają się wtedy o 180°.</span></div>
+    <label class="tk-check"><input type="checkbox" id="tkObrot90"><span>Obrót o 90°<small>Tkanina bez kierunku nitki, np. filc albo flizelina.</small></span></label>
+    <div class="tk-wiersz">
+      <label class="pole"><span>Raport (cm)</span><input type="number" id="tkRaport" inputmode="decimal" min="0" max="100" step="0.5" value="0">0 = bez dopasowania</label>
+      <label class="pole"><span>Brzeg (cm)</span><input type="number" id="tkBrzeg" inputmode="decimal" min="0" max="5" step="0.5" value="1">przy krajce, nie kroisz</label>
+    </div>
+    <div class="pole"><span>Zapas bezpieczeństwa</span>
+      <div class="seg" role="group" aria-label="Zapas bezpieczeństwa" id="tkZapas">
+        <button type="button" data-z="0" aria-pressed="false">0%</button>
+        <button type="button" data-z="5" aria-pressed="false">5%</button>
+        <button type="button" data-z="10" aria-pressed="true">10%</button>
+        <button type="button" data-z="15" aria-pressed="false">15%</button>
+      </div></div>
+    <div class="przyciski"><button class="btn" id="tkAuto" type="button">Ułóż automatycznie</button></div>
+    <p class="male" id="tkAutoInfo"></p>
+  </div>
+
+  <div class="tk-praca">
+    <div class="card">
+      <div class="tk-wynik">
+        <div><div class="male">Kup około</div><div class="wynik" id="tkMetry">–</div></div>
+        <div class="tk-liczby">
+          <div><span class="male">Długość układu</span><b id="tkDl">–</b></div>
+          <div><span class="male">Wykorzystanie</span><b id="tkWyk">–</b></div>
+          <div><span class="male">Elementy</span><b id="tkIle">–</b></div>
+        </div>
+      </div>
+      <p class="male" id="tkOpis"></p>
+      <p class="male tk-porownanie" id="tkPorownanie"></p>
+      <div class="przyciski">
+        <button class="btn" id="tkWycena" type="button" disabled>Przenieś do wyceny</button>
+        <button class="btn alt" id="tkPdf" type="button" disabled>Pobierz PDF</button>
+        <button class="btn alt" id="tkPng" type="button" disabled>Pobierz PNG</button>
+        <a class="btn cichy" id="tkDoWyceny" href="wycena.html" hidden>Otwórz wycenę</a>
+      </div>
+      <div class="przyciski aplikacje" data-aplikacje="pliki,goodnotes" hidden></div>
+    </div>
+
+    <div class="uwaga" id="tkUwagi" hidden></div>
+
+    <div class="tk-narzedzia" role="toolbar" aria-label="Zaznaczony element">
+      <button class="btn alt mala" id="tkObroc" type="button" disabled>Obróć</button>
+      <button class="btn alt mala" id="tkOdbij" type="button" disabled>Odbij</button>
+      <button class="btn alt mala" id="tkDosun" type="button" disabled>Dosuń w górę</button>
+      <label class="tk-check"><input type="checkbox" id="tkPrzyciagaj" checked><span>Przyciągaj</span></label>
+      <div class="seg" role="group" aria-label="Widok" id="tkWidok">
+        <button type="button" data-v="caly" aria-pressed="true">Cały układ</button>
+        <button type="button" data-v="szer" aria-pressed="false">Na szerokość</button>
+      </div>
+    </div>
+    <p class="male tk-podpowiedz" id="tkPodpowiedz">Przeciągnij element palcem albo rysikiem. Czerwony nachodzi na inny albo wychodzi poza tkaninę.</p>
+    <div class="tk-plotno caly" id="tkPlotno"><div class="pusto"><strong>Tu pojawi się układ</strong>Wczytaj formę albo dodaj prostokąt.</div></div>
+
+    <h3>Elementy na tkaninie</h3>
+    <table id="tkElementy"><thead><tr><th class="lp">Nr</th><th>Element</th><th>Krój</th><th>Na tkaninie</th><th>Z zapasem</th><th>Układaj</th></tr></thead><tbody></tbody></table>
+    <p class="male">Długość to odległość od początku belki do najdalszego punktu elementów. Metry: długość plus zapas bezpieczeństwa, zaokrąglone w górę do 10 cm. Wykorzystanie: powierzchnia wykrojonych elementów do powierzchni zużytej tkaniny.</p>
+  </div>
+</div>
+
+<footer><span>Kontury elementów z FreeSewing 4.10.2, licencja MIT.</span></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="pomiary-store.js"></script>
+<script src="aplikacje.js"></script>
+<script type="module" src="uklad.js"></script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

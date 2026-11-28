@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pakiet</title>
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
+.podsumowanie{margin:var(--o-4) 0 0;color:var(--atrament-2);font-size:var(--t-s)}
+.grupa{margin-top:var(--o-7)}
+.grupa>h2{margin-bottom:var(--o-2)}
+.grupa>.opis-grupy{margin:0 0 var(--o-3);color:var(--atrament-2);font-size:var(--t-s);max-width:62ch}
+.poz{display:grid;gap:var(--o-3) var(--o-6);padding:var(--o-4) 0;border-bottom:1px solid var(--nitka)}
+.poz:first-of-type{border-top:1px solid var(--nitka)}
+@media (min-width:760px){.poz{grid-template-columns:minmax(0,1fr) minmax(280px,320px);align-items:start}}
+.poz h3{margin:0;font:700 var(--t-l)/1.2 var(--bezszeryf)}
+.poz .opis{margin:var(--o-1) 0 0;font-size:var(--t-s);line-height:1.45;max-width:60ch}
+.poz .dane{margin:var(--o-2) 0 0;font-size:var(--t-xs);color:var(--atrament-2);font-variant-numeric:tabular-nums}
+.poz .zmiany{margin:var(--o-2) 0 0;font-size:var(--t-s);line-height:1.45}
+.znaczek{display:inline-block;margin-left:var(--o-2);padding:3px 6px;border:var(--linia) solid var(--fuksja);color:var(--fuksja);
+  font:700 var(--t-xs)/1 var(--bezszeryf);vertical-align:3px;white-space:nowrap}
+.akcja .btn{width:100%;min-height:56px;font-size:var(--t-l)}
+.akcja .btn[data-stan="laduje"]{font-variant-numeric:tabular-nums}
+.akcja .wsk{margin:var(--o-2) 0 0;font-size:var(--t-xs);line-height:1.45;color:var(--atrament-2)}
+.akcja .wsk a{white-space:nowrap}
+.akcja .gotowe-info{margin:var(--o-2) 0 0;font-size:var(--t-xs);font-weight:700;color:var(--fuksja)}
+.akcja .blad{color:var(--blad)}
+.kolejka{margin:var(--o-4) 0 var(--o-5)}
+.kolejka h3{margin:0 0 var(--o-2);font:700 var(--t-m)/1.2 var(--bezszeryf)}
+.kolejka .tasma{margin:var(--o-3) 0 var(--o-4);max-width:560px}
+.kolejka .btn{width:100%;max-width:560px;min-height:64px;font-size:var(--t-l);white-space:normal;text-align:center;line-height:1.2;padding:var(--o-2) var(--o-5)}
+.kolejka p{margin:var(--o-2) 0 0;font-size:var(--t-s);max-width:62ch}
+#aktualizacje .poz:first-of-type{border-top:1px solid var(--nitka)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="naglowek">
+    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+    <h1>Pakiet</h1>
+    <p class="lead">Pędzle, palety, szablony PSD i ściągi PDF prosto na iPada, bez kabla. Stuknij przycisk, a w oknie wybierz aplikację.</p>
+  </header>
+
+  <p class="podsumowanie" id="podsumowanie" role="status">Wczytuję listę plików.</p>
+
+  <section id="aktualizacje" class="grupa ukryj" aria-labelledby="h-akt">
+    <h2 id="h-akt">Aktualizacje</h2>
+    <p class="opis-grupy">Nowsze wersje plików, które już masz. Każdy plik to dwa stuknięcia: przycisk i aplikacja w oknie. Starą wersję w aplikacji zastąp nową.</p>
+    <div class="kolejka card" id="kolejka">
+      <h3>Pobierz wszystkie nowe</h3>
+      <div class="tasma" id="kolejka-tasma" style="--wartosc:0;--dzialki:10" role="progressbar" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-label="Zaktualizowane pliki">
+        <span class="tasma-szpilka" aria-hidden="true"></span>
+      </div>
+      <button class="btn" id="kolejka-btn" type="button">Następny plik</button>
+      <p id="kolejka-info">iPad otwiera okno udostępniania tylko po stuknięciu, więc pliki idą po kolei: po każdym przycisk przechodzi do następnego.</p>
+    </div>
+    <div id="akt-lista"></div>
+  </section>
+
+  <div id="grupy"></div>
+  <div class="pusto ukryj" id="brak"><strong>Lista plików się nie wczytała</strong>Połącz iPada z internetem i odśwież stronę.</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="aplikacje.js"></script>
+<script src="pakiet.js"></script>
+<script>
+(function () {
+  const MB = 1024 * 1024;
+  const MALY = 20 * MB;              // mniejsze pobieramy zawczasu (widoczne na ekranie), większe dopiero po dotknięciu
+  const PAMIEC = 160 * MB;           // ile gotowych plików trzymamy naraz w pamięci karty
+  const NARAZ = 2;                   // ile pobrań równolegle
+  const GRUPY = [
+    ["palety", "Palety", "Palety kolorów do Procreate i Affinity."],
+    ["pedzle", "Pędzle", "Ściegi do rysunków technicznych i ilustracji."],
+    ["pedzle-test", "Test pędzli", "Pobierz A, B i C, narysuj kreskę każdym i napisz, które rysują."],
+    ["procreate", "Szablony do Procreate", "Sylwetka 9 głów w trzech widokach i ściąga na start."],
+    ["pozy", "Pozy i typy figury", "Szablony PSD z warstwami."],
+    ["naklejki", "Naklejki", "Do Goodnotes i Procreate."],
+    ["planer", "Planer", "Planer studenta do Goodnotes."],
+    ["szablony", "Karta techniczna i plansze", "Szablony PDF do Goodnotes albo druku."],
+    ["trendy", "Tablica trendów", "Szablon sezonu A3."],
+    ["portfolio", "Portfolio", "Szablon na praktyki."],
+    ["tkaniny", "Tekstury tkanin", "Tekstury bez szwu i ściąga renderowania."],
+    ["wzory", "Wzory", "Raporty bez szwu."],
+    ["flaty", "Rysunki techniczne", "Katalog flatów."],
+    ["ilustracja", "Ilustracja modowa", "Arkusze ćwiczeń do lekcji."],
+    ["nauka", "Nauka", "Plan i słownik."],
+    ["szwy", "Tkaniny i szwy", "Ściągi do czytania albo druku."],
+    ["przeliczniki", "Przeliczniki", "Tabele na dwóch stronach."],
+    ["inspiracje", "Inspiracje", "Do czytania w wolnej chwili."],
+    ["tapety", "Tapety", "Różowe tapety na blokadę i ekran główny."],
+  ];
+  const DO = { Procreate: "Do Procreate", Goodnotes: "Do Goodnotes", Pliki: "Do Plików", Canva: "Do Canvy", Affinity: "Do Affinity", "Zdjęcia": "Do Zdjęć" };
+
+  const $ = (s, el) => (el || document).querySelector(s);
+  const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const rozmiar = (b) => b >= MB ? (b / MB).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " kB";
+  const nazwaPliku = (p) => p.plik.split("/").pop();
+  const format = (p) => (nazwaPliku(p).split(".").pop() || "").toUpperCase();
+  const etykieta = (p) => DO[p.gdzie] || "Pobierz";
+  const data = (ms) => { const d = new Date(ms); return d.getDate() + "." + String(d.getMonth() + 1).padStart(2, "0"); };
+
+  let lista = [], poId = new Map(), zestaw = [];
+  let znaneNaStarcie = null; // znacznik „nowe” trzyma się przez całą wizytę, choć znane zapisujemy od razu
+  const stanTeraz = () => { const s = Pakiet.stan(); if (znaneNaStarcie) s.znane = znaneNaStarcie; return s; };
+  const stanPliku = new Map(); // id → {wersja, stan:'czeka'|'laduje'|'gotowe'|'blad', blob, postep, uzyte, poKliku, blad}
+
+  let toastCzas;
+  function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastCzas); toastCzas = setTimeout(() => el.classList.remove("on"), 2400); }
+
+  /* ---------- pobieranie zawczasu ---------- */
+  const kolejka = []; let aktywne = 0;
+  function sp(p) {
+    let s = stanPliku.get(p.id);
+    if (!s || s.wersja !== p.wersja) { s = { wersja: p.wersja, stan: "czeka", blob: null, postep: 0 }; stanPliku.set(p.id, s); }
+    return s;
+  }
+  function przygotuj(p, pilne) {
+    if (!p || !p.plik) return;
+    const s = sp(p);
+    if (s.stan === "gotowe" || s.stan === "laduje") return;
+    const i = kolejka.indexOf(p);
+    if (i >= 0) { if (!pilne) return; kolejka.splice(i, 1); }
+    if (pilne) kolejka.unshift(p); else kolejka.push(p);
+    if (s.stan === "blad") { s.stan = "czeka"; s.blad = ""; odswiez(p); }
+    dalej();
+  }
+  function wycofaj(p) { const i = kolejka.indexOf(p); if (i >= 0 && !sp(p).poKliku) kolejka.splice(i, 1); }
+  function dalej() {
+    while (aktywne < NARAZ && kolejka.length) {
+      const p = kolejka.shift();
+      aktywne++;
+      pobierz(p).finally(() => { aktywne--; dalej(); });
+    }
+  }
+  async function sha256(blob) {
+    if (!(window.crypto && crypto.subtle)) return null; // bez HTTPS (np. adres w sieci domowej) nie sprawdzimy
+    const h = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+    return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  async function pobierz(p, ponownie) {
+    const s = sp(p);
+    s.stan = "laduje"; s.postep = 0; odswiez(p);
+    try {
+      // ?v= zmienia adres przy każdej nowej wersji, więc żadna pamięć nie odda starego pliku
+      const url = p.plik + "?v=" + p.wersja + (ponownie ? "&r=" + Date.now() : "");
+      const r = await fetch(url, ponownie ? { cache: "reload" } : {});
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const caly = Number(r.headers.get("content-length")) || p.rozmiar || 0;
+      let blob;
+      if (r.body && r.body.getReader) {
+        const czytnik = r.body.getReader(), kawalki = []; let mam = 0, ostatnio = 0;
+        for (;;) {
+          const { done, value } = await czytnik.read();
+          if (done) break;
+          kawalki.push(value); mam += value.length;
+          const teraz = Date.now();
+          if (caly && teraz - ostatnio > 150) { ostatnio = teraz; s.postep = Math.min(0.99, mam / caly); odswiez(p); }
+        }
+        blob = new Blob(kawalki, { type: p.typ || "application/octet-stream" });
+      } else {
+        blob = new Blob([await r.arrayBuffer()], { type: p.typ || "application/octet-stream" });
+      }
+      if (blob.size !== p.rozmiar) throw new Error("rozmiar");
+      const h = await sha256(blob);
+      if (h && h !== p.sha256) throw new Error("sha");
+      if (sp(p) !== s) return; // w międzyczasie przyszła nowsza wersja
+      Object.assign(s, { stan: "gotowe", blob, postep: 1, uzyte: Date.now() });
+      zwolnijPamiec(p.id);
+    } catch (e) {
+      if ((e.message === "sha" || e.message === "rozmiar") && !ponownie) return pobierz(p, true);
+      s.stan = "blad";
+      s.blad = navigator.onLine === false ? "Bez internetu tego pliku nie pobierzesz. Stuknij, gdy wróci sieć."
+        : (e.message === "sha" || e.message === "rozmiar") ? "Plik przyszedł niepełny. Stuknij, żeby pobrać jeszcze raz."
+        : "Nie udało się pobrać pliku. Stuknij, żeby spróbować jeszcze raz.";
+      try { console.warn("Pakiet: " + p.id, e); } catch (_) {}
+    }
+    odswiez(p);
+  }
+  function zwolnijPamiec(oszczedz) {
+    const gotowe = [...stanPliku.entries()].filter(([, s]) => s.stan === "gotowe" && s.blob);
+    let suma = gotowe.reduce((a, [, s]) => a + s.blob.size, 0);
+    gotowe.sort((a, b) => a[1].uzyte - b[1].uzyte);
+    for (const [id, s] of gotowe) {
+      if (suma <= PAMIEC) break;
+      if (id === oszczedz) continue;
+      suma -= s.blob.size; s.blob = null; s.stan = "czeka"; s.postep = 0;
+      const p = poId.get(id); if (p) odswiez(p);
+    }
+  }
+
+  /* ---------- wysyłanie: musi ruszyć w tym samym stuknięciu ---------- */
+  function wyslij(p) {
+    if (!p || !p.plik) return;
+    const s = sp(p);
+    if (s.stan !== "gotowe" || !s.blob) {
+      s.poKliku = true;
+      przygotuj(p, true);
+      return;
+    }
+    s.uzyte = Date.now(); s.poKliku = false;
+    const meta = { opis: p.nazwa + ", wersja " + p.wersja, punkty: false, narzedzie: "pakiet", tagi: ["pakiet"] };
+    if (p.rozmiar > MALY) meta.teczka = false;
+    // bez await przed wywołaniem: Safari otwiera okno udostępniania tylko w czasie stuknięcia
+    const obietnica = window.Aplikacje ? Aplikacje.wyslijPlik(s.blob, nazwaPliku(p), meta) : Promise.resolve("pobrano");
+    obietnica.then((wynik) => {
+      if (wynik === "anulowano") return;
+      Pakiet.zapiszPobranie(p.id, p.wersja);
+      toast((wynik === "pobrano" ? "Pobrano: " : "Wysłano: ") + p.nazwa + ", wersja " + p.wersja);
+      odswiezWszystko();
+    }).catch((e) => { try { console.warn(e); } catch (_) {} });
+  }
+
+  /* ---------- widok ---------- */
+  function wiersz(p, gdzie) {
+    const el = document.createElement("article");
+    el.className = "poz"; el.dataset.id = p.id; el.dataset.w = gdzie;
+    el.innerHTML = '<div class="info"><h3></h3><p class="opis"></p><p class="zmiany ukryj"></p><p class="dane"></p></div>'
+      + '<div class="akcja"><button class="btn" type="button"></button><p class="gotowe-info ukryj" aria-live="polite"></p><p class="wsk"></p></div>';
+    const b = $("button", el);
+    b.addEventListener("click", () => wyslij(poId.get(p.id)));
+    // dotknięcie wiersza zaczyna pobieranie od razu, zanim palec puści przycisk
+    el.addEventListener("pointerdown", () => przygotuj(poId.get(p.id), true), { passive: true });
+    el.addEventListener("touchstart", () => przygotuj(poId.get(p.id), true), { passive: true });
+    obserwator && obserwator.observe(el);
+    return el;
+  }
+  function wypelnij(el, p) {
+    const s = sp(p), st = stanTeraz(), pob = Number(st.pobrane[p.id]) || 0;
+    const akt = Pakiet.czyAktualizacja(p, st), nowa = Pakiet.czyNowa(p, st);
+    $("h3", el).innerHTML = esc(p.nazwa) + (akt ? '<span class="znaczek">nowa wersja</span>' : nowa ? '<span class="znaczek">nowe</span>' : "");
+    $(".opis", el).textContent = p.opis || "";
+    const z = $(".zmiany", el);
+    if (akt && p.zmiany) { z.innerHTML = "<b>Co nowego w wersji " + p.wersja + ".</b> " + esc(p.zmiany); z.classList.remove("ukryj"); }
+    else z.classList.add("ukryj");
+    const b = $("button", el), info = $(".gotowe-info", el), wsk = $(".wsk", el);
+    const link = p.instrukcja ? ' <a href="instalacja.html#' + encodeURIComponent(p.instrukcja) + '">Jak zainstalować</a>' : "";
+    if (!p.plik) {
+      $(".dane", el).textContent = "Pliku jeszcze nie ma.";
+      b.textContent = p.stan ? p.stan.charAt(0).toUpperCase() + p.stan.slice(1) : "Wkrótce";
+      b.disabled = true; b.className = "btn alt"; b.dataset.stan = "brak";
+      info.classList.add("ukryj");
+      wsk.innerHTML = "Plik pojawi się tutaj, gdy będzie gotowy." + link;
+      return;
+    }
+    const dane = [format(p), rozmiar(p.rozmiar), "wersja " + p.wersja];
+    dane.push(pob ? "pobrano wersję " + pob + (st.kiedy[p.id] ? " (" + data(st.kiedy[p.id]) + ")" : "") : "jeszcze nie pobrano");
+    $(".dane", el).textContent = dane.join(", ");
+    b.dataset.stan = s.stan;
+    b.className = pob && !akt ? "btn alt" : "btn";
+    if (s.stan === "laduje") {
+      b.disabled = true;
+      b.textContent = "Przygotowuję" + (s.postep > 0 ? " " + Math.round(s.postep * 100) + "%" : "…");
+    } else {
+      b.disabled = false;
+      b.textContent = etykieta(p);
+    }
+    b.setAttribute("aria-label", etykieta(p) + ": " + p.nazwa);
+    if (s.stan === "blad") { info.textContent = s.blad; info.className = "gotowe-info blad"; }
+    else if (s.stan === "gotowe" && s.poKliku) { info.textContent = "Gotowe. Stuknij jeszcze raz."; info.className = "gotowe-info"; }
+    else info.className = "gotowe-info ukryj";
+    wsk.innerHTML = esc(p.wskazowka || "") + link;
+  }
+  function odswiez(p) {
+    document.querySelectorAll('.poz[data-id="' + CSS.escape(p.id) + '"]').forEach((el) => wypelnij(el, p));
+    if (zestaw.indexOf(p) >= 0) odswiezKolejke();
+  }
+  function odswiezKolejke() {
+    const st = Pakiet.stan();
+    const zostalo = zestaw.filter((p) => Pakiet.czyAktualizacja(p, st));
+    const zrobione = zestaw.length - zostalo.length;
+    const t = $("#kolejka-tasma");
+    t.style.setProperty("--wartosc", zestaw.length ? zrobione / zestaw.length : 0);
+    t.style.setProperty("--dzialki", Math.max(1, zestaw.length) * 5);
+    t.setAttribute("aria-valuemax", zestaw.length); t.setAttribute("aria-valuenow", zrobione);
+    const b = $("#kolejka-btn"), info = $("#kolejka-info");
+    if (!zostalo.length) {
+      b.disabled = true; b.className = "btn alt"; b.textContent = "Wszystko aktualne";
+      info.textContent = "Zaktualizowano " + zrobione + " z " + zestaw.length + ".";
+      return;
+    }
+    const p = zostalo[0], s = sp(p);
+    b.className = "btn";
+    b.disabled = s.stan === "laduje";
+    b.textContent = s.stan === "laduje" ? "Przygotowuję: " + p.nazwa + (s.postep > 0 ? " " + Math.round(s.postep * 100) + "%" : "…")
+      : etykieta(p) + ": " + p.nazwa;
+    info.textContent = zrobione + " z " + zestaw.length + " gotowe. " + (s.stan === "blad" ? s.blad : (p.wskazowka || ""));
+    b.dataset.id = p.id;
+  }
+  function odswiezWszystko() {
+    lista.forEach((p) => document.querySelectorAll('.poz[data-id="' + CSS.escape(p.id) + '"]').forEach((el) => wypelnij(el, p)));
+    if (zestaw.length) odswiezKolejke();
+    podsumuj();
+  }
+  let zSieci = true;
+  function podsumuj() {
+    const st = Pakiet.stan(), pliki = lista.filter((p) => p.plik);
+    const razem = pliki.reduce((a, p) => a + (p.rozmiar || 0), 0);
+    const pobrane = pliki.filter((p) => st.pobrane[p.id]).length;
+    $("#podsumowanie").textContent = pliki.length + " plików, razem " + rozmiar(razem) + ". Pobrane: " + pobrane + "."
+      + (zSieci ? "" : " Bez internetu: lista z ostatniej wizyty.");
+  }
+
+  const obserwator = "IntersectionObserver" in window ? new IntersectionObserver((wpisy) => {
+    for (const w of wpisy) {
+      const p = poId.get(w.target.dataset.id);
+      if (!p || !p.plik || p.rozmiar > MALY) continue;
+      if (w.isIntersecting) przygotuj(p); else wycofaj(p);
+    }
+  }, { rootMargin: "120px 0px" }) : null;
+
+  function rysuj() {
+    const st = Pakiet.stan();
+    poId = new Map(lista.map((p) => [p.id, p]));
+    const grupy = $("#grupy"); grupy.innerHTML = "";
+    const znane = GRUPY.map((g) => g[0]);
+    const kolejnosc = GRUPY.concat([...new Set(lista.map((p) => p.grupa))].filter((g) => znane.indexOf(g) < 0)
+      .map((g) => [g, g.charAt(0).toUpperCase() + g.slice(1).replace(/-/g, " "), ""]));
+    for (const [id, nazwa, opis] of kolejnosc) {
+      const poz = lista.filter((p) => p.grupa === id);
+      if (!poz.length) continue;
+      const sek = document.createElement("section");
+      sek.className = "grupa"; sek.id = "g-" + id;
+      sek.innerHTML = "<h2>" + esc(nazwa) + "</h2>" + (opis ? '<p class="opis-grupy">' + esc(opis) + "</p>" : "");
+      if (id === "pedzle-test") sek.querySelector(".opis-grupy").outerHTML = '<div class="uwaga">' + esc(opis) + "</div>";
+      poz.forEach((p) => { const el = wiersz(p, "grupa"); sek.appendChild(el); wypelnij(el, p); });
+      grupy.appendChild(sek);
+    }
+    zestaw = lista.filter((p) => Pakiet.czyAktualizacja(p, st));
+    const akt = $("#aktualizacje"), al = $("#akt-lista");
+    al.innerHTML = "";
+    if (zestaw.length) {
+      akt.classList.remove("ukryj");
+      $("#kolejka").classList.toggle("ukryj", zestaw.length < 2);
+      zestaw.forEach((p) => { const el = wiersz(p, "akt"); al.appendChild(el); wypelnij(el, p); });
+      odswiezKolejke();
+      // aktualizacje przygotowujemy od razu, po kolei (duże dopiero po dotknięciu)
+      zestaw.filter((p) => p.rozmiar <= MALY).forEach((p) => przygotuj(p));
+    } else akt.classList.add("ukryj");
+    podsumuj();
+  }
+
+  $("#kolejka-btn").addEventListener("click", (e) => wyslij(poId.get(e.currentTarget.dataset.id)));
+  $("#kolejka-btn").addEventListener("pointerdown", (e) => przygotuj(poId.get(e.currentTarget.dataset.id), true), { passive: true });
+
+  Pakiet.manifest().then((m) => {
+    lista = m.lista.filter((p) => p && p.id); zSieci = m.zSieci;
+    znaneNaStarcie = Pakiet.stan().znane.slice();
+    rysuj();
+    // „nowe” znika dopiero przy następnej wizycie
+    Pakiet.zapiszZnane(lista);
+  }).catch(() => {
+    $("#podsumowanie").textContent = "";
+    $("#brak").classList.remove("ukryj");
+  });
+  addEventListener("storage", (e) => { if (e.key === Pakiet.KLUCZ) odswiezWszystko(); });
+})();
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

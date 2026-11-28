@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skan szkicu</title>
+<meta name="description" content="Zdjęcie szkicu z kartki zamienione na wyprostowany, czysty rysunek: PNG 300 dpi z przezroczystym tłem i PSD z warstwami do Procreate.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* układ tej strony; kolory i kroje wyłącznie z pracownia.css */
+.praca{min-width:0}
+.praca .tabs{margin-top:0}
+.zrodla{margin:0 0 var(--o-4)}
+.zrodla label.btn{position:relative;overflow:hidden}
+.zrodla label.btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.zrodla label.btn:focus-within{box-shadow:var(--fokus)}
+.scena{position:relative;width:min(100%, calc(max(360px, 100vh - 210px) * var(--ar, .75)));margin:0 auto;aspect-ratio:var(--ar, .75);background:#fff;
+  border:1px solid var(--nitka);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.scena canvas{position:absolute;display:block}
+.scena canvas:not(.lupa){inset:0;width:100%;height:100%}
+.lupa{width:156px;height:156px;border:var(--linia) solid var(--atrament);background:#fff;pointer-events:none}
+.porownanie{position:relative;width:min(100%, calc(max(360px, 100vh - 200px) * var(--ar, .7)));margin:0 auto;aspect-ratio:var(--ar, .7);background:#fff;
+  border:1px solid var(--nitka);touch-action:none;-webkit-user-select:none;user-select:none;cursor:ew-resize}
+.porownanie canvas{position:absolute;inset:0;width:100%;height:100%;display:block;background:#fff}
+.porownanie .po{clip-path:inset(0 0 0 var(--podzial, 50%))}
+.dzielnik{position:absolute;top:0;bottom:0;left:var(--podzial, 50%);width:2px;margin-left:-1px;background:var(--roz-linia);pointer-events:none}
+.dzielnik::after{content:"";position:absolute;top:50%;left:-11px;width:20px;height:44px;margin-top:-22px;border:var(--linia) solid var(--atrament);background:#fff}
+.podpis-l,.podpis-p{position:absolute;top:var(--o-2);padding:2px var(--o-2);background:#fff;color:#141414;font:700 var(--t-xs)/1.3 var(--bezszeryf);pointer-events:none}
+.podpis-l{left:var(--o-2)}
+.podpis-p{right:var(--o-2)}
+.pod-scena{display:flex;justify-content:space-between;align-items:center;gap:var(--o-3);flex-wrap:wrap;margin:var(--o-3) auto 0;max-width:min(100%, calc(max(360px, 100vh - 210px) * var(--ar, .75)))}
+.pod-scena .przyciski{margin:0}
+.porownaj-suwak{max-width:min(100%, calc(max(360px, 100vh - 200px) * var(--ar, .7)));margin:var(--o-2) auto 0}
+.panel .card{margin-bottom:var(--o-5)}
+.panel .card h2{font-size:var(--t-xl);margin-bottom:var(--o-3)}
+.panel .seg{display:flex;width:100%}
+.panel .suwak{margin-top:var(--o-3)}
+.wymiary{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-3);margin-top:var(--o-3)}
+.kolor-lin{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid currentColor}
+.kolor-lin.oryg{background:#fff;border-style:dashed}
+.stan-plikow{margin:var(--o-2) 0 0}
+.pusto .drop{margin-top:var(--o-3);min-height:96px;width:min(100%,360px)}
+@media (max-width:899px){
+  .uklad>.praca{order:-1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="naglowek">
+    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+    <h1>Skan szkicu</h1>
+    <p class="lead">Sfotografuj szkic z kartki. Dostaniesz wyprostowany, czysty rysunek: PNG 300 dpi z przezroczystym papierem i PSD z warstwami do Procreate.</p>
+  </header>
+
+  <div class="uklad">
+    <div class="panel">
+      <div class="card">
+        <h2>Format kartki</h2>
+        <div class="seg" role="group" aria-label="Format kartki" id="format">
+          <button aria-pressed="true" data-f="A4">A4</button><button aria-pressed="false" data-f="A5">A5</button><button aria-pressed="false" data-f="A3">A3</button><button aria-pressed="false" data-f="wlasny">Szkicownik</button>
+        </div>
+        <div class="wymiary ukryj" id="wymiary">
+          <label class="pole"><span>Szerokość, cm</span><input type="number" id="szer" min="5" max="60" step="0.1" value="20" inputmode="decimal"></label>
+          <label class="pole"><span>Wysokość, cm</span><input type="number" id="wys" min="5" max="60" step="0.1" value="25" inputmode="decimal"></label>
+        </div>
+        <div class="seg" role="group" aria-label="Ułożenie" id="orient" style="margin-top:var(--o-3)">
+          <button aria-pressed="true" data-o="pion">Pionowo</button><button aria-pressed="false" data-o="poziom">Poziomo</button>
+        </div>
+        <p class="male" id="rozmiar-info" style="margin-top:var(--o-2)">2480 × 3508 px, 300 dpi</p>
+      </div>
+
+      <div class="card">
+        <h2>Czyszczenie</h2>
+        <div class="seg" role="group" aria-label="Rodzaj linii" id="tryb">
+          <button aria-pressed="true" data-t="olowek">Ołówek</button><button aria-pressed="false" data-t="kreska">Kreska</button>
+        </div>
+        <p class="male" id="tryb-info" style="margin-top:var(--o-2)">Zostają szarości ołówka i cieniowanie.</p>
+        <label class="suwak"><span>Siła czyszczenia <output id="sila-w">50</output></span>
+          <input type="range" id="sila" min="0" max="100" step="1" value="50"></label>
+        <label class="suwak"><span>Grubość linii <output id="grubosc-w">0 px</output></span>
+          <input type="range" id="grubosc" min="-1" max="3" step="0.5" value="0"></label>
+        <label class="suwak"><span>Usuń drobinki <output id="drobinki-w">3</output></span>
+          <input type="range" id="drobinki" min="0" max="10" step="1" value="3"></label>
+        <h3>Kolor linii</h3>
+        <div class="seg" role="group" aria-label="Kolor linii" id="kolor">
+          <button aria-pressed="true" data-k="czarny"><span class="kolor-lin" style="background:#141414"></span>Czarny</button><button aria-pressed="false" data-k="sliwka"><span class="kolor-lin" style="background:#4B1C3F"></span>Śliwka</button><button aria-pressed="false" data-k="roz"><span class="kolor-lin" style="background:#FF2E93"></span>Róż</button><button aria-pressed="false" data-k="oryginal"><span class="kolor-lin oryg"></span>Z kartki</button>
+        </div>
+        <p class="male" style="margin-top:var(--o-2)">Z kartki: kolor kredek i tuszu zostaje, papier i tak znika.</p>
+      </div>
+
+      <div class="card">
+        <h2>Pliki</h2>
+        <p class="male">PNG z przezroczystym papierem. PSD z warstwami Szkic, Kolor (pusta, pod linią) i Papier (biała, ukryta).</p>
+        <div class="przyciski" id="rzad-przygotuj"><button class="btn" id="przygotuj" disabled>Przygotuj pliki</button></div>
+        <div class="przyciski ukryj" id="rzad-wyslij"><button class="btn" id="wyslij-png">Wyślij PNG</button><button class="btn alt" id="wyslij-psd">Wyślij PSD</button></div>
+        <p class="male stan-plikow" id="stan-plikow" aria-live="polite">Najpierw zrób zdjęcie kartki.</p>
+        <div class="przyciski" data-aplikacje="procreate"></div>
+        <div class="uwaga"><b>W Procreate.</b> PSD: Galeria, Importuj. Warstwa Kolor leży pod linią, więc malujesz pod szkicem. PNG wstawisz do otwartej pracy: klucz (Działania), Dodaj, Wstaw plik.</div>
+      </div>
+    </div>
+
+    <div class="praca">
+      <div class="przyciski zrodla" id="zrodla">
+        <label class="btn">Zrób zdjęcie<input type="file" id="plik-aparat" accept="image/*" capture="environment"></label>
+        <label class="btn alt">Wybierz ze Zdjęć<input type="file" id="plik-zdjecia" accept="image/*"></label>
+      </div>
+
+      <div class="tabs ukryj" role="tablist" id="zakladki">
+        <button role="tab" aria-selected="true" id="tab-rogi" aria-controls="etap-rogi">Rogi kartki</button>
+        <button role="tab" aria-selected="false" id="tab-wynik" aria-controls="etap-wynik">Wynik</button>
+      </div>
+
+      <div class="pusto" id="pusto">
+        <strong>Tu pojawi się skan</strong>
+        Najpierw zrób zdjęcie kartki ze szkicem. Połóż ją na ciemniejszym blacie i fotografuj z góry, bez lampy błyskowej.
+        <label class="drop">Dotknij, aby zrobić zdjęcie<small>Aparat iPada. Zdjęcie zostaje na tym urządzeniu.</small>
+          <input type="file" id="plik-pusto" accept="image/*" capture="environment"></label>
+      </div>
+
+      <section id="etap-rogi" role="tabpanel" aria-labelledby="tab-rogi" class="ukryj">
+        <div class="scena" id="scena">
+          <canvas id="plotno" aria-label="Zdjęcie z rogami kartki. Przeciągnij róg, żeby go poprawić."></canvas>
+          <canvas id="lupa" class="lupa ukryj" width="312" height="312" aria-hidden="true"></canvas>
+        </div>
+        <div class="pod-scena">
+          <p class="male" id="rogi-info" style="margin:0">Przeciągnij rogi na rogi kartki.</p>
+          <div class="przyciski">
+            <button class="btn cichy mala" id="wykryj">Wykryj kartkę ponownie</button>
+            <button class="btn cichy mala" id="cale">Całe zdjęcie</button>
+            <button class="btn cichy mala" id="obroc">Obróć o 90°</button>
+          </div>
+        </div>
+        <div class="przyciski" style="justify-content:center"><button class="btn" id="wyprostuj">Wyprostuj kartkę</button></div>
+      </section>
+
+      <section id="etap-wynik" role="tabpanel" aria-labelledby="tab-wynik" class="ukryj">
+        <div class="porownanie" id="porownanie">
+          <canvas id="przed" aria-label="Wyprostowane zdjęcie"></canvas>
+          <canvas id="po" class="po" aria-label="Czysty skan"></canvas>
+          <span class="dzielnik" aria-hidden="true"></span>
+          <span class="podpis-l" aria-hidden="true">Zdjęcie</span><span class="podpis-p" aria-hidden="true">Skan</span>
+        </div>
+        <label class="suwak porownaj-suwak"><span>Porównaj zdjęcie i skan <output id="porownaj-w">50%</output></span>
+          <input type="range" id="porownaj" min="0" max="100" step="1" value="50"></label>
+        <p class="male" id="wynik-info" style="text-align:center">Podgląd jest zmniejszony. Pliki liczą się w pełnej rozdzielczości.</p>
+      </section>
+    </div>
+  </div>
+
+  <footer><span>Zdjęcia i skany liczą się na tym iPadzie, bez internetu.</span><span>PNG i PSD trafiają też do Teczki.</span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="aplikacje.js"></script>
+<script src="wklej.js"></script>
+<script src="psd.js"></script>
+<script src="skan.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const KLUCZ = 'pracownia-skan-v1';
+const FORMATY = { A4: [210, 297], A5: [148, 210], A3: [297, 420] };
+const KOLORY = { czarny: [20, 20, 20], sliwka: [75, 28, 63], roz: [255, 46, 147], oryginal: null };
+const PODGLAD = 1100;   // dłuższy bok podglądu w px
+
+let ust = { format: 'A4', orient: 'pion', szer: 20, wys: 25, tryb: 'olowek', sila: 50, grubosc: 0, drobinki: 3, kolor: 'czarny' };
+try { ust = Object.assign(ust, JSON.parse(localStorage.getItem(KLUCZ) || '{}')); } catch (e) { /* pusto */ }
+const zapiszUst = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(ust)); } catch (e) { /* tryb prywatny */ } };
+
+let zdj = null;       // { w, h, canvas }
+let rogi = null;      // [[x,y]×4] w pikselach zdjęcia: LG, PG, PD, LD
+let wykrycie = null;
+let pliki = null;     // { png, psd, nazwa }
+const stan = { etap: 'brak', podgladNr: 0, podgladGotowy: 0, przygotowane: 0, licze: false };
+
+function toast(t) {
+  const el = $('toast'); el.textContent = t; el.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400);
+}
+const liczba = (v, m) => String(Math.round(v * Math.pow(10, m || 0)) / Math.pow(10, m || 0)).replace('.', ',');
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- worker (z zapasem na stronie) ---------- */
+const praca = (() => {
+  let w = null, nr = 0; const czeka = new Map();
+  try {
+    w = new Worker('skan.js');
+    w.onmessage = (e) => { const c = czeka.get(e.data.id); if (!c) return; czeka.delete(e.data.id); e.data.ok ? c.res(e.data.wynik) : c.rej(new Error(e.data.blad)); };
+    w.onerror = (e) => { for (const c of czeka.values()) c.rej(new Error(e.message || 'Błąd liczenia')); czeka.clear(); };
+  } catch (e) { w = null; }
+  return (typ, dane, transfer) => {
+    if (!w) return new Promise((res, rej) => setTimeout(() => { try { res(Skan.obsluz(typ, dane).wynik); } catch (e) { rej(e); } }, 0));
+    return new Promise((res, rej) => { const id = ++nr; czeka.set(id, { res, rej }); w.postMessage({ id, typ, dane }, transfer || []); });
+  };
+})();
+
+/* ---------- rozmiar wyjścia ---------- */
+function mmFormatu() {
+  let [a, b] = ust.format === 'wlasny' ? [ust.szer * 10, ust.wys * 10] : FORMATY[ust.format];
+  const kr = Math.min(a, b), dl = Math.max(a, b);
+  return ust.orient === 'poziom' ? [dl, kr] : [kr, dl];
+}
+function rozmiarWyj() { const [a, b] = mmFormatu(); return Skan.rozmiar(a, b, 300); }
+function rozmiarPodgladu() {
+  const r = rozmiarWyj(), f = Math.min(1, PODGLAD / Math.max(r.W, r.H));
+  return { W: Math.max(1, Math.round(r.W * f)), H: Math.max(1, Math.round(r.H * f)), skala: f };
+}
+function opcje(skala) {
+  return { tryb: ust.tryb, sila: ust.sila, grubosc: ust.grubosc, drobinki: ust.drobinki, kolor: KOLORY[ust.kolor], skala };
+}
+function pokazRozmiar() {
+  const r = rozmiarWyj();
+  $('rozmiar-info').textContent = r.W + ' × ' + r.H + ' px, ' + r.dpi + ' dpi' + (r.ograniczone ? '. Mniej niż 300 dpi, bo Safari nie zrobi większego płótna.' : '');
+}
+
+/* ---------- ustawienia: przełączniki i suwaki ---------- */
+function seg(id, klucz, attr, po) {
+  const el = $(id);
+  const odswiez = () => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === ust[klucz])));
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    ust[klucz] = b.dataset[attr]; odswiez(); zapiszUst(); po && po();
+  });
+  odswiez();
+}
+function wypelnij(r) { r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+function suwak(id, klucz, fmt) {
+  const r = $(id), o = $(id + '-w');
+  r.value = ust[klucz];
+  const pokaz = () => { o.textContent = fmt(+r.value); wypelnij(r); };
+  r.addEventListener('input', () => { ust[klucz] = +r.value; pokaz(); zmianaCzyszczenia(); });
+  r.addEventListener('change', zapiszUst);
+  pokaz();
+}
+seg('format', 'format', 'f', () => { $('wymiary').classList.toggle('ukryj', ust.format !== 'wlasny'); zmianaFormatu(); });
+seg('orient', 'orient', 'o', zmianaFormatu);
+seg('tryb', 'tryb', 't', () => { pokazTryb(); zmianaCzyszczenia(); });
+seg('kolor', 'kolor', 'k', zmianaCzyszczenia);
+suwak('sila', 'sila', v => String(v));
+suwak('grubosc', 'grubosc', v => (v > 0 ? '+' : v < 0 ? '−' : '') + liczba(Math.abs(v), 1) + ' px');
+suwak('drobinki', 'drobinki', v => String(v));
+$('wymiary').classList.toggle('ukryj', ust.format !== 'wlasny');
+$('szer').value = ust.szer; $('wys').value = ust.wys;
+for (const id of ['szer', 'wys']) $(id).addEventListener('change', () => {
+  const v = parseFloat(String($(id).value).replace(',', '.'));
+  if (!(v >= 5 && v <= 60)) { toast('Podaj wymiar od 5 do 60 cm.'); $(id).value = ust[id]; return; }
+  ust[id] = v; zapiszUst(); zmianaFormatu();
+});
+function pokazTryb() { $('tryb-info').textContent = ust.tryb === 'kreska' ? 'Czysta linia bez szarości, jak tusz. Dobra do kolorowania wypełnieniem.' : 'Zostają szarości ołówka i cieniowanie.'; }
+pokazTryb(); pokazRozmiar();
+
+function uniewaznijPliki() {
+  pliki = null;
+  $('rzad-wyslij').classList.add('ukryj'); $('rzad-przygotuj').classList.remove('ukryj');
+  $('przygotuj').disabled = !rogi;
+  if (rogi) $('stan-plikow').textContent = 'Ustawienia gotowe. Przygotuj pliki w pełnej rozdzielczości.';
+}
+function zmianaFormatu() { pokazRozmiar(); uniewaznijPliki(); if (stan.etap === 'wynik') odswiezPodglad(); }
+let tCz = 0;
+function zmianaCzyszczenia() {
+  uniewaznijPliki();
+  if (stan.etap !== 'wynik') return;
+  clearTimeout(tCz); tCz = setTimeout(odswiezPodglad, 120);
+}
+
+/* ---------- zdjęcie ---------- */
+async function wczytaj(plik) {
+  if (!plik) return;
+  if (plik.type && !/^image\//.test(plik.type)) { toast('Ten plik to nie obraz. Wybierz zdjęcie JPG, PNG albo HEIC.'); return; }
+  const url = URL.createObjectURL(plik);
+  const img = new Image();
+  try { img.src = url; await img.decode(); }
+  catch (e) { URL.revokeObjectURL(url); toast('Nie da się otworzyć tego zdjęcia. Wybierz JPG, PNG albo HEIC.'); return; }
+  let w = img.naturalWidth, h = img.naturalHeight;
+  const f = Math.min(1, 4096 / Math.max(w, h), Math.sqrt(16000000 / (w * h)));
+  w = Math.max(1, Math.round(w * f)); h = Math.max(1, Math.round(h * f));
+  if (zdj) zdj.canvas.width = zdj.canvas.height = 0;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+  URL.revokeObjectURL(url);
+  zdj = { w, h, canvas: c };
+  const dane = x.getImageData(0, 0, w, h);
+  $('stan-plikow').textContent = 'Szukam kartki na zdjęciu.';
+  stan.etap = 'rogi';
+  $('pusto').classList.add('ukryj'); $('zakladki').classList.remove('ukryj');
+  pokazEtap('rogi');
+  try { $('zakladki').scrollIntoView({ block: 'start' }); } catch (_) {}
+  await praca('zrodlo', { w, h, buf: dane.data.buffer }, [dane.data.buffer]);
+  await wykryjKartke();
+}
+async function wykryjKartke() {
+  if (!zdj) return;
+  $('rogi-info').textContent = 'Szukam kartki…';
+  wykrycie = await praca('wykryj', {});
+  rogi = wykrycie.rogi.map(p => p.slice());
+  autoOrient();
+  const slabe = wykrycie.pewnosc < 0.35;
+  $('rogi-info').textContent = slabe ? 'Brzegi kartki są słabo widoczne. Przeciągnij rogi na rogi kartki.' : 'Kartka znaleziona. Popraw rogi, jeśli trzeba.';
+  stan.wykryto = (stan.wykryto || 0) + 1;
+  uniewaznijPliki(); rysujScene();
+}
+function autoOrient() {
+  const d = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const poz = d(rogi[0], rogi[1]) + d(rogi[3], rogi[2]), pion = d(rogi[0], rogi[3]) + d(rogi[1], rogi[2]);
+  const o = poz > pion * 1.02 ? 'poziom' : 'pion';
+  if (o !== ust.orient) { ust.orient = o; $('orient').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.o === o))); pokazRozmiar(); }
+}
+for (const id of ['plik-aparat', 'plik-zdjecia', 'plik-pusto']) $(id).addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; wczytaj(f); });
+Wklej.podlacz({ obok: $('zrodla').lastElementChild, klasa: 'btn alt', naObrazy: (pl) => wczytaj(pl[0]), toast });
+// przeciągnięcie pliku na stronę (Mac, Split View)
+document.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', (e) => { const f = e.dataTransfer && [...e.dataTransfer.files].find(f => /^image\//.test(f.type)); if (f) { e.preventDefault(); wczytaj(f); } });
+
+/* ---------- zakładki ---------- */
+function pokazEtap(e) {
+  stan.etap = e;
+  $('tab-rogi').setAttribute('aria-selected', String(e === 'rogi'));
+  $('tab-wynik').setAttribute('aria-selected', String(e === 'wynik'));
+  $('etap-rogi').classList.toggle('ukryj', e !== 'rogi');
+  $('etap-wynik').classList.toggle('ukryj', e !== 'wynik');
+  if (e === 'rogi') requestAnimationFrame(rysujScene);
+}
+$('tab-rogi').addEventListener('click', () => zdj && pokazEtap('rogi'));
+$('tab-wynik').addEventListener('click', () => { if (zdj) { pokazEtap('wynik'); odswiezPodglad(); } });
+$('wyprostuj').addEventListener('click', () => { pokazEtap('wynik'); odswiezPodglad(); });
+$('wykryj').addEventListener('click', wykryjKartke);
+$('cale').addEventListener('click', () => { if (!zdj) return; rogi = [[0, 0], [zdj.w, 0], [zdj.w, zdj.h], [0, zdj.h]]; autoOrient(); uniewaznijPliki(); rysujScene(); });
+$('obroc').addEventListener('click', () => { if (!rogi) return; rogi = [rogi[3], rogi[0], rogi[1], rogi[2]]; autoOrient(); uniewaznijPliki(); rysujScene(); toast('Obrócono o 90°'); });
+
+/* ---------- edytor rogów ---------- */
+const scena = $('scena'), plotno = $('plotno'), lupa = $('lupa');
+let widok = null;     // { s: px ekranu na px zdjęcia, dpr }
+let chwyt = null;     // { i, dx, dy, id }
+function rysujScene() {
+  if (!zdj || stan.etap !== 'rogi') return;
+  scena.style.setProperty('--ar', zdj.w / zdj.h);
+  const cw = scena.clientWidth, ch = scena.clientHeight; if (!cw || !ch) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (plotno.width !== Math.round(cw * dpr)) { plotno.width = Math.round(cw * dpr); plotno.height = Math.round(ch * dpr); }
+  widok = { s: cw / zdj.w, dpr };
+  const x = plotno.getContext('2d'), k = widok.s * dpr;
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, plotno.width, plotno.height);
+  x.drawImage(zdj.canvas, 0, 0, plotno.width, plotno.height);
+  if (!rogi) return;
+  // poza kartką przygaszone
+  x.save(); x.beginPath(); x.rect(0, 0, plotno.width, plotno.height);
+  x.moveTo(rogi[0][0] * k, rogi[0][1] * k); for (let i = 3; i >= 1; i--) x.lineTo(rogi[i][0] * k, rogi[i][1] * k); x.closePath();
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.fill('evenodd'); x.restore();
+  x.lineWidth = 2 * dpr; x.strokeStyle = '#FF2E93';
+  x.beginPath(); rogi.forEach((p, i) => i ? x.lineTo(p[0] * k, p[1] * k) : x.moveTo(p[0] * k, p[1] * k)); x.closePath(); x.stroke();
+  // górny bok grubszy: tak będzie leżała góra skanu
+  x.lineWidth = 5 * dpr; x.beginPath(); x.moveTo(rogi[0][0] * k, rogi[0][1] * k); x.lineTo(rogi[1][0] * k, rogi[1][1] * k); x.stroke();
+  rogi.forEach((p, i) => {
+    const px = p[0] * k, py = p[1] * k, r = 11 * dpr;
+    x.fillStyle = chwyt && chwyt.i === i ? '#FF2E93' : '#fff'; x.strokeStyle = '#141414'; x.lineWidth = 2 * dpr;
+    x.fillRect(px - r, py - r, 2 * r, 2 * r); x.strokeRect(px - r, py - r, 2 * r, 2 * r);
+    x.beginPath(); x.moveTo(px - r * 0.55, py); x.lineTo(px + r * 0.55, py); x.moveTo(px, py - r * 0.55); x.lineTo(px, py + r * 0.55); x.stroke();
+  });
+}
+function punkt(e) { const b = plotno.getBoundingClientRect(); return [(e.clientX - b.left) / widok.s, (e.clientY - b.top) / widok.s, e.clientX - b.left, e.clientY - b.top]; }
+plotno.addEventListener('pointerdown', (e) => {
+  if (!rogi || !widok) return;
+  const [x, y] = punkt(e);
+  let best = -1, bd = 1e9;
+  rogi.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y) * widok.s; if (d < bd) { bd = d; best = i; } });
+  if (bd > 48) return;
+  e.preventDefault();
+  chwyt = { i: best, dx: rogi[best][0] - x, dy: rogi[best][1] - y, id: e.pointerId };
+  try { plotno.setPointerCapture(e.pointerId); } catch (_) {}
+  rysujScene(); rysujLupe(e);
+});
+plotno.addEventListener('pointermove', (e) => {
+  if (!chwyt || e.pointerId !== chwyt.id) return;
+  e.preventDefault();
+  const [x, y] = punkt(e);
+  rogi[chwyt.i] = [Math.max(0, Math.min(zdj.w, x + chwyt.dx)), Math.max(0, Math.min(zdj.h, y + chwyt.dy))];
+  if (!rysujScene.r) rysujScene.r = requestAnimationFrame(() => { rysujScene.r = 0; rysujScene(); rysujLupe(e); });
+});
+const pusc = (e) => {
+  if (!chwyt || e.pointerId !== chwyt.id) return;
+  chwyt = null; lupa.classList.add('ukryj'); uniewaznijPliki(); rysujScene();
+};
+plotno.addEventListener('pointerup', pusc); plotno.addEventListener('pointercancel', pusc);
+function rysujLupe(e) {
+  if (!chwyt) return;
+  const p = rogi[chwyt.i], b = plotno.getBoundingClientRect();
+  const L = 156, zoom = Math.max(widok.s * 4, 0.6);   // px ekranu na px zdjęcia
+  // lupa nad palcem, po stronie dalej od krawędzi
+  const ex = p[0] * widok.s, ey = p[1] * widok.s;
+  let lx = ex - L - 28, ly = ey - L - 28;
+  if (lx < 4) lx = ex + 28; if (ly < 4) ly = ey + 28;
+  if (lx + L > b.width - 4) lx = Math.max(4, ex - L - 28);
+  if (ly + L > b.height - 4) ly = Math.max(4, ey - L - 28);
+  lupa.style.left = lx + 'px'; lupa.style.top = ly + 'px'; lupa.classList.remove('ukryj');
+  const x = lupa.getContext('2d'), D = lupa.width, k = D / L;   // px lupy na px ekranu
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, D, D);
+  const pol = L / 2 / zoom;   // pół boku w px zdjęcia
+  // wycinek źródła przycięty do zdjęcia (WebKit nie rysuje wycinka poza obrazem)
+  let sx0 = p[0] - pol, sy0 = p[1] - pol, sx1 = p[0] + pol, sy1 = p[1] + pol;
+  const cx0 = Math.max(0, sx0), cy0 = Math.max(0, sy0), cx1 = Math.min(zdj.w, sx1), cy1 = Math.min(zdj.h, sy1);
+  const sk = D / (2 * pol);
+  if (cx1 > cx0 && cy1 > cy0) x.drawImage(zdj.canvas, cx0, cy0, cx1 - cx0, cy1 - cy0, (cx0 - sx0) * sk, (cy0 - sy0) * sk, (cx1 - cx0) * sk, (cy1 - cy0) * sk);
+  // boki czworokąta
+  x.strokeStyle = '#FF2E93'; x.lineWidth = 2 * k;
+  x.beginPath(); rogi.forEach((q, i) => { const X = (q[0] - sx0) * sk, Y = (q[1] - sy0) * sk; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.closePath(); x.stroke();
+  x.strokeStyle = '#141414'; x.lineWidth = 1.5 * k;
+  x.beginPath(); x.moveTo(D / 2, D / 2 - 18 * k); x.lineTo(D / 2, D / 2 - 5 * k); x.moveTo(D / 2, D / 2 + 5 * k); x.lineTo(D / 2, D / 2 + 18 * k);
+  x.moveTo(D / 2 - 18 * k, D / 2); x.lineTo(D / 2 - 5 * k, D / 2); x.moveTo(D / 2 + 5 * k, D / 2); x.lineTo(D / 2 + 18 * k, D / 2); x.stroke();
+}
+addEventListener('resize', () => { rysujScene(); });
+
+/* ---------- podgląd i porównanie ---------- */
+let wTrakcie = false, jeszcze = false;
+async function odswiezPodglad() {
+  if (!zdj || !rogi) return;
+  if (wTrakcie) { jeszcze = true; return; }
+  wTrakcie = true;
+  const nr = ++stan.podgladNr;
+  try {
+    const p = rozmiarPodgladu();
+    $('porownanie').style.setProperty('--ar', p.W / p.H);
+    $('porownaj').closest('.suwak').style.setProperty('--ar', p.W / p.H);
+    const prz = $('przed'), po = $('po');
+    const wynik = await praca('podglad', { rogi, W: p.W, H: p.H, opcje: opcje(p.skala), zawszePrzed: prz.width !== p.W || prz.height !== p.H });
+    if (wynik.przed) { prz.width = p.W; prz.height = p.H; prz.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(wynik.przed), p.W, p.H), 0, 0); }
+    po.width = p.W; po.height = p.H;
+    po.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(wynik.po), p.W, p.H), 0, 0);
+    stan.podgladGotowy = nr;
+    $('przygotuj').disabled = false;
+    if (!pliki) $('stan-plikow').textContent = 'Podgląd gotowy. Przygotuj pliki w pełnej rozdzielczości.';
+  } catch (e) {
+    toast('Nie udało się policzyć podglądu. Spróbuj mniejszego zdjęcia.');
+    try { console.error(e); } catch (_) {}
+  } finally {
+    wTrakcie = false;
+    if (jeszcze) { jeszcze = false; odswiezPodglad(); }
+  }
+}
+function ustawPodzial(v) {
+  v = Math.max(0, Math.min(100, v));
+  $('porownanie').style.setProperty('--podzial', v + '%');
+  const r = $('porownaj'); r.value = v; wypelnij(r); $('porownaj-w').textContent = Math.round(v) + '%';
+}
+$('porownaj').addEventListener('input', (e) => ustawPodzial(+e.target.value));
+{
+  const el = $('porownanie'); let id = null;
+  const ruch = (e) => { const b = el.getBoundingClientRect(); ustawPodzial((e.clientX - b.left) / b.width * 100); };
+  el.addEventListener('pointerdown', (e) => { id = e.pointerId; try { el.setPointerCapture(id); } catch (_) {} ruch(e); e.preventDefault(); });
+  el.addEventListener('pointermove', (e) => { if (e.pointerId === id) ruch(e); });
+  el.addEventListener('pointerup', () => { id = null; }); el.addEventListener('pointercancel', () => { id = null; });
+}
+ustawPodzial(50);
+
+/* ---------- pliki ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+// PNG z canvas nie ma rozdzielczości; dopisuję pHYs zaraz za IHDR, żeby Procreate i druk widziały 300 dpi
+async function zDpi(blob, dpi) {
+  const u = new Uint8Array(await blob.arrayBuffer());
+  const ppm = Math.round(dpi / 0.0254), ch = new Uint8Array(21), v = new DataView(ch.buffer);
+  v.setUint32(0, 9); ch.set([112, 72, 89, 115], 4); v.setUint32(8, ppm); v.setUint32(12, ppm); ch[16] = 1;
+  v.setUint32(17, crc32(ch.subarray(4, 17)));
+  const kon = 33;   // 8 bajtów sygnatury + IHDR (25)
+  return new Blob([u.subarray(0, kon), ch, u.subarray(kon)], { type: 'image/png' });
+}
+function nazwaPliku(roz) {
+  const d = new Date(), p = (n) => String(n).padStart(2, '0');
+  return 'skan-szkicu-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.' + roz;
+}
+const mb = (b) => liczba(b / 1048576, 1) + ' MB';
+$('przygotuj').addEventListener('click', async () => {
+  if (!rogi || stan.licze) return;
+  stan.licze = true;
+  const btn = $('przygotuj'); btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+  const r = rozmiarWyj();
+  $('stan-plikow').textContent = 'Liczę skan ' + r.W + ' × ' + r.H + ' px. To potrwa kilka sekund.';
+  try {
+    const t0 = performance.now();
+    const w = await praca('pelny', { rogi, W: r.W, H: r.H, opcje: opcje(1) });
+    const id = new ImageData(new Uint8ClampedArray(w.po), r.W, r.H);
+    const c = document.createElement('canvas'); c.width = r.W; c.height = r.H;
+    c.getContext('2d').putImageData(id, 0, 0);
+    const surowy = await new Promise((res) => c.toBlob(res, 'image/png'));
+    c.width = c.height = 0;
+    if (!surowy) throw new Error('PNG');
+    const png = await zDpi(surowy, r.dpi);
+    const psd = PSD.zapisz({ width: r.W, height: r.H, warstwy: [
+      { nazwa: 'Papier', kolor: '#ffffff', ukryta: true },
+      { nazwa: 'Kolor' },
+      { nazwa: 'Szkic', imageData: id },
+    ] });
+    pliki = { png, psd, nazwa: nazwaPliku('png').replace(/\.png$/, ''), W: r.W, H: r.H };
+    stan.przygotowane++; stan.czasPelny = Math.round(performance.now() - t0);
+    $('rzad-przygotuj').classList.add('ukryj'); $('rzad-wyslij').classList.remove('ukryj');
+    $('stan-plikow').textContent = 'Gotowe: PNG ' + r.W + ' × ' + r.H + ' px, ' + r.dpi + ' dpi (' + mb(png.size) + '), PSD z 3 warstwami (' + mb(psd.size) + ').';
+    $('wyslij-png').focus({ preventScroll: true });
+  } catch (e) {
+    try { console.error(e); } catch (_) {}
+    $('stan-plikow').textContent = 'Nie udało się policzyć plików. Wybierz mniejszy format albo zamknij inne karty i spróbuj jeszcze raz.';
+    btn.disabled = false;
+  } finally { stan.licze = false; btn.removeAttribute('aria-busy'); }
+});
+async function wyslij(rodzaj) {
+  if (!pliki) return;
+  const blob = rodzaj === 'psd' ? pliki.psd : pliki.png, nazwa = pliki.nazwa + '.' + rodzaj;
+  const ok = await Aplikacje.wyslij(blob, nazwa, { opis: 'Skan szkicu' });
+  if (Aplikacje.ostatniWynik === 'anulowano') return;
+  toast((ok ? 'Wysłano ' : 'Pobrano ') + rodzaj.toUpperCase());
+}
+$('wyslij-png').addEventListener('click', () => wyslij('png'));
+$('wyslij-psd').addEventListener('click', () => wyslij('psd'));
+
+/* ---------- do testów ---------- */
+window.__skan = {
+  stan, get rogi() { return rogi && rogi.map(p => p.slice()); }, get wykrycie() { return wykrycie; },
+  ustawRogi(r) { rogi = r.map(p => p.slice()); uniewaznijPliki(); rysujScene(); },
+  get pliki() { return pliki; }, ust: () => Object.assign({}, ust), rozmiarWyj,
+};
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

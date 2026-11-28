@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kopia zapasowa</title>
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
+.kolumny{display:grid;gap:var(--o-7);margin-top:var(--o-6)}
+@media (min-width:900px){.kolumny{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--o-6) var(--o-7)}}
+.kolumny .card{min-width:0}
+.check{display:flex;align-items:flex-start;gap:var(--o-3);min-height:var(--dotyk);padding-top:var(--o-2);cursor:pointer}
+.check input{flex:none;margin-top:1px}
+.check small{display:block;color:var(--atrament-2);font-size:var(--t-xs);margin-top:2px}
+.zawartosc td:first-child{width:42%}
+.zawartosc td{overflow-wrap:anywhere}
+.zawartosc{margin:var(--o-3) 0 var(--o-4)}
+.potwierdz .przyciski,.gotowe .przyciski{margin:var(--o-3) 0 0}
+.tasma{margin:var(--o-4) 0}
+.miejsce{margin-top:var(--o-7)}
+.miejsce p{margin:0 0 var(--o-2)}
+.seg{margin:var(--o-3) 0 var(--o-2)}
+#trybOpis{min-height:3em}
+.drop{margin-top:var(--o-3)}
+#szacunek{margin-top:var(--o-3)}
+.tab-podglad th:nth-child(1){width:30%}.tab-podglad th:nth-child(2){width:38%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="naglowek">
+    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+    <h1>Kopia zapasowa</h1>
+    <p class="lead">Zapisz całą pracę z Pracowni w jednym pliku w Plikach albo na iCloud Drive. Z tego pliku przywrócisz ją na tym albo innym iPadzie.</p>
+  </header>
+
+  <div class="kolumny">
+    <section class="card" aria-labelledby="hZrob">
+      <h2 id="hZrob">Zrób kopię</h2>
+      <p id="ostatnia" class="male">Sprawdzam, co jest w Pracowni…</p>
+      <table class="zawartosc" id="zawartosc" aria-label="Co trafi do kopii">
+        <thead><tr><th>Narzędzie</th><th>Co trafi do kopii</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <label class="check" id="bezOrygWiersz"><input type="checkbox" id="bezOryg">
+        <span>Bez oryginałów z Teczki<small id="bezOrygOpis">Miniatury, opisy i tagi zostają. Kopia jest wtedy dużo mniejsza.</small></span></label>
+      <p class="male" id="szacunek"></p>
+      <div class="przyciski">
+        <button class="btn" id="zrob" type="button">Zrób kopię</button>
+        <button class="btn alt ukryj" id="zapisz" type="button">Zapisz kopię</button>
+      </div>
+      <div class="tasma ukryj" id="postepZrob" style="--wartosc:0" role="progressbar" aria-label="Składanie kopii" aria-valuemin="0" aria-valuemax="100"></div>
+      <p class="male" id="wskazowka">W arkuszu wybierz „Zapisz w Plikach”, a potem folder na iCloud Drive. Tam kopia przetrwa, nawet gdy Safari wyczyści dane Pracowni.</p>
+    </section>
+
+    <section class="card" aria-labelledby="hPrzywroc">
+      <h2 id="hPrzywroc">Przywróć z kopii</h2>
+      <label class="drop" id="strefa">Dotknij, aby wybrać plik kopii<small>Plik .pracownia z Plików albo z iCloud Drive</small>
+        <input type="file" id="plik"></label>
+      <div class="uwaga ukryj" id="bladPliku" role="alert"></div>
+
+      <div id="podglad" class="ukryj">
+        <p id="podgladOpis"></p>
+        <table class="zawartosc tab-podglad" aria-label="Co jest w kopii">
+          <thead><tr><th>Narzędzie</th><th>W kopii</th><th>Teraz na iPadzie</th></tr></thead>
+          <tbody id="podgladTabela"></tbody>
+        </table>
+        <div class="seg" role="group" aria-label="Sposób przywracania">
+          <button type="button" id="trybScal" aria-pressed="true">Scal</button><button type="button" id="trybZastap" aria-pressed="false">Zastąp</button>
+        </div>
+        <p class="male" id="trybOpis"></p>
+        <div class="przyciski" id="przyciskiPrzywroc"><button class="btn" id="przywroc" type="button">Przywróć z kopii</button><button class="btn cichy" id="inny" type="button">Wybierz inny plik</button></div>
+        <div class="uwaga potwierdz ukryj" id="potwierdz" role="alertdialog" aria-labelledby="potwierdzTekst">
+          <p id="potwierdzTekst"></p>
+          <div class="przyciski"><button class="btn" id="przywrocTeraz" type="button">Przywróć teraz</button><button class="btn cichy" id="wroc" type="button">Wróć</button></div>
+        </div>
+      </div>
+      <div class="tasma ukryj" id="postepPrzywroc" style="--wartosc:0" role="progressbar" aria-label="Przywracanie" aria-valuemin="0" aria-valuemax="100"></div>
+      <div class="uwaga gotowe ukryj" id="gotowe" role="status"></div>
+    </section>
+  </div>
+
+  <section class="miejsce card" aria-labelledby="hMiejsce">
+    <h2 id="hMiejsce">Miejsce na iPadzie</h2>
+    <p id="miejsce">Sprawdzam…</p>
+    <p id="trwala" class="male"></p>
+    <div class="przyciski"><button class="btn alt mala ukryj" id="popros" type="button">Poproś o trwałą pamięć</button></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="aplikacje.js"></script>
+<script src="kopia.js"></script>
+<script>
+'use strict';
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const K = window.Kopia, MB = 1024 * 1024;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function rozmiar(b) {
+    if (b < 1024) return Math.max(0, Math.round(b)) + ' B';
+    if (b < MB) return Math.max(1, Math.round(b / 1024)) + ' kB';
+    if (b < 1000 * MB) return (b / MB).toFixed(b < 10 * MB ? 1 : 0).replace('.', ',') + ' MB';
+    return (b / 1024 / MB).toFixed(1).replace('.', ',') + ' GB';
+  }
+  const data = (t) => { const d = new Date(t); return d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }); };
+  let toastT = 0;
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+  const pokaz = (id, tak) => $(id).classList.toggle('ukryj', !tak);
+  const postep = (id, v) => { const el = $(id); el.style.setProperty('--wartosc', v.toFixed(3)); el.setAttribute('aria-valuenow', Math.round(v * 100)); };
+
+  const st = { przeglad: null, kopia: null, wczytana: null, tryb: 'scal' };
+  window.__kopia = st;
+
+  /* ---------- zrób kopię ---------- */
+  function pokazOstatnia() {
+    const o = K.ostatnia();
+    $('ostatnia').textContent = o ? 'Ostatnia kopia: ' + K.kiedyTekst(o.kiedy) + ' (' + data(o.kiedy) + ', ' + rozmiar(o.rozmiar || 0) + (o.bezOryginalow ? ', bez oryginałów z Teczki' : '') + ').'
+      : 'Nie masz jeszcze kopii zapasowej.';
+  }
+  function wierszeZawartosci(p) {
+    const grupy = new Map();
+    const dodaj = (n, t) => { if (!grupy.has(n)) grupy.set(n, []); grupy.get(n).push(t); };
+    for (const b of p.bazy) for (const m of b.magazyny) if (m.rekordy) dodaj(b.narzedzie, m.opis + (m.bajty ? ', ' + rozmiar(m.bajty) : ''));
+    for (const [n, ile] of Object.entries(p.localStorage.narzedzia)) dodaj(n, ile + ' ' + K.odm(ile, 'ustawienie', 'ustawienia', 'ustawień'));
+    return [...grupy].sort((a, b) => a[0].localeCompare(b[0], 'pl'));
+  }
+  async function odswiezPrzeglad() {
+    try { st.przeglad = await K.przeglad(); } catch (e) { console.warn(e); st.przeglad = null; }
+    const p = st.przeglad, tb = $('zawartosc').querySelector('tbody');
+    const w = p ? wierszeZawartosci(p) : [];
+    tb.innerHTML = w.length ? w.map(([n, t]) => '<tr><td>' + esc(n) + '</td><td>' + esc(t.join(', ')) + '</td></tr>').join('')
+      : '<tr><td colspan="2">Pracownia jest jeszcze pusta. Kopia zapisze ustawienia, gdy coś w niej zrobisz.</td></tr>';
+    const teczka = p && p.bazy.find((b) => b.nazwa === 'pracownia-teczka');
+    const oryg = teczka && teczka.magazyny.find((m) => m.nazwa === 'pliki');
+    pokaz('bezOrygWiersz', !!(oryg && oryg.rekordy));
+    if (oryg && oryg.rekordy) $('bezOrygOpis').textContent = 'Miniatury, opisy i tagi zostają. Kopia waży wtedy ok. ' + rozmiar(p.szacunek.bezOryginalow) + ' zamiast ' + rozmiar(p.szacunek.pelna) + '.';
+    else $('bezOryg').checked = false;
+    pokazSzacunek();
+    pokazOstatnia();
+  }
+  function pokazSzacunek() {
+    const p = st.przeglad; if (!p) { $('szacunek').textContent = ''; return; }
+    const b = $('bezOryg').checked ? p.szacunek.bezOryginalow : p.szacunek.pelna;
+    $('szacunek').textContent = 'Kopia zajmie ok. ' + rozmiar(b) + '.';
+  }
+  $('bezOryg').addEventListener('change', () => { pokazSzacunek(); st.kopia = null; pokaz('zapisz', false); });
+
+  $('zrob').addEventListener('click', async () => {
+    const b = $('zrob'); b.disabled = true; b.textContent = 'Składam kopię…';
+    pokaz('zapisz', false); pokaz('postepZrob', true); postep('postepZrob', 0);
+    try {
+      st.kopia = await K.zrob({ bezOryginalow: $('bezOryg').checked, postep: (v) => postep('postepZrob', v) });
+      $('zapisz').textContent = 'Zapisz kopię (' + rozmiar(st.kopia.blob.size) + ')';
+      pokaz('zapisz', true); $('zapisz').focus();
+      toast('Kopia gotowa: ' + rozmiar(st.kopia.blob.size));
+    } catch (e) {
+      console.warn(e);
+      toast(e && e.kod ? e.message : 'Brak pamięci na kopię. Zamknij inne karty albo zaznacz „Bez oryginałów z Teczki”.');
+    } finally { b.disabled = false; b.textContent = 'Zrób kopię'; pokaz('postepZrob', false); }
+  });
+  // arkusz udostępniania rusza w tym samym dotknięciu (Safari), dlatego zapis to osobny przycisk
+  $('zapisz').addEventListener('click', async () => {
+    if (!st.kopia) return;
+    const wynik = await K.wyslij(st.kopia);
+    if (wynik === 'anulowano') return;
+    toast(wynik === 'udostepniono' ? 'Zapisano kopię' : 'Pobrano kopię');
+    pokaz('zapisz', false); st.kopia = null; pokazOstatnia();
+  });
+
+  /* ---------- przywróć z kopii ---------- */
+  function bladPliku(t) { $('bladPliku').textContent = t; pokaz('bladPliku', !!t); }
+  function ustawTryb(t) {
+    st.tryb = t;
+    $('trybScal').setAttribute('aria-pressed', String(t === 'scal'));
+    $('trybZastap').setAttribute('aria-pressed', String(t === 'zastap'));
+    $('trybOpis').textContent = t === 'scal'
+      ? 'Scal dodaje z kopii to, czego nie ma na iPadzie. Gdy coś jest w obu miejscach, zostaje nowsza wersja. Nic nie znika.'
+      : 'Zastąp ustawia Pracownię dokładnie tak, jak w kopii. To, czego nie ma w kopii, zniknie z iPada.';
+    pokaz('potwierdz', false); pokaz('przyciskiPrzywroc', true);
+  }
+  $('trybScal').addEventListener('click', () => ustawTryb('scal'));
+  $('trybZastap').addEventListener('click', () => ustawTryb('zastap'));
+
+  function pokazPodglad(w) {
+    // jeden wiersz na narzędzie: co jest w kopii, co jest teraz na iPadzie
+    const p = w.podglad, grupy = new Map();
+    const grupa = (n) => { if (!grupy.has(n)) grupy.set(n, { kopia: [], teraz: [], ileTeraz: 0 }); return grupy.get(n); };
+    for (const r of p.wiersze) {
+      if (!r.wKopii && !r.teraz && !r.pominiety) continue;
+      const g = grupa(r.narzedzie);
+      if (r.wKopii || r.pominiety) g.kopia.push(r.pominiety ? r.opisTeraz.replace(/^\d+ /, '') + ' pominięte' : r.opisKopii);
+      g.teraz.push(r.pominiety ? r.opisTeraz + ' (zostaną)' : r.opisTeraz); g.ileTeraz += r.teraz || 0;
+    }
+    for (const r of p.tylkoTeraz) { const g = grupa(r.narzedzie); g.teraz.push(r.opisTeraz); g.ileTeraz += r.teraz; }
+    const wiersze = [...grupy].map(([n, g]) => [n, g.kopia.join(', ') || 'nic', g.ileTeraz ? g.teraz.join(', ') : 'nic']);
+    const lsK = p.localStorage.wKopii, lsT = p.localStorage.teraz;
+    wiersze.push(['Ustawienia narzędzi', lsK ? lsK + ' ' + K.odm(lsK, 'wpis', 'wpisy', 'wpisów') : 'nic', lsT ? lsT + ' ' + K.odm(lsT, 'wpis', 'wpisy', 'wpisów') : 'nic']);
+    $('podgladTabela').innerHTML = wiersze.map((r) => '<tr>' + r.map((x) => '<td>' + esc(x) + '</td>').join('') + '</tr>').join('');
+    $('podgladOpis').textContent = 'Kopia z ' + data(p.utworzono) + ', ' + rozmiar(w.plik.size) + (p.bezOryginalowTeczki ? '. Bez oryginałów z Teczki: te, które są na iPadzie, zostaną.' : '.');
+    pokaz('podglad', true); pokaz('potwierdz', false); pokaz('przyciskiPrzywroc', true); pokaz('gotowe', false);
+  }
+  $('plik').addEventListener('change', async (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!f) return;
+    bladPliku(''); pokaz('podglad', false); pokaz('gotowe', false); st.wczytana = null;
+    $('strefa').firstChild.textContent = 'Sprawdzam plik…';
+    try {
+      st.wczytana = await K.wczytaj(f);
+      ustawTryb('scal');
+      pokazPodglad(st.wczytana);
+    } catch (e) {
+      console.warn(e);
+      bladPliku(e && e.kod ? e.message : 'Nie udało się odczytać pliku. Wybierz plik .pracownia jeszcze raz.');
+    } finally { $('strefa').firstChild.textContent = 'Dotknij, aby wybrać plik kopii'; }
+  });
+  const strefa = $('strefa');
+  strefa.addEventListener('dragover', (e) => { e.preventDefault(); strefa.classList.add('nad'); });
+  strefa.addEventListener('dragleave', () => strefa.classList.remove('nad'));
+  strefa.addEventListener('drop', (e) => {
+    e.preventDefault(); strefa.classList.remove('nad');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return;
+    const dt = new DataTransfer(); dt.items.add(f); $('plik').files = dt.files; $('plik').dispatchEvent(new Event('change'));
+  });
+  $('inny').addEventListener('click', () => $('plik').click());
+
+  $('przywroc').addEventListener('click', () => {
+    const p = st.wczytana && st.wczytana.podglad; if (!p) return;
+    $('potwierdzTekst').textContent = st.tryb === 'zastap'
+      ? 'Zastąpić Pracownię na iPadzie kopią z ' + data(p.utworzono) + '? Wszystko, czego nie ma w kopii, zniknie z iPada.'
+      : 'Scalić kopię z ' + data(p.utworzono) + ' z tym, co jest na iPadzie? Nowsze wersje zostaną, nic nie zniknie.';
+    pokaz('potwierdz', true); pokaz('przyciskiPrzywroc', false); $('przywrocTeraz').focus();
+  });
+  $('wroc').addEventListener('click', () => { pokaz('potwierdz', false); pokaz('przyciskiPrzywroc', true); $('przywroc').focus(); });
+  $('przywrocTeraz').addEventListener('click', async () => {
+    const w = st.wczytana; if (!w) return;
+    const przyciski = ['przywroc', 'przywrocTeraz', 'wroc', 'inny', 'trybScal', 'trybZastap', 'zrob'];
+    przyciski.forEach((id) => { $(id).disabled = true; });
+    pokaz('potwierdz', false); pokaz('postepPrzywroc', true); postep('postepPrzywroc', 0);
+    try {
+      const r = await K.przywroc(w, { tryb: st.tryb, postep: (v) => postep('postepPrzywroc', v) });
+      let zm = 0; for (const b of Object.values(r.bazy)) for (const m of Object.values(b)) zm += (m.dodano || 0) + (m.zastapiono || 0);
+      zm += r.localStorage.dodano + r.localStorage.zastapiono;
+      $('gotowe').innerHTML = '<b>Przywrócono kopię.</b> ' + (st.tryb === 'zastap' ? 'Pracownia jest teraz taka jak w kopii. ' : 'Dodano albo odświeżono ' + zm + ' ' + K.odm(zm, 'element', 'elementy', 'elementów') + '. ') + 'Otwórz narzędzia, żeby zobaczyć swoją pracę.';
+      pokaz('gotowe', true); pokaz('podglad', false); st.wczytana = null;
+      const o = K.ostatnia(), kiedy = Date.parse(w.manifest.utworzono);
+      if (!o || o.kiedy < kiedy) K.zapamietaj({ kiedy, nazwa: w.plik.name, blob: w.plik, manifest: w.manifest });
+      toast('Przywrócono kopię');
+      await odswiezPrzeglad(); odswiezMiejsce();
+    } catch (e) {
+      console.warn(e);
+      bladPliku(e && e.kod ? e.message : 'Nie udało się przywrócić kopii, nic nie zostało zmienione. Spróbuj jeszcze raz.');
+    } finally { przyciski.forEach((id) => { $(id).disabled = false; }); pokaz('postepPrzywroc', false); pokaz('przyciskiPrzywroc', true); }
+  });
+
+  /* ---------- miejsce i trwała pamięć ---------- */
+  async function odswiezMiejsce(prosic) {
+    const m = await K.miejsce();
+    $('miejsce').textContent = m && m.przydzial ? 'Pracownia zajmuje ' + rozmiar(m.zajete) + '. Safari pozwala tej stronie na ok. ' + rozmiar(m.przydzial) + '.'
+      : 'Ta przeglądarka nie podaje, ile miejsca zajmuje Pracownia.';
+    const t = await K.trwalosc(prosic);
+    $('trwala').textContent = !t.wspierane ? 'Ta przeglądarka nie obsługuje trwałej pamięci. Rób kopię co tydzień.'
+      : t.trwala ? 'Pamięć jest trwała: Safari nie powinien sam usuwać danych Pracowni. Kopia i tak się przydaje, np. przy zmianie iPada.'
+      : 'Safari może usunąć dane Pracowni, gdy brakuje miejsca albo długo jej nie otwierasz. Dlatego rób kopię co tydzień.';
+    pokaz('popros', t.wspierane && !t.trwala);
+    return t;
+  }
+  $('popros').addEventListener('click', async () => {
+    const t = await odswiezMiejsce(true);
+    toast(t.trwala ? 'Pamięć jest trwała' : 'Safari nie zgodził się teraz. Dodaj Pracownię do ekranu początkowego i spróbuj później');
+  });
+
+  ustawTryb('scal');
+  odswiezPrzeglad();
+  odswiezMiejsce(true);
+})();
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

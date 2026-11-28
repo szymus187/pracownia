@@ -56,6 +56,7 @@
     narzedzia: "Narzędzia projektantki", wyzwanie: "Wyzwanie dnia", marka: "Metki i hangtagi", wycena: "Wycena modelu",
     pomiary: "Wymiary", przeliczniki: "Przeliczniki", tkaniny: "Tkaniny", szwy: "Szwy i wykończenia",
     inspiracje: "Inspiracje", "plan-30-dni": "Plan na 30 dni", index: "Pracownia", teczka: "Teczka",
+    kalendarz: "Kalendarz", uklad: "Układ na tkaninie", skan: "Skan szkicu", pakiet: "Pakiet", instalacja: "Jak zainstalować",
   };
   const BAZA = (document.currentScript && document.currentScript.src) || document.baseURI;
 
@@ -384,6 +385,7 @@
     "pomiary": ["pomiary", 10, "Profil wymiarów"],
     "wycena": ["wycena", 10, "Wycena"],
     "marka": ["marka", 10, "Metka marki"],
+    "skan": ["skan", 15, "Skan szkicu"],
   };
   function nalicz(meta) {
     if (meta && meta.punkty === false) return;

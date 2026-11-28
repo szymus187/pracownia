@@ -210,14 +210,18 @@ Grupy, w tej kolejności:
 | Grupa | Narzędzia |
 |---|---|
 | Rysuj i krój (`.sekcja.glowna`, duże różowe nazwy) | Sylwetka, Wzory, Rysunek techniczny, Formy |
-| Twoja praca | Teczka (wkrótce), Moodboard, Plan kolekcji, Zestawienie kolekcji, Portfolio |
+| Twoja praca | Pakiet, Teczka, Moodboard, Plan kolekcji, Kalendarz, Portfolio |
 | Kolor i wzór | Podgląd wzoru, Paleta ze zdjęcia, Harmonie kolorów, Kalkulator płótna |
-| Krój i szyj | Wymiary, Wykrój na A4, Tabela rozmiarów, Przeliczniki, Tkaniny, Szwy i wykończenia, Wycena modelu |
-| Ucz się i buduj markę | Ilustracja modowa, Plan na 30 dni, Wyzwanie dnia, Inspiracje, Słownik mody, Gry (wkrótce), Metki i hangtagi |
+| Krój i szyj | Wymiary, Wykrój na A4, Układ na tkaninie, Tabela rozmiarów, Przeliczniki, Tkaniny, Szwy i wykończenia, Wycena modelu |
+| Ucz się i buduj markę | Ilustracja modowa, Skan szkicu, Plan na 30 dni, Wyzwanie dnia, Inspiracje, Słownik mody, Gry, Zestawienie kolekcji, Metki i hangtagi |
+| Twoje dane | Kopia zapasowa (cichy wiersz na końcu spisu) |
+
+„Twoja praca” ma sześć wierszy i to jest jej limit: siódmy zepchnie Portfolio pod krawędź w pionie (820 × 1180). Nowe narzędzie do pracy, które nie jest codzienne, idzie do innej grupy (tak Skan szkicu trafił do „Ucz się…” obok Ilustracji, a Zestawienie kolekcji ustąpiło miejsca Pakietowi i stoi przed Metkami). Pakiet jest pierwszy, bo to nim instaluje się pędzle i aktualizacje; miniatura to liczba nowych wersji (`Pakiet.noweWersjeTeraz()`, potem `noweWersje()`).
 
 Do grupy głównej trafia narzędzie, którego używa się prawie przy każdej pracy. Więcej niż cztery wiersze główne zepchną „Twoją pracę” pod krawędź ekranu w pionie, więc piąte duże narzędzie oznacza zmianę tego układu, nie kolejny wiersz.
 
-- Lewa kolumna: znak „Pracownia”, wyzwanie dnia (jedyna żółć na ekranie, kolor dnia jako pasek przy prawej krawędzi), plan na 30 dni z miarką, pod nim miejsce na postępy (`#postepy`: seria dni i poziom, jeden wiersz, puste nie zajmuje miejsca), inspiracja dnia, skróty „Otwórz w” (44 px) i jedno zdanie o plikach. Na dole rysunek wykroju.
+- Lewa kolumna, od góry: znak „Pracownia”, wyzwanie dnia (jedyna żółć na ekranie, kolor dnia jako pasek przy prawej krawędzi), plan na 30 dni z miarką, postępy (`#postepy`, puste nie zajmuje miejsca), przypomnienie o kopii (`#kopiaPrzypomnienie`, `Kopia.przypomnienie`: jedno zdanie w `--fuksja`, tylko gdy kopia ma ponad 7 dni), najbliższe terminy (`#kalendarz-start`, `Kalendarz.najblizsze(el, 3)`), inspiracja dnia, skróty „Otwórz w” (44 px, etykieta w tym samym rzędzie) i jedno zdanie z linkiem „Jak zainstalować” (`instalacja.html`). Na dole rysunek wykroju.
+- Najbliższe terminy: najwyżej 3, jeden wiersz 44 px na termin (dzień i godzina, tytuł; po terminie tytuł w `--fuksja`), bez drugiej linii opisu. Pusty kalendarz nic tu nie pokazuje (zaprasza wiersz Kalendarza w spisie). Gdy terminy są, inspiracja dnia jest mniejsza (miniatura 36 × 45 px, bez źródła), a poziomo ze zdania o instalacji zostaje sam link w jednej linii. Poziomo skrypt zdejmuje ostatni termin, dopóki rysunek wykroju ma mniej niż 72 px, więc wykrój nigdy nie znika (1180 × 820: zwykle 2–3 terminy, 1024 × 768: 1–2). Pionowo terminy stoją w lewej kolumnie pasa pod wyzwaniem, zdanie o instalacji w prawej pod „Otwórz w”.
 - Spis: `.sekcja > h2` to nazwa grupy na marginesie, `.kafel` to wiersz: nazwa, opis w jednym zdaniu, formaty plików (`.pliki > i`), miniatura wyniku (`.probka`). W pionie zwykłe wiersze nie pokazują formatów, główne tak.
 - Miniatura to prawdziwy wynik albo licznik postępu tego narzędzia (`0 z 30`, `0 z 10 lekcji`), wpisywany skryptem z tego samego klucza `localStorage` co strona narzędzia.
 - Nowe narzędzie to nowy wiersz w odpowiedniej grupie (licznika `--n` już nie ma). Opis do ok. 60 znaków, w wierszu głównym do ok. 55, bo kolumna opisu jest węższa:
@@ -228,7 +232,7 @@ Do grupy głównej trafia narzędzie, którego używa się prawie przy każdej p
   <span class="probka">miniatura wyniku: SVG w kresce .m (róż) / .k (czerń) albo krótka liczba</span>
 </a>
 ```
-- Teczka, Gry i postępy mają w `index.html` zakomentowane miejsca. Odkomentuj je dopiero wtedy, gdy plik jest w repozytorium, i w tym samym commicie dopisz go do `PLIKI` w `sw.js`: brakujący plik na liście przerywa instalację całej pamięci offline.
+- Nowy plik na ekranie startowym dopisuj do `PLIKI` w `sw.js` w tym samym commicie: brakujący plik na liście przerywa instalację całej pamięci offline.
 
 ## Jedyny głośny element
 

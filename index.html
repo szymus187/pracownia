@@ -23,7 +23,7 @@
 .strona{display:grid;grid-template-columns:372px minmax(0,1fr);align-items:start;min-height:100vh;min-height:100dvh}
 
 /* ----- lewa kolumna ----- */
-.bok{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:14px;padding:10px 24px 0;border-right:var(--linia) solid var(--roz-linia);overflow:hidden}
+.bok{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:12px;padding:10px 24px 0;border-right:var(--linia) solid var(--roz-linia);overflow:hidden}
 .bok>*{position:relative;z-index:1}
 .znak{margin:0 0 0 -5px;font:800 108px/.8 var(--szeryf);letter-spacing:-.012em;color:var(--roz-linia)}
 
@@ -48,6 +48,24 @@
 .postepy:empty{display:none}
 .postepy{min-height:var(--dotyk)}
 
+/* przypomnienie o kopii zapasowej (kopia.js): jedno zdanie, ukryte, gdy kopia jest świeża */
+.kopia-przypomnienie{margin:-4px 0 0;font-size:13.5px;line-height:1.3;color:var(--fuksja)}
+.kopia-przypomnienie[hidden]{display:none}
+.kopia-przypomnienie a{color:inherit}
+
+/* najbliższe terminy (kalendarz.js wstawia listę i własny styl): na starcie do 3 terminów, jeden wiersz 44 px na termin.
+   Pusty kalendarz nic tu nie pokazuje (zaprasza wiersz w spisie). Przy terminach inspiracja dnia jest mniejsza,
+   a poziomo z linku do instalacji zostaje jedna linia. Poziomo skrypt zdejmuje ostatni termin,
+   gdy rysunek wykroju miałby mniej niż 72 px. */
+#kalendarz-start:empty{display:none}
+#kalendarz-start .kal-najblizsze a{grid-template-columns:86px minmax(0,1fr);min-height:44px;padding:0;align-items:center}
+#kalendarz-start .kal-najblizsze small{display:none}
+#kalendarz-start .kal-najblizsze .po b{color:var(--fuksja)}
+.bok.terminy #inspiracja-dnia .insp-dnia{grid-template-columns:36px minmax(0,1fr)}
+.bok.terminy #inspiracja-dnia .insp-dnia img{width:36px;height:45px}
+.bok.terminy #inspiracja-dnia .insp-dnia small{display:none}
+@media (orientation:landscape) and (min-width:1001px){.bok.terminy .gdzie-reszta{display:none}}
+
 /* inspiracja dnia: moduł inspiracje-dnia.js wstawia własny styl, tu go nadpisujemy */
 #inspiracja-dnia:empty{display:none}
 #inspiracja-dnia .insp-dnia{grid-template-columns:48px minmax(0,1fr);gap:12px;margin:0;padding:0;align-items:start}
@@ -59,11 +77,12 @@
 
 /* skróty do aplikacji */
 .aplikacje{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
-.aplikacje>span{width:100%;font-size:14px;color:var(--atrament-2)}
-.aplikacje .przyciski{margin:0 0 0 -2px;gap:0 12px}
+.aplikacje>span{font-size:14px;color:var(--atrament-2)}
+.aplikacje{flex-wrap:nowrap}
+.aplikacje .przyciski{flex:1 1 0;min-width:0;margin:0 0 0 -2px;gap:0 12px}
 .aplikacje .btn{min-height:var(--dotyk);padding:0 2px;font-size:15px}
 .gdzie{margin:0;font-size:13px;line-height:1.35;color:var(--atrament-2)}
-.gdzie b{font-weight:600;color:var(--atrament)}
+.gdzie a{font-weight:600;color:var(--atrament)}
 .install{display:none;margin:0;font-size:13px;color:var(--atrament-2)}
 .install.show{display:block}
 
@@ -123,12 +142,12 @@
   .znak{grid-column:1;font-size:150px}
   .wyzwanie-dnia{grid-column:1}
   .dzien,#inspiracja-dnia,.aplikacje,.install{grid-column:2}
-  .gdzie{grid-column:1}
   .dzien{grid-row:1;align-self:start;margin-top:14px}
   .plan small{display:block;margin:4px 0 0}
-  .znak{grid-row:1}.wyzwanie-dnia{grid-row:2}.gdzie{grid-row:3}
-  #inspiracja-dnia{grid-row:2}.aplikacje{grid-row:3/span 2;align-self:start}
-  .wykroj{grid-column:1;grid-row:4;align-self:end;flex:none;width:calc(100% + 24px);height:64px;min-height:0;margin:0 0 -18px -24px}
+  #kalendarz-start{grid-column:1}
+  .znak{grid-row:1}.wyzwanie-dnia{grid-row:2}#kalendarz-start{grid-row:3}
+  #inspiracja-dnia{grid-row:2}.aplikacje{grid-row:3;align-self:start}.gdzie{grid-column:2;grid-row:4/span 2;align-self:start}
+  .wykroj{grid-column:1;grid-row:4/span 2;align-self:end;flex:none;width:calc(100% + 24px);height:64px;min-height:0;margin:0 0 -18px -24px}
   .spis{padding:0 24px 32px}
   .sekcja h2{flex-basis:100px;padding-left:0}
   .spis .kafel{grid-template-columns:200px minmax(0,1fr) 116px}
@@ -153,7 +172,7 @@
 @media (max-width:700px){
   .bok{grid-template-columns:minmax(0,1fr);padding:8px 16px 16px}
   .znak{font-size:96px}
-  .dzien,#inspiracja-dnia,.aplikacje,.gdzie,.install{grid-column:1}
+  .dzien,#inspiracja-dnia,.aplikacje,.gdzie,.install,#kalendarz-start{grid-column:1}
   .bok>*{grid-row:auto!important}
   .dzien{margin-top:0}
   .wykroj{display:none}
@@ -182,7 +201,9 @@
       </span>
     </a>
     <div id="postepy" class="postepy" aria-label="Postępy"></div>
+    <p class="male kopia-przypomnienie" id="kopiaPrzypomnienie" hidden></p>
     </div>
+    <div id="kalendarz-start"></div>
     <div id="inspiracja-dnia"></div>
     <script type="module">
       import { pokazInspiracjeDnia } from './inspiracje-dnia.js';
@@ -192,7 +213,7 @@
       <span>Otwórz w</span>
       <div class="przyciski" data-aplikacje="procreate,designer,photo,canva,goodnotes,pinterest"></div>
     </nav>
-    <p class="gdzie">Pliki z Pracowni są w aplikacji Pliki: <b>Na moim iPadzie › Procreate › Pakiet</b>. Działa bez internetu po pierwszym otwarciu.</p>
+    <p class="gdzie"><a href="instalacja.html">Jak zainstalować</a> pędzle, palety i aplikację.<span class="gdzie-reszta"> Działa bez internetu po pierwszym otwarciu.</span></p>
     <p class="install" id="install">Dodaj do ekranu: w Safari dotknij Udostępnij, potem Do ekranu początkowego.</p>
     <svg class="wykroj" viewBox="0 30 420 380" preserveAspectRatio="xMinYMin slice" aria-hidden="true" focusable="false">
       <path d="M70 60c40 10 90 10 130 2l38 320H40z"/>
@@ -266,6 +287,11 @@
     <section class="sekcja">
       <h2>Twoja praca</h2>
       <div class="kafle">
+        <a class="kafel" href="pakiet.html">
+          <span><b>Pakiet</b><small>Pędzle, palety, szablony i ściągi na iPada bez kabla.</small></span>
+          <span class="pliki"><i>PSD</i><i>PDF</i></span>
+          <span class="probka" id="pakiet-nowe">50 plików</span>
+        </a>
         <a class="kafel" href="teczka.html">
           <span><b>Teczka</b><small>Wszystko, co zapisano w Pracowni, od najnowszego. Wyślij jeszcze raz.</small></span>
           <span class="pliki"></span>
@@ -281,10 +307,10 @@
           <span class="pliki"><i>PNG</i><i>CSV</i></span>
           <span class="probka">6 looków<br>lineup A3</span>
         </a>
-        <a class="kafel" href="narzedzia.html#kol">
-          <span><b>Zestawienie kolekcji</b><small>Rysunki z podpisami na planszy A3.</small></span>
-          <span class="pliki"><i>PNG</i></span>
-          <span class="probka"><svg width="56" height="36" viewBox="0 0 56 36" aria-hidden="true" focusable="false"><rect class="k" x=".5" y=".5" width="55" height="35"/><path class="m" d="M9 6h4l3 22H6zM22 6h4l2 9-1 13h-6l-1-13zM35 6h4l4 22H31zM48 6h-2l-1 22h6z"/><path class="k" d="M5 31h7M18 31h7M31 31h7M43 31h7"/></svg></span>
+        <a class="kafel" href="kalendarz.html">
+          <span><b>Kalendarz</b><small>Zajęcia, oddania i terminy kolekcji. Eksport do Kalendarza.</small></span>
+          <span class="pliki"><i>ICS</i></span>
+          <span class="probka" id="kalendarzProbka">terminy</span>
         </a>
         <a class="kafel" href="portfolio.html">
           <span><b>Portfolio</b><small>Kolekcje, moodboardy i rysunki w jednym PDF na A4 lub A3.</small></span>
@@ -333,6 +359,11 @@
           <span class="pliki"><i>PDF</i></span>
           <span class="probka"><svg width="56" height="36" viewBox="0 0 60 44" aria-hidden="true" focusable="false"><path class="k" d="M1 1h58v42H1zM15.5 1v42M30 1v42M44.5 1v42M1 22h58"/><path class="m" d="M5 39C16 20 34 8 56 5"/></svg></span>
         </a>
+        <a class="kafel" href="uklad.html">
+          <span><b>Układ na tkaninie</b><small>Elementy formy na belce, metry do kupienia i wykorzystanie.</small></span>
+          <span class="pliki"><i>PNG</i><i>PDF</i></span>
+          <span class="probka"><svg width="72" height="36" viewBox="0 0 72 36" aria-hidden="true" focusable="false"><rect class="k" x=".5" y=".5" width="71" height="35"/><path class="k" d="M1 18h70" stroke-dasharray="3 3"/><path class="m" d="M6 4c6 1.5 14 1.5 20 0l4 12H3zM34 4h13l3 12H31zM6 21c6 1.5 14 1.5 20 0l4 11H3zM36 21c5 1.5 11 1.5 16 0l3 11H33z"/></svg></span>
+        </a>
         <a class="kafel" href="narzedzia.html#rozm">
           <span><b>Tabela rozmiarów</b><small>Rozmiar bazowy i własne skoki.</small></span>
           <span class="pliki"><i>CSV</i><i>PDF</i></span>
@@ -369,6 +400,11 @@
           <span class="pliki"><i>PNG</i></span>
           <span class="probka" id="ilustracjaSpis">0 z 10 lekcji</span>
         </a>
+        <a class="kafel" href="skan.html">
+          <span><b>Skan szkicu</b><small>Zdjęcie kartki na czystą linię: PNG 300 dpi i PSD.</small></span>
+          <span class="pliki"><i>PNG</i><i>PSD</i></span>
+          <span class="probka"><svg width="40" height="40" viewBox="0 0 40 52" aria-hidden="true" focusable="false"><path class="m" d="M6 8 34 4 36 48 4 46Z"/><path class="k" d="M20 12c-3 0-4 3-4 5s1 5 4 5 4-3 4-5-1-5-4-5M16 24l-5 18h18l-5-18"/></svg></span>
+        </a>
         <a class="kafel" href="plan-30-dni.html">
           <span><b>Plan na 30 dni</b><small>Codziennie 20–30 minut: od sylwetki do kolekcji.</small></span>
           <span class="pliki"></span>
@@ -394,10 +430,26 @@
           <span class="pliki"><i>PNG</i></span>
           <span class="probka" id="grySpis">5 gier</span>
         </a>
+        <a class="kafel" href="narzedzia.html#kol">
+          <span><b>Zestawienie kolekcji</b><small>Rysunki z podpisami na planszy A3.</small></span>
+          <span class="pliki"><i>PNG</i></span>
+          <span class="probka"><svg width="56" height="36" viewBox="0 0 56 36" aria-hidden="true" focusable="false"><rect class="k" x=".5" y=".5" width="55" height="35"/><path class="m" d="M9 6h4l3 22H6zM22 6h4l2 9-1 13h-6l-1-13zM35 6h4l4 22H31zM48 6h-2l-1 22h6z"/><path class="k" d="M5 31h7M18 31h7M31 31h7M43 31h7"/></svg></span>
+        </a>
         <a class="kafel" href="marka.html">
           <span><b>Metki i hangtagi</b><small>Nazwa marki, kolory i krój pisma. PNG do druku.</small></span>
           <span class="pliki"><i>PNG</i></span>
           <span class="probka"><svg width="56" height="32" viewBox="0 0 56 32" aria-hidden="true" focusable="false"><path class="m" d="M10 2h44v28H10L2 16z"/><circle class="k" cx="10" cy="16" r="2.5"/><path class="k" d="M20 13h26M20 19h16"/></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="sekcja">
+      <h2>Twoje dane</h2>
+      <div class="kafle">
+        <a class="kafel" href="kopia.html">
+          <span><b>Kopia zapasowa</b><small>Cała praca w jednym pliku w Plikach. Przywrócisz ją w razie czego.</small></span>
+          <span class="pliki"><i>ZIP</i></span>
+          <span class="probka" id="kopiaSpis">brak kopii</span>
         </a>
       </div>
     </section>
@@ -445,6 +497,21 @@ if (window.Aplikacje && Aplikacje.teczka && Aplikacje.teczka.liczba) Aplikacje.t
 function samaNazwa(){ document.querySelectorAll('.aplikacje .btn').forEach(function(a){ a.setAttribute('aria-label', a.textContent); a.textContent = a.textContent.replace(/^Otwórz /, ''); }); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', samaNazwa); else samaNazwa();
 </script>
+<script src="pakiet.js"></script>
+<script>
+// liczba nowych wersji w Pakiecie: od razu z pamięci, potem świeżo z sieci
+(function () { var el = document.getElementById('pakiet-nowe'); if (!el || !window.Pakiet) return;
+  function pokaz(n) { if (n) el.textContent = n === 1 ? '1 nowa wersja' : n + ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? ' nowe wersje' : ' nowych wersji'); }
+  try { pokaz(Pakiet.noweWersjeTeraz()); Pakiet.noweWersje().then(pokaz).catch(function () {}); } catch (e) {}
+})();
+</script>
+<script src="kopia.js"></script>
+<script>
+(function(){ if (!window.Kopia) return;
+  try { Kopia.przypomnienie(document.getElementById('kopiaPrzypomnienie')); } catch (e) {}
+  try { var o = Kopia.ostatnia(); document.getElementById('kopiaSpis').textContent = o ? Kopia.kiedyTekst(o.kiedy) : 'brak kopii'; } catch (e) {}
+})();
+</script>
 <script src="kolory-nazwy.js"></script>
 <script src="wyzwanie-dnia.js"></script>
 <script>
@@ -453,6 +520,34 @@ if (window.WyzwanieDnia) {
   var s = WyzwanieDnia.seria();
   if (s) document.getElementById('wyzwanieSeria').textContent = 'seria ' + s + ' ' + (s === 1 ? 'dzień' : 'dni');
 }
+</script>
+<script src="kalendarz.js"></script>
+<script>
+// najbliższe terminy pod planem i stan w spisie; kalendarz.js czyta wyzwanie-dnia.js, więc idzie po nim
+(function(){ if (!window.Kalendarz) return;
+  var el = document.getElementById('kalendarz-start'), bok = document.querySelector('.bok');
+  function dzisiaj(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function pokaz(){
+    return Kalendarz.najblizsze(el, 3).then(function (l) {
+      l = l || [];
+      if (!l.length) el.innerHTML = '';
+      el.querySelectorAll('.kiedy br').forEach(function (b) { b.replaceWith(' '); });
+      bok.classList.toggle('terminy', l.length > 0);
+      // poziomo lewa kolumna ma wysokość ekranu: rysunek wykroju zostaje (co najmniej 80 px)
+      var w = document.querySelector('.wykroj'), li;
+      if (getComputedStyle(bok).position === 'sticky')
+        while ((li = el.querySelectorAll('li')).length > 1 && w.getBoundingClientRect().top + 72 > innerHeight) li[li.length - 1].remove();
+      var p = l.filter(function (w) { return w.poTerminie; }).length, pr = document.getElementById('kalendarzProbka');
+      if (pr && l.length) pr.textContent = p ? p + ' po terminie' : l[0].dataW === dzisiaj() ? 'dziś termin' : 'najbliższy ' + l[0].dataW.slice(8) + '.' + l[0].dataW.slice(5, 7);
+    }).catch(function () {});
+  }
+  pokaz();
+  // inspiracja dnia i fonty dochodzą później i zmieniają wysokość kolumny: przelicz jeszcze raz
+  var t; function znowu(){ clearTimeout(t); t = setTimeout(pokaz, 150); }
+  addEventListener('resize', znowu); addEventListener('load', znowu);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(znowu);
+  if (window.ResizeObserver) new ResizeObserver(znowu).observe(document.getElementById('inspiracja-dnia'));
+})();
 </script>
 </body>
 </html>

@@ -176,13 +176,13 @@ input,select,textarea,button{font-variant-numeric:tabular-nums}
 .przyciski{display:flex;gap:var(--o-3);flex-wrap:wrap;align-items:center;margin:var(--o-4) 0}
 
 /* ---------- 6. Pola formularza ---------- */
-input[type=number],input[type=text],input[type=search],input[type=email],input[type=url],input[type=date],select,textarea{
+input[type=number],input[type=text],input[type=search],input[type=email],input[type=url],input[type=date],input[type=time],select,textarea{
   width:100%;min-height:48px;padding:10px 12px;border-radius:0;border:var(--linia) solid var(--nitka-mocna);
   background-color:var(--biel);color:var(--atrament);font:400 var(--t-m)/1.3 var(--bezszeryf);font-variant-numeric:tabular-nums;
   -webkit-appearance:none;appearance:none;transition:border-color var(--ruch-szybki),box-shadow var(--ruch-szybki)}
 input[type=search]::-webkit-search-decoration{-webkit-appearance:none}
 textarea{min-height:96px;resize:vertical}
-input[type=date]{display:block}
+input[type=date],input[type=time]{display:block}
 input::placeholder,textarea::placeholder{color:var(--atrament-2);opacity:.8}
 input:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var(--fuksja);box-shadow:0 0 0 2px var(--fuksja)}
 select{padding-right:40px;cursor:pointer;

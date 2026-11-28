@@ -843,6 +843,74 @@ export function doKalkulatora(wynik){
   });
 }
 
+/**
+ * Kontury elementów do układu na tkaninie (uklad.html). Dodane 2026-11-28, nic innego nie zmienia.
+ * Współrzędne w mm, w układzie całego arkusza FreeSewing (przed przesunięciem z zbierz(), y w dół).
+ * @param {object} wynik  wynik draft()
+ * @param {number} [krok] długość odcinka przy spłaszczaniu krzywych (mm), domyślnie 4
+ * @returns {Array<{id, nr, nazwa, krojenie, kontur:[[x,y]], szew:[[x,y]]|null, linie:[[[x,y]]],
+ *   zagiecie:[[x,y],[x,y]]|null, nitka:number|null, zZapasem:boolean}>}
+ *   kontur  linia cięcia (ścieżka zapasu „sa”, a bez zapasu linia szycia), zamknięta, bez powtórzonego punktu.
+ *           U elementów na złożeniu to połowa: kończy się na linii złożenia.
+ *   szew    linia szycia (do rysowania), linie: inne linie formy (zaszewki, podłożenie)
+ *   zagiecie dwa punkty linii złożenia (cutlist FreeSewing), nitka kąt nitki prostej w stopniach (90/270 = pionowo)
+ */
+export function konturyCzesci(wynik, krok = 4){
+  const rp = wynik.pattern.getRenderProps();
+  const cutlist = (wynik.pattern.setStores && wynik.pattern.setStores[0] && wynik.pattern.setStores[0].cutlist) || {};
+  const plaskie = (ops, M) => {
+    const pts = []; let prev = null;
+    for (const op of ops){
+      if (op.type === 'move' || op.type === 'line'){ const p = zastosuj(M, op.to); if (op.type === 'move' && pts.length) pts.push(null); pts.push(p); prev = p; }
+      else if (op.type === 'curve' && prev){
+        const c1 = zastosuj(M, op.cp1), c2 = zastosuj(M, op.cp2), to = zastosuj(M, op.to);
+        const dl = Math.hypot(c1[0] - prev[0], c1[1] - prev[1]) + Math.hypot(c2[0] - c1[0], c2[1] - c1[1]) + Math.hypot(to[0] - c2[0], to[1] - c2[1]);
+        const n = Math.max(2, Math.ceil(dl / krok));
+        for (let i = 1; i <= n; i++) pts.push(bez(prev, c1, c2, to, i / n));
+        prev = to;
+      }
+    }
+    // kilka podścieżek (move w środku): zostaw najdłuższą
+    const czesci = [[]]; pts.forEach(p => p ? czesci[czesci.length - 1].push(p) : czesci.push([]));
+    const out = czesci.sort((a, b) => b.length - a.length)[0];
+    while (out.length > 2 && Math.hypot(out[0][0] - out[out.length - 1][0], out[0][1] - out[out.length - 1][1]) < 0.01) out.pop();
+    return out;
+  };
+  const pole = p => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2);
+  const wg = Object.fromEntries(wynik.pieces.map(p => [p.id, p]));
+  const out = [];
+  for (const [nazwaStosu, st] of Object.entries(rp.stacks)){
+    const c = wg[nazwaStosu]; if (!c) continue;
+    const Ms = macierz(st.attributes && st.attributes.list && st.attributes.list.transform);
+    let sa = null, szew = null, M0 = null; const linie = [];
+    for (const part of st.parts){
+      const M = mnoz(Ms, macierz(part.attributes && part.attributes.list && part.attributes.list.transform));
+      M0 = M0 || M;
+      for (const [kp, pa] of Object.entries(part.paths)){
+        if (pa.hidden) continue;
+        const kl = splaszcz((pa.attributes.list || {}).class || []).join(' ');
+        const s = styl(kl), pts = plaskie(pa.ops, M);
+        if (pts.length < 2) continue;
+        if (s.rodzaj === 'sa'){ if (!sa || pole(pts) > pole(sa)) sa = pts; }
+        else if ((kp === 'seam' || kp === 'outline' || kp === 'seamSeam') && pts.length > 2){ if (!szew || pole(pts) > pole(szew)) szew = pts; }
+        else if (s.rodzaj === 'fabric' || s.rodzaj === 'help' || s.rodzaj === 'mark' || s.rodzaj === 'lining') linie.push(pts);
+      }
+    }
+    if (!szew){ // bez ścieżki „seam”: największa zamknięta linia tkaniny
+      const kand = linie.filter(l => l.length > 2).sort((a, b) => pole(b) - pole(a));
+      if (kand.length){ szew = kand[0]; linie.splice(linie.indexOf(szew), 1); }
+    }
+    const kontur = sa && pole(sa) > (szew ? pole(szew) : 0) ? sa : szew;
+    if (!kontur) continue;
+    const cl = cutlist[nazwaStosu] || {};
+    const cof = cl.cutOnFold && cl.cutOnFold.length >= 2 && M0 ? [zastosuj(M0, cl.cutOnFold[0]), zastosuj(M0, cl.cutOnFold[1])] : null;
+    // kąt nitki: cutlist podaje go w układzie części; obrót części (rzadki) dodajemy z macierzy
+    const nitka = typeof cl.grain === 'number' ? ((cl.grain - (M0 ? katM(M0) : 0)) % 360 + 360) % 360 : null;
+    out.push({id: nazwaStosu, nr: c.nr, nazwa: c.nazwa, krojenie: c.krojenie, kontur, szew, linie, zagiecie: cof, nitka, zZapasem: kontur === sa});
+  }
+  return out;
+}
+
 export function pobierz(blob, nazwa){
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = nazwa;
