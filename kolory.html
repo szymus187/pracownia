@@ -455,30 +455,45 @@ async function wyslij(blob, plik, ok){
   $('aplikacjePo').classList.remove('ukryj');
   toast(arkusz ? ok : 'Pobrano ' + plik);
 }
+// Sofia Sans na płótno: FontFace ładuje pliki przed rysowaniem, inaczej Safari bierze krój zastępczy
+let fontyPng = null;
+function zaladujFonty(){
+  if (!fontyPng) fontyPng = (window.FontFace && document.fonts) ? Promise.all([['Sofia Sans', 'sofia-sans'], ['Sofia Sans Condensed', 'sofia-sans-condensed'], ['Sofia Sans Extra Condensed', 'sofia-sans-extra-condensed']]
+    .map(([r, p]) => { const f = new FontFace(r, `url(fonty/${p}.woff2)`, {weight: '100 900'}); document.fonts.add(f); return f.load().catch(() => {}); })) : Promise.resolve();
+  return fontyPng;
+}
+// arkusz: biały papier z siatką różowych kropek
+function papier(x, W, H, krok){
+  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,46,147,.35)';
+  for (let yy = krok / 2; yy < H; yy += krok) for (let xx = krok / 2; xx < W; xx += krok) x.fillRect(xx - 1.5, yy - 1.5, 3, 3);
+}
 async function kartaPng(nazwa, kolory){
-  if (document.fonts && document.fonts.load){ try { await Promise.all([document.fonts.load('italic 72px "Bodoni Moda"'), document.fonts.load('500 28px Jost')]); } catch (e) {} }
+  await zaladujFonty();
+  const EC = '"Sofia Sans Extra Condensed", "Sofia Sans", system-ui, sans-serif', CO = '"Sofia Sans Condensed", "Sofia Sans", system-ui, sans-serif', SS = '"Sofia Sans", system-ui, sans-serif';
   const n = kolory.length, kol = n <= 4 ? n : Math.ceil(n / 2), rz = n <= 4 ? 1 : 2;
   const W = 1600, pad = 90, gap = 24, top = 250, cw = (W - pad * 2 - gap * (kol - 1)) / kol, chh = 360, H = top + rz * (chh + 130) + (rz - 1) * gap + 90;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  x.fillStyle = '#FFFAFC'; x.fillRect(0, 0, W, H);
-  const g = x.createLinearGradient(0, 0, W, 0); ['#8A0B45','#D43C7C','#EC7FAD','#AC1155','#DD5A93','#920D4B'].forEach((k, i, a) => g.addColorStop(i / (a.length - 1), k));
-  x.fillStyle = g; x.fillRect(0, 0, W, 14);
-  x.fillStyle = '#2B0D1E'; x.font = 'italic 400 76px "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif'; x.textBaseline = 'alphabetic';
-  x.fillText(nazwa, pad, 150);
-  x.fillStyle = '#74495E'; x.font = '500 28px Jost, "Avenir Next", system-ui, sans-serif';
+  papier(x, W, H, 30);
+  x.fillStyle = '#FF2E93'; x.fillRect(0, 0, W, 8);
+  x.fillStyle = '#FF2E93'; x.font = `800 96px ${EC}`; x.textBaseline = 'alphabetic';
+  x.fillText(nazwa, pad, 150, W - pad * 2);
+  x.fillStyle = '#5B5B5B'; x.font = `500 28px ${SS}`;
   x.fillText(HARMONIE.find(h => h.id === stan.harm).pelna || HARMONIE.find(h => h.id === stan.harm).nazwa, pad, 200);
+  x.fillStyle = '#FF2E93'; x.fillRect(pad, 222, W - pad * 2, 2);
   kolory.forEach((hex, i) => {
     const cx = pad + (i % kol) * (cw + gap), cy = top + Math.floor(i / kol) * (chh + 130 + gap);
-    x.fillStyle = hex; x.beginPath(); x.roundRect(cx, cy, cw, chh, 18); x.fill();
-    x.strokeStyle = 'rgba(43,13,30,.12)'; x.lineWidth = 2; x.stroke();
+    x.fillStyle = hex; x.fillRect(cx, cy, cw, chh);
+    x.strokeStyle = '#141414'; x.lineWidth = 2; x.strokeRect(cx + 1, cy + 1, cw - 2, chh - 2);
     const nm = K.najblizszy(hex);
-    x.fillStyle = '#2B0D1E'; x.font = `500 ${cw < 200 ? 24 : 30}px Jost, system-ui, sans-serif`;
+    x.fillStyle = '#FFFFFF'; x.fillRect(cx, cy + chh, cw, 110);
+    x.fillStyle = '#FF2E93'; x.fillRect(cx, cy + chh + 108, cw, 1.5);
+    x.fillStyle = '#141414'; x.font = `700 ${cw < 200 ? 26 : 34}px ${CO}`;
     x.fillText(nm.nazwa, cx + 4, cy + chh + 48, cw - 8);
-    x.fillStyle = '#74495E'; x.font = `400 ${cw < 200 ? 20 : 24}px Jost, system-ui, sans-serif`;
+    x.fillStyle = '#5B5B5B'; x.font = `400 ${cw < 200 ? 20 : 24}px ${SS}`;
     x.fillText(hex, cx + 4, cy + chh + 86, cw - 8);
   });
-  x.fillStyle = '#B0125B'; x.font = '500 22px Jost, system-ui, sans-serif'; x.textAlign = 'right';
-  x.font = 'italic 400 34px "Bodoni Moda", Georgia, serif'; x.fillText('Pracownia', W - pad, H - 40);
+  x.textAlign = 'right'; x.fillStyle = '#FF2E93'; x.font = `800 44px ${EC}`; x.fillText('Pracownia', W - pad, H - 36);
   return new Promise(res => c.toBlob(res, 'image/png'));
 }
 function pobierz(blob, plik){

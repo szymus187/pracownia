@@ -434,10 +434,13 @@
   }
 
   /* ---------- lineup ---------- */
-  const SZ = '"Bodoni Moda", "Bodoni 72", Didot, serif', BZ = 'Jost, "Avenir Next", sans-serif';
-  async function fontyGotowe() {
-    if (!document.fonts || !document.fonts.load) return;
-    await Promise.all(['400 40px "Bodoni Moda"', 'italic 400 40px "Bodoni Moda"', '400 40px Jost', '500 40px Jost'].map(f => document.fonts.load(f, 'ĄąŻż').catch(() => {})));
+  // Arkusz: Sofia Sans Extra Condensed 800 na nazwy i „Look n”, Sofia Sans na resztę; pliki przez FontFace przed rysowaniem
+  const SZ = '"Sofia Sans Extra Condensed", "Sofia Sans", system-ui, sans-serif', BZ = '"Sofia Sans", system-ui, sans-serif';
+  let fontySofia = null;
+  function fontyGotowe() {
+    if (!fontySofia) fontySofia = (window.FontFace && document.fonts) ? Promise.all([['Sofia Sans', 'sofia-sans'], ['Sofia Sans Extra Condensed', 'sofia-sans-extra-condensed']]
+      .map(([r, p]) => { const f = new FontFace(r, `url(fonty/${p}.woff2)`, { weight: '100 900' }); document.fonts.add(f); return f.load().catch(() => {}); })) : Promise.resolve();
+    return fontySofia;
   }
   function przytnij(ctx, t, maxW) {
     if (ctx.measureText(t).width <= maxW) return t;
@@ -455,23 +458,23 @@
   function rysujPlansze(ctx, W, H, obrazy) {
     const u = W / 1400, m = 56 * u;
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
-    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = '#2B0D1E';
-    ctx.font = `400 ${50 * u}px ${SZ}`; ctx.fillText(przytnij(ctx, C.nazwa || 'Kolekcja', W * 0.6), m, m + 40 * u);
-    ctx.font = `400 ${17 * u}px ${BZ}`; ctx.fillStyle = '#74495E';
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = '#FF2E93';
+    ctx.font = `800 ${60 * u}px ${SZ}`; ctx.fillText(przytnij(ctx, C.nazwa || 'Kolekcja', W * 0.6), m, m + 40 * u);
+    ctx.font = `400 ${17 * u}px ${BZ}`; ctx.fillStyle = '#5B5B5B';
     const pod = [C.sezon, C.temat].filter(Boolean).join('. ');
     if (pod) zawin(ctx, pod, W * 0.6, 2).forEach((l, i) => ctx.fillText(l, m, m + 74 * u + i * 23 * u));
     // paleta w prawym górnym rogu
     if (ust.paleta && C.paleta.length) {
       const s = 34 * u, g = 8 * u, n = C.paleta.length; let x = W - m - n * s - (n - 1) * g;
-      C.paleta.forEach((h, i) => { ctx.fillStyle = h; ctx.fillRect(x + i * (s + g), m + 6 * u, s, s); ctx.strokeStyle = '#ECC9D6'; ctx.lineWidth = 1 * u; ctx.strokeRect(x + i * (s + g), m + 6 * u, s, s); });
-      ctx.font = `400 ${11 * u}px ${BZ}`; ctx.fillStyle = '#74495E'; ctx.textAlign = 'right';
+      C.paleta.forEach((h, i) => { ctx.fillStyle = h; ctx.fillRect(x + i * (s + g), m + 6 * u, s, s); ctx.strokeStyle = '#141414'; ctx.lineWidth = 1 * u; ctx.strokeRect(x + i * (s + g), m + 6 * u, s, s); });
+      ctx.font = `400 ${11 * u}px ${BZ}`; ctx.fillStyle = '#5B5B5B'; ctx.textAlign = 'right';
       ctx.fillText(przytnij(ctx, C.paleta.map(nazwaKoloru).join(', '), W * 0.36), W - m, m + s + 26 * u); ctx.textAlign = 'left';
     }
     const n = C.looki.length, gora = 180 * u, podloga = H - (ust.tkaniny ? 150 : 118) * u;
-    if (!n) { ctx.font = `italic 400 ${30 * u}px ${SZ}`; ctx.fillStyle = '#74495E'; ctx.textAlign = 'center'; ctx.fillText('Dodaj looki, żeby zobaczyć lineup', W / 2, H / 2); return; }
+    if (!n) { ctx.font = `800 ${36 * u}px ${SZ}`; ctx.fillStyle = '#5B5B5B'; ctx.textAlign = 'center'; ctx.fillText('Dodaj looki, żeby zobaczyć lineup', W / 2, H / 2); return; }
     const kol = (W - 2 * m) / n, bw = kol * 0.88, bh = podloga - gora;
     // wybieg: linia podłogi
-    ctx.strokeStyle = '#D9A3B8'; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.moveTo(m, podloga + 8 * u); ctx.lineTo(W - m, podloga + 8 * u); ctx.stroke();
+    ctx.strokeStyle = '#FF2E93'; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.moveTo(m, podloga + 8 * u); ctx.lineTo(W - m, podloga + 8 * u); ctx.stroke();
     C.looki.forEach((l, i) => {
       const cx = m + kol * (i + 0.5);
       const o = l.szkic && obrazy.get(l.szkic);
@@ -479,19 +482,19 @@
         const sw = o.width || o.naturalWidth, sh = o.height || o.naturalHeight, s = Math.min(bw / sw, bh / sh);
         ctx.drawImage(o, cx - sw * s / 2, podloga - sh * s, sw * s, sh * s);
       } else {
-        ctx.setLineDash([6 * u, 5 * u]); ctx.strokeStyle = '#D9A3B8'; ctx.lineWidth = 1.2 * u;
+        ctx.setLineDash([6 * u, 5 * u]); ctx.strokeStyle = '#FF2E93'; ctx.lineWidth = 1.2 * u;
         const pw = Math.min(bw, bh * 0.34); ctx.strokeRect(cx - pw / 2, gora + bh * 0.1, pw, bh * 0.9); ctx.setLineDash([]);
-        ctx.font = `400 ${13 * u}px ${BZ}`; ctx.fillStyle = '#74495E'; ctx.textAlign = 'center'; ctx.fillText('bez szkicu', cx, gora + bh * 0.55);
+        ctx.font = `400 ${13 * u}px ${BZ}`; ctx.fillStyle = '#5B5B5B'; ctx.textAlign = 'center'; ctx.fillText('bez szkicu', cx, gora + bh * 0.55);
       }
-      ctx.textAlign = 'center'; ctx.fillStyle = '#2B0D1E';
-      ctx.font = `italic 400 ${Math.min(22, kol / u / 6) * u}px ${SZ}`; ctx.fillText('Look ' + (i + 1), cx, podloga + 40 * u);
-      ctx.font = `500 ${Math.min(15, kol / u / 8) * u}px ${BZ}`; ctx.fillText(przytnij(ctx, l.nazwa || '', bw), cx, podloga + 62 * u);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#141414';
+      ctx.font = `800 ${Math.min(26, kol / u / 5) * u}px ${SZ}`; ctx.fillText('Look ' + (i + 1), cx, podloga + 40 * u);
+      ctx.font = `600 ${Math.min(15, kol / u / 8) * u}px ${BZ}`; ctx.fillText(przytnij(ctx, l.nazwa || '', bw), cx, podloga + 62 * u);
       if (ust.tkaniny && l.tkaniny.length) {
-        ctx.font = `400 ${Math.min(12, kol / u / 10) * u}px ${BZ}`; ctx.fillStyle = '#74495E';
+        ctx.font = `400 ${Math.min(12, kol / u / 10) * u}px ${BZ}`; ctx.fillStyle = '#5B5B5B';
         zawin(ctx, l.tkaniny.join(', '), bw, 3).forEach((t, j) => ctx.fillText(t, cx, podloga + 84 * u + j * 16 * u));
       }
     });
-    ctx.textAlign = 'right'; ctx.font = `400 ${11 * u}px ${BZ}`; ctx.fillStyle = '#74495E';
+    ctx.textAlign = 'right'; ctx.font = `400 ${11 * u}px ${BZ}`; ctx.fillStyle = '#5B5B5B';
     ctx.fillText('Pracownia, ' + new Date().toLocaleDateString('pl-PL'), W - m, H - 20 * u);
   }
   const podgladObrazy = new Map();  // id → mniejsza kopia do podglądu

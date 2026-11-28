@@ -114,8 +114,9 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
           <div id="elTekst" class="ukryj">
             <label class="pole"><span>Tekst</span><textarea id="tekst" rows="3"></textarea></label>
             <div class="seg" role="group" aria-label="Krój" id="kroj" style="margin-top:var(--o-3)">
-              <button type="button" data-v="szeryf" aria-pressed="true" style="font-family:var(--szeryf)">Bodoni</button>
-              <button type="button" data-v="kursywa" aria-pressed="false" style="font-family:var(--szeryf);font-style:italic">Kursywa</button>
+              <button type="button" data-v="arkusz" aria-pressed="false">Sofia</button>
+              <button type="button" data-v="szeryf" aria-pressed="true">Bodoni</button>
+              <button type="button" data-v="kursywa" aria-pressed="false">Kursywa</button>
               <button type="button" data-v="bezszeryf" aria-pressed="false">Jost</button>
             </div>
             <div class="seg" role="group" aria-label="Wyrównanie" id="wyrownanie" style="margin-top:var(--o-2)">
@@ -339,7 +340,9 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
 
   /* ---------- tekst ---------- */
   const mctx = document.createElement('canvas').getContext('2d');
+  const SOFIA = '"Sofia Sans", system-ui, sans-serif';
   function fontTekstu(e) {
+    if (e.kroj === 'arkusz') return `800 ${e.rozmiar}px "Sofia Sans Extra Condensed", ${SOFIA}`;
     if (e.kroj === 'bezszeryf') return `${e.waga || 400} ${e.rozmiar}px Jost, "Avenir Next", sans-serif`;
     return `${e.kroj === 'kursywa' ? 'italic ' : ''}400 ${e.rozmiar}px "Bodoni Moda", "Bodoni 72", Didot, serif`;
   }
@@ -394,10 +397,10 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
       const p = w * 0.07, ch = h * 0.7;
       cien(ctx, k, 10, 3, 0.18); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-w / 2, -h / 2, w, h); bezCienia(ctx);
       ctx.fillStyle = e.hex; ctx.fillRect(-w / 2 + p, -h / 2 + p, w - 2 * p, ch - p);
-      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = '#2B0D1E';
-      tekstWPasie(ctx, e.nazwa || e.hex, -w / 2 + p, -h / 2 + ch + w * 0.12, w - 2 * p, r => `500 ${r}px Jost, sans-serif`, w * 0.09);
-      ctx.fillStyle = '#74495E';
-      tekstWPasie(ctx, e.hex, -w / 2 + p, -h / 2 + ch + w * 0.225, w - 2 * p, r => `400 ${r}px Jost, sans-serif`, w * 0.072);
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = '#141414';
+      tekstWPasie(ctx, e.nazwa || e.hex, -w / 2 + p, -h / 2 + ch + w * 0.12, w - 2 * p, r => `600 ${r}px ${SOFIA}`, w * 0.09);
+      ctx.fillStyle = '#5B5B5B';
+      tekstWPasie(ctx, e.hex, -w / 2 + p, -h / 2 + ch + w * 0.225, w - 2 * p, r => `400 ${r}px ${SOFIA}`, w * 0.072);
     } else if (e.typ === 'tkanina') {
       const zh = e.podpis ? h * 0.82 : h, z = w / 16;
       cien(ctx, k, 10, 3, 0.2); zygzak(ctx, -w / 2, -h / 2, w, zh, z); ctx.fillStyle = e.kolor || '#DDDDDD'; ctx.fill(); bezCienia(ctx);
@@ -410,8 +413,8 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
       }
       if (e.podpis) {
         ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-w / 2 + w * 0.04, -h / 2 + zh + h * 0.015, w * 0.92, h * 0.15);
-        ctx.fillStyle = '#2B0D1E'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        tekstWPasie(ctx, e.podpis, 0, -h / 2 + zh + h * 0.09, w * 0.86, r => `500 ${r}px Jost, sans-serif`, w * 0.085);
+        ctx.fillStyle = '#141414'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        tekstWPasie(ctx, e.podpis, 0, -h / 2 + zh + h * 0.09, w * 0.86, r => `600 ${r}px ${SOFIA}`, w * 0.085);
       }
     } else if (e.typ === 'szpilka') {
       const r = w / 2;
@@ -990,9 +993,14 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
   }
   $('jakosc').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; ust.jakosc = b.dataset.v; pisz(LS_UST, ust); seg($('jakosc'), ust.jakosc); pokazInfoEksportu(); };
   $('oryginaly').onchange = () => { ust.oryginaly = $('oryginaly').checked; pisz(LS_UST, ust); };
+  // Sofia Sans (opisy próbek, podpisy tkanin, krój „Sofia”) przez FontFace przed rysowaniem;
+  // Bodoni Moda i Jost zostają do wyboru dla napisów na tablicy
+  let fontySofia = null;
   async function fontyGotowe() {
-    if (!document.fonts || !document.fonts.load) return;
-    await Promise.all(['400 40px "Bodoni Moda"', 'italic 400 40px "Bodoni Moda"', '400 40px Jost', '500 40px Jost'].map(f => document.fonts.load(f, 'ĄąŻż').catch(() => {})));
+    if (!document.fonts) return;
+    if (!fontySofia) fontySofia = window.FontFace ? Promise.all([['Sofia Sans', 'sofia-sans'], ['Sofia Sans Extra Condensed', 'sofia-sans-extra-condensed']]
+      .map(([r, p]) => { const f = new FontFace(r, `url(fonty/${p}.woff2)`, { weight: '100 900' }); document.fonts.add(f); return f.load().catch(() => {}); })) : Promise.resolve();
+    await Promise.all([fontySofia, ...(document.fonts.load ? ['400 40px "Bodoni Moda"', 'italic 400 40px "Bodoni Moda"', '400 40px Jost', '500 40px Jost'].map(f => document.fonts.load(f, 'ĄąŻż').catch(() => {})) : [])]);
   }
   async function renderuj(w, h) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;

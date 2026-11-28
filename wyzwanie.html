@@ -180,46 +180,59 @@ function zawin(x, tekst, maxW){
   slowa.forEach(s => { const t = l ? l + ' ' + s : s; if (x.measureText(t).width > maxW && l){ linie.push(l); l = s; } else l = t; });
   if (l) linie.push(l); return linie;
 }
+// Sofia Sans na płótno: FontFace ładuje pliki przed rysowaniem, inaczej Safari bierze krój zastępczy
+let fontyPng = null;
+function zaladujFonty(){
+  if (!fontyPng) fontyPng = (window.FontFace && document.fonts) ? Promise.all([['Sofia Sans', 'sofia-sans'], ['Sofia Sans Condensed', 'sofia-sans-condensed'], ['Sofia Sans Extra Condensed', 'sofia-sans-extra-condensed']]
+    .map(([r, p]) => { const f = new FontFace(r, `url(fonty/${p}.woff2)`, {weight: '100 900'}); document.fonts.add(f); return f.load().catch(() => {}); })) : Promise.resolve();
+  return fontyPng;
+}
 async function karta(w){
-  const SZ = '"Bodoni Moda", "Bodoni 72", Didot, Georgia, serif', BS = 'Jost, "Avenir Next", system-ui, sans-serif';
-  if (document.fonts && document.fonts.load){ try { await Promise.all([document.fonts.load(`italic 400 90px ${SZ}`), document.fonts.load(`400 60px ${SZ}`), document.fonts.load(`400 36px ${BS}`), document.fonts.load(`500 30px ${BS}`)]); } catch (e) {} }
+  await zaladujFonty();
+  const EC = '"Sofia Sans Extra Condensed", "Sofia Sans", system-ui, sans-serif', CO = '"Sofia Sans Condensed", "Sofia Sans", system-ui, sans-serif', BS = '"Sofia Sans", system-ui, sans-serif';
   const W_ = 1080, H = 1350, c = document.createElement('canvas'); c.width = W_; c.height = H; const x = c.getContext('2d');
-  // satyna fuksji — te same przejścia co token --satyna (jasny)
-  const g = x.createLinearGradient(0, 0, W_, H * .45);
-  [[0,'#8A0B45'],[.15,'#B3145C'],[.27,'#D43C7C'],[.35,'#EC7FAD'],[.43,'#D8457F'],[.55,'#AC1155'],[.64,'#B9195F'],[.75,'#DD5A93'],[.85,'#C42A6A'],[1,'#920D4B']].forEach(([o, k]) => g.addColorStop(o, k));
-  x.fillStyle = g; x.fillRect(0, 0, W_, H);
-  const m = 84, kreda = '#FFFFFF';
-  x.fillStyle = kreda; x.textBaseline = 'alphabetic';
-  x.font = `italic 400 44px ${SZ}`; x.fillText('Pracownia', m, 120);
-  x.globalAlpha = .9; x.font = `500 30px ${BS}`;
+  const ROZ = '#FF2E93', ATR = '#141414', ATR2 = '#5B5B5B', KREDA = '#FFE14A';
+  // arkusz: biały papier z siatką różowych kropek, płaski pasek różu u góry
+  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W_, H);
+  x.fillStyle = 'rgba(255,46,147,.35)';
+  for (let yy = 15; yy < H; yy += 30) for (let xx = 15; xx < W_; xx += 30) x.fillRect(xx - 1.5, yy - 1.5, 3, 3);
+  x.fillStyle = ROZ; x.fillRect(0, 0, W_, 8);
+  const m = 84;
+  x.textBaseline = 'alphabetic';
+  x.fillStyle = ROZ; x.font = `800 52px ${EC}`; x.fillText('Pracownia', m, 120);
+  x.fillStyle = ATR2; x.font = `600 30px ${BS}`;
   const d = fmtData(w.data, {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-  x.textAlign = 'right'; x.fillText(d, W_ - m, 120); x.textAlign = 'left'; x.globalAlpha = 1;
-  // linia jak ścieg
-  x.strokeStyle = kreda; x.lineWidth = 3; x.setLineDash([18, 12]); x.beginPath(); x.moveTo(m, 160); x.lineTo(W_ - m, 160); x.stroke(); x.setLineDash([]);
-  x.font = `italic 400 96px ${SZ}`; x.fillText('Wyzwanie dnia', m, 290);
-  // karta papieru z zadaniem
+  x.textAlign = 'right'; x.fillText(d, W_ - m, 120); x.textAlign = 'left';
+  // linia jak ścieg, różowym tuszem
+  x.strokeStyle = ROZ; x.lineWidth = 3; x.setLineDash([18, 12]); x.beginPath(); x.moveTo(m, 160); x.lineTo(W_ - m, 160); x.stroke(); x.setLineDash([]);
+  x.fillStyle = ROZ; x.font = `800 132px ${EC}`; x.fillText('Wyzwanie dnia', m, 290);
+  // karta papieru z zadaniem: biała, czarna linia 2 px u góry, różowa ramka
   const kx = m, kw = W_ - 2 * m;
-  x.font = `400 48px ${SZ}`;
+  x.font = `700 48px ${CO}`;
   const l1 = zawin(x, w.zdania[0], kw - 2 * 56);
   x.font = `400 32px ${BS}`;
   const l2 = w.zdania.slice(1).flatMap(z => zawin(x, z, kw - 2 * 56));
   const kh = 56 + l1.length * 60 + 30 + l2.length * 46 + 150;
   const ky = Math.max(350, Math.round(350 + (H - 170 - 350 - kh) / 2));
-  x.fillStyle = '#FFFAFC'; x.beginPath(); x.roundRect(kx, ky, kw, kh, 28); x.fill();
+  x.fillStyle = '#FFFFFF'; x.fillRect(kx, ky, kw, kh);
+  x.strokeStyle = ROZ; x.lineWidth = 1.5; x.strokeRect(kx + .75, ky + .75, kw - 1.5, kh - 1.5);
+  x.fillStyle = ATR; x.fillRect(kx, ky, kw, 4);
   let y = ky + 56 + 44;
-  x.fillStyle = '#2B0D1E'; x.font = `400 48px ${SZ}`; l1.forEach(l => { x.fillText(l, kx + 56, y); y += 60; });
-  y += 20; x.fillStyle = '#74495E'; x.font = `400 32px ${BS}`; l2.forEach(l => { x.fillText(l, kx + 56, y); y += 46; });
+  x.fillStyle = ATR; x.font = `700 48px ${CO}`; l1.forEach(l => { x.fillText(l, kx + 56, y); y += 60; });
+  y += 20; x.fillStyle = ATR2; x.font = `400 32px ${BS}`; l2.forEach(l => { x.fillText(l, kx + 56, y); y += 46; });
   y += 30;
-  x.fillStyle = w.czesci.kolor.hex; x.beginPath(); x.arc(kx + 56 + 34, y + 20, 34, 0, Math.PI * 2); x.fill();
-  x.strokeStyle = 'rgba(43,13,30,.15)'; x.lineWidth = 2; x.stroke();
-  x.fillStyle = '#2B0D1E'; x.font = `500 32px ${BS}`; x.fillText(w.czesci.kolor.nazwa[0].toUpperCase() + w.czesci.kolor.nazwa.slice(1), kx + 56 + 90, y + 14);
-  x.fillStyle = '#74495E'; x.font = `400 26px ${BS}`; x.fillText('kolor dnia, ' + w.czesci.kolor.hex, kx + 56 + 90, y + 50);
-  // seria
+  x.fillStyle = w.czesci.kolor.hex; x.fillRect(kx + 56, y - 14, 68, 68);
+  x.strokeStyle = ATR; x.lineWidth = 2; x.strokeRect(kx + 57, y - 13, 66, 66);
+  x.fillStyle = ATR; x.font = `700 34px ${CO}`; x.fillText(w.czesci.kolor.nazwa[0].toUpperCase() + w.czesci.kolor.nazwa.slice(1), kx + 56 + 90, y + 14);
+  x.fillStyle = ATR2; x.font = `400 26px ${BS}`; x.fillText('kolor dnia, ' + w.czesci.kolor.hex, kx + 56 + 90, y + 50);
+  // seria na żółtej kredzie (jedyny żółty akcent)
   const s = W.seria();
-  x.fillStyle = kreda; x.font = `500 32px ${BS}`;
+  x.font = `700 32px ${BS}`;
   const stopka = s ? `Seria: ${s} ${odmiana(s, 'dzień', 'dni', 'dni')} z rzędu` : 'Pierwszy dzień serii';
-  x.fillText(stopka, m, H - 90);
-  x.textAlign = 'right'; x.font = `italic 400 34px ${SZ}`; x.fillText('#wyzwaniednia', W_ - m, H - 90); x.textAlign = 'left';
+  const sw = x.measureText(stopka).width;
+  x.fillStyle = KREDA; x.fillRect(m - 14, H - 90 - 36, sw + 28, 50);
+  x.fillStyle = ATR; x.fillText(stopka, m, H - 90);
+  x.textAlign = 'right'; x.fillStyle = ROZ; x.font = `800 44px ${EC}`; x.fillText('#wyzwaniednia', W_ - m, H - 90); x.textAlign = 'left';
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 $('udostepnij').onclick = async () => {

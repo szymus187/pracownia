@@ -85,7 +85,8 @@ Skala (px): `--t-xs` 13 · `--t-s` 15 · `--t-m` 17 (tekst) · `--t-l` 19 (lead,
 - `h2`: Condensed 700, czarny, nad nim czarna linia 2 px.
 - `h3` i etykiety pól: Sofia Sans 700.
 - Wąskie kroje nie mają kursywy. Stara reguła `italic … var(--szeryf)` daje prosty krój (tak jest zadeklarowane w `@font-face`), nie sztuczne pochylenie.
-- Bodoni Moda i Jost zostają w `fonty/` wyłącznie dla eksportu PNG (canvas) w `kolory.html` i `wyzwanie.html` (oraz w nowych stronach z eksportem). W interfejsie ich nie używaj.
+- Eksport PNG rysowany na płótnie (karty w `kolory.html` i `wyzwanie.html`, lineup w `kolekcja.html`, opisy na moodboardzie) też jest w Sofia Sans: przed rysowaniem załaduj pliki z `fonty/` przez `FontFace`, inaczej Safari narysuje krój zastępczy. Bodoni Moda i Jost zostają w `fonty/` wyłącznie jako kroje do wyboru dla napisów użytkownika na moodboardzie. W interfejsie ich nie używaj.
+- `drawImage` z wycinkiem źródła (9 argumentów): przytnij wycinek do `[0, szerokość] × [0, wysokość]` obrazu i tak samo przytnij cel. WebKit nie rysuje nic, gdy wycinek choć o ułamek piksela wychodzi poza obraz (Chromium przycina sam). Wzór: `rysujWycinek` w `portfolio.html`.
 
 ### Odstępy, kształty, ruch
 
