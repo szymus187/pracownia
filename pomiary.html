@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wymiary</title>
+<meta name="description" content="Zapisane profile wymiarów z rysunkiem, gdzie i jak mierzyć. Plik kopii zapasowej i karta do druku.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* --- pasek profilu --- */
+.profil{display:grid;gap:var(--o-4);margin-bottom:var(--o-5)}
+.profil-gora{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:end}
+.profil-gora .pole{flex:1 1 260px}
+.profil-dane{display:grid;gap:var(--o-4);grid-template-columns:1fr}
+@media (min-width:700px){.profil-dane{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr)}}
+.profil-dane .uwagi{grid-column:1/-1}
+.profil textarea{min-height:64px}
+input[type=date]{width:100%;min-height:48px;padding:10px 14px;border-radius:var(--r-s);border:1px solid var(--nitka-mocna);
+  background-color:var(--biel);color:var(--atrament);font:400 var(--t-m)/1.3 var(--bezszeryf);-webkit-appearance:none;appearance:none}
+input[type=date]:focus-visible{border-color:var(--fuksja);box-shadow:0 0 0 3px color-mix(in srgb,var(--fuksja) 25%,transparent)}
+.postep{display:grid;gap:var(--o-2)}
+.postep p{margin:0;font-size:var(--t-s);color:var(--atrament-2)}
+.postep p b{color:var(--atrament);font-weight:500}
+
+/* --- układ: rysunek + pola --- */
+.pom{display:grid;gap:var(--o-5)}
+@media (min-width:760px){.pom{grid-template-columns:minmax(250px,320px) minmax(0,1fr);align-items:start}
+  .rys{position:sticky;top:var(--o-4)}}
+@media (min-width:1100px){.pom{grid-template-columns:380px minmax(0,1fr)}}
+.rys{display:grid;gap:var(--o-3)}
+.rys .card{padding:var(--o-3)}
+#cialo{display:block;width:100%;height:auto;max-height:min(66vh,620px);touch-action:manipulation}
+#cialo .fig{fill:color-mix(in srgb,var(--tiul) 70%,var(--biel));stroke:var(--atrament-2);stroke-width:1.1;stroke-linejoin:round}
+#cialo .det{fill:none;stroke:var(--nitka-mocna);stroke-width:.8;stroke-dasharray:3 3}
+#cialo .pkt{fill:var(--atrament-2)}
+#cialo .podpis{font:500 11px var(--bezszeryf);fill:var(--atrament-2);text-anchor:middle}
+#cialo .m{fill:none;stroke:var(--fuksja);stroke-width:1.1;opacity:.28;stroke-linecap:round;stroke-linejoin:round;transition:opacity var(--ruch-szybki),stroke-width var(--ruch-szybki)}
+#cialo .m.tyl{stroke-dasharray:2.5 2.5}
+#cialo .m.pom-p{stroke-dasharray:2 3}
+#cialo .halo{fill:none;stroke:var(--biel);stroke-width:6;opacity:0;stroke-linecap:round;stroke-linejoin:round}
+#cialo .kon{fill:var(--fuksja);opacity:0}
+#cialo .hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer;pointer-events:stroke}
+#cialo g.mi.wpis .m{opacity:.5}
+#cialo g.mi.on .m{opacity:1;stroke-width:2.6}
+#cialo g.mi.on .halo{opacity:.9}
+#cialo g.mi.on .kon{opacity:1}
+.jak{background:var(--tiul);border-radius:var(--r-m);padding:var(--o-4) var(--o-5);min-height:132px}
+.jak .eyebrow{margin:0 0 2px}
+.jak h3{margin:0 0 var(--o-2);font-size:var(--t-l)}
+.jak p{margin:0 0 var(--o-2);font-size:var(--t-s);line-height:1.5}
+.jak .zakres{color:var(--atrament-2);font-size:var(--t-xs);margin:0}
+
+.grupa h3{margin:var(--o-6) 0 var(--o-3);font-size:var(--t-l)}
+.grupa:first-child h3{margin-top:0}
+.miary{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(186px,1fr))}
+.miara{display:grid;gap:6px;align-content:start;padding:var(--o-3);border-radius:var(--r-m);border:1px solid var(--nitka);background:var(--biel);
+  transition:border-color var(--ruch-szybki),box-shadow var(--ruch-szybki)}
+.miara.on{border-color:var(--fuksja);box-shadow:0 0 0 1px var(--fuksja)}
+.miara label{display:grid;gap:1px;cursor:pointer}
+.miara .n{font:500 var(--t-s)/1.25 var(--bezszeryf);color:var(--atrament)}
+.miara .en{font-size:var(--t-xs);color:var(--atrament-2);line-height:1.2}
+.wej{position:relative}
+.wej input{padding-right:44px;font-variant-numeric:tabular-nums}
+.wej .j{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--atrament-2);font-size:var(--t-s);pointer-events:none}
+.miara .kom{margin:0;font-size:var(--t-xs);line-height:1.35;min-height:0}
+.miara .kom:empty{display:none}
+.miara.blad input{border-color:var(--blad)}
+.miara.blad .kom{color:var(--blad)}
+.miara.uwaga .kom{color:var(--atrament-2)}
+.miara.uwaga .kom::before{content:"Uwaga: ";font-weight:600;color:var(--fuksja)}
+.miara.blad .kom::before{content:"Sprawdź: ";font-weight:600}
+
+details.fs{margin-top:var(--o-5)}
+details.fs summary{cursor:pointer;min-height:var(--dotyk);display:flex;align-items:center;font:500 var(--t-s)/1.2 var(--bezszeryf);color:var(--fuksja)}
+details.fs pre{margin:var(--o-2) 0 0;padding:var(--o-4);border-radius:var(--r-m);background:var(--tiul);font:400 13px/1.5 ui-monospace,Menlo,monospace;
+  white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto}
+.plik-ukryty{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* --- karta do druku --- */
+#karta{display:none}
+@media print{
+  @page{size:A4 portrait;margin:14mm}
+  body{background:#fff!important;background-image:none!important;padding:0}
+  body>.wrap,body>.toast{display:none!important}
+  #karta{display:block;color:var(--atrament);font:400 10.5pt/1.4 var(--bezszeryf)}
+  #karta h1{font:400 26pt/1.05 var(--szeryf);margin:0 0 2mm;color:var(--atrament)}
+  #karta .meta{margin:0 0 5mm;color:var(--atrament-2)}
+  #karta .k-uklad{display:grid;grid-template-columns:1fr 58mm;gap:7mm;align-items:start}
+  #karta h2{font:italic 400 13pt/1.1 var(--szeryf);margin:4mm 0 1.5mm;color:var(--atrament);display:block}
+  #karta h2::after{display:none}
+  #karta table{font-size:9.5pt;break-inside:avoid;table-layout:fixed}
+  #karta td:first-child{width:48%}#karta td.e{width:34%}
+  #karta th,#karta td{padding:.7mm 1.5mm;border-bottom:.3mm solid var(--nitka);color:var(--atrament)}
+  #karta td.w{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+  #karta td.e{color:var(--atrament-2);font-size:8.5pt}
+  #karta .puste{color:var(--nitka-mocna)}
+  #karta svg{width:100%;height:auto}
+  #karta svg .fig{fill:var(--tiul);stroke:var(--atrament-2);stroke-width:1}
+  #karta svg .det{fill:none;stroke:var(--nitka-mocna);stroke-width:.7;stroke-dasharray:3 3}
+  #karta svg .pkt{fill:var(--atrament-2)}
+  #karta svg .podpis{font:500 11px var(--bezszeryf);fill:var(--atrament-2);text-anchor:middle}
+  #karta svg .m{fill:none;stroke:var(--fuksja);stroke-width:1;opacity:.75}
+  #karta svg .m.tyl{stroke-dasharray:2.5 2.5}
+  #karta svg .halo,#karta svg .hit,#karta svg .kon{display:none}
+  #karta .uw{margin-top:4mm;padding:3mm 4mm;border:.3mm solid var(--nitka);border-radius:2mm;white-space:pre-wrap}
+  #karta .stopka{margin-top:6mm;color:var(--atrament-2);font-size:8.5pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="naglowek">
+<div class="top"><a class="wroc" href="./">Pracownia</a></div>
+<h1>Wymiary</h1>
+<p class="lead">Zapisz wymiary swoje, modelki albo klientki. Dotknij pola, a rysunek pokaże, gdzie przyłożyć taśmę. Formy i sylwetka mogą potem korzystać z aktywnego profilu.</p>
+</header>
+
+<section class="card profil" aria-label="Profil wymiarów">
+  <div class="profil-gora">
+    <label class="pole"><span>Profil</span><select id="wybor"></select></label>
+    <div class="przyciski" style="margin:0">
+      <button class="btn alt mala" id="nowy">Nowy profil</button>
+      <button class="btn cichy mala" id="duplikuj">Duplikuj</button>
+      <button class="btn cichy mala" id="usun">Usuń</button>
+    </div>
+  </div>
+  <div class="profil-dane">
+    <label class="pole"><span>Nazwa</span><input type="text" id="nazwa" maxlength="80" autocomplete="off" placeholder="np. modelka do kolekcji dyplomowej"></label>
+    <label class="pole"><span>Data pomiaru</span><input type="date" id="data"></label>
+    <label class="pole uwagi"><span>Uwagi</span><textarea id="uwagi" maxlength="2000" placeholder="np. mierzone w bieliźnie, rano; obcasy 7 cm"></textarea></label>
+  </div>
+  <div class="postep">
+    <span class="tasma" id="tasma" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-label="Wpisane wymiary">
+      <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i><i>15</i><i>20</i><i>25</i><i>30</i></span>
+      <span class="tasma-szpilka" aria-hidden="true"></span>
+    </span>
+    <p id="stan"></p>
+  </div>
+</section>
+
+<div class="pom">
+  <aside class="rys">
+    <div class="card"><svg id="cialo" viewBox="0 0 460 540" role="img" aria-label="Sylwetka z przodu i z tyłu. Dotknij linii, żeby wybrać pomiar."></svg></div>
+    <div class="jak" id="jak" aria-live="polite"></div>
+  </aside>
+  <div id="pola"></div>
+</div>
+
+<div class="uwaga"><b>Jak mierzyć.</b> Mierz w bieliźnie albo cienkiej, przylegającej odzieży. Osoba mierzona stoi prosto i swobodnie oddycha. Taśma ma przylegać, ale nie ściskać. Najpierw zawiąż cienką tasiemkę w talii: od niej liczysz wszystkie długości.</div>
+
+<div class="przyciski">
+  <button class="btn" id="drukuj">Drukuj kartę</button>
+  <button class="btn alt" id="eksport">Pobierz kopię (JSON)</button>
+  <button class="btn alt" id="import">Wczytaj z pliku</button>
+  <input type="file" id="plik" class="plik-ukryty" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+</div>
+<p class="male">Wymiary są tylko na tym iPadzie. Kopia zapasowa to jeden plik JSON ze wszystkimi profilami. Możesz ją wysłać sobie mailem albo trzymać w Plikach.</p>
+
+<details class="fs">
+  <summary>Dane dla innych programów (FreeSewing, milimetry)</summary>
+  <pre id="fsdane"></pre>
+  <button class="btn cichy mala" id="kopiuj">Kopiuj</button>
+</details>
+
+<footer><span>Pracownia</span><span>Nazwy pomiarów jak w FreeSewing</span></footer>
+</div>
+
+<section id="karta" aria-hidden="true"></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="pomiary-store.js"></script>
+<script>
+(function(){
+'use strict';
+var S = window.PomiaryStore, F = S.FIELDS;
+var $ = function (id) { return document.getElementById(id); };
+var GRUPY = [['o','Obwody'],['s','Szerokości'],['d','Długości'],['r','Ręka'],['n','Noga'],['x','Ogólne']];
+var fmt = function (n) { return (Math.round(n * 10) / 10).toLocaleString('pl-PL', {maximumFractionDigits: 1}); };
+var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ el.classList.remove('on'); }, 2000); }
+
+/* ---------- rysunek sylwetki ---------- */
+// kontur prawej połowy (x od osi 100), potem lustrzane odbicie
+var R = [[110,73],[111,86],[116,91],[130,95],[140,100],[136,122],[133,142],[137,160],[132,182],[127,210],[133,232],[140,262],[141,285],
+  [138,320],[130,390],[131,430],[124,488],[123,500],[129,509],[127,515],[111,515],[110,500],[110,488],[108,430],[106,390],[104,320],[101,297]];
+var REKA = [[140,100],[148,130],[151,170],[154,212],[159,255],[162,292],[166,312],[162,331],[155,330],[151,312],[152,292],[147,255],[142,212],[139,170],[134,142],[136,118]];
+// ręce lekko odsunięte od tułowia, żeby obwody ramienia i nadgarstka były czytelne
+var odsun = function (p) { return [r1(p[0] + Math.max(0, p[1] - 120) * 0.07), p[1]]; };
+REKA = REKA.map(odsun);
+var lustro = function (pts) { return pts.map(function (p) { return [200 - p[0], p[1]]; }); };
+function gladka(pts, zamk) {
+  var n = pts.length, d = 'M' + pts[0][0] + ' ' + pts[0][1];
+  var P = function (i) { return zamk ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))]; };
+  var last = zamk ? n : n - 1;
+  for (var i = 0; i < last; i++) {
+    var p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+    var c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += 'C' + c1.map(r1).join(' ') + ' ' + c2.map(r1).join(' ') + ' ' + p2.map(r1).join(' ');
+  }
+  return d + (zamk ? 'Z' : '');
+}
+function r1(v){ return Math.round(v * 10) / 10; }
+var tulow = gladka(R.concat([[100,295]], lustro(R).reverse()), true);
+function figura(tyl) {
+  var s = '<path class="fig" d="' + gladka(REKA, true) + '"/><path class="fig" d="' + gladka(lustro(REKA), true) + '"/>' +
+    '<path class="fig" d="' + tulow + '"/><ellipse class="fig" cx="100" cy="42" rx="21" ry="29"/>';
+  if (!tyl) s += '<path class="det" d="M100 92V294"/><path class="det" d="M86 89q14 8 28 0"/><circle class="pkt" cx="86" cy="161" r="1.6"/><circle class="pkt" cx="114" cy="161" r="1.6"/>';
+  else s += '<path class="det" d="M100 78V294"/><path class="det" d="M80 128q8 -12 14 0M106 128q6 -12 14 0"/><path class="det" d="M100 262q-20 14 -38 4M100 262q20 14 38 4"/>';
+  return s;
+}
+// geometria pomiarów: w = widok (p — przód, t — tył)
+// o: obwód {y, cx, rx, ry, tylkoPrzod}; l: linia {pts, glad}; k: kąt; w: wymiar pionowy {x, y1, y2}
+var G = {
+  chest:{w:'p', o:{y:160, rx:39, ry:6}},
+  highBust:{w:'p', o:{y:142, rx:35, ry:5}},
+  underbust:{w:'p', o:{y:182, rx:34, ry:5}},
+  waist:{w:'p', o:{y:210, rx:29, ry:5}},
+  hips:{w:'p', o:{y:232, rx:35, ry:5}},
+  seat:{w:'t', o:{y:262, rx:41, ry:6}},
+  neck:{w:'p', o:{y:83, rx:11, ry:3.5}},
+  head:{w:'p', o:{y:34, rx:22.5, ry:6}},
+  bustSpan:{w:'p', l:{pts:[[86,161],[114,161]]}},
+  bustFront:{w:'p', o:{y:160, rx:39, ry:6, tylkoPrzod:true}},
+  waistBack:{w:'t', o:{y:210, rx:29, ry:5, tylkoPrzod:true}},
+  highBustFront:{w:'p', o:{y:142, rx:35, ry:5, tylkoPrzod:true}},
+  seatBack:{w:'t', o:{y:262, rx:41, ry:6, tylkoPrzod:true}},
+  waistToArmpit:{w:'p', l:{pts:[[137,118],[134,142],[137,160],[132,182],[127,210]], glad:true}},
+  shoulderToShoulder:{w:'t', l:{pts:[[60,100],[80,92],[100,89],[120,92],[140,100]], glad:true}},
+  hpsToBust:{w:'p', l:{pts:[[114,90],[116,125],[114,161]], glad:true}},
+  hpsToWaistFront:{w:'p', l:{pts:[[114,90],[116,125],[114,161],[113,186],[113,210]], glad:true}},
+  hpsToWaistBack:{w:'t', l:{pts:[[114,90],[113,150],[113,210]], glad:true}},
+  shoulderSlope:{w:'p', k:true},
+  waistToHips:{w:'p', w2:{x:100, y1:210, y2:232}},
+  waistToSeat:{w:'t', w2:{x:100, y1:210, y2:262}},
+  crotchDepth:{w:'t', w2:{x:68, y1:210, y2:296, prowadnice:true}},
+  waistToKnee:{w:'p', l:{pts:[[127,210],[133,232],[140,262],[141,285],[138,320],[130,390]], glad:true}},
+  waistToFloor:{w:'t', l:{pts:[[127,210],[133,232],[140,262],[141,285],[138,320],[130,390],[131,430],[124,488],[125,515]], glad:true}},
+  inseam:{w:'p', l:{pts:[[99,297],[96,320],[94,390],[92,430],[90,488],[90,515]], glad:true}},
+  biceps:{w:'p', o:{y:150, cx:144.6, rx:7.5, ry:2.5}},
+  wrist:{w:'p', o:{y:288, cx:168.3, rx:5.5, ry:2}},
+  shoulderToElbow:{w:'t', l:{pts:[[140,100],[148,130],[151,170],[154,212]].map(odsun), glad:true}},
+  shoulderToWrist:{w:'t', l:{pts:[[140,100],[148,130],[151,170],[154,212],[159,255],[162,292]].map(odsun), glad:true}},
+  upperLeg:{w:'p', o:{y:305, cx:121, rx:18.5, ry:4}},
+  knee:{w:'p', o:{y:390, cx:118, rx:12, ry:3}},
+  ankle:{w:'p', o:{y:484, cx:117, rx:7.5, ry:2.5}},
+  height:{w:'p', w2:{x:7, y1:13, y2:515, prowadnice:true}}
+};
+function rysujMiare(k) {
+  var g = G[k]; if (!g) return '';
+  var widoczne = '', tylne = '', konce = [];
+  if (g.o) {
+    var o = g.o, cx = o.cx || 100, a = cx - o.rx, b = cx + o.rx;
+    widoczne = 'M' + a + ' ' + o.y + 'A' + o.rx + ' ' + o.ry + ' 0 0 0 ' + b + ' ' + o.y;
+    if (!o.tylkoPrzod) tylne = 'M' + a + ' ' + o.y + 'A' + o.rx + ' ' + o.ry + ' 0 0 1 ' + b + ' ' + o.y;
+    else konce = [[a, o.y], [b, o.y]];
+  } else if (g.l) {
+    widoczne = g.l.glad ? gladka(g.l.pts, false) : 'M' + g.l.pts.map(function (p) { return p.join(' '); }).join('L');
+    konce = [g.l.pts[0], g.l.pts[g.l.pts.length - 1]];
+  } else if (g.k) {
+    widoczne = 'M114 90L140 100';
+    tylne = 'M114 90H152M131 90A17 17 0 0 1 129.9 96';
+    konce = [[114, 90], [140, 100]];
+  } else if (g.w2) {
+    var w = g.w2;
+    widoczne = 'M' + w.x + ' ' + w.y1 + 'V' + w.y2 + 'M' + (w.x - 4) + ' ' + w.y1 + 'h8M' + (w.x - 4) + ' ' + w.y2 + 'h8';
+    if (w.prowadnice) tylne = w.x < 50 ? 'M' + (w.x + 4) + ' ' + w.y1 + 'H90M' + (w.x + 4) + ' ' + w.y2 + 'H60' : 'M60 ' + w.y1 + 'H140M58 ' + w.y2 + 'H142';
+  }
+  var hit = widoczne + (tylne && !g.k ? tylne : '');
+  var s = '<g class="mi" data-k="' + k + '">';
+  s += '<path class="halo" d="' + widoczne + '"/>';
+  if (tylne) s += '<path class="m tyl" d="' + tylne + '"/>';
+  s += '<path class="m" d="' + widoczne + '"/>';
+  konce.forEach(function (p) { s += '<circle class="kon" cx="' + p[0] + '" cy="' + p[1] + '" r="2.6"/>'; });
+  s += '<path class="hit" d="' + hit + '"/></g>';
+  return s;
+}
+function svgCiala() {
+  var p = '', t = '';
+  // obwody pod spodem, linie na wierzchu (łatwiej trafić w krótkie linie)
+  var kol = Object.keys(G).sort(function (a, b) { return (G[a].o ? 0 : 1) - (G[b].o ? 0 : 1); });
+  kol.forEach(function (k) { if (G[k].w === 'p') p += rysujMiare(k); else t += rysujMiare(k); });
+  return '<g>' + figura(false) + p + '<text class="podpis" x="100" y="534">przód</text></g>' +
+    '<g transform="translate(240 0)">' + figura(true) + t + '<text class="podpis" x="100" y="534">tył</text></g>';
+}
+
+/* ---------- pola ---------- */
+var aktywny = null, wybrana = null, timer = null;
+function zbudujPola() {
+  var h = '';
+  GRUPY.forEach(function (gr) {
+    h += '<section class="grupa"><h3>' + gr[1] + '</h3><div class="miary">';
+    F.filter(function (f) { return f.grupa === gr[0]; }).forEach(function (f) {
+      h += '<div class="miara" data-k="' + f.klucz + '"><label for="m-' + f.klucz + '"><span class="n">' + esc(f.nazwa) + '</span><span class="en">' + esc(f.en) + '</span></label>' +
+        '<div class="wej"><input type="text" id="m-' + f.klucz + '" inputmode="decimal" enterkeyhint="next" autocomplete="off" spellcheck="false" aria-describedby="k-' + f.klucz + '"><span class="j">' + f.jedn + '</span></div>' +
+        '<p class="kom" id="k-' + f.klucz + '"></p></div>';
+    });
+    h += '</div></section>';
+  });
+  $('pola').innerHTML = h;
+}
+function wybierz(k, focus) {
+  wybrana = k;
+  document.querySelectorAll('.miara').forEach(function (el) { el.classList.toggle('on', el.dataset.k === k); });
+  document.querySelectorAll('#cialo g.mi').forEach(function (el) {
+    el.classList.toggle('on', el.dataset.k === k);
+    if (el.dataset.k === k) el.parentNode.appendChild(el); // na wierzch
+  });
+  var f = S.field(k);
+  if (!f) { $('jak').innerHTML = '<p class="eyebrow">Jak mierzyć</p><h3>Wybierz pomiar</h3><p>Dotknij pola albo linii na rysunku. Linie przerywane biegną z tyłu ciała.</p>'; return; }
+  $('jak').innerHTML = '<p class="eyebrow">' + (G[k].w === 'p' ? 'Rysunek z przodu' : 'Rysunek z tyłu') + ', po angielsku ' + esc(f.en) + '</p><h3>' + esc(f.nazwa) + '</h3><p>' + esc(f.jak) + '</p>' +
+    '<p class="zakres">Zwykle ' + f.typ[0] + '–' + f.typ[1] + ' ' + f.jedn + ' u dorosłych.</p>';
+  if (focus) { var inp = $('m-' + k); inp.focus({preventScroll: true}); inp.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+}
+function wypelnij() {
+  aktywny = S.getActiveProfile();
+  if (!aktywny) aktywny = S.createProfile('Moje wymiary');
+  var lista = S.getProfiles();
+  $('wybor').innerHTML = lista.map(function (p) {
+    return '<option value="' + p.id + '"' + (p.id === aktywny.id ? ' selected' : '') + '>' + esc(p.nazwa) + ', ' + p.data.split('-').reverse().join('.') + '</option>';
+  }).join('');
+  $('usun').disabled = false;
+  $('nazwa').value = aktywny.nazwa; $('data').value = aktywny.data; $('uwagi').value = aktywny.uwagi;
+  F.forEach(function (f) { var v = aktywny.wartosci[f.klucz]; $('m-' + f.klucz).value = v == null ? '' : fmt(v); });
+  sprawdz();
+}
+function zbierz() {
+  var w = {};
+  F.forEach(function (f) { var n = S.parse($('m-' + f.klucz).value); if (n !== null) w[f.klucz] = n; });
+  return w;
+}
+function sprawdz() {
+  var w = zbierz(), v = S.validate(w), ile = Object.keys(w).length;
+  F.forEach(function (f) {
+    var el = document.querySelector('.miara[data-k="' + f.klucz + '"]'), r = v[f.klucz];
+    var surowe = $('m-' + f.klucz).value.trim();
+    var zle = surowe !== '' && S.parse(surowe) === null;
+    el.classList.toggle('blad', zle || !!(r && r.poziom === 'blad'));
+    el.classList.toggle('uwaga', !zle && !!(r && r.poziom === 'uwaga'));
+    $('k-' + f.klucz).textContent = zle ? 'Wpisz liczbę, np. 72,5.' : r ? r.tekst : '';
+    var g = document.querySelector('#cialo g.mi[data-k="' + f.klucz + '"]'); if (g) g.classList.toggle('wpis', w[f.klucz] != null);
+  });
+  var t = $('tasma'); t.style.setProperty('--wartosc', ile / F.length); t.setAttribute('aria-valuenow', ile); t.setAttribute('aria-valuemax', F.length);
+  var bl = Object.keys(v).filter(function (k) { return v[k].poziom === 'blad'; }).length;
+  $('stan').innerHTML = '<b>Wpisane ' + ile + ' z ' + F.length + '.</b> ' + (bl ? (bl === 1 ? 'Jedno pole' : bl + ' pola') + ' do sprawdzenia. ' : '') + 'Zapisuje się samo.';
+  $('fsdane').textContent = JSON.stringify(S.toFreeSewing(Object.assign({}, aktywny, {wartosci: w})), null, 1);
+  return w;
+}
+function zapiszTeraz() {
+  clearTimeout(timer); timer = null;
+  if (!aktywny) return;
+  aktywny = S.saveProfile(Object.assign({}, aktywny, {nazwa: $('nazwa').value.trim() || 'Bez nazwy', data: $('data').value || aktywny.data, uwagi: $('uwagi').value, wartosci: zbierz()}));
+  var o = $('wybor').querySelector('option[value="' + aktywny.id + '"]');
+  if (o) o.textContent = aktywny.nazwa + ', ' + aktywny.data.split('-').reverse().join('.');
+}
+function zapiszPozniej() { clearTimeout(timer); timer = setTimeout(zapiszTeraz, 400); }
+
+/* ---------- zdarzenia ---------- */
+$('cialo').innerHTML = svgCiala();
+zbudujPola();
+wypelnij();
+wybierz(null);
+$('pola').addEventListener('focusin', function (e) { var m = e.target.closest('.miara'); if (m && m.dataset.k !== wybrana) wybierz(m.dataset.k); });
+$('pola').addEventListener('input', function () { sprawdz(); zapiszPozniej(); });
+$('pola').addEventListener('change', function (e) {
+  var n = S.parse(e.target.value); if (n !== null) e.target.value = fmt(n);
+  zapiszTeraz();
+});
+$('pola').addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  var i = F.findIndex(function (f) { return 'm-' + f.klucz === e.target.id; });
+  var nast = F[i + 1];
+  if (nast) wybierz(nast.klucz, true); else e.target.blur();
+});
+$('cialo').addEventListener('click', function (e) {
+  var g = e.target.closest('g.mi'); if (g) wybierz(g.dataset.k, true);
+});
+['nazwa', 'data', 'uwagi'].forEach(function (id) { $(id).addEventListener('input', zapiszPozniej); $(id).addEventListener('change', zapiszTeraz); });
+$('wybor').addEventListener('change', function () { zapiszTeraz(); S.setActive(this.value); wypelnij(); toast('Aktywny profil: ' + aktywny.nazwa); });
+$('nowy').addEventListener('click', function () {
+  zapiszTeraz(); S.createProfile('Nowy profil'); wypelnij(); $('nazwa').focus(); $('nazwa').select();
+});
+$('duplikuj').addEventListener('click', function () {
+  zapiszTeraz();
+  var kopia = S.createProfile(aktywny.nazwa + ' (kopia)');
+  S.saveProfile(Object.assign({}, kopia, {wartosci: aktywny.wartosci, uwagi: aktywny.uwagi}));
+  wypelnij(); toast('Zrobiono kopię profilu');
+});
+$('usun').addEventListener('click', function () {
+  if (!confirm('Usunąć profil „' + aktywny.nazwa + '”? Tego nie da się cofnąć, chyba że masz kopię w pliku.')) return;
+  S.deleteProfile(aktywny.id); wypelnij(); toast('Profil usunięty');
+});
+addEventListener('storage', function (e) { if (e.key === S.KEY && !timer) wypelnij(); }); // zmiana w innej karcie
+
+/* ---------- plik ---------- */
+function pobierz(blob, nazwa) {
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nazwa;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+}
+function bezPolskich(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase(); }
+$('eksport').addEventListener('click', function () {
+  zapiszTeraz();
+  var dane = {format: 'pracownia-pomiary', wersja: 1, jednostki: 'cm (shoulderSlope w stopniach)', zapisano: new Date().toISOString(), profile: S.getProfiles()};
+  var d = new Date().toISOString().slice(0, 10);
+  pobierz(new Blob([JSON.stringify(dane, null, 2)], {type: 'application/json'}), 'wymiary-' + d + '.json');
+  toast('Pobrano kopię: ' + dane.profile.length + ' ' + (dane.profile.length === 1 ? 'profil' : 'profile'));
+});
+$('import').addEventListener('click', function () { $('plik').click(); });
+$('plik').addEventListener('change', function () {
+  var f = this.files[0]; this.value = ''; if (!f) return;
+  f.text().then(function (txt) {
+    var d = JSON.parse(txt), nowe = [];
+    if (d && Array.isArray(d.profile)) nowe = d.profile;
+    else if (d && d.wartosci) nowe = [d];
+    else if (d && (d.measies || d.measurements)) nowe = [{nazwa: d.name || 'Z FreeSewing', wartosci: S.fromFreeSewing(d.measies || d.measurements)}];
+    if (!nowe.length) throw new Error('pusto');
+    var istn = {}; S.getProfiles().forEach(function (p) { istn[p.id] = 1; });
+    var nadp = 0;
+    var ostatni = null;
+    nowe.forEach(function (p) { if (p.id && istn[p.id]) nadp++; ostatni = S.saveProfile(p.id ? p : Object.assign({}, p, {id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)})); });
+    if (ostatni) S.setActive(ostatni.id);
+    wypelnij();
+    toast('Wczytano ' + nowe.length + (nowe.length === 1 ? ' profil' : ' profile') + (nadp ? ', ' + nadp + ' zaktualizowano' : ''));
+  }).catch(function () { toast('To nie jest plik z wymiarami'); });
+});
+$('kopiuj').addEventListener('click', function () {
+  var t = $('fsdane').textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Skopiowano'); }, function () { toast('Zaznacz tekst i skopiuj ręcznie'); });
+});
+
+/* ---------- karta do druku ---------- */
+function karta() {
+  zapiszTeraz();
+  var p = aktywny, h = '<h1>Karta wymiarów</h1><p class="meta">' + esc(p.nazwa) + ', zmierzono ' + p.data.split('-').reverse().join('.') + '</p><div class="k-uklad"><div>';
+  GRUPY.forEach(function (gr) {
+    h += '<h2>' + gr[1] + '</h2><table><tbody>';
+    F.filter(function (f) { return f.grupa === gr[0]; }).forEach(function (f) {
+      var v = p.wartosci[f.klucz];
+      h += '<tr><td>' + esc(f.nazwa) + '</td><td class="e">' + esc(f.en) + '</td><td class="w' + (v == null ? ' puste' : '') + '">' + (v == null ? '—' : fmt(v) + (f.jedn === '°' ? '°' : ' ' + f.jedn)) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+  });
+  h += '</div><div><svg viewBox="0 0 460 540">' + svgCiala() + '</svg>' + (p.uwagi ? '<div class="uw">' + esc(p.uwagi) + '</div>' : '') + '</div></div>';
+  h += '<p class="stopka">Pracownia. Wymiary w centymetrach, spadek ramion w stopniach. Nazwy angielskie jak w FreeSewing.</p>';
+  $('karta').innerHTML = h;
+}
+$('drukuj').addEventListener('click', function () { karta(); window.print(); });
+var motyw = null; // druk zawsze w jasnych barwach systemu (biała kartka)
+addEventListener('beforeprint', function () { karta(); motyw = document.documentElement.getAttribute('data-theme'); document.documentElement.setAttribute('data-theme', 'light'); });
+addEventListener('afterprint', function () { if (motyw) document.documentElement.setAttribute('data-theme', motyw); else document.documentElement.removeAttribute('data-theme'); });
+addEventListener('pagehide', zapiszTeraz);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') zapiszTeraz(); });
+})();
+if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+</script>
+</body>
+</html>

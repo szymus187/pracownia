@@ -71,6 +71,19 @@
 @media (min-width:1000px){.kafle.pion{grid-template-columns:repeat(5,1fr)}}
 .pion .kafel{grid-template-columns:1fr;align-content:start;gap:var(--o-3);min-height:176px;padding:var(--o-5) var(--o-4) var(--o-5) var(--o-5)}
 .pion .kafel svg{width:44px}
+@media (min-width:700px){.kafle.pion.trzy{grid-template-columns:repeat(3,1fr)}}
+
+/* wyzwanie dnia: mała karta pod centymetrem planu */
+.wyzwanie-dnia{margin:var(--o-2) 0 var(--o-4)}
+.wyzwanie-dnia a{transition:border-color var(--ruch-szybki) var(--krzywa)}
+.wyzwanie-dnia a:hover{border-color:var(--fuksja)}
+
+/* skróty do aplikacji: cichy rząd pod planem, nie konkuruje z satyną */
+.aplikacje{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--o-4);margin:var(--o-2) 0 0;padding:var(--o-2) 0;
+  border-top:1px solid var(--nitka);border-bottom:1px solid var(--nitka)}
+.aplikacje>span{font:500 var(--t-xs)/1 var(--bezszeryf);letter-spacing:.12em;text-transform:uppercase;color:var(--atrament-2)}
+.aplikacje .przyciski{margin:0 0 0 calc(-1 * var(--o-2));gap:0}
+.aplikacje .btn{min-height:var(--dotyk);font-size:var(--t-s);padding:0 var(--o-2)}
 
 .pliki{display:grid;grid-template-columns:40px 1fr;gap:var(--o-4);align-items:start;padding:var(--o-5);border-radius:var(--r-m);background:var(--tiul)}
 .pliki svg{width:40px;height:40px;stroke:var(--fuksja);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
@@ -128,6 +141,13 @@
     </span>
   </a>
 
+  <div id="wyzwanie-dnia" class="wyzwanie-dnia"></div>
+
+  <nav class="aplikacje" aria-label="Twoje aplikacje">
+    <span>Twoje aplikacje</span>
+    <div class="przyciski" data-aplikacje="procreate,designer,photo,canva,goodnotes,pinterest"></div>
+  </nav>
+
   <section class="sekcja">
     <h2>Rysuj</h2>
     <div class="kafle duze">
@@ -144,7 +164,7 @@
 
   <section class="sekcja">
     <h2>Narzędzia do kolekcji</h2>
-    <div class="kafle pion">
+    <div class="kafle pion trzy">
       <a class="kafel" href="narzedzia.html#wzor">
         <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M18 8l-10 6 4 9 5-2v27h22V21l5 2 4-9-10-6c-2 4-6 6-10 6s-8-2-10-6z"/><path class="r" d="M17 28h22M17 36h22M17 44h22" stroke-dasharray="3 3"/></svg>
         <span><b>Podgląd wzoru</b><small>Raport prosto i z przesunięciem, od razu na ubraniu.</small></span>
@@ -152,6 +172,10 @@
       <a class="kafel" href="narzedzia.html#paleta">
         <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M28 8C16 8 8 17 8 27c0 9 7 15 13 15 4 0 4-3 3-6-1-4 2-6 6-6h6c7 0 12-4 12-10C48 13 39 8 28 8z"/><circle class="r" cx="19" cy="22" r="3"/><circle cx="28" cy="16" r="3"/><circle class="r" cx="38" cy="19" r="3"/></svg>
         <span><b>Paleta ze zdjęcia</b><small>5–8 kolorów z kodami HEX i plansza próbek.</small></span>
+      </a>
+      <a class="kafel" href="kolory.html">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="20"/><path d="M28 8v40M8 28h40" opacity=".35"/><path class="r" d="M28 14l12 21H16z"/><circle cx="28" cy="14" r="3"/><circle cx="40" cy="35" r="3"/><circle cx="16" cy="35" r="3"/></svg>
+        <span><b>Harmonie kolorów</b><small>Dopasuj kolory, sprawdź proporcje 60/30/10 i wyślij paletę do Procreate.</small></span>
       </a>
       <a class="kafel" href="narzedzia.html#kalk">
         <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="18" width="40" height="20" rx="2" transform="rotate(-30 28 28)"/><path class="r" d="M17 33l3-5M22 30l2-3M26 27l3-5M31 24l2-3M35 21l3-5"/></svg>
@@ -169,12 +193,30 @@
   </section>
 
   <section class="sekcja">
-    <h2>Ucz się i buduj markę</h2>
+    <h2>Krój i szyj</h2>
     <div class="kafle pion cztery">
+      <a class="kafel" href="pomiary.html">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="9" r="4"/><path d="M28 13v3M20 18c3-2 13-2 16 0l2 18M20 18l-2 18M23 19c-1 7 1 11 2 14-2 3-2 6-1 9l1 10M33 19c1 7-1 11-2 14 2 3 2 6 1 9l-1 10"/><path class="r" d="M16 33c4 2 20 2 24 0" stroke-dasharray="2 2"/></svg>
+        <span><b>Wymiary</b><small>Profile wymiarów z rysunkiem, gdzie mierzyć. Kopia w pliku i karta do druku.</small></span>
+      </a>
       <a class="kafel" href="formy.html">
         <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M14 10h16l4 36H10zM34 46l4-36h8"/><path class="r" d="M20 18v8"/></svg>
         <span><b>Formy podstawowe</b><small>Spódnica prosta z wymiarów, druk 1:1 na A4 i zużycie materiału.</small></span>
       </a>
+      <a class="kafel" href="wykroje-a4.html">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="10" width="40" height="36" rx="2"/><path d="M28 10v36M8 28h40"/><path class="r" d="M14 40c6-14 14-22 28-24" stroke-dasharray="3 3"/></svg>
+        <span><b>Wykrój na A4</b><small>PDF w formacie A0 na kartki A4 do druku w domu, w skali 1:1.</small></span>
+      </a>
+      <a class="kafel" href="wycena.html">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M12 8h24l8 8v32H12z"/><path d="M36 8v8h8"/><path d="M18 24h20M18 31h20M18 38h12"/><path class="r" d="M34 38h6"/></svg>
+        <span><b>Wycena modelu</b><small>Koszt uszycia, marża i VAT. Cena hurtowa i na metce, CSV.</small></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="sekcja">
+    <h2>Ucz się i buduj markę</h2>
+    <div class="kafle pion cztery">
       <a class="kafel" href="slownik.html">
         <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M10 12h16a4 4 0 014 4v30a3 3 0 00-3-3H10zM46 12H34a4 4 0 00-4 4v30a3 3 0 013-3h13z"/><path class="r" d="M15 20h9M15 26h9M35 20h7M35 26h7"/></svg>
         <span><b>Słownik mody</b><small>Polski, angielski, francuski. 179 haseł i fiszki.</small></span>
@@ -182,6 +224,10 @@
       <a class="kafel" href="plan-30-dni.html">
         <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="9" y="12" width="38" height="34" rx="3"/><path d="M9 21h38M18 8v8M38 8v8"/><path class="r" d="M18 31l4 4 8-8"/></svg>
         <span><b>Plan na 30 dni</b><small>Codziennie 20–30 minut: od sylwetki do kolekcji.</small></span>
+      </a>
+      <a class="kafel" href="wyzwanie.html">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="12" y="8" width="32" height="40" rx="3"/><path d="M12 15h-3M12 23h-3M12 31h-3M12 39h-3"/><path d="M19 18h18M19 24h12" opacity=".5"/><path class="r" d="M21 40l12-12 3 3-12 12h-3z"/></svg>
+        <span><b>Wyzwanie dnia</b><small>Codziennie nowe zadanie do szkicownika i seria dni z rzędu.</small></span>
       </a>
       <a class="kafel" href="marka.html">
         <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M10 22l14-12h22v22L32 46z"/><circle class="r" cx="38" cy="18" r="3"/><path class="r" d="M20 30l8 8"/></svg>
@@ -223,5 +269,14 @@
 })();
 if ("serviceWorker" in navigator) { addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
+<script src="aplikacje.js"></script>
+<script>
+// w rzędzie „Twoje aplikacje” same nazwy; pełne „Otwórz …” zostaje dla czytnika ekranu
+function samaNazwa(){ document.querySelectorAll('.aplikacje .btn').forEach(function(a){ a.setAttribute('aria-label', a.textContent); a.textContent = a.textContent.replace(/^Otwórz /, ''); }); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', samaNazwa); else samaNazwa();
+</script>
+<script src="kolory-nazwy.js"></script>
+<script src="wyzwanie-dnia.js"></script>
+<script>if (window.WyzwanieDnia) WyzwanieDnia.wstaw("#wyzwanie-dnia", {href: "wyzwanie.html"});</script>
 </body>
 </html>

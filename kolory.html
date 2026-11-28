@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harmonie kolorów</title>
+<meta name="description" content="Wybierz kolor bazowy i zobacz harmonie, proporcje 60/30/10 na stroju i kontrast tekstu. Eksport do Procreate, Affinity i PNG.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+.baza{display:grid;grid-template-columns:96px 1fr;gap:var(--o-4);align-items:center;margin-bottom:var(--o-4)}
+.baza-probka{width:96px;height:96px;border-radius:var(--r-m);border:1px solid var(--nitka);box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+.baza-nazwa{font:500 var(--t-l)/1.2 var(--bezszeryf);margin:0 0 4px}
+.baza-dane{font-size:var(--t-xs);color:var(--atrament-2);font-variant-numeric:tabular-nums;line-height:1.5}
+.wybor{display:grid;grid-template-columns:56px 1fr auto;gap:var(--o-2);align-items:end}
+.wybor input[type=text]{font-variant-numeric:tabular-nums;text-transform:uppercase}
+.chipy{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:var(--o-3)}
+.chip{aspect-ratio:1;min-height:var(--dotyk);border-radius:var(--r-s);border:1px solid color-mix(in srgb,var(--atrament) 14%,transparent);cursor:pointer;padding:0;
+  transition:transform var(--ruch-szybki) var(--krzywa)}
+.chip:active{transform:scale(.92)}
+.chip[aria-pressed="true"]{box-shadow:0 0 0 2px var(--papier),0 0 0 4px var(--fuksja)}
+.seg.zawin{display:flex;border-radius:var(--r-m)}
+.seg.zawin button{flex:0 1 auto}
+.card+.card{margin-top:var(--o-5)}
+.prawa>.card+.card,.lewa>.card+.card{margin-top:var(--o-5)}
+.harm-opis{color:var(--atrament-2);font-size:var(--t-s);margin:var(--o-3) 0 var(--o-4);max-width:60ch}
+.probki{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+.probka{display:grid;grid-template-rows:96px auto;border-radius:var(--r-m);overflow:hidden;border:1px solid var(--nitka);background:var(--biel);
+  text-align:left;padding:0;cursor:pointer;color:inherit;font:inherit}
+.probka .p-kolor{position:relative}
+.probka .p-opis{padding:8px 10px 10px;display:grid;gap:2px}
+.probka b{font:500 var(--t-s)/1.2 var(--bezszeryf)}
+.probka i{font-style:normal;font-size:var(--t-xs);color:var(--fuksja)}
+.probka small{font-size:var(--t-xs);color:var(--atrament-2);font-variant-numeric:tabular-nums}
+.probka:active{transform:scale(.98)}
+.mono-wiersz{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-bottom:var(--o-2)}
+.mono-wiersz button{height:64px;border:1px solid color-mix(in srgb,var(--atrament) 10%,transparent);border-radius:var(--r-s);cursor:pointer;padding:0;position:relative}
+.mono-wiersz button.baz::after{content:"";position:absolute;left:50%;bottom:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.mono-podpis{display:flex;justify-content:space-between;font-size:var(--t-xs);color:var(--atrament-2);margin-bottom:var(--o-4)}
+.uwaga.cicha{background:color-mix(in srgb,var(--tiul) 60%,transparent)}
+/* 60/30/10 */
+.proporcje{display:grid;gap:var(--o-4);grid-template-columns:1fr 1fr}
+.proporcje figure{margin:0;display:grid;justify-items:center;gap:var(--o-2)}
+.proporcje svg{width:100%;height:auto;max-height:460px;background:#fff;border:1px solid var(--nitka);border-radius:var(--r-m);padding:var(--o-3)} /* podgląd na bieli: prawdziwe kolory */
+.proporcje figcaption{font-size:var(--t-xs);color:var(--atrament-2)}
+.pasek{display:flex;height:22px;border-radius:var(--r-pill);overflow:hidden;border:1px solid var(--nitka);margin:var(--o-3) 0 var(--o-2)}
+.legenda{display:grid;gap:6px;grid-template-columns:repeat(3,1fr);font-size:var(--t-xs);color:var(--atrament-2)}
+.legenda>div{display:flex;gap:6px;align-items:flex-start;line-height:1.3}
+.legenda>div>span{display:block}
+.legenda i{flex:0 0 14px;height:14px;margin-top:2px;border-radius:4px;border:1px solid color-mix(in srgb,var(--atrament) 18%,transparent)}
+.legenda b{color:var(--atrament);font-weight:500}
+.kontur{fill:none;stroke:#2B0D1E;stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round;opacity:.7} /* rysunek na białym podglądzie */
+/* kontrast */
+.kontrast{display:grid;gap:var(--o-4);grid-template-columns:1fr 1fr;align-items:start}
+.kontrast-probka{border-radius:var(--r-m);padding:var(--o-5);border:1px solid var(--nitka);min-height:150px}
+.kontrast-probka strong{display:block;font:400 var(--t-2xl)/1.05 var(--szeryf);margin-bottom:6px}
+.kontrast-probka p{margin:0;font-size:var(--t-s)}
+.ocena{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--o-2)}
+.ocena span{font:500 var(--t-xs)/1 var(--bezszeryf);padding:6px 10px;border-radius:var(--r-pill);background:var(--tiul);color:var(--atrament)}
+.ocena span.ok{background:var(--zielen-tlo);color:var(--zielen)}
+.ocena span.nie{background:var(--tiul);color:var(--blad)}
+.chipy.male{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}
+.chipy.male .chip{min-height:36px}
+/* zapisane */
+.zapisane{display:grid;gap:var(--o-2);margin-top:var(--o-3)}
+.zap{display:grid;grid-template-columns:1fr auto;gap:var(--o-2);align-items:center;padding:var(--o-2) var(--o-2) var(--o-2) var(--o-3);border:1px solid var(--nitka);border-radius:var(--r-m);background:var(--biel)}
+.zap-pas{display:flex;height:20px;border-radius:5px;overflow:hidden;margin-top:4px}
+.zap-pas i{flex:1}
+.zap b{font:500 var(--t-s)/1.2 var(--bezszeryf)}
+.zap button.wczytaj{all:unset;cursor:pointer;display:block;min-height:var(--dotyk);border-radius:var(--r-s)}
+.zap button.wczytaj:focus-visible{box-shadow:var(--fokus)}
+.eksport{display:grid;gap:var(--o-2);grid-template-columns:repeat(3,1fr)}
+.eksport .btn{white-space:normal;text-align:center;line-height:1.15;padding:6px var(--o-3)}
+@media (max-width:899px){.proporcje,.kontrast{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.proporcje,.kontrast{grid-template-columns:1fr}.eksport{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="naglowek">
+<div class="top"><a class="wroc" href="./">Pracownia</a></div>
+<h1>Harmonie kolorów</h1>
+<p class="lead">Wybierz kolor bazowy, a zobaczysz pasujące zestawienia, proporcje 60/30/10 na stroju i czytelność napisów. Gotową paletę wyślesz do Procreate albo Affinity.</p>
+</header>
+
+<div class="uklad">
+<div class="lewa">
+  <section class="card" aria-labelledby="h-baza">
+    <h3 id="h-baza">Kolor bazowy</h3>
+    <div class="baza">
+      <div class="baza-probka" id="bazaProbka"></div>
+      <div>
+        <p class="baza-nazwa" id="bazaNazwa">fuksja</p>
+        <div class="baza-dane" id="bazaDane"></div>
+      </div>
+    </div>
+    <div class="wybor">
+      <label class="pole"><span class="sr">Próbnik</span><input type="color" id="picker" value="#d01f7a" aria-label="Wybierz kolor z próbnika"></label>
+      <label class="pole"><span>HEX</span><input type="text" id="hex" value="#D01F7A" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"></label>
+      <button class="btn alt mala" id="losuj" type="button">Losuj</button>
+    </div>
+    <h3>Z Twoich palet</h3>
+    <div class="seg zawin" id="paletySeg" role="group" aria-label="Palety"></div>
+    <div class="chipy" id="paletaChipy"></div>
+    <p class="male" id="paletaOpis" style="margin-top:var(--o-3)"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-zapis">
+    <h3 id="h-zapis">Zapisz i wyślij</h3>
+    <label class="pole"><span>Nazwa palety</span><input type="text" id="nazwaPalety" maxlength="40" placeholder="np. Kolekcja jesień"></label>
+    <div class="przyciski"><button class="btn mala" id="zapisz" type="button">Zapisz paletę</button></div>
+    <div class="eksport">
+      <button class="btn alt mala" id="doProcreate" type="button">Wyślij do Procreate</button>
+      <button class="btn alt mala" id="doAse" type="button">Wyślij do Affinity</button>
+      <button class="btn alt mala" id="doPng" type="button">Pobierz kartę PNG</button>
+    </div>
+    <div class="przyciski ukryj" id="aplikacjePo" data-aplikacje="procreate,designer"></div>
+    <p class="male" style="margin-top:var(--o-3)">Wysyłasz kolory z bieżącej harmonii. W arkuszu udostępniania wybierz Procreate: paleta od razu trafi do panelu kolorów. Plik .ase wybierz w Affinity Designer, albo zapisz w Plikach i wczytaj przez menu panelu <b>Próbki</b>, polecenie <b>Importuj paletę</b>.</p>
+    <h3>Zapisane palety</h3>
+    <div class="zapisane" id="zapisane"></div>
+  </section>
+</div>
+
+<div class="prawa">
+  <section class="card" aria-labelledby="h-harm">
+    <h3 id="h-harm" style="margin-top:0">Harmonia</h3>
+    <div class="seg zawin" id="harmSeg" role="group" aria-label="Rodzaj harmonii"></div>
+    <p class="harm-opis" id="harmOpis"></p>
+    <div id="harmWynik"></div>
+    <p class="male" style="margin:var(--o-3) 0 0">Dotknij próbki, żeby skopiować HEX. Kąty liczone w OKLCH, więc kolory w harmonii mają podobną jasność odbieraną przez oko, a nie tylko podobne liczby.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-prop">
+    <h3 id="h-prop" style="margin-top:0">Proporcje 60 / 30 / 10</h3>
+    <p class="harm-opis" style="margin-bottom:var(--o-3)">Jeden kolor dominuje, drugi go wspiera, trzeci jest akcentem. Tak samo działa to w stroju: dół, góra i dodatki.</p>
+    <div class="przyciski" style="margin-top:0">
+      <div class="seg" id="dolSeg" role="radiogroup" aria-label="Dół stroju">
+        <button type="button" role="radio" aria-checked="true" data-dol="spodnica">spódnica</button>
+        <button type="button" role="radio" aria-checked="false" data-dol="spodnie">spodnie</button>
+      </div>
+      <button class="btn alt mala" id="zamienRole" type="button">Zamień role</button>
+      <label class="pole" style="min-width:170px"><span class="sr">Karnacja na sylwetce</span>
+        <select id="skora" aria-label="Karnacja na sylwetce"></select></label>
+    </div>
+    <div class="pasek" id="pasek" aria-hidden="true"></div>
+    <div class="legenda" id="legenda"></div>
+    <div class="proporcje" style="margin-top:var(--o-4)">
+      <figure><svg id="flat" viewBox="0 0 300 380" role="img" aria-label="Strój: góra, dół i dodatki"></svg><figcaption>Rysunek płaski</figcaption></figure>
+      <figure><svg id="croquis" viewBox="0 0 200 600" role="img" aria-label="Sylwetka w stroju"></svg><figcaption>Na sylwetce</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-kontr">
+    <h3 id="h-kontr" style="margin-top:0">Kontrast napisu</h3>
+    <p class="harm-opis" style="margin-bottom:var(--o-3)">Na metce, plakacie czy w portfolio napis musi być czytelny. Wybierz tło i kolor tekstu z bieżącej harmonii.</p>
+    <div class="kontrast">
+      <div>
+        <div class="eyebrow">Tło</div>
+        <div class="chipy male" id="kTlo"></div>
+        <div class="eyebrow" style="margin-top:var(--o-4)">Tekst</div>
+        <div class="chipy male" id="kTekst"></div>
+      </div>
+      <div>
+        <div class="kontrast-probka" id="kProbka"><strong>Kolekcja dyplomowa</strong><p>Jedwab, wełna i len — szyte ręcznie w pracowni.</p></div>
+        <div class="wynik" id="kWynik" style="margin-top:var(--o-3)">4,5 : 1</div>
+        <div class="ocena" id="kOcena"></div>
+        <p class="male" id="kRada" style="margin-top:var(--o-2)"></p>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+<footer><span>Pracownia, harmonie kolorów</span><span>Nazwy kolorów pochodzą z własnej listy około 150 polskich nazw.</span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="kolory-nazwy.js"></script>
+<script src="swatches.js"></script>
+<script src="aplikacje.js"></script>
+<script>
+'use strict';
+const K = window.KoloryNazwy;
+const $ = id => document.getElementById(id);
+
+/* ---------- palety z pakietu (5-palety, te same co w Procreate i Affinity) ---------- */
+const PALETY = [
+  {id:'pastele', nazwa:'Pastele', kolory:['#F9D5D3','#F6B8C1','#F2C6DE','#E2C6F0','#C9C5F2','#BCD4F6','#B5E3F0','#B8EBDD','#C8EDC0','#E3F2B8','#F8F1B4','#FBE1B6','#FAD0B1','#EADFD6','#D9E2EA','#F4F1EC']},
+  {id:'jesien', nazwa:'Jesień', kolory:['#7A2E1D','#9C3D1E','#B8541F','#D06F2A','#E0913B','#E9B34F','#C9A13B','#8E8A3A','#5E6B32','#3F4F2A','#6B3A2A','#8B5A3C','#A9764E','#5A2A3A','#7D3B4F','#2F2A26','#D9C2A0','#F1E4CC']},
+  {id:'denim', nazwa:'Denim', kolory:['#DCE6F0','#B7C9DD','#8FA9C7','#6D8DB2','#56779E','#41618A','#324E73','#273F5E','#1D3049','#152337','#9FB0C2','#7D8FA3','#5B6B7D','#C9B48A','#B08A4E','#F2EFE8','#2B2B2B','#8A4B2A']},
+  {id:'neutralne-beze', nazwa:'Neutralne i beże', kolory:['#FBF8F2','#F3EDE2','#E9DFCF','#DDCDB5','#CDB89A','#B9A17F','#A08766','#857053','#6B5A43','#4F4334','#F5F0E6','#E6D9C3','#D2BFA0','#BFA98A','#C9B7A3','#A79583','#8C7B6B','#3A332B']},
+  {id:'kolory-skory', nazwa:'Kolory skóry', kolory:['#FCE6DA','#F8D7C4','#F1C3A6','#E8B08E','#E0A37F','#D49470','#C68863','#B67A55','#A56B4A','#93603F','#7F5236','#6D452D','#5A3925','#4A2E1F','#3B2419','#2E1C14','#E7A9A0','#C77E76','#9E5A55','#6E3D3A']},
+  {id:'szarosci', nazwa:'Szarości', kolory:['#FFFFFF','#F2F2F2','#E0E0E0','#CCCCCC','#B3B3B3','#999999','#808080','#666666','#4D4D4D','#333333','#1F1F1F','#000000']}
+];
+const SKORA = PALETY.find(p => p.id === 'kolory-skory').kolory.slice(0, 16);
+
+const HARMONIE = [
+  {id:'dop', nazwa:'Dopełniające', katy:[0,180], opis:'Kolor i jego przeciwieństwo na kole barw. Najmocniejszy kontrast — dopełniający kolor najlepiej działa jako akcent 10%.'},
+  {id:'roz', nazwa:'Rozszczepione', pelna:'Rozszczepione dopełniające', katy:[0,150,210], opis:'Zamiast przeciwieństwa — jego dwaj sąsiedzi. Kontrast jest wyraźny, ale łagodniejszy niż przy kolorach dopełniających.'},
+  {id:'ana', nazwa:'Analogiczne', katy:[-30,0,30], opis:'Sąsiedzi na kole barw. Spokojne, naturalne zestawienia, jak jesienne liście albo odcienie morza.'},
+  {id:'tri', nazwa:'Triada', katy:[0,120,240], opis:'Trzy kolory co 120°. Żywe i zrównoważone — niech jeden dominuje, a dwa pozostałe go wspierają.'},
+  {id:'tet', nazwa:'Tetrada', katy:[0,90,180,270], opis:'Cztery kolory co 90°. Najwięcej możliwości i najtrudniej o porządek: wybierz jeden kolor główny, resztę daj w małych ilościach.'},
+  {id:'mono', nazwa:'Monochromatyczna', katy:[0], opis:'Jeden kolor w różnej jasności: rozbielenia (tinty) i przyciemnienia. Elegancko i bezpiecznie — zróżnicuj za to faktury tkanin.'}
+];
+
+/* ---------- stan ---------- */
+const LS_PALETY = 'pracownia-kolory-palety', LS_STAN = 'pracownia-kolory-stan';
+const czytaj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const pisz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const stan = Object.assign({baza:'#D01F7A', harm:'tri', paleta:'pastele', dol:'spodnica', role:0, skora:'#E0A37F', tlo:0, tekst:-1}, czytaj(LS_STAN, {}));
+let zapisane = czytaj(LS_PALETY, []);
+const zParam = new URLSearchParams(location.search).get('kolor');
+if (zParam && K.hexNaRgb(zParam)) stan.baza = norm(zParam);
+
+function norm(h){ const r = K.hexNaRgb(h); return r ? K.rgbNaHex(r) : null; }
+const zapiszStan = () => pisz(LS_STAN, stan);
+
+/* ---------- matematyka koloru ---------- */
+function harmonia(hex, id){
+  const [L, C, H] = K.hexNaOklch(hex);
+  const h = HARMONIE.find(x => x.id === id);
+  if (id === 'mono') return mono(hex).kolory;
+  return h.katy.map(d => d === 0 ? hex : K.oklchNaHex(L, C, (H + d + 360) % 360));
+}
+function mieszaj(hex, cel, t){ // w OKLab
+  const a = K.hexNaOklab(hex), b = K.hexNaOklab(cel);
+  return K.oklabNaHex(a.map((v, i) => v + (b[i] - v) * t));
+}
+function mono(hex){
+  const tinty = [0.82, 0.64, 0.45, 0.24].map(t => mieszaj(hex, '#FFFFFF', t));
+  const cienie = [0.22, 0.42, 0.6, 0.76].map(t => mieszaj(hex, '#000000', t));
+  return {tinty, cienie, kolory:[...tinty, hex, ...cienie]};
+}
+function luminancja(hex){
+  const lin = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const [r, g, b] = K.hexNaRgb(hex).map(lin);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function kontrast(a, b){
+  const x = luminancja(a), y = luminancja(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+const naTle = hex => kontrast(hex, '#FFFFFF') >= kontrast(hex, '#1A0A12') ? '#FFFFFF' : '#1A0A12';
+const fmt = (n, d = 1) => n.toFixed(d).replace('.', ',');
+
+/* ---------- toast ---------- */
+let tTimer;
+function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tTimer); tTimer = setTimeout(() => e.classList.remove('on'), 2200); }
+async function kopiuj(hex){
+  try { await navigator.clipboard.writeText(hex); toast('Skopiowano ' + hex); }
+  catch (e) { toast(hex); }
+}
+
+/* ---------- kolor bazowy ---------- */
+function ustawBaze(hex, zrodlo){
+  hex = norm(hex); if (!hex) return;
+  stan.baza = hex; zapiszStan();
+  if (zrodlo !== 'picker') $('picker').value = hex.toLowerCase();
+  if (zrodlo !== 'hex') $('hex').value = hex;
+  rysujWszystko();
+}
+function rysujBaze(){
+  const hex = stan.baza, n = K.najblizszy(hex), [L, C, H] = K.hexNaOklch(hex);
+  $('bazaProbka').style.background = hex;
+  $('bazaNazwa').textContent = n.nazwa;
+  $('bazaNazwa').textContent = (n.dE < 0.03 ? '' : '≈ ') + n.nazwa;
+  $('bazaDane').innerHTML = `${hex}, OKLCH ${fmt(L * 100, 0)}% ${fmt(C, 3)} ${fmt(H, 0)}°<br>po angielsku ${n.en}, po francusku ${n.fr}`;
+  document.querySelectorAll('#paletaChipy .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.hex === hex));
+}
+
+/* ---------- palety ---------- */
+function rysujPaletySeg(){
+  const seg = $('paletySeg'); seg.innerHTML = '';
+  const zrodla = [...PALETY.map(p => ({id:p.id, nazwa:p.nazwa})), ...(zapisane.length ? [{id:'zapisane', nazwa:'Zapisane'}] : [])];
+  if (!zrodla.some(z => z.id === stan.paleta)) stan.paleta = 'pastele';
+  zrodla.forEach(z => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = z.nazwa;
+    b.setAttribute('aria-pressed', z.id === stan.paleta);
+    b.onclick = () => { stan.paleta = z.id; zapiszStan(); rysujPaletySeg(); rysujPalete(); };
+    seg.appendChild(b);
+  });
+}
+function rysujPalete(){
+  const box = $('paletaChipy'); box.innerHTML = '';
+  let kolory, opis;
+  if (stan.paleta === 'zapisane'){ kolory = [...new Set(zapisane.flatMap(z => z.kolory))]; opis = 'Kolory ze wszystkich zapisanych palet.'; }
+  else { const p = PALETY.find(x => x.id === stan.paleta); kolory = p.kolory; opis = `Paleta „${p.nazwa}” z Twojego pakietu (${p.kolory.length} kolorów). Dotknij koloru, żeby zrobić z niego bazowy.`; }
+  kolory.forEach(hex => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.style.background = hex; b.dataset.hex = hex;
+    const n = K.najblizszy(hex); b.title = n.nazwa + ' ' + hex; b.setAttribute('aria-label', `${n.nazwa}, ${hex}`);
+    b.setAttribute('aria-pressed', hex === stan.baza);
+    b.onclick = () => ustawBaze(hex);
+    box.appendChild(b);
+  });
+  $('paletaOpis').textContent = opis;
+}
+
+/* ---------- harmonie ---------- */
+function rysujHarmSeg(){
+  const seg = $('harmSeg'); seg.innerHTML = '';
+  HARMONIE.forEach(h => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = h.nazwa;
+    b.setAttribute('aria-pressed', h.id === stan.harm);
+    b.onclick = () => { stan.harm = h.id; stan.role = 0; zapiszStan(); rysujHarmSeg(); rysujWszystko(); };
+    seg.appendChild(b);
+  });
+}
+function probka(hex, etykieta){
+  const n = K.najblizszy(hex);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'probka';
+  b.innerHTML = `<span class="p-kolor" style="background:${hex}"></span><span class="p-opis">${etykieta ? `<i>${etykieta}</i>` : ''}<b>${n.dE < 0.07 ? '' : '≈ '}${n.nazwa}</b><small>${hex}</small></span>`;
+  b.setAttribute('aria-label', `${n.nazwa}, ${hex}. Kopiuj`);
+  b.onclick = () => kopiuj(hex);
+  return b;
+}
+function rysujHarmonie(){
+  const h = HARMONIE.find(x => x.id === stan.harm), box = $('harmWynik');
+  $('harmOpis').textContent = h.opis; box.innerHTML = '';
+  const [, C] = K.hexNaOklch(stan.baza);
+  if (C < 0.03 && h.id !== 'mono'){
+    const u = document.createElement('p'); u.className = 'uwaga cicha';
+    u.innerHTML = '<b>Kolor bazowy jest prawie szary,</b> więc obrót po kole barw niewiele zmienia. Do szarości, beży i czerni najlepiej pasuje harmonia monochromatyczna albo jeden mocny akcent.';
+    box.appendChild(u);
+  }
+  if (h.id === 'mono'){
+    const m = mono(stan.baza);
+    const w = document.createElement('div'); w.className = 'mono-wiersz';
+    m.kolory.forEach((hex, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.style.background = hex; if (i === 4) b.className = 'baz';
+      const n = K.najblizszy(hex); b.title = n.nazwa + ' ' + hex; b.setAttribute('aria-label', `${n.nazwa}, ${hex}. Kopiuj`);
+      b.onclick = () => kopiuj(hex); w.appendChild(b);
+    });
+    box.appendChild(w);
+    const pd = document.createElement('div'); pd.className = 'mono-podpis'; pd.innerHTML = '<span>rozbielenia (z bielą)</span><span>bazowy</span><span>przyciemnienia (z czernią)</span>';
+    box.appendChild(pd);
+    const p = document.createElement('div'); p.className = 'probki';
+    [m.tinty[0], m.tinty[2], stan.baza, m.cienie[1], m.cienie[3]].forEach((hex, i) => p.appendChild(probka(hex, i === 2 ? 'bazowy' : '')));
+    box.appendChild(p);
+  } else {
+    const p = document.createElement('div'); p.className = 'probki';
+    harmonia(stan.baza, h.id).forEach((hex, i) => {
+      const kat = h.katy[i];
+      const k = kat > 180 ? kat - 360 : kat;
+      p.appendChild(probka(hex, k === 0 ? 'bazowy' : (k > 0 ? '+' : '−') + Math.abs(k) + '°'));
+    });
+    box.appendChild(p);
+  }
+}
+function biezacaPaleta(){ return harmonia(stan.baza, stan.harm); }
+
+/* ---------- 60/30/10 ---------- */
+const PERM = [[0,1,2],[1,0,2],[0,2,1],[2,0,1],[1,2,0],[2,1,0]];
+function trojka(){
+  const h = stan.harm, k = harmonia(stan.baza, h);
+  if (h === 'mono'){ const m = mono(stan.baza); return [stan.baza, m.tinty[1], m.cienie[2]]; }
+  if (h === 'dop') return [k[0], mieszaj(k[0], '#FFFFFF', .7), k[1]];
+  if (h === 'ana') return [k[1], k[0], k[2]];
+  return k.slice(0, 3);
+}
+function role(){ const t = trojka(), p = PERM[stan.role % 6]; return {d60:t[p[0]], d30:t[p[1]], d10:t[p[2]]}; }
+const ciemniej = (hex, t = .18) => mieszaj(hex, '#000000', t);
+
+function svgFlat(r){
+  const spodnica = stan.dol === 'spodnica';
+  const dol = spodnica
+    ? `<path d="M108 196 L192 196 L222 352 Q150 366 78 352 Z" fill="${r.d60}"/><path class="kontur" d="M108 196 L192 196 L222 352 Q150 366 78 352 Z M108 208 L192 208 M150 208 L150 226 M128 240 Q124 300 118 354 M172 240 Q176 300 182 354"/>`
+    : `<path d="M110 196 L190 196 L198 360 L160 360 L150 250 L140 360 L102 360 Z" fill="${r.d60}"/><path class="kontur" d="M110 196 L190 196 L198 360 L160 360 L150 250 L140 360 L102 360 Z M110 208 L190 208 M150 208 L150 250 M118 222 Q130 232 140 222 M182 222 Q170 232 160 222"/>`;
+  return `
+  <rect x="0" y="0" width="300" height="380" fill="none"/>
+  <path d="M118 22 Q150 40 182 22 L222 38 L252 96 L226 108 L206 80 L206 178 L94 178 L94 80 L74 108 L48 96 L78 38 Z" fill="${r.d30}"/>
+  <path class="kontur" d="M118 22 Q150 40 182 22 L222 38 L252 96 L226 108 L206 80 L206 178 L94 178 L94 80 L74 108 L48 96 L78 38 Z M118 22 Q150 52 182 22 M150 44 L150 178"/>
+  <circle cx="150" cy="70" r="2.5" fill="${ciemniej(r.d30, .35)}"/><circle cx="150" cy="104" r="2.5" fill="${ciemniej(r.d30, .35)}"/><circle cx="150" cy="138" r="2.5" fill="${ciemniej(r.d30, .35)}"/>
+  ${dol}
+  <path class="kontur" d="M238 224 Q238 190 262 190 Q286 190 286 224" style="stroke-width:3;opacity:.9;stroke:${ciemniej(r.d10, .3)}"/>
+  <rect x="230" y="222" width="64" height="50" rx="9" fill="${r.d10}"/><rect class="kontur" x="230" y="222" width="64" height="50" rx="9"/>
+  <path class="kontur" d="M230 238 L294 238"/>
+  <path d="M16 330 Q16 312 34 312 L52 312 Q58 326 70 330 L70 344 L16 344 Z" fill="${r.d10}"/><path class="kontur" d="M16 330 Q16 312 34 312 L52 312 Q58 326 70 330 L70 344 L16 344 Z"/>
+  <path d="M14 290 Q14 272 32 272 L50 272 Q56 286 68 290 L68 304 L14 304 Z" fill="${r.d10}"/><path class="kontur" d="M14 290 Q14 272 32 272 L50 272 Q56 286 68 290 L68 304 L14 304 Z"/>`;
+}
+function svgCroquis(r){
+  const s = stan.skora, s2 = ciemniej(s, .12), spodnica = stan.dol === 'spodnica';
+  const nogi = `
+    <path d="M80 250 L100 252 L97 400 L93 540 L84 540 L80 400 Z" fill="${s}"/>
+    <path d="M120 250 L100 252 L103 400 L107 540 L116 540 L120 400 Z" fill="${s2}"/>`;
+  const dol = spodnica
+    ? `<path d="M80 172 L120 172 L150 404 Q100 418 50 404 Z" fill="${r.d60}"/><path class="kontur" d="M80 172 L120 172 L150 404 Q100 418 50 404 Z M90 232 Q86 320 80 410 M110 232 Q114 320 120 410"/>`
+    : `<path d="M79 172 L121 172 L130 250 L124 538 L104 538 L100 262 L96 538 L76 538 L70 250 Z" fill="${r.d60}"/><path class="kontur" d="M79 172 L121 172 L130 250 L124 538 L104 538 L100 262 L96 538 L76 538 L70 250 Z"/>`;
+  return `
+  ${nogi}
+  <path d="M84 538 Q80 556 86 562 L100 562 L97 540 Z" fill="${r.d10}"/><path d="M116 538 Q120 556 114 562 L100 562 L103 540 Z" fill="${ciemniej(r.d10, .1)}"/>
+  <path class="kontur" d="M84 538 Q80 556 86 562 L100 562 L97 540 Z M116 538 Q120 556 114 562 L100 562 L103 540 Z"/>
+  <path d="M62 94 Q48 150 44 200 Q42 240 40 282 L50 284 Q54 240 58 204 Q64 160 72 120 Z" fill="${s2}"/>
+  <path d="M138 94 Q152 150 156 200 Q158 240 160 282 L150 284 Q146 240 142 204 Q136 160 128 120 Z" fill="${s2}"/>
+  <ellipse cx="45" cy="292" rx="7" ry="12" fill="${s}"/><ellipse cx="155" cy="292" rx="7" ry="12" fill="${s}"/>
+  <rect x="92" y="58" width="16" height="30" fill="${s2}"/>
+  <ellipse cx="100" cy="38" rx="21" ry="27" fill="${s}"/>
+  <path d="M79 36 Q78 8 100 8 Q124 8 122 38 Q118 20 100 18 Q84 20 79 36 Z" fill="${ciemniej(s, .6)}"/>
+  ${dol}
+  <path d="M90 84 Q100 92 110 84 L138 92 Q150 104 150 132 L132 136 L126 116 L122 180 L78 180 L74 116 L68 136 L50 132 Q50 104 62 92 Z" fill="${r.d30}"/>
+  <path class="kontur" d="M90 84 Q100 92 110 84 L138 92 Q150 104 150 132 L132 136 L126 116 L122 180 L78 180 L74 116 L68 136 L50 132 Q50 104 62 92 Z M90 84 Q100 100 110 84"/>
+  <path class="kontur" d="M128 96 L84 196" style="stroke:${ciemniej(r.d10, .25)};stroke-width:2.4;opacity:1"/>
+  <rect x="70" y="190" width="34" height="28" rx="6" fill="${r.d10}"/><rect class="kontur" x="70" y="190" width="34" height="28" rx="6"/>`;
+}
+function rysujProporcje(){
+  const r = role();
+  $('flat').innerHTML = svgFlat(r); $('croquis').innerHTML = svgCroquis(r);
+  $('pasek').innerHTML = `<i style="flex:60;background:${r.d60}"></i><i style="flex:30;background:${r.d30}"></i><i style="flex:10;background:${r.d10}"></i>`;
+  const n = h => K.najblizszy(h).nazwa;
+  $('legenda').innerHTML = [['60%', stan.dol === 'spodnica' ? 'spódnica' : 'spodnie', r.d60], ['30%', 'góra', r.d30], ['10%', 'torebka i buty', r.d10]]
+    .map(([p, co, h]) => `<div><i style="background:${h}"></i><span><b>${p}, ${co}</b><br>${n(h)}</span></div>`).join('');
+  document.querySelectorAll('#dolSeg button').forEach(b => b.setAttribute('aria-checked', b.dataset.dol === stan.dol));
+}
+
+/* ---------- kontrast ---------- */
+function kandydaci(){ return [...new Set([...biezacaPaleta(), '#FFFFFF', '#111111'])]; }
+function rysujKontrast(){
+  const k = kandydaci();
+  if (stan.tlo >= k.length) stan.tlo = 0;
+  const tlo = k[stan.tlo];
+  let tekst = stan.tekst >= 0 && stan.tekst < k.length && stan.tekst !== stan.tlo ? k[stan.tekst] : null;
+  if (!tekst){ // automatycznie: najlepiej czytelny kolor z palety
+    tekst = k.filter(h => h !== tlo).sort((a, b) => kontrast(b, tlo) - kontrast(a, tlo))[0];
+  }
+  const rysujChipy = (box, wybrany, klik) => {
+    box.innerHTML = '';
+    k.forEach((hex, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.style.background = hex;
+      b.setAttribute('aria-pressed', hex === wybrany); b.setAttribute('aria-label', K.najblizszy(hex).nazwa + ' ' + hex); b.title = hex;
+      b.onclick = () => klik(i); box.appendChild(b);
+    });
+  };
+  rysujChipy($('kTlo'), tlo, i => { stan.tlo = i; if (stan.tekst === i) stan.tekst = -1; zapiszStan(); rysujKontrast(); });
+  rysujChipy($('kTekst'), tekst, i => { stan.tekst = i; zapiszStan(); rysujKontrast(); });
+  const pr = $('kProbka'); pr.style.background = tlo; pr.style.color = tekst;
+  const c = kontrast(tlo, tekst);
+  $('kWynik').textContent = fmt(c, 2) + ' : 1';
+  const t = [[c >= 4.5, 'tekst AA'], [c >= 7, 'tekst AAA'], [c >= 3, 'duży napis AA']];
+  $('kOcena').innerHTML = t.map(([ok, s]) => `<span class="${ok ? 'ok' : 'nie'}">${ok ? '✓' : '✗'} ${s}</span>`).join('');
+  $('kRada').textContent = c >= 7 ? 'Świetnie czytelne, nawet drobnym drukiem na metce.'
+    : c >= 4.5 ? 'Czytelne dla zwykłego tekstu.'
+    : c >= 3 ? 'Wystarczy na duże nagłówki i logo, za słabe na drobny tekst.'
+    : 'Za mały kontrast — napis zginie. Wybierz jaśniejszy albo ciemniejszy kolor tekstu.';
+}
+
+/* ---------- eksport: wspólny swatches.js (zip STORE + CRC32, .ase) i aplikacje.js (arkusz udostępniania) ---------- */
+const plikSwatches = (nazwa, kolory) => Swatches.swatchesBlob(nazwa, kolory);
+const plikAse = kolory => Swatches.aseBlob(kolory.map(hex => ({hex, nazwa: hex + ' ' + K.najblizszy(hex).nazwa})));
+async function wyslij(blob, plik, ok){
+  const arkusz = await Aplikacje.wyslij(blob, plik);
+  $('aplikacjePo').classList.remove('ukryj');
+  toast(arkusz ? ok : 'Pobrano ' + plik);
+}
+async function kartaPng(nazwa, kolory){
+  if (document.fonts && document.fonts.load){ try { await Promise.all([document.fonts.load('italic 72px "Bodoni Moda"'), document.fonts.load('500 28px Jost')]); } catch (e) {} }
+  const n = kolory.length, kol = n <= 4 ? n : Math.ceil(n / 2), rz = n <= 4 ? 1 : 2;
+  const W = 1600, pad = 90, gap = 24, top = 250, cw = (W - pad * 2 - gap * (kol - 1)) / kol, chh = 360, H = top + rz * (chh + 130) + (rz - 1) * gap + 90;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#FFFAFC'; x.fillRect(0, 0, W, H);
+  const g = x.createLinearGradient(0, 0, W, 0); ['#8A0B45','#D43C7C','#EC7FAD','#AC1155','#DD5A93','#920D4B'].forEach((k, i, a) => g.addColorStop(i / (a.length - 1), k));
+  x.fillStyle = g; x.fillRect(0, 0, W, 14);
+  x.fillStyle = '#2B0D1E'; x.font = 'italic 400 76px "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif'; x.textBaseline = 'alphabetic';
+  x.fillText(nazwa, pad, 150);
+  x.fillStyle = '#74495E'; x.font = '500 28px Jost, "Avenir Next", system-ui, sans-serif';
+  x.fillText(HARMONIE.find(h => h.id === stan.harm).pelna || HARMONIE.find(h => h.id === stan.harm).nazwa, pad, 200);
+  kolory.forEach((hex, i) => {
+    const cx = pad + (i % kol) * (cw + gap), cy = top + Math.floor(i / kol) * (chh + 130 + gap);
+    x.fillStyle = hex; x.beginPath(); x.roundRect(cx, cy, cw, chh, 18); x.fill();
+    x.strokeStyle = 'rgba(43,13,30,.12)'; x.lineWidth = 2; x.stroke();
+    const nm = K.najblizszy(hex);
+    x.fillStyle = '#2B0D1E'; x.font = `500 ${cw < 200 ? 24 : 30}px Jost, system-ui, sans-serif`;
+    x.fillText(nm.nazwa, cx + 4, cy + chh + 48, cw - 8);
+    x.fillStyle = '#74495E'; x.font = `400 ${cw < 200 ? 20 : 24}px Jost, system-ui, sans-serif`;
+    x.fillText(hex, cx + 4, cy + chh + 86, cw - 8);
+  });
+  x.fillStyle = '#B0125B'; x.font = '500 22px Jost, system-ui, sans-serif'; x.textAlign = 'right';
+  x.font = 'italic 400 34px "Bodoni Moda", Georgia, serif'; x.fillText('Pracownia', W - pad, H - 40);
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+function pobierz(blob, plik){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = plik;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'paleta';
+function domyslnaNazwa(){
+  const h = HARMONIE.find(x => x.id === stan.harm);
+  const n = K.najblizszy(stan.baza).nazwa; return n[0].toUpperCase() + n.slice(1) + ', ' + h.nazwa.toLowerCase();
+}
+const nazwaWpisana = () => $('nazwaPalety').value.trim() || domyslnaNazwa();
+
+/* ---------- zapisane palety ---------- */
+function rysujZapisane(){
+  const box = $('zapisane'); box.innerHTML = '';
+  if (!zapisane.length){ box.innerHTML = '<p class="male" style="margin:0">Jeszcze nic. Zapisane palety zostają na tym iPadzie.</p>'; return; }
+  zapisane.forEach((z, i) => {
+    const w = document.createElement('div'); w.className = 'zap';
+    w.innerHTML = `<button class="wczytaj" type="button"><b></b><div class="zap-pas">${z.kolory.map(h => `<i style="background:${h}"></i>`).join('')}</div></button>
+      <span style="display:flex;gap:2px"><button class="btn cichy mala" type="button" data-a="sw">Wyślij do Procreate</button><button class="btn cichy mala" type="button" data-a="usun">Usuń</button></span>`;
+    w.querySelector('b').textContent = z.nazwa;
+    w.querySelector('.wczytaj').onclick = () => { stan.harm = z.harm || stan.harm; zapiszStan(); rysujHarmSeg(); $('nazwaPalety').value = z.nazwa; ustawBaze(z.baza || z.kolory[0]); toast('Wczytano „' + z.nazwa + '”'); };
+    w.querySelector('[data-a=sw]').onclick = () => wyslij(plikSwatches(z.nazwa, z.kolory), slug(z.nazwa) + '.swatches', 'Wysłano do Procreate');
+    w.querySelector('[data-a=usun]').onclick = () => { if (confirm('Usunąć paletę „' + z.nazwa + '”?')){ zapisane.splice(i, 1); pisz(LS_PALETY, zapisane); rysujZapisane(); rysujPaletySeg(); rysujPalete(); } };
+    box.appendChild(w);
+  });
+}
+$('zapisz').onclick = () => {
+  const nazwa = nazwaWpisana();
+  const wpis = {nazwa, baza:stan.baza, harm:stan.harm, kolory:biezacaPaleta(), data:new Date().toISOString().slice(0, 10)};
+  const j = zapisane.findIndex(z => z.nazwa === nazwa);
+  if (j >= 0) zapisane[j] = wpis; else zapisane.unshift(wpis);
+  pisz(LS_PALETY, zapisane); rysujZapisane(); rysujPaletySeg(); toast('Zapisano paletę „' + nazwa + '”');
+};
+$('doProcreate').onclick = () => { const n = nazwaWpisana(); wyslij(plikSwatches(n, biezacaPaleta()), slug(n) + '.swatches', 'Wysłano do Procreate'); };
+$('doAse').onclick = () => { const n = nazwaWpisana(); wyslij(plikAse(biezacaPaleta()), slug(n) + '.ase', 'Wysłano do Affinity'); };
+$('doPng').onclick = async () => { const n = nazwaWpisana(); pobierz(await kartaPng(n, biezacaPaleta()), slug(n) + '.png'); toast('Pobrano kartę PNG'); };
+
+/* ---------- zdarzenia ---------- */
+$('picker').addEventListener('input', e => ustawBaze(e.target.value, 'picker'));
+$('hex').addEventListener('input', e => { let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) ustawBaze(v, 'hex'); });
+$('hex').addEventListener('blur', e => { e.target.value = stan.baza; });
+$('losuj').onclick = () => { const k = K.lista[Math.floor(Math.random() * K.lista.length)]; ustawBaze(k.hex); };
+$('zamienRole').onclick = () => { stan.role = (stan.role + 1) % 6; zapiszStan(); rysujProporcje(); };
+document.querySelectorAll('#dolSeg button').forEach(b => b.onclick = () => { stan.dol = b.dataset.dol; zapiszStan(); rysujProporcje(); });
+(() => {
+  const s = $('skora');
+  SKORA.forEach((h, i) => { const o = document.createElement('option'); o.value = h; o.textContent = 'Karnacja ' + (i + 1) + ' z 16'; s.appendChild(o); });
+  if (!SKORA.includes(stan.skora)) stan.skora = SKORA[4];
+  s.value = stan.skora;
+  s.onchange = () => { stan.skora = s.value; zapiszStan(); rysujProporcje(); };
+})();
+
+function rysujWszystko(){ rysujBaze(); rysujHarmonie(); rysujProporcje(); rysujKontrast(); }
+$('picker').value = stan.baza.toLowerCase(); $('hex').value = stan.baza;
+rysujPaletySeg(); rysujPalete(); rysujHarmSeg(); rysujZapisane(); rysujWszystko();
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

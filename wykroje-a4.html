@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wykrój na A4</title>
+<meta name="description" content="Wykrój w PDF w dużym formacie (A0, plotter, copy shop) podzielony na kartki A4 albo Letter do druku w domu, w skali 1:1.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* układ specyficzny dla narzędzia */
+.ust h3{margin:var(--o-5) 0 var(--o-2)}
+.ust h3:first-of-type{margin-top:var(--o-5)}
+.ust .seg{display:flex}
+.opcje{display:grid;gap:2px;margin:0}
+.opcja{display:flex;align-items:center;gap:var(--o-3);min-height:var(--dotyk);font-size:var(--t-s);cursor:pointer}
+.opcja input{flex:none}
+.opcja small{display:block;color:var(--atrament-2);font-size:var(--t-xs);line-height:1.35}
+.opcja.wyl{opacity:.5;cursor:not-allowed}
+.plik{display:flex;justify-content:space-between;align-items:center;gap:var(--o-3);margin-top:var(--o-3);font-size:var(--t-s)}
+.plik b{font-weight:500;overflow-wrap:anywhere}
+.strony{display:grid;gap:2px}
+.strony .opcja{justify-content:flex-start}
+.podsum{display:flex;align-items:baseline;gap:var(--o-3);flex-wrap:wrap}
+.podsum .wynik{font-size:var(--t-3xl);line-height:1}
+.podsum p{margin:0}
+.mapa{margin-top:var(--o-5)}
+.mapa h3{margin:0 0 var(--o-1)}
+.mapa svg{display:block;width:100%;height:auto;max-height:72vh;background:#fff;border:1px solid var(--nitka);border-radius:var(--r-s);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.mapa .k{cursor:pointer}
+.mapa .strona{fill:#fff;stroke:var(--nitka-mocna);stroke-width:1;vector-effect:non-scaling-stroke}
+.mapa .k .pole{fill:transparent;stroke:var(--fuksja);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.mapa .k .plakietka{fill:var(--fuksja)}
+.mapa .k text{fill:var(--na-fuksji);font-family:var(--bezszeryf);font-weight:500;text-anchor:middle;dominant-baseline:central}
+.mapa .k.off .pole{stroke:var(--nitka-mocna)}
+.mapa .k.off .plakietka{fill:var(--atrament-2)}
+.mapa .k.off text{fill:var(--biel)}
+.mapa .kreska{stroke:var(--nitka-mocna)}
+.mapa .k:focus-visible{outline:none;box-shadow:none}
+.mapa .k:focus-visible .pole{stroke-width:4}
+.legenda{display:flex;gap:var(--o-4);flex-wrap:wrap;margin-top:var(--o-2);font-size:var(--t-xs);color:var(--atrament-2)}
+.legenda i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;border:1.5px solid var(--fuksja);border-radius:2px;background:#fff}
+.legenda i.off{border-color:var(--nitka-mocna);background:repeating-linear-gradient(45deg,#fff 0 3px,var(--nitka-mocna) 3px 4px)}
+.postep{margin:var(--o-4) 0 var(--o-2)}
+.kroki{padding-left:22px;margin:var(--o-2) 0 0}
+.kroki li{margin:var(--o-1) 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="naglowek">
+  <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+  <h1>Wykrój na A4</h1>
+  <p class="lead">Wybierz wykrój w PDF w dużym formacie, na przykład A0 albo plik do punktu ksero. Dostaniesz PDF na kartki A4 do druku w domu, w skali 1:1, z mapą składania i kwadratem kontrolnym.</p>
+</header>
+
+<div class="uklad">
+  <div class="card ust">
+    <label class="drop" id="drop">Dotknij, aby wybrać wykrój w PDF<small>Plik zostaje na tym urządzeniu, nic nie jest wysyłane</small>
+      <input type="file" id="plik" accept="application/pdf,.pdf"></label>
+    <div class="plik ukryj" id="plikInfo"><span><b id="plikNazwa"></b><br><span class="male" id="plikOpis"></span></span>
+      <button class="btn cichy mala" id="zmien" type="button">Zmień plik</button></div>
+
+    <div id="stronyBlok" class="ukryj">
+      <h3>Strony z pliku</h3>
+      <div class="strony" id="strony"></div>
+    </div>
+
+    <h3>Papier</h3>
+    <div class="seg" role="group" aria-label="Papier" id="papier">
+      <button type="button" data-v="a4" aria-pressed="true">A4</button><button type="button" data-v="letter" aria-pressed="false">US Letter</button>
+    </div>
+
+    <h3>Kartka</h3>
+    <div class="seg" role="group" aria-label="Ułożenie kartki" id="orient">
+      <button type="button" data-v="auto" aria-pressed="true">Dobierz sama</button><button type="button" data-v="p" aria-pressed="false">Pionowo</button><button type="button" data-v="l" aria-pressed="false">Poziomo</button>
+    </div>
+
+    <h3>Odstępy</h3>
+    <div class="pola">
+      <label class="pole"><span>Margines drukarki</span><input type="number" id="margines" value="10" min="0" max="30" step="1" inputmode="decimal">mm od brzegu kartki</label>
+      <label class="pole"><span>Zakładka</span><input type="number" id="zakladka" value="10" min="0" max="40" step="1" inputmode="decimal">mm do sklejenia kartek</label>
+    </div>
+
+    <h3>Na kartkach</h3>
+    <div class="opcje">
+      <label class="opcja"><input type="checkbox" id="oEtykiety" checked><span>Oznaczenia kartek<small>Rząd literą, kolumna liczbą: A1, A2, B1</small></span></label>
+      <label class="opcja"><input type="checkbox" id="oZnaczniki" checked><span>Znaczniki do sklejania<small>Linie cięcia i sklejania, połówki rombów</small></span></label>
+      <label class="opcja"><input type="checkbox" id="oInstrukcja" checked><span>Strona z instrukcją<small>Kwadrat kontrolny 10 cm i 2 cale</small></span></label>
+      <label class="opcja"><input type="checkbox" id="oMapa" checked><span>Mapa składania<small>Cały wykrój z siatką kartek</small></span></label>
+      <label class="opcja" id="oPusteL"><input type="checkbox" id="oPuste" checked><span>Pomijaj puste kartki<small id="oPusteOpis">Kartki bez linii wykroju nie trafią do PDF</small></span></label>
+    </div>
+  </div>
+
+  <div>
+    <div class="pusto" id="pusto"><strong>Tu pojawi się mapa kartek</strong>Najpierw wybierz wykrój w PDF.</div>
+
+    <div id="wynik" class="ukryj">
+      <div class="card">
+        <div class="podsum"><span class="wynik" id="ileKartek">0</span><p id="ileOpis"></p></div>
+        <p class="male" id="ileSzczegoly" style="margin-top:var(--o-2)"></p>
+        <div id="mapy"></div>
+        <div class="legenda"><span><i></i>Drukuje się</span><span><i class="off"></i>Pominięta</span></div>
+        <p class="male" style="margin-top:var(--o-2)">Dotknij kartki na mapie, żeby ją pominąć albo przywrócić.</p>
+
+        <div class="postep ukryj" id="postep">
+          <div class="tasma" id="tasma" style="--wartosc:0;--dzialki:10" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Przygotowanie PDF">
+            <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>2</i><i>4</i><i>6</i><i>8</i><i>10</i></span>
+            <span class="tasma-szpilka" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="przyciski">
+          <button class="btn" id="przygotuj" type="button">Przygotuj PDF</button>
+          <button class="btn ukryj" id="udostepnij" type="button">Udostępnij PDF</button>
+          <button class="btn alt ukryj" id="pobierz" type="button">Pobierz PDF</button>
+        </div>
+        <p class="male" id="gotowe"></p>
+        <div class="przyciski ukryj" id="aplikacje" data-aplikacje="pliki,goodnotes"></div>
+      </div>
+    </div>
+
+    <div class="uwaga"><b>Drukuj w skali 100%.</b> W oknie drukowania wybierz „Rzeczywisty rozmiar” albo skalę 100%, bez dopasowania do strony. Najpierw wydrukuj tylko stronę 1 i zmierz kwadrat kontrolny: musi mieć 10 cm.</div>
+    <div class="card">
+      <h3 style="margin-top:0">Jak skleić kartki</h3>
+      <ol class="kroki">
+        <li>Przytnij każdą kartkę wzdłuż linii ciągłej po prawej i na dole.</li>
+        <li>Nałóż ją na kartkę obok aż do linii przerywanej, tak żeby połówki rombów złożyły się w całość.</li>
+        <li>Sklej taśmą najpierw rzędy (A1, A2, A3), potem rzędy ze sobą (A z B).</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<footer><span>Pracownia</span><span>Pliki nie opuszczają urządzenia</span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const PDFLIB_SRC = 'vendor/pdf-lib-2.11.1/pdf-lib.min.js';
+const PDFJS_SRC = 'vendor/pdfjs-6.5.438/pdf.min.mjs';
+const PDFJS_WORKER = 'vendor/pdfjs-6.5.438/pdf.worker.min.mjs';
+
+const MM = 72 / 25.4;
+const PAPIER = {a4: {w: 210 * MM, h: 297 * MM, nazwa: 'A4'}, letter: {w: 612, h: 792, nazwa: 'Letter'}};
+const $ = id => document.getElementById(id);
+
+const stan = {
+  bajty: null, nazwa: '', haslo: undefined,
+  strony: [],            // {nr, W, H (bez obrotu), rot, box, Wv, Hv, wlacz, tusz, tuszW, tuszH, miniatura, zmiany:Map}
+  papier: 'a4', orient: 'auto', wynikPdf: null, wynikNazwa: ''
+};
+
+/* ---------- pomocnicze ---------- */
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
+function liczba(v, d = 0) { return Number(v).toLocaleString('pl-PL', {maximumFractionDigits: d, minimumFractionDigits: 0}); }
+function odm(n, jeden, kilka, wiele) { const d = n % 10, s = n % 100; return n + ' ' + (n === 1 ? jeden : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? kilka : wiele); }
+function kartki(n) { const d = n % 10, s = n % 100; if (n === 1) return 'kartka'; if (d >= 2 && d <= 4 && !(s >= 12 && s <= 14)) return 'kartki'; return 'kartek'; }
+function wiersz(r) { let s = ''; r++; while (r > 0) { const m = (r - 1) % 26; s = String.fromCharCode(65 + m) + s; r = Math.floor((r - 1) / 26); } return s; }
+function format(wmm, hmm) {
+  const a = Math.min(wmm, hmm), b = Math.max(wmm, hmm);
+  const iso = [['A0', 841, 1189], ['A1', 594, 841], ['A2', 420, 594], ['A3', 297, 420], ['A4', 210, 297], ['B0', 1000, 1414], ['B1', 707, 1000]];
+  for (const [n, x, y] of iso) if (Math.abs(a - x) <= 3 && Math.abs(b - y) <= 3) return n;
+  return '';
+}
+function opisStrony(s) { const w = s.Wv / MM, h = s.Hv / MM, f = format(w, h); return (f ? f + ', ' : '') + liczba(w) + ' × ' + liczba(h) + ' mm'; }
+function wczytajSkrypt(src) {
+  return new Promise((ok, zle) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => zle(new Error('skrypt')); document.head.appendChild(s); });
+}
+let pdfLibGotowy = null;
+function pdfLib() { if (!pdfLibGotowy) pdfLibGotowy = window.PDFLib ? Promise.resolve() : wczytajSkrypt(PDFLIB_SRC); return pdfLibGotowy.then(() => window.PDFLib); }
+let pdfjsGotowy = null;
+function pdfjs() {
+  if (!pdfjsGotowy) pdfjsGotowy = import('./' + PDFJS_SRC).then(m => { m.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; return m; });
+  return pdfjsGotowy;
+}
+function ustawienia() {
+  const mm = id => Math.max(0, parseFloat(String($(id).value).replace(',', '.')) || 0);
+  return {
+    papier: stan.papier, orient: stan.orient,
+    m: Math.min(mm('margines'), 30) * MM, ov: Math.min(mm('zakladka'), 40) * MM,
+    etykiety: $('oEtykiety').checked, znaczniki: $('oZnaczniki').checked,
+    instrukcja: $('oInstrukcja').checked, mapa: $('oMapa').checked, puste: $('oPuste').checked && !$('oPuste').disabled
+  };
+}
+
+/* ---------- siatka kartek ---------- */
+function siatkaDla(Wv, Hv, u, poziomo) {
+  const P = PAPIER[u.papier];
+  const Pw = poziomo ? P.h : P.w, Ph = poziomo ? P.w : P.h;
+  const pw = Pw - 2 * u.m, ph = Ph - 2 * u.m;
+  if (pw - u.ov < 20 * MM || ph - u.ov < 20 * MM) return null;
+  const sx = pw - u.ov, sy = ph - u.ov, tol = 0.5;
+  const kol = Math.max(1, Math.ceil((Wv - u.ov - tol) / sx)), rz = Math.max(1, Math.ceil((Hv - u.ov - tol) / sy));
+  // wykrój na środku siatki: równy zapas z każdej strony
+  const dx = (kol * sx + u.ov - Wv) / 2, dy = (rz * sy + u.ov - Hv) / 2;
+  return {Pw, Ph, pw, ph, sx, sy, kol, rz, poziomo, dx, dy};
+}
+function siatka(s, u) {
+  if (u.orient === 'p') return siatkaDla(s.Wv, s.Hv, u, false);
+  if (u.orient === 'l') return siatkaDla(s.Wv, s.Hv, u, true);
+  const a = siatkaDla(s.Wv, s.Hv, u, false), b = siatkaDla(s.Wv, s.Hv, u, true);
+  if (!a) return b; if (!b) return a;
+  const na = liczDrukowane(s, a, u), nb = liczDrukowane(s, b, u);
+  return nb < na ? b : a;
+}
+// prostokąt kartki w układzie strony (punkty, y od dołu)
+function kafel(s, g, r, c) { const x0 = c * g.sx - g.dx, y1 = s.Hv + g.dy - r * g.sy; return {x0, x1: x0 + g.pw, y0: y1 - g.ph, y1}; }
+function pusty(s, g, r, c) {
+  if (!s.tusz) return false;
+  const k = kafel(s, g, r, c), f = s.tuszW / s.Wv;
+  const xa = Math.max(0, Math.floor(k.x0 * f)), xb = Math.min(s.tuszW, Math.ceil(k.x1 * f));
+  const ya = Math.max(0, Math.floor((s.Hv - k.y1) * f)), yb = Math.min(s.tuszH, Math.ceil((s.Hv - k.y0) * f));
+  let n = 0;
+  for (let y = ya; y < yb; y++) { const w = y * s.tuszW; for (let x = xa; x < xb; x++) if (s.tusz[w + x] && ++n > 2) return false; }
+  return true;
+}
+function drukowana(s, g, u, r, c) {
+  const z = s.zmiany.get(r + ',' + c);
+  if (z !== undefined) return z;
+  return !(u.puste && pusty(s, g, r, c));
+}
+function liczDrukowane(s, g, u) { let n = 0; for (let r = 0; r < g.rz; r++) for (let c = 0; c < g.kol; c++) if (drukowana(s, g, u, r, c)) n++; return n; }
+
+/* ---------- wczytanie pliku ---------- */
+async function wczytaj(plik) {
+  if (!plik) return;
+  const bajty = new Uint8Array(await plik.arrayBuffer());
+  if (String.fromCharCode(...bajty.slice(0, 1024)).indexOf('%PDF') < 0) { toast('To nie jest PDF. Wybierz plik z wykrojem w PDF.'); return; }
+  toast('Wczytuję wykrój');
+  let L;
+  try { L = await pdfLib(); } catch (e) { toast('Nie udało się wczytać biblioteki PDF. Otwórz stronę raz z internetem.'); return; }
+  let doc, haslo;
+  try { doc = await L.PDFDocument.load(bajty, {updateMetadata: false}); }
+  catch (e) {
+    try { doc = await L.PDFDocument.load(bajty, {updateMetadata: false, password: ''}); haslo = ''; }
+    catch (e2) { toast('Ten PDF ma hasło albo jest uszkodzony. Zapisz go bez hasła i wybierz ponownie.'); console.error(e, e2); return; }
+  }
+  stan.bajty = bajty; stan.haslo = haslo; stan.nazwa = plik.name || 'wykroj.pdf'; stan.wynikPdf = null;
+  stan.strony = doc.getPages().map((p, i) => {
+    const b = p.getCropBox(), m = p.getMediaBox();
+    const box = {x: Math.max(b.x, m.x), y: Math.max(b.y, m.y)};
+    box.w = Math.min(b.x + b.width, m.x + m.width) - box.x; box.h = Math.min(b.y + b.height, m.y + m.height) - box.y;
+    const rot = (((p.getRotation().angle || 0) % 360) + 360) % 360;
+    const obr = rot === 90 || rot === 270;
+    return {nr: i, W: box.w, H: box.h, rot, box, Wv: obr ? box.h : box.w, Hv: obr ? box.w : box.h, wlacz: true, tusz: null, miniatura: null, zmiany: new Map()};
+  });
+  // gdy plik ma i strony duże, i małe (np. instrukcję A4), domyślnie bierz tylko duże
+  const duze = stan.strony.filter(s => s.Wv * s.Hv > 1.2 * PAPIER.a4.w * PAPIER.a4.h);
+  if (duze.length && duze.length < stan.strony.length) stan.strony.forEach(s => s.wlacz = duze.includes(s));
+  $('plikNazwa').textContent = stan.nazwa;
+  $('plikOpis').textContent = stan.strony.length === 1 ? opisStrony(stan.strony[0]) : stan.strony.length + ' ' + (stan.strony.length < 5 ? 'strony' : 'stron');
+  $('plikInfo').classList.remove('ukryj'); $('drop').classList.add('ukryj');
+  rysujListeStron();
+  odswiez();
+  podglad().catch(e => { console.warn('pdf.js', e); brakPodgladu(); });
+}
+function brakPodgladu() {
+  $('oPuste').disabled = true; $('oPusteL').classList.add('wyl');
+  $('oPusteOpis').textContent = 'Bez podglądu nie da się tego sprawdzić. Pomiń kartki ręcznie na mapie.';
+}
+async function podglad() {
+  const lib = await pdfjs();
+  const zadanie = lib.getDocument({data: stan.bajty.slice(), password: stan.haslo, isEvalSupported: false, enableXfa: false});
+  const doc = await zadanie.promise;
+  const bajty = stan.bajty;
+  for (const s of stan.strony) {
+    if (stan.bajty !== bajty) return;           // użytkownik zmienił plik
+    const p = await doc.getPage(s.nr + 1);
+    const v1 = p.getViewport({scale: 1});
+    const skala = Math.min(1800 / Math.max(v1.width, v1.height), Math.sqrt(4e6 / (v1.width * v1.height)), 3);
+    const v = p.getViewport({scale: skala});
+    const cv = document.createElement('canvas'); cv.width = Math.round(v.width); cv.height = Math.round(v.height);
+    const ctx = cv.getContext('2d', {willReadFrequently: true});
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await p.render({canvasContext: ctx, viewport: v, background: '#ffffff', annotationMode: 0}).promise;
+    const d = ctx.getImageData(0, 0, cv.width, cv.height).data, tusz = new Uint8Array(cv.width * cv.height);
+    for (let i = 0, j = 0; j < tusz.length; i += 4, j++) tusz[j] = Math.min(d[i], d[i + 1], d[i + 2]) < 236 ? 1 : 0;
+    s.tusz = tusz; s.tuszW = cv.width; s.tuszH = cv.height;
+    s.miniatura = cv.toDataURL('image/jpeg', 0.82);
+    p.cleanup();
+    odswiez();
+  }
+  zadanie.destroy();
+}
+
+/* ---------- interfejs ---------- */
+function rysujListeStron() {
+  const box = $('strony'); box.innerHTML = '';
+  $('stronyBlok').classList.toggle('ukryj', stan.strony.length < 2);
+  stan.strony.forEach(s => {
+    const l = document.createElement('label'); l.className = 'opcja';
+    l.innerHTML = '<input type="checkbox"><span>Strona ' + (s.nr + 1) + '<small>' + opisStrony(s) + '</small></span>';
+    const c = l.querySelector('input'); c.checked = s.wlacz;
+    c.addEventListener('change', () => { s.wlacz = c.checked; odswiez(); });
+    box.appendChild(l);
+  });
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function el(n, a, rodzic) { const e = document.createElementNS(SVGNS, n); for (const k in a) e.setAttribute(k, a[k]); if (rodzic) rodzic.appendChild(e); return e; }
+
+function odswiez() {
+  stan.wynikPdf = null;
+  $('aplikacje').classList.add('ukryj');
+  $('udostepnij').classList.add('ukryj'); $('pobierz').classList.add('ukryj'); $('przygotuj').classList.remove('ukryj'); $('gotowe').textContent = '';
+  if (!stan.strony.length) return;
+  $('pusto').classList.add('ukryj'); $('wynik').classList.remove('ukryj');
+  const u = ustawienia(), mapy = $('mapy'); mapy.innerHTML = '';
+  let druk = 0, puste = 0, pominiete = 0, mapaStron = 0, problem = '';
+  const wybrane = stan.strony.filter(s => s.wlacz);
+  wybrane.forEach(s => {
+    const g = siatka(s, u);
+    if (!g) { problem = 'Margines i zakładka są za duże dla tej kartki. Zmniejsz je.'; return; }
+    s.g = g;
+    if (u.mapa) mapaStron++;
+    for (let r = 0; r < g.rz; r++) for (let c = 0; c < g.kol; c++) {
+      if (drukowana(s, g, u, r, c)) druk++; else if (!s.zmiany.has(r + ',' + c) && u.puste && pusty(s, g, r, c)) puste++; else pominiete++;
+    }
+    mapy.appendChild(mapaUI(s, g, u, wybrane.length > 1));
+  });
+  const razem = druk + mapaStron + (u.instrukcja ? 1 : 0);
+  const P = PAPIER[u.papier].nazwa;
+  $('ileKartek').textContent = problem ? '0' : liczba(razem);
+  $('ileOpis').textContent = problem || (kartki(razem) + ' ' + P + ' do wydruku');
+  const czesci = [];
+  if (!problem) {
+    czesci.push(liczba(druk) + ' z wykrojem');
+    if (u.instrukcja) czesci.push('1 z instrukcją');
+    if (mapaStron) czesci.push(mapaStron + ' z mapą');
+    if (puste) czesci.push('pomijam puste: ' + puste);
+    if (pominiete) czesci.push('pominięte ręcznie: ' + pominiete);
+  }
+  $('ileSzczegoly').textContent = wybrane.length ? czesci.join(', ') + '.' : 'Zaznacz co najmniej jedną stronę z pliku.';
+  $('przygotuj').disabled = !!problem || !wybrane.length || razem === 0;
+}
+
+function mapaUI(s, g, u, wiele) {
+  const wrap = document.createElement('div'); wrap.className = 'mapa';
+  const h = document.createElement('h3');
+  h.textContent = (wiele ? 'Strona ' + (s.nr + 1) + ', ' : '') + opisStrony(s);
+  const p = document.createElement('p'); p.className = 'male'; p.style.margin = '0 0 var(--o-2)';
+  p.textContent = odm(g.rz, 'rząd', 'rzędy', 'rzędów') + ' i ' + odm(g.kol, 'kolumna', 'kolumny', 'kolumn') + ', kartki ułożone ' + (g.poziomo ? 'poziomo' : 'pionowo') + '.';
+  wrap.appendChild(h); wrap.appendChild(p);
+  const Wc = g.kol * g.sx + u.ov, Hc = g.rz * g.sy + u.ov;           // obszar pokryty kartkami
+  const pad = 2;
+  const svg = el('svg', {viewBox: (-pad) + ' ' + (-pad) + ' ' + (Wc + 2 * pad) + ' ' + (Hc + 2 * pad), role: 'group', 'aria-label': 'Mapa kartek'});
+  const defs = el('defs', {}, svg);
+  const kid = 'kreskowanie-' + s.nr, kr = Math.max(g.sx, g.sy) / 14;
+  const pat = el('pattern', {id: kid, width: kr, height: kr, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)'}, defs);
+  el('rect', {width: kr, height: kr, fill: 'rgba(255,255,255,.72)'}, pat);
+  el('line', {x1: 0, y1: 0, x2: 0, y2: kr, class: 'kreska', 'stroke-width': kr / 3}, pat);
+  const ob = el('g', {transform: 'translate(' + g.dx + ' ' + g.dy + ')'}, svg);
+  el('rect', {x: 0, y: 0, width: s.Wv, height: s.Hv, class: 'strona'}, ob);
+  if (s.miniatura) el('image', {href: s.miniatura, x: 0, y: 0, width: s.Wv, height: s.Hv, preserveAspectRatio: 'none'}, ob);
+  else { const t = el('text', {x: s.Wv / 2, y: s.Hv / 2, 'text-anchor': 'middle', style: 'fill:var(--atrament-2)', 'font-size': Math.max(s.Wv, s.Hv) / 30, 'font-family': 'Jost, sans-serif'}, ob); t.textContent = 'Wczytuję podgląd'; }
+  const fs = Math.min(g.sx, g.sy) * (wiele ? 0.13 : 0.16);
+  for (let r = 0; r < g.rz; r++) for (let c = 0; c < g.kol; c++) {
+    const on = drukowana(s, g, u, r, c), lab = (wiele ? (s.nr + 1) + '-' : '') + wiersz(r) + (c + 1);
+    const k = el('g', {class: 'k' + (on ? '' : ' off'), tabindex: 0, role: 'button', 'aria-pressed': on ? 'true' : 'false', 'aria-label': 'Kartka ' + lab + (on ? ', drukuje się' : ', pominięta')}, svg);
+    // pole kartki bez zakładki (to, co widać po sklejeniu)
+    el('rect', {class: 'pole', x: c * g.sx, y: r * g.sy, width: g.sx + (c === g.kol - 1 ? u.ov : 0), height: g.sy + (r === g.rz - 1 ? u.ov : 0)}, k);
+    if (!on) el('rect', {x: c * g.sx, y: r * g.sy, width: g.sx + (c === g.kol - 1 ? u.ov : 0), height: g.sy + (r === g.rz - 1 ? u.ov : 0), fill: 'url(#' + kid + ')'}, k);
+    const pw = fs * (0.62 * lab.length + 0.9), ph = fs * 1.5, cx = c * g.sx + g.sx / 2, cy = r * g.sy + g.sy / 2;
+    el('rect', {class: 'plakietka', x: cx - pw / 2, y: cy - ph / 2, width: pw, height: ph, rx: ph / 2}, k);
+    const t = el('text', {x: cx, y: cy, style: 'font-size:' + fs + 'px'}, k);
+    t.textContent = lab;
+    const przelacz = ev => { ev.preventDefault(); s.zmiany.set(r + ',' + c, !on); odswiez(); };
+    k.addEventListener('click', przelacz);
+    k.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') przelacz(ev); });
+  }
+  wrap.appendChild(svg);
+  return wrap;
+}
+
+/* ---------- tekst w PDF z polskimi znakami (Helvetica + własne kodowanie) ---------- */
+const PL = {'ą': 0x81, 'ć': 0x83, 'ę': 0x88, 'ł': 0x89, 'ń': 0x8A, 'ś': 0x8B, 'ź': 0x8C, 'ż': 0x8D, 'Ą': 0x8E, 'Ć': 0x8F, 'Ę': 0x90, 'Ł': 0x98, 'Ń': 0x9A, 'Ś': 0x9B, 'Ź': 0x9C, 'Ż': 0x9D};
+const PL_BAZA = {'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ś': 's', 'ź': 'z', 'ż': 'z', 'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'};
+const WINANSI = {'€': 0x80, '‚': 0x82, '„': 0x84, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '™': 0x99};
+const ROZNICE = [0x81, 'aogonek', 0x83, 'cacute', 0x88, 'eogonek', 'lslash', 'nacute', 'sacute', 'zacute', 'zdotaccent', 'Aogonek', 'Cacute', 'Eogonek', 0x98, 'Lslash', 0x9A, 'Nacute', 'Sacute', 'Zacute', 'Zdotaccent'];
+function kod(ch) {
+  if (PL[ch] !== undefined) return PL[ch];
+  if (WINANSI[ch] !== undefined) return WINANSI[ch];
+  const n = ch.charCodeAt(0);
+  if ((n >= 32 && n <= 126) || (n >= 0xA0 && n <= 0xFF)) return n;
+  return 63;
+}
+function nowePismo(L, out) {
+  const zrob = (bazowy) => out.context.register(out.context.obj({
+    Type: 'Font', Subtype: 'Type1', BaseFont: bazowy,
+    Encoding: out.context.obj({Type: 'Encoding', BaseEncoding: 'WinAnsiEncoding', Differences: ROZNICE})
+  }));
+  return {zwykly: zrob('Helvetica'), gruby: zrob('Helvetica-Bold'), klucze: new WeakMap()};
+}
+function Rysownik(L, out, pismo, miary) {
+  const {pushGraphicsState: q, popGraphicsState: Q, moveTo, lineTo, closePath, fill, stroke, setLineWidth, setStrokingRgbColor,
+    setFillingRgbColor, setDashPattern, rectangle, beginText, endText, setFontAndSize, setTextMatrix, showText, PDFHexString} = L;
+  const tekstSzer = (t, rozm, gruby) => (gruby ? miary.gruby : miary.zwykly).widthOfTextAtSize(t.replace(/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/g, z => PL_BAZA[z]).replace(/[^\x20-\x7E\xA0-\xFF€‚„…‘’“”•–—™]/g, '?'), rozm);
+  function klucz(page, gruby) {
+    let m = pismo.klucze.get(page); if (!m) { m = {}; pismo.klucze.set(page, m); }
+    const n = gruby ? 'g' : 'z';
+    if (!m[n]) m[n] = page.node.newFontDictionary(gruby ? 'HelvB' : 'Helv', gruby ? pismo.gruby : pismo.zwykly);
+    return m[n];
+  }
+  return {
+    szer: tekstSzer,
+    tekst(page, t, x, y, rozm, o = {}) {
+      const w = tekstSzer(t, rozm, o.gruby);
+      const k = o.kat || 0, cs = Math.cos(k), sn = Math.sin(k);
+      let dx = o.wyrownaj === 'srodek' ? -w / 2 : o.wyrownaj === 'prawo' ? -w : 0;
+      const hex = Array.from(t).map(ch => kod(ch).toString(16).padStart(2, '0')).join('');
+      const kol = o.kolor || [0.17, 0.05, 0.12];
+      page.pushOperators(q(), beginText(), setFillingRgbColor(kol[0], kol[1], kol[2]), setFontAndSize(klucz(page, o.gruby), rozm),
+        setTextMatrix(cs, sn, -sn, cs, x + dx * cs, y + dx * sn), showText(PDFHexString.of(hex)), endText(), Q());
+      return w;
+    },
+    linia(page, x1, y1, x2, y2, o = {}) {
+      const kol = o.kolor || [0, 0, 0];
+      page.pushOperators(q(), setLineWidth(o.grubosc || 0.5), setStrokingRgbColor(kol[0], kol[1], kol[2]), setDashPattern(o.kreski || [], 0),
+        moveTo(x1, y1), lineTo(x2, y2), stroke(), Q());
+    },
+    prostokat(page, x, y, w, h, o = {}) {
+      const kol = o.kolor || [0, 0, 0];
+      const ops = [q(), setLineWidth(o.grubosc || 0.5), setStrokingRgbColor(kol[0], kol[1], kol[2]), setDashPattern(o.kreski || [], 0)];
+      if (o.wypelnienie) ops.push(setFillingRgbColor(...o.wypelnienie));
+      ops.push(rectangle(x, y, w, h), o.wypelnienie ? (o.bezObrysu ? fill() : L.fillAndStroke()) : stroke(), Q());
+      page.pushOperators(...ops);
+    },
+    wielokat(page, pkt, kol) {
+      const ops = [q(), setFillingRgbColor(kol[0], kol[1], kol[2]), moveTo(pkt[0][0], pkt[0][1])];
+      for (let i = 1; i < pkt.length; i++) ops.push(lineTo(pkt[i][0], pkt[i][1]));
+      ops.push(closePath(), fill(), Q());
+      page.pushOperators(...ops);
+    }
+  };
+}
+
+/* rysuje całą stronę wykroju tak, żeby lewy dolny róg strony (po obrocie) był w (ox, oy), w skali k */
+function rysujWykroj(L, page, emb, s, ox, oy, k = 1) {
+  const W = s.W * k, H = s.H * k;
+  const u = {0: [ox, oy, 0], 90: [ox, oy + W, -90], 180: [ox + W, oy + H, 180], 270: [ox + H, oy, 90]}[s.rot];
+  page.drawPage(emb, {x: u[0], y: u[1], xScale: k, yScale: k, rotate: L.degrees(u[2])});
+}
+function przytnij(L, page, x, y, w, h) { page.pushOperators(L.pushGraphicsState(), L.rectangle(x, y, w, h), L.clip(), L.endPath()); }
+
+/* ---------- budowa PDF ---------- */
+async function zbuduj(postep) {
+  const L = await pdfLib(), u = ustawienia();
+  const src = await L.PDFDocument.load(stan.bajty, stan.haslo === undefined ? {updateMetadata: false} : {updateMetadata: false, password: stan.haslo});
+  const out = await L.PDFDocument.create();
+  out.setTitle(stan.nazwa.replace(/\.pdf$/i, '') + ' na ' + PAPIER[u.papier].nazwa);
+  out.setCreator('Pracownia, Wykrój na A4'); out.setProducer('Pracownia (pdf-lib)');
+  const miary = {zwykly: await out.embedFont(L.StandardFonts.Helvetica), gruby: await out.embedFont(L.StandardFonts.HelveticaBold)};
+  const R = Rysownik(L, out, nowePismo(L, out), miary);
+  const wybrane = stan.strony.filter(s => s.wlacz);
+  const zrodla = src.getPages();
+  const osadzone = await out.embedPages(wybrane.map(s => zrodla[s.nr]),
+    wybrane.map(s => ({left: s.box.x, bottom: s.box.y, right: s.box.x + s.box.w, top: s.box.y + s.box.h})));
+  const wiele = wybrane.length > 1;
+  const P = PAPIER[u.papier];
+  const SZARY = [0.45, 0.45, 0.45], CIEMNY = [0.15, 0.15, 0.15];
+
+  // plan stron
+  const plan = [];
+  if (u.instrukcja) plan.push({typ: 'info'});
+  wybrane.forEach((s, i) => {
+    const g = siatka(s, u);
+    if (u.mapa) plan.push({typ: 'mapa', s, g, emb: osadzone[i]});
+    for (let r = 0; r < g.rz; r++) for (let c = 0; c < g.kol; c++)
+      if (drukowana(s, g, u, r, c)) plan.push({typ: 'kafel', s, g, r, c, emb: osadzone[i]});
+  });
+  const N = plan.length;
+  const etyk = (s, r, c) => (wiele ? (s.nr + 1) + '-' : '') + wiersz(r) + (c + 1);
+  const stopka = (page, nr, Pw, m) => R.tekst(page, 'Strona ' + nr + ' z ' + N, Pw - m - 2 * MM, m + 2.5 * MM, 7, {wyrownaj: 'prawo', kolor: SZARY});
+
+  for (let i = 0; i < N; i++) {
+    const e = plan[i], nr = i + 1;
+    if (e.typ === 'info') stronaInfo(out, R, u, P, wybrane, nr, N, stopka);
+    else if (e.typ === 'mapa') stronaMapa(L, out, R, u, P, e, wiele, nr, stopka, etyk);
+    else {
+      const {s, g, r, c, emb} = e, m = u.m;
+      const page = out.addPage([g.Pw, g.Ph]);
+      const k = kafel(s, g, r, c), lab = etyk(s, r, c);
+      const lewo = c > 0, gora = r > 0, prawo = c < g.kol - 1, dol = r < g.rz - 1;
+      // duży, jasny znak kartki pod wykrojem
+      if (u.etykiety) R.tekst(page, lab, m + g.pw / 2, m + g.ph / 2 - 40, Math.min(150, g.pw / Math.max(2, lab.length) * 1.4), {gruby: true, wyrownaj: 'srodek', kolor: [0.9, 0.9, 0.9]});
+      // wykrój, przycięty do pola zadruku
+      przytnij(L, page, m, m, g.pw, g.ph);
+      rysujWykroj(L, page, emb, s, m - k.x0, m - k.y0);
+      page.pushOperators(L.popGraphicsState());
+      if (u.znaczniki) {
+        // pole zadruku: linia ciągła (cięcie) po prawej i na dole, cieńsza po pozostałych
+        R.linia(page, m + g.pw, m, m + g.pw, m + g.ph, {grubosc: prawo ? 0.6 : 0.3, kolor: prawo ? CIEMNY : SZARY});
+        R.linia(page, m, m, m + g.pw, m, {grubosc: dol ? 0.6 : 0.3, kolor: dol ? CIEMNY : SZARY});
+        if (!lewo) R.linia(page, m, m, m, m + g.ph, {grubosc: 0.3, kolor: SZARY});
+        if (!gora) R.linia(page, m, m + g.ph, m + g.pw, m + g.ph, {grubosc: 0.3, kolor: SZARY});
+        if (u.ov > 0) {
+          if (lewo) R.linia(page, m + u.ov, m, m + u.ov, m + g.ph, {grubosc: 0.6, kolor: CIEMNY, kreski: [4, 3]});
+          if (gora) R.linia(page, m, m + g.ph - u.ov, m + g.pw, m + g.ph - u.ov, {grubosc: 0.6, kolor: CIEMNY, kreski: [4, 3]});
+        } else {
+          if (lewo) R.linia(page, m, m, m, m + g.ph, {grubosc: 0.6, kolor: CIEMNY, kreski: [4, 3]});
+          if (gora) R.linia(page, m, m + g.ph, m + g.pw, m + g.ph, {grubosc: 0.6, kolor: CIEMNY, kreski: [4, 3]});
+        }
+        // połówki rombów: na krawędzi cięcia skierowane do środka kartki, na linii sklejania do środka swojej kartki
+        const a = 4 * MM, ROMB = [0.2, 0.2, 0.2], fs = 9;
+        const ys = [1 / 3, 2 / 3].map(f => m + u.ov + (g.ph - 2 * u.ov) * f);
+        const xs = [1 / 3, 2 / 3].map(f => m + u.ov + (g.pw - 2 * u.ov) * f);
+        if (prawo) ys.forEach(y => { const x = m + g.pw; R.wielokat(page, [[x, y - a], [x, y + a], [x - a, y]], ROMB); R.tekst(page, etyk(s, r, c + 1), x - a - 2, y - fs * 0.35, fs, {gruby: true, wyrownaj: 'prawo', kolor: CIEMNY}); });
+        if (lewo) ys.forEach(y => { const x = m + (u.ov > 0 ? u.ov : 0); R.wielokat(page, [[x, y - a], [x, y + a], [x + a, y]], ROMB); R.tekst(page, etyk(s, r, c - 1), x + a + 2, y - fs * 0.35, fs, {gruby: true, kolor: CIEMNY}); });
+        if (dol) xs.forEach(x => { const y = m; R.wielokat(page, [[x - a, y], [x + a, y], [x, y + a]], ROMB); R.tekst(page, etyk(s, r + 1, c), x, y + a + 3, fs, {gruby: true, wyrownaj: 'srodek', kolor: CIEMNY}); });
+        if (gora) xs.forEach(x => { const y = m + g.ph - (u.ov > 0 ? u.ov : 0); R.wielokat(page, [[x - a, y], [x + a, y], [x, y - a]], ROMB); R.tekst(page, etyk(s, r - 1, c), x, y - a - 3 - fs * 0.7, fs, {gruby: true, wyrownaj: 'srodek', kolor: CIEMNY}); });
+        if (lewo && u.ov > 0) R.tekst(page, 'tu nałóż kartkę ' + etyk(s, r, c - 1), m + u.ov - 2.5, m + g.ph / 2, 7, {kat: Math.PI / 2, wyrownaj: 'srodek', kolor: SZARY});
+        if (gora && u.ov > 0) R.tekst(page, 'tu nałóż kartkę ' + etyk(s, r - 1, c), m + g.pw / 2, m + g.ph - u.ov + 2.5, 7, {wyrownaj: 'srodek', kolor: SZARY});
+      }
+      if (u.etykiety) {
+        const x = m + (lewo ? u.ov : 0) + 3 * MM, y = m + 3 * MM;
+        const w = R.tekst(page, lab, x, y, 16, {gruby: true, kolor: CIEMNY});
+        R.tekst(page, (wiele ? 'strona ' + (s.nr + 1) + ' wykroju, ' : '') + 'rząd ' + wiersz(r) + ', kolumna ' + (c + 1), x + w + 6, y + 1, 7, {kolor: SZARY});
+      }
+      stopka(page, nr, g.Pw, m);
+    }
+    if (postep && (i % 4 === 3 || i === N - 1)) { postep((i + 1) / N); await new Promise(z => setTimeout(z, 0)); }
+  }
+  return out.save({useObjectStreams: true});
+}
+
+function stronaInfo(out, R, u, P, wybrane, nr, N, stopka) {
+  const page = out.addPage([P.w, P.h]), m = Math.max(u.m, 10 * MM);
+  const lx = m + 4 * MM; let y = P.h - m - 14 * MM;
+  const ATR = [0.17, 0.05, 0.12], SZ = [0.42, 0.33, 0.37];
+  R.tekst(page, 'Wykrój na ' + P.nazwa, lx, y, 24, {gruby: true, kolor: ATR}); y -= 18;
+  R.tekst(page, stan.nazwa, lx, y, 10, {kolor: SZ}); y -= 30;
+  R.tekst(page, 'Drukuj w skali 100% / Rzeczywisty rozmiar, bez dopasowania do strony.', lx, y, 12, {gruby: true, kolor: ATR}); y -= 24;
+  const kroki = [
+    '1. Wydrukuj najpierw tylko tę stronę i zmierz kwadrat kontrolny. Musi mieć 10 cm.',
+    '   Jeśli jest mniejszy albo większy, w oknie drukowania wyłącz „Dopasuj do strony”.',
+    '2. Wydrukuj resztę. Każda kartka ma oznaczenie: rząd literą, kolumna liczbą (A1, A2, B1).',
+    '3. Przytnij kartkę wzdłuż linii ciągłej po prawej i na dole.',
+    '4. Nałóż ją na sąsiednią kartkę aż do linii przerywanej. Połówki rombów',
+    '   z tymi samymi oznaczeniami muszą złożyć się w całość. Sklej taśmą.',
+    '5. Sklejaj najpierw rzędy (A1, A2, A3), potem rzędy ze sobą.'
+  ];
+  kroki.forEach(t => { R.tekst(page, t, lx, y, 10, {kolor: ATR}); y -= 15; });
+  y -= 8;
+  wybrane.forEach(s => {
+    const g = siatka(s, u); let n = 0;
+    for (let r = 0; r < g.rz; r++) for (let c = 0; c < g.kol; c++) if (drukowana(s, g, u, r, c)) n++;
+    const t = (wybrane.length > 1 ? 'Strona ' + (s.nr + 1) + ': ' : 'Wykrój: ') + opisStrony(s) + ', siatka ' + g.rz + ' × ' + g.kol + ', drukujesz ' + n + ' ' + kartki(n) + (n < g.rz * g.kol ? ' (puste pominięte)' : '') + '.';
+    R.tekst(page, t, lx, y, 10, {kolor: SZ}); y -= 14;
+  });
+  R.tekst(page, 'Papier ' + P.nazwa + ', margines ' + liczba(u.m / MM, 1) + ' mm, zakładka ' + liczba(u.ov / MM, 1) + ' mm. Razem ' + N + ' ' + kartki(N) + ' z tą stroną.', lx, y, 10, {kolor: SZ});
+  // kwadrat kontrolny 10 cm
+  const bok = 100 * MM, kx = lx, ky = m + 22 * MM;
+  R.prostokat(page, kx, ky, bok, bok, {grubosc: 0.5, kolor: [0, 0, 0]});
+  for (let i = 1; i < 10; i++) {
+    const d = i * 10 * MM, dl = i === 5 ? 4 * MM : 2.5 * MM;
+    R.linia(page, kx + d, ky, kx + d, ky + dl, {grubosc: 0.3}); R.linia(page, kx, ky + d, kx + dl, ky + d, {grubosc: 0.3});
+  }
+  R.tekst(page, '10 cm', kx + bok / 2, ky + bok / 2 + 4, 20, {gruby: true, wyrownaj: 'srodek', kolor: ATR});
+  R.tekst(page, 'Sprawdź: ma 10 cm', kx + bok / 2, ky + bok / 2 - 16, 11, {wyrownaj: 'srodek', kolor: ATR});
+  R.tekst(page, 'Kwadrat kontrolny 10 × 10 cm', kx, ky - 13, 9, {kolor: SZ});
+  // kwadrat 2 cale
+  const cal = 2 * 72, cx = kx + bok + 14 * MM, cy = ky;
+  R.prostokat(page, cx, cy, cal, cal, {grubosc: 0.5, kolor: [0, 0, 0]});
+  for (let i = 1; i < 8; i++) { const d = i * 18, dl = i === 4 ? 4 * MM : 2.5 * MM; R.linia(page, cx + d, cy, cx + d, cy + dl, {grubosc: 0.3}); }
+  R.tekst(page, '2 in', cx + cal / 2, cy + cal / 2 + 2, 16, {gruby: true, wyrownaj: 'srodek', kolor: ATR});
+  R.tekst(page, '5,08 cm', cx + cal / 2, cy + cal / 2 - 14, 9, {wyrownaj: 'srodek', kolor: SZ});
+  R.tekst(page, 'Kwadrat 2 × 2 cale', cx, cy - 13, 9, {kolor: SZ});
+  stopka(page, nr, P.w, u.m);
+}
+
+function stronaMapa(L, out, R, u, P, e, wiele, nr, stopka, etyk) {
+  const {s, g, emb} = e;
+  const Wc = g.kol * g.sx + u.ov, Hc = g.rz * g.sy + u.ov;
+  const poziomo = Wc > Hc;
+  const Pw = poziomo ? P.h : P.w, Ph = poziomo ? P.w : P.h;
+  const page = out.addPage([Pw, Ph]), m = Math.max(u.m, 10 * MM);
+  const ATR = [0.17, 0.05, 0.12], SZ = [0.42, 0.33, 0.37];
+  R.tekst(page, 'Mapa składania' + (wiele ? ', strona ' + (s.nr + 1) : ''), m, Ph - m - 14, 16, {gruby: true, kolor: ATR});
+  let n = 0; for (let r = 0; r < g.rz; r++) for (let c = 0; c < g.kol; c++) if (drukowana(s, g, u, r, c)) n++;
+  R.tekst(page, opisStrony(s) + ', ' + odm(g.rz, 'rząd', 'rzędy', 'rzędów') + ' i ' + odm(g.kol, 'kolumna', 'kolumny', 'kolumn') + ', drukujesz ' + n + ' ' + kartki(n) + '. Kartki kreskowane są puste i pominięte.', m, Ph - m - 30, 9, {kolor: SZ});
+  const ax = m, ay = m + 18, aw = Pw - 2 * m, ah = Ph - 2 * m - 58;
+  const k = Math.min(aw / Wc, ah / Hc), ox = ax + (aw - Wc * k) / 2, oyTop = ay + (ah + Hc * k) / 2;
+  // wykrój zmniejszony (wektorowo), na środku siatki jak na kartkach
+  const px = ox + g.dx * k, py = oyTop - (g.dy + s.Hv) * k;
+  przytnij(L, page, px, py, s.Wv * k, s.Hv * k);
+  rysujWykroj(L, page, emb, s, px, py, k);
+  page.pushOperators(L.popGraphicsState());
+  R.prostokat(page, px, py, s.Wv * k, s.Hv * k, {grubosc: 0.4, kolor: [0.7, 0.7, 0.7]});
+  const fs = Math.max(6, Math.min(22, g.sx * k * 0.28, g.sy * k * 0.4));
+  for (let r = 0; r < g.rz; r++) for (let c = 0; c < g.kol; c++) {
+    const x = ox + c * g.sx * k, w = g.sx * k + (c === g.kol - 1 ? u.ov * k : 0);
+    const yT = oyTop - r * g.sy * k, h = g.sy * k + (r === g.rz - 1 ? u.ov * k : 0);
+    const on = drukowana(s, g, u, r, c);
+    if (!on) {
+      // kreskowanie
+      page.pushOperators(L.pushGraphicsState(), L.rectangle(x, yT - h, w, h), L.clip(), L.endPath());
+      for (let d = -h; d < w; d += 6) R.linia(page, x + d, yT - h, x + d + h, yT, {grubosc: 0.4, kolor: [0.72, 0.72, 0.72]});
+      page.pushOperators(L.popGraphicsState());
+    }
+    R.prostokat(page, x, yT - h, w, h, {grubosc: 0.8, kolor: on ? [0.69, 0.07, 0.36] : [0.6, 0.6, 0.6]});
+    R.tekst(page, etyk(s, r, c), x + (g.sx * k) / 2, yT - (g.sy * k) / 2 - fs * 0.35, fs, {gruby: true, wyrownaj: 'srodek', kolor: on ? [0.69, 0.07, 0.36] : [0.55, 0.55, 0.55]});
+  }
+  stopka(page, nr, Pw, u.m);
+}
+
+/* ---------- przyciski ---------- */
+function ustawPostep(v) { const t = $('tasma'); t.style.setProperty('--wartosc', v); t.setAttribute('aria-valuenow', Math.round(v * 100)); }
+$('przygotuj').addEventListener('click', async () => {
+  const b = $('przygotuj'); b.disabled = true; b.textContent = 'Przygotowuję PDF';
+  $('postep').classList.remove('ukryj'); ustawPostep(0);
+  try {
+    const bajty = await zbuduj(ustawPostep);
+    const P = PAPIER[stan.papier].nazwa;
+    stan.wynikNazwa = stan.nazwa.replace(/\.pdf$/i, '') + '-' + P + '.pdf';
+    stan.wynikPdf = new File([bajty], stan.wynikNazwa, {type: 'application/pdf'});
+    b.classList.add('ukryj');
+    const moznaDzielic = navigator.canShare && navigator.canShare({files: [stan.wynikPdf]});
+    $('udostepnij').classList.toggle('ukryj', !moznaDzielic);
+    $('pobierz').classList.remove('ukryj');
+    $('pobierz').classList.toggle('alt', !!moznaDzielic);
+    $('aplikacje').classList.remove('ukryj');
+    $('gotowe').textContent = 'Gotowe: ' + stan.wynikNazwa + ', ' + liczba(bajty.length / 1024 / 1024, 1) + ' MB. ' + (moznaDzielic ? 'Udostępnij, żeby wydrukować albo zapisać w Plikach.' : '');
+    toast('Przygotowano PDF');
+  } catch (e) {
+    console.error(e); toast('Nie udało się przygotować PDF. Spróbuj z mniejszą liczbą stron.');
+  } finally {
+    b.disabled = false; b.textContent = 'Przygotuj PDF'; $('postep').classList.add('ukryj');
+  }
+});
+$('udostepnij').addEventListener('click', async () => {
+  if (!stan.wynikPdf) return;
+  // wspólny arkusz udostępniania Pracowni: Drukuj, Zapisz w Plikach, Goodnotes
+  if (window.Aplikacje) { if (!(await Aplikacje.wyslij(stan.wynikPdf, stan.wynikNazwa))) toast('Pobrano PDF'); return; }
+  try { await navigator.share({files: [stan.wynikPdf], title: stan.wynikNazwa}); }
+  catch (e) { if (e.name !== 'AbortError') pobierz(); }
+});
+function pobierz() {
+  if (!stan.wynikPdf) return;
+  const url = URL.createObjectURL(stan.wynikPdf), a = document.createElement('a');
+  a.href = url; a.download = stan.wynikNazwa; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  toast('Pobrano PDF');
+}
+$('pobierz').addEventListener('click', pobierz);
+$('plik').addEventListener('change', e => { wczytaj(e.target.files[0]); e.target.value = ''; });
+$('zmien').addEventListener('click', () => $('plik').click());
+['dragenter', 'dragover'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.add('nad'); }));
+['dragleave', 'drop'].forEach(t => $('drop').addEventListener(t, () => $('drop').classList.remove('nad')));
+$('drop').addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files[0]) wczytaj(e.dataTransfer.files[0]); });
+function seg(id, klucz) {
+  $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    stan[klucz] = b.dataset.v; stan.strony.forEach(s => s.zmiany.clear()); odswiez();
+  }));
+}
+seg('papier', 'papier'); seg('orient', 'orient');
+['margines', 'zakladka'].forEach(id => $(id).addEventListener('input', () => { stan.strony.forEach(s => s.zmiany.clear()); odswiez(); }));
+['oEtykiety', 'oZnaczniki', 'oInstrukcja', 'oMapa', 'oPuste'].forEach(id => $(id).addEventListener('change', odswiez));
+</script>
+<script src="aplikacje.js"></script>
+<script>
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>

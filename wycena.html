@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wycena modelu</title>
+<meta name="description" content="Kalkulacja kosztu uszycia: tkaniny, dodatki, robocizna, koszty stałe, marża i VAT. Cena hurtowa i detaliczna, CSV i wydruk.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+.model{display:grid;gap:var(--o-4);margin-bottom:var(--o-5)}
+.model-gora{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:end}
+.model-gora .pole{flex:1 1 260px}
+.model-dane{display:grid;gap:var(--o-4);grid-template-columns:1fr}
+@media (min-width:700px){.model-dane{grid-template-columns:1fr 1fr}}
+
+.wyc{display:grid;gap:var(--o-5)}
+@media (min-width:1000px){.wyc{grid-template-columns:minmax(0,1fr) 360px;align-items:start}.wyniki{position:sticky;top:var(--o-4)}}
+.sekcja-k h3{display:flex;justify-content:space-between;align-items:baseline;gap:var(--o-3);margin:0 0 var(--o-3);font-size:var(--t-l)}
+.sekcja-k h3 span{font:500 var(--t-m)/1 var(--bezszeryf);font-variant-numeric:tabular-nums;color:var(--atrament)}
+.sekcja-k+.sekcja-k{margin-top:var(--o-4)}
+
+/* wiersze */
+.wiersze{display:grid;gap:var(--o-2)}
+.w{display:grid;gap:var(--o-2);align-items:center}
+.w input{min-height:44px;padding:8px 12px}
+.w .kw{text-align:right;font-variant-numeric:tabular-nums;font-size:var(--t-s);white-space:nowrap}
+.w .x{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--atrament-2);font-size:22px;line-height:1;cursor:pointer}
+.w .x:hover{background:var(--tiul);color:var(--fuksja)}
+.nag{font-size:var(--t-xs);color:var(--atrament-2);line-height:1.2;min-height:0}
+.nag span:nth-last-child(2){text-align:right}
+.mat{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,.9fr) 84px 40px}
+.dod{grid-template-columns:minmax(0,1.7fr) minmax(0,.7fr) minmax(0,.7fr) minmax(0,.9fr) 84px 40px}
+.rob{grid-template-columns:minmax(0,2.6fr) minmax(0,.9fr) 84px 40px}
+@media (max-width:620px){
+  .mat,.dod{grid-template-columns:1fr 1fr 40px}.mat>:first-child,.dod>:first-child{grid-column:1/3}
+  .w .kw{grid-column:auto}.nag{display:none}
+}
+.liczba{text-align:right;font-variant-numeric:tabular-nums}
+.ust{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-top:var(--o-4)}
+.zjedn{position:relative}
+.zjedn input{padding-right:52px}
+.zjedn i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--atrament-2);font-size:var(--t-s);pointer-events:none}
+.seg-pole{display:grid;gap:6px}
+.seg-pole.szeroki{grid-column:span 2}.seg-pole .seg{justify-self:start;flex-wrap:nowrap}
+.seg-pole>span{font:500 var(--t-s)/1.2 var(--bezszeryf)}
+.blad-pola{color:var(--blad);font-size:var(--t-xs);margin:4px 0 0}
+.blad-pola:empty{display:none}
+.wiersz-dodaj{display:flex;gap:var(--o-2);flex-wrap:wrap;margin-top:var(--o-3)}
+
+/* wyniki */
+.wyniki{display:grid;gap:var(--o-4)}
+.wyniki .card{padding:var(--o-5)}
+.koszt .eyebrow{margin:0}
+.koszt .wynik{margin:2px 0 var(--o-3)}
+.lista{display:grid;grid-template-columns:1fr auto;gap:6px var(--o-3);margin:0;font-size:var(--t-s)}
+.lista dt{color:var(--atrament-2)}
+.lista dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.lista .mocno{color:var(--atrament);font-weight:500}
+.lista .linia{grid-column:1/-1;height:1px;background:var(--nitka);margin:4px 0}
+.pasek{display:flex;height:14px;border-radius:var(--r-pill);overflow:hidden;background:var(--nitka);margin:var(--o-3) 0 var(--o-2)}
+.pasek i{display:block;height:100%;min-width:0;transition:width var(--ruch) var(--krzywa)}
+.legenda{display:flex;flex-wrap:wrap;gap:4px var(--o-3);font-size:var(--t-xs);color:var(--atrament-2);margin:0;padding:0;list-style:none}
+.legenda li{display:flex;align-items:center;gap:6px}
+.legenda b{width:10px;height:10px;border-radius:3px;display:inline-block}
+.c1{background:var(--fuksja)}.c2{background:var(--satyna-jasna)}.c3{background:var(--atrament-2)}.c4{background:var(--nitka-mocna)}.c5{background:var(--atrament)}
+.ceny{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-3)}
+.ceny>div{border:1px solid var(--nitka);border-radius:var(--r-m);padding:var(--o-3) var(--o-4);background:var(--biel)}
+.ceny .eyebrow{margin:0 0 4px}
+.ceny .duza{font:400 var(--t-xl)/1.1 var(--szeryf);font-variant-numeric:lining-nums;margin:0}
+.ceny small{display:block;color:var(--atrament-2);font-size:var(--t-xs);margin-top:4px;line-height:1.35}
+.zly{color:var(--blad)}
+.dolny{position:sticky;bottom:0;z-index:5;margin:var(--o-5) calc(-1 * var(--o-4)) 0;padding:var(--o-3) var(--o-4) calc(var(--o-3) + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--papier) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--nitka);
+  display:flex;gap:var(--o-5);justify-content:space-between;align-items:baseline;font-variant-numeric:tabular-nums}
+@media (min-width:700px){.dolny{margin-left:-40px;margin-right:-40px;padding-left:40px;padding-right:40px}}
+@media (min-width:1000px){.dolny{display:none}}
+.dolny div{display:grid;gap:0}
+.dolny span{font-size:var(--t-xs);color:var(--atrament-2)}
+.dolny b{font:400 var(--t-l)/1.2 var(--szeryf)}
+.plik-ukryty{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+#arkusz{display:none}
+@media print{
+  @page{size:A4 portrait;margin:14mm}
+  body{background:#fff!important;background-image:none!important;padding:0}
+  body>.wrap,body>.toast{display:none!important}
+  #arkusz{display:block;color:var(--atrament);font:400 10pt/1.4 var(--bezszeryf)}
+  #arkusz h1{font:400 24pt/1.05 var(--szeryf);margin:0 0 1mm;color:var(--atrament)}
+  #arkusz .meta{color:var(--atrament-2);margin:0 0 5mm}
+  #arkusz h2{display:block;font:italic 400 12.5pt/1.1 var(--szeryf);margin:5mm 0 1.5mm;color:var(--atrament)}
+  #arkusz h2::after{display:none}
+  #arkusz table{font-size:9.5pt;break-inside:avoid}
+  #arkusz th,#arkusz td{padding:1.2mm 1.5mm;border-bottom:.3mm solid var(--nitka);color:var(--atrament)}
+  #arkusz th{color:var(--atrament-2)}
+  #arkusz .l{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #arkusz tr.suma td{font-weight:600;border-top:.4mm solid var(--atrament-2)}
+  #arkusz .podsum{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-top:3mm}
+  #arkusz .podsum div{border:.3mm solid var(--nitka);border-radius:2mm;padding:2.5mm 3mm}
+  #arkusz .podsum span{display:block;color:var(--atrament-2);font-size:8.5pt}
+  #arkusz .podsum b{font:400 14pt/1.2 var(--szeryf)}
+  #arkusz .stopka{margin-top:6mm;color:var(--atrament-2);font-size:8.5pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="naglowek">
+<div class="top"><a class="wroc" href="./">Pracownia</a></div>
+<h1>Wycena modelu</h1>
+<p class="lead">Policz, ile kosztuje uszycie jednej sztuki i za ile ją sprzedać. Wpisz tkaniny, dodatki i godziny pracy, a dostaniesz cenę netto, brutto, hurtową i detaliczną.</p>
+</header>
+
+<section class="card model" aria-label="Model">
+  <div class="model-gora">
+    <label class="pole"><span>Model</span><select id="wybor"></select></label>
+    <div class="przyciski" style="margin:0">
+      <button class="btn alt mala" id="nowy">Nowy model</button>
+      <button class="btn cichy mala" id="duplikuj">Duplikuj</button>
+      <button class="btn cichy mala" id="usun">Usuń</button>
+    </div>
+  </div>
+  <div class="model-dane">
+    <label class="pole"><span>Nazwa modelu</span><input type="text" id="nazwa" maxlength="80" autocomplete="off" placeholder="np. Płaszcz Wrzos, rozmiar 38"></label>
+    <label class="pole"><span>Uwagi</span><input type="text" id="uwagi" maxlength="300" autocomplete="off" placeholder="np. kolekcja dyplomowa, wersja z podszewką"></label>
+  </div>
+</section>
+
+<div class="wyc">
+<div>
+  <section class="card sekcja-k">
+    <h3>Tkaniny <span id="s-mat"></span></h3>
+    <div class="w mat nag" aria-hidden="true"><span>Tkanina</span><span>Cena za mb</span><span>Zużycie (m)</span><span>Koszt</span><span></span></div>
+    <div class="wiersze" id="mat"></div>
+    <div class="wiersz-dodaj">
+      <button class="btn cichy mala" data-dodaj="materialy">Dodaj tkaninę</button>
+      <button class="btn cichy mala ukryj" id="zForm">Wstaw zużycie z Form</button>
+    </div>
+  </section>
+
+  <section class="card sekcja-k">
+    <h3>Dodatki <span id="s-dod"></span></h3>
+    <div class="w dod nag" aria-hidden="true"><span>Dodatek</span><span>Ilość</span><span>Jedn.</span><span>Cena za jedn.</span><span>Koszt</span><span></span></div>
+    <div class="wiersze" id="dod"></div>
+    <div class="wiersz-dodaj"><button class="btn cichy mala" data-dodaj="dodatki">Dodaj dodatek</button></div>
+  </section>
+
+  <section class="card sekcja-k">
+    <h3>Robocizna <span id="s-rob"></span></h3>
+    <div class="w rob nag" aria-hidden="true"><span>Etap pracy</span><span>Godziny</span><span>Koszt</span><span></span></div>
+    <div class="wiersze" id="rob"></div>
+    <div class="wiersz-dodaj"><button class="btn cichy mala" data-dodaj="robocizna">Dodaj etap</button></div>
+    <div class="ust">
+      <label class="pole"><span>Stawka za godzinę</span><span class="zjedn"><input type="text" inputmode="decimal" class="liczba" data-u="stawka"><i>zł/h</i></span></label>
+    </div>
+  </section>
+
+  <section class="card sekcja-k">
+    <h3>Narzuty i podatek</h3>
+    <div class="ust">
+      <label class="pole"><span>Koszty stałe</span><span class="zjedn"><input type="text" inputmode="decimal" class="liczba" data-u="ks"><i>%</i></span>prąd, czynsz, maszyny, próby</label>
+      <div class="seg-pole szeroki"><span>Cena z</span>
+        <div class="seg" role="group" aria-label="Sposób liczenia ceny" id="metoda">
+          <button data-v="marza">marży</button><button data-v="narzut">narzutu</button><button data-v="mnoznik">mnożnika</button>
+        </div>
+      </div>
+      <label class="pole" id="pole-zysk"><span id="et-zysk">Marża</span><span class="zjedn"><input type="text" inputmode="decimal" class="liczba" data-u="zysk"><i id="jz">%</i></span><span id="op-zysk"></span><span class="blad-pola" id="bz"></span></label>
+      <div class="seg-pole szeroki"><span>VAT</span>
+        <div class="seg" role="group" aria-label="VAT" id="vat">
+          <button data-v="23">23%</button><button data-v="zw">zwolniona</button>
+        </div>
+      </div>
+      <label class="pole"><span>Mnożnik sklepu</span><span class="zjedn"><input type="text" inputmode="decimal" class="liczba" data-u="mnDet"><i>×</i></span>cena w sklepie = hurt × mnożnik</label>
+    </div>
+    <p class="male" id="vat-rada" style="margin:var(--o-4) 0 0"></p>
+  </section>
+</div>
+
+<aside class="wyniki" aria-live="polite">
+  <div class="card koszt">
+    <p class="eyebrow">Koszt wytworzenia sztuki</p>
+    <p class="wynik" id="r-k">0 zł</p>
+    <dl class="lista" id="r-lista"></dl>
+    <div class="pasek" id="r-pasek" aria-hidden="true"></div>
+    <ul class="legenda"><li><b class="c1"></b>tkaniny</li><li><b class="c2"></b>dodatki</li><li><b class="c3"></b>robocizna</li><li><b class="c4"></b>koszty stałe</li><li><b class="c5"></b>zysk</li></ul>
+  </div>
+  <div class="ceny">
+    <div><p class="eyebrow">Cena netto</p><p class="duza" id="r-netto"></p><small id="r-netto-op"></small></div>
+    <div><p class="eyebrow">Cena brutto</p><p class="duza" id="r-brutto"></p><small id="r-brutto-op"></small></div>
+    <div><p class="eyebrow">Hurt, dla sklepu</p><p class="duza" id="r-hurt"></p><small id="r-hurt-op"></small></div>
+    <div><p class="eyebrow">Detal, na metce</p><p class="duza" id="r-det"></p><small id="r-det-op"></small></div>
+  </div>
+  <p class="male" id="r-rada"></p>
+</aside>
+</div>
+
+<div class="przyciski">
+  <button class="btn" id="drukuj">Drukuj wycenę</button>
+  <button class="btn alt" id="csv1">Pobierz CSV</button>
+  <button class="btn alt" id="csvAll">Pobierz CSV wszystkich modeli</button>
+  <button class="btn cichy" id="przyklad">Wstaw przykład</button>
+</div>
+<p class="male">Wyceny zapisują się same na tym iPadzie. CSV otworzysz w Numbers albo Excelu.</p>
+
+<div class="dolny" id="dolny" aria-hidden="true">
+  <div><span>Koszt</span><b id="d-k"></b></div>
+  <div><span>Netto</span><b id="d-n"></b></div>
+  <div><span>Brutto</span><b id="d-b"></b></div>
+</div>
+
+<footer><span>Pracownia</span><span>Kwoty w złotych, zaokrąglone do grosza</span></footer>
+</div>
+
+<section id="arkusz" aria-hidden="true"></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY = 'pracownia-wycena';
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+var num = function (v) { if (v == null || v === '') return 0; var n = typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.').replace(/\s/g, '')); return isFinite(n) ? n : 0; };
+var gr = function (n) { return Math.round((n + Number.EPSILON) * 100) / 100; };
+var ZL = new Intl.NumberFormat('pl-PL', {style: 'currency', currency: 'PLN', minimumFractionDigits: 2, maximumFractionDigits: 2});
+var zl = function (n) { return ZL.format(gr(n)); };
+var pl = function (n, d) { return (Math.round(n * Math.pow(10, d || 2)) / Math.pow(10, d || 2)).toLocaleString('pl-PL', {maximumFractionDigits: d == null ? 2 : d}); };
+function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ el.classList.remove('on'); }, 2000); }
+function noweId() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function nowyModel(nazwa) {
+  return {id: noweId(), nazwa: nazwa || 'Nowy model', uwagi: '',
+    materialy: [{n: 'Tkanina główna', cena: '', zuz: ''}],
+    dodatki: [{n: 'Guziki', il: '', j: 'szt.', cena: ''}, {n: 'Zamek', il: '', j: 'szt.', cena: ''}, {n: 'Nici', il: '', j: 'szp.', cena: ''}, {n: 'Etykiety', il: '', j: 'kpl', cena: ''}],
+    robocizna: [{n: 'Konstrukcja i krój', h: ''}, {n: 'Szycie', h: ''}, {n: 'Wykończenie i prasowanie', h: ''}],
+    stawka: 35, ks: 15, metoda: 'marza', zysk: 30, vat: 'zw', mnDet: 2.2, zmieniono: Date.now()};
+}
+function przyklad() {
+  return {nazwa: 'Żakiet wełniany (przykład)', uwagi: 'Przykład do nauki: sprawdź rachunek krok po kroku.',
+    materialy: [{n: 'Wełna', cena: '89', zuz: '1,6'}, {n: 'Podszewka', cena: '24', zuz: '1,2'}],
+    dodatki: [{n: 'Guziki', il: '6', j: 'szt.', cena: '3,5'}, {n: 'Zamek', il: '1', j: 'szt.', cena: '8'}, {n: 'Nici', il: '2', j: 'szp.', cena: '6'}, {n: 'Etykiety', il: '1', j: 'kpl', cena: '2,5'}],
+    robocizna: [{n: 'Konstrukcja i krój', h: '2'}, {n: 'Szycie', h: '6'}, {n: 'Wykończenie i prasowanie', h: '1,5'}],
+    stawka: 45, ks: 15, metoda: 'marza', zysk: 30, vat: '23', mnDet: 2.2};
+}
+
+/* ---------- rachunek (czysta funkcja) ---------- */
+function licz(m) {
+  var M = 0, D = 0, H = 0;
+  m.materialy.forEach(function (r) { M += num(r.cena) * num(r.zuz); });
+  m.dodatki.forEach(function (r) { D += num(r.il) * num(r.cena); });
+  m.robocizna.forEach(function (r) { H += num(r.h); });
+  var R = H * num(m.stawka);
+  var bezp = M + D + R, KS = bezp * num(m.ks) / 100, K = bezp + KS;
+  var z = num(m.zysk), netto, blad = '';
+  if (m.metoda === 'narzut') netto = K * (1 + z / 100);
+  else if (m.metoda === 'mnoznik') { netto = K * z; if (z > 0 && z < 1) blad = 'Mnożnik mniejszy niż 1 oznacza sprzedaż poniżej kosztu.'; }
+  else { if (z >= 100) { blad = 'Marża liczona od ceny musi być mniejsza niż 100%.'; netto = NaN; } else netto = K / (1 - z / 100); }
+  var stawkaVat = m.vat === '23' ? 0.23 : 0;
+  var brutto = netto * (1 + stawkaVat);
+  var detNetto = netto * num(m.mnDet), detBrutto = detNetto * 1.23;
+  return {M: M, D: D, H: H, R: R, bezp: bezp, KS: KS, K: K, netto: netto, vat: netto * stawkaVat, brutto: brutto, zysk: netto - K,
+    marzaEf: netto > 0 ? (netto - K) / netto * 100 : 0, narzutEf: K > 0 ? (netto - K) / K * 100 : 0, mnEf: K > 0 ? netto / K : 0,
+    hurtNetto: netto, hurtBrutto: brutto, detNetto: detNetto, detBrutto: detBrutto, blad: blad};
+}
+
+/* ---------- magazyn ---------- */
+function czytaj() {
+  var s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!s || !Array.isArray(s.modele)) s = {v: 1, aktywny: null, modele: []};
+  if (!s.modele.length) { var n = nowyModel('Mój pierwszy model'); s.modele.push(n); s.aktywny = n.id; }
+  if (!s.modele.some(function (x) { return x.id === s.aktywny; })) s.aktywny = s.modele[0].id;
+  return s;
+}
+var st = czytaj(), m = st.modele.filter(function (x) { return x.id === st.aktywny; })[0], timer = null;
+function zapisz() { clearTimeout(timer); timer = null; m.zmieniono = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+function zapiszPozniej() { clearTimeout(timer); timer = setTimeout(zapisz, 400); }
+
+/* ---------- widok ---------- */
+var SEK = {
+  materialy: {el: 'mat', kl: 'mat', pola: [['n', 'text', 'Tkanina'], ['cena', 'dec', 'Cena za mb, zł'], ['zuz', 'dec', 'Zużycie, m']], koszt: function (r) { return num(r.cena) * num(r.zuz); }},
+  dodatki: {el: 'dod', kl: 'dod', pola: [['n', 'text', 'Dodatek'], ['il', 'dec', 'Ilość'], ['j', 'text', 'Jednostka'], ['cena', 'dec', 'Cena za jednostkę, zł']], koszt: function (r) { return num(r.il) * num(r.cena); }},
+  robocizna: {el: 'rob', kl: 'rob', pola: [['n', 'text', 'Etap pracy'], ['h', 'dec', 'Godziny']], koszt: function (r) { return num(r.h) * num(m.stawka); }}
+};
+function rysujWiersze(sek) {
+  var d = SEK[sek];
+  $(d.el).innerHTML = m[sek].map(function (r, i) {
+    return '<div class="w ' + d.kl + '">' + d.pola.map(function (p) {
+      return '<input type="text"' + (p[1] === 'dec' ? ' inputmode="decimal" class="liczba"' : '') + ' data-s="' + sek + '" data-i="' + i + '" data-f="' + p[0] + '" value="' + esc(r[p[0]]) + '" aria-label="' + p[2] + '" placeholder="' + (p[1] === 'dec' ? '0' : '') + '" autocomplete="off">';
+    }).join('') + '<span class="kw" data-kw="' + sek + i + '"></span><button class="x" data-usun="' + sek + '" data-i="' + i + '" aria-label="Usuń wiersz">×</button></div>';
+  }).join('');
+}
+function wypelnij() {
+  $('wybor').innerHTML = st.modele.slice().sort(function (a, b) { return b.zmieniono - a.zmieniono; }).map(function (x) {
+    return '<option value="' + x.id + '"' + (x.id === m.id ? ' selected' : '') + '>' + esc(x.nazwa) + '</option>'; }).join('');
+  $('nazwa').value = m.nazwa; $('uwagi').value = m.uwagi || '';
+  Object.keys(SEK).forEach(rysujWiersze);
+  document.querySelectorAll('[data-u]').forEach(function (i) { i.value = m[i.dataset.u] === '' || m[i.dataset.u] == null ? '' : pl(num(m[i.dataset.u]), 4); });
+  przelicz();
+}
+function ustawSeg(id, v) { document.querySelectorAll('#' + id + ' button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); }); }
+function przelicz() {
+  var w = licz(m);
+  Object.keys(SEK).forEach(function (sek) { m[sek].forEach(function (r, i) { var el = document.querySelector('[data-kw="' + sek + i + '"]'); if (el) el.textContent = zl(SEK[sek].koszt(r)); }); });
+  $('s-mat').textContent = zl(w.M); $('s-dod').textContent = zl(w.D); $('s-rob').textContent = pl(w.H, 2) + ' h, ' + zl(w.R);
+  ustawSeg('metoda', m.metoda); ustawSeg('vat', m.vat);
+  var et = {marza: ['Marża', '%', 'udział zysku w cenie netto'], narzut: ['Narzut', '%', 'procent doliczony do kosztu'], mnoznik: ['Mnożnik kosztu', '×', 'cena netto = koszt × mnożnik']}[m.metoda];
+  $('et-zysk').textContent = et[0]; $('jz').textContent = et[1]; $('op-zysk').textContent = et[2]; $('bz').textContent = w.blad;
+  $('vat-rada').innerHTML = m.vat === '23'
+    ? '<b>Płacisz VAT:</b> wpisuj ceny zakupu netto, bo VAT z faktur odliczasz.'
+    : '<b>Zwolnienie z VAT:</b> wpisuj ceny zakupu brutto, bo VAT z faktur to Twój koszt. Na rachunku cena netto = brutto.';
+  var ok = isFinite(w.netto);
+  $('r-k').textContent = zl(w.K);
+  $('r-lista').innerHTML =
+    '<dt>Tkaniny</dt><dd>' + zl(w.M) + '</dd><dt>Dodatki</dt><dd>' + zl(w.D) + '</dd>' +
+    '<dt>Robocizna (' + pl(w.H, 2) + ' h × ' + zl(num(m.stawka)) + ')</dt><dd>' + zl(w.R) + '</dd>' +
+    '<dt>Koszty stałe ' + pl(num(m.ks), 1) + '%</dt><dd>' + zl(w.KS) + '</dd><span class="linia"></span>' +
+    '<dt class="mocno">Zysk na sztuce</dt><dd class="mocno' + (ok && w.zysk < 0 ? ' zly' : '') + '">' + (ok ? zl(w.zysk) : '–') + '</dd>' +
+    (ok ? '<dt>Marża</dt><dd>' + pl(w.marzaEf, 1) + '%</dd><dt>Narzut na koszt</dt><dd>' + pl(w.narzutEf, 1) + '%</dd><dt>Mnożnik kosztu</dt><dd>' + pl(w.mnEf, 2) + '×</dd>' : '');
+  var cala = ok ? Math.max(w.netto, w.K) : w.K;
+  var cz = [[w.M, 'c1'], [w.D, 'c2'], [w.R, 'c3'], [w.KS, 'c4'], [ok ? Math.max(0, w.zysk) : 0, 'c5']];
+  $('r-pasek').innerHTML = cala > 0 ? cz.map(function (c) { return '<i class="' + c[1] + '" style="width:' + (c[0] / cala * 100).toFixed(2) + '%"></i>'; }).join('') : '';
+  var vatOp = m.vat === '23' ? 'z 23% VAT (' + zl(w.vat) + ')' : 'zwolnienie z VAT';
+  $('r-netto').textContent = ok ? zl(w.netto) : '–'; $('r-netto-op').textContent = 'Twoja cena sprzedaży';
+  $('r-brutto').textContent = ok ? zl(w.brutto) : '–'; $('r-brutto-op').textContent = vatOp;
+  $('r-hurt').textContent = ok ? zl(w.hurtNetto) : '–'; $('r-hurt-op').textContent = ok ? 'netto; na fakturze ' + zl(w.hurtBrutto) : '';
+  $('r-det').textContent = ok ? zl(w.detBrutto) : '–'; $('r-det-op').textContent = ok ? 'brutto, hurt × ' + pl(num(m.mnDet), 2) + ' + 23% VAT sklepu' : '';
+  $('r-rada').textContent = !ok ? '' : w.K === 0 ? 'Wpisz ceny tkanin, dodatków i godziny pracy.'
+    : w.mnEf < 2 ? 'Cena hurtowa to ' + pl(w.mnEf, 2) + '× kosztu. W modzie hurt to zwykle 2–2,5× kosztu wytworzenia. Sprzedając samodzielnie, nie schodź poniżej ceny z metki, żeby nie podcinać sklepów.'
+    : 'Sprzedając samodzielnie, trzymaj się ceny z metki, żeby nie podcinać sklepów.';
+  $('d-k').textContent = zl(w.K); $('d-n').textContent = ok ? zl(w.netto) : '–'; $('d-b').textContent = ok ? zl(w.brutto) : '–';
+  return w;
+}
+
+/* ---------- zdarzenia ---------- */
+document.querySelector('.wyc').addEventListener('input', function (e) {
+  var t = e.target;
+  if (t.dataset.s) m[t.dataset.s][+t.dataset.i][t.dataset.f] = t.value;
+  else if (t.dataset.u) m[t.dataset.u] = t.value;
+  else return;
+  przelicz(); zapiszPozniej();
+});
+document.querySelector('.wyc').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.usun) { m[b.dataset.usun].splice(+b.dataset.i, 1); rysujWiersze(b.dataset.usun); przelicz(); zapisz(); }
+  else if (b.dataset.dodaj) {
+    var s = b.dataset.dodaj;
+    m[s].push(s === 'materialy' ? {n: '', cena: '', zuz: ''} : s === 'dodatki' ? {n: '', il: '', j: 'szt.', cena: ''} : {n: '', h: ''});
+    rysujWiersze(s); przelicz(); zapisz();
+    var inp = $(SEK[s].el).lastElementChild.querySelector('input'); inp.focus();
+  } else if (b.closest('#metoda')) {
+    var stara = m.metoda, k = licz(m);
+    m.metoda = b.dataset.v;
+    // przelicz wartość tak, żeby cena się nie zmieniła
+    if (isFinite(k.netto) && k.K > 0) m.zysk = Math.round((m.metoda === 'marza' ? k.marzaEf : m.metoda === 'narzut' ? k.narzutEf : k.mnEf) * 10000) / 10000;
+    else if (stara !== m.metoda) m.zysk = m.metoda === 'mnoznik' ? 2 : 30;
+    document.querySelector('[data-u="zysk"]').value = pl(num(m.zysk), 4);
+    przelicz(); zapisz();
+  } else if (b.closest('#vat')) { m.vat = b.dataset.v; przelicz(); zapisz(); }
+});
+document.querySelector('.wyc').addEventListener('change', function (e) {
+  var t = e.target;
+  if (t.classList.contains('liczba') && t.value.trim() !== '') t.value = pl(num(t.value), 4);
+  zapisz();
+});
+$('nazwa').addEventListener('input', function () { m.nazwa = this.value; zapiszPozniej(); });
+$('nazwa').addEventListener('change', function () { m.nazwa = this.value.trim() || 'Bez nazwy'; zapisz(); wypelnij(); });
+$('uwagi').addEventListener('input', function () { m.uwagi = this.value; zapiszPozniej(); });
+$('wybor').addEventListener('change', function () { zapisz(); st.aktywny = this.value; m = st.modele.filter(function (x) { return x.id === st.aktywny; })[0]; zapisz(); wypelnij(); });
+$('nowy').addEventListener('click', function () { zapisz(); m = nowyModel(); st.modele.push(m); st.aktywny = m.id; zapisz(); wypelnij(); $('nazwa').focus(); $('nazwa').select(); });
+$('duplikuj').addEventListener('click', function () {
+  zapisz(); var k = JSON.parse(JSON.stringify(m)); k.id = noweId(); k.nazwa = m.nazwa + ' (kopia)';
+  st.modele.push(k); st.aktywny = k.id; m = k; zapisz(); wypelnij(); toast('Zrobiono kopię modelu');
+});
+$('usun').addEventListener('click', function () {
+  if (!confirm('Usunąć wycenę „' + m.nazwa + '”?')) return;
+  st.modele = st.modele.filter(function (x) { return x.id !== m.id; });
+  if (!st.modele.length) st.modele.push(nowyModel('Mój pierwszy model'));
+  st.aktywny = st.modele[0].id; m = st.modele[0]; zapisz(); wypelnij(); toast('Wycena usunięta');
+});
+$('przyklad').addEventListener('click', function () {
+  zapisz(); m = Object.assign(nowyModel(), przyklad()); st.modele.push(m); st.aktywny = m.id; zapisz(); wypelnij();
+  toast('Dodano przykład jako nowy model'); scrollTo({top: 0, behavior: 'smooth'});
+});
+
+/* ---------- zużycie z Form ----------
+   Formy mogą przekazać zużycie na dwa sposoby (patrz pomiary-wycena-integracja.md):
+   1) link wycena.html?zuzycie=1.6&tkanina=Wełna
+   2) localStorage "pracownia-zuzycie" = {"m":1.6,"opis":"Spódnica prosta","belka":140,"kiedy":<ms>} */
+var zuzycieForm = null;
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get('zuzycie')) zuzycieForm = {m: num(q.get('zuzycie')), opis: q.get('tkanina') || ''};
+  else { try { var z = JSON.parse(localStorage.getItem('pracownia-zuzycie') || 'null'); if (z && num(z.m) > 0) zuzycieForm = {m: num(z.m), opis: z.opis || ''}; } catch (e) {} }
+  if (zuzycieForm && zuzycieForm.m > 0) { $('zForm').classList.remove('ukryj'); $('zForm').textContent = 'Wstaw zużycie z Form (' + pl(zuzycieForm.m, 2) + ' m)'; }
+})();
+$('zForm').addEventListener('click', function () {
+  var r = m.materialy[0]; if (!r) { r = {n: '', cena: '', zuz: ''}; m.materialy.push(r); }
+  r.zuz = pl(zuzycieForm.m, 2); if (zuzycieForm.opis && !r.n) r.n = zuzycieForm.opis;
+  rysujWiersze('materialy'); przelicz(); zapisz(); toast('Wstawiono ' + pl(zuzycieForm.m, 2) + ' m do pierwszej tkaniny');
+});
+
+/* ---------- CSV ---------- */
+function pobierz(blob, nazwa) {
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nazwa;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+}
+function bezPolskich(s) { return String(s).replace(/ł/g, 'l').replace(/Ł/g, 'L').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'model'; }
+var kc = function (n) { return isFinite(n) ? gr(n).toFixed(2).replace('.', ',') : ''; };
+var pole = function (v) { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+function csv(wiersze) { return '﻿' + wiersze.map(function (r) { return r.map(pole).join(';'); }).join('\r\n'); }
+$('csv1').addEventListener('click', function () {
+  zapisz(); var w = licz(m), r = [['Model', m.nazwa], ['Uwagi', m.uwagi || ''], [], ['Pozycja', 'Ilość', 'Jednostka', 'Cena jedn. (zł)', 'Koszt (zł)']];
+  m.materialy.forEach(function (x) { r.push(['Tkanina: ' + x.n, kc(num(x.zuz)), 'm', kc(num(x.cena)), kc(num(x.cena) * num(x.zuz))]); });
+  m.dodatki.forEach(function (x) { r.push(['Dodatek: ' + x.n, kc(num(x.il)), x.j, kc(num(x.cena)), kc(num(x.il) * num(x.cena))]); });
+  m.robocizna.forEach(function (x) { r.push(['Praca: ' + x.n, kc(num(x.h)), 'h', kc(num(m.stawka)), kc(num(x.h) * num(m.stawka))]); });
+  r.push(['Koszty stałe', kc(num(m.ks)), '%', '', kc(w.KS)], [], ['Koszt wytworzenia', '', '', '', kc(w.K)],
+    ['Cena netto', '', '', '', kc(w.netto)], ['VAT', m.vat === '23' ? '23' : 'zw.', '%', '', kc(w.vat)], ['Cena brutto', '', '', '', kc(w.brutto)],
+    ['Zysk na sztuce', '', '', '', kc(w.zysk)], ['Cena detaliczna brutto (mnożnik ' + pl(num(m.mnDet), 2) + ')', '', '', '', kc(w.detBrutto)]);
+  pobierz(new Blob([csv(r)], {type: 'text/csv;charset=utf-8'}), 'wycena-' + bezPolskich(m.nazwa) + '.csv'); toast('Pobrano CSV');
+});
+$('csvAll').addEventListener('click', function () {
+  zapisz(); var r = [['Model', 'Tkaniny', 'Dodatki', 'Godziny', 'Robocizna', 'Koszty stałe', 'Koszt wytworzenia', 'Cena netto', 'VAT', 'Cena brutto', 'Zysk', 'Detal brutto']];
+  st.modele.forEach(function (x) { var w = licz(x); r.push([x.nazwa, kc(w.M), kc(w.D), kc(w.H), kc(w.R), kc(w.KS), kc(w.K), kc(w.netto), kc(w.vat), kc(w.brutto), kc(w.zysk), kc(w.detBrutto)]); });
+  pobierz(new Blob([csv(r)], {type: 'text/csv;charset=utf-8'}), 'wyceny-' + new Date().toISOString().slice(0, 10) + '.csv'); toast('Pobrano CSV wszystkich modeli');
+});
+
+/* ---------- druk ---------- */
+function arkusz() {
+  var w = licz(m), t = function (wiersze, nag) { return '<table><thead><tr>' + nag.map(function (n, i) { return '<th' + (i ? ' class="l"' : '') + '>' + n + '</th>'; }).join('') + '</tr></thead><tbody>' + wiersze.join('') + '</tbody></table>'; };
+  var tr = function (c) { return '<tr>' + c.map(function (v, i) { return '<td' + (i ? ' class="l"' : '') + '>' + v + '</td>'; }).join('') + '</tr>'; };
+  var h = '<h1>' + esc(m.nazwa) + '</h1><p class="meta">Wycena modelu z dnia ' + new Date().toLocaleDateString('pl-PL') + (m.uwagi ? '. ' + esc(m.uwagi) : '') + '</p>';
+  h += '<h2>Tkaniny</h2>' + t(m.materialy.map(function (x) { return tr([esc(x.n), pl(num(x.zuz), 2) + ' m', zl(num(x.cena)), zl(num(x.cena) * num(x.zuz))]); }).concat('<tr class="suma"><td>Razem</td><td></td><td></td><td class="l">' + zl(w.M) + '</td></tr>'), ['Tkanina', 'Zużycie', 'Cena za mb', 'Koszt']);
+  h += '<h2>Dodatki</h2>' + t(m.dodatki.map(function (x) { return tr([esc(x.n), pl(num(x.il), 2) + ' ' + esc(x.j), zl(num(x.cena)), zl(num(x.il) * num(x.cena))]); }).concat('<tr class="suma"><td>Razem</td><td></td><td></td><td class="l">' + zl(w.D) + '</td></tr>'), ['Dodatek', 'Ilość', 'Cena jedn.', 'Koszt']);
+  h += '<h2>Robocizna</h2>' + t(m.robocizna.map(function (x) { return tr([esc(x.n), pl(num(x.h), 2) + ' h', zl(num(m.stawka)), zl(num(x.h) * num(m.stawka))]); }).concat('<tr class="suma"><td>Razem</td><td class="l">' + pl(w.H, 2) + ' h</td><td></td><td class="l">' + zl(w.R) + '</td></tr>'), ['Etap', 'Czas', 'Stawka', 'Koszt']);
+  h += '<h2>Podsumowanie</h2>' + t([tr(['Materiały, dodatki, robocizna', zl(w.bezp)]), tr(['Koszty stałe ' + pl(num(m.ks), 1) + '%', zl(w.KS)]), '<tr class="suma"><td>Koszt wytworzenia</td><td class="l">' + zl(w.K) + '</td></tr>',
+    tr([{marza: 'Marża ', narzut: 'Narzut ', mnoznik: 'Mnożnik '}[m.metoda] + pl(num(m.zysk), 2) + (m.metoda === 'mnoznik' ? '×' : '%') + ', zysk na sztuce', zl(w.zysk)])], ['', 'Kwota']);
+  h += '<div class="podsum"><div><span>Cena netto</span><b>' + zl(w.netto) + '</b></div><div><span>Cena brutto (' + (m.vat === '23' ? 'VAT 23%' : 'zw. z VAT') + ')</span><b>' + zl(w.brutto) + '</b></div><div><span>Detal brutto (hurt × ' + pl(num(m.mnDet), 2) + ')</span><b>' + zl(w.detBrutto) + '</b></div></div>';
+  h += '<p class="stopka">Pracownia. Wycena orientacyjna, kwoty zaokrąglone do grosza.</p>';
+  $('arkusz').innerHTML = h;
+}
+$('drukuj').addEventListener('click', function () { zapisz(); arkusz(); window.print(); });
+var motyw = null; // druk zawsze w jasnych barwach systemu (biała kartka)
+addEventListener('beforeprint', function () { arkusz(); motyw = document.documentElement.getAttribute('data-theme'); document.documentElement.setAttribute('data-theme', 'light'); });
+addEventListener('afterprint', function () { if (motyw) document.documentElement.setAttribute('data-theme', motyw); else document.documentElement.removeAttribute('data-theme'); });
+addEventListener('pagehide', zapisz);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') zapisz(); });
+
+wypelnij();
+window.Wycena = {licz: licz, przyklad: przyklad}; // do testów i dla innych narzędzi
+})();
+if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+</script>
+</body>
+</html>
