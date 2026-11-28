@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kreator rysunku technicznego</title>
+<meta name="description" content="Rysunek techniczny (flat) przodu i tyłu złożony z części: SVG z warstwami, PNG 300 dpi i karta techniczna A4.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* Tylko układ narzędzia. Kolory, kroje i przyciski pochodzą z pracownia.css. */
+.uklad{align-items:start}
+.panel{display:grid;gap:var(--o-2)}
+.blok{padding:var(--o-3) 0 0;border-top:1px solid var(--nitka)}
+.blok:first-child{border-top:0;padding-top:0}
+.blok h3{margin:0 0 var(--o-2);font-size:var(--t-s)}
+.blok .seg{display:flex;width:100%}
+.blok .seg + .seg,.blok .seg + label,.blok label + .seg{margin-top:var(--o-2)}
+.blok select{width:100%;min-height:44px}
+.blok select + select{margin-top:var(--o-2)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--t-s);line-height:1.25;cursor:pointer}
+.check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--fuksja)}
+.check.wyl{opacity:.45}
+.opcje{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--o-3)}
+.rzad{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-2);align-items:end;margin-top:var(--o-2)}
+.pola{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-2) var(--o-3)}
+.pola .pole input{width:100%;min-height:44px}
+.pola .szer{grid-column:1 / -1}
+.eksport{display:grid;gap:var(--o-2)}
+.eksport .btn{width:100%}
+.eksport .dwa{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-2)}
+.eksport .przyciski{justify-content:center}
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.lista li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;font-size:var(--t-s)}
+.lista li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lista small{display:block;font-size:var(--t-xs);color:var(--atrament-2)}
+.mat{margin:0;padding-left:18px;font-size:var(--t-s)}
+.mat li{margin:2px 0}
+.zapisz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--o-2)}
+.zapisz input{min-height:44px;width:100%}
+.podglad{position:sticky;top:var(--o-4)}
+.kartka{background:#fff;border:1px solid var(--nitka);border-radius:4px;box-shadow:var(--cien-1);aspect-ratio:210/297;
+  width:min(100%, calc((100dvh - 2 * var(--o-4)) * 0.7071));margin:0 auto}
+.kartka svg{display:block;width:100%;height:100%}
+/* iPad pionowo i telefon: podgląd przypięty u góry, ustawienia przewijają się pod nim */
+@media (max-width:899px){
+  .uklad{display:flex;flex-direction:column;align-items:stretch}
+  .podglad{order:-1;position:sticky;top:0;z-index:2;background:var(--papier);padding:var(--o-2) 0;width:100%}
+  .kartka{width:auto;height:min(42dvh, calc((100vw - 2 * var(--o-4)) * 1.4142))}
+}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="naglowek">
+    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+    <h1>Kreator rysunku technicznego</h1>
+    <p class="lead">Złóż rysunek płaski z części: krój, dekolt, rękaw, zapięcie i detale. Dostaniesz przód i tył w SVG z warstwami, PNG 300 dpi i kartę techniczną A4.</p>
+  </header>
+
+  <div class="uklad">
+    <aside class="card panel" aria-label="Części rysunku">
+      <section class="blok">
+        <h3 id="l-baza">Ubranie</h3>
+        <div class="seg" role="group" aria-labelledby="l-baza" id="baza"></div>
+      </section>
+      <section class="blok" id="b-ksztalt">
+        <h3>Krój i długość</h3>
+        <div class="seg" role="group" aria-label="Krój" id="kroj"></div>
+        <div class="seg" role="group" aria-label="Kształt dołu" id="dol"></div>
+        <div class="seg" role="group" aria-label="Nogawka" id="nogawka"></div>
+        <div class="seg" role="group" aria-label="Długość" id="dlugosc"></div>
+      </section>
+      <section class="blok" id="b-gora">
+        <h3><label for="dekolt">Dekolt i kołnierz</label></h3>
+        <select id="dekolt"></select>
+        <h3 style="margin-top:var(--o-3)">Rękaw</h3>
+        <div class="seg" role="group" aria-label="Długość rękawa" id="rekawDl"></div>
+        <div class="seg" role="group" aria-label="Rodzaj rękawa" id="rekawRodzaj"></div>
+        <select id="mankiet" aria-label="Mankiet" style="margin-top:var(--o-2)"></select>
+      </section>
+      <section class="blok">
+        <h3>Kieszenie</h3>
+        <div class="opcje" id="kieszenie"></div>
+      </section>
+      <section class="blok">
+        <h3><label for="zapiecie">Zapięcie</label></h3>
+        <select id="zapiecie"></select>
+        <div class="rzad">
+          <div class="seg" role="group" aria-label="Miejsce zapięcia" id="miejsce"></div>
+          <label class="pole" id="p-guziki"><span>Liczba</span><input id="guziki" type="number" min="0" max="16" step="1" inputmode="numeric" placeholder="sama"></label>
+        </div>
+      </section>
+      <section class="blok">
+        <h3>Detale</h3>
+        <div class="opcje" id="detale"></div>
+      </section>
+      <section class="blok">
+        <h3>Na kartce</h3>
+        <div class="seg" role="group" aria-label="Widoki na kartce" id="widok">
+          <button type="button" data-v="oba">Przód i tył</button><button type="button" data-v="przod">Przód</button><button type="button" data-v="tyl">Tył</button>
+        </div>
+        <div class="opcje" id="warstwy" style="margin-top:var(--o-2)"></div>
+        <p class="male" style="margin:var(--o-1) 0 0">Sam przód albo sam tył leży w skali 1:1 na sylwetce z generatora sylwetki.</p>
+      </section>
+      <section class="blok">
+        <h3>Zapisane projekty</h3>
+        <form class="zapisz" id="f-zapisz">
+          <input type="text" id="nazwa-projektu" maxlength="40" placeholder="Nazwa, np. Sukienka na dyplom" aria-label="Nazwa projektu" autocomplete="off">
+          <button class="btn alt mala" type="submit">Zapisz projekt</button>
+        </form>
+        <ul class="lista" id="projekty" style="margin-top:var(--o-2)"></ul>
+        <div class="pusto" id="projekty-pusto" style="margin-top:var(--o-2)"><strong>Tu pojawią się projekty</strong>Wpisz nazwę i zapisz projekt.</div>
+      </section>
+      <section class="blok eksport">
+        <h3>Plik</h3>
+        <button class="btn" id="wyslij" type="button" hidden>Wyślij do Procreate lub Designera</button>
+        <div class="dwa">
+          <button class="btn alt" id="pobierz-png" type="button">Pobierz PNG</button>
+          <button class="btn alt" id="pobierz-svg" type="button">Pobierz SVG</button>
+        </div>
+        <p class="male" style="margin:0">PNG: A4, 2480 × 3508 px, 300 dpi, przezroczyste tło. SVG: warstwy Kontur, Szwy, Stebnowka, Detale.</p>
+        <div class="przyciski" data-aplikacje="procreate,designer"></div>
+      </section>
+      <section class="blok eksport">
+        <h3>Karta techniczna</h3>
+        <div class="pola">
+          <label class="pole szer"><span>Nazwa modelu</span><input type="text" id="k-model" maxlength="60" autocomplete="off"></label>
+          <label class="pole"><span>Kolekcja lub sezon</span><input type="text" id="k-kolekcja" maxlength="40" autocomplete="off"></label>
+          <label class="pole"><span>Rozmiar bazowy</span><input type="text" id="k-rozmiar" maxlength="12" autocomplete="off"></label>
+          <label class="pole"><span>Tkanina</span><input type="text" id="k-tkanina" maxlength="60" autocomplete="off"></label>
+          <label class="pole"><span>Autor</span><input type="text" id="k-autor" maxlength="40" autocomplete="off"></label>
+        </div>
+        <p class="male" style="margin:var(--o-2) 0 0">Materiały wpiszą się same:</p>
+        <ul class="mat" id="materialy"></ul>
+        <button class="btn" id="karta" type="button">Wstaw do karty technicznej</button>
+        <button class="btn alt" id="karta-png" type="button">Pobierz kartę PNG</button>
+        <p class="male" style="margin:0">PDF A4 z rysunkiem przodu i tyłu, pustą tabelą wymiarów i listą materiałów.</p>
+      </section>
+    </aside>
+
+    <main class="podglad">
+      <div class="kartka" id="kartka" role="img" aria-label="Podgląd rysunku technicznego na kartce A4"></div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="aplikacje.js"></script>
+<script src="rysunek-techniczny-czesci.js"></script>
+<script>
+'use strict';
+(function () {
+  const R = window.RysunekCzesci, O = R.OPCJE;
+  const $ = (id) => document.getElementById(id);
+  const KLUCZ = 'rysunek-techniczny-v1';
+  const PDFLIB_SRC = 'vendor/pdf-lib-2.11.1/pdf-lib.min.js';
+
+  /* ---------- stan ---------- */
+  function wczytajStan() {
+    try { const s = JSON.parse(localStorage.getItem(KLUCZ) || 'null'); if (s && typeof s === 'object') return s; } catch (e) {}
+    return {};
+  }
+  const zap = wczytajStan();
+  const st = {
+    o: R.popraw(zap.opcje || R.domyslne('sukienka')),
+    widok: ['oba', 'przod', 'tyl'].includes(zap.widok) ? zap.widok : 'oba',
+    warstwy: Object.assign({croquis: false, kontur: true, szwy: true, stebnowka: true, detale: true, os: false, opisy: true}, zap.warstwy || {}),
+    karta: Object.assign({model: '', kolekcja: '', rozmiar: '', tkanina: '', autor: ''}, zap.karta || {}),
+    projekty: Array.isArray(zap.projekty) ? zap.projekty.filter((p) => p && p.opcje && p.nazwa) : []
+  };
+  function zapisz() {
+    try { localStorage.setItem(KLUCZ, JSON.stringify({opcje: st.o, widok: st.widok, warstwy: st.warstwy, karta: st.karta, projekty: st.projekty})); } catch (e) {}
+  }
+
+  function toast(t, blad) {
+    const el = $('toast'); el.textContent = t; el.classList.add('on');
+    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), blad ? 5000 : 2600);
+  }
+
+  /* ---------- kontrolki ---------- */
+  function seg(el, lista, klucz) {
+    el.innerHTML = '';
+    lista.forEach(([v, n]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = n;
+      b.addEventListener('click', () => {
+        if (klucz === 'baza') {
+          // nowa baza: domyślne części tej bazy, ale zostaw wybór warstw i widoku
+          st.o = R.domyslne(v);
+        } else st.o[klucz] = v;
+        zmiana();
+      });
+      el.appendChild(b);
+    });
+  }
+  function select(el, lista, klucz) {
+    el.innerHTML = lista.map(([v, n]) => '<option value="' + v + '">' + n + '</option>').join('');
+    el.addEventListener('change', () => { st.o[klucz] = el.value; zmiana(); });
+  }
+  function checki(el, lista, klucz) {
+    el.innerHTML = '';
+    lista.forEach(([v, n]) => {
+      const l = document.createElement('label'); l.className = 'check';
+      l.innerHTML = '<input type="checkbox" value="' + v + '"> ' + n;
+      l.firstChild.addEventListener('change', (e) => {
+        const s = new Set(st.o[klucz]); e.target.checked ? s.add(v) : s.delete(v);
+        st.o[klucz] = [...s]; zmiana();
+      });
+      el.appendChild(l);
+    });
+  }
+  seg($('baza'), O.baza, 'baza');
+  seg($('kroj'), O.kroj, 'kroj');
+  seg($('dol'), O.dol, 'dol');
+  seg($('nogawka'), O.nogawka, 'nogawka');
+  seg($('rekawDl'), O.rekawDl, 'rekawDl');
+  seg($('rekawRodzaj'), O.rekawRodzaj, 'rekawRodzaj');
+  seg($('miejsce'), O.miejsce, 'miejsce');
+  select($('dekolt'), O.dekolt, 'dekolt');
+  select($('mankiet'), O.mankiet, 'mankiet');
+  select($('zapiecie'), O.zapiecie, 'zapiecie');
+  checki($('kieszenie'), O.kieszenie, 'kieszenie');
+  checki($('detale'), O.detale, 'detale');
+  $('guziki').addEventListener('input', () => { st.o.guziki = Math.max(0, Math.min(16, parseInt($('guziki').value, 10) || 0)); zmiana(true); });
+
+  // warstwy
+  R.WARSTWY.forEach(([v, n]) => {
+    const l = document.createElement('label'); l.className = 'check';
+    l.innerHTML = '<input type="checkbox"> ' + n;
+    const i = l.firstChild; i.checked = !!st.warstwy[v];
+    i.addEventListener('change', () => { st.warstwy[v] = i.checked; zmiana(true); });
+    $('warstwy').appendChild(l);
+  });
+  $('widok').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { st.widok = b.dataset.v; zmiana(true); }));
+
+  // karta
+  ['model', 'kolekcja', 'rozmiar', 'tkanina', 'autor'].forEach((k) => {
+    const i = $('k-' + k); i.value = st.karta[k] || '';
+    i.addEventListener('input', () => { st.karta[k] = i.value; zapisz(); planuj(); });
+  });
+
+  function odswiezKontrolki() {
+    const o = st.o, dost = R.dostepne(o);
+    const zaznacz = (el, v) => el.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    zaznacz($('baza'), o.baza); zaznacz($('kroj'), o.kroj); zaznacz($('dol'), o.dol); zaznacz($('nogawka'), o.nogawka);
+    zaznacz($('rekawDl'), o.rekawDl); zaznacz($('rekawRodzaj'), o.rekawRodzaj); zaznacz($('miejsce'), o.miejsce); zaznacz($('widok'), st.widok);
+    $('kroj').hidden = !dost.kroj; $('dol').hidden = !dost.dol; $('nogawka').hidden = !dost.nogawka;
+    seg($('dlugosc'), O.dlugosc[o.baza], 'dlugosc'); zaznacz($('dlugosc'), o.dlugosc);
+    $('b-gora').hidden = !dost.dekolt;
+    $('dekolt').value = o.dekolt; $('mankiet').value = o.mankiet; $('zapiecie').value = o.zapiecie;
+    $('rekawRodzaj').hidden = o.rekawDl === 'brak'; $('mankiet').hidden = !dost.mankiet;
+    $('miejsce').hidden = o.zapiecie === 'brak';
+    $('p-guziki').hidden = !(o.zapiecie === 'guziki' || o.zapiecie === 'napy');
+    if (document.activeElement !== $('guziki')) $('guziki').value = o.guziki || '';
+    [['kieszenie', dost.kieszenie], ['detale', dost.detale]].forEach(([k, d]) => {
+      $(k).querySelectorAll('input').forEach((i) => {
+        i.checked = o[k].includes(i.value);
+        const ok = d[i.value] !== false; i.disabled = !ok; i.parentNode.classList.toggle('wyl', !ok); i.parentNode.hidden = !ok;
+      });
+    });
+    const mat = R.materialy(o);
+    $('materialy').innerHTML = mat.map((m) => '<li>' + esc(m.n) + (m.i ? ', ' + esc(m.i) : '') + '</li>').join('');
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
+
+  /* ---------- podgląd ---------- */
+  let scena = null;
+  function ustawienia() { return {widok: st.widok, warstwy: st.warstwy}; }
+  function rysuj() {
+    scena = R.scena(st.o, ustawienia());
+    $('kartka').innerHTML = R.svg(scena);
+  }
+  function zmiana(bezKontrolek) {
+    st.o = R.popraw(st.o);
+    if (!bezKontrolek) odswiezKontrolki(); else { odswiezKontrolki(); }
+    rysuj(); zapisz(); planuj();
+  }
+
+  /* ---------- pliki ---------- */
+  function slug(t) {
+    const m = {'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z'};
+    return String(t).toLowerCase().replace(/[ąćęłńóśźż]/g, (z) => m[z]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'rysunek';
+  }
+  function nazwaPliku(ext, przed) {
+    const n = st.karta.model.trim() || ({top: 'top', koszula: 'koszula', sukienka: 'sukienka', spodnica: 'spodnica', spodnie: 'spodnie', zakiet: 'zakiet'})[st.o.baza];
+    return (przed || 'rysunek-techniczny') + '-' + slug(n) + '.' + ext;
+  }
+  function pobierz(blob, n) {
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = n; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  // PNG z pHYs = 300 dpi (jak w generatorze sylwetki)
+  const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  async function pngZDpi(blob, dpi) {
+    const buf = await blob.arrayBuffer(), src = new Uint8Array(buf), dv = new DataView(buf), ppu = Math.round(dpi / 0.0254);
+    const chunk = new Uint8Array(21), cv = new DataView(chunk.buffer);
+    cv.setUint32(0, 9); chunk.set([0x70, 0x48, 0x59, 0x73], 4); cv.setUint32(8, ppu); cv.setUint32(12, ppu); chunk[16] = 1;
+    cv.setUint32(17, crc32(chunk.subarray(4, 17)));
+    const czesci = [src.subarray(0, 33), chunk]; let pos = 33;
+    while (pos + 8 <= src.length) {
+      const len = dv.getUint32(pos), typ = String.fromCharCode(src[pos + 4], src[pos + 5], src[pos + 6], src[pos + 7]);
+      if (typ !== 'pHYs') czesci.push(src.subarray(pos, pos + 12 + len));
+      pos += 12 + len; if (typ === 'IEND') break;
+    }
+    return new Blob(czesci, {type: 'image/png'});
+  }
+  function plotnoNaBlob(cv) {
+    return new Promise((ok, zle) => cv.toBlob((b) => { cv.width = cv.height = 0; b ? ok(b) : zle(new Error('Nie udało się utworzyć PNG. Spróbuj jeszcze raz.')); }, 'image/png'));
+  }
+  async function zrobPng() {
+    if (document.fonts && document.fonts.load) { try { await document.fonts.load('46px Jost'); } catch (e) {} }
+    const cv = document.createElement('canvas'); cv.width = 2480; cv.height = 3508;
+    R.rysujNaPlotnie(cv.getContext('2d'), R.scena(st.o, ustawienia()));
+    return pngZDpi(await plotnoNaBlob(cv), 300);
+  }
+  function zrobSvg() { return new Blob([R.svg(R.scena(st.o, ustawienia()))], {type: 'image/svg+xml'}); }
+
+  /* ---------- karta techniczna ---------- */
+  const PT_W = 595.28, PT_H = 841.89, CIENIEJ = 0.6; // rysunek na karcie jest mniejszy, więc linie cieńsze
+  // układ karty (punkty, y w dół) wspólny dla PDF i PNG; b = rysownik
+  function ukladKarty(b) {
+    const o = st.o, k = st.karta, M = 34, SZ = PT_W - 2 * M;
+    const SZARY = [0.42, 0.35, 0.39], CIEMNY = [0.17, 0.05, 0.12], LINIA = [0.75, 0.68, 0.71];
+    b.tekst('Karta techniczna', M, 50, 19, {gruby: true, kolor: CIEMNY});
+    const dzis = new Date().toLocaleDateString('pl-PL', {day: 'numeric', month: 'long', year: 'numeric'});
+    b.tekst('Pracownia, rysunek techniczny', PT_W - M, 50, 8, {wyrownaj: 'prawo', kolor: SZARY});
+    // pola nagłówka
+    const pola = [['Nazwa modelu', k.model], ['Kolekcja lub sezon', k.kolekcja], ['Data', dzis], ['Rozmiar bazowy', k.rozmiar], ['Tkanina', k.tkanina], ['Autor', k.autor]];
+    const kw = SZ / 3, kh = 26, y0 = 62;
+    pola.forEach(([n, v], i) => {
+      const x = M + (i % 3) * kw, y = y0 + Math.floor(i / 3) * kh;
+      b.prost(x, y, kw, kh, {grubosc: 0.6, kolor: LINIA});
+      b.tekst(n, x + 5, y + 9, 6.5, {kolor: SZARY});
+      b.tekst(przytnijTekst(b, String(v || ''), 9.5, kw - 10), x + 5, y + 21, 9.5, {kolor: CIEMNY});
+    });
+    // opis
+    let y = y0 + 2 * kh + 15;
+    const linie = zawin(b, 'Opis: ' + R.opis(o) + '.', 8.5, SZ);
+    linie.slice(0, 2).forEach((l, i) => b.tekst(l, M, y + i * 11, 8.5, {kolor: CIEMNY}));
+    // rysunek
+    const ry = y + 2 * 11 + 2, rh = 372;
+    b.prost(M, ry, SZ, rh, {grubosc: 0.6, kolor: LINIA});
+    const sc = R.scena(o, {widok: 'oba', warstwy: {kontur: true, szwy: true, stebnowka: true, detale: true, opisy: false, croquis: false, os: false}});
+    let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+    sc.widoki.forEach((v) => { bx0 = Math.min(bx0, v.tx + v.bb[0] * v.k); by0 = Math.min(by0, v.ty + v.bb[1] * v.k); bx1 = Math.max(bx1, v.tx + v.bb[2] * v.k); by1 = Math.max(by1, v.ty + v.bb[3] * v.k); });
+    const pod = 16, s = Math.min((SZ - 30) / (bx1 - bx0), (rh - 24 - pod) / (by1 - by0));
+    const ox = M + (SZ - (bx1 - bx0) * s) / 2, oy = ry + 12 + (rh - 24 - pod - (by1 - by0) * s) / 2;
+    b.rysunek(sc, (px) => ox + (px - bx0) * s, (py) => oy + (py - by0) * s, s);
+    sc.widoki.forEach((v) => b.tekst(v.strona === 'przod' ? 'Przód' : 'Tył', ox + (v.cx - bx0) * s, ry + rh - 10, 9, {wyrownaj: 'srodek', kolor: SZARY}));
+    // tabela wymiarów (pusta)
+    let ty = ry + rh + 22;
+    const tw = SZ * 0.62, kol = ['Punkt pomiaru', 'Tol. ±', 'XS', 'S', 'M', 'L', 'XL'];
+    const kx = [0, tw * 0.44, tw * 0.54, tw * 0.632, tw * 0.724, tw * 0.816, tw * 0.908, tw];
+    b.tekst('Tabela wymiarów (cm)', M, ty - 6, 10, {gruby: true, kolor: CIEMNY});
+    const wiersze = R.pomiary(o), rhR = 15;
+    const wys = Math.min(wiersze.length + 1, Math.floor((PT_H - 44 - ty) / rhR));
+    b.prost(M, ty, tw, rhR, {grubosc: 0, wypelnienie: [0.98, 0.93, 0.95]});
+    for (let r = 0; r <= wys; r++) b.linia(M, ty + r * rhR, M + tw, ty + r * rhR, r === 0 || r === 1 || r === wys ? 0.8 : 0.4, LINIA);
+    kx.forEach((x) => b.linia(M + x, ty, M + x, ty + wys * rhR, 0.4, LINIA));
+    kol.forEach((n, i) => b.tekst(n, M + kx[i] + (i ? (kx[i + 1] - kx[i]) / 2 : 4), ty + 10.5, 7.5, {gruby: true, wyrownaj: i ? 'srodek' : 'lewo', kolor: CIEMNY}));
+    wiersze.slice(0, wys - 1).forEach((n, i) => b.tekst(przytnijTekst(b, n, 7.5, kx[1] - 8), M + 4, ty + (i + 1) * rhR + 10.5, 7.5, {kolor: CIEMNY}));
+    // materiały
+    const mx = M + tw + 14, mw = SZ - tw - 14;
+    b.tekst('Materiały i dodatki', mx, ty - 6, 10, {gruby: true, kolor: CIEMNY});
+    let my = ty + 4;
+    R.materialy(o).forEach((m) => {
+      if (my > PT_H - 50) return;
+      const t = m.n + (m.i ? ', ' + m.i : '') + (m.n === 'Tkanina zasadnicza' && k.tkanina ? ': ' + k.tkanina : '');
+      const ls = zawin(b, t, 8, mw - 10);
+      b.tekst('•', mx, my + 8, 8, {kolor: CIEMNY});
+      ls.forEach((l, i) => b.tekst(l, mx + 8, my + 8 + i * 10, 8, {kolor: CIEMNY}));
+      my += ls.length * 10 + 4;
+    });
+    b.linia(M, PT_H - 30, PT_W - M, PT_H - 30, 0.4, LINIA);
+    b.tekst('Rysunek z Pracowni. Wymiary wpisz ręcznie.', M, PT_H - 19, 7, {kolor: SZARY});
+    b.tekst('Strona 1 z 1', PT_W - M, PT_H - 19, 7, {wyrownaj: 'prawo', kolor: SZARY});
+  }
+  function zawin(b, t, r, w) {
+    const slowa = t.split(' '), out = []; let l = '';
+    slowa.forEach((s) => { const n = l ? l + ' ' + s : s; if (b.szer(n, r) > w && l) { out.push(l); l = s; } else l = n; });
+    if (l) out.push(l); return out;
+  }
+  function przytnijTekst(b, t, r, w) { if (b.szer(t, r) <= w) return t; while (t.length > 1 && b.szer(t + '…', r) > w) t = t.slice(0, -1); return t + '…'; }
+
+  // tekst w PDF z polskimi znakami: Helvetica z własnym kodowaniem (jak w wykroje-a4.html)
+  const PL = {'ą': 0x81, 'ć': 0x83, 'ę': 0x88, 'ł': 0x89, 'ń': 0x8A, 'ś': 0x8B, 'ź': 0x8C, 'ż': 0x8D, 'Ą': 0x8E, 'Ć': 0x8F, 'Ę': 0x90, 'Ł': 0x98, 'Ń': 0x9A, 'Ś': 0x9B, 'Ź': 0x9C, 'Ż': 0x9D};
+  const PL_BAZA = {'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ś': 's', 'ź': 'z', 'ż': 'z', 'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'};
+  const WINANSI = {'€': 0x80, '‚': 0x82, '„': 0x84, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '™': 0x99};
+  const ROZNICE = [0x81, 'aogonek', 0x83, 'cacute', 0x88, 'eogonek', 'lslash', 'nacute', 'sacute', 'zacute', 'zdotaccent', 'Aogonek', 'Cacute', 'Eogonek', 0x98, 'Lslash', 0x9A, 'Nacute', 'Sacute', 'Zacute', 'Zdotaccent'];
+  function kod(ch) {
+    if (PL[ch] !== undefined) return PL[ch];
+    if (WINANSI[ch] !== undefined) return WINANSI[ch];
+    const n = ch.charCodeAt(0);
+    if ((n >= 32 && n <= 126) || (n >= 0xA0 && n <= 0xFF)) return n;
+    return 63;
+  }
+  let pdfLibGotowy = null;
+  function pdfLib() {
+    if (!pdfLibGotowy) pdfLibGotowy = window.PDFLib ? Promise.resolve() : new Promise((ok, zle) => {
+      const s = document.createElement('script'); s.src = PDFLIB_SRC; s.onload = ok; s.onerror = () => { pdfLibGotowy = null; zle(new Error('Nie udało się wczytać biblioteki PDF. Otwórz stronę raz z internetem.')); };
+      document.head.appendChild(s);
+    });
+    return pdfLibGotowy.then(() => window.PDFLib);
+  }
+  async function zrobPdf() {
+    const L = await pdfLib();
+    const doc = await L.PDFDocument.create();
+    doc.setTitle('Karta techniczna: ' + (st.karta.model.trim() || R.opis(st.o)));
+    doc.setCreator('Pracownia, kreator rysunku technicznego'); doc.setProducer('Pracownia (pdf-lib)');
+    const page = doc.addPage([PT_W, PT_H]);
+    const miary = {z: await doc.embedFont(L.StandardFonts.Helvetica), g: await doc.embedFont(L.StandardFonts.HelveticaBold)};
+    const font = (baza) => doc.context.register(doc.context.obj({Type: 'Font', Subtype: 'Type1', BaseFont: baza,
+      Encoding: doc.context.obj({Type: 'Encoding', BaseEncoding: 'WinAnsiEncoding', Differences: ROZNICE})}));
+    const kZ = page.node.newFontDictionary('Helv', font('Helvetica')), kG = page.node.newFontDictionary('HelvB', font('Helvetica-Bold'));
+    const ascii = (t) => t.replace(/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/g, (z) => PL_BAZA[z]).replace(/[^\x20-\x7E\xA0-\xFF€‚„…‘’“”•–—™]/g, '?');
+    const Y = (y) => PT_H - y;
+    page.pushOperators(L.setLineJoin(L.LineJoinStyle.Round));
+    const b = {
+      szer: (t, r, g) => (g ? miary.g : miary.z).widthOfTextAtSize(ascii(t), r),
+      tekst(t, x, y, r, o = {}) {
+        const w = b.szer(t, r, o.gruby), dx = o.wyrownaj === 'srodek' ? -w / 2 : o.wyrownaj === 'prawo' ? -w : 0, kol = o.kolor || [0, 0, 0];
+        const hex = Array.from(t).map((ch) => kod(ch).toString(16).padStart(2, '0')).join('');
+        page.pushOperators(L.pushGraphicsState(), L.beginText(), L.setFillingRgbColor(kol[0], kol[1], kol[2]), L.setFontAndSize(o.gruby ? kG : kZ, r),
+          L.setTextMatrix(1, 0, 0, 1, x + dx, Y(y)), L.showText(L.PDFHexString.of(hex)), L.endText(), L.popGraphicsState());
+      },
+      linia(x1, y1, x2, y2, w, kol) { page.drawLine({start: {x: x1, y: Y(y1)}, end: {x: x2, y: Y(y2)}, thickness: w, color: L.rgb(kol[0], kol[1], kol[2])}); },
+      prost(x, y, w, h, o) {
+        page.drawRectangle({x, y: Y(y + h), width: w, height: h, borderWidth: o.grubosc || 0, borderColor: o.grubosc ? L.rgb(...o.kolor) : undefined,
+          color: o.wypelnienie ? L.rgb(...o.wypelnienie) : undefined});
+      },
+      rysunek(sc, fx, fy, s) {
+        const S = R.STYL;
+        sc.widoki.forEach((v) => {
+          ['kontur', 'szwy', 'stebnowka', 'detale'].forEach((gr) => v.el.forEach((e) => {
+            if (e.g !== gr) return;
+            const st2 = S[e.s], kk = v.k, opc = {x: fx(v.tx), y: Y(fy(v.ty)), scale: s * kk};
+            if (st2.f) opc.color = st2.f === '#000' ? L.rgb(0, 0, 0) : L.rgb(1, 1, 1);
+            if (st2.s) {
+              opc.borderColor = L.rgb(0, 0, 0); opc.borderWidth = R.grubosc(st2, kk) * CIENIEJ;
+              if (st2.dash) opc.borderDashArray = st2.dash.map((d) => d / Math.sqrt(kk) * CIENIEJ);
+              opc.borderLineCap = st2.c === 'round' ? L.LineCapStyle.Round : L.LineCapStyle.Butt;
+            }
+            page.drawSvgPath(e.d, opc);
+          }));
+        });
+      }
+    };
+    ukladKarty(b);
+    return new Blob([await doc.save()], {type: 'application/pdf'});
+  }
+  async function zrobKartePng() {
+    if (document.fonts && document.fonts.load) { try { await Promise.all([document.fonts.load('20px Jost'), document.fonts.load('600 20px Jost')]); } catch (e) {} }
+    const SK = 2480 / PT_W, cv = document.createElement('canvas'); cv.width = 2480; cv.height = 3508;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    const rgb = (k) => 'rgb(' + k.map((v) => Math.round(v * 255)).join(',') + ')';
+    const fnt = (r, g) => (g ? '600 ' : '400 ') + (r * SK) + 'px Jost, Helvetica, Arial, sans-serif';
+    const b = {
+      szer: (t, r, g) => { ctx.font = fnt(r, g); return ctx.measureText(t).width / SK; },
+      tekst(t, x, y, r, o = {}) {
+        ctx.font = fnt(r, o.gruby); ctx.fillStyle = rgb(o.kolor || [0, 0, 0]);
+        ctx.textAlign = o.wyrownaj === 'srodek' ? 'center' : o.wyrownaj === 'prawo' ? 'right' : 'left';
+        ctx.fillText(t, x * SK, y * SK);
+      },
+      linia(x1, y1, x2, y2, w, kol) { ctx.setLineDash([]); ctx.strokeStyle = rgb(kol); ctx.lineWidth = w * SK; ctx.beginPath(); ctx.moveTo(x1 * SK, y1 * SK); ctx.lineTo(x2 * SK, y2 * SK); ctx.stroke(); },
+      prost(x, y, w, h, o) {
+        if (o.wypelnienie) { ctx.fillStyle = rgb(o.wypelnienie); ctx.fillRect(x * SK, y * SK, w * SK, h * SK); }
+        if (o.grubosc) { ctx.setLineDash([]); ctx.strokeStyle = rgb(o.kolor); ctx.lineWidth = o.grubosc * SK; ctx.strokeRect(x * SK, y * SK, w * SK, h * SK); }
+      },
+      rysunek(sc, fx, fy, s) {
+        // przelicz widoki na piksele karty i narysuj tym samym kodem co PNG rysunku
+        const kopia = Object.assign({}, sc, {warstwy: Object.assign({}, sc.warstwy, {opisy: false}),
+          widoki: sc.widoki.map((v) => Object.assign({}, v, {tx: fx(v.tx) * SK, ty: fy(v.ty) * SK, k: v.k * s * SK}))});
+        R.rysujNaPlotnie(ctx, kopia, {mnoznik: CIENIEJ});
+      }
+    };
+    ukladKarty(b);
+    return pngZDpi(await plotnoNaBlob(cv), 300);
+  }
+
+  /* ---------- pliki gotowe zawczasu (udostępnianie musi ruszyć w tym samym dotknięciu) ---------- */
+  const gotowe = {};
+  let planT = 0;
+  function klucz() { return JSON.stringify([st.o, st.widok, st.warstwy, st.karta]); }
+  function planuj() { clearTimeout(planT); planT = setTimeout(rozgrzej, 450); }
+  async function rozgrzej() {
+    const k = klucz();
+    try { const b = await zrobPng(); if (k === klucz()) gotowe.png = {k, b}; } catch (e) {}
+    try { const b = await zrobPdf(); if (k === klucz()) gotowe.pdf = {k, b}; } catch (e) {}
+  }
+  function zGotowych(typ) { const g = gotowe[typ]; return g && g.k === klucz() ? g.b : null; }
+  async function plik(typ, zrob) { return zGotowych(typ) || zrob(); }
+  function zajety(btn, p) {
+    if (btn.getAttribute('aria-busy')) return;
+    btn.setAttribute('aria-busy', 'true');
+    p.catch((e) => toast((e && e.message) || String(e), true)).then(() => btn.removeAttribute('aria-busy'));
+  }
+
+  let moznaUdostepnic = false;
+  try { moznaUdostepnic = !!(navigator.canShare && navigator.canShare({files: [new File([''], 'a.png', {type: 'image/png'})]})); } catch (e) {}
+  if (moznaUdostepnic) $('wyslij').hidden = false;
+  else $('pobierz-png').classList.remove('alt');
+
+  $('wyslij').addEventListener('click', (e) => zajety(e.currentTarget, (async () => {
+    const gotowy = zGotowych('png');
+    if (!gotowy) toast('Przygotowuję PNG…');
+    const b = gotowy || await zrobPng(), n = nazwaPliku('png');
+    const ok = await Aplikacje.wyslij(b, n);
+    toast(ok ? 'Wysłano PNG. A4, 300 dpi, przezroczyste tło.' : 'Safari nie pozwoliło udostępnić, więc plik się pobrał: ' + n);
+  })()));
+  $('pobierz-png').addEventListener('click', (e) => zajety(e.currentTarget, (async () => {
+    const b = await plik('png', zrobPng), n = nazwaPliku('png'); pobierz(b, n); toast('Pobrano PNG: ' + n);
+  })()));
+  $('pobierz-svg').addEventListener('click', () => { const n = nazwaPliku('svg'); pobierz(zrobSvg(), n); toast('Pobrano SVG: ' + n); });
+  $('karta').addEventListener('click', (e) => zajety(e.currentTarget, (async () => {
+    const gotowy = zGotowych('pdf');
+    if (!gotowy) toast('Przygotowuję kartę…');
+    const b = gotowy || await zrobPdf(), n = nazwaPliku('pdf', 'karta-techniczna');
+    const ok = await Aplikacje.wyslij(b, n);
+    toast(ok ? 'Wstawiono rysunek do karty technicznej: ' + n : 'Pobrano kartę techniczną: ' + n);
+  })()));
+  $('karta-png').addEventListener('click', (e) => zajety(e.currentTarget, (async () => {
+    const b = await zrobKartePng(), n = nazwaPliku('png', 'karta-techniczna'); pobierz(b, n); toast('Pobrano kartę PNG: ' + n);
+  })()));
+
+  /* ---------- zapisane projekty ---------- */
+  function rysujProjekty() {
+    const ul = $('projekty'); ul.innerHTML = '';
+    $('projekty-pusto').hidden = st.projekty.length > 0;
+    st.projekty.forEach((p) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span>' + esc(p.nazwa) + '<small>' + esc(R.opis(p.opcje)) + '</small></span>';
+      const w = document.createElement('button'); w.type = 'button'; w.className = 'btn cichy mala'; w.textContent = 'Wczytaj';
+      w.addEventListener('click', () => { st.o = R.popraw(p.opcje); if (p.karta) Object.assign(st.karta, p.karta); ['model', 'kolekcja', 'rozmiar', 'tkanina', 'autor'].forEach((k) => { $('k-' + k).value = st.karta[k] || ''; }); zmiana(); toast('Wczytano projekt „' + p.nazwa + '”'); });
+      const u = document.createElement('button'); u.type = 'button'; u.className = 'btn cichy mala'; u.textContent = 'Usuń';
+      u.setAttribute('aria-label', 'Usuń projekt ' + p.nazwa);
+      u.addEventListener('click', () => { st.projekty = st.projekty.filter((x) => x !== p); zapisz(); rysujProjekty(); toast('Usunięto projekt „' + p.nazwa + '”'); });
+      li.append(w, u); ul.appendChild(li);
+    });
+  }
+  $('f-zapisz').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const n = $('nazwa-projektu').value.trim() || st.karta.model.trim() || R.opis(st.o).split(',')[0];
+    const ist = st.projekty.find((p) => p.nazwa === n);
+    const wpis = {nazwa: n, data: Date.now(), opcje: JSON.parse(JSON.stringify(st.o)), karta: Object.assign({}, st.karta)};
+    if (ist) Object.assign(ist, wpis); else st.projekty.unshift(wpis);
+    st.projekty = st.projekty.slice(0, 40);
+    zapisz(); rysujProjekty(); $('nazwa-projektu').value = '';
+    toast('Zapisano projekt „' + n + '”');
+  });
+
+  // dla testów i dla innych stron
+  window.KreatorRysunku = {stan: st, zmiana, zrobPng, zrobPdf, zrobKartePng, zrobSvg};
+
+  odswiezKontrolki(); rysuj(); rysujProjekty(); planuj();
+})();
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
