@@ -197,11 +197,30 @@ Czarny prostokąt. Pokaż klasą `.on` (albo `.show`), schowaj po ok. 2 s. Tekst
 
 ## Ekran startowy
 
-`index.html` nie ma belki reklamowej. Poziomo dwie kolumny: wąska (372 px) z dniem, szeroka ze spisem wszystkich narzędzi. Pionowo ta sama treść leży w pasie u góry, spis pod nim. Całość mieści się na jednym ekranie w obu orientacjach: wiersze spisu dzielą wolną wysokość (`flex`), a sekcja dostaje udział równy liczbie wierszy (`style="--n:6"`).
+`index.html` nie ma belki reklamowej. Poziomo dwie kolumny: wąska (372 px, na iPadzie 1024 px 320 px) z dniem, szeroka ze spisem wszystkich narzędzi. Pionowo ta sama treść leży w pasie u góry, spis pod nim.
 
-- Lewa kolumna: znak „Pracownia”, wyzwanie dnia (jedyna żółć na ekranie, kolor dnia jako pasek przy prawej krawędzi), plan na 30 dni z miarką, inspiracja dnia, skróty „Otwórz w” i jedno zdanie o plikach. Na dole rysunek wykroju.
-- Spis: `.sekcja > h2` to nazwa grupy w lewej kolumnie, `.kafel` to wiersz: nazwa, opis w jednym zdaniu, formaty plików (`.pliki > i`), miniatura wyniku (`.probka`).
-- Nowe narzędzie to nowy wiersz w odpowiedniej sekcji (podbij `--n`):
+**Pierwszy ekran zamiast „wszystko na jednym ekranie”.** Przy ok. 27 narzędziach i wierszach co najmniej 44 px spis nie mieści się w 820 px wysokości (27 × 48 px to ok. 1300 px). Ściskanie wierszy psuje dotyk, dwie kolumny spisu obcinają opisy do kilku słów i i tak przestają się mieścić na iPadzie 1024 × 768. Dlatego reguła brzmi teraz tak:
+
+- Na pierwszym ekranie, w obu orientacjach 1180 × 820 i 820 × 1180, widać dzień (lewa kolumna albo pas u góry), cztery główne narzędzia i grupę „Twoja praca”. Tego układu pilnuj przy każdej zmianie.
+- Reszta spisu przewija się razem ze stroną. Poziomo lewa kolumna stoi w miejscu (`position:sticky`, wysokość ekranu). Nazwa grupy na marginesie jedzie przyklejona przy górnej krawędzi do końca swojej grupy, więc zawsze wiadomo, gdzie jesteś. Wiersz ucięty dolną krawędzią ekranu sam mówi, że spis idzie dalej.
+- Wiersz ma co najmniej 48 px (`min-height`), wiersz główny 72 px. Bez poziomego przewijania przy żadnej szerokości.
+
+Grupy, w tej kolejności:
+
+| Grupa | Narzędzia |
+|---|---|
+| Rysuj i krój (`.sekcja.glowna`, duże różowe nazwy) | Sylwetka, Wzory, Rysunek techniczny, Formy |
+| Twoja praca | Teczka (wkrótce), Moodboard, Plan kolekcji, Zestawienie kolekcji, Portfolio |
+| Kolor i wzór | Podgląd wzoru, Paleta ze zdjęcia, Harmonie kolorów, Kalkulator płótna |
+| Krój i szyj | Wymiary, Wykrój na A4, Tabela rozmiarów, Przeliczniki, Tkaniny, Szwy i wykończenia, Wycena modelu |
+| Ucz się i buduj markę | Ilustracja modowa, Plan na 30 dni, Wyzwanie dnia, Inspiracje, Słownik mody, Gry (wkrótce), Metki i hangtagi |
+
+Do grupy głównej trafia narzędzie, którego używa się prawie przy każdej pracy. Więcej niż cztery wiersze główne zepchną „Twoją pracę” pod krawędź ekranu w pionie, więc piąte duże narzędzie oznacza zmianę tego układu, nie kolejny wiersz.
+
+- Lewa kolumna: znak „Pracownia”, wyzwanie dnia (jedyna żółć na ekranie, kolor dnia jako pasek przy prawej krawędzi), plan na 30 dni z miarką, pod nim miejsce na postępy (`#postepy`: seria dni i poziom, jeden wiersz, puste nie zajmuje miejsca), inspiracja dnia, skróty „Otwórz w” (44 px) i jedno zdanie o plikach. Na dole rysunek wykroju.
+- Spis: `.sekcja > h2` to nazwa grupy na marginesie, `.kafel` to wiersz: nazwa, opis w jednym zdaniu, formaty plików (`.pliki > i`), miniatura wyniku (`.probka`). W pionie zwykłe wiersze nie pokazują formatów, główne tak.
+- Miniatura to prawdziwy wynik albo licznik postępu tego narzędzia (`0 z 30`, `0 z 10 lekcji`), wpisywany skryptem z tego samego klucza `localStorage` co strona narzędzia.
+- Nowe narzędzie to nowy wiersz w odpowiedniej grupie (licznika `--n` już nie ma). Opis do ok. 60 znaków, w wierszu głównym do ok. 55, bo kolumna opisu jest węższa:
 ```html
 <a class="kafel" href="nowe.html">
   <span><b>Nazwa</b><small>Co robi, jednym zdaniem do ok. 60 znaków.</small></span>
@@ -209,6 +228,7 @@ Czarny prostokąt. Pokaż klasą `.on` (albo `.show`), schowaj po ok. 2 s. Tekst
   <span class="probka">miniatura wyniku: SVG w kresce .m (róż) / .k (czerń) albo krótka liczba</span>
 </a>
 ```
+- Teczka, Gry i postępy mają w `index.html` zakomentowane miejsca. Odkomentuj je dopiero wtedy, gdy plik jest w repozytorium, i w tym samym commicie dopisz go do `PLIKI` w `sw.js`: brakujący plik na liście przerywa instalację całej pamięci offline.
 
 ## Jedyny głośny element
 

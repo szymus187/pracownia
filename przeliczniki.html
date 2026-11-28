@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Przeliczniki</title>
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* Tylko układ przeliczników. Kolory, kroje i komponenty: pracownia.css (DESIGN.md). */
+.sekcja[hidden]{display:none!important}
+.sekcja>h2:first-child{margin-top:var(--o-2)}
+.card+.card{margin-top:var(--o-6)}
+.card>h3:first-child{margin-top:0}
+.pola.dwa{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pola.trzy{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pola .pole input,.pola .pole select{min-width:0}
+.grupa{display:grid;gap:var(--o-2);margin-top:var(--o-4)}
+.grupa>span{font:700 var(--t-s)/1.2 var(--bezszeryf)}
+.grupa>.seg{justify-self:start}
+/* wynik: liczba, opis, kopiuj */
+.wyniki{margin:var(--o-4) 0 0;display:grid;gap:0}
+.wiersz-wyniku{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--o-1) var(--o-3);padding:var(--o-2) 0;border-bottom:1px solid var(--nitka)}
+.wiersz-wyniku:last-child{border-bottom:0}
+.wiersz-wyniku .wynik{font-size:clamp(34px,4.4vw,48px);overflow-wrap:anywhere}
+.wiersz-wyniku .opis{grid-column:1/-1;font-size:var(--t-s);color:var(--atrament-2);margin-top:-2px}
+.wiersz-wyniku .opis:empty{display:none}
+.wiersz-wyniku .maly-wynik{font:700 var(--t-xl)/1.15 var(--waski);font-variant-numeric:tabular-nums}
+.przewin{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table td.liczba,table th.liczba{white-space:nowrap}
+tr.on>td,tr.on>th{background:var(--tiul)}
+.tabela-szer td,.tabela-szer th{text-align:right;white-space:nowrap;padding:8px 6px}
+.tabela-szer td:first-child,.tabela-szer th:first-child{text-align:left}
+.tabela-szer td.kol-on,.tabela-szer th.kol-on{background:var(--tiul)}
+.tabela-szer thead small{display:block;font-weight:400;color:var(--atrament-2)}
+.zrodla{margin-top:var(--o-6);padding-top:var(--o-3);border-top:var(--linia) solid var(--nitka)}
+.praca .zrodla h3{margin:0 0 var(--o-2)}
+.zrodla ol{margin:0;padding-left:1.4em;font-size:var(--t-s);color:var(--atrament-2)}
+.zrodla li{margin:0 0 var(--o-1)}
+.zrodla a{color:var(--atrament-2)}
+.praca>h3:first-child{margin-top:0}
+.praca h3{margin-top:var(--o-6)}
+.wzor{font-size:var(--t-s);color:var(--atrament-2)}
+.wzor b{color:var(--atrament)}
+.przelacznik{display:flex;align-items:center;gap:var(--o-3);min-height:var(--dotyk);font-size:var(--t-s);cursor:pointer;margin-top:var(--o-3)}
+.blad-pola{color:var(--blad);font-size:var(--t-xs);min-height:1em}
+.seg.igly button{min-width:64px}
+@media (max-width:620px){.pola.trzy{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="naglowek">
+  <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+  <h1>Przeliczniki</h1>
+  <p class="lead">Centymetry i cale z wykrojów, rozmiary ubrań i butów, gramatura, szerokość belki, igły, nici, guziki i zamki. Wpisz liczbę, wynik skopiujesz jednym dotknięciem.</p>
+</header>
+
+<div class="tabs" role="tablist" aria-label="Przeliczniki">
+  <button role="tab" id="tab-dlugosc" data-t="dlugosc" aria-controls="dlugosc" aria-selected="true">Długość</button>
+  <button role="tab" id="tab-rozmiary" data-t="rozmiary" aria-controls="rozmiary" aria-selected="false">Rozmiary ubrań</button>
+  <button role="tab" id="tab-buty" data-t="buty" aria-controls="buty" aria-selected="false">Buty</button>
+  <button role="tab" id="tab-tkaniny" data-t="tkaniny" aria-controls="tkaniny" aria-selected="false">Tkaniny</button>
+  <button role="tab" id="tab-igly" data-t="igly" aria-controls="igly" aria-selected="false">Igły i nici</button>
+  <button role="tab" id="tab-guziki" data-t="guziki" aria-controls="guziki" aria-selected="false">Guziki</button>
+  <button role="tab" id="tab-zamki" data-t="zamki" aria-controls="zamki" aria-selected="false">Zamki</button>
+</div>
+
+<!-- ============ 1. Długość ============ -->
+<section class="sekcja" id="dlugosc" role="tabpanel" aria-labelledby="tab-dlugosc">
+  <div class="uklad">
+    <div>
+      <div class="card">
+        <h3>Centymetry, milimetry, cale</h3>
+        <div class="pola trzy">
+          <label class="pole"><span>cm</span><input type="text" inputmode="decimal" id="dlCm" value="1,5" autocomplete="off"></label>
+          <label class="pole"><span>mm</span><input type="text" inputmode="decimal" id="dlMm" autocomplete="off"></label>
+          <label class="pole"><span>cale</span><input type="text" id="dlIn" autocomplete="off" placeholder="1 5/8"></label>
+        </div>
+        <p class="blad-pola" id="dlBlad" aria-live="polite"></p>
+        <p class="male">Cale możesz wpisać ułamkiem: 5/8, 1 3/4, 2-1/2 albo dziesiętnie: 1,625.</p>
+        <div class="grupa">
+          <span id="dlDokL">Ułamek na miarce</span>
+          <div class="seg" role="group" aria-labelledby="dlDokL" id="dlDok">
+            <button aria-pressed="false" data-m="8">do 1/8"</button><button aria-pressed="true" data-m="16">do 1/16"</button><button aria-pressed="false" data-m="32">do 1/32"</button>
+          </div>
+        </div>
+        <div class="wyniki">
+          <div class="wiersz-wyniku"><span class="wynik" id="dlWynUl">5/8"</span><button class="btn cichy mala" data-kopiuj="dlKopUl">Kopiuj</button><span class="opis" id="dlWynUlOpis"></span></div>
+          <div class="wiersz-wyniku"><span class="maly-wynik" id="dlWynCm"></span><button class="btn cichy mala" data-kopiuj="dlKopCm">Kopiuj</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="praca">
+      <h3>Ułamki cala</h3>
+      <div class="przewin"><table id="tabUlamki"><thead><tr><th>Ułamek</th><th class="liczba">Dziesiętnie</th><th class="liczba">mm</th><th class="liczba">cm</th></tr></thead><tbody></tbody></table></div>
+      <h3>Zapasy na szwy w wykrojach angielskich</h3>
+      <div class="przewin"><table id="tabZapasy"><thead><tr><th>Zapas</th><th class="liczba">Dokładnie</th><th>W praktyce</th><th>Gdzie go spotkasz</th></tr></thead><tbody></tbody></table></div>
+      <div class="uwaga"><b>Dokładnie z definicji.</b> 1 cal to 2,54 cm, 1 stopa to 30,48 cm, 1 jard to 91,44 cm. Wykroje Burdy i polskie mają zwykle zapas 1 cm, a 1,5 cm na szwach bocznych. Sprawdź, czy wykrój ma zapasy wliczone.</div>
+      <div class="zrodla" data-zrodla="dlugosc"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. Rozmiary ubrań ============ -->
+<section class="sekcja" id="rozmiary" role="tabpanel" aria-labelledby="tab-rozmiary" hidden>
+  <div class="uklad">
+    <div>
+      <div class="card">
+        <h3>Rozmiar ubrania damskiego</h3>
+        <div class="pola dwa">
+          <label class="pole"><span>System</span><select id="rzSystem"></select></label>
+          <label class="pole"><span>Rozmiar</span><select id="rzWartosc"></select></label>
+        </div>
+        <div class="wyniki">
+          <div class="wiersz-wyniku"><span class="wynik" id="rzWynik"></span><button class="btn cichy mala" data-kopiuj="rzKop">Kopiuj</button><span class="opis" id="rzOpis"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Dobierz po wymiarach ciała</h3>
+        <div class="pola trzy">
+          <label class="pole"><span>Biust</span><input type="text" inputmode="decimal" id="rzBiust" placeholder="cm" autocomplete="off"></label>
+          <label class="pole"><span>Talia</span><input type="text" inputmode="decimal" id="rzTalia" placeholder="cm" autocomplete="off"></label>
+          <label class="pole"><span>Biodra</span><input type="text" inputmode="decimal" id="rzBiodra" placeholder="cm" autocomplete="off"></label>
+        </div>
+        <div class="wyniki" id="rzDobor"></div>
+        <p class="male">Góra (bluzka, sukienka, żakiet) po biuście, dół (spódnica, spodnie) po biodrach. Gdy wymiar wypada między rozmiarami, wybierz większy i zwęź.</p>
+      </div>
+    </div>
+    <div class="praca">
+      <div class="grupa" style="margin-top:0">
+        <span id="rzTabL">Wymiary ciała według</span>
+        <div class="seg" role="group" aria-labelledby="rzTabL" id="rzTabela">
+          <button aria-pressed="true" data-t="burda">Burda, wzrost 168 cm</button><button aria-pressed="false" data-t="simplicity">Simplicity, 165–167 cm</button>
+        </div>
+      </div>
+      <div class="przewin" style="margin-top:var(--o-4)"><table id="tabRozmiary"><thead><tr>
+        <th>EU, PL</th><th class="liczba">FR</th><th class="liczba">IT</th><th class="liczba">UK</th><th class="liczba">US</th><th>Litera</th><th class="liczba">US wykrój</th><th class="liczba">Biust</th><th class="liczba">Talia</th><th class="liczba">Biodra</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="uwaga"><b>Orientacyjne, marki się różnią.</b> Tabela podaje najczęstszy przelicznik sklepowy: FR = EU + 2, IT = EU + 6, UK = EU − 28, US = EU − 32. Część włoskich marek (np. Max Mara) liczy IT = EU + 4, a marki amerykańskie często szyją „o numer w dół”, czyli US = EU − 30. Zawsze sprawdź tabelę marki.</div>
+      <div class="uwaga"><b>Wykrój to nie sklep.</b> Rozmiary w wykrojach (Burda, Simplicity, McCall’s) liczy się z wymiarów ciała, nie z metki. Amerykański wykrój 12 odpowiada EU 38, a nie US 12 ze sklepu. Rozmiar z wykroju bywa o 1–2 numery większy niż ten, który kupujesz.</div>
+      <div class="zrodla" data-zrodla="rozmiary"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. Buty ============ -->
+<section class="sekcja" id="buty" role="tabpanel" aria-labelledby="tab-buty" hidden>
+  <div class="uklad">
+    <div>
+      <div class="card">
+        <h3>Rozmiar buta damskiego</h3>
+        <div class="pola dwa">
+          <label class="pole"><span>System</span><select id="btSystem"><option value="eu">EU</option><option value="uk">UK</option><option value="us">US</option></select></label>
+          <label class="pole"><span>Rozmiar</span><select id="btWartosc"></select></label>
+        </div>
+        <div class="wyniki">
+          <div class="wiersz-wyniku"><span class="wynik" id="btWynik"></span><button class="btn cichy mala" data-kopiuj="btKop">Kopiuj</button><span class="opis" id="btOpis"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Dobierz po długości stopy</h3>
+        <div class="pola dwa">
+          <label class="pole"><span>Długość stopy</span><input type="text" inputmode="decimal" id="btStopa" placeholder="cm" autocomplete="off">od pięty do najdłuższego palca</label>
+        </div>
+        <div class="wyniki" id="btDobor"></div>
+        <p class="male">Mierz wieczorem, stojąc, obie stopy. Liczy się dłuższa. Gdy wypadasz między rozmiarami, weź większy.</p>
+      </div>
+    </div>
+    <div class="praca">
+      <div class="przewin"><table id="tabButy"><thead><tr><th>EU</th><th class="liczba">UK</th><th class="liczba">US</th><th class="liczba">Stopa, cm</th><th class="liczba">Stopa, cale</th></tr></thead><tbody></tbody></table></div>
+      <div class="uwaga"><b>Orientacyjne, marki się różnią.</b> Tabela: UK = EU − 33, US = UK + 2, długość stopy według ASOS. Nike i część marek sportowych przesuwają skalę o pół numeru (EU 38 = UK 4,5 = US 7). Rozmiar „cm” albo „JP” na pudełku Nike to długość buta, nie stopy.</div>
+      <div class="zrodla" data-zrodla="buty"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. Tkaniny ============ -->
+<section class="sekcja" id="tkaniny" role="tabpanel" aria-labelledby="tab-tkaniny" hidden>
+  <div class="uklad">
+    <div>
+      <div class="card">
+        <h3>Gramatura</h3>
+        <div class="pola dwa">
+          <label class="pole"><span>g/m²</span><input type="text" inputmode="decimal" id="grGsm" value="200" autocomplete="off"></label>
+          <label class="pole"><span>oz/yd²</span><input type="text" inputmode="decimal" id="grOz" autocomplete="off"></label>
+        </div>
+        <div class="wyniki"><div class="wiersz-wyniku"><span class="maly-wynik" id="grWynik"></span><button class="btn cichy mala" data-kopiuj="grKop">Kopiuj</button><span class="opis">Denim „12 oz” to 12 oz/yd², czyli ok. 407 g/m².</span></div></div>
+      </div>
+      <div class="card">
+        <h3>Szerokość belki</h3>
+        <div class="pola dwa">
+          <label class="pole"><span>cm</span><input type="text" inputmode="decimal" id="szCm" value="150" autocomplete="off"></label>
+          <label class="pole"><span>cale</span><input type="text" id="szIn" autocomplete="off"></label>
+        </div>
+        <div class="grupa">
+          <span id="szGotL">Typowe szerokości</span>
+          <div class="seg" role="group" aria-labelledby="szGotL" id="szGotowe"></div>
+        </div>
+        <div class="wyniki"><div class="wiersz-wyniku"><span class="maly-wynik" id="szWynik"></span><button class="btn cichy mala" data-kopiuj="szKop">Kopiuj</button></div></div>
+      </div>
+      <div class="card">
+        <h3>Metry i jardy</h3>
+        <div class="pola dwa">
+          <label class="pole"><span>metry</span><input type="text" inputmode="decimal" id="mjM" value="2" autocomplete="off"></label>
+          <label class="pole"><span>jardy</span><input type="text" id="mjJd" autocomplete="off"></label>
+        </div>
+        <div class="wyniki"><div class="wiersz-wyniku"><span class="maly-wynik" id="mjWynik"></span><button class="btn cichy mala" data-kopiuj="mjKop">Kopiuj</button><span class="opis" id="mjOpis"></span></div></div>
+      </div>
+    </div>
+    <div class="praca">
+      <div class="card">
+        <h3>Ile kupić przy innej szerokości belki</h3>
+        <div class="pola">
+          <label class="pole"><span>Ilość z wykroju</span><input type="text" id="izIlosc" value="2 1/4" autocomplete="off"></label>
+          <label class="pole"><span>Jednostka</span><select id="izJedn"><option value="jd">jardy</option><option value="m">metry</option></select></label>
+          <label class="pole"><span id="izOdL">Szerokość z wykroju, cale</span><input type="text" id="izOd" value="45" autocomplete="off"></label>
+          <label class="pole"><span id="izDoL">Twoja belka, cm</span><input type="text" id="izDo" value="150" autocomplete="off"></label>
+          <label class="pole"><span>Jednostki szerokości</span><select id="izSzJedn"><option value="mix">cale i cm</option><option value="cm">cm i cm</option><option value="in">cale i cale</option></select></label>
+        </div>
+        <div class="wyniki" id="izWyniki"></div>
+        <p class="male">Z powierzchni wychodzi minimum: długość × szerokość z wykroju ÷ szerokość twojej belki. Tabela ma już zapas na układ części. Zaokrąglij w górę. Przy kierunkowym wzorze, raporcie, kroju ze skosu i dopasowaniu kratki kup więcej.</p>
+      </div>
+      <h3>Tabela przeliczeń szerokości</h3>
+      <p class="male">Znajdź ilość w kolumnie szerokości z wykroju i przejdź w wierszu do szerokości swojej belki. Proporcje są te same w jardach i w metrach.</p>
+      <div class="przewin"><table class="tabela-szer" id="tabSzer"><thead></thead><tbody></tbody></table></div>
+      <div class="uwaga"><b>Tabela orientacyjna.</b> Pochodzi z New Jersey Cooperative Extension (Rutgers) i jest przedrukowywana przez sklepy z tkaninami. Belek 140 cm (55") nie ma w tabeli, licz je z powierzchni.</div>
+      <div class="zrodla" data-zrodla="tkaniny"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. Igły i nici ============ -->
+<section class="sekcja" id="igly" role="tabpanel" aria-labelledby="tab-igly" hidden>
+  <div class="uklad">
+    <div>
+      <div class="card">
+        <h3>Rozmiar igły</h3>
+        <div class="grupa" style="margin-top:0">
+          <span id="igL">NM (Europa)</span>
+          <div class="seg igly" role="group" aria-labelledby="igL" id="igWybor"></div>
+        </div>
+        <div class="wyniki"><div class="wiersz-wyniku"><span class="wynik" id="igWynik"></span><button class="btn cichy mala" data-kopiuj="igKop">Kopiuj</button><span class="opis" id="igOpis"></span></div></div>
+        <p class="male">NM to średnica ostrza w setnych milimetra: 80 to 0,80 mm. Na opakowaniu stoi zwykle NM/US, np. 80/12.</p>
+      </div>
+      <div class="card">
+        <h3>Grubość nici</h3>
+        <div class="pola dwa">
+          <label class="pole"><span>Wartość</span><input type="text" inputmode="decimal" id="ncWartosc" value="30" autocomplete="off"></label>
+          <label class="pole"><span>Jednostka</span><select id="ncJedn">
+            <option value="tex">tex (g na 1000 m)</option><option value="nm">Nm (m w 1 g)</option><option value="dtex">dtex (g na 10 000 m)</option><option value="den">denier (g na 9000 m)</option><option value="ticket">numer na szpulce (ticket)</option>
+          </select></label>
+        </div>
+        <div class="wyniki" id="ncWyniki"></div>
+        <p class="male">Im większy tex, dtex i denier, tym grubsza nić. Im większy Nm i numer na szpulce, tym cieńsza. Numer handlowy to wzór Coats: 3000 ÷ tex. Producenci zaokrąglają go po swojemu.</p>
+      </div>
+    </div>
+    <div class="praca">
+      <h3>Igła do tkaniny</h3>
+      <div class="przewin"><table id="tabIgly"><thead><tr><th>NM/US</th><th>Tkanina</th><th>Przykłady</th></tr></thead><tbody></tbody></table></div>
+      <h3>Rodzaje igieł do maszyn domowych (system 130/705 H)</h3>
+      <div class="przewin"><table id="tabRodzajeIgiel"><thead><tr><th>Rodzaj</th><th>Rozmiary NM</th><th>Pasek</th><th>Do czego</th></tr></thead><tbody></tbody></table></div>
+      <h3>Nić a igła (Gütermann Mara, poliester)</h3>
+      <div class="przewin"><table id="tabNici"><thead><tr><th>Numer</th><th class="liczba">tex</th><th class="liczba">Igła NM</th><th class="liczba">US</th><th>Do czego</th></tr></thead><tbody></tbody></table></div>
+      <div class="uwaga"><b>Zasada.</b> Rodzaj igły dobierasz do tkaniny, rozmiar do nici: nić powinna leżeć w rowku igły. Szyfon i organza: igła 60–70. Dzianina: Jersey albo Stretch. Przed szyciem zrób próbę na skrawku.</div>
+      <div class="zrodla" data-zrodla="igly"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. Guziki ============ -->
+<section class="sekcja" id="guziki" role="tabpanel" aria-labelledby="tab-guziki" hidden>
+  <div class="uklad">
+    <div>
+      <div class="card">
+        <h3>Linie i milimetry</h3>
+        <div class="pola dwa">
+          <label class="pole"><span>linie (L)</span><input type="text" inputmode="decimal" id="gzL" value="24" autocomplete="off"></label>
+          <label class="pole"><span>mm</span><input type="text" inputmode="decimal" id="gzMm" autocomplete="off"></label>
+        </div>
+        <div class="wyniki"><div class="wiersz-wyniku"><span class="wynik" id="gzWynik"></span><button class="btn cichy mala" data-kopiuj="gzKop">Kopiuj</button><span class="opis" id="gzOpis"></span></div></div>
+        <p class="male">1 linia (ligne) to 1/40 cala, czyli 0,635 mm. Guzik 40 L ma 1 cal średnicy.</p>
+      </div>
+      <div class="card">
+        <h3>Długość dziurki</h3>
+        <div class="pola dwa">
+          <label class="pole"><span>Średnica guzika</span><input type="text" inputmode="decimal" id="dzSr" value="15" autocomplete="off">mm</label>
+          <label class="pole"><span>Grubość guzika</span><input type="text" inputmode="decimal" id="dzGr" value="3" autocomplete="off">mm</label>
+        </div>
+        <label class="przelacznik"><input type="checkbox" id="dzWyp"> Guzik wypukły albo gruba tkanina (+3 mm)</label>
+        <div class="wyniki"><div class="wiersz-wyniku"><span class="wynik" id="dzWynik"></span><button class="btn cichy mala" data-kopiuj="dzKop">Kopiuj</button><span class="opis">Średnica + grubość guzika. Zrób próbną dziurkę na skrawku z flizeliną.</span></div></div>
+      </div>
+    </div>
+    <div class="praca">
+      <div class="przewin"><table id="tabGuziki"><thead><tr><th>Linie</th><th class="liczba">mm dokładnie</th><th class="liczba">W sklepie</th><th class="liczba">Cale</th><th>Typowo do</th></tr></thead><tbody></tbody></table></div>
+      <div class="uwaga"><b>W sklepie zaokrąglają.</b> Hurtownie podają rozmiar w liniach, sklepy w milimetrach, zwykle zaokrąglonych (24 L sprzedaje się jako 15 mm). Mankiet koszuli ma zwykle guzik o numer mniejszy niż przód.</div>
+      <div class="zrodla" data-zrodla="guziki"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. Zamki ============ -->
+<section class="sekcja" id="zamki" role="tabpanel" aria-labelledby="tab-zamki" hidden>
+  <div class="uklad">
+    <div>
+      <div class="card">
+        <h3>Dobierz długość zamka</h3>
+        <div class="pola dwa">
+          <label class="pole"><span>Długość rozcięcia</span><input type="text" inputmode="decimal" id="zmRoz" value="20" autocomplete="off">cm, od linii szwu do dołu</label>
+        </div>
+        <div class="grupa">
+          <span id="zmTypL">Rodzaj</span>
+          <div class="seg" role="group" aria-labelledby="zmTypL" id="zmTyp">
+            <button aria-pressed="true" data-t="kryty">Kryty</button><button aria-pressed="false" data-t="zwykly">Zwykły</button><button aria-pressed="false" data-t="rozdzielczy">Rozdzielczy</button>
+          </div>
+        </div>
+        <div class="wyniki"><div class="wiersz-wyniku"><span class="wynik" id="zmWynik"></span><button class="btn cichy mala" data-kopiuj="zmKop">Kopiuj</button><span class="opis" id="zmOpis"></span></div></div>
+        <p class="male">Długość zamka mierzy się od góry suwaka do dolnego stopera, bez taśmy.</p>
+      </div>
+      <div class="card">
+        <h3>Długość w calach</h3>
+        <div class="pola dwa">
+          <label class="pole"><span>cale</span><input type="text" id="zcIn" value="22" autocomplete="off"></label>
+          <label class="pole"><span>cm</span><input type="text" inputmode="decimal" id="zcCm" autocomplete="off"></label>
+        </div>
+        <div class="wyniki"><div class="wiersz-wyniku"><span class="maly-wynik" id="zcWynik"></span><button class="btn cichy mala" data-kopiuj="zcKop">Kopiuj</button></div></div>
+      </div>
+    </div>
+    <div class="praca">
+      <h3>Rodzaje zamków</h3>
+      <div class="przewin"><table id="tabZamki"><thead><tr><th>Rodzaj</th><th>Numer</th><th>Do czego</th><th>Długość</th></tr></thead><tbody></tbody></table></div>
+      <p class="male">Numer zamka to w przybliżeniu szerokość zapiętych ząbków w milimetrach: nr 3 lekki, nr 5 średni, nr 8 i 10 ciężkie.</p>
+      <h3>Typowe długości</h3>
+      <div class="przewin"><table id="tabZamkiTyp"><thead><tr><th>Gdzie</th><th class="liczba">cm</th><th class="liczba">cale</th></tr></thead><tbody></tbody></table></div>
+      <h3>Standardowe długości z wykrojów amerykańskich</h3>
+      <div class="przewin"><table id="tabZamkiCale"><thead><tr><th>Cale</th><th class="liczba">cm dokładnie</th><th class="liczba">Najbliższa metryczna</th></tr></thead><tbody></tbody></table></div>
+      <div class="uwaga"><b>Orientacyjne.</b> Długość zawsze sprawdź na kopercie wykroju i na sobie. Dłuższe rozcięcie mniej się naciąga przy wkładaniu. Zamek spiralny łatwo skrócić od dołu, metalowy od góry.</div>
+      <div class="zrodla" data-zrodla="zamki"></div>
+    </div>
+  </div>
+</section>
+
+<footer><span>Wszystko liczy się na tym iPadzie, także bez internetu.</span><span>Ściąga PDF: pakiet, folder 25-przeliczniki.</span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="przeliczniki-dane.js"></script>
+<script>
+(function () {
+  'use strict';
+  const P = window.Przeliczniki;
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const pl = P.pl, L = P.liczba;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('przeliczniki-' + k); return v == null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('przeliczniki-' + k, v); } catch (e) {} }
+  };
+
+  /* ---------- komunikat i kopiowanie ---------- */
+  let toastT;
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2000); }
+  const DO_KOPII = {};
+  async function kopiuj(t) {
+    if (!t) { toast('Nie ma czego kopiować. Najpierw wpisz liczbę.'); return; }
+    let ok = false;
+    try { await navigator.clipboard.writeText(t); ok = true; }
+    catch (e) {
+      const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'absolute'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+    }
+    toast(ok ? 'Skopiowano: ' + t : 'Nie udało się skopiować. Zaznacz tekst i skopiuj ręcznie.');
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-kopiuj]');
+    if (b) kopiuj(DO_KOPII[b.dataset.kopiuj] || '');
+  });
+  function seg(el, cb) {
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      cb(b);
+    });
+  }
+  const wcisniety = el => el.querySelector('[aria-pressed="true"]');
+  // pole, które użytkownik właśnie zmienia, nie jest nadpisywane
+  function para(a, b, zA, zB, po) {
+    const elA = $(a), elB = $(b);
+    elA.addEventListener('input', () => { const v = L(elA.value); elB.value = isFinite(v) ? zA(v) : ''; po('a'); });
+    elB.addEventListener('input', () => { const v = L(elB.value); elA.value = isFinite(v) ? zB(v) : ''; po('b'); });
+    const v = L(elA.value); if (isFinite(v)) elB.value = zA(v);
+    po('a');
+  }
+  function zrodla() {
+    $$('[data-zrodla]').forEach(el => {
+      const lista = P.ZRODLA[el.dataset.zrodla] || [];
+      el.innerHTML = '<h3>Źródła</h3><ol>' + lista.map(([n, u]) => `<li><a href="${esc(u)}" rel="noopener" target="_blank">${esc(n)}</a></li>`).join('') + '</ol>';
+    });
+  }
+
+  /* ---------- 1. Długość ---------- */
+  function dlugosc() {
+    const cm = $('#dlCm'), mm = $('#dlMm'), cal = $('#dlIn');
+    let mian = +store.get('ulamek', 16);
+    $$('#dlDok button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === mian ? 'true' : 'false'));
+    function licz(skad) {
+      let c;
+      if (skad === 'cm') c = L(cm.value);
+      else if (skad === 'mm') c = L(mm.value) / 10;
+      else c = P.caleNaCm(L(cal.value));
+      const blad = (skad === 'in' ? cal : skad === 'mm' ? mm : cm).value.trim() !== '' && !isFinite(c);
+      $('#dlBlad').textContent = blad ? 'Tego nie da się przeliczyć. Wpisz liczbę, np. 1,5 albo 1 5/8.' : '';
+      if (!isFinite(c)) { if (skad !== 'cm') cm.value = ''; if (skad !== 'mm') mm.value = ''; if (skad !== 'in') cal.value = ''; $('#dlWynUl').textContent = '—'; $('#dlWynUlOpis').textContent = ''; $('#dlWynCm').textContent = ''; DO_KOPII.dlKopUl = DO_KOPII.dlKopCm = ''; return; }
+      const cale = P.cmNaCale(c);
+      if (skad !== 'cm') cm.value = pl(c, 3);
+      if (skad !== 'mm') mm.value = pl(c * 10, 2);
+      if (skad !== 'in') cal.value = pl(cale, 4);
+      const u = P.ulamek(cale, mian);
+      $('#dlWynUl').textContent = u.tekst;
+      const odch = Math.abs(u.odchylenieCm * 10);
+      $('#dlWynUlOpis').textContent = odch < 0.005 ? 'Dokładnie ' + pl(cale, 4) + ' cala, czyli ' + pl(c, 3) + ' cm.'
+        : 'Najbliższa kreska na miarce. Dokładnie ' + pl(cale, 4) + '", różnica ' + pl(odch, 2) + ' mm.';
+      $('#dlWynCm').textContent = pl(c, 2) + ' cm = ' + pl(c * 10, 1) + ' mm';
+      DO_KOPII.dlKopUl = u.tekst + ' = ' + pl(u.wartosc * 2.54, 2) + ' cm';
+      DO_KOPII.dlKopCm = pl(c, 2) + ' cm = ' + pl(cale, 3) + '"';
+    }
+    cm.addEventListener('input', () => licz('cm'));
+    mm.addEventListener('input', () => licz('mm'));
+    cal.addEventListener('input', () => licz('in'));
+    seg($('#dlDok'), b => { mian = +b.dataset.m; store.set('ulamek', mian); licz('cm'); });
+    licz('cm');
+    $('#tabUlamki tbody').innerHTML = P.ULAMKI.map(u => `<tr><td>${u.tekst}</td><td class="liczba">${pl(u.cale, 4)}</td><td class="liczba">${pl(u.mm, 2, true)}</td><td class="liczba">${pl(u.mm / 10, 2, true)}</td></tr>`).join('');
+    $('#tabZapasy tbody').innerHTML = P.ZAPASY.map(z => `<tr><td>${z[0]}</td><td class="liczba">${pl(z[1] * 2.54, 2, true)} cm</td><td>${z[3]}</td><td>${esc(z[2])}</td></tr>`).join('');
+  }
+
+  /* ---------- 2. Rozmiary ---------- */
+  function rozmiary() {
+    const sys = $('#rzSystem'), wart = $('#rzWartosc');
+    let tabela = store.get('tabela', 'burda');
+    $$('#rzTabela button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tabela ? 'true' : 'false'));
+    sys.innerHTML = P.SYSTEMY.map(s => `<option value="${s.id}">${esc(s.nazwa)}</option>`).join('');
+    function opcje() {
+      const s = sys.value, poprz = wart.value;
+      wart.innerHTML = P.ROZMIARY.filter(r => r[s] !== '').map(r => `<option value="${r[s]}">${r[s]}</option>`).join('');
+      if ([...wart.options].some(o => o.value === poprz)) wart.value = poprz;
+    }
+    function tabelka(eu) {
+      $('#tabRozmiary tbody').innerHTML = P.ROZMIARY.map(r => {
+        const w = r[tabela];
+        return `<tr class="${r.eu === eu ? 'on' : ''}"><td><b>${r.eu}</b></td><td class="liczba">${r.fr}</td><td class="liczba">${r.it}</td><td class="liczba">${r.uk}</td><td class="liczba">${r.us}</td><td>${r.litera || '–'}</td><td class="liczba">${r.usWykroj}</td><td class="liczba">${w.biust}</td><td class="liczba">${w.talia}</td><td class="liczba">${w.biodra}</td></tr>`;
+      }).join('');
+    }
+    function licz() {
+      const r = P.rozmiar(sys.value, wart.value);
+      if (!r) return;
+      const w = r[tabela];
+      $('#rzWynik').textContent = 'EU ' + r.eu + (r.litera ? ', ' + r.litera : '');
+      $('#rzOpis').textContent = `FR ${r.fr}, IT ${r.it}, UK ${r.uk}, US ${r.us}, wykrój US ${r.usWykroj}. Ciało (${tabela === 'burda' ? 'Burda' : 'Simplicity'}): biust ${w.biust}, talia ${w.talia}, biodra ${w.biodra} cm.`;
+      DO_KOPII.rzKop = `EU ${r.eu} = FR ${r.fr} = IT ${r.it} = UK ${r.uk} = US ${r.us}` + (r.litera ? ' = ' + r.litera : '');
+      tabelka(r.eu);
+      store.set('rz', sys.value + ':' + wart.value);
+    }
+    function dobor() {
+      const wym = [['biust', '#rzBiust', 'Góra po biuście'], ['talia', '#rzTalia', 'Talia'], ['biodra', '#rzBiodra', 'Dół po biodrach']];
+      let html = '';
+      wym.forEach(([k, sel, nazwa]) => {
+        const cm = L($(sel).value);
+        if (!isFinite(cm) || cm <= 0) return;
+        const r = P.rozmiarDlaWymiaru(k, cm, tabela);
+        const id = 'rzKop' + k;
+        if (r) {
+          const t = r[tabela][k];
+          html += `<div class="wiersz-wyniku"><span class="maly-wynik">${nazwa}: EU ${r.eu}${r.litera ? ', ' + r.litera : ''}</span><button class="btn cichy mala" data-kopiuj="${id}">Kopiuj</button><span class="opis">W tabeli ${t} cm${t - cm >= 0.5 ? ', masz ' + pl(t - cm, 1) + ' cm zapasu do następnej linii' : ''}.</span></div>`;
+          DO_KOPII[id] = `${k} ${pl(cm, 1)} cm: EU ${r.eu}`;
+        } else {
+          html += `<div class="wiersz-wyniku"><span class="maly-wynik">${nazwa}: powyżej EU 50</span><span></span><span class="opis">Ten wymiar jest większy niż w tabeli. Sprawdź tabelę wykroju „Women” albo „Plus”.</span></div>`;
+        }
+      });
+      $('#rzDobor').innerHTML = html;
+    }
+    let euTeraz = 38;
+    const zap = store.get('rz', 'eu:38').split(':');
+    if (P.SYSTEMY.some(s => s.id === zap[0])) sys.value = zap[0];
+    opcje();
+    if ([...wart.options].some(o => o.value === zap[1])) wart.value = zap[1];
+    else { const r = P.rozmiar('eu', 38); wart.value = String(r[sys.value]); }
+    const licz2 = () => { const r = P.rozmiar(sys.value, wart.value); if (r) euTeraz = r.eu; licz(); };
+    sys.addEventListener('change', () => {
+      // po zmianie systemu zostań przy tym samym rozmiarze
+      const r = P.rozmiar('eu', euTeraz);
+      opcje(); if (r && r[sys.value] !== '') wart.value = String(r[sys.value]);
+      licz2();
+    });
+    wart.addEventListener('change', licz2);
+    ['#rzBiust', '#rzTalia', '#rzBiodra'].forEach(s => $(s).addEventListener('input', dobor));
+    seg($('#rzTabela'), b => { tabela = b.dataset.t; store.set('tabela', tabela); licz(); dobor(); });
+    licz2();
+  }
+
+  /* ---------- 3. Buty ---------- */
+  function buty() {
+    const sys = $('#btSystem'), wart = $('#btWartosc');
+    let euTeraz = +store.get('but', 38);
+    function opcje() {
+      wart.innerHTML = P.BUTY.map(b => `<option value="${b.eu}">${pl(b[sys.value], 1)}</option>`).join('');
+      wart.value = String(euTeraz);
+    }
+    function wiersz(b) { return `EU ${pl(b.eu, 1)} = UK ${pl(b.uk, 1)} = US ${pl(b.us, 1)}`; }
+    function licz() {
+      const b = P.BUTY.find(x => x.eu === +wart.value); if (!b) return;
+      euTeraz = b.eu; store.set('but', b.eu);
+      $('#btWynik').textContent = sys.value === 'eu' ? 'UK ' + pl(b.uk, 1) + ', US ' + pl(b.us, 1) : 'EU ' + pl(b.eu, 1);
+      $('#btOpis').textContent = wiersz(b) + '. Stopa do ' + pl(b.stopaMm / 10, 1) + ' cm.';
+      DO_KOPII.btKop = wiersz(b);
+      $('#tabButy tbody').innerHTML = P.BUTY.map(x => `<tr class="${x.eu === b.eu ? 'on' : ''}"><td><b>${pl(x.eu, 1)}</b></td><td class="liczba">${pl(x.uk, 1)}</td><td class="liczba">${pl(x.us, 1)}</td><td class="liczba">${pl(x.stopaMm / 10, 1, true)}</td><td class="liczba">${P.ulamek(x.stopaMm / 25.4, 16).tekst}</td></tr>`).join('');
+    }
+    function dobor() {
+      const cm = L($('#btStopa').value);
+      if (!isFinite(cm) || cm <= 0) { $('#btDobor').innerHTML = ''; return; }
+      const b = P.butDlaStopy(cm);
+      if (!b) { $('#btDobor').innerHTML = `<div class="wiersz-wyniku"><span class="maly-wynik">Poza tabelą</span><span></span><span class="opis">Tabela kończy się na ${pl(P.BUTY[P.BUTY.length - 1].stopaMm / 10, 1)} cm. Sprawdź tabelę marki.</span></div>`; return; }
+      if (cm < 15) { $('#btDobor').innerHTML = `<div class="wiersz-wyniku"><span class="maly-wynik">Za mało</span><span></span><span class="opis">Wpisz długość w centymetrach, np. 23,8.</span></div>`; return; }
+      $('#btDobor').innerHTML = `<div class="wiersz-wyniku"><span class="maly-wynik">${wiersz(b)}</span><button class="btn cichy mala" data-kopiuj="btKopSt">Kopiuj</button><span class="opis">Stopa ${pl(cm, 1)} cm mieści się w rozmiarze do ${pl(b.stopaMm / 10, 1)} cm.</span></div>`;
+      DO_KOPII.btKopSt = 'stopa ' + pl(cm, 1) + ' cm: ' + wiersz(b);
+      euTeraz = b.eu; wart.value = String(b.eu); licz();
+    }
+    sys.value = store.get('butSys', 'eu');
+    sys.addEventListener('change', () => { store.set('butSys', sys.value); opcje(); licz(); });
+    wart.addEventListener('change', licz);
+    $('#btStopa').addEventListener('input', dobor);
+    opcje(); licz();
+  }
+
+  /* ---------- 4. Tkaniny ---------- */
+  function tkaniny() {
+    para('#grGsm', '#grOz', v => pl(P.gsmNaOz(v), 2), v => pl(P.ozNaGsm(v), 1), () => {
+      const g = L($('#grGsm').value);
+      $('#grWynik').textContent = isFinite(g) ? pl(g, 1) + ' g/m² = ' + pl(P.gsmNaOz(g), 2) + ' oz/yd²' : '—';
+      DO_KOPII.grKop = isFinite(g) ? $('#grWynik').textContent : '';
+    });
+    const szPo = () => {
+      const c = L($('#szCm').value);
+      $('#szWynik').textContent = isFinite(c) ? pl(c, 1) + ' cm = ' + pl(P.cmNaCale(c), 1) + '"' : '—';
+      DO_KOPII.szKop = isFinite(c) ? $('#szWynik').textContent : '';
+      $$('#szGotowe button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.cm === c ? 'true' : 'false'));
+    };
+    $('#szGotowe').innerHTML = P.SZEROKOSCI_CM.map(c => `<button aria-pressed="false" data-cm="${c}">${c}</button>`).join('');
+    para('#szCm', '#szIn', v => pl(P.cmNaCale(v), 2), v => pl(P.caleNaCm(v), 1), szPo);
+    seg($('#szGotowe'), b => { $('#szCm').value = b.dataset.cm; $('#szIn').value = pl(P.cmNaCale(+b.dataset.cm), 2); szPo(); });
+    para('#mjM', '#mjJd', v => pl(P.mNaJd(v), 3), v => pl(P.jdNaM(v), 3), () => {
+      const m = L($('#mjM').value);
+      if (!isFinite(m)) { $('#mjWynik').textContent = '—'; DO_KOPII.mjKop = ''; $('#mjOpis').textContent = ''; return; }
+      const jd = P.mNaJd(m);
+      $('#mjWynik').textContent = pl(m, 2) + ' m = ' + pl(jd, 2) + ' jd';
+      // jardy w sklepie kroi się zwykle co 1/8 jarda
+      const u = P.ulamek(jd, 8);
+      $('#mjOpis').textContent = 'Na kupon w jardach: ok. ' + u.tekst.replace('"', '') + ' jd (co 1/8 jarda). 1 jard = 0,9144 m.';
+      DO_KOPII.mjKop = $('#mjWynik').textContent;
+    });
+    // ilość przy innej szerokości
+    const T = P.TABELA_SZER;
+    function tabela(kolOd, kolDo, wiersz) {
+      $('#tabSzer thead').innerHTML = '<tr><td><b>Szerokość</b></td>' + T.kolumny.map((k, i) => {
+        const cm = k.od === k.do ? Math.round(k.od * 2.54) : Math.round(k.od * 2.54) + '–' + Math.round(k.do * 2.54);
+        return `<th class="${i === kolOd || i === kolDo ? 'kol-on' : ''}">${k.cale}<small>${cm} cm</small></th>`;
+      }).join('') + '</tr>';
+      $('#tabSzer tbody').innerHTML = T.wiersze.map((w, r) => `<tr class="${r === wiersz ? 'on' : ''}"><td>${r + 1}.</td>` + w.map((v, i) => `<td class="${i === kolOd || i === kolDo ? 'kol-on' : ''}">${v}</td>`).join('') + '</tr>').join('');
+    }
+    function iz() {
+      const il = L($('#izIlosc').value), jedn = $('#izJedn').value, tryb = $('#izSzJedn').value;
+      let od = L($('#izOd').value), doo = L($('#izDo').value);
+      const odCale = tryb === 'cm' ? od / 2.54 : od, doCale = tryb === 'in' ? doo : doo / 2.54;
+      const jn = jedn === 'jd' ? 'jd' : 'm';
+      $('#izOdL').textContent = 'Szerokość z wykroju, ' + (tryb === 'cm' ? 'cm' : 'cale');
+      $('#izDoL').textContent = 'Twoja belka, ' + (tryb === 'in' ? 'cale' : 'cm');
+      if (!(il > 0 && od > 0 && doo > 0)) {
+        $('#izWyniki').innerHTML = '<div class="wiersz-wyniku"><span class="maly-wynik">—</span><span></span><span class="opis">Wpisz ilość i obie szerokości, np. 2 1/4 jarda, 45 cali, 150 cm.</span></div>';
+        tabela(-1, -1, -1); DO_KOPII.izKop = ''; return;
+      }
+      const pow = P.przeliczSzerokosc(il, odCale, doCale);
+      const wM = jedn === 'jd' ? P.jdNaM(pow) : pow;
+      const t = P.przeliczTabela(il, odCale, doCale);
+      let html = `<div class="wiersz-wyniku"><span class="wynik">${pl(pow, 2)} ${jn}</span><button class="btn cichy mala" data-kopiuj="izKop">Kopiuj</button><span class="opis">Z powierzchni, minimum. ${jedn === 'jd' ? 'To ' + pl(wM, 2) + ' m.' : 'To ' + pl(P.mNaJd(pow), 2) + ' jd.'} Szerokości: ${pl(odCale, 1)}" i ${pl(doCale, 1)}" (${pl(odCale * 2.54, 0)} i ${pl(doCale * 2.54, 0)} cm).</span></div>`;
+      DO_KOPII.izKop = `${pl(il, 3)} ${jn} przy ${pl(odCale * 2.54, 0)} cm = ${pl(pow, 2)} ${jn} przy ${pl(doCale * 2.54, 0)} cm`;
+      if (t && !t.poza) {
+        html += `<div class="wiersz-wyniku"><span class="maly-wynik">Według tabeli: ${pl(t.wynik, 2)} ${jn}</span><button class="btn cichy mala" data-kopiuj="izKopT">Kopiuj</button><span class="opis">${t.miedzy ? 'Między wierszami tabeli, odczyt proporcjonalny.' : 'Wprost z tabeli: ' + T.wiersze[t.wiersz][t.kolDo] + ' ' + jn + '.'} Z zapasem na układ części.</span></div>`;
+        DO_KOPII.izKopT = `${pl(t.wynik, 2)} ${jn} (tabela Rutgers)`;
+        tabela(t.kolOd, t.kolDo, t.miedzy ? -1 : t.wiersz);
+      } else if (t && t.poza) {
+        html += `<div class="wiersz-wyniku"><span class="maly-wynik">Poza zakresem tabeli</span><span></span><span class="opis">Tabela obejmuje ilości od ${T.wiersze[0][t.kolOd]} do ${T.wiersze[11][t.kolOd]}. Licz z powierzchni.</span></div>`;
+        tabela(t.kolOd, t.kolDo, -1);
+      } else {
+        const a = P.kolumnaSzer(odCale), b = P.kolumnaSzer(doCale);
+        html += `<div class="wiersz-wyniku"><span class="maly-wynik">Tej szerokości nie ma w tabeli</span><span></span><span class="opis">Tabela ma belki od 32 do 60 cali. Licz z powierzchni i dodaj zapas.</span></div>`;
+        tabela(a, b, -1);
+      }
+      $('#izWyniki').innerHTML = html;
+    }
+    ['#izIlosc', '#izOd', '#izDo'].forEach(s => $(s).addEventListener('input', iz));
+    ['#izJedn', '#izSzJedn'].forEach(s => $(s).addEventListener('change', iz));
+    iz();
+  }
+
+  /* ---------- 5. Igły i nici ---------- */
+  function igly() {
+    let nm = +store.get('igla', 80);
+    $('#igWybor').innerHTML = P.IGLY.map(i => `<button aria-pressed="${i.nm === nm}" data-nm="${i.nm}">${i.nm}</button>`).join('');
+    function licz() {
+      const i = P.IGLY.find(x => x.nm === nm) || P.IGLY[4];
+      $('#igWynik').textContent = i.nm + '/' + i.us;
+      $('#igOpis').textContent = `US ${i.us}, średnica ${pl(i.nm / 100, 2)} mm. Tkaniny ${i.waga}: ${i.tkaniny}.`;
+      DO_KOPII.igKop = `igła ${i.nm}/${i.us}`;
+      $('#tabIgly tbody').innerHTML = P.IGLY.map(x => `<tr class="${x.nm === i.nm ? 'on' : ''}"><td><b>${x.nm}/${x.us}</b></td><td>${esc(x.waga)}</td><td>${esc(x.tkaniny)}</td></tr>`).join('');
+    }
+    seg($('#igWybor'), b => { nm = +b.dataset.nm; store.set('igla', nm); licz(); });
+    licz();
+    $('#tabRodzajeIgiel tbody').innerHTML = P.RODZAJE_IGIEL.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');
+    $('#tabNici tbody').innerHTML = P.MARA.map(m => `<tr><td><b>Mara ${m.nr}</b></td><td class="liczba">${m.tex}</td><td class="liczba">${m.igla}</td><td class="liczba">${m.us}</td><td>${esc(m.doCzego)}</td></tr>`).join('');
+    const N = P.NICI;
+    function nici() {
+      const v = L($('#ncWartosc').value), j = $('#ncJedn').value;
+      if (!(v > 0)) { $('#ncWyniki').innerHTML = '<div class="wiersz-wyniku"><span class="maly-wynik">—</span><span></span><span class="opis">Wpisz liczbę większą od zera, np. 30.</span></div>'; return; }
+      const tex = j === 'tex' ? v : j === 'nm' ? N.nmNaTex(v) : j === 'dtex' ? v / 10 : j === 'den' ? N.denNaTex(v) : N.ticketNaTex(v);
+      const wiersze = [['tex', pl(tex, 1)], ['Nm', pl(N.texNaNm(tex), 1)], ['dtex', pl(N.texNaDtex(tex), 0)], ['denier', pl(N.texNaDen(tex), 0)], ['numer (ticket)', pl(N.texNaTicket(tex), 0)]];
+      const tekst = wiersze.map(w => w[0] + ' ' + w[1]).join(', ');
+      // podpowiedź igły z tabeli Gütermann: najbliższy tex
+      const naj = P.MARA.slice().sort((a, b) => Math.abs(a.tex - tex) - Math.abs(b.tex - tex))[0];
+      $('#ncWyniki').innerHTML = `<div class="wiersz-wyniku"><span class="maly-wynik">${esc(tekst)}</span><button class="btn cichy mala" data-kopiuj="ncKop">Kopiuj</button><span class="opis">Najbliżej w tabeli: Mara ${naj.nr} (tex ${naj.tex}), igła ${naj.igla}.</span></div>`;
+      DO_KOPII.ncKop = tekst;
+    }
+    $('#ncWartosc').addEventListener('input', nici); $('#ncJedn').addEventListener('change', nici); nici();
+  }
+
+  /* ---------- 6. Guziki ---------- */
+  function guziki() {
+    const tab = () => {
+      const l = L($('#gzL').value);
+      $('#tabGuziki tbody').innerHTML = P.GUZIKI.map(g => `<tr class="${Math.abs(g.L - l) < 0.01 ? 'on' : ''}"><td><b>${g.L} L</b></td><td class="liczba">${pl(g.mm, 2, true)}</td><td class="liczba">${g.sklep} mm</td><td class="liczba">${P.ulamek(g.cale, 16).tekst}</td><td>${esc(g.doCzego)}</td></tr>`).join('');
+    };
+    para('#gzL', '#gzMm', v => pl(P.linieNaMm(v), 2), v => pl(P.mmNaLinie(v), 1), () => {
+      const l = L($('#gzL').value);
+      if (!isFinite(l)) { $('#gzWynik').textContent = '—'; $('#gzOpis').textContent = ''; DO_KOPII.gzKop = ''; tab(); return; }
+      const mm = P.linieNaMm(l);
+      $('#gzWynik').textContent = pl(l, 1) + ' L = ' + pl(mm, 1) + ' mm';
+      const g = P.GUZIKI.slice().sort((a, b) => Math.abs(a.L - l) - Math.abs(b.L - l))[0];
+      $('#gzOpis').textContent = 'Dokładnie ' + pl(mm, 2) + ' mm, ' + P.ulamek(l / 40, 16).tekst + '. Najbliżej w tabeli: ' + g.L + ' L, ' + g.doCzego + '.';
+      DO_KOPII.gzKop = $('#gzWynik').textContent;
+      tab();
+    });
+    function dz() {
+      const d = P.dziurka(L($('#dzSr').value), L($('#dzGr').value), $('#dzWyp').checked);
+      $('#dzWynik').textContent = isFinite(d) ? pl(d, 1) + ' mm' : '—';
+      DO_KOPII.dzKop = isFinite(d) ? 'dziurka ' + pl(d, 1) + ' mm' : '';
+    }
+    ['#dzSr', '#dzGr'].forEach(s => $(s).addEventListener('input', dz)); $('#dzWyp').addEventListener('change', dz); dz();
+  }
+
+  /* ---------- 7. Zamki ---------- */
+  function zamki() {
+    let typ = store.get('zamek', 'kryty');
+    $$('#zmTyp button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === typ ? 'true' : 'false'));
+    function licz() {
+      const r = L($('#zmRoz').value);
+      const z = P.dobierzZamek(r, typ);
+      if (!z) { $('#zmWynik').textContent = '—'; $('#zmOpis').textContent = 'Wpisz długość rozcięcia w centymetrach.'; DO_KOPII.zmKop = ''; return; }
+      if (!z.dlugosc) { $('#zmWynik').textContent = 'od ' + pl(z.min, 1) + ' cm'; $('#zmOpis').textContent = 'Dłuższe niż 80 cm: kup zamek na metry albo dwusuwakowy.'; DO_KOPII.zmKop = 'zamek od ' + pl(z.min, 1) + ' cm'; return; }
+      $('#zmWynik').textContent = z.dlugosc + ' cm';
+      $('#zmOpis').textContent = `Najkrótszy pasujący z typowych długości. Wychodzi co najmniej ${pl(Math.max(z.min, 0), 1)} cm (${z.uwaga}). W calach: ${pl(P.cmNaCale(z.dlugosc), 1)}".`;
+      DO_KOPII.zmKop = `zamek ${typ === 'zwykly' ? 'zwykły' : typ} ${z.dlugosc} cm`;
+    }
+    $('#zmRoz').addEventListener('input', licz);
+    seg($('#zmTyp'), b => { typ = b.dataset.t; store.set('zamek', typ); licz(); });
+    licz();
+    para('#zcIn', '#zcCm', v => pl(P.caleNaCm(v), 1), v => pl(P.cmNaCale(v), 2), () => {
+      const c = L($('#zcIn').value);
+      $('#zcWynik').textContent = isFinite(c) ? pl(c, 2) + '" = ' + pl(P.caleNaCm(c), 1) + ' cm' : '—';
+      DO_KOPII.zcKop = isFinite(c) ? $('#zcWynik').textContent : '';
+    });
+    $('#tabZamki tbody').innerHTML = P.RODZAJE_ZAMKOW.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');
+    $('#tabZamkiTyp tbody').innerHTML = P.TYPOWE_ZAMKI.map(r => `<tr><td><b>${esc(r[0])}</b></td><td class="liczba">${r[1]}</td><td class="liczba">${r[2]}</td></tr>`).join('');
+    $('#tabZamkiCale tbody').innerHTML = P.ZAMKI_CALE.map(z => {
+      const pl5 = P.DLUGOSCI_ZAMKOW_CM.reduce((a, b) => Math.abs(b - z.cm) < Math.abs(a - z.cm) ? b : a);
+      return `<tr><td><b>${z.cale}"</b></td><td class="liczba">${pl(z.cm, 2, true)}</td><td class="liczba">${pl5} cm</td></tr>`;
+    }).join('');
+  }
+
+  /* ---------- zakładki z hashem ---------- */
+  const ZAKLADKI = $$('.tabs [role=tab]').map(b => b.dataset.t);
+  function pokaz(t, zapisz) {
+    if (!ZAKLADKI.includes(t)) return false;
+    $$('.tabs [role=tab]').forEach(b => { const on = b.dataset.t === t; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+    $$('.sekcja').forEach(s => { s.hidden = s.id !== t; });
+    store.set('tab', t);
+    if (zapisz && location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
+    return true;
+  }
+  $$('.tabs [role=tab]').forEach(b => b.addEventListener('click', () => pokaz(b.dataset.t, true)));
+  $('.tabs').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const i = ZAKLADKI.indexOf($('.tabs [aria-selected="true"]').dataset.t);
+    const n = ZAKLADKI[(i + (e.key === 'ArrowRight' ? 1 : -1) + ZAKLADKI.length) % ZAKLADKI.length];
+    pokaz(n, true); $('#tab-' + n).focus();
+  });
+  addEventListener('hashchange', () => pokaz(location.hash.slice(1), false));
+
+  zrodla(); dlugosc(); rozmiary(); buty(); tkaniny(); igly(); guziki(); zamki();
+  if (!pokaz(location.hash.slice(1), false)) pokaz(store.get('tab', 'dlugosc'), false) || pokaz('dlugosc', false);
+})();
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

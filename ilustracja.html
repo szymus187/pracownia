@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ilustracja modowa</title>
+<meta name="description" content="Dziesięć lekcji ilustracji modowej krok po kroku, z ćwiczeniami i arkuszami PNG do Procreate.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* układ tej strony; kolory i kroje wyłącznie z pracownia.css */
+.postep{display:grid;gap:var(--o-4)}
+.postep .tasma{margin-top:14px}
+.postep .przyciski{margin:0}
+.lekcje{margin-top:var(--o-5)}
+.lekcje .kafel{grid-template-columns:56px 1fr;cursor:pointer;font:inherit;text-align:left;width:100%}
+.lekcje .kafel svg{max-height:84px}
+.lekcje .kafel .stan-lekcji{display:block;margin-top:var(--o-1);font-size:var(--t-xs);font-weight:700;color:var(--zielen)}
+.wstep{max-width:66ch}
+.kroki{display:grid;gap:var(--o-6) var(--o-5);grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:var(--o-5) 0 0;padding:0;list-style:none}
+.krok{margin:0}
+.rys{background:#fff;border:1px solid var(--nitka);aspect-ratio:var(--ar,3/4);display:block}
+.rys svg{display:block;width:100%;height:100%}
+.krok h3{margin:var(--o-3) 0 var(--o-1)}
+.krok p{margin:0;font-size:var(--t-s)}
+.atlas{display:grid;gap:var(--o-6) var(--o-5);grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:var(--o-4) 0 0}
+.atlas .rys{aspect-ratio:1/1}
+.atlas h3{margin:var(--o-3) 0 var(--o-1)}
+.atlas p{margin:0 0 var(--o-1);font-size:var(--t-s)}
+.cwiczenie{font-size:var(--t-m)}
+.arkusz{display:grid;gap:var(--o-5);align-items:start}
+@media (min-width:700px){.arkusz{grid-template-columns:200px minmax(0,1fr)}}
+.arkusz canvas{display:block;width:100%;max-width:200px;height:auto;background:#fff;border:1px solid var(--nitka)}
+.arkusz .przyciski{margin:var(--o-3) 0}
+.nawigacja{display:flex;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap;margin-top:var(--o-6)}
+.tabela-warstw td:first-child{width:3ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="naglowek">
+    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+    <h1>Ilustracja modowa</h1>
+    <p class="lead">Dziesięć lekcji krok po kroku: od proporcji sylwetki do gotowej ilustracji w Procreate. Do każdej lekcji jest ćwiczenie i arkusz PNG, na którym rysujesz.</p>
+  </header>
+
+  <div class="card postep">
+    <div>
+      <div class="male" id="stan">Zrobione 0 z 10.</div>
+      <div class="tasma" id="tasma" style="--wartosc:0;--dzialki:10" role="progressbar" aria-label="Zrobione lekcje" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+        <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i></span>
+        <span class="tasma-szpilka" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="przyciski"><button class="btn" id="dalej">Przejdź do następnej lekcji</button><button class="btn cichy" id="reset">Wyczyść postęp</button></div>
+  </div>
+
+  <div class="kafle lekcje" id="lista" role="list"></div>
+
+  <section id="lekcja" aria-live="polite">
+    <h2 id="l-tytul" tabindex="-1">Lekcja</h2>
+    <p class="wstep" id="l-wstep"></p>
+    <ol class="kroki" id="l-kroki"></ol>
+    <div id="l-dodatki"></div>
+
+    <h3>Ćwiczenie</h3>
+    <div class="uwaga cwiczenie" id="l-cwiczenie"></div>
+
+    <div class="card arkusz">
+      <canvas id="podglad" width="248" height="351" aria-label="Podgląd arkusza ćwiczeń"></canvas>
+      <div>
+        <h3>Arkusz ćwiczeń</h3>
+        <p class="male" id="l-arkusz-opis">PNG A4, 2480 × 3508 px (300 dpi), z bladymi liniami pomocniczymi. W Procreate wstaw go jako warstwę: klucz (Działania) › Dodaj › Wstaw plik, potem rysuj na nowej warstwie nad nim.</p>
+        <div class="seg" role="group" aria-label="Tło arkusza">
+          <button aria-pressed="true" data-tlo="biale">Białe tło</button><button aria-pressed="false" data-tlo="przezroczyste">Przezroczyste</button>
+        </div>
+        <div class="przyciski">
+          <button class="btn" id="pobierz">Pobierz arkusz PNG</button>
+          <button class="btn alt" id="zrobione" aria-pressed="false">Oznacz jako zrobioną</button>
+        </div>
+        <div class="przyciski" data-aplikacje="procreate"></div>
+        <div class="przyciski ukryj" id="l-pliki" data-aplikacje="pliki"></div>
+      </div>
+    </div>
+
+    <div class="nawigacja">
+      <button class="btn cichy" id="poprzednia">Poprzednia lekcja</button>
+      <button class="btn cichy" id="nastepna">Następna lekcja</button>
+    </div>
+  </section>
+
+  <footer><span>Rysunki w lekcjach: nowe linie każdego kroku są różowe, wcześniejsze czarne, pomocnicze przerywane.</span><span>Postęp zapisuje się na tym iPadzie.</span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="aplikacje.js"></script>
+<script src="ilustracja-rysunki.js"></script>
+<script>
+'use strict';
+const R = window.IlustracjaRysunki;
+const LEK = R.LEKCJE;
+const $ = (id) => document.getElementById(id);
+const KLUCZ = 'pracownia-ilustracja-v1';
+// miniatury w spisie: który krok pokazać
+const MINI = [3, 3, 4, 3, 3, 4, 3, 4, 2, 2];
+let stan = { zrobione: {}, ostatnia: 0, tlo: 'biale' };
+try { stan = Object.assign(stan, JSON.parse(localStorage.getItem(KLUCZ) || '{}')); } catch (e) { /* pusto */ }
+const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(stan)); } catch (e) { /* tryb prywatny */ } };
+let biezaca = Math.min(Math.max(+stan.ostatnia || 0, 0), LEK.length - 1);
+const zHash = /^#lekcja-(\d+)$/.exec(location.hash);
+if (zHash) biezaca = Math.min(Math.max(+zHash[1] - 1, 0), LEK.length - 1);
+
+function toast(t) {
+  const el = $('toast'); el.textContent = t; el.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2000);
+}
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+function rysujListe() {
+  $('lista').innerHTML = LEK.map((L, i) => {
+    const z = !!stan.zrobione[L.id];
+    return `<button class="kafel" role="listitem" data-n="${i}" aria-pressed="${i === biezaca}">${R.svg(L, MINI[i], i === 8 ? 'mini-c' : 'mini')}` +
+      `<span><b>${i + 1}. ${esc(L.tytul)}</b><small>${esc(L.krotko)}</small>${z ? '<span class="stan-lekcji">Zrobiona</span>' : ''}</span></button>`;
+  }).join('');
+  $('lista').querySelectorAll('.kafel').forEach((b) => b.addEventListener('click', () => pokaz(+b.dataset.n, true)));
+}
+
+function dodatki(L) {
+  if (L.id === 'faldy') {
+    return `<h3>Atlas: 7 typów fałd</h3><p class="male wstep">Podział za Burne'em Hogarthem („Dynamic Wrinkles and Drapery”). Fałdy na zgięciu to w podręcznikach fałdy połówkowe (ang. half-lock), dlatego siódmym typem są fałdy bezwładne.</p>` +
+      `<div class="atlas">${R.ATLAS.map((a) => `<div><div class="rys" role="img" aria-label="Fałdy ${esc(a.nazwa.toLowerCase())}">${R.svgAtlas(a)}</div><h3>${esc(a.nazwa)}</h3><p>${esc(a.skad)}</p><p class="male">Gdzie: ${esc(a.gdzie)}.</p></div>`).join('')}</div>`;
+  }
+  if (L.id === 'renderowanie') {
+    return `<h3>Tkaniny w skrócie</h3><table><thead><tr><th>Tkanina</th><th>Cień</th><th>Blask</th><th>Tekstura z pakietu</th></tr></thead><tbody>` +
+      `<tr><td>Satyna</td><td>miękki, głęboki</td><td>ostry, jasny, wzdłuż fałd</td><td>satyna-blask.png, tryb Ekran albo Dodaj</td></tr>` +
+      `<tr><td>Denim</td><td>średni</td><td>prawie brak</td><td>denim.png, tryb Mnożenie; stebnówka kontrastowa</td></tr>` +
+      `<tr><td>Dzianina</td><td>miękki, szeroki</td><td>brak</td><td>dzianina-gladka.png albo dzianina-warkocz.png, Mnożenie</td></tr>` +
+      `<tr><td>Tiul</td><td>słaby</td><td>brak</td><td>tiul.png, krycie warstwy 30–50%, pod spodem widać nogi</td></tr>` +
+      `<tr><td>Skóra</td><td>mocny, ostre krawędzie</td><td>ostry, w kilku miejscach</td><td>skora.png, Mnożenie</td></tr>` +
+      `<tr><td>Len</td><td>średni, łamane fałdy</td><td>brak</td><td>len.png, Mnożenie</td></tr></tbody></table>` +
+      `<div class="uwaga"><b>Ściąga z pakietu.</b> W aplikacji Pliki: Na moim iPadzie › Procreate › Pakiet › 10-tkaniny, plik sciaga-renderowanie-tkanin.pdf (5 kroków i wskazówki do każdej z 12 tkanin) oraz tekstury PNG. Opisy splotów i dzianin są w <a href="tkaniny.html">atlasie tkanin</a>.</div>`;
+  }
+  if (L.id === 'warstwy') {
+    return `<h3>Panel Warstwy od góry</h3><table class="tabela-warstw"><thead><tr><th></th><th>Warstwa</th><th>Tryb i ustawienia</th></tr></thead><tbody>` +
+      `<tr><td>1</td><td>Kontur</td><td>Normalny, zawsze na górze</td></tr>` +
+      `<tr><td>2</td><td>Blaski</td><td>Ekran albo Dodaj, maska przycinająca</td></tr>` +
+      `<tr><td>3</td><td>Cienie</td><td>Mnożenie, maska przycinająca</td></tr>` +
+      `<tr><td>4</td><td>Tekstura</td><td>Mnożenie, maska przycinająca</td></tr>` +
+      `<tr><td>5</td><td>Kolor</td><td>Normalny; to do niej przycinają się warstwy 2–4</td></tr>` +
+      `<tr><td>6</td><td>Szkic</td><td>krycie ok. 30%, potem ukryty</td></tr>` +
+      `<tr><td>7</td><td>Sylwetka</td><td>krycie ok. 30%, zablokowana, potem ukryta</td></tr>` +
+      `<tr><td>8</td><td>Tło</td><td>Normalny, na samym dole</td></tr></tbody></table>` +
+      `<p class="male wstep">Maska przycinająca działa tylko wtedy, gdy warstwy z maską leżą bezpośrednio nad warstwą Kolor.</p>`;
+  }
+  return '';
+}
+
+function pokaz(n, przewin) {
+  biezaca = n; stan.ostatnia = n; zapisz();
+  const L = LEK[n];
+  $('l-tytul').textContent = `Lekcja ${n + 1}. ${L.tytul}`;
+  $('l-wstep').textContent = L.wstep;
+  $('l-kroki').innerHTML = L.kroki.map((k, i) =>
+    `<li class="krok"><div class="rys" style="--ar:${L.ar}" role="img" aria-label="Krok ${i + 1}: ${esc(k.t)}">${R.svg(L, i)}</div>` +
+    `<h3>Krok ${i + 1}. ${esc(k.t)}</h3><p>${esc(k.o)}</p></li>`).join('');
+  $('l-dodatki').innerHTML = dodatki(L);
+  $('l-cwiczenie').innerHTML = `<b>${esc(L.czas)}.</b> ${esc(L.cwiczenie)}`;
+  $('l-pliki').classList.toggle('ukryj', L.id !== 'renderowanie');
+  $('poprzednia').disabled = n === 0; $('nastepna').disabled = n === LEK.length - 1;
+  history.replaceState(null, '', '#lekcja-' + (n + 1));
+  odswiezStan(); podglad();
+  $('lista').querySelectorAll('.kafel').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.n === n)));
+  if (przewin) { $('lekcja').scrollIntoView({ block: 'start' }); $('l-tytul').focus({ preventScroll: true }); }
+}
+
+function odswiezStan() {
+  const ile = LEK.filter((L) => stan.zrobione[L.id]).length;
+  const nast = LEK.findIndex((L) => !stan.zrobione[L.id]);
+  $('stan').textContent = ile === LEK.length ? 'Wszystkie 10 lekcji zrobione.' : `Zrobione ${ile} z 10. Następna: lekcja ${nast + 1}, ${LEK[nast].tytul.charAt(0).toLowerCase() + LEK[nast].tytul.slice(1)}.`;
+  const t = $('tasma'); t.style.setProperty('--wartosc', ile / LEK.length); t.setAttribute('aria-valuenow', ile);
+  const z = !!stan.zrobione[LEK[biezaca].id];
+  const b = $('zrobione'); b.setAttribute('aria-pressed', String(z)); b.textContent = z ? 'Zrobiona, cofnij' : 'Oznacz jako zrobioną';
+  $('dalej').disabled = ile === LEK.length;
+}
+
+function podglad() {
+  const c = $('podglad'), ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  R.arkusz(ctx, biezaca, { skala: c.width / R.A4.w });
+}
+
+document.querySelectorAll('.seg [data-tlo]').forEach((b) => b.addEventListener('click', () => {
+  stan.tlo = b.dataset.tlo; zapisz();
+  document.querySelectorAll('.seg [data-tlo]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+}));
+document.querySelectorAll('.seg [data-tlo]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.tlo === stan.tlo)));
+
+$('pobierz').addEventListener('click', async () => {
+  const b = $('pobierz'); b.disabled = true;
+  try {
+    const przezr = stan.tlo === 'przezroczyste';
+    const blob = await R.arkuszPNG(biezaca, przezr);
+    const arkusz = await Aplikacje.wyslij(blob, R.nazwaArkusza(biezaca, przezr));
+    if (Aplikacje.ostatniWynik === 'anulowano') return;
+    toast(arkusz ? 'Arkusz gotowy do wysłania' : 'Pobrano arkusz PNG');
+  } catch (e) {
+    toast('Nie udało się zrobić arkusza. Spróbuj jeszcze raz.');
+  } finally { b.disabled = false; }
+});
+$('zrobione').addEventListener('click', () => {
+  const id = LEK[biezaca].id;
+  if (stan.zrobione[id]) delete stan.zrobione[id]; else stan.zrobione[id] = 1;
+  zapisz(); rysujListe(); odswiezStan();
+  toast(stan.zrobione[id] ? 'Lekcja zrobiona' : 'Cofnięto oznaczenie');
+});
+$('reset').addEventListener('click', () => { stan.zrobione = {}; zapisz(); rysujListe(); odswiezStan(); toast('Wyczyszczono postęp'); });
+$('dalej').addEventListener('click', () => { const n = LEK.findIndex((L) => !stan.zrobione[L.id]); if (n >= 0) pokaz(n, true); });
+$('poprzednia').addEventListener('click', () => { if (biezaca > 0) pokaz(biezaca - 1, true); });
+$('nastepna').addEventListener('click', () => { if (biezaca < LEK.length - 1) pokaz(biezaca + 1, true); });
+
+rysujListe();
+pokaz(biezaca, false);
+if (document.fonts) document.fonts.ready.then(podglad);
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>

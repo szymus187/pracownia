@@ -1,0 +1,1351 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio</title>
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
+.wybor{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:end}
+.wybor .pole{flex:1 1 240px}
+.ustawienia{display:grid;gap:var(--o-4);margin-top:var(--o-4)}
+@media (min-width:900px){.ustawienia{grid-template-columns:auto 1fr;align-items:start;column-gap:var(--o-6)}}
+.motywy{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.motywy .kafel{color:var(--atrament);grid-template-columns:104px 1fr;min-height:88px;cursor:pointer;font:inherit;text-align:left;width:100%}
+.motywy canvas{display:block;width:104px;height:auto;outline:1px solid var(--nitka)}
+.panel-stron{display:grid;gap:var(--o-4);align-content:start}
+.strony{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--o-3) var(--o-3)}
+.str{display:grid;gap:4px;padding:4px;border:0;background:transparent;color:var(--atrament);text-align:left;cursor:pointer;
+  font:600 var(--t-xs)/1.25 var(--bezszeryf);min-height:var(--dotyk)}
+.str canvas{display:block;width:100%;height:auto;outline:1px solid var(--nitka)}
+.str:hover{background:var(--tiul)}
+.str[aria-pressed="true"]{background:var(--tiul);box-shadow:inset 0 0 0 2px var(--atrament)}
+.str .pomin{color:var(--atrament-2);font-weight:400}
+.str span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:900px){.panel-stron{position:sticky;top:var(--o-3);max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}}
+@media (max-width:899px){
+  .strony{display:flex;overflow-x:auto;padding-bottom:var(--o-2);-webkit-overflow-scrolling:touch}
+  .strony .str{flex:0 0 150px}
+}
+.dodaj-strone{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(140px,1fr));align-items:end}
+.podglad-strony{background:#fff;outline:1px solid var(--nitka)}
+.podglad-strony canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+.opcja{display:inline-flex;gap:var(--o-2);align-items:center;min-height:var(--dotyk);font-size:var(--t-s);cursor:pointer}
+.pola-strony{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:var(--o-3)}
+.pola-strony .szeroko{grid-column:1/-1}
+.slot-ust{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-top:var(--o-3);align-items:end}
+.slot-ust .szeroko{grid-column:1/-1}
+.materialy{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:var(--o-2);margin:var(--o-3) 0}
+.material{position:relative;display:grid;gap:2px;padding:0;border:0;background:transparent;color:var(--atrament);cursor:pointer;text-align:left;font:400 var(--t-xs)/1.2 var(--bezszeryf)}
+.material i{display:block;aspect-ratio:1;background:#fff;outline:1px solid var(--nitka)}
+.material img{display:block;width:100%;height:100%;object-fit:contain}
+.material span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--atrament-2)}
+.material:hover i{outline:2px solid var(--fuksja)}
+.material[aria-pressed="true"] i{outline:3px solid var(--atrament);outline-offset:-1px}
+.projekt{margin-top:var(--o-6)}
+.projekt h2{margin-top:0}
+.paleta-kol{display:flex;flex-wrap:wrap;gap:var(--o-2);margin:var(--o-3) 0}
+.kolor-chip{display:flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);padding:0 0 0 6px;border:1px solid var(--nitka);background:var(--biel);font-size:var(--t-s)}
+.kolor-chip i{width:32px;height:32px;border:1px solid var(--nitka)}
+.kolor-chip small{color:var(--atrament-2)}
+.chip-usun{min-width:var(--dotyk);min-height:var(--dotyk);border:0;background:transparent;color:var(--atrament-2);font:400 20px/1 var(--bezszeryf);cursor:pointer}
+.chip-usun:hover{background:var(--tiul);color:var(--fuksja)}
+.mat-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--o-3);margin:var(--o-3) 0}
+.mat-lista figure{margin:0;display:grid;gap:2px}
+.mat-lista i{display:block;aspect-ratio:1;background:#fff;outline:1px solid var(--nitka)}
+.mat-lista img{display:block;width:100%;height:100%;object-fit:contain}
+.mat-lista figcaption{font-size:var(--t-xs);color:var(--atrament-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eksport-liczby{display:flex;flex-wrap:wrap;gap:var(--o-6);margin:var(--o-4) 0}
+.eksport-liczby div{display:grid}
+.lista-ostrzezen{margin:0;padding-left:1.2em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="naglowek">
+    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+    <h1>Portfolio</h1>
+    <p class="lead">Złóż portfolio z kolekcji, moodboardów, rysunków technicznych i zdjęć. Dostaniesz PDF na A4 albo A3 poziomo i PNG każdej strony.</p>
+  </header>
+
+  <section class="card" aria-labelledby="hPort">
+    <h3 id="hPort" class="sr">Portfolio</h3>
+    <div class="wybor">
+      <label class="pole"><span>Portfolio</span><select id="wyborPortfolio"></select></label>
+      <label class="pole"><span>Nazwa wersji</span><input type="text" id="pNazwa" maxlength="60" placeholder="np. Portfolio na rekrutację"></label>
+      <button class="btn alt mala" type="button" id="nowePortfolio">Nowe portfolio</button>
+      <button class="btn cichy mala" type="button" id="usunPortfolio">Usuń portfolio</button>
+    </div>
+    <div class="ustawienia">
+      <div class="pole"><span>Format</span>
+        <div class="seg" role="group" aria-label="Format" id="format">
+          <button type="button" data-f="a4" aria-pressed="true">A4 poziomo</button><button type="button" data-f="a3" aria-pressed="false">A3 poziomo</button>
+        </div>
+      </div>
+      <div class="pole"><span>Układ</span>
+        <div class="kafle motywy" id="motywy" role="group" aria-label="Układ stron"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" id="zakladki" style="margin-top:var(--o-6)">
+    <button role="tab" aria-selected="true" aria-controls="tStrony" id="zStrony">Strony</button>
+    <button role="tab" aria-selected="false" aria-controls="tProjekty" id="zProjekty">Projekty</button>
+    <button role="tab" aria-selected="false" aria-controls="tEksport" id="zEksport">Eksport</button>
+  </div>
+
+  <section id="tStrony" role="tabpanel" aria-labelledby="zStrony">
+    <div class="uklad">
+      <div class="panel-stron">
+        <div class="strony" id="strony" role="group" aria-label="Strony portfolio"></div>
+        <div class="dodaj-strone">
+          <label class="pole"><span>Nowa strona</span><select id="nowaTyp"></select></label>
+          <label class="pole" id="nowaProjektL"><span>Projekt</span><select id="nowaProjekt"></select></label>
+          <button class="btn alt mala" type="button" id="dodajStrone">Dodaj stronę</button>
+        </div>
+      </div>
+      <div class="praca">
+        <div class="podglad-strony"><canvas id="podglad" width="1188" height="840" role="img" aria-label="Podgląd strony"></canvas></div>
+        <p class="male" id="podgladInfo" style="margin-top:var(--o-2)"></p>
+        <div class="przyciski">
+          <button class="btn alt mala" type="button" id="wczesniej">Wcześniej</button>
+          <button class="btn alt mala" type="button" id="pozniej">Później</button>
+          <label class="opcja"><input type="checkbox" id="pomin"> Pomiń w PDF</label>
+          <button class="btn cichy mala" type="button" id="pngStrony">Zapisz PNG strony</button>
+          <button class="btn cichy mala" type="button" id="usunStrone">Usuń stronę</button>
+        </div>
+        <div class="pola pola-strony" id="polaStrony"></div>
+        <div id="slotyBlok">
+          <h3>Obrazy na stronie</h3>
+          <div class="przyciski" style="margin:var(--o-2) 0">
+            <div class="seg" role="group" aria-label="Miejsce na obraz" id="sloty"></div>
+            <button class="btn cichy mala" type="button" id="dodajMiejsce">Dodaj miejsce</button>
+            <button class="btn cichy mala" type="button" id="usunMiejsce">Usuń miejsce</button>
+          </div>
+          <div class="slot-ust" id="slotUst"></div>
+          <h3>Wybierz obraz</h3>
+          <div class="przyciski" style="margin:var(--o-2) 0">
+            <div class="seg" role="group" aria-label="Które obrazy" id="filtr">
+              <button type="button" data-filtr="projekt" aria-pressed="true">Ten projekt</button><button type="button" data-filtr="wszystkie" aria-pressed="false">Wszystkie</button>
+            </div>
+          </div>
+          <div class="materialy" id="materialy"></div>
+          <label class="drop" id="dropStrona">Dotknij, aby dodać obrazy<small>Moodboard z PNG, szkice, rysunki techniczne, zdjęcia. PNG albo JPG, zostają na iPadzie</small>
+            <input type="file" id="plikStrona" accept="image/*" multiple></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tProjekty" role="tabpanel" aria-labelledby="zProjekty" class="ukryj">
+    <p class="male">Projekt to jedna kolekcja w portfolio: otwarcie, moodboard, paleta, szkice, lineup, rysunki techniczne i zdjęcia. Plan kolekcji tylko czytam, nic w nim nie zmieniam.</p>
+    <div class="przyciski">
+      <label class="pole" style="flex:1 1 260px;max-width:420px"><span>Kolekcja z Planu kolekcji</span><select id="zKolekcji"></select></label>
+      <button class="btn" type="button" id="dodajZKolekcji">Dodaj projekt z planu</button>
+      <button class="btn alt" type="button" id="dodajPusty">Dodaj pusty projekt</button>
+    </div>
+    <div id="projekty"></div>
+    <div class="pusto ukryj" id="projektyPusto"><strong>Tu pojawią się projekty</strong>Dodaj kolekcję z Planu kolekcji albo pusty projekt.</div>
+  </section>
+
+  <section id="tEksport" role="tabpanel" aria-labelledby="zEksport" class="ukryj">
+    <div class="eksport-liczby">
+      <div><span class="wynik" id="ileStron">0</span><span class="male" id="ileOpis">stron w PDF</span></div>
+      <div><span class="wynik" id="ileMb">–</span><span class="male" id="mbOpis">MB, limit 25 MB</span></div>
+    </div>
+    <label class="opcja"><input type="checkbox" id="pominPuste" checked> Pomijaj strony bez obrazów</label>
+    <div id="ostrzezenia"></div>
+    <div class="przyciski">
+      <button class="btn" type="button" id="przygotujPdf">Przygotuj PDF</button>
+      <button class="btn ukryj" type="button" id="zapiszPdf">Zapisz PDF</button>
+      <button class="btn alt" type="button" id="przygotujPng">Przygotuj PNG stron</button>
+      <button class="btn alt ukryj" type="button" id="zapiszPng">Zapisz PNG stron</button>
+    </div>
+    <div class="tasma ukryj" id="postep" style="--wartosc:0;--dzialki:20" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Postęp eksportu">
+      <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>25</i><i>50</i><i>75</i><i>100</i></span>
+      <span class="tasma-szpilka" aria-hidden="true"></span>
+    </div>
+    <p class="male" id="eksportInfo" aria-live="polite"></p>
+    <p class="male">Zdjęcia idą do PDF jako JPEG w ok. 220 dpi na A4 i 170 dpi na A3. Gdy plik wyjdzie większy niż 25 MB, zmniejszam je i składam jeszcze raz. PNG każdej strony ma 250 dpi na A4 i 200 dpi na A3.</p>
+    <div class="przyciski" data-aplikacje="pliki,canva,goodnotes"></div>
+  </section>
+  <footer><span>Pracownia</span><span>Pliki nie opuszczają urządzenia</span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="kolory-nazwy.js"></script>
+<script src="aplikacje.js"></script>
+<script src="wklej.js"></script>
+<script>
+'use strict';
+(function () {
+  const $ = id => document.getElementById(id);
+  const K = window.KoloryNazwy || null;
+  const PT = 25.4 / 72, MMPT = 72 / 25.4;          // mm w punkcie, punkty w mm
+  const BW = 297, BH = 210;                          // układ liczony na A4; A3 to ta sama proporcja razy pierwiastek z 2
+  const FORMATY = {
+    a4: { w: 297, h: 210, nazwa: 'A4 poziomo', dpi: 220, png: 250 },
+    a3: { w: 420, h: 297, nazwa: 'A3 poziomo', dpi: 170, png: 200 },
+  };
+  const LIMIT_PDF = 24.5 * 1024 * 1024;
+  const MAX_BOK = 3200, MINI = 640, DUZY = 1600;
+  const PDFLIB_SRC = 'vendor/pdf-lib-2.11.1/pdf-lib.min.js';
+  const LS_BIEZACE = 'pracownia-portfolio-biezace', LS_UST = 'pracownia-portfolio-ust', LS_KOL_BIEZACA = 'pracownia-kolekcja-biezaca';
+  const SANS = '{w} {s}px Helvetica, Arial, sans-serif';
+  const SOFIA = '800 {s}px "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif';
+  const BODONI = '400 {s}px "Bodoni Moda", Didot, "Bodoni 72", serif', BODONI_I = 'italic 400 {s}px "Bodoni Moda", Didot, "Bodoni 72", serif';
+  // Trzy układy. Kolory to kolory PDF, nie interfejsu: arkusz i kalka nocą biorą wartości tokenów z pracownia.css.
+  const MOTYWY = {
+    arkusz: { nazwa: 'Arkusz', opis: 'Biel, różowe linie, wąskie tytuły jak w Pracowni.', tlo: '#FFFFFF', tusz: '#141414', tusz2: '#5B5B5B', akcent: '#FF2E93', linia: '#FF2E93', d: SOFIA, dI: SOFIA, dLh: 0.86, srodek: false, karta: null },
+    galeria: { nazwa: 'Galeria', opis: 'Dużo bieli, tytuły w Bodoni, wszystko na środku.', tlo: '#FFFFFF', tusz: '#141414', tusz2: '#6A6A6A', akcent: '#141414', linia: '#141414', d: BODONI, dI: BODONI_I, dLh: 1.04, srodek: true, karta: null },
+    noc: { nazwa: 'Kalka nocą', opis: 'Ciemne strony, jasny tekst, rysunki na białych kartach.', tlo: '#15161B', tusz: '#F4F4F4', tusz2: '#A9AAB3', akcent: '#FF5CA8', linia: '#FF5CA8', d: SOFIA, dI: SOFIA, dLh: 0.86, srodek: false, karta: '#FFFFFF' },
+  };
+  const TYPY = {
+    okladka: { nazwa: 'Okładka', sloty: 1, fit: 'wypelnij' },
+    omnie: { nazwa: 'O mnie', tytul: 'O mnie', sloty: 1, fit: 'wypelnij' },
+    otwarcie: { nazwa: 'Otwarcie projektu', sloty: 1, fit: 'wypelnij', projekt: true },
+    moodboard: { nazwa: 'Moodboard', tytul: 'Moodboard', sloty: 1, fit: 'zmiesc', projekt: true, obrazy: true },
+    paleta: { nazwa: 'Paleta', tytul: 'Paleta', sloty: 1, fit: 'wypelnij', projekt: true },
+    szkice: { nazwa: 'Szkice rozwojowe', tytul: 'Szkice rozwojowe', sloty: 3, min: 1, max: 6, fit: 'zmiesc', projekt: true, podpisy: true, obrazy: true },
+    lineup: { nazwa: 'Lineup', tytul: 'Lineup', sloty: 4, min: 1, max: 10, fit: 'zmiesc', fy: 1, projekt: true, podpisy: true, obrazy: true },
+    techniczne: { nazwa: 'Rysunki techniczne', tytul: 'Rysunki techniczne', sloty: 2, min: 1, max: 6, fit: 'zmiesc', projekt: true, podpisy: true, obrazy: true },
+    finalne: { nazwa: 'Ilustracje i zdjęcia', tytul: 'Ilustracje i zdjęcia', sloty: 3, min: 1, max: 4, fit: 'wypelnij', projekt: true, podpisy: true, obrazy: true },
+    zakonczenie: { nazwa: 'Zakończenie', tytul: 'Dziękuję', sloty: 0 },
+  };
+  const STRONY_PROJEKTU = ['otwarcie', 'moodboard', 'paleta', 'szkice', 'lineup', 'techniczne', 'finalne'];
+
+  /* ---------- drobne ---------- */
+  const noweId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const slug = s => (s || 'portfolio').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'portfolio';
+  const norm = h => { let s = String(h || '').trim().replace(/^#/, ''); if (s.length === 3) s = s.split('').map(x => x + x).join(''); return /^[0-9a-f]{6}$/i.test(s) ? '#' + s.toUpperCase() : null; };
+  const wielka = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  const nazwaKoloru = hex => wielka((K && K.najblizszy(hex)) ? K.najblizszy(hex).nazwa : hex);
+  const linie = t => String(t || '').split(/\n/).map(x => x.trim()).filter(Boolean);
+  const czytaj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const pisz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const liczba = (v, d = 0) => Number(v).toLocaleString('pl-PL', { maximumFractionDigits: d, minimumFractionDigits: d });
+  function odm(n, a, b, c) { n = Math.abs(n); if (n === 1) return a; const d = n % 10, s = n % 100; return (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? b : c; }
+  let toastT = 0;
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+  function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+  function jasnosc(hex) { const [r, g, b] = rgb(hex); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+  const ust = Object.assign({ zakladka: 'zStrony', filtr: 'projekt' }, czytaj(LS_UST, {}));
+
+  /* ---------- IndexedDB: własna baza portfolio ---------- */
+  let db = null; const pamiec = { portfolia: new Map(), obrazy: new Map(), miniatury: new Map() };
+  function otworzBaze() {
+    return new Promise((res, rej) => {
+      if (!window.indexedDB) return rej(new Error('brak'));
+      const r = indexedDB.open('pracownia-portfolio', 1);
+      r.onupgradeneeded = () => { for (const s of ['portfolia', 'obrazy', 'miniatury']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  function op(store, tryb, fn) {
+    if (!db) {
+      const m = pamiec[store];
+      return Promise.resolve(fn({ get: id => ({ result: m.get(id) }), getAll: () => ({ result: [...m.values()] }), put: v => { m.set(v.id, v); return {}; }, delete: id => { m.delete(id); return {}; } }).result);
+    }
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, tryb); const r = fn(tx.objectStore(store));
+      tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+  }
+  const dbGet = (s, id) => op(s, 'readonly', x => x.get(id));
+  const dbAll = s => op(s, 'readonly', x => x.getAll());
+  const dbPut = (s, v) => op(s, 'readwrite', x => x.put(v));
+  const dbDel = (s, id) => op(s, 'readwrite', x => x.delete(id));
+
+  /* ---------- Plan kolekcji: tylko odczyt ---------- */
+  // Otwieram bazę bez numeru wersji. Gdy jej nie ma, przerywam tworzenie, żeby nie zostawić
+  // pustej bazy bez magazynów (Plan kolekcji nie mógłby jej potem założyć).
+  function otworzKolekcje() {
+    return new Promise(res => {
+      if (!window.indexedDB) return res(null);
+      let r; try { r = indexedDB.open('pracownia-kolekcja'); } catch (e) { return res(null); }
+      r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };
+      r.onsuccess = () => { const d = r.result; if (!d.objectStoreNames.contains('kolekcje') || !d.objectStoreNames.contains('obrazy')) { d.close(); return res(null); } res(d); };
+      r.onerror = ev => { if (ev && ev.preventDefault) ev.preventDefault(); res(null); };
+      r.onblocked = () => res(null);
+    });
+  }
+  function czytajZ(d, store, fn) {
+    return new Promise(res => { try { const tx = d.transaction(store, 'readonly'); const q = fn(tx.objectStore(store)); tx.oncomplete = () => res(q.result); tx.onerror = () => res(null); } catch (e) { res(null); } });
+  }
+  let kolekcjeZrodlo = [];
+  async function wczytajKolekcje() {
+    const d = await otworzKolekcje(); if (!d) { kolekcjeZrodlo = []; return; }
+    kolekcjeZrodlo = ((await czytajZ(d, 'kolekcje', s => s.getAll())) || []).filter(k => k && Array.isArray(k.looki)).sort((a, b) => (b.utw || 0) - (a.utw || 0));
+    d.close();
+  }
+  async function obrazZKolekcji(id) {
+    const d = await otworzKolekcje(); if (!d) return null;
+    const r = await czytajZ(d, 'obrazy', s => s.get(id)); d.close(); return r || null;
+  }
+
+  /* ---------- obrazy ---------- */
+  function dekoduj(blob) {
+    if (window.createImageBitmap) return createImageBitmap(blob).catch(() => dekodujImg(blob));
+    return dekodujImg(blob);
+  }
+  function dekodujImg(blob) {
+    return new Promise((res, rej) => { const u = URL.createObjectURL(blob); const i = new Image(); i.onload = () => { res(i); setTimeout(() => URL.revokeObjectURL(u), 1000); }; i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('obraz')); }; i.src = u; });
+  }
+  const doBloba = (c, t, q) => new Promise(r => { try { c.toBlob(b => r(b), t, q); } catch (e) { r(null); } });
+  const wymiar = b => [b.width || b.naturalWidth, b.height || b.naturalHeight];
+  function plotno(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+  function zmniejsz(b, max, tlo) {
+    const [w0, h0] = wymiar(b), s = Math.min(1, max / Math.max(w0, h0));
+    if (s === 1 && !tlo) return b;
+    const c = plotno(w0 * s, h0 * s), x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+    if (tlo) { x.fillStyle = tlo; x.fillRect(0, 0, c.width, c.height); }
+    x.drawImage(b, 0, 0, c.width, c.height); return c;
+  }
+  async function zapiszObraz(blob, nazwa, projekt) {
+    let b; try { b = await dekoduj(blob); } catch (e) { return null; }
+    const alfa = /png|webp|gif/.test(blob.type || '');
+    const typ = alfa ? 'image/png' : 'image/jpeg';
+    const kopia = () => { const [w0, h0] = wymiar(b), c = plotno(w0, h0); c.getContext('2d').drawImage(b, 0, 0); return c; };
+    const d0 = zmniejsz(b, MAX_BOK, alfa ? null : '#FFFFFF'), dc = d0 instanceof HTMLCanvasElement ? d0 : kopia(), [w, h] = [dc.width, dc.height];
+    const bDuzy = await doBloba(dc, typ, 0.9);
+    const m = zmniejsz(b, MINI, alfa ? null : '#FFFFFF');
+    const mc = m instanceof HTMLCanvasElement ? m : kopia();
+    const bMini = await doBloba(mc, alfa ? 'image/png' : 'image/jpeg', 0.85);
+    if (b.close) b.close();
+    if (!bDuzy || !bMini) return null;
+    const id = noweId();
+    try {
+      await dbPut('obrazy', { id, buf: await bDuzy.arrayBuffer(), typ });
+      const rec = { id, portfolio: P.id, projekt: projekt || null, nazwa: String(nazwa || 'Obraz').slice(0, 80), typ, w, h, buf: await bMini.arrayBuffer(), mtyp: bMini.type || typ, dodano: Date.now() };
+      await dbPut('miniatury', rec); materialy.set(id, rec);
+    } catch (e) { toast('Brak miejsca na obraz. Usuń stare portfolio albo nieużywane obrazy.'); return null; }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    return id;
+  }
+  async function dodajPliki(pliki, projekt) {
+    let n = 0, zle = 0; const ids = [];
+    for (const f of pliki) {
+      if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name || '')) { zle++; continue; }
+      const id = await zapiszObraz(f, (f.name || 'Obraz').replace(/\.[a-z0-9]+$/i, ''), projekt);
+      if (id) { n++; ids.push(id); } else zle++;
+    }
+    if (zle && !n) toast('Ten plik to nie obraz. Wybierz PNG albo JPG.');
+    else if (n) toast(n === 1 ? 'Dodano obraz' : 'Dodano ' + n + ' ' + odm(n, 'obraz', 'obrazy', 'obrazów'));
+    return ids;
+  }
+
+  // pamięć podglądu: małe kopie dla miniatur stron, większe dla wybranej strony
+  let materialy = new Map();     // id → rekord z magazynu miniatury (bez pełnego obrazu)
+  const mini = new Map(), ladujeMini = new Set(), duze = new Map(), ladujeDuze = new Set(), adresy = new Map();
+  function zrodloMini(id) {
+    if (mini.has(id)) return mini.get(id);
+    const r = materialy.get(id);
+    if (r && !ladujeMini.has(id)) { ladujeMini.add(id); dekoduj(new Blob([r.buf], { type: r.mtyp })).then(b => { mini.set(id, b); odswiezPozniej(); }).catch(() => {}); }
+    return null;
+  }
+  function zrodloDuze(id) {
+    if (duze.has(id)) { const v = duze.get(id); duze.delete(id); duze.set(id, v); return v; }
+    if (!ladujeDuze.has(id) && materialy.has(id)) {
+      ladujeDuze.add(id);
+      dbGet('obrazy', id).then(r => r ? dekoduj(new Blob([r.buf], { type: r.typ })) : null).then(b => {
+        ladujeDuze.delete(id); if (!b) return;
+        const c = zmniejsz(b, DUZY); if (c !== b && b.close) b.close();
+        duze.set(id, c);
+        while (duze.size > 10) { const [k0, v0] = duze.entries().next().value; duze.delete(k0); if (v0.close) v0.close(); }
+        rysujPodglad();
+      }).catch(() => ladujeDuze.delete(id));
+    }
+    return zrodloMini(id);
+  }
+  function adres(id) {
+    if (adresy.has(id)) return adresy.get(id);
+    const r = materialy.get(id); if (!r) return '';
+    const u = URL.createObjectURL(new Blob([r.buf], { type: r.mtyp })); adresy.set(id, u); return u;
+  }
+  function zapomnij(id) {
+    materialy.delete(id); mini.delete(id); const d = duze.get(id); if (d && d.close) d.close(); duze.delete(id);
+    if (adresy.has(id)) { URL.revokeObjectURL(adresy.get(id)); adresy.delete(id); }
+  }
+
+  /* ---------- stan ---------- */
+  let wszystkie = [], P = null, wybrana = null, slotNr = 0;
+  const rok = String(new Date().getFullYear());
+  const nowySlot = typ => ({ obraz: null, fit: TYPY[typ].fit, fx: 0.5, fy: TYPY[typ].fy != null ? TYPY[typ].fy : 0.5, zoom: 1, podpis: '' });
+  const nowaStrona = (typ, projekt, ile) => ({ id: noweId(), typ, projekt: projekt || null, tytul: '', opis: '', pomin: false, sloty: Array.from({ length: ile != null ? ile : TYPY[typ].sloty }, () => nowySlot(typ)) });
+  const nowePortfolio = n => ({
+    id: noweId(), nazwa: n || 'Portfolio ' + rok, format: 'a4', motyw: 'arkusz', pominPuste: true,
+    autor: { imie: '', tytul: 'Portfolio', rok, podtytul: '', omnie: '', umiejetnosci: '', kontakt: '' },
+    projekty: [], strony: [nowaStrona('okladka'), nowaStrona('omnie'), nowaStrona('zakonczenie')], utw: Date.now(), zmiana: Date.now(),
+  });
+  const projektStrony = s => s && s.projekt ? P.projekty.find(p => p.id === s.projekt) || null : null;
+  let zapisT = 0;
+  function zapiszPozniej() { clearTimeout(zapisT); zapisT = setTimeout(zapiszTeraz, 400); }
+  async function zapiszTeraz() {
+    clearTimeout(zapisT); zapisT = 0; if (!P) return; P.zmiana = Date.now();
+    try { await dbPut('portfolia', JSON.parse(JSON.stringify(P))); } catch (e) { toast('Nie udało się zapisać. Zwolnij miejsce na iPadzie.'); }
+  }
+  addEventListener('pagehide', () => { if (zapisT) zapiszTeraz(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && zapisT) zapiszTeraz(); });
+  // co = 'tekst' (tylko podgląd), 'strona' (podgląd i pola strony), 'wszystko'
+  function zmiana(co) {
+    zapiszPozniej(); uniewaznij();
+    if (co === 'wszystko') { rysujWszystko(); return; }
+    if (co === 'strona') rysujEdytor();
+    odswiezPozniej();
+  }
+
+  /* ---------- pomiar i zawijanie tekstu ---------- */
+  const mctx = document.createElement('canvas').getContext('2d');
+  function fontCss(f, T, px) {
+    const s = Math.max(0.5, px).toFixed(2);
+    if (f === 'd') return T.d.replace('{s}', s);
+    if (f === 'dI') return T.dI.replace('{s}', s);
+    return SANS.replace('{w}', f === 'b' ? '700' : '400').replace('{s}', s);
+  }
+  const miaryPamiec = new Map();
+  function szer(t, f, r, T) {   // szerokość w mm dla rozmiaru r pt
+    const k = f + '|' + (f[0] === 'd' ? T.d + T.dI : '') + '|' + t;
+    let w = miaryPamiec.get(k);
+    if (w == null) { mctx.font = fontCss(f, T, 100); w = mctx.measureText(t).width / 100; if (miaryPamiec.size > 4000) miaryPamiec.clear(); miaryPamiec.set(k, w); }
+    return w * r * PT;
+  }
+  function zawin(t, f, r, T, maxW, maxL) {
+    const out = [];
+    for (const akapit of String(t || '').split(/\n/)) {
+      const slowa = akapit.split(/\s+/).filter(Boolean); let l = '';
+      if (!slowa.length) { if (out.length) out.push(''); continue; }
+      for (const s of slowa) { const n = l ? l + ' ' + s : s; if (l && szer(n, f, r, T) > maxW) { out.push(l); l = s; } else l = n; }
+      out.push(l);
+    }
+    while (out.length && out[out.length - 1] === '') out.pop();
+    if (maxL && out.length > maxL) {
+      out.length = Math.max(1, maxL); let x = out[out.length - 1];
+      while (x.length > 1 && szer(x + '…', f, r, T) > maxW) x = x.slice(0, -1);
+      out[out.length - 1] = x.replace(/[\s,.;:–-]+$/, '') + '…';
+    }
+    return out;
+  }
+  function dopasuj(t, f, r, T, maxW, maxL) {
+    for (let i = 0; i < 30 && r > 8; i++) {
+      const L = zawin(t, f, r, T, maxW);
+      if (L.length <= maxL && L.every(l => szer(l, f, r, T) <= maxW)) return r;
+      r *= 0.94;
+    }
+    return r;
+  }
+
+  /* ---------- kadr obrazu w ramce ---------- */
+  // iw, ih: piksele obrazu; bw, bh: ramka (mm). Zwraca wycinek źródła i miejsce w ramce.
+  function kadr(iw, ih, bw, bh, sl) {
+    const base = sl.fit === 'zmiesc' ? Math.min(bw / iw, bh / ih) : Math.max(bw / iw, bh / ih);
+    const s = base * (sl.zoom || 1), dw = iw * s, dh = ih * s;
+    const fx = Math.min(1, Math.max(0, sl.fx)), fy = Math.min(1, Math.max(0, sl.fy));
+    const o = { s, sx: 0, sy: 0, sw: iw, sh: ih, dx: 0, dy: 0, dw, dh, zapasX: dw - bw, zapasY: dh - bh };
+    if (dw > bw) { o.sw = bw / s; o.sx = (iw - o.sw) * fx; o.dw = bw; } else o.dx = (bw - dw) * fx;
+    if (dh > bh) { o.sh = bh / s; o.sy = (ih - o.sh) * fy; o.dh = bh; } else o.dy = (bh - dh) * fy;
+    return o;
+  }
+
+  // Safari nie rysuje nic, gdy wycinek źródła choć o ułamek piksela wychodzi poza obraz,
+  // więc skala osobno dla każdej osi, przycięcie wycinka do [0, szer.] × [0, wys.]
+  // i takie samo przycięcie celu (obraz nie przesuwa się ani nie rozciąga)
+  function rysujWycinek(ctx, src, rec, k, x, y, w, h) {
+    const [sw0, sh0] = wymiar(src), fx = sw0 / rec.w, fy = sh0 / rec.h;
+    const sx = k.sx * fx, sy = k.sy * fy, sw = k.sw * fx, sh = k.sh * fy;
+    if (!(sw > 0 && sh > 0)) return;
+    const x0 = Math.max(0, sx), y0 = Math.max(0, sy), x1 = Math.min(sw0, sx + sw), y1 = Math.min(sh0, sy + sh);
+    if (!(x1 > x0 && y1 > y0)) return;
+    const kx = w / sw, ky = h / sh;
+    ctx.drawImage(src, x0, y0, x1 - x0, y1 - y0, x + (x0 - sx) * kx, y + (y0 - sy) * ky, (x1 - x0) * kx, (y1 - y0) * ky);
+  }
+
+  /* ---------- układ strony (mm na A4, y od góry) ---------- */
+  const wymagaObrazu = s => !!TYPY[s.typ].obrazy;
+  const maObraz = s => s.sloty.some(x => x.obraz);
+  function pustaDoPominiecia(s) {
+    if (wymagaObrazu(s)) return !maObraz(s);
+    if (s.typ === 'paleta') { const p = projektStrony(s); return !maObraz(s) && !(p && p.paleta.length); }
+    return false;
+  }
+  function stronyDoEksportu() { return P.strony.filter(s => !s.pomin && !(P.pominPuste && pustaDoPominiecia(s))); }
+  function numerStrony(s) { const l = stronyDoEksportu(); const i = l.indexOf(s); return i < 0 ? 0 : i + 1; }
+
+  function uklad(s, nr, opt, motyw) {
+    const T = MOTYWY[motyw || P.motyw] || MOTYWY.arkusz, W = BW, H = BH, m = 14;
+    const A = P.autor, pr = projektStrony(s), ops = [], sloty = [];
+    const podg = !!opt.podglad;
+    const tekst = (t, x, y, f, r, kol, wyr, ex) => { if (t) ops.push(Object.assign({ t: 'tekst', tekst: t, x, y, f, r, kol, wyr: wyr || 'l' }, ex || {})); };
+    const blok = (t, x, y, f, r, kol, maxW, lh, maxL, wyr, ex) => { const L = zawin(t, f, r, T, maxW, maxL); L.forEach((l, i) => tekst(l, x, y + i * lh, f, r, kol, wyr, ex)); return L.length * lh; };
+    const linia = (x1, y1, x2, y2, kol, g) => ops.push({ t: 'linia', x1, y1, x2, y2, kol, g: g || 0.5 });
+    const prost = (x, y, w, h, kol) => ops.push({ t: 'prost', x, y, w, h, kol });
+    const jest = i => !!(s.sloty[i] && (s.sloty[i].obraz || podg));
+    const obraz = (i, x, y, w, h, o) => {
+      const sl = s.sloty[i]; if (!sl) return;
+      const karta = o && o.karta; let b = { x, y, w, h }, tlo = T.tlo;
+      if (karta) { ops.push({ t: 'prost', x, y, w, h, kol: karta, karta: true, slot: i }); const p = Math.min(4, w * 0.04); b = { x: x + p, y: y + p, w: w - 2 * p, h: h - 2 * p }; tlo = karta; }
+      sloty.push({ i, x, y, w, h });
+      ops.push({ t: 'obraz', i, sl, x: b.x, y: b.y, w: b.w, h: b.h, tlo });
+    };
+    const stopka = () => {
+      if (T.srodek) { if (nr > 1) tekst(String(nr), W / 2, H - 8, 'dI', 9, T.tusz2, 'c'); return; }
+      tekst([A.imie, [A.tytul || 'Portfolio', A.rok].filter(Boolean).join(' ')].filter(Boolean).join(', '), m, H - 8, 's', 7, T.tusz2);
+      if (nr > 1) tekst(String(nr), W - m, H - 8, 'b', 7, T.tusz, 'r');
+    };
+    const naglowek = tytul => {
+      const pod = pr ? [pr.tytul, pr.sezon].filter(Boolean).join(', ') : '';
+      stopka();
+      if (T.srodek) {
+        tekst(tytul, W / 2, 27, 'd', 22, T.tusz, 'c');
+        if (pod) tekst(pod, W / 2, 34, 'dI', 9.5, T.tusz2, 'c');
+        return { x: m + 10, y: 42, w: W - 2 * m - 20, h: H - 42 - 17 };
+      }
+      tekst(tytul, m, 24.5, 'd', 30, T.akcent);
+      if (pod) tekst(pod, W - m, 24, 's', 8, T.tusz2, 'r');
+      linia(m, 28.5, W - m, 28.5, T.linia, 0.6);
+      return { x: m, y: 35, w: W - 2 * m, h: H - 35 - 16 };
+    };
+    const malyNaglowek = (t, x, y, w) => {
+      if (T.srodek) { tekst(t, x, y, 'dI', 12, T.tusz); return 7; }
+      linia(x, y - 4.2, x + w, y - 4.2, T.linia, 0.5); tekst(t, x, y, 'b', 8.5, T.tusz); return 6.5;
+    };
+    const zOpisem = a => {
+      if (!s.opis) return a;
+      const w = 64; blok(s.opis, a.x, a.y + 3, 's', 8.5, T.tusz, w - 8, 4.6, Math.floor((a.h - 3) / 4.6));
+      return { x: a.x + w, y: a.y, w: a.w - w, h: a.h };
+    };
+    const podpis = (i, x, y, w, wyr) => { const t = s.sloty[i] && s.sloty[i].podpis; if (t) blok(t, x, y, 's', 7.5, T.tusz2, w, 3.6, 2, wyr); };
+    const siatka = (a, n, g) => {
+      const cols = n <= 4 ? n : Math.ceil(n / 2), rows = n <= 4 ? 1 : 2;
+      const cw = (a.w - g * (cols - 1)) / cols, rh = (a.h - g * (rows - 1)) / rows, out = [];
+      for (let i = 0; i < n; i++) { const c = i % cols, r = Math.floor(i / cols); out.push({ x: a.x + c * (cw + g), y: a.y + r * (rh + g), w: cw, h: rh }); }
+      return out;
+    };
+    prost(0, 0, W, H, T.tlo);
+    const typ = s.typ;
+
+    if (typ === 'okladka') {
+      const pl = !A.imie, im = A.imie || (podg ? 'Imię i nazwisko' : '');
+      const ex = pl ? { podglad: true } : null;
+      if (T.srodek) {
+        let y = 112;
+        if (jest(0)) { obraz(0, W / 2 - 44, m + 2, 88, 122); y = m + 2 + 122 + 22; }
+        if (im) { const r = dopasuj(im, 'd', 36, T, W - 70, 1); tekst(im, W / 2, y, 'd', r, pl ? T.tusz2 : T.tusz, 'c', ex); }
+        tekst([A.tytul || 'Portfolio', A.rok].filter(Boolean).join(' '), W / 2, y + 10.5, 'dI', 12.5, T.tusz, 'c');
+        tekst(A.podtytul, W / 2, H - m + 2, 's', 7.5, T.tusz2, 'c');
+      } else {
+        let rw = W - 2 * m;
+        if (jest(0)) { obraz(0, W * 0.5, 0, W * 0.5, H); rw = W * 0.5 - 2 * m; }
+        tekst(A.tytul || 'Portfolio', m, m + 5, 'b', 9, T.tusz);
+        tekst(A.rok, m + rw, m + 5, 's', 9, T.tusz2, 'r');
+        if (im) {
+          const r0 = dopasuj(im, 'd', 88, T, rw, 3), L = zawin(im, 'd', r0, T, rw), lh = r0 * PT * T.dLh, yb = H - m - 21;
+          L.forEach((l, i) => tekst(l, m, yb - (L.length - 1 - i) * lh, 'd', r0, pl ? T.tusz2 : T.akcent, 'l', ex));
+        }
+        linia(m, H - m - 13, m + rw, H - m - 13, T.linia, 0.6);
+        tekst(A.podtytul, m, H - m - 5, 's', 9, T.tusz);
+      }
+    } else if (typ === 'omnie') {
+      const a = naglowek(s.tytul || 'O mnie');
+      let x = a.x, w = a.w;
+      if (jest(0)) { const wI = T.srodek ? 70 : 74; obraz(0, a.x, a.y, wI, a.h); x += wI + 12; w -= wI + 12; }
+      const k3 = Math.min(78, w * 0.42), k2 = w - k3 - 12;
+      const om = A.omnie || (podg ? 'Napisz kilka zdań o sobie: gdzie studiujesz, co cię interesuje w modzie, czym się zajmujesz poza uczelnią.' : '');
+      blok(om, x, a.y + 4, 's', 10, A.omnie ? T.tusz : T.tusz2, k2, 5.4, Math.floor((a.h - 4) / 5.4), 'l', A.omnie ? null : { podglad: true });
+      const x3 = x + k2 + 12; let y = a.y + 4;
+      const sekcja = (t, lista) => {
+        if (!lista.length) return;
+        y += malyNaglowek(t, x3, y, k3);
+        for (const l of lista) y += blok(l, x3, y, 's', 9, T.tusz, k3, 4.6, 2);
+        y += 9;
+      };
+      sekcja('Umiejętności', linie(A.umiejetnosci));
+      sekcja('Kontakt', linie(A.kontakt));
+    } else if (typ === 'otwarcie') {
+      const nrP = pr ? P.projekty.indexOf(pr) + 1 : 1;
+      const pl = !(pr && pr.tytul), tyt = (pr && pr.tytul) || (podg ? 'Tytuł projektu' : '');
+      const kon = (pr && pr.koncepcja) || (podg ? 'Koncepcja: skąd wziął się projekt, co cię zainspirowało, jaki problem rozwiązuje.' : '');
+      const exK = pr && pr.koncepcja ? null : { podglad: true };
+      if (T.srodek) {
+        const z = jest(0);
+        if (z) obraz(0, m, m, W / 2 - m - 4, H - 2 * m);
+        const cx = z ? W * 0.75 - 2 : W / 2, cw = z ? W / 2 - 2 * m - 16 : 160;
+        tekst('Projekt ' + nrP, cx, 62, 'dI', 11, T.tusz2, 'c');
+        let y = 82;
+        if (tyt) { const r = dopasuj(tyt, 'd', 40, T, cw, 3), L = zawin(tyt, 'd', r, T, cw), lh = r * PT * 1.08; L.forEach((l, i) => tekst(l, cx, y + i * lh, 'd', r, pl ? T.tusz2 : T.tusz, 'c', pl ? { podglad: true } : null)); y += (L.length - 1) * lh + 11; }
+        if (pr && pr.sezon) { tekst(pr.sezon, cx, y, 'dI', 11, T.tusz, 'c'); y += 8; }
+        linia(cx - 9, y, cx + 9, y, T.linia, 0.5); y += 9;
+        blok(kon, cx, y, 's', 8.5, pr && pr.koncepcja ? T.tusz : T.tusz2, cw - 10, 4.8, Math.max(1, Math.floor((H - m - 6 - y) / 4.8)), 'c', exK);
+        if (nr > 1) tekst(String(nr), cx, H - 8, 'dI', 9, T.tusz2, 'c');
+      } else {
+        let rw = W - 2 * m;
+        if (jest(0)) { obraz(0, W * 0.5, 0, W * 0.5, H); rw = W * 0.5 - 2 * m; }
+        tekst('Projekt ' + nrP, m, m + 5, 'b', 9, T.tusz);
+        if (pr) tekst(pr.sezon, m + rw, m + 5, 's', 9, T.tusz2, 'r');
+        // blok tytułu i koncepcji stoi przy dolnej krawędzi, jak imię na okładce
+        const r = tyt ? dopasuj(tyt, 'd', 72, T, rw, 3) : 72, L = tyt ? zawin(tyt, 'd', r, T, rw) : [], lh = r * PT * T.dLh;
+        const kw = Math.min(rw, 118), KL = zawin(kon, 's', 9.5, T, kw, 12), wys = (L.length ? (L.length - 1) * lh + 8 : 0) + 9 + KL.length * 5.2;
+        let y = Math.max(m + 18 + r * PT * 0.72, H - m - 12 - wys);
+        L.forEach((l, i) => tekst(l, m, y + i * lh, 'd', r, pl ? T.tusz2 : T.akcent, 'l', pl ? { podglad: true } : null));
+        if (L.length) y += (L.length - 1) * lh + 8;
+        linia(m, y, m + rw, y, T.linia, 0.6); y += 9;
+        KL.forEach((l, i) => tekst(l, m, y + i * 5.2, 's', 9.5, pr && pr.koncepcja ? T.tusz : T.tusz2, 'l', exK));
+        if (nr > 1) tekst(String(nr), m, H - 8, 'b', 7, T.tusz);
+      }
+    } else if (typ === 'moodboard') {
+      const a = zOpisem(naglowek(s.tytul || TYPY.moodboard.tytul));
+      obraz(0, a.x, a.y, a.w, a.h);
+    } else if (typ === 'paleta') {
+      let a = zOpisem(naglowek(s.tytul || TYPY.paleta.tytul));
+      if (jest(0)) { const wI = a.w * 0.36; obraz(0, a.x + a.w - wI, a.y, wI, a.h); a = { x: a.x, y: a.y, w: a.w - wI - 10, h: a.h }; }
+      const kol = (pr && pr.paleta) || [];
+      if (!kol.length) { if (podg) tekst('Dodaj kolory projektu w zakładce Projekty.', a.x + a.w / 2, a.y + a.h / 2, 's', 9, T.tusz2, 'c', { podglad: true }); }
+      else {
+        const n = kol.length, rows = n > 8 ? 2 : 1, cols = Math.ceil(n / rows), g = n > 6 ? 3 : 5, lab = 13;
+        const cw = (a.w - g * (cols - 1)) / cols, rh = (a.h - (rows - 1) * 6) / rows;
+        kol.forEach((hex, i) => {
+          const c = i % cols, r = Math.floor(i / cols), x = a.x + c * (cw + g), y = a.y + r * (rh + 6), h = rh - lab;
+          prost(x, y, cw, h, hex);
+          if (Math.abs(jasnosc(hex) - jasnosc(T.tlo)) < 0.07) ops.push({ t: 'ramka', x, y, w: cw, h, kol: T.tusz2, g: 0.3 });
+          const nl = blok(nazwaKoloru(hex), x, y + h + 4.6, 'b', 7.5, T.tusz, cw, 3.4, 2);
+          tekst(hex, x, y + h + 4.6 + nl, 's', 7, T.tusz2);
+        });
+      }
+    } else if (typ === 'szkice' || typ === 'techniczne') {
+      const a = zOpisem(naglowek(s.tytul || TYPY[typ].tytul));
+      const n = s.sloty.length, mp = s.sloty.some(x => x.podpis);
+      siatka(a, n, T.karta ? 6 : 8).forEach((k, i) => {
+        const h = mp ? k.h - 9 : k.h;
+        obraz(i, k.x, k.y, k.w, h, { karta: T.karta });
+        podpis(i, T.srodek ? k.x + k.w / 2 : k.x, k.y + h + 5, k.w, T.srodek ? 'c' : 'l');
+      });
+    } else if (typ === 'finalne') {
+      const a = zOpisem(naglowek(s.tytul || TYPY.finalne.tytul));
+      const n = s.sloty.length, mp = s.sloty.some(x => x.podpis), g = 6, cap = mp ? 9 : 0;
+      let kom;
+      if (n === 3) { const w1 = (a.w - g) * 0.58, w2 = a.w - g - w1, h2 = (a.h - g) / 2; kom = [{ x: a.x, y: a.y, w: w1, h: a.h }, { x: a.x + w1 + g, y: a.y, w: w2, h: h2 }, { x: a.x + w1 + g, y: a.y + h2 + g, w: w2, h: h2 }]; }
+      else kom = siatka(a, n, g);
+      kom.forEach((k, i) => { const h = k.h - cap; obraz(i, k.x, k.y, k.w, h); podpis(i, T.srodek ? k.x + k.w / 2 : k.x, k.y + h + 5, k.w, T.srodek ? 'c' : 'l'); });
+    } else if (typ === 'lineup') {
+      const a = zOpisem(naglowek(s.tytul || TYPY.lineup.tytul));
+      const n = s.sloty.length;
+      if (n === 1 && !s.sloty[0].podpis) obraz(0, a.x, a.y, a.w, a.h, { karta: T.karta });
+      else {
+        const cap = 12, dol = a.y + a.h - cap, g = n > 6 ? 2 : 4, cw = (a.w - g * (n - 1)) / n;
+        if (T.karta) prost(a.x, a.y, a.w, dol - a.y + 1, T.karta);
+        for (let i = 0; i < n; i++) {
+          const x = a.x + i * (cw + g);
+          sloty.push({ i, x, y: a.y, w: cw, h: dol - a.y - 1 });
+          ops.push({ t: 'obraz', i, sl: s.sloty[i], x: x + (T.karta ? 1 : 0), y: a.y + (T.karta ? 3 : 0), w: cw - (T.karta ? 2 : 0), h: dol - a.y - (T.karta ? 4 : 1), tlo: T.karta || T.tlo });
+          const cx = x + cw / 2;
+          tekst('Look ' + (i + 1), cx, dol + 6, 'b', 7.5, T.tusz, 'c');
+          if (s.sloty[i].podpis) blok(s.sloty[i].podpis, cx, dol + 9.6, 's', 7, T.tusz2, cw, 3.2, 1, 'c');
+        }
+        linia(a.x, dol + 1.5, a.x + a.w, dol + 1.5, T.linia, 0.5);
+      }
+    } else if (typ === 'zakonczenie') {
+      const tyt = s.tytul || TYPY.zakonczenie.tytul, kontakt = linie(A.kontakt);
+      if (T.srodek) {
+        tekst(tyt, W / 2, 96, 'd', 44, T.tusz, 'c');
+        let y = 114; if (A.imie) { tekst(A.imie, W / 2, y, 'b', 9.5, T.tusz, 'c'); y += 6; }
+        for (const l of kontakt) { tekst(l, W / 2, y, 's', 9.5, T.tusz, 'c'); y += 5.4; }
+      } else {
+        const r = dopasuj(tyt, 'd', 104, T, W - 2 * m, 1);
+        tekst(tyt, m, 118, 'd', r, T.akcent);
+        linia(m, 128, W - m, 128, T.linia, 0.6);
+        let y = 138; if (A.imie) { tekst(A.imie, m, y, 'b', 10, T.tusz); }
+        y = 138; for (const l of kontakt) { tekst(l, W / 2, y, 's', 10, T.tusz); y += 5.6; }
+        tekst([A.tytul || 'Portfolio', A.rok].filter(Boolean).join(' '), W - m, H - 8, 's', 7, T.tusz2, 'r');
+      }
+    }
+    return { ops, sloty, T };
+  }
+
+  /* ---------- rysowanie na płótnie (podgląd, miniatury, PNG) ---------- */
+  function rysuj(ctx, w, S, zrodlo, opt) {
+    const T = w.T; ctx.save(); ctx.textBaseline = 'alphabetic';
+    for (const o of w.ops) {
+      if (o.podglad && !opt.podglad) continue;
+      if (o.t === 'prost') {
+        ctx.fillStyle = o.kol; ctx.fillRect(o.x * S, o.y * S, o.w * S, o.h * S);
+      } else if (o.t === 'ramka') {
+        ctx.strokeStyle = o.kol; ctx.lineWidth = Math.max(0.5, o.g * PT * S); ctx.strokeRect(o.x * S, o.y * S, o.w * S, o.h * S);
+      } else if (o.t === 'linia') {
+        ctx.strokeStyle = o.kol; ctx.lineWidth = Math.max(0.5, o.g * PT * S); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(o.x1 * S, o.y1 * S); ctx.lineTo(o.x2 * S, o.y2 * S); ctx.stroke();
+      } else if (o.t === 'tekst') {
+        ctx.font = fontCss(o.f, T, o.r * PT * S); ctx.fillStyle = o.kol;
+        ctx.textAlign = o.wyr === 'c' ? 'center' : o.wyr === 'r' ? 'right' : 'left';
+        ctx.globalAlpha = o.podglad ? 0.55 : 1; ctx.fillText(o.tekst, o.x * S, o.y * S); ctx.globalAlpha = 1;
+      } else if (o.t === 'obraz') {
+        const id = o.sl.obraz, rec = id && materialy.get(id), src = rec && zrodlo(id);
+        if (src && rec) {
+          const k = kadr(rec.w, rec.h, o.w, o.h, o.sl);
+          if (o.tlo !== T.tlo) { ctx.fillStyle = o.tlo; ctx.fillRect(o.x * S, o.y * S, o.w * S, o.h * S); }
+          rysujWycinek(ctx, src, rec, k, (o.x + k.dx) * S, (o.y + k.dy) * S, k.dw * S, k.dh * S);
+        } else if (opt.podglad) {
+          const x = o.x * S, y = o.y * S, ww = o.w * S, hh = o.h * S;
+          // puste miejsce: blady róż (--tiul) i przerywana linia cięcia, tylko w podglądzie
+          ctx.fillStyle = id ? 'rgba(128,128,128,.12)' : (o.tlo === '#FFFFFF' ? '#FFE1EF' : '#3A1B2B');
+          ctx.globalAlpha = id ? 1 : 0.6; ctx.fillRect(x, y, ww, hh); ctx.globalAlpha = 1;
+          ctx.strokeStyle = T.linia === '#141414' ? '#D6006E' : T.linia; ctx.lineWidth = Math.max(1, 0.6 * PT * S); ctx.setLineDash([Math.max(3, 2 * S), Math.max(2, 1.4 * S)]);
+          ctx.strokeRect(x + ctx.lineWidth / 2, y + ctx.lineWidth / 2, ww - ctx.lineWidth, hh - ctx.lineWidth); ctx.setLineDash([]);
+          if (!id && ww > 40) { ctx.fillStyle = o.tlo === '#FFFFFF' ? '#D6006E' : T.akcent; ctx.textAlign = 'center'; ctx.font = fontCss('s', T, Math.min(9, o.w / 6) * PT * S); ctx.fillText('Wybierz obraz', x + ww / 2, y + hh / 2); }
+        }
+      }
+    }
+    if (opt.zaznacz != null) {
+      const b = w.sloty.find(x => x.i === opt.zaznacz);
+      if (b) { ctx.strokeStyle = '#D6006E'; ctx.lineWidth = Math.max(2, 0.8 * S); ctx.setLineDash([]); ctx.strokeRect(b.x * S + 1, b.y * S + 1, b.w * S - 2, b.h * S - 2); }
+    }
+    ctx.restore();
+  }
+
+  /* ---------- odświeżanie widoków ---------- */
+  let odswT = 0;
+  function odswiezPozniej() { if (odswT || !P) return; odswT = requestAnimationFrame(() => { odswT = 0; rysujPodglad(); rysujMiniatury(); rysujMotywy(); rysujEksportInfo(); }); }
+  let ostatni = null;
+  function rysujPodglad() {
+    const cv = $('podglad'), s = wybrana; if (!s) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.max(300, cv.clientWidth || 800);
+    const W = Math.round(cw * dpr), H = Math.round(W * BH / BW);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const w = uklad(s, numerStrony(s), { podglad: true }); ostatni = { w, S: W / BW };
+    rysuj(cv.getContext('2d'), w, W / BW, zrodloDuze, { podglad: true, zaznacz: TYPY[s.typ].sloty ? slotNr : null });
+    const pr = projektStrony(s), nr = numerStrony(s);
+    $('podgladInfo').textContent = (nr ? 'Strona ' + nr + ' w PDF' : (s.pomin ? 'Pominięta w PDF' : 'Bez obrazów, nie trafi do PDF')) + ', ' + TYPY[s.typ].nazwa.toLowerCase() + (pr ? ', ' + (pr.tytul || 'projekt bez nazwy') : '') + '. ' + (TYPY[s.typ].sloty ? 'Przeciągnij obraz palcem, żeby przesunąć kadr.' : '');
+  }
+  function rysujMiniatury() {
+    document.querySelectorAll('#strony .str').forEach(b => {
+      const s = P.strony.find(x => x.id === b.dataset.id), cv = b.querySelector('canvas'); if (!s || !cv) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(Math.max(120, cv.clientWidth || 150) * dpr), H = Math.round(W * BH / BW);
+      if (cv.width !== W) { cv.width = W; cv.height = H; }
+      rysuj(cv.getContext('2d'), uklad(s, numerStrony(s), { podglad: true }), W / BW, zrodloMini, { podglad: true });
+      const nr = numerStrony(s), et = b.querySelector('.etyk');
+      et.textContent = (nr ? nr + '. ' : '') + TYPY[s.typ].nazwa;
+      et.classList.toggle('pomin', !nr);
+    });
+  }
+  function rysujMotywy() {
+    const box = $('motywy');
+    if (!box.children.length) {
+      box.innerHTML = Object.entries(MOTYWY).map(([k, t]) => `<button class="kafel" type="button" data-motyw="${k}" aria-pressed="false"><canvas width="208" height="147" aria-hidden="true"></canvas><span><b>${esc(t.nazwa)}</b><small>${esc(t.opis)}</small></span></button>`).join('');
+      box.querySelectorAll('button').forEach(b => b.onclick = () => { P.motyw = b.dataset.motyw; zmiana('tekst'); toast('Układ: ' + MOTYWY[P.motyw].nazwa); });
+    }
+    const wzor = P.strony.find(s => s.typ === 'otwarcie') || P.strony.find(s => s.typ === 'okladka') || P.strony[0];
+    box.querySelectorAll('button').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.motyw === P.motyw));
+      const cv = b.querySelector('canvas'); if (wzor) rysuj(cv.getContext('2d'), uklad(wzor, 0, { podglad: false }, b.dataset.motyw), cv.width / BW, zrodloMini, { podglad: false });
+    });
+  }
+
+  /* ---------- lista stron ---------- */
+  function rysujListe() {
+    const box = $('strony'); box.innerHTML = '';
+    P.strony.forEach(s => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'str'; b.dataset.id = s.id;
+      const pr = projektStrony(s);
+      b.setAttribute('aria-pressed', String(s === wybrana));
+      b.innerHTML = `<canvas aria-hidden="true"></canvas><span class="etyk"></span><span class="male">${pr ? esc(pr.tytul || 'Projekt') : '&nbsp;'}</span>`;
+      b.setAttribute('aria-label', TYPY[s.typ].nazwa + (pr ? ', ' + (pr.tytul || 'projekt') : ''));
+      b.onclick = () => { wybierz(s); };
+      box.appendChild(b);
+    });
+    rysujMiniatury();
+    const sel = box.querySelector('[aria-pressed="true"]'); if (sel && sel.scrollIntoView && box.scrollWidth > box.clientWidth) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function wybierz(s) {
+    wybrana = s; slotNr = 0;
+    document.querySelectorAll('#strony .str').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === s.id)));
+    rysujEdytor(); rysujPodglad();
+  }
+
+  /* ---------- edytor strony ---------- */
+  function pole(et, html, szer) { return `<label class="pole${szer ? ' szeroko' : ''}"><span>${et}</span>${html}</label>`; }
+  const inp = (k, v, ph, max) => `<input type="text" data-pole="${k}" value="${esc(v)}" placeholder="${esc(ph || '')}" maxlength="${max || 80}">`;
+  const txt = (k, v, ph, rows, max) => `<textarea data-pole="${k}" rows="${rows || 3}" maxlength="${max || 900}" placeholder="${esc(ph || '')}">${esc(v)}</textarea>`;
+  function rysujEdytor() {
+    const s = wybrana; if (!s) return;
+    const A = P.autor, pr = projektStrony(s), t = TYPY[s.typ];
+    const i = P.strony.indexOf(s);
+    $('wczesniej').disabled = i <= 0; $('pozniej').disabled = i >= P.strony.length - 1;
+    $('pomin').checked = !!s.pomin;
+    let h = '';
+    if (s.typ === 'okladka') {
+      h += pole('Imię i nazwisko', inp('a.imie', A.imie, 'Imię i nazwisko')) + pole('Tytuł', inp('a.tytul', A.tytul, 'Portfolio')) + pole('Rok', inp('a.rok', A.rok, rok, 9)) + pole('Podtytuł', inp('a.podtytul', A.podtytul, 'np. Projektowanie ubioru, 2. rok'));
+    } else if (s.typ === 'omnie') {
+      h += pole('O mnie', txt('a.omnie', A.omnie, 'Kilka zdań o sobie: uczelnia, zainteresowania, doświadczenie.', 5), true)
+        + pole('Umiejętności, jedna w wierszu', txt('a.umiejetnosci', A.umiejetnosci, 'Konstrukcja i modelowanie\nProcreate\nSzycie miarowe', 5))
+        + pole('Kontakt, jeden w wierszu', txt('a.kontakt', A.kontakt, 'e-mail\nInstagram\ntelefon', 5));
+    } else if (s.typ === 'otwarcie' && pr) {
+      h += pole('Tytuł projektu', inp('p.tytul', pr.tytul, 'np. Kreda i jedwab')) + pole('Sezon', inp('p.sezon', pr.sezon, 'np. Jesień–zima 2027', 40)) + pole('Koncepcja', txt('p.koncepcja', pr.koncepcja, 'Skąd wziął się projekt, co cię zainspirowało.', 4), true);
+    } else if (s.typ === 'zakonczenie') {
+      h += pole('Tytuł strony', inp('s.tytul', s.tytul, t.tytul)) + pole('Kontakt, jeden w wierszu', txt('a.kontakt', A.kontakt, 'e-mail\nInstagram\ntelefon', 4));
+    } else {
+      h += pole('Tytuł strony', inp('s.tytul', s.tytul, t.tytul || ''));
+      if (s.typ !== 'omnie') h += pole('Opis obok obrazów (krótko, można zostawić puste)', txt('s.opis', s.opis, 'np. Inspiracje: pracownia krawiecka nocą.', 2, 400), true);
+    }
+    if (t.projekt) {
+      h += pole('Projekt', `<select data-pole="s.projekt">${P.projekty.map(p => `<option value="${p.id}"${p.id === s.projekt ? ' selected' : ''}>${esc(p.tytul || 'Projekt bez nazwy')}</option>`).join('')}</select>`);
+    }
+    if (s.typ === 'paleta' && pr) h += `<div class="szeroko"><span class="male">Kolory tego projektu (nazwy z listy kolorów w modzie):</span><div class="paleta-kol" data-paleta="${pr.id}"></div></div>`;
+    $('polaStrony').innerHTML = h;
+    const pk = $('polaStrony').querySelector('[data-paleta]'); if (pk) rysujPaleteEdytor(pk, pr);
+    // miejsca na obrazy
+    $('slotyBlok').classList.toggle('ukryj', !t.sloty);
+    if (!t.sloty) return;
+    if (slotNr >= s.sloty.length) slotNr = s.sloty.length - 1;
+    $('sloty').innerHTML = s.sloty.map((sl, j) => `<button type="button" data-slot="${j}" aria-pressed="${j === slotNr}">${s.typ === 'lineup' ? 'Look ' + (j + 1) : 'Miejsce ' + (j + 1)}${sl.obraz ? '' : ', puste'}</button>`).join('');
+    $('sloty').querySelectorAll('button').forEach(b => b.onclick = () => { slotNr = +b.dataset.slot; rysujEdytor(); rysujPodglad(); });
+    $('dodajMiejsce').classList.toggle('ukryj', !t.max); $('usunMiejsce').classList.toggle('ukryj', !t.max);
+    $('dodajMiejsce').disabled = !t.max || s.sloty.length >= t.max; $('usunMiejsce').disabled = !t.max || s.sloty.length <= (t.min || 1);
+    const sl = s.sloty[slotNr], rec = sl.obraz && materialy.get(sl.obraz);
+    let u = `<p class="male szeroko" style="margin:0">${rec ? 'Obraz: ' + esc(rec.nazwa) + ', ' + rec.w + ' × ' + rec.h + ' px.' : 'To miejsce jest puste. Wybierz obraz z listy poniżej albo dodaj nowy.'}</p>`;
+    u += `<div class="pole"><span>Dopasowanie</span><div class="seg" role="group" aria-label="Dopasowanie obrazu" id="fit"><button type="button" data-fit="wypelnij" aria-pressed="${sl.fit !== 'zmiesc'}">Wypełnij</button><button type="button" data-fit="zmiesc" aria-pressed="${sl.fit === 'zmiesc'}">Zmieść</button></div></div>`;
+    u += `<label class="suwak"><span>Powiększenie <output id="oZoom">${liczba(sl.zoom * 100)}%</output></span><input type="range" min="1" max="3" step="0.01" value="${sl.zoom}" data-suwak="zoom"></label>`;
+    u += `<label class="suwak"><span>Kadr w poziomie <output id="oFx">${liczba(sl.fx * 100)}%</output></span><input type="range" min="0" max="1" step="0.01" value="${sl.fx}" data-suwak="fx"></label>`;
+    u += `<label class="suwak"><span>Kadr w pionie <output id="oFy">${liczba(sl.fy * 100)}%</output></span><input type="range" min="0" max="1" step="0.01" value="${sl.fy}" data-suwak="fy"></label>`;
+    if (t.podpisy) u += pole(s.typ === 'lineup' ? 'Podpis pod lookiem' : 'Podpis pod obrazem', inp('sl.podpis', sl.podpis, s.typ === 'techniczne' ? 'np. Żakiet, przód i tył' : s.typ === 'lineup' ? 'np. Fastryga' : 'Można zostawić puste', 70));
+    if (sl.obraz) u += `<div class="przyciski" style="margin:0"><button class="btn cichy mala" type="button" id="wyczyscSlot">Usuń obraz z miejsca</button></div>`;
+    $('slotUst').innerHTML = u;
+    $('slotUst').querySelectorAll('input[type=range]').forEach(r => wypelnij(r));
+    $('fit').querySelectorAll('button').forEach(b => b.onclick = () => { sl.fit = b.dataset.fit; sl.zoom = 1; zmiana('strona'); });
+    const wy = $('wyczyscSlot'); if (wy) wy.onclick = () => { sl.obraz = null; zmiana('strona'); rysujMaterialy(); };
+    $('filtr').classList.toggle('ukryj', !pr);
+    $('filtr').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filtr === ust.filtr)));
+    rysujMaterialy();
+  }
+  function wypelnij(r) { r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+  function rysujMaterialy() {
+    const s = wybrana; if (!s || !TYPY[s.typ].sloty) return;
+    const sl = s.sloty[slotNr], pr = projektStrony(s);
+    let lista = [...materialy.values()].sort((a, b) => b.dodano - a.dodano);
+    if (pr && ust.filtr === 'projekt') lista = lista.filter(r => r.projekt === pr.id);
+    const box = $('materialy');
+    box.innerHTML = lista.length ? lista.map(r => `<button type="button" class="material" data-id="${r.id}" aria-pressed="${sl && sl.obraz === r.id}"><i><img alt="" src="${adres(r.id)}"></i><span>${esc(r.nazwa)}</span></button>`).join('')
+      : `<p class="male" style="grid-column:1/-1;margin:0">${pr && ust.filtr === 'projekt' ? 'Ten projekt nie ma jeszcze obrazów. Dodaj je niżej albo pokaż wszystkie.' : 'Nie ma jeszcze obrazów. Dodaj je niżej.'}</p>`;
+    box.querySelectorAll('.material').forEach(b => b.onclick = () => {
+      const sl2 = wybrana.sloty[slotNr]; sl2.obraz = b.dataset.id; sl2.zoom = 1; sl2.fx = 0.5; sl2.fy = TYPY[wybrana.typ].fy != null ? TYPY[wybrana.typ].fy : 0.5;
+      // następne puste miejsce na stronie z wieloma obrazami
+      zmiana('strona'); rysujMiniatury();
+    });
+  }
+  $('polaStrony').addEventListener('input', ev => {
+    const k = ev.target.dataset.pole; if (!k || !wybrana) return;
+    const v = ev.target.value, pr = projektStrony(wybrana);
+    const [a, b] = k.split('.');
+    if (a === 'a') P.autor[b] = v;
+    else if (a === 'p' && pr) pr[b] = v;
+    else if (a === 's' && b !== 'projekt') wybrana[b] = v;
+    zmiana('tekst');
+  });
+  $('polaStrony').addEventListener('change', ev => {
+    if (ev.target.dataset.pole === 's.projekt') { wybrana.projekt = ev.target.value; zmiana('strona'); rysujListe(); }
+  });
+  $('slotUst').addEventListener('input', ev => {
+    const s = wybrana, sl = s && s.sloty[slotNr]; if (!sl) return;
+    const k = ev.target.dataset.suwak;
+    if (k) { sl[k] = parseFloat(ev.target.value); wypelnij(ev.target); const o = { zoom: 'oZoom', fx: 'oFx', fy: 'oFy' }[k]; $(o).textContent = liczba(sl[k] * 100) + '%'; zmiana('tekst'); }
+    else if (ev.target.dataset.pole === 'sl.podpis') { sl.podpis = ev.target.value; zmiana('tekst'); }
+  });
+  $('filtr').querySelectorAll('button').forEach(b => b.onclick = () => { ust.filtr = b.dataset.filtr; pisz(LS_UST, ust); $('filtr').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); rysujMaterialy(); });
+  $('plikStrona').addEventListener('change', async ev => {
+    const pliki = [...ev.target.files]; ev.target.value = ''; if (!pliki.length) return;
+    await wstawDoStrony(pliki);
+  });
+  // „Wklej obraz” i ⌘V: wklejony obraz trafia do wybranego miejsca na wybranej stronie
+  if (window.Wklej) Wklej.podlacz({
+    po: $('dropStrona'), toast,
+    naObrazy: pl => {
+      const s = wybrana;
+      if (!s || !TYPY[s.typ].sloty || $('tStrony').classList.contains('ukryj')) { toast('Otwórz w Stronach stronę z miejscem na obraz, potem wklej.'); return; }
+      return wstawDoStrony(pl);
+    }
+  });
+  async function wstawDoStrony(pliki) {
+    const pr = projektStrony(wybrana), ids = await dodajPliki(pliki, pr ? pr.id : null);
+    // nowe obrazy od razu trafiają do pustych miejsc strony, zaczynając od wybranego
+    const s = wybrana; let j = slotNr;
+    for (const id of ids) {
+      while (j < s.sloty.length && s.sloty[j].obraz && j !== slotNr) j++;
+      if (j >= s.sloty.length) break;
+      if (!s.sloty[j].obraz || j === slotNr) { s.sloty[j].obraz = id; j++; }
+    }
+    zmiana('strona'); rysujMiniatury(); rysujProjekty();
+  }
+  przeciaganie($('dropStrona'), pliki => { const inp2 = $('plikStrona'); const dt = new DataTransfer(); pliki.forEach(f => dt.items.add(f)); inp2.files = dt.files; inp2.dispatchEvent(new Event('change')); });
+  function przeciaganie(strefa, fn) {
+    strefa.addEventListener('dragover', ev => { ev.preventDefault(); strefa.classList.add('nad'); });
+    strefa.addEventListener('dragleave', () => strefa.classList.remove('nad'));
+    strefa.addEventListener('drop', ev => { ev.preventDefault(); strefa.classList.remove('nad'); const f = [...(ev.dataTransfer.files || [])]; if (f.length) try { fn(f); } catch (e) {} });
+  }
+  $('wczesniej').onclick = () => { const i = P.strony.indexOf(wybrana); if (i > 0) { P.strony.splice(i - 1, 0, P.strony.splice(i, 1)[0]); zmiana('strona'); rysujListe(); } };
+  $('pozniej').onclick = () => { const i = P.strony.indexOf(wybrana); if (i < P.strony.length - 1) { P.strony.splice(i + 1, 0, P.strony.splice(i, 1)[0]); zmiana('strona'); rysujListe(); } };
+  $('pomin').onchange = () => { wybrana.pomin = $('pomin').checked; zmiana('tekst'); };
+  $('usunStrone').onclick = () => {
+    if (P.strony.length <= 1) { toast('Portfolio musi mieć co najmniej jedną stronę.'); return; }
+    if (!confirm('Usunąć stronę „' + TYPY[wybrana.typ].nazwa + '”? Obrazy zostają w materiałach.')) return;
+    const i = P.strony.indexOf(wybrana); P.strony.splice(i, 1); wybrana = P.strony[Math.min(i, P.strony.length - 1)]; slotNr = 0;
+    zmiana('wszystko'); toast('Usunięto stronę');
+  };
+  $('dodajMiejsce').onclick = () => { const s = wybrana, t = TYPY[s.typ]; if (s.sloty.length < t.max) { s.sloty.push(nowySlot(s.typ)); slotNr = s.sloty.length - 1; zmiana('strona'); } };
+  $('usunMiejsce').onclick = () => { const s = wybrana, t = TYPY[s.typ]; if (s.sloty.length > (t.min || 1)) { s.sloty.splice(slotNr, 1); slotNr = Math.max(0, slotNr - 1); zmiana('strona'); } };
+
+  // przesuwanie kadru palcem albo Pencilem na dużym podglądzie
+  (function () {
+    const cv = $('podglad'); let st = null;
+    const mm = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * BW, (ev.clientY - r.top) / r.height * BH]; };
+    cv.addEventListener('pointerdown', ev => {
+      if (!ostatni || !wybrana) return;
+      const [x, y] = mm(ev), hit = ostatni.w.sloty.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!hit) return;
+      ev.preventDefault();
+      if (hit.i !== slotNr) { slotNr = hit.i; rysujEdytor(); rysujPodglad(); }
+      const sl = wybrana.sloty[hit.i], op2 = ostatni.w.ops.find(o => o.t === 'obraz' && o.i === hit.i);
+      st = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, fx: sl.fx, fy: sl.fy, sl, op: op2, ruch: false };
+      try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    cv.addEventListener('pointermove', ev => {
+      if (!st || ev.pointerId !== st.id) return;
+      const r = cv.getBoundingClientRect(), dx = (ev.clientX - st.x0) / r.width * BW, dy = (ev.clientY - st.y0) / r.height * BH;
+      if (Math.abs(ev.clientX - st.x0) + Math.abs(ev.clientY - st.y0) > 4) st.ruch = true;
+      const rec = st.sl.obraz && materialy.get(st.sl.obraz); if (!rec || !st.op || !st.ruch) return;
+      const k = kadr(rec.w, rec.h, st.op.w, st.op.h, Object.assign({}, st.sl, { fx: 0.5, fy: 0.5 }));
+      const zx = k.zapasX, zy = k.zapasY;
+      if (Math.abs(zx) > 0.5) st.sl.fx = Math.min(1, Math.max(0, st.fx + (zx > 0 ? -dx / zx : -dx / zx)));
+      if (Math.abs(zy) > 0.5) st.sl.fy = Math.min(1, Math.max(0, st.fy + (zy > 0 ? -dy / zy : -dy / zy)));
+      ['fx', 'fy'].forEach(n => { const el = document.querySelector(`[data-suwak="${n}"]`); if (el) { el.value = st.sl[n]; wypelnij(el); $(n === 'fx' ? 'oFx' : 'oFy').textContent = liczba(st.sl[n] * 100) + '%'; } });
+      rysujPodglad();
+    });
+    const koniec = ev => {
+      if (!st || ev.pointerId !== st.id) return;
+      const s0 = st; st = null;
+      if (s0.ruch) zmiana('tekst');
+      else if (!s0.sl.obraz) { const m2 = $('materialy'); if (m2.scrollIntoView) m2.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    };
+    cv.addEventListener('pointerup', koniec); cv.addEventListener('pointercancel', koniec);
+  })();
+
+  /* ---------- dodawanie stron ---------- */
+  function rysujDodawanie() {
+    $('nowaTyp').innerHTML = Object.entries(TYPY).map(([k, t]) => `<option value="${k}">${t.nazwa}</option>`).join('');
+    rysujProjektyWyboru();
+  }
+  function rysujProjektyWyboru() {
+    const t = TYPY[$('nowaTyp').value] || {};
+    $('nowaProjekt').innerHTML = P.projekty.map(p => `<option value="${p.id}">${esc(p.tytul || 'Projekt bez nazwy')}</option>`).join('') || '<option value="">Najpierw dodaj projekt</option>';
+    const pr = projektStrony(wybrana); if (pr) $('nowaProjekt').value = pr.id;
+    $('nowaProjektL').classList.toggle('ukryj', !t.projekt);
+    $('dodajStrone').disabled = !!t.projekt && !P.projekty.length;
+  }
+  $('nowaTyp').onchange = rysujProjektyWyboru;
+  $('dodajStrone').onclick = () => {
+    const typ = $('nowaTyp').value, t = TYPY[typ];
+    const s = nowaStrona(typ, t.projekt ? $('nowaProjekt').value : null);
+    P.strony.splice(P.strony.indexOf(wybrana) + 1, 0, s); wybrana = s; slotNr = 0;
+    zmiana('wszystko'); toast('Dodano stronę ' + t.nazwa.toLowerCase());
+  };
+
+  /* ---------- projekty ---------- */
+  function noweStronyProjektu(pr, typy) {
+    return (typy || STRONY_PROJEKTU).map(typ => nowaStrona(typ, pr.id));
+  }
+  function wstawPrzedZakonczeniem(strony) {
+    let i = P.strony.length; if (P.strony[i - 1] && P.strony[i - 1].typ === 'zakonczenie') i--;
+    P.strony.splice(i, 0, ...strony);
+  }
+  async function dodajZKolekcji(kid) {
+    const k = kolekcjeZrodlo.find(x => x.id === kid); if (!k) return;
+    const pr = { id: noweId(), z: k.id, tytul: String(k.nazwa || ''), sezon: String(k.sezon || ''), koncepcja: String(k.temat || ''), paleta: (k.paleta || []).map(norm).filter(Boolean).slice(0, 16) };
+    P.projekty.push(pr);
+    const strony = noweStronyProjektu(pr);
+    const looki = k.looki || [], szkice = [];
+    for (let i = 0; i < looki.length; i++) {
+      const l = looki[i]; if (!l.szkic) continue;
+      const r = await obrazZKolekcji(l.szkic); if (!r || !r.buf) continue;
+      const id = await zapiszObraz(new Blob([r.buf], { type: r.typ || 'image/jpeg' }), 'Look ' + (i + 1) + (l.nazwa ? ': ' + l.nazwa : ''), pr.id);
+      if (id) szkice.push({ id, i, l });
+    }
+    const lineup = strony.find(s => s.typ === 'lineup');
+    const n = Math.max(1, Math.min(10, looki.length || 1));
+    lineup.sloty = Array.from({ length: n }, (_, j) => Object.assign(nowySlot('lineup'), { podpis: String((looki[j] && looki[j].nazwa) || '') }));
+    for (const x of szkice) if (x.i < n) lineup.sloty[x.i].obraz = x.id;
+    wstawPrzedZakonczeniem(strony);
+    return { pr, szkice: szkice.length };
+  }
+  $('dodajZKolekcji').onclick = async () => {
+    const kid = $('zKolekcji').value; if (!kid) return;
+    const b = $('dodajZKolekcji'); b.disabled = true;
+    try {
+      const w = await dodajZKolekcji(kid); if (!w) return;
+      await zapiszTeraz(); zmiana('wszystko');
+      toast('Dodano projekt „' + (w.pr.tytul || 'bez nazwy') + '”' + (w.szkice ? ' ze szkicami: ' + w.szkice : ''));
+    } finally { b.disabled = false; }
+  };
+  $('dodajPusty').onclick = () => {
+    const pr = { id: noweId(), z: null, tytul: '', sezon: '', koncepcja: '', paleta: [] };
+    P.projekty.push(pr); wstawPrzedZakonczeniem(noweStronyProjektu(pr)); zmiana('wszystko'); toast('Dodano projekt');
+    const ost = $('projekty').lastElementChild; if (ost) { const i = ost.querySelector('input'); if (i) i.focus(); }
+  };
+  function rysujKolekcjeWyboru() {
+    const sel = $('zKolekcji'), zap = czytaj(LS_KOL_BIEZACA, null);
+    sel.innerHTML = kolekcjeZrodlo.length ? kolekcjeZrodlo.map(k => `<option value="${k.id}">${esc(k.nazwa || 'Bez nazwy')} (${k.looki.length} ${odm(k.looki.length, 'look', 'looki', 'looków')})</option>`).join('') : '<option value="">W Planie kolekcji nie ma jeszcze kolekcji</option>';
+    if (zap && kolekcjeZrodlo.some(k => k.id === zap)) sel.value = zap;
+    sel.disabled = !kolekcjeZrodlo.length; $('dodajZKolekcji').disabled = !kolekcjeZrodlo.length;
+  }
+  function rysujPaleteEdytor(box, pr) {
+    box.innerHTML = '';
+    pr.paleta.forEach((hex, i) => {
+      const d = document.createElement('span'); d.className = 'kolor-chip';
+      d.innerHTML = `<i style="background:${hex}"></i><span>${esc(nazwaKoloru(hex))} <small>${hex}</small></span><button type="button" class="chip-usun" aria-label="Usuń kolor ${esc(nazwaKoloru(hex))}">×</button>`;
+      d.querySelector('button').onclick = () => { pr.paleta.splice(i, 1); zmiana('tekst'); rysujPaleteEdytor(box, pr); syncPalet(pr); };
+      box.appendChild(d);
+    });
+    const l = document.createElement('label'); l.className = 'btn alt mala'; l.style.position = 'relative'; l.style.overflow = 'hidden';
+    l.innerHTML = 'Dodaj kolor<input type="color" value="#e8b4bc" aria-label="Kolor do palety" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer">';
+    l.querySelector('input').addEventListener('change', ev => { const x = norm(ev.target.value); if (x && !pr.paleta.includes(x) && pr.paleta.length < 16) { pr.paleta.push(x); zmiana('tekst'); rysujPaleteEdytor(box, pr); syncPalet(pr); toast('Dodano kolor'); } else toast('Ten kolor już jest w palecie'); });
+    box.appendChild(l);
+  }
+  function syncPalet(pr) { document.querySelectorAll('[data-paleta="' + pr.id + '"]').forEach(b => { if (!b.contains(document.activeElement)) rysujPaleteEdytor(b, pr); }); }
+  function rysujProjekty() {
+    const box = $('projekty'); box.innerHTML = '';
+    $('projektyPusto').classList.toggle('ukryj', P.projekty.length > 0);
+    P.projekty.forEach((pr, i) => {
+      const a = document.createElement('article'); a.className = 'card projekt';
+      const mats = [...materialy.values()].filter(r => r.projekt === pr.id).sort((x, y) => x.dodano - y.dodano);
+      const stron = P.strony.filter(s => s.projekt === pr.id).length;
+      a.innerHTML = `<h2>Projekt ${i + 1}${pr.tytul ? ': ' + esc(pr.tytul) : ''}</h2>
+        <p class="male">${stron} ${odm(stron, 'strona', 'strony', 'stron')} w portfolio${pr.z ? ', z Planu kolekcji' : ''}.</p>
+        <div class="pola pola-strony">
+          ${pole('Tytuł projektu', inp('tytul', pr.tytul, 'np. Kreda i jedwab'))}${pole('Sezon', inp('sezon', pr.sezon, 'np. Jesień–zima 2027', 40))}
+          ${pole('Koncepcja', txt('koncepcja', pr.koncepcja, 'Skąd wziął się projekt, co cię zainspirowało.', 3), true)}
+        </div>
+        <h3>Paleta</h3><div class="paleta-kol" data-paleta="${pr.id}"></div>
+        <h3>Obrazy projektu</h3>
+        <div class="mat-lista">${mats.map(r => `<figure><i><img alt="" src="${adres(r.id)}"></i><figcaption>${esc(r.nazwa)}</figcaption><button class="btn cichy mala" type="button" data-usun="${r.id}">Usuń</button></figure>`).join('') || '<p class="male" style="grid-column:1/-1">Jeszcze bez obrazów.</p>'}</div>
+        <label class="drop">Dotknij, aby dodać obrazy projektu<small>Moodboard z PNG, szkice, rysunki techniczne, zdjęcia</small><input type="file" accept="image/*" multiple></label>
+        <div class="przyciski"><button class="btn alt mala" type="button" data-a="brakujace">Dodaj brakujące strony</button><button class="btn cichy mala" type="button" data-a="usun">Usuń projekt</button></div>`;
+      a.querySelectorAll('[data-pole]').forEach(el => el.addEventListener('input', () => { pr[el.dataset.pole] = el.value; zmiana('tekst'); if (el.dataset.pole === 'tytul') { a.querySelector('h2').textContent = 'Projekt ' + (i + 1) + (pr.tytul ? ': ' + pr.tytul : ''); } }));
+      a.querySelectorAll('[data-pole]').forEach(el => el.addEventListener('change', () => { rysujListe(); rysujEdytor(); }));
+      rysujPaleteEdytor(a.querySelector('[data-paleta]'), pr);
+      const plik = a.querySelector('input[type=file]');
+      plik.addEventListener('change', async () => { const f = [...plik.files]; plik.value = ''; if (f.length) { await dodajPliki(f, pr.id); rysujProjekty(); rysujMaterialy(); } });
+      przeciaganie(a.querySelector('.drop'), async f => { await dodajPliki(f, pr.id); rysujProjekty(); rysujMaterialy(); });
+      a.querySelectorAll('[data-usun]').forEach(b => b.onclick = async () => { await usunObraz(b.dataset.usun); });
+      a.querySelector('[data-a="brakujace"]').onclick = () => {
+        const sa = new Set(P.strony.filter(s => s.projekt === pr.id).map(s => s.typ)), brak = STRONY_PROJEKTU.filter(t => !sa.has(t));
+        if (!brak.length) { toast('Projekt ma już wszystkie rodzaje stron'); return; }
+        wstawPrzedZakonczeniem(noweStronyProjektu(pr, brak)); zmiana('wszystko'); toast('Dodano strony: ' + brak.length);
+      };
+      a.querySelector('[data-a="usun"]').onclick = async () => {
+        if (!confirm('Usunąć projekt „' + (pr.tytul || 'bez nazwy') + '” razem z jego stronami i obrazami? Plan kolekcji zostaje bez zmian.')) return;
+        P.strony = P.strony.filter(s => s.projekt !== pr.id); P.projekty = P.projekty.filter(p => p !== pr);
+        for (const r of mats) { await dbDel('obrazy', r.id).catch(() => {}); await dbDel('miniatury', r.id).catch(() => {}); zapomnij(r.id); }
+        if (!P.strony.length) P.strony.push(nowaStrona('okladka'));
+        if (!P.strony.includes(wybrana)) wybrana = P.strony[0];
+        zmiana('wszystko'); toast('Usunięto projekt');
+      };
+      box.appendChild(a);
+    });
+  }
+  async function usunObraz(id) {
+    const uzyte = P.strony.filter(s => s.sloty.some(x => x.obraz === id)).length;
+    if (!confirm(uzyte ? 'Ten obraz jest na ' + uzyte + ' ' + odm(uzyte, 'stronie', 'stronach', 'stronach') + '. Usunąć go z portfolio?' : 'Usunąć ten obraz z portfolio?')) return;
+    for (const s of P.strony) for (const sl of s.sloty) if (sl.obraz === id) sl.obraz = null;
+    await dbDel('obrazy', id).catch(() => {}); await dbDel('miniatury', id).catch(() => {}); zapomnij(id);
+    zmiana('wszystko'); toast('Usunięto obraz');
+  }
+
+  /* ---------- PDF: tekst z polskimi znakami (Helvetica + własne kodowanie, jak w wykroje-a4.html) ---------- */
+  const PL = { 'ą': 0x81, 'ć': 0x83, 'ę': 0x88, 'ł': 0x89, 'ń': 0x8A, 'ś': 0x8B, 'ź': 0x8C, 'ż': 0x8D, 'Ą': 0x8E, 'Ć': 0x8F, 'Ę': 0x90, 'Ł': 0x98, 'Ń': 0x9A, 'Ś': 0x9B, 'Ź': 0x9C, 'Ż': 0x9D };
+  const PL_BAZA = { 'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ś': 's', 'ź': 'z', 'ż': 'z', 'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z' };
+  const WINANSI = { '€': 0x80, '‚': 0x82, '„': 0x84, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '™': 0x99 };
+  const ROZNICE = [0x81, 'aogonek', 0x83, 'cacute', 0x88, 'eogonek', 'lslash', 'nacute', 'sacute', 'zacute', 'zdotaccent', 'Aogonek', 'Cacute', 'Eogonek', 0x98, 'Lslash', 0x9A, 'Nacute', 'Sacute', 'Zacute', 'Zdotaccent'];
+  function kod(ch) {
+    if (PL[ch] !== undefined) return PL[ch];
+    if (WINANSI[ch] !== undefined) return WINANSI[ch];
+    const n = ch.charCodeAt(0);
+    if ((n >= 32 && n <= 126) || (n >= 0xA0 && n <= 0xFF)) return n;
+    return 63;
+  }
+  function wczytajSkrypt(src) { return new Promise((ok, zle) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => zle(new Error('skrypt')); document.head.appendChild(s); }); }
+  let pdfLibGotowy = null;
+  function pdfLib() { if (!pdfLibGotowy) pdfLibGotowy = window.PDFLib ? Promise.resolve() : wczytajSkrypt(PDFLIB_SRC); return pdfLibGotowy.then(() => window.PDFLib); }
+
+  async function budujPdf(lista, jak, postep) {
+    const L = await pdfLib(), F = FORMATY[P.format], k = F.w / BW, Wp = F.w * MMPT, Hp = F.h * MMPT, A = P.autor;
+    const doc = await L.PDFDocument.create();
+    doc.setTitle([[A.tytul || 'Portfolio', A.rok].filter(Boolean).join(' '), A.imie].filter(Boolean).join(', '));
+    if (A.imie) doc.setAuthor(A.imie);
+    doc.setCreator('Pracownia'); doc.setProducer('Pracownia, pdf-lib'); doc.setLanguage('pl-PL');
+    const miary = { s: await doc.embedFont(L.StandardFonts.Helvetica), b: await doc.embedFont(L.StandardFonts.HelveticaBold) };
+    const zrob = b => doc.context.register(doc.context.obj({ Type: 'Font', Subtype: 'Type1', BaseFont: b, Encoding: doc.context.obj({ Type: 'Encoding', BaseEncoding: 'WinAnsiEncoding', Differences: ROZNICE }) }));
+    const pisma = { s: zrob('Helvetica'), b: zrob('Helvetica-Bold') };
+    const { pushGraphicsState: q, popGraphicsState: Q, moveTo, lineTo, stroke, fill, setLineWidth, setStrokingRgbColor, setFillingRgbColor, rectangle, beginText, endText, setFontAndSize, setTextMatrix, showText, setTextRenderingMode, PDFHexString } = L;
+    const szerPdf = (t, r, f) => miary[f].widthOfTextAtSize(t.replace(/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/g, z => PL_BAZA[z]).replace(/[^\x20-\x7E\xA0-\xFF€‚„…‘’“”•–—™]/g, '?'), r);
+    const pt = v => v * k * MMPT;                   // mm układu → punkty strony
+    const obrazy = new Map(); let pelny = null;     // ostatni pełny obraz (dekodowany jeden naraz)
+    const T = MOTYWY[P.motyw];
+    for (let n = 0; n < lista.length; n++) {
+      const s = lista[n], w = uklad(s, n + 1, { podglad: false }), page = doc.addPage([Wp, Hp]);
+      const klucze = {};
+      const fontKey = f => klucze[f] || (klucze[f] = page.node.newFontDictionary(f === 'b' ? 'HelvB' : 'Helv', pisma[f]));
+      const tekstPdf = (t, x, y, r, f, kol, wyr, ex) => {
+        const sx = (ex && ex.sx) || 1, wd = szerPdf(t, r, f) * sx, dx = wyr === 'c' ? -wd / 2 : wyr === 'r' ? -wd : 0;
+        const hex = Array.from(t).map(ch => kod(ch).toString(16).padStart(2, '0')).join('');
+        const ops = [q(), beginText()];
+        if (ex && ex.niewidoczny) ops.push(setTextRenderingMode(3));
+        ops.push(setFillingRgbColor(...rgb(kol)), setFontAndSize(fontKey(f), r), setTextMatrix(sx, 0, 0, 1, x + dx, y), showText(PDFHexString.of(hex)), endText(), Q());
+        page.pushOperators(...ops);
+      };
+      for (const o of w.ops) {
+        if (o.podglad) continue;
+        if (o.t === 'prost') page.pushOperators(q(), setFillingRgbColor(...rgb(o.kol)), rectangle(pt(o.x), Hp - pt(o.y + o.h), pt(o.w), pt(o.h)), fill(), Q());
+        else if (o.t === 'ramka') page.pushOperators(q(), setLineWidth(o.g * k), setStrokingRgbColor(...rgb(o.kol)), rectangle(pt(o.x), Hp - pt(o.y + o.h), pt(o.w), pt(o.h)), stroke(), Q());
+        else if (o.t === 'linia') page.pushOperators(q(), setLineWidth(o.g * k), setStrokingRgbColor(...rgb(o.kol)), moveTo(pt(o.x1), Hp - pt(o.y1)), lineTo(pt(o.x2), Hp - pt(o.y2)), stroke(), Q());
+        else if (o.t === 'tekst') {
+          if (o.f === 's' || o.f === 'b') tekstPdf(o.tekst, pt(o.x), Hp - pt(o.y), o.r * k, o.f, o.kol, o.wyr);
+          else {
+            // kroje wystawowe (Sofia Sans Extra Condensed, Bodoni Moda) jako przezroczysty PNG 300 dpi,
+            // a pod nim niewidoczny tekst Helvetica: da się go zaznaczyć i wyszukać
+            const r = await tekstJakoPng(o, T, k);
+            if (r) {
+              const emb = await doc.embedPng(r.bajty);
+              page.drawImage(emb, { x: r.x * MMPT, y: Hp - (r.y + r.h) * MMPT, width: r.w * MMPT, height: r.h * MMPT });
+              const wh = szerPdf(o.tekst, o.r * k, 'b') || 1;
+              tekstPdf(o.tekst, r.x0 * MMPT, Hp - pt(o.y), o.r * k, 'b', o.kol, 'l', { niewidoczny: true, sx: (r.szer * MMPT) / wh });
+            }
+          }
+        } else if (o.t === 'obraz') {
+          const id = o.sl.obraz, rec = id && materialy.get(id); if (!rec) continue;
+          const kd = kadr(rec.w, rec.h, o.w, o.h, o.sl), pxmm = jak.dpi / 25.4;
+          let tw = Math.round(kd.dw * k * pxmm), th = Math.round(kd.dh * k * pxmm);
+          if (tw > kd.sw) { tw = Math.round(kd.sw); th = Math.round(kd.sh); }
+          tw = Math.max(1, tw); th = Math.max(1, th);
+          const klucz = [id, kd.sx.toFixed(1), kd.sy.toFixed(1), kd.sw.toFixed(1), kd.sh.toFixed(1), tw, th, o.tlo].join('|');
+          let emb = obrazy.get(klucz);
+          if (!emb) {
+            if (!pelny || pelny.id !== id) {
+              if (pelny && pelny.b.close) pelny.b.close(); pelny = null;
+              const r0 = await dbGet('obrazy', id).catch(() => null); if (!r0) continue;
+              try { pelny = { id, b: await dekoduj(new Blob([r0.buf], { type: r0.typ })) }; } catch (e) { continue; }
+            }
+            const c = plotno(tw, th), x = c.getContext('2d');
+            x.imageSmoothingQuality = 'high'; x.fillStyle = o.tlo; x.fillRect(0, 0, tw, th);
+            rysujWycinek(x, pelny.b, rec, kd, 0, 0, tw, th);
+            const blob = await doBloba(c, 'image/jpeg', jak.q); c.width = c.height = 0;
+            if (!blob) throw new Error('pamiec');
+            emb = await doc.embedJpg(new Uint8Array(await blob.arrayBuffer())); obrazy.set(klucz, emb);
+          }
+          page.drawImage(emb, { x: pt(o.x + kd.dx), y: Hp - pt(o.y + kd.dy + kd.dh), width: pt(kd.dw), height: pt(kd.dh) });
+        }
+      }
+      if (postep) postep(n + 1, lista.length);
+    }
+    if (pelny && pelny.b.close) pelny.b.close();
+    return await doc.save({ useObjectStreams: true });
+  }
+  // zwraca PNG z jedną linią tytułu i jej położenie w mm na stronie wyjściowej
+  async function tekstJakoPng(o, T, k) {
+    const pxmm = 300 / 25.4, px = o.r * PT * k * pxmm;
+    mctx.font = fontCss(o.f, T, px); const mt = mctx.measureText(o.tekst);
+    const asc = mt.actualBoundingBoxAscent || px * 0.8, desc = mt.actualBoundingBoxDescent || px * 0.25;
+    const lew = mt.actualBoundingBoxLeft || 0, pra = mt.actualBoundingBoxRight || mt.width, pad = Math.ceil(px * 0.04) + 2;
+    const c = plotno(lew + pra + 2 * pad, asc + desc + 2 * pad), x = c.getContext('2d');
+    x.font = fontCss(o.f, T, px); x.fillStyle = o.kol; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    x.fillText(o.tekst, pad + lew, pad + asc);
+    const blob = await doBloba(c, 'image/png'); if (!blob) return null;
+    const szer = mt.width / pxmm, x0 = o.x * k - (o.wyr === 'c' ? szer / 2 : o.wyr === 'r' ? szer : 0);
+    const wynik = { bajty: new Uint8Array(await blob.arrayBuffer()), x: x0 - (pad + lew) / pxmm, y: o.y * k - (pad + asc) / pxmm, w: c.width / pxmm, h: c.height / pxmm, x0, szer };
+    c.width = c.height = 0; return wynik;
+  }
+  async function pngStrony(s, nr) {
+    const F = FORMATY[P.format], k = F.w / BW, pxmm = F.png / 25.4;
+    const w = uklad(s, nr, { podglad: false }), zr = new Map();
+    for (const o of w.ops) if (o.t === 'obraz' && o.sl.obraz && !zr.has(o.sl.obraz)) {
+      const r = await dbGet('obrazy', o.sl.obraz).catch(() => null); if (r) { try { zr.set(o.sl.obraz, await dekoduj(new Blob([r.buf], { type: r.typ }))); } catch (e) {} }
+    }
+    const c = plotno(F.w * pxmm, F.h * pxmm), x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+    rysuj(x, w, k * pxmm, id => zr.get(id), { podglad: false });
+    const blob = await doBloba(c, 'image/png'); c.width = c.height = 0; zr.forEach(b => b.close && b.close());
+    return blob;
+  }
+
+  /* ---------- eksport ---------- */
+  let gotowyPdf = null, gotowePng = null, pracuje = false;
+  function uniewaznij() {
+    if (pracuje) return;
+    if (gotowyPdf || gotowePng) { gotowyPdf = null; gotowePng = null; $('zapiszPdf').classList.add('ukryj'); $('zapiszPng').classList.add('ukryj'); $('przygotujPdf').classList.remove('ukryj'); $('przygotujPng').classList.remove('ukryj'); $('eksportInfo').textContent = 'Po zmianach przygotuj pliki jeszcze raz.'; $('ileMb').textContent = '–'; }
+  }
+  const nazwaPliku = () => slug([P.autor.imie, P.autor.tytul || 'portfolio', P.autor.rok].filter(Boolean).join(' ')) + '-' + P.format;
+  function rysujEksportInfo() {
+    if (!P) return;
+    const l = stronyDoEksportu(), F = FORMATY[P.format];
+    $('ileStron').textContent = l.length; $('ileOpis').textContent = odm(l.length, 'strona', 'strony', 'stron') + ' ' + F.nazwa + ' w PDF';
+    $('pominPuste').checked = !!P.pominPuste;
+    const pominiete = P.strony.filter(s => !s.pomin && P.pominPuste && pustaDoPominiecia(s));
+    const puste = l.filter(s => wymagaObrazu(s) && s.sloty.some(x => !x.obraz));
+    const opis = s => { const pr = projektStrony(s); return TYPY[s.typ].nazwa + (pr && pr.tytul ? ' (' + pr.tytul + ')' : ''); };
+    let h = '';
+    if (pominiete.length) h += `<div class="uwaga"><b>Bez obrazów, nie trafią do PDF:</b> ${esc(pominiete.map(opis).join(', '))}.</div>`;
+    if (puste.length) h += `<div class="uwaga"><b>Puste miejsca na obraz:</b> ${esc(puste.map(s => numerStrony(s) + '. ' + opis(s)).join(', '))}. Puste miejsca zostaną białe.</div>`;
+    if (!P.autor.imie) h += `<div class="uwaga"><b>Brak imienia i nazwiska.</b> Wpisz je na stronie Okładka.</div>`;
+    $('ostrzezenia').innerHTML = h;
+    $('przygotujPdf').disabled = pracuje || !l.length; $('przygotujPng').disabled = pracuje || !l.length;
+  }
+  $('pominPuste').onchange = () => { P.pominPuste = $('pominPuste').checked; zmiana('tekst'); rysujMiniatury(); };
+  function pokazPostep(a, b, tekst) {
+    const t = $('postep'); t.classList.remove('ukryj'); const w = b ? a / b : 0;
+    t.style.setProperty('--wartosc', w.toFixed(3)); t.setAttribute('aria-valuenow', Math.round(w * 100));
+    $('eksportInfo').textContent = tekst;
+  }
+  const mb = n => liczba(n / 1048576, 1);
+  $('przygotujPdf').onclick = async () => {
+    const lista = stronyDoEksportu(); if (!lista.length) return;
+    pracuje = true; rysujEksportInfo(); await zapiszTeraz(); await fontyGotowe();
+    const F = FORMATY[P.format];
+    const proby = [{ dpi: F.dpi, q: 0.84 }, { dpi: Math.round(F.dpi * 0.8), q: 0.74 }, { dpi: Math.round(F.dpi * 0.62), q: 0.66 }, { dpi: Math.round(F.dpi * 0.45), q: 0.6 }];
+    let bajty = null, uzyta = null;
+    try {
+      for (let i = 0; i < proby.length; i++) {
+        const p = proby[i];
+        bajty = await budujPdf(lista, p, (a, b) => pokazPostep(a, b, (i ? 'Zmniejszam zdjęcia, ' : 'Składam PDF, ') + 'strona ' + a + ' z ' + b));
+        uzyta = p; if (bajty.length <= LIMIT_PDF) break;
+      }
+      gotowyPdf = { blob: new Blob([bajty], { type: 'application/pdf' }), nazwa: nazwaPliku() + '.pdf' };
+      $('ileMb').textContent = mb(bajty.length);
+      $('eksportInfo').textContent = 'PDF gotowy: ' + lista.length + ' ' + odm(lista.length, 'strona', 'strony', 'stron') + ' ' + F.nazwa + ', ' + mb(bajty.length) + ' MB, zdjęcia w ok. ' + uzyta.dpi + ' dpi.' + (bajty.length > LIMIT_PDF ? ' Plik dalej przekracza 25 MB: usuń część zdjęć albo wybierz A4.' : '');
+      $('przygotujPdf').classList.add('ukryj'); $('zapiszPdf').classList.remove('ukryj'); $('zapiszPdf').focus();
+      window.__portfolio.ostatniPdf = { bajty: bajty.length, dpi: uzyta.dpi, q: uzyta.q };
+    } catch (e) {
+      console.error(e); $('eksportInfo').textContent = 'Brak pamięci na PDF. Zamknij inne karty i spróbuj jeszcze raz.'; toast('Nie udało się złożyć PDF');
+    } finally { pracuje = false; $('postep').classList.add('ukryj'); rysujEksportInfo(); }
+  };
+  $('zapiszPdf').onclick = async () => { if (!gotowyPdf) return; const ark = await Aplikacje.wyslij(gotowyPdf.blob, gotowyPdf.nazwa); if (Aplikacje.ostatniWynik === 'anulowano') return; toast(ark ? 'Zapisano PDF' : 'Pobrano PDF'); };
+  $('przygotujPng').onclick = async () => {
+    const lista = stronyDoEksportu(); if (!lista.length) return;
+    pracuje = true; rysujEksportInfo(); await zapiszTeraz(); await fontyGotowe();
+    const pliki = []; let suma = 0;
+    try {
+      for (let i = 0; i < lista.length; i++) {
+        pokazPostep(i, lista.length, 'Zapisuję PNG, strona ' + (i + 1) + ' z ' + lista.length);
+        const b = await pngStrony(lista[i], i + 1); if (!b) throw new Error('pamiec');
+        suma += b.size; pliki.push(new File([b], nazwaPliku() + '-strona-' + String(i + 1).padStart(2, '0') + '.png', { type: 'image/png' }));
+      }
+      gotowePng = pliki; const F = FORMATY[P.format];
+      $('eksportInfo').textContent = 'PNG gotowe: ' + pliki.length + ' ' + odm(pliki.length, 'plik', 'pliki', 'plików') + ', razem ' + mb(suma) + ' MB, ' + F.png + ' dpi (' + Math.round(F.w * F.png / 25.4) + ' × ' + Math.round(F.h * F.png / 25.4) + ' px).';
+      $('przygotujPng').classList.add('ukryj'); $('zapiszPng').classList.remove('ukryj');
+      window.__portfolio.ostatniePng = pliki.map(f => [f.name, f.size]);
+    } catch (e) {
+      console.error(e); $('eksportInfo').textContent = 'Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.';
+    } finally { pracuje = false; $('postep').classList.add('ukryj'); rysujEksportInfo(); }
+  };
+  $('zapiszPng').onclick = async () => {
+    if (!gotowePng) return;
+    // jeden arkusz udostępniania na wszystkie strony; bez niego każda strona przez Aplikacje.wyslij
+    if (gotowePng.length > 1 && navigator.canShare && navigator.canShare({ files: gotowePng })) {
+      // jeden arkusz omija Aplikacje.wyslij, więc do Teczki zapisujemy osobno
+      try { await navigator.share({ files: gotowePng }); gotowePng.forEach(f => Aplikacje.zapiszDoTeczki(f, f.name)); toast('Zapisano PNG'); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    let ark = false; for (const f of gotowePng) ark = (await Aplikacje.wyslij(f, f.name)) || ark;
+    if (ark && Aplikacje.ostatniWynik === 'anulowano') return;
+    toast(ark ? 'Zapisano PNG' : 'Pobrano PNG');
+  };
+  $('pngStrony').onclick = async () => {
+    const b0 = $('pngStrony'); b0.disabled = true;
+    try {
+      await fontyGotowe(); const s = wybrana, nr = numerStrony(s) || P.strony.indexOf(s) + 1;
+      const b = await pngStrony(s, nr); if (!b) { toast('Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.'); return; }
+      const ark = await Aplikacje.wyslij(b, nazwaPliku() + '-strona-' + String(nr).padStart(2, '0') + '.png');
+      if (Aplikacje.ostatniWynik === 'anulowano') return;
+      toast(ark ? 'Zapisano PNG strony' : 'Pobrano PNG strony');
+    } finally { b0.disabled = false; }
+  };
+
+  /* ---------- portfolio: wybór, format ---------- */
+  function rysujWybor() {
+    $('wyborPortfolio').innerHTML = [...wszystkie].sort((a, b) => (b.utw || 0) - (a.utw || 0)).map(p => `<option value="${p.id}">${esc(p.nazwa || 'Bez nazwy')}</option>`).join('');
+    $('wyborPortfolio').value = P.id; $('pNazwa').value = P.nazwa || '';
+    $('format').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === P.format)));
+  }
+  $('pNazwa').addEventListener('input', () => { P.nazwa = $('pNazwa').value; const o = $('wyborPortfolio').selectedOptions[0]; if (o) o.textContent = P.nazwa || 'Bez nazwy'; zapiszPozniej(); });
+  $('format').querySelectorAll('button').forEach(b => b.onclick = () => { P.format = b.dataset.f; rysujWybor(); zmiana('tekst'); toast('Format: ' + FORMATY[P.format].nazwa); });
+  $('wyborPortfolio').addEventListener('change', async () => { await zapiszTeraz(); await otworz($('wyborPortfolio').value); });
+  $('nowePortfolio').onclick = async () => {
+    await zapiszTeraz(); const p = nowePortfolio('Portfolio ' + (wszystkie.length + 1)); wszystkie.push(p); await dbPut('portfolia', p).catch(() => {});
+    await otworz(p.id); toast('Utworzono portfolio'); $('pNazwa').focus(); $('pNazwa').select();
+  };
+  $('usunPortfolio').onclick = async () => {
+    if (!confirm('Usunąć portfolio „' + (P.nazwa || 'Bez nazwy') + '” razem z jego obrazami? Plan kolekcji zostaje bez zmian.')) return;
+    const id = P.id; wszystkie = wszystkie.filter(p => p.id !== id); await dbDel('portfolia', id).catch(() => {});
+    for (const r of [...materialy.values()]) { await dbDel('obrazy', r.id).catch(() => {}); await dbDel('miniatury', r.id).catch(() => {}); zapomnij(r.id); }
+    if (!wszystkie.length) { const p = nowePortfolio(); wszystkie.push(p); await dbPut('portfolia', p).catch(() => {}); }
+    await otworz(wszystkie[0].id); toast('Usunięto portfolio');
+  };
+  async function otworz(id) {
+    P = wszystkie.find(p => p.id === id) || wszystkie[0]; pisz(LS_BIEZACE, P.id);
+    [...materialy.keys()].forEach(zapomnij);
+    const rek = (await dbAll('miniatury').catch(() => [])) || [];
+    materialy = new Map(rek.filter(r => r.portfolio === P.id).map(r => [r.id, r]));
+    // starsze wersje stanu: uzupełnij brakujące pola
+    P.autor = Object.assign({ imie: '', tytul: 'Portfolio', rok, podtytul: '', omnie: '', umiejetnosci: '', kontakt: '' }, P.autor || {});
+    if (!MOTYWY[P.motyw]) P.motyw = 'arkusz'; if (!FORMATY[P.format]) P.format = 'a4';
+    wybrana = P.strony[0]; slotNr = 0; uniewaznij();
+    rysujWszystko();
+  }
+  function rysujWszystko() {
+    if (!P.strony.includes(wybrana)) wybrana = P.strony[0];
+    rysujWybor(); rysujListe(); rysujEdytor(); rysujDodawanie(); rysujProjekty(); rysujKolekcjeWyboru(); odswiezPozniej();
+  }
+
+  /* ---------- zakładki ---------- */
+  const ZAK = [['zStrony', 'tStrony'], ['zProjekty', 'tProjekty'], ['zEksport', 'tEksport']];
+  function pokazZakladke(z) {
+    for (const [b, p] of ZAK) { $(b).setAttribute('aria-selected', String(b === z)); $(p).classList.toggle('ukryj', b !== z); }
+    ust.zakladka = z; pisz(LS_UST, ust);
+    if (z === 'zStrony') { rysujPodglad(); rysujMiniatury(); }
+    if (z === 'zEksport') rysujEksportInfo();
+  }
+  for (const [b] of ZAK) $(b).onclick = () => pokazZakladke(b);
+  $('zakladki').addEventListener('keydown', ev => {
+    const i = ZAK.findIndex(([b]) => b === document.activeElement.id); if (i < 0) return;
+    const j = ev.key === 'ArrowRight' ? (i + 1) % ZAK.length : ev.key === 'ArrowLeft' ? (i + ZAK.length - 1) % ZAK.length : -1;
+    if (j >= 0) { ev.preventDefault(); $(ZAK[j][0]).focus(); pokazZakladke(ZAK[j][0]); }
+  });
+
+  async function fontyGotowe() {
+    if (!document.fonts || !document.fonts.load) return;
+    await Promise.all(['800 40px "Sofia Sans Extra Condensed"', '400 40px "Bodoni Moda"', 'italic 400 40px "Bodoni Moda"'].map(f => document.fonts.load(f, 'ĄąĘęŁłŻżAa').catch(() => {})));
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => odswiezPozniej()).observe($('podglad'));
+
+  /* ---------- start ---------- */
+  async function start() {
+    try { db = await otworzBaze(); } catch (e) { db = null; toast('Portfolio nie zapisze się w tym trybie przeglądania. Wyłącz tryb prywatny.'); }
+    await fontyGotowe(); miaryPamiec.clear();
+    await wczytajKolekcje();
+    wszystkie = (await dbAll('portfolia').catch(() => [])) || [];
+    let pierwsze = false;
+    if (!wszystkie.length) { const p = nowePortfolio(); wszystkie.push(p); await dbPut('portfolia', p).catch(() => {}); pierwsze = true; }
+    const zap = czytaj(LS_BIEZACE, null);
+    await otworz(wszystkie.some(p => p.id === zap) ? zap : wszystkie[0].id);
+    if (pierwsze && kolekcjeZrodlo.length) {
+      // pierwsze portfolio: od razu wczytaj bieżącą kolekcję z Planu kolekcji
+      const kz = czytaj(LS_KOL_BIEZACA, null), k = kolekcjeZrodlo.find(x => x.id === kz) || kolekcjeZrodlo[0];
+      await dodajZKolekcji(k.id); await zapiszTeraz(); rysujWszystko();
+    }
+    if (ust.zakladka && $(ust.zakladka)) pokazZakladke(ust.zakladka);
+    window.__portfolio = { stan: () => P, wybrana: () => wybrana, uklad, stronyDoEksportu, materialy: () => [...materialy.values()].map(r => ({ id: r.id, nazwa: r.nazwa, projekt: r.projekt, w: r.w, h: r.h })), wybierz: i => wybierz(P.strony[i]), slot: i => { slotNr = i; rysujEdytor(); rysujPodglad(); }, kolekcje: () => kolekcjeZrodlo.map(k => k.nazwa), pamiec: () => ({ mini: [...mini.keys()], ladujeMini: [...ladujeMini], duze: [...duze.keys()] }), odswiez: () => rysujMiniatury(), gotowe: true };
+  }
+  start();
+})();
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
