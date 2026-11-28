@@ -1,0 +1,25 @@
+// Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
+const WERSJA = 'pracownia-v1';
+const PLIKI = ["./", "index.html", "generator-sylwetki.html", "generator-wzorow.html", "narzedzia.html", "manifest.webmanifest", "ikony/ikona-180.png", "ikony/ikona-192.png", "ikony/ikona-512.png", "ikony/favicon-32.png"];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(WERSJA).then(c => c.addAll(PLIKI)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== WERSJA).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const html = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+  if (html) {
+    // najpierw sieć (świeża wersja), bez sieci — kopia z pamięci
+    e.respondWith(fetch(req).then(r => {
+      const kopia = r.clone(); caches.open(WERSJA).then(c => c.put(req, kopia)); return r;
+    }).catch(() => caches.match(req, {ignoreSearch: true}).then(r => r || caches.match('./'))));
+  } else {
+    e.respondWith(caches.match(req).then(r => r || fetch(req).then(n => {
+      const kopia = n.clone(); caches.open(WERSJA).then(c => c.put(req, kopia)); return n;
+    })));
+  }
+});

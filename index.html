@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pracownia</title>
+<meta name="description" content="Narzędzia i generatory do projektowania ubrań na iPadzie.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151312" media="(prefers-color-scheme: dark)">
+<style>
+:root{
+  --paper:#f6f1ea; --card:#fffdf9; --ink:#1d1a17; --muted:#7a7068; --line:#e4dbcf;
+  --rose:#b4646e; --rose-soft:#f1dfdc; --shadow:0 1px 2px rgba(29,26,23,.05),0 8px 24px rgba(29,26,23,.06);
+  --serif:"Bodoni 72","Didot","Bodoni MT",Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#151312; --card:#1f1c1a; --ink:#efe8df; --muted:#a39889; --line:#332e2a;
+    --rose:#d78f98; --rose-soft:#3a2a2b; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#151312; --card:#1f1c1a; --ink:#efe8df; --muted:#a39889; --line:#332e2a;
+  --rose:#d78f98; --rose-soft:#3a2a2b; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 16px 64px}
+@media (min-width:700px){.wrap{padding:64px 40px 80px}}
+
+header{display:grid;gap:10px;margin-bottom:44px}
+.eyebrow{font:600 12px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--rose)}
+h1{font:400 clamp(52px,9vw,96px)/.95 var(--serif);letter-spacing:-.01em;margin:0}
+h1 i{font-style:italic}
+.lead{max-width:52ch;color:var(--muted);font-size:17px;margin:6px 0 0}
+
+section{margin-top:40px}
+h2{display:flex;align-items:baseline;gap:14px;font:400 30px/1.1 var(--serif);margin:0 0 16px}
+h2 span{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+h2::after{content:"";flex:1;height:1px;background:var(--line);transform:translateY(-6px)}
+
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.big{grid-template-columns:1fr}
+@media (min-width:640px){.big{grid-template-columns:1fr 1fr}}
+.tile{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:center;min-height:104px;padding:20px;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  color:inherit;text-decoration:none;transition:transform .15s ease,border-color .15s ease;-webkit-tap-highlight-color:transparent}
+.big .tile{min-height:150px;grid-template-columns:72px 1fr}
+a.tile:active{transform:scale(.985)}
+@media (hover:hover){a.tile:hover{border-color:var(--rose)}}
+.tile svg{width:100%;height:auto;stroke:var(--ink);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.tile svg .r{stroke:var(--rose)}
+.tile b{display:block;font:600 18px/1.25 var(--sans)}
+.big .tile b{font:400 26px/1.1 var(--serif)}
+.tile small{display:block;color:var(--muted);font-size:14px;line-height:1.35;margin-top:4px}
+.tile.soon{box-shadow:none;background:transparent;border-style:dashed}
+.tile.soon svg{opacity:.45}
+.badge{display:inline-block;margin-top:8px;font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--rose);background:var(--rose-soft);padding:6px 9px;border-radius:999px}
+
+.note{display:grid;grid-template-columns:40px 1fr;gap:16px;align-items:start;padding:22px;border-radius:18px;
+  background:var(--rose-soft);border:1px solid transparent}
+.note svg{width:40px;height:40px;stroke:var(--rose);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.note p{margin:0}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.path span{font:600 14px/1 var(--sans);background:var(--card);border:1px solid var(--line);padding:8px 11px;border-radius:9px}
+.path em{color:var(--muted);font-style:normal}
+
+.install{display:none;margin-top:14px;color:var(--muted);font-size:14px}
+.install.show{display:block}
+footer{margin-top:56px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Projektowanie ubrań · iPad</div>
+  <h1>Pracow<i>nia</i></h1>
+  <p class="lead">Generatory, narzędzia i ściągi w jednym miejscu. Działa bez internetu, a wszystko, co wrzucisz, zostaje na iPadzie.</p>
+  <p class="install" id="install">Dodaj do ekranu: przycisk <b>Udostępnij</b> w Safari, potem <b>Do ekranu początkowego</b>.</p>
+</header>
+
+<section>
+  <h2>Generatory <span>rysuj od razu</span></h2>
+  <div class="grid big">
+    <a class="tile" href="generator-sylwetki.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="10" r="5"/><path d="M36 15v4M27 21c3-2 15-2 18 0l2 22M27 21l-2 22M30 22c-1 8 1 14 2 18-2 4-3 8-2 12l2 16M42 22c1 8-1 14-2 18 2 4 3 8 2 12l-2 16"/><path class="r" d="M14 21h44M14 40h44M14 52h44" stroke-dasharray="2 3"/></svg>
+      <div><b>Sylwetka</b><small>Croquis 8–10 głów, przód, tył i bok. Suwaki ramion, talii, bioder i nóg. Eksport PNG i SVG.</small></div>
+    </a>
+    <a class="tile" href="generator-wzorow.html">
+      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="10" y="10" width="52" height="52" rx="4"/><path d="M10 23h52M10 36h52M10 49h52M23 10v52M36 10v52M49 10v52" opacity=".35"/><path class="r" d="M10 30l20-20M10 50l40-40M18 62l44-44M38 62l24-24"/></svg>
+      <div><b>Wzory</b><small>Paski, kratki, pepitka, jodełka, grochy. Własne kolory i skala, kafelek bez szwu.</small></div>
+    </a>
+  </div>
+</section>
+
+<section>
+  <h2>Narzędzia <span>do pracy nad kolekcją</span></h2>
+  <div class="grid">
+    <a class="tile" href="narzedzia.html#wzor">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M18 8l-10 6 4 9 5-2v27h22V21l5 2 4-9-10-6c-2 4-6 6-10 6s-8-2-10-6z"/><path class="r" d="M17 28h22M17 36h22M17 44h22" stroke-dasharray="3 3"/></svg>
+      <div><b>Podgląd wzoru</b><small>Raport prosto i z przesunięciem, na ubraniu.</small></div>
+    </a>
+    <a class="tile" href="narzedzia.html#paleta">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M28 8C16 8 8 17 8 27c0 9 7 15 13 15 4 0 4-3 3-6-1-4 2-6 6-6h6c7 0 12-4 12-10C48 13 39 8 28 8z"/><circle class="r" cx="19" cy="22" r="3"/><circle cx="28" cy="16" r="3"/><circle class="r" cx="38" cy="19" r="3"/></svg>
+      <div><b>Paleta ze zdjęcia</b><small>5–8 kolorów z kodami HEX i plansza próbek.</small></div>
+    </a>
+    <a class="tile" href="narzedzia.html#kalk">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="18" width="40" height="20" rx="2" transform="rotate(-30 28 28)"/><path class="r" d="M17 33l3-5M22 30l2-3M26 27l3-5M31 24l2-3M35 21l3-5"/></svg>
+      <div><b>Kalkulator płótna</b><small>Centymetry i dpi na piksele i z powrotem. A5, A4, A3.</small></div>
+    </a>
+    <a class="tile" href="narzedzia.html#rozm">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="10" width="40" height="36" rx="3"/><path d="M8 20h40M8 29h40M8 38h40M20 10v36"/><path class="r" d="M28 15h14"/></svg>
+      <div><b>Tabela rozmiarów</b><small>Rozmiar bazowy i własne skoki. CSV i PDF.</small></div>
+    </a>
+    <a class="tile" href="narzedzia.html#kol">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="6" y="12" width="44" height="32" rx="3"/><path d="M15 20v16M24 20v16M33 20v16M42 20v16" class="r"/><path d="M6 40h44"/></svg>
+      <div><b>Zestawienie kolekcji</b><small>Rysunki z podpisami na planszy A3.</small></div>
+    </a>
+  </div>
+</section>
+
+<section>
+  <h2>Nauka <span>w przygotowaniu</span></h2>
+  <div class="grid">
+    <div class="tile soon">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M14 10h16l4 36H10zM34 46l4-36h8"/><path class="r" d="M20 18v8"/></svg>
+      <div><b>Formy podstawowe</b><small>Spódnica i góra z wymiarów, druk 1:1 na A4.</small><span class="badge">Wkrótce</span></div>
+    </div>
+    <div class="tile soon">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M10 12h16a4 4 0 014 4v30a3 3 0 00-3-3H10zM46 12H34a4 4 0 00-4 4v30a3 3 0 013-3h13z"/><path class="r" d="M15 20h9M15 26h9M35 20h7M35 26h7"/></svg>
+      <div><b>Słownik PL · EN · FR</b><small>Tkaniny, kroje i detale z fiszkami.</small><span class="badge">Wkrótce</span></div>
+    </div>
+    <div class="tile soon">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="9" y="12" width="38" height="34" rx="3"/><path d="M9 21h38M18 8v8M38 8v8"/><path class="r" d="M18 31l4 4 8-8"/></svg>
+      <div><b>Plan na 30 dni</b><small>Codziennie 20–30 minut: od sylwetki do kolekcji.</small><span class="badge">Wkrótce</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Gdzie są pliki <span>sylwetki · wzory · szablony</span></h2>
+  <div class="note">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 11a3 3 0 013-3h8l4 4h14a3 3 0 013 3v15a3 3 0 01-3 3H7a3 3 0 01-3-3z"/></svg>
+    <div>
+      <p>Sylwetki, wzory, szablony, palety i pliki PSD do Procreate są na iPadzie, w aplikacji Pliki:</p>
+      <div class="path"><span>Na moim iPadzie</span><em>›</em><span>Procreate</span><em>›</em><span>Pakiet</span></div>
+    </div>
+  </div>
+</section>
+
+<footer><span>Pracownia</span><span>Działa offline po pierwszym otwarciu</span></footer>
+</div>
+<script>
+(function(){
+  var standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios && !standalone) document.getElementById('install').classList.add('show');
+})();
+if ("serviceWorker" in navigator) { addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
+</script>
+</body>
+</html>

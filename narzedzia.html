@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Narzędzia projektantki</title>
+<style>
+:root{
+  --bg:#f6f4f1; --panel:#ffffff; --ink:#1d1b19; --muted:#6d6862; --line:#dedad4;
+  --accent:#b0336b; --accent-ink:#ffffff; --soft:#f3e6ec; --field:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161514; --panel:#211f1d; --ink:#f1eeea; --muted:#a39d96; --line:#3a3633;
+    --accent:#e0679d; --accent-ink:#1a0f14; --soft:#3a2530; --field:#2a2725;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161514; --panel:#211f1d; --ink:#f1eeea; --muted:#a39d96; --line:#3a3633;
+  --accent:#e0679d; --accent-ink:#1a0f14; --soft:#3a2530; --field:#2a2725;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+header{max-width:1100px;margin:0 auto;padding:18px 0 6px}
+h1{font-size:24px;margin:0 0 2px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+nav{max-width:1100px;margin:10px auto 14px;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;
+  padding:10px 16px;font:inherit;font-size:15px;min-height:44px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+main{max-width:1100px;margin:0 auto}
+section{display:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+section.on{display:block}
+h2{font-size:20px;margin:0 0 4px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+input,select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px}
+input[type=number]{width:110px}
+input[type=range]{padding:0;border:0;background:none;min-height:44px;width:220px;accent-color:var(--accent)}
+input[type=file]{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:15px;min-height:44px;padding:9px 16px;
+  border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;border:0;background:var(--field);color:var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--soft);color:var(--accent);font-weight:600}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;margin-bottom:14px}
+.empty{color:var(--muted);font-size:15px;padding:30px 0;text-align:center}
+/* 1 wzór */
+.pat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.repeat{height:420px;border-radius:12px;border:1px solid var(--line);background-color:#fff;background-repeat:repeat}
+.garments{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.garments figure{margin:0;text-align:center;font-size:14px;color:var(--muted)}
+.garments svg{width:100%;height:auto;display:block}
+/* 2 paleta */
+.pal-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pal-img{width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:var(--bg)}
+.sw{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.sw .chip{width:56px;height:44px;border-radius:8px;border:1px solid var(--line);flex:0 0 auto}
+.sw code{font-size:17px;flex:1}
+.sw small{color:var(--muted)}
+/* 3 kalk */
+.out{font-size:22px;font-weight:600;margin:6px 0 2px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+/* 4 tabela */
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;font-size:15px}
+th{color:var(--muted);font-weight:600}
+td input{width:100%;min-width:70px}
+td input.name{min-width:170px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#sizeOut td,#sizeOut th{text-align:center}
+#sizeOut td:first-child,#sizeOut th:first-child{text-align:left}
+#sizeOut th.base,#sizeOut td.base{background:var(--soft)}
+.x{border:0;background:none;color:var(--muted);font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
+/* 5 kolekcja */
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.item{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.item img{width:100%;height:160px;object-fit:contain;background:#fff;border-radius:8px}
+.item input{min-height:40px;padding:6px 8px;font-size:15px}
+.board{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:10px 16px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+#printArea{display:none}
+@media (max-width:900px){ .pat-grid,.pal-wrap{grid-template-columns:1fr} .repeat{height:300px} }
+@media print{
+  @page{margin:12mm}
+  body{background:#fff;color:#000;padding:0}
+  header,nav,main,.toast{display:none!important}
+  #printArea{display:block}
+  #printArea table th,#printArea table td{border:1px solid #999;color:#000;font-size:11pt;padding:4px 6px;text-align:center}
+  #printArea table td:first-child{text-align:left}
+  #printArea img{width:100%;height:auto;display:block}
+  #printArea h1{font-size:16pt}
+}
+</style>
+<style id="pageStyle"></style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151312" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<header>
+  <h1>Narzędzia projektantki</h1>
+  <p class="sub">Wszystko działa na tym urządzeniu. Pliki nigdzie nie są wysyłane.</p>
+</header>
+<nav role="tablist">
+  <button role="tab" data-t="wzor" aria-selected="true">Podgląd wzoru</button>
+  <button role="tab" data-t="paleta">Paleta ze zdjęcia</button>
+  <button role="tab" data-t="kalk">Kalkulator płótna</button>
+  <button role="tab" data-t="rozm">Tabela rozmiarów</button>
+  <button role="tab" data-t="kol">Zestawienie kolekcji</button>
+</nav>
+<main>
+
+<!-- 1 -->
+<section id="wzor" class="on">
+  <h2>Podgląd wzoru</h2>
+  <p class="hint">Wrzuć kafelek wzoru. Zobaczysz go powielonego i na ubraniach. Szwy widać od razu.</p>
+  <label class="drop" id="patDrop">Dotknij, aby wybrać kafelek (PNG lub JPG)<input type="file" id="patFile" accept="image/*"></label>
+  <div class="row">
+    <div class="seg" id="patMode">
+      <button data-m="straight" class="on">Prosto</button>
+      <button data-m="drop">Pół w dół</button>
+      <button data-m="brick">Pół w bok</button>
+    </div>
+    <label class="f">Wielkość kafelka: <span id="patScaleV">120 px</span>
+      <input type="range" id="patScale" min="16" max="400" value="120"></label>
+    <label class="f">Tło ubrań<input type="color" id="patBg" value="#ffffff"></label>
+  </div>
+  <div class="pat-grid">
+    <div class="repeat" id="patRepeat"><div class="empty">Najpierw wybierz kafelek.</div></div>
+    <div class="garments" id="garments"></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="paleta">
+  <h2>Paleta ze zdjęcia</h2>
+  <p class="hint">Wrzuć zdjęcie albo moodboard. Dostaniesz najważniejsze kolory z kodami HEX.</p>
+  <label class="drop">Dotknij, aby wybrać zdjęcie<input type="file" id="palFile" accept="image/*"></label>
+  <div class="row">
+    <label class="f">Liczba kolorów
+      <select id="palK"><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
+    <label class="f">Nazwa planszy<input type="text" id="palName" placeholder="np. Jesień, moodboard 1"></label>
+    <button class="btn" id="palPng" disabled>Pobierz planszę PNG</button>
+    <button class="btn ghost" id="palCopyAll" disabled>Kopiuj wszystkie kody</button>
+  </div>
+  <div class="pal-wrap">
+    <div id="palImgBox"><div class="empty">Najpierw wybierz zdjęcie.</div></div>
+    <div id="palList"></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="kalk">
+  <h2>Kalkulator płótna</h2>
+  <p class="hint">Ile pikseli wpisać w Procreate albo Affinity, żeby wydruk miał dany rozmiar.</p>
+  <div class="card">
+    <div class="row">
+      <span class="seg" id="presets">
+        <button data-p="148x210">A5</button><button data-p="210x297" class="on">A4</button><button data-p="297x420">A3</button>
+      </span>
+      <span class="seg" id="orient"><button data-o="p" class="on">Pionowo</button><button data-o="l">Poziomo</button></span>
+    </div>
+    <div class="row">
+      <label class="f">Szerokość<input type="number" id="cW" value="21" step="0.1" min="0" inputmode="decimal"></label>
+      <label class="f">Wysokość<input type="number" id="cH" value="29.7" step="0.1" min="0" inputmode="decimal"></label>
+      <label class="f">Jednostka<select id="cU"><option value="cm">cm</option><option value="mm">mm</option><option value="in">cale</option></select></label>
+      <label class="f">Rozdzielczość (dpi)<select id="cD"><option>72</option><option>150</option><option selected>300</option><option>600</option></select></label>
+    </div>
+    <div class="out" id="cOut"></div>
+    <div class="hint" id="cOut2"></div>
+  </div>
+  <div class="card">
+    <h2 style="font-size:17px">Odwrotnie: piksele na centymetry</h2>
+    <div class="row">
+      <label class="f">Szerokość (px)<input type="number" id="pW" value="2480" min="0" inputmode="numeric"></label>
+      <label class="f">Wysokość (px)<input type="number" id="pH" value="3508" min="0" inputmode="numeric"></label>
+      <label class="f">dpi<input type="number" id="pD" value="300" min="1" inputmode="numeric"></label>
+    </div>
+    <div class="out" id="pOut"></div>
+  </div>
+  <p class="hint">Maksymalny rozmiar płótna w Procreate zależy od iPada i od liczby warstw. Im większe płótno, tym mniej warstw. Procreate pokazuje limit warstw, gdy tworzysz nowe płótno.</p>
+</section>
+
+<!-- 4 -->
+<section id="rozm">
+  <h2>Tabela rozmiarów</h2>
+  <p class="hint">Wpisz wymiary rozmiaru bazowego i własne skoki między rozmiarami. Narzędzie nie zakłada żadnej normy, liczy tylko z Twoich liczb.</p>
+  <div class="row">
+    <label class="f">Rozmiary (po przecinku)<input type="text" id="szList" value="XS, S, M, L, XL" style="min-width:240px"></label>
+    <label class="f">Rozmiar bazowy<select id="szBase"></select></label>
+    <label class="f">Jednostka<select id="szUnit"><option>cm</option><option>mm</option><option>cale</option></select></label>
+  </div>
+  <div class="scroll">
+    <table id="szIn">
+      <thead><tr><th>Wymiar</th><th>Rozmiar bazowy</th><th>Skok w dół</th><th>Skok w górę</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn ghost" id="szAdd">Dodaj wymiar</button>
+  </div>
+  <h2 style="font-size:17px;margin-top:8px">Wynik</h2>
+  <div class="scroll"><table id="sizeOut"></table></div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn" id="szCsv">Pobierz CSV</button>
+    <button class="btn ghost" id="szPdf">Drukuj lub zapisz PDF</button>
+  </div>
+  <p class="hint">PDF: w oknie drukowania rozsuń dwoma palcami podgląd strony albo wybierz „Zapisz w Plikach”.</p>
+</section>
+
+<!-- 5 -->
+<section id="kol">
+  <h2>Zestawienie kolekcji</h2>
+  <p class="hint">Wrzuć rysunki i podpisz każdy z nich. Powstanie plansza A3 poziomo, do pobrania jako PNG albo PDF.</p>
+  <label class="drop">Dotknij, aby dodać rysunki (możesz wybrać kilka)<input type="file" id="kolFile" accept="image/*" multiple></label>
+  <div class="row">
+    <label class="f">Tytuł kolekcji<input type="text" id="kolTitle" placeholder="np. Kolekcja dyplomowa" style="min-width:260px"></label>
+    <label class="f">Autorka<input type="text" id="kolAuthor" placeholder="imię i nazwisko"></label>
+    <label class="f">Tło<input type="color" id="kolBg" value="#ffffff"></label>
+  </div>
+  <div class="items" id="kolItems"></div>
+  <div class="row">
+    <button class="btn" id="kolPng" disabled>Pobierz planszę PNG</button>
+    <button class="btn ghost" id="kolPdf" disabled>Drukuj lub zapisz PDF</button>
+  </div>
+  <canvas class="board" id="kolBoard" width="4961" height="3508" hidden></canvas>
+</section>
+</main>
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('nzp.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem('nzp.'+k,JSON.stringify(v))}catch(e){}}};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u})}
+function saveBlob(blob,name){
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),30000);
+}
+function saveCanvas(cv,name){cv.toBlob(b=>{if(b){saveBlob(b,name);toast('Zapisano: '+name)}},'image/png')}
+async function copy(t){
+  try{await navigator.clipboard.writeText(t);toast('Skopiowano')}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Skopiowano')}catch(_){toast('Nie udało się skopiować')}ta.remove()}
+}
+function slug(s,d){s=(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return s||d}
+function printWith(html,pageCss){$('#printArea').innerHTML=html;$('#pageStyle').textContent='@media print{@page{'+pageCss+'}}';setTimeout(()=>window.print(),50)}
+
+/* tabs */
+$$('nav button').forEach(b=>b.addEventListener('click',()=>{
+  $$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
+  store.set('tab',b.dataset.t);
+}));
+const lastTab=store.get('tab','wzor');const tb=$('nav button[data-t="'+lastTab+'"]');if(tb)tb.click();
+
+/* ---------- 1. wzór ---------- */
+const GARMENTS=[
+  ['T-shirt','M95 20 L120 12 Q150 34 180 12 L205 20 L262 62 L240 106 L212 92 L212 300 L88 300 L88 92 L60 106 L38 62 Z'],
+  ['Sukienka','M118 14 Q150 34 182 14 L196 22 L192 80 Q186 112 190 128 L250 316 Q150 334 50 316 L110 128 Q114 112 108 80 L104 22 Z'],
+  ['Spódnica','M100 40 L200 40 L206 70 L262 304 Q150 324 38 304 L94 70 Z']
+];
+let pat={img:null,mode:'straight',unitUrl:null,uw:0,uh:0};
+function buildUnit(){
+  const i=pat.img,w=i.naturalWidth,h=i.naturalHeight;const c=document.createElement('canvas');const x=c.getContext('2d');
+  if(pat.mode==='drop'){c.width=w*2;c.height=h;x.drawImage(i,0,0);x.drawImage(i,w,h/2);x.drawImage(i,w,-h/2)}
+  else if(pat.mode==='brick'){c.width=w;c.height=h*2;x.drawImage(i,0,0);x.drawImage(i,w/2,h);x.drawImage(i,-w/2,h)}
+  else{c.width=w;c.height=h;x.drawImage(i,0,0)}
+  pat.unitUrl=c.toDataURL('image/png');pat.uw=c.width/w;pat.uh=c.height/w; // in tile-width units
+}
+function renderPat(){
+  const s=+$('#patScale').value;$('#patScaleV').textContent=s+' px';
+  const g=$('#garments'),bg=$('#patBg').value;
+  if(!pat.img){g.innerHTML=GARMENTS.map(([n,d])=>`<figure><svg viewBox="0 0 300 340"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2"/></svg><figcaption>${n}</figcaption></figure>`).join('');return}
+  const r=$('#patRepeat');r.innerHTML='';
+  const W=pat.uw*s,H=pat.uh*s;
+  r.style.backgroundImage='url('+pat.unitUrl+')';r.style.backgroundSize=W+'px '+H+'px';
+  const gs=s*0.5; // ubrania są mniejsze niż podgląd
+  g.innerHTML=GARMENTS.map(([n,d],k)=>`<figure><svg viewBox="0 0 300 340">
+    <defs><pattern id="gp${k}" patternUnits="userSpaceOnUse" width="${pat.uw*gs}" height="${pat.uh*gs}">
+      <image href="${pat.unitUrl}" width="${pat.uw*gs}" height="${pat.uh*gs}" preserveAspectRatio="none"/></pattern>
+      <clipPath id="gc${k}"><path d="${d}"/></clipPath></defs>
+    <path d="${d}" fill="${bg}"/><rect width="300" height="340" fill="url(#gp${k})" clip-path="url(#gc${k})"/>
+    <path d="${d}" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/></svg><figcaption>${n}</figcaption></figure>`).join('');
+}
+$('#patFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;pat.img=await loadImg(f);buildUnit();renderPat();$('#patDrop').firstChild.textContent='Zmień kafelek: '+f.name});
+$$('#patMode button').forEach(b=>b.addEventListener('click',()=>{$$('#patMode button').forEach(x=>x.classList.toggle('on',x===b));pat.mode=b.dataset.m;if(pat.img){buildUnit()}renderPat()}));
+$('#patScale').addEventListener('input',renderPat);$('#patBg').addEventListener('input',renderPat);
+renderPat();
+
+/* ---------- 2. paleta ---------- */
+let pal={img:null,colors:[]};
+function hex(c){return '#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase()}
+function kmeans(px,k){
+  // deterministic k-means++ (seeded)
+  let seed=12345;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
+  const n=px.length/3,C=[];const d2=new Float64Array(n).fill(Infinity);
+  let idx=Math.floor(rnd()*n);
+  for(let c=0;c<k;c++){
+    C.push([px[idx*3],px[idx*3+1],px[idx*3+2]]);let sum=0;
+    for(let i=0;i<n;i++){const a=px[i*3]-C[c][0],b=px[i*3+1]-C[c][1],e=px[i*3+2]-C[c][2];const d=a*a+b*b+e*e;if(d<d2[i])d2[i]=d;sum+=d2[i]}
+    let t=rnd()*sum;idx=0;for(let i=0;i<n;i++){t-=d2[i];if(t<=0){idx=i;break}}
+  }
+  const as=new Int32Array(n);let cnt=[];
+  for(let it=0;it<20;it++){
+    const S=C.map(()=>[0,0,0]);cnt=C.map(()=>0);let moved=0;
+    for(let i=0;i<n;i++){let bi=0,bd=Infinity;for(let c=0;c<k;c++){const a=px[i*3]-C[c][0],b=px[i*3+1]-C[c][1],e=px[i*3+2]-C[c][2];const d=a*a+b*b+e*e;if(d<bd){bd=d;bi=c}}
+      if(as[i]!==bi){as[i]=bi;moved++}S[bi][0]+=px[i*3];S[bi][1]+=px[i*3+1];S[bi][2]+=px[i*3+2];cnt[bi]++}
+    for(let c=0;c<k;c++)if(cnt[c])C[c]=S[c].map(v=>v/cnt[c]);
+    if(!moved&&it)break;
+  }
+  return C.map((c,i)=>({rgb:c,n:cnt[i]})).filter(o=>o.n>0).sort((a,b)=>b.n-a.n);
+}
+function analyse(){
+  const i=pal.img,m=160,sc=Math.min(1,m/Math.max(i.naturalWidth,i.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*sc));c.height=Math.max(1,Math.round(i.naturalHeight*sc));
+  const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data;
+  const px=[];for(let p=0;p<d.length;p+=4){if(d[p+3]<128)continue;px.push(d[p],d[p+1],d[p+2])}
+  if(px.length<3){toast('Zdjęcie jest puste lub przezroczyste');return}
+  const tot=px.length/3;pal.colors=kmeans(Float64Array.from(px),+$('#palK').value).map(o=>({hex:hex(o.rgb),pct:o.n/tot*100}));
+  $('#palList').innerHTML=pal.colors.map(c=>`<div class="sw"><span class="chip" style="background:${c.hex}"></span><code>${c.hex}</code><small>${c.pct.toFixed(0)}%</small><button class="btn ghost" data-hex="${c.hex}">Kopiuj</button></div>`).join('');
+  $$('#palList [data-hex]').forEach(b=>b.addEventListener('click',()=>copy(b.dataset.hex)));
+  $('#palPng').disabled=$('#palCopyAll').disabled=false;
+}
+$('#palFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;pal.img=await loadImg(f);
+  $('#palImgBox').innerHTML='';const im=pal.img.cloneNode();im.className='pal-img';im.alt='Wybrane zdjęcie';$('#palImgBox').appendChild(im);analyse()});
+$('#palK').addEventListener('change',()=>{if(pal.img)analyse()});
+$('#palCopyAll').addEventListener('click',()=>copy(pal.colors.map(c=>c.hex).join('\n')));
+$('#palPng').addEventListener('click',()=>{
+  const W=2400,H=1500,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);const pad=100,title=$('#palName').value.trim();
+  x.fillStyle='#1d1b19';x.font='600 64px -apple-system,Helvetica,Arial,sans-serif';x.fillText(title||'Paleta',pad,pad+50);
+  const i=pal.img,bx=pad,by=pad+110,bw=900,bh=H-by-pad;const s=Math.min(bw/i.naturalWidth,bh/i.naturalHeight);
+  const iw=i.naturalWidth*s,ih=i.naturalHeight*s;x.drawImage(i,bx+(bw-iw)/2,by+(bh-ih)/2,iw,ih);
+  const n=pal.colors.length,sx=bx+bw+80,sw=W-sx-pad,rh=Math.min(150,(bh-(n-1)*20)/n);
+  pal.colors.forEach((c,k)=>{const y=by+k*(rh+20);x.fillStyle=c.hex;x.fillRect(sx,y,rh*1.6,rh);x.strokeStyle='#ddd';x.lineWidth=2;x.strokeRect(sx,y,rh*1.6,rh);
+    x.fillStyle='#1d1b19';x.font='600 52px Menlo,Consolas,monospace';x.fillText(c.hex,sx+rh*1.6+40,y+rh/2+18)});
+  saveCanvas(cv,'paleta-'+slug(title,'kolory')+'.png');
+});
+
+/* ---------- 3. kalkulator ---------- */
+let orient='p';
+function calc(){
+  const u=$('#cU').value,f=u==='cm'?1/2.54:u==='mm'?1/25.4:1,dpi=+$('#cD').value;
+  const w=Math.round(+$('#cW').value*f*dpi),h=Math.round(+$('#cH').value*f*dpi);
+  $('#cOut').textContent=(w>0&&h>0)?w+' × '+h+' px':'—';
+  const mp=w*h/1e6;$('#cOut2').textContent=(w>0&&h>0)?mp.toFixed(1)+' megapikseli przy '+dpi+' dpi':'';
+  const pw=+$('#pW').value,ph=+$('#pH').value,pd=+$('#pD').value||1;
+  $('#pOut').textContent=(pw>0&&ph>0)?(pw/pd*2.54).toFixed(1)+' × '+(ph/pd*2.54).toFixed(1)+' cm  ('+(pw/pd).toFixed(2)+' × '+(ph/pd).toFixed(2)+' cala)':'—';
+}
+function setPreset(p){let [a,b]=p.split('x').map(Number);if(orient==='l')[a,b]=[b,a];const u=$('#cU').value;
+  const k=u==='cm'?0.1:u==='mm'?1:1/25.4;$('#cW').value=+(a*k).toFixed(2);$('#cH').value=+(b*k).toFixed(2);calc()}
+$$('#presets button').forEach(b=>b.addEventListener('click',()=>{$$('#presets button').forEach(x=>x.classList.toggle('on',x===b));setPreset(b.dataset.p)}));
+$$('#orient button').forEach(b=>b.addEventListener('click',()=>{$$('#orient button').forEach(x=>x.classList.toggle('on',x===b));
+  const was=orient;orient=b.dataset.o;if(was!==orient){const w=$('#cW').value;$('#cW').value=$('#cH').value;$('#cH').value=w;calc()}}));
+let prevU='cm';$('#cU').addEventListener('change',()=>{const toMm={cm:10,mm:1,in:25.4};const r=toMm[prevU]/toMm[$('#cU').value];
+  ['#cW','#cH'].forEach(s=>$(s).value=+(+$(s).value*r).toFixed(2));prevU=$('#cU').value;calc()});
+['#cW','#cH','#cD','#pW','#pH','#pD'].forEach(s=>$(s).addEventListener('input',calc));
+$('#cW').addEventListener('input',()=>$$('#presets button').forEach(x=>x.classList.remove('on')));
+$('#cH').addEventListener('input',()=>$$('#presets button').forEach(x=>x.classList.remove('on')));
+calc();
+
+/* ---------- 4. rozmiary ---------- */
+const DEF_ROWS=['Obwód biustu','Obwód talii','Obwód bioder','Szerokość ramion','Długość przodu do talii','Długość pleców do talii','Długość rękawa','Długość wyrobu'].map(n=>({n,v:'',dn:'',up:''}));
+let sz={rows:store.get('szRows',DEF_ROWS),list:store.get('szList','XS, S, M, L, XL'),base:store.get('szBase',2),unit:store.get('szUnit','cm')};
+$('#szList').value=sz.list;$('#szUnit').value=sz.unit;
+function sizes(){return $('#szList').value.split(',').map(s=>s.trim()).filter(Boolean)}
+function num(v){const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:null}
+function fmt(x){return (Math.round(x*10)/10).toString().replace('.',',')}
+function renderSzIn(){
+  $('#szIn tbody').innerHTML=sz.rows.map((r,i)=>`<tr data-i="${i}">
+    <td><input class="name" data-k="n" value="${esc(r.n)}"></td>
+    <td><input data-k="v" inputmode="decimal" value="${esc(r.v)}" placeholder="wpisz"></td>
+    <td><input data-k="dn" inputmode="decimal" value="${esc(r.dn)}" placeholder="np. 4"></td>
+    <td><input data-k="up" inputmode="decimal" value="${esc(r.up)}" placeholder="np. 4"></td>
+    <td><button class="x" aria-label="Usuń wiersz" data-del="${i}">×</button></td></tr>`).join('');
+}
+function renderBaseSel(){const L=sizes();if(sz.base>=L.length)sz.base=Math.max(0,Math.floor(L.length/2));
+  $('#szBase').innerHTML=L.map((s,i)=>`<option value="${i}" ${i==sz.base?'selected':''}>${esc(s)}</option>`).join('')}
+function table(){
+  const L=sizes(),b=sz.base,out=[['Wymiar ('+$('#szUnit').value+')',...L]];
+  sz.rows.forEach(r=>{const v=num(r.v),dn=num(r.dn)??0,up=num(r.up)??0;
+    out.push([r.n,...L.map((_,i)=>v==null?'':fmt(i<b?v-dn*(b-i):v+up*(i-b)))])});
+  return out;
+}
+function renderSzOut(){
+  const t=table(),b=sz.base;
+  $('#sizeOut').innerHTML='<thead><tr>'+t[0].map((c,i)=>`<th class="${i-1===b?'base':''}">${esc(c)}</th>`).join('')+'</tr></thead><tbody>'+
+    t.slice(1).map(r=>'<tr>'+r.map((c,i)=>`<td class="${i-1===b?'base':''}">${esc(c)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+  store.set('szRows',sz.rows);store.set('szList',$('#szList').value);store.set('szBase',sz.base);store.set('szUnit',$('#szUnit').value);
+}
+$('#szIn').addEventListener('input',e=>{const tr=e.target.closest('tr');if(!tr||!e.target.dataset.k)return;sz.rows[+tr.dataset.i][e.target.dataset.k]=e.target.value;renderSzOut()});
+$('#szIn').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;sz.rows.splice(+d,1);renderSzIn();renderSzOut()});
+$('#szAdd').addEventListener('click',()=>{sz.rows.push({n:'Nowy wymiar',v:'',dn:'',up:''});renderSzIn();renderSzOut();
+  const ins=$$('#szIn input.name');ins[ins.length-1].focus();ins[ins.length-1].select()});
+$('#szList').addEventListener('input',()=>{renderBaseSel();renderSzOut()});
+$('#szBase').addEventListener('change',()=>{sz.base=+$('#szBase').value;renderSzOut()});
+$('#szUnit').addEventListener('change',renderSzOut);
+$('#szCsv').addEventListener('click',()=>{
+  const csv=table().map(r=>r.map(c=>{c=String(c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n');
+  saveBlob(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}),'tabela-rozmiarow.csv');toast('Zapisano CSV');
+});
+$('#szPdf').addEventListener('click',()=>{const t=table();
+  printWith('<h1>Tabela rozmiarów</h1><table style="border-collapse:collapse;width:100%"><thead><tr>'+t[0].map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
+    t.slice(1).map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>','size:A4 portrait;margin:12mm')});
+renderSzIn();renderBaseSel();renderSzOut();
+
+/* ---------- 5. kolekcja ---------- */
+let kol=[];
+function renderItems(){
+  $('#kolItems').innerHTML=kol.map((it,i)=>`<div class="item" data-i="${i}">
+    <img src="${it.url}" alt="Rysunek ${i+1}">
+    <input data-k="name" placeholder="Nazwa (np. Look 1)" value="${esc(it.name)}">
+    <input data-k="mat" placeholder="Materiał" value="${esc(it.mat)}">
+    <input data-k="col" placeholder="Kolor" value="${esc(it.col)}">
+    <div style="display:flex;gap:6px">
+      <button class="btn ghost" data-mv="-1" ${i===0?'disabled':''} aria-label="W lewo">←</button>
+      <button class="btn ghost" data-mv="1" ${i===kol.length-1?'disabled':''} aria-label="W prawo">→</button>
+      <button class="btn ghost" data-rm style="margin-left:auto">Usuń</button></div></div>`).join('');
+  $('#kolPng').disabled=$('#kolPdf').disabled=!kol.length;
+  $('#kolBoard').hidden=!kol.length;if(kol.length)drawBoard();
+}
+function wrap(x,t,maxW){const w=t.split(/\s+/);let line='',lines=[];w.forEach(s=>{const tt=line?line+' '+s:s;if(x.measureText(tt).width>maxW&&line){lines.push(line);line=s}else line=tt});if(line)lines.push(line);return lines}
+function drawBoard(){
+  const cv=$('#kolBoard'),x=cv.getContext('2d'),W=cv.width,H=cv.height,M=200; // A3 poziomo, 300 dpi
+  x.fillStyle=$('#kolBg').value;x.fillRect(0,0,W,H);
+  const title=$('#kolTitle').value.trim(),auth=$('#kolAuthor').value.trim(),font='-apple-system,Helvetica,Arial,sans-serif';
+  let top=M;
+  if(title){x.fillStyle='#1d1b19';x.font='600 120px '+font;x.fillText(title,M,top+100);top+=150}
+  if(auth){x.fillStyle='#6d6862';x.font='64px '+font;x.fillText(auth,M,top+60);top+=90}
+  top+=60;
+  const n=kol.length,rows=n>6?2:1,per=Math.ceil(n/rows),gap=80,capH=230;
+  const cw=(W-2*M-gap*(per-1))/per,rh=(H-top-M-gap*(rows-1))/rows,ih=rh-capH;
+  kol.forEach((it,i)=>{const r=Math.floor(i/per),c=i%per,cx=M+c*(cw+gap),cy=top+r*(rh+gap);
+    const im=it.img,s=Math.min(cw/im.naturalWidth,ih/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;
+    x.drawImage(im,cx+(cw-w)/2,cy+(ih-h),w,h);
+    let y=cy+ih+80;x.textAlign='center';x.fillStyle='#1d1b19';x.font='600 '+Math.min(88,cw/6)+'px '+font;
+    wrap(x,it.name||('Look '+(i+1)),cw).slice(0,1).forEach(l=>{x.fillText(l,cx+cw/2,y)});y+=90;
+    x.fillStyle='#6d6862';x.font=Math.min(66,cw/8)+'px '+font;
+    [it.mat,it.col].filter(Boolean).forEach(t=>{wrap(x,t,cw).slice(0,1).forEach(l=>x.fillText(l,cx+cw/2,y));y+=78});
+    x.textAlign='left';
+  });
+}
+$('#kolFile').addEventListener('change',async e=>{for(const f of e.target.files){const img=await loadImg(f);kol.push({img,url:img.src,name:'',mat:'',col:''})}e.target.value='';renderItems()});
+$('#kolItems').addEventListener('input',e=>{const it=e.target.closest('.item');if(!it||!e.target.dataset.k)return;kol[+it.dataset.i][e.target.dataset.k]=e.target.value;drawBoard()});
+$('#kolItems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.item').dataset.i;
+  if(b.dataset.mv){const j=i+(+b.dataset.mv);[kol[i],kol[j]]=[kol[j],kol[i]]}else if(b.hasAttribute('data-rm')){kol.splice(i,1)}renderItems()});
+['#kolTitle','#kolAuthor','#kolBg'].forEach(s=>$(s).addEventListener('input',()=>{if(kol.length)drawBoard()}));
+$('#kolPng').addEventListener('click',()=>{drawBoard();saveCanvas($('#kolBoard'),'kolekcja-'+slug($('#kolTitle').value,'plansza')+'.png')});
+$('#kolPdf').addEventListener('click',()=>{drawBoard();printWith('<img src="'+$('#kolBoard').toDataURL('image/jpeg',0.92)+'">','size:A3 landscape;margin:0')});
+})();
+</script>
+<a class="pr-wroc" href="./" aria-label="Wróć do Pracowni">&#8592; Pracownia</a>
+<style>.pr-wroc{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:9999;
+font:600 14px/1 -apple-system,system-ui,sans-serif;padding:11px 16px;border-radius:999px;text-decoration:none;
+background:rgba(29,26,23,.86);color:#f6f1ea;box-shadow:0 4px 18px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media (prefers-color-scheme:dark){.pr-wroc{background:rgba(239,232,223,.9);color:#151312}}
+@media print{.pr-wroc{display:none}}</style>
+<script>(function(){function go(){var t=(location.hash||'').slice(1);if(!t)return;var b=document.querySelector('nav button[data-t="'+t+'"]');if(b)b.click();}
+go();addEventListener('hashchange',go);})();</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
