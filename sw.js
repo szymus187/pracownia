@@ -1,5 +1,5 @@
 // Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
-const WERSJA = 'pracownia-v8';
+const WERSJA = 'pracownia-v9';
 const PLIKI = ["./", "index.html", "generator-sylwetki.html", "generator-wzorow.html", "narzedzia.html", "formy.html", "slownik.html", "plan-30-dni.html", "marka.html", "pracownia.css", "manifest.webmanifest", "ikony/ikona-180.png", "ikony/ikona-192.png", "ikony/ikona-512.png", "ikony/favicon-32.png",
   "fonty/bodoni-moda-latin-opsz-normal.woff2", "fonty/bodoni-moda-latin-ext-opsz-normal.woff2", "fonty/bodoni-moda-latin-opsz-italic.woff2", "fonty/bodoni-moda-latin-ext-opsz-italic.woff2", "fonty/jost-latin-wght-normal.woff2", "fonty/jost-latin-ext-wght-normal.woff2",
   "wykroje-a4.html", "pomiary.html", "pomiary-store.js", "wycena.html", "aplikacje.js",
@@ -8,6 +8,8 @@ const PLIKI = ["./", "index.html", "generator-sylwetki.html", "generator-wzorow.
   "tkaniny.html", "tkaniny.json", "szwy.html", "szwy.json",
   "tekstury/denim.jpg", "tekstury/dzianina-gladka.jpg", "tekstury/futro.jpg", "tekstury/koronka.png", "tekstury/len.jpg",
   "tekstury/satyna-blask.jpg", "tekstury/skora.jpg", "tekstury/sztruks.jpg", "tekstury/tiul.png", "tekstury/tweed.jpg",
+  "narzedzia-wspolne.js", "narzedzia-wzor.js", "narzedzia-paleta.js", "narzedzia-kalk.js", "narzedzia-rozm.js", "narzedzia-kol.js",
+  "vendor/color-thief-3.5.0/color-thief.global.js",
   "kolory.html", "kolory-nazwy.js", "wyzwanie.html", "wyzwanie-dnia.js", "swatches.js",
   // Biblioteki PDF (ok. 2,4 MB) są w cache od instalacji, żeby wykrój działał offline od pierwszego razu,
   // także podgląd i pomijanie pustych kartek (pdf.js + worker). Licencje nie muszą być w cache.

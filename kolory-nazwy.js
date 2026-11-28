@@ -166,7 +166,6 @@
     ['złamana biel', 'złamanej bieli', '#F5F1E8', 'biele', 'off-white', 'blanc cassé'],
     ['kość słoniowa', 'kości słoniowej', '#FFFFF0', 'biele', 'ivory', 'ivoire'],
     ['ecru', 'ecru', '#EDE6D3', 'biele', 'ecru', 'écru'],
-    ['écru', 'écru', '#EFE5CF', 'biele', 'ecru', 'écru'],
     ['krem', 'kremu', '#FFF5DC', 'biele', 'cream', 'crème'],
     ['perła', 'perły', '#EAE0C8', 'biele', 'pearl', 'perle'],
     // ---- szarości i czernie

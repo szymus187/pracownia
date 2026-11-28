@@ -1,0 +1,9 @@
+Color Thief dla Pracowni — plik z paczki npm, bez zmian (bez CDN w czasie działania).
+
+Paczka:   colorthief 3.5.0 (npm, opublikowana 2026-08-02), licencja MIT — LICENSE
+Plik:     color-thief.global.js = dist/umd/color-thief.global.js (22 327 B)
+Global:   window.ColorThief
+Używane:  ColorThief.getPaletteSync(canvas, {colorCount, quality, colorSpace:'oklch'})  → Color[] (.hex(), .proportion)
+          ColorThief.getSwatchesSync(canvas, {...})  → {Vibrant, Muted, DarkVibrant, DarkMuted, LightVibrant, LightMuted}: {color} | null
+Mapa źródłowa (color-thief.global.js.map) celowo pominięta — niepotrzebna offline.
+Użytkownik: narzedzia.html (zakładka „Paleta ze zdjęcia”, narzedzia-paleta.js), zawsze za strażnikiem window.ColorThief.
