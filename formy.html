@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Formy podstawowe</title>
+<meta name="description" content="Forma spódnicy prostej z wymiarów, wydruk 1:1 na A4 i kalkulator zużycia materiału.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+#rysunek{width:100%;height:auto;max-height:78vh;background:#fff;border-radius:12px;border:1px solid var(--line)}
+#uklad-svg{width:100%;height:auto;background:#fff;border-radius:12px;border:1px solid var(--line)}
+.el{display:grid;grid-template-columns:1.6fr 1fr 1fr .8fr auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.el input{min-height:40px;padding:6px 8px}
+.el .x{min-height:40px;width:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.el-nag{display:grid;grid-template-columns:1.6fr 1fr 1fr .8fr auto auto;gap:6px;font-size:12px;color:var(--muted);margin-bottom:4px}
+.el-nag span:nth-last-child(2){width:44px}
+.el-nag span:last-child{width:40px}
+.zlo{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);width:44px;flex-direction:column}
+.kroki{padding-left:20px;margin:6px 0}
+.kroki li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="wroc" href="./">&#8592; Pracownia</a><span class="eyebrow">Konstrukcja</span></div>
+<h1>Formy <i>podstawowe</i></h1>
+<p class="lead">Wpisz wymiary, a dostaniesz formę spódnicy prostej do wydrukowania w skali 1:1 na kartkach A4. Druga zakładka liczy, ile materiału kupić.</p>
+
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="spodnica">Spódnica prosta</button>
+  <button role="tab" aria-selected="false" data-tab="zuzycie">Zużycie materiału</button>
+</div>
+
+<!-- SPÓDNICA -->
+<section id="tab-spodnica">
+<div class="uwaga"><b>Forma uproszczona do nauki.</b> To podstawowa konstrukcja szkolna bez zapasów na szwy. Przed krojeniem z dobrej tkaniny sprawdź ją z prowadzącym i uszyj próbę z płótna.</div>
+<div class="uklad">
+  <div class="card">
+    <h3>Wymiary (cm)</h3>
+    <div class="pola">
+      <label class="pole"><span>Obwód talii</span><input type="number" id="ot" value="70" step="0.5" min="40" max="160"></label>
+      <label class="pole"><span>Obwód bioder</span><input type="number" id="ob" value="96" step="0.5" min="60" max="180"></label>
+      <label class="pole"><span>Długość spódnicy</span><input type="number" id="dl" value="60" step="0.5" min="30" max="120"></label>
+      <label class="pole"><span>Wysokość bioder</span><input type="number" id="wb" value="20" step="0.5" min="12" max="28">talia → linia bioder</label>
+    </div>
+    <h3>Luzy (cm, na cały obwód)</h3>
+    <div class="pola">
+      <label class="pole"><span>Luz w talii</span><input type="number" id="lt" value="1" step="0.5" min="0" max="6"></label>
+      <label class="pole"><span>Luz w biodrach</span><input type="number" id="lb" value="4" step="0.5" min="0" max="10"></label>
+    </div>
+    <div class="przyciski">
+      <button class="btn" id="pdf">PDF 1:1 na A4</button>
+      <button class="btn alt" id="svg">SVG</button>
+      <button class="btn alt" id="dozuz">Policz materiał</button>
+    </div>
+    <p class="male" id="info"></p>
+  </div>
+  <div>
+    <svg id="rysunek" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="card" style="margin-top:14px">
+      <h3>Jak to jest liczone</h3>
+      <ol class="kroki" id="kroki"></ol>
+      <p class="male">Druk: w oknie drukowania ustaw <b>skalę 100%</b> (bez „dopasuj do strony”). Zmierz kwadrat kontrolny na stronie 1, powinien mieć dokładnie 10 × 10 cm. Kartki sklej na zakładkę wzdłuż przerywanych linii.</p>
+    </div>
+    <div class="uwaga">Forma góry (stanika) nie jest tu dostępna. Ma dużo więcej wymiarów i zależy od metody, której uczysz się na zajęciach. Lepiej rysować ją z prowadzącym niż z uproszczonego generatora.</div>
+  </div>
+</div>
+</section>
+
+<!-- ZUŻYCIE -->
+<section id="tab-zuzycie" class="ukryj">
+<div class="uklad">
+  <div class="card">
+    <h3>Tkanina</h3>
+    <div class="pola">
+      <label class="pole"><span>Szerokość belki (cm)</span><input type="number" id="belka" value="140" step="5" min="50" max="320"></label>
+      <label class="pole"><span>Zapas na szwy (cm)</span><input type="number" id="zapas" value="1.5" step="0.5" min="0" max="5">na każdą krawędź</label>
+      <label class="pole"><span>Raport wzoru (cm)</span><input type="number" id="raport" value="0" step="1" min="0" max="100">0 = bez dopasowania</label>
+      <label class="pole"><span>Kierunek</span><select id="kierunek"><option value="0">Bez kierunku (gładka)</option><option value="10">Jednokierunkowa (+10%)</option></select></label>
+      <label class="pole"><span>Zapas bezpieczeństwa</span><select id="bezp"><option value="0">0%</option><option value="10" selected>10%</option><option value="15">15%</option></select></label>
+    </div>
+    <h3>Elementy (wymiary gotowe, bez zapasów)</h3>
+    <div class="el-nag"><span>Nazwa</span><span>Szer.</span><span>Dł.</span><span>Ile</span><span>Złoż.</span><span></span></div>
+    <div id="elementy"></div>
+    <div class="przyciski"><button class="btn alt mala" id="dodaj">+ Element</button><button class="btn alt mala" id="przyklad">Przykład: spódnica</button></div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="male">Potrzebujesz około</div>
+      <div class="wynik" id="metry">–</div>
+      <p class="male" id="opis"></p>
+    </div>
+    <h3>Ułożenie na tkaninie (szkic)</h3>
+    <svg id="uklad-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <p class="male">Szacunek dla prostokątów: każdy element zajmuje prostokąt z zapasami, nitka prosta wzdłuż belki. Prawdziwe elementy często da się ułożyć ciaśniej. „Złoż.” oznacza krojenie na złożeniu, więc element zajmuje podwójną szerokość.</p>
+  </div>
+</div>
+</section>
+
+<footer>Pracownia · formy do nauki · bez zapasów na szwy</footer>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const r1 = v => Math.round(v * 10) / 10;
+const fmt = v => r1(v).toString().replace('.', ',');
+
+/* ---------- zakładki ---------- */
+function pokaz(t){
+  document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  $('tab-spodnica').classList.toggle('ukryj', t !== 'spodnica');
+  $('tab-zuzycie').classList.toggle('ukryj', t !== 'zuzycie');
+  if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
+}
+document.querySelectorAll('[role=tab]').forEach(b => b.onclick = () => pokaz(b.dataset.tab));
+
+/* ---------- geometria spódnicy (cm, oś y w dół) ---------- */
+function bez(p0, p1, p2, p3, t){
+  const u = 1 - t;
+  return [u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+          u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]];
+}
+function yNaKrzywej(c, x){ // y krzywej talii dla danego x (krzywa monotoniczna w x)
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 40; i++){ const m = (lo + hi) / 2; if (bez(c[0], c[1], c[2], c[3], m)[0] < x) lo = m; else hi = m; }
+  return bez(c[0], c[1], c[2], c[3], (lo + hi) / 2)[1];
+}
+
+function panel(o){ // o: {H, W, S, bok, zaszewki:[{x,w,L}], yc, D, wb, nazwa, srodek}
+  const xs = o.H - o.bok;
+  const talia = [[0, o.yc], [xs * 0.55, o.yc], [xs * 0.85, o.yc + (-1 - o.yc) * 0.35], [xs, -1]];
+  const hb = o.wb + 1;
+  const bokK = [[xs, -1], [xs + (o.H - xs) * 0.45, -1 + hb * 0.18], [o.H, o.wb - hb * 0.45], [o.H, o.wb]];
+  const el = [];
+  // obrys
+  el.push({t:'path', w:0.06, d:[['M', [0, o.D]], ['L', [0, o.yc]], ['C', talia[1], talia[2], talia[3]],
+    ['C', bokK[1], bokK[2], bokK[3]], ['L', [o.H, o.D]], ['L', [0, o.D]]]});
+  // zaszewki
+  o.zaszewki.forEach(z => {
+    const y1 = yNaKrzywej(talia, z.x - z.w / 2), y2 = yNaKrzywej(talia, z.x + z.w / 2), yz = yNaKrzywej(talia, z.x);
+    el.push({t:'path', w:0.04, d:[['M', [z.x - z.w / 2, y1]], ['L', [z.x, yz + z.L]], ['L', [z.x + z.w / 2, y2]]]});
+    el.push({t:'path', w:0.02, dash:[0.3, 0.2], d:[['M', [z.x, yz]], ['L', [z.x, yz + z.L]]]});
+  });
+  // linia bioder
+  el.push({t:'path', w:0.025, dash:[0.6, 0.3], d:[['M', [0, o.wb]], ['L', [o.H, o.wb]]]});
+  el.push({t:'text', x:o.H - 0.4, y:o.wb - 0.4, s:'linia bioder', size:0.42, a:'end'});
+  // kierunek nitki
+  const xn = o.H * 0.5, y1 = o.wb + 6, y2 = o.D - 7;
+  el.push({t:'path', w:0.03, d:[['M', [xn, y1]], ['L', [xn, y2]], ['M', [xn - 0.6, y1 + 1.1]], ['L', [xn, y1]], ['L', [xn + 0.6, y1 + 1.1]],
+    ['M', [xn - 0.6, y2 - 1.1]], ['L', [xn, y2]], ['L', [xn + 0.6, y2 - 1.1]]]});
+  el.push({t:'text', x:xn + 0.8, y:(y1 + y2) / 2, s:'kierunek nitki', size:0.42, rot:-90});
+  // opisy
+  el.push({t:'text', x:o.H / 2, y:o.wb + 3.2, s:o.nazwa, size:1.1, a:'middle', bold:1});
+  el.push({t:'text', x:o.H / 2, y:o.wb + 4.6, s:o.krojenie, size:0.5, a:'middle'});
+  el.push({t:'text', x:-0.5, y:(o.wb + o.D) / 2, s:o.srodek, size:0.42, rot:-90, a:'middle'});
+  el.push({t:'text', x:o.H / 2, y:o.D - 2, s:'bez zapasów na szwy', size:0.42, a:'middle'});
+  return el;
+}
+
+function rozdziel(S, maxBok, ulamek, prog, dl){
+  if (S <= 0) return {bok: 0, zaszewki: []};
+  let bok = Math.min(S * ulamek, maxBok), reszta = S - bok;
+  if (reszta < 0.6){ bok = S; reszta = 0; }
+  const n = reszta === 0 ? 0 : (reszta > prog ? 2 : 1);
+  return {bok, reszta, n, dl};
+}
+
+function spodnica(m){
+  const Hq = (m.ob + m.lb) / 4, Wq = (m.ot + m.lt) / 4;
+  const Hp = Hq + 0.5, Ht = Hq - 0.5, Wp = Wq + 0.5, Wt = Wq - 0.5;
+  const Sp = Hp - Wp, St = Ht - Wt;
+  const rp = rozdziel(Sp, 3, 0.5, 3, [9, 8]);
+  const rt = rozdziel(St, 2.5, 0.4, 3.5, [14, 12.5]);
+  const zas = (r, xs, poz) => r.n === 0 ? [] : r.n === 1
+    ? [{x: xs * poz[0], w: r.reszta, L: r.dl[0]}]
+    : [{x: xs * poz[1], w: r.reszta / 2, L: r.dl[0]}, {x: xs * poz[2], w: r.reszta / 2, L: r.dl[1]}];
+  const xsT = Ht - rt.bok, xsP = Hp - rp.bok;
+  const tyl = panel({H: Ht, bok: rt.bok, zaszewki: zas(rt, xsT, [0.5, 0.33, 0.66]), yc: 1, D: m.dl, wb: m.wb,
+    nazwa: 'TYŁ', krojenie: 'kroić 2× (lewy i prawy)', srodek: 'środek tyłu · szew i zamek'});
+  const przod = panel({H: Hp, bok: rp.bok, zaszewki: zas(rp, xsP, [0.5, 0.36, 0.66]), yc: 0, D: m.dl, wb: m.wb,
+    nazwa: 'PRZÓD', krojenie: 'kroić 1× na złożeniu', srodek: 'środek przodu · złożenie'});
+  // układ: tył po lewej (środek tyłu z lewej), przód lustrzanie po prawej (środek przodu z prawej)
+  const mx = 3, my = 3, gap = 6;
+  const W = mx + Ht + gap + Hp + mx, H = my + m.dl + my + 1;
+  const przes = (el, dx, dy, lustro, szer) => el.map(e => {
+    const f = p => [lustro ? dx + szer - p[0] : dx + p[0], dy + p[1]];
+    if (e.t === 'path') return {...e, d: e.d.map(c => [c[0], ...c.slice(1).map(f)])};
+    const q = f([e.x, e.y]);
+    let a = e.a;
+    if (lustro && !e.rot) a = e.a === 'end' ? 'start' : e.a === 'middle' ? 'middle' : e.a ? e.a : 'end';
+    if (lustro && e.rot) q[0] += e.s && e.s.startsWith('środek') ? 1.0 : -0.4;
+    return {...e, x: q[0], y: q[1], a};
+  });
+  const el = [...przes(tyl, mx, my, false), ...przes(przod, mx + Ht + gap, my, true, Hp)];
+  el.push({t:'text', x:mx, y:1.6, s:`Spódnica prosta · talia ${fmt(m.ot)} · biodra ${fmt(m.ob)} · długość ${fmt(m.dl)} cm · luzy ${fmt(m.lt)}/${fmt(m.lb)} cm`, size:0.5});
+  return {el, W, H, dane: {Hq, Wq, Hp, Ht, Wp, Wt, Sp, St, rp, rt}};
+}
+
+/* ---------- SVG ---------- */
+function esc(s){ return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function doSvg(f, k){ // k: px na cm (podgląd) albo null = jednostki cm
+  const o = [];
+  f.el.forEach(e => {
+    if (e.t === 'path'){
+      const d = e.d.map(c => c[0] + c.slice(1).map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join(' ')).join(' ');
+      o.push(`<path d="${d}" fill="none" stroke="#111" stroke-width="${e.w}" stroke-linecap="round" stroke-linejoin="round"${e.dash ? ` stroke-dasharray="${e.dash.join(' ')}"` : ''}/>`);
+    } else {
+      const anchor = e.a === 'middle' ? 'middle' : e.a === 'end' ? 'end' : 'start';
+      const tr = e.rot ? ` transform="rotate(${e.rot} ${e.x.toFixed(2)} ${e.y.toFixed(2)})"` : '';
+      o.push(`<text x="${e.x.toFixed(2)}" y="${e.y.toFixed(2)}" font-size="${e.size}" font-family="Helvetica, Arial, sans-serif"${e.bold ? ' font-weight="700"' : ''} text-anchor="${anchor}" fill="#111"${tr}>${esc(e.s)}</text>`);
+    }
+  });
+  return o.join('\n');
+}
+function plikSvg(f){
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${f.W.toFixed(2)}cm" height="${f.H.toFixed(2)}cm" viewBox="0 0 ${f.W.toFixed(2)} ${f.H.toFixed(2)}">\n` +
+    `<rect width="100%" height="100%" fill="#fff"/>\n${doSvg(f)}\n</svg>\n`;
+}
+
+/* ---------- PDF (własny, wektorowy, polskie znaki w Helvetice) ---------- */
+const PL = 'ąćęłńśźżĄĆĘŁŃŚŹŻ';
+const PLN = ['aogonek','cacute','eogonek','lslash','nacute','sacute','zacute','zdotaccent','Aogonek','Cacute','Eogonek','Lslash','Nacute','Sacute','Zacute','Zdotaccent'];
+const WIN = {'ó':243, 'Ó':211, '×':215, '–':150, '·':183, '→':45, '…':133, '°':176, '„':132, '”':148};
+function pdfTekst(s){
+  let o = '';
+  for (const ch of s){
+    let c = PL.indexOf(ch);
+    if (c >= 0) c += 128; else if (WIN[ch] !== undefined) c = WIN[ch]; else c = ch.charCodeAt(0);
+    if (c > 255) c = 63;
+    if (c === 40 || c === 41 || c === 92) o += '\\' + String.fromCharCode(c);
+    else if (c < 32 || c > 126) o += '\\' + c.toString(8).padStart(3, '0');
+    else o += String.fromCharCode(c);
+  }
+  return '(' + o + ')';
+}
+function szerTekstu(s, size){ return s.length * size * 0.52; } // przybliżenie dla wyrównania
+function budujPdf(strony){ // strony: tablica strumieni treści (string), A4 pionowo
+  const ob = [];
+  const dodaj = s => { ob.push(s); return ob.length; };
+  const enc = dodaj(`<< /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [128 ${PLN.map(n => '/' + n).join(' ')}] >>`);
+  const f1 = dodaj(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding ${enc} 0 R >>`);
+  const f2 = dodaj(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding ${enc} 0 R >>`);
+  const pagesId = ob.length + 1 + strony.length * 2;
+  const kids = [];
+  strony.forEach(tresc => {
+    const c = dodaj(`<< /Length ${tresc.length} >>\nstream\n${tresc}\nendstream`);
+    kids.push(dodaj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`));
+  });
+  dodaj(`<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`);
+  const cat = dodaj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+  let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+  const off = [];
+  ob.forEach((s, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${s}\nendobj\n`; });
+  const x = out.length;
+  out += `xref\n0 ${ob.length + 1}\n0000000000 65535 f \n` + off.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+  out += `trailer\n<< /Size ${ob.length + 1} /Root ${cat} 0 R >>\nstartxref\n${x}\n%%EOF`;
+  const b = new Uint8Array(out.length);
+  for (let i = 0; i < out.length; i++) b[i] = out.charCodeAt(i) & 255;
+  return new Blob([b], {type: 'application/pdf'});
+}
+
+const PT = 72 / 2.54, A4W = 21, A4H = 29.7, MAR = 1, ZAK = 1;
+function rysujElementy(f, ox, oy){ // ox,oy: przesunięcie w cm (współrzędne strony), y PDF od dołu
+  const P = (x, y) => ((x + ox) * PT).toFixed(2) + ' ' + ((A4H - (y + oy)) * PT).toFixed(2);
+  let s = '';
+  f.el.forEach(e => {
+    if (e.t === 'path'){
+      s += `${(e.w * PT).toFixed(2)} w ${e.dash ? '[' + e.dash.map(v => (v * PT).toFixed(2)).join(' ') + '] 0 d' : '[] 0 d'}\n`;
+      e.d.forEach(c => {
+        if (c[0] === 'M') s += P(...c[1]) + ' m\n';
+        else if (c[0] === 'L') s += P(...c[1]) + ' l\n';
+        else s += P(...c[1]) + ' ' + P(...c[2]) + ' ' + P(...c[3]) + ' c\n';
+      });
+      s += 'S\n';
+    } else {
+      const sz = e.size * PT;
+      let x = e.x;
+      const w = szerTekstu(e.s, e.size);
+      if (!e.rot){ if (e.a === 'middle') x -= w / 2; else if (e.a === 'end') x -= w; }
+      const X = ((x + ox) * PT).toFixed(2), Y = ((A4H - (e.y + oy)) * PT).toFixed(2);
+      if (e.rot){
+        let dy = 0; if (e.a === 'middle') dy = w / 2;
+        const Xr = ((e.x + ox) * PT).toFixed(2), Yr = ((A4H - (e.y + oy + dy)) * PT).toFixed(2);
+        s += `BT /${e.bold ? 'F2' : 'F1'} ${sz.toFixed(2)} Tf 0 1 -1 0 ${Xr} ${Yr} Tm ${pdfTekst(e.s)} Tj ET\n`;
+      } else s += `BT /${e.bold ? 'F2' : 'F1'} ${sz.toFixed(2)} Tf ${X} ${Y} Td ${pdfTekst(e.s)} Tj ET\n`;
+    }
+  });
+  return s;
+}
+function txt(x, y, s, size, bold){ return `BT /${bold ? 'F2' : 'F1'} ${size} Tf ${(x * PT).toFixed(2)} ${((A4H - y) * PT).toFixed(2)} Td ${pdfTekst(s)} Tj ET\n`; }
+function prost(x, y, w, h){ return `${(x * PT).toFixed(2)} ${((A4H - y - h) * PT).toFixed(2)} ${(w * PT).toFixed(2)} ${(h * PT).toFixed(2)} re\n`; }
+
+function pdfFormy(f, m){
+  const pw = A4W - 2 * MAR, ph = A4H - 2 * MAR, sx = pw - ZAK, sy = ph - ZAK;
+  const kol = Math.max(1, Math.ceil((f.W - ZAK) / sx)), wier = Math.max(1, Math.ceil((f.H - ZAK) / sy));
+  const strony = [];
+  // strona 1: instrukcja, kwadrat kontrolny, mapa sklejania
+  let s = '0 0 0 RG 0 0 0 rg\n';
+  s += txt(2, 3, 'Spódnica prosta · forma podstawowa', 18, 1);
+  s += txt(2, 4, `Talia ${fmt(m.ot)} cm · biodra ${fmt(m.ob)} cm · długość ${fmt(m.dl)} cm · wysokość bioder ${fmt(m.wb)} cm · luzy ${fmt(m.lt)} / ${fmt(m.lb)} cm`, 10);
+  s += txt(2, 5.2, 'Forma uproszczona do nauki, bez zapasów na szwy. Sprawdź z prowadzącym przed krojeniem.', 10, 1);
+  s += txt(2, 6.6, '1. Drukuj w skali 100% (bez dopasowania do strony).', 10);
+  s += txt(2, 7.3, '2. Zmierz kwadrat poniżej: musi mieć dokładnie 10 × 10 cm.', 10);
+  s += txt(2, 8.0, `3. Ułóż kartki wg mapy: ${wier} rz. × ${kol} kol. Przerywana linia = brzeg zakładki 1 cm.`, 10);
+  s += txt(2, 8.7, '4. Nakładaj kartkę na poprzednią do linii przerywanej i sklej taśmą.', 10);
+  s += '0.8 w [] 0 d\n' + prost(2, 10, 10, 10) + 'S\n';
+  s += '0.3 w\n' + [1,2,3,4,5,6,7,8,9].map(i => `${((2 + i) * PT).toFixed(2)} ${((A4H - 10) * PT).toFixed(2)} m ${((2 + i) * PT).toFixed(2)} ${((A4H - 10.4) * PT).toFixed(2)} l S\n`).join('');
+  s += txt(4.6, 15.3, 'kwadrat kontrolny 10 × 10 cm', 9);
+  // mapa
+  const mk = 6 / Math.max(kol, wier * 1.4);
+  s += txt(13.5, 10.6, 'Mapa kartek', 10, 1);
+  for (let j = 0; j < wier; j++) for (let i = 0; i < kol; i++){
+    s += '0.5 w\n' + prost(13.5 + i * mk, 11.2 + j * mk * 1.4, mk * 0.95, mk * 1.33) + 'S\n';
+    s += txt(13.5 + i * mk + 0.15, 11.2 + j * mk * 1.4 + 0.6, String.fromCharCode(65 + j) + (i + 1), 8);
+  }
+  s += txt(2, 22, `Razem kartek z formą: ${kol * wier} (+ ta strona).`, 10);
+  strony.push(s);
+  // kafelki
+  for (let j = 0; j < wier; j++) for (let i = 0; i < kol; i++){
+    const id = String.fromCharCode(65 + j) + (i + 1);
+    let c = '0 0 0 RG 0 0 0 rg q\n' + prost(MAR, MAR, pw, ph) + 'W n\n';
+    c += rysujElementy(f, MAR - i * sx, MAR - j * sy);
+    c += 'Q\n';
+    // ramka pola druku i linie zakładki
+    c += '0.4 0.4 0.4 RG 0.3 w [] 0 d\n' + prost(MAR, MAR, pw, ph) + 'S\n';
+    c += '0.7 w [4 3] 0 d\n';
+    if (i < kol - 1) c += `${((MAR + sx) * PT).toFixed(2)} ${((A4H - MAR) * PT).toFixed(2)} m ${((MAR + sx) * PT).toFixed(2)} ${((A4H - MAR - ph) * PT).toFixed(2)} l S\n`;
+    if (j < wier - 1) c += `${(MAR * PT).toFixed(2)} ${((A4H - MAR - sy) * PT).toFixed(2)} m ${((MAR + pw) * PT).toFixed(2)} ${((A4H - MAR - sy) * PT).toFixed(2)} l S\n`;
+    c += '[] 0 d 0.4 0.4 0.4 rg\n';
+    c += txt(MAR + 0.2, A4H - 0.35, `${id} · strona ${strony.length + 1}/${kol * wier + 1} · spódnica prosta · skala 1:1`, 8);
+    if (i < kol - 1) c += txt(MAR + sx + 0.1, MAR + ph / 2, 'dalej: ' + String.fromCharCode(65 + j) + (i + 2), 8);
+    if (j < wier - 1) c += txt(MAR + pw / 2, MAR + sy + 0.6, 'niżej: ' + String.fromCharCode(66 + j) + (i + 1), 8);
+    // mała podziałka 5 cm
+    c += '0 0 0 RG 0.6 w ' + `${((MAR + 0.5) * PT).toFixed(2)} ${((A4H - MAR - ph + 0.5) * PT).toFixed(2)} m ${((MAR + 5.5) * PT).toFixed(2)} ${((A4H - MAR - ph + 0.5) * PT).toFixed(2)} l S\n`;
+    c += '0 0 0 rg\n' + txt(MAR + 0.5, A4H - MAR - 0.7, '5 cm', 7);
+    strony.push(c);
+  }
+  return {blob: budujPdf(strony), kol, wier};
+}
+
+/* ---------- interfejs: spódnica ---------- */
+const POLA = ['ot', 'ob', 'dl', 'wb', 'lt', 'lb'];
+function wym(){ const m = {}; POLA.forEach(k => m[k] = parseFloat(String($(k).value).replace(',', '.')) || 0); return m; }
+let forma = null;
+function odswiez(){
+  const m = wym();
+  try { localStorage.setItem('pracownia-formy', JSON.stringify(m)); } catch (e) {}
+  forma = spodnica(m);
+  const svg = $('rysunek');
+  svg.setAttribute('viewBox', `0 0 ${forma.W.toFixed(2)} ${forma.H.toFixed(2)}`);
+  svg.innerHTML = doSvg(forma);
+  const d = forma.dane;
+  const opZ = r => r.n === 0 ? 'bez zaszewki' : r.n === 1 ? `1 zaszewka ${fmt(r.reszta)} cm, dł. ${r.dl[0]} cm` : `2 zaszewki po ${fmt(r.reszta / 2)} cm, dł. ${r.dl[0]} i ${r.dl[1]} cm`;
+  $('kroki').innerHTML = [
+    `Ćwiartka bioder: (${fmt(m.ob)} + ${fmt(m.lb)}) ÷ 4 = <b>${fmt(d.Hq)}</b> cm. Przód +0,5 = ${fmt(d.Hp)}, tył −0,5 = ${fmt(d.Ht)} (szew boczny przesunięty o 1 cm do tyłu).`,
+    `Ćwiartka talii: (${fmt(m.ot)} + ${fmt(m.lt)}) ÷ 4 = <b>${fmt(d.Wq)}</b> cm. Przód ${fmt(d.Wp)}, tył ${fmt(d.Wt)}.`,
+    `Różnica biodra − talia do zebrania: przód ${fmt(d.Sp)} cm, tył ${fmt(d.St)} cm.`,
+    `Przód: w boku ${fmt(d.rp.bok)} cm, reszta w zaszewkach (${opZ(d.rp)}).`,
+    `Tył: w boku ${fmt(d.rt.bok)} cm, reszta w zaszewkach (${opZ(d.rt)}). Środek tyłu w talii obniżony o 1 cm.`,
+    `Punkt boczny talii podniesiony o 1 cm, łuk boku łączy się z linią bioder na wysokości ${fmt(m.wb)} cm. Od bioder w dół bok prosty.`
+  ].map(t => `<li>${t}</li>`).join('');
+  const ost = [];
+  if (d.Sp <= 0 || d.St <= 0) ost.push('Talia jest szersza niż biodra, więc forma nie ma zaszewek. Sprawdź wymiary.');
+  if (m.ob < m.ot) ost.push('Obwód bioder mniejszy niż talii — to rzadkie, upewnij się, że wymiary są dobrze wpisane.');
+  $('info').textContent = (ost.join(' ') || `Rysunek ${fmt(forma.W)} × ${fmt(forma.H)} cm.`);
+}
+POLA.forEach(k => $(k).addEventListener('input', odswiez));
+try { const z = JSON.parse(localStorage.getItem('pracownia-formy') || 'null'); if (z) POLA.forEach(k => { if (z[k]) $(k).value = z[k]; }); } catch (e) {}
+
+function pobierz(blob, nazwa){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nazwa;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$('pdf').onclick = () => { const p = pdfFormy(forma, wym()); pobierz(p.blob, 'spodnica-prosta-1do1-A4.pdf'); };
+$('svg').onclick = () => pobierz(new Blob([plikSvg(forma)], {type: 'image/svg+xml'}), 'spodnica-prosta-1do1.svg');
+$('dozuz').onclick = () => { wstawSpodnice(); pokaz('zuzycie'); };
+
+/* ---------- zużycie materiału ---------- */
+let elementy = [];
+function wierszEl(e, i){
+  const w = document.createElement('div'); w.className = 'el';
+  w.innerHTML = `<input type="text" value="${esc(e.n)}" aria-label="Nazwa"><input type="number" value="${e.w}" step="0.5" aria-label="Szerokość">` +
+    `<input type="number" value="${e.l}" step="0.5" aria-label="Długość"><input type="number" value="${e.q}" min="1" step="1" aria-label="Ile">` +
+    `<label class="zlo"><input type="checkbox" ${e.f ? 'checked' : ''} aria-label="Na złożeniu"></label><button class="x" aria-label="Usuń">×</button>`;
+  const [n, sw, dl, q] = w.querySelectorAll('input');
+  const zl = w.querySelector('input[type=checkbox]');
+  const akt = () => { elementy[i] = {n: n.value, w: +sw.value || 0, l: +dl.value || 0, q: Math.max(1, Math.round(+q.value || 1)), f: zl.checked}; licz(); };
+  [n, sw, dl, q, zl].forEach(x => x.addEventListener('input', akt));
+  w.querySelector('.x').onclick = () => { elementy.splice(i, 1); rysujListe(); };
+  return w;
+}
+function rysujListe(){ const c = $('elementy'); c.innerHTML = ''; elementy.forEach((e, i) => c.appendChild(wierszEl(e, i))); licz(); }
+$('dodaj').onclick = () => { elementy.push({n: 'Element', w: 30, l: 50, q: 1, f: false}); rysujListe(); };
+function wstawSpodnice(){
+  const m = wym(), d = spodnica(m).dane;
+  elementy = [
+    {n: 'Przód', w: r1(d.Hp), l: m.dl, q: 1, f: true},
+    {n: 'Tył', w: r1(d.Ht), l: m.dl, q: 2, f: false},
+    {n: 'Pasek', w: 6, l: r1(m.ot + m.lt + 3), q: 1, f: false}
+  ];
+  rysujListe();
+}
+$('przyklad').onclick = wstawSpodnice;
+
+function pakuj(belka, zapas, raport){
+  const prost = [];
+  elementy.forEach(e => { for (let k = 0; k < e.q; k++) prost.push({n: e.n, w: (e.f ? 2 * e.w : e.w) + 2 * zapas, l: e.l + 2 * zapas}); });
+  prost.sort((a, b) => b.l - a.l || b.w - a.w);
+  const zaSzerokie = prost.filter(p => p.w > belka);
+  const polki = [];
+  prost.filter(p => p.w <= belka).forEach(p => {
+    let pl = polki.find(q => q.zajete + p.w <= belka && p.l <= q.h);
+    if (!pl){ pl = {h: p.l + raport, zajete: 0, el: []}; polki.push(pl); }
+    p.x = pl.zajete; pl.zajete += p.w; pl.el.push(p);
+  });
+  return {polki, zaSzerokie, dl: polki.reduce((s, p) => s + p.h, 0)};
+}
+function licz(){
+  const belka = +$('belka').value || 140, zapas = +$('zapas').value || 0, raport = +$('raport').value || 0;
+  const kier = +$('kierunek').value || 0, bezp = +$('bezp').value || 0;
+  const w = pakuj(belka, zapas, raport);
+  const cm = w.dl * (1 + kier / 100) * (1 + bezp / 100);
+  const m = Math.ceil(cm / 10) / 10;
+  $('metry').textContent = elementy.length ? fmt(m) + ' m' : '–';
+  let op = elementy.length ? `Ułożenie: ${fmt(w.dl)} cm, w ${w.polki.length} ${w.polki.length === 1 ? 'rzędzie' : 'rzędach'}` : 'Dodaj elementy albo wstaw przykład.';
+  if (elementy.length) op += `${raport ? `, z raportem ${fmt(raport)} cm na rząd` : ''}; + ${kier}% kierunek, + ${bezp}% zapasu, zaokrąglone w górę do 10 cm.`;
+  if (w.zaSzerokie.length) op += ` Uwaga: ${w.zaSzerokie.map(p => p.n).join(', ')} nie mieści się na szerokości belki — podziel element albo zmień ułożenie.`;
+  $('opis').textContent = op;
+  // szkic
+  const H = Math.max(w.dl, 20), sc = 1;
+  const svg = $('uklad-svg');
+  svg.setAttribute('viewBox', `-4 -4 ${belka + 8} ${H + 8}`);
+  let o = `<rect x="0" y="0" width="${belka}" height="${H}" fill="#f4efe8" stroke="#999" stroke-width="0.4"/>`;
+  let y = 0;
+  w.polki.forEach(p => {
+    p.el.forEach(e => {
+      o += `<rect x="${e.x}" y="${y}" width="${e.w}" height="${e.l}" fill="#e9c9cd" stroke="#8a4b53" stroke-width="0.5"/>`;
+      o += `<text x="${e.x + e.w / 2}" y="${y + e.l / 2}" font-size="${Math.min(5, e.w / 5)}" text-anchor="middle" fill="#3a1f22" font-family="Helvetica, Arial, sans-serif">${esc(e.n)}</text>`;
+    });
+    y += p.h;
+  });
+  o += `<text x="${belka / 2}" y="-1" font-size="3" text-anchor="middle" fill="#777" font-family="Helvetica, Arial, sans-serif">szerokość ${belka} cm</text>`;
+  svg.innerHTML = o;
+}
+['belka', 'zapas', 'raport', 'kierunek', 'bezp'].forEach(k => $(k).addEventListener('input', licz));
+
+odswiez();
+wstawSpodnice();
+if (location.hash === '#zuzycie') pokaz('zuzycie');
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>

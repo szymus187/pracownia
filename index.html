@@ -12,24 +12,24 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
-<meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151312" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf0f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1116" media="(prefers-color-scheme: dark)">
 <style>
 :root{
-  --paper:#f6f1ea; --card:#fffdf9; --ink:#1d1a17; --muted:#7a7068; --line:#e4dbcf;
-  --rose:#b4646e; --rose-soft:#f1dfdc; --shadow:0 1px 2px rgba(29,26,23,.05),0 8px 24px rgba(29,26,23,.06);
+  --paper:#fbf0f3; --card:#fffafb; --ink:#2b1922; --muted:#7c5a6b; --line:#f0d6de;
+  --rose:#b03a68; --rose-soft:#f9dde7; --on-rose:#ffffff; --shadow:0 1px 2px rgba(80,20,45,.05),0 8px 24px rgba(120,30,70,.08);
   --serif:"Bodoni 72","Didot","Bodoni MT",Georgia,"Times New Roman",serif;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --paper:#151312; --card:#1f1c1a; --ink:#efe8df; --muted:#a39889; --line:#332e2a;
-    --rose:#d78f98; --rose-soft:#3a2a2b; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+    --paper:#1a1116; --card:#25171e; --ink:#f7e9ef; --muted:#c7a2b3; --line:#42293a;
+    --rose:#f28db4; --rose-soft:#44223a; --on-rose:#2a0d1b; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
   }
 }
 :root[data-theme="dark"]{
-  --paper:#151312; --card:#1f1c1a; --ink:#efe8df; --muted:#a39889; --line:#332e2a;
-  --rose:#d78f98; --rose-soft:#3a2a2b; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  --paper:#1a1116; --card:#25171e; --ink:#f7e9ef; --muted:#c7a2b3; --line:#42293a;
+  --rose:#f28db4; --rose-soft:#44223a; --on-rose:#2a0d1b; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -132,20 +132,24 @@ footer{margin-top:56px;color:var(--muted);font-size:13px;display:flex;justify-co
 </section>
 
 <section>
-  <h2>Nauka <span>w przygotowaniu</span></h2>
+  <h2>Nauka i marka <span>konstrukcja · język · plan</span></h2>
   <div class="grid">
-    <div class="tile soon">
+    <a class="tile" href="formy.html">
       <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M14 10h16l4 36H10zM34 46l4-36h8"/><path class="r" d="M20 18v8"/></svg>
-      <div><b>Formy podstawowe</b><small>Spódnica i góra z wymiarów, druk 1:1 na A4.</small><span class="badge">Wkrótce</span></div>
-    </div>
-    <div class="tile soon">
+      <div><b>Formy podstawowe</b><small>Spódnica prosta z wymiarów, druk 1:1 na A4 i kalkulator materiału.</small></div>
+    </a>
+    <a class="tile" href="slownik.html">
       <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M10 12h16a4 4 0 014 4v30a3 3 0 00-3-3H10zM46 12H34a4 4 0 00-4 4v30a3 3 0 013-3h13z"/><path class="r" d="M15 20h9M15 26h9M35 20h7M35 26h7"/></svg>
-      <div><b>Słownik PL · EN · FR</b><small>Tkaniny, kroje i detale z fiszkami.</small><span class="badge">Wkrótce</span></div>
-    </div>
-    <div class="tile soon">
+      <div><b>Słownik PL · EN · FR</b><small>179 haseł: tkaniny, kroje, detale, szycie. Fiszki.</small></div>
+    </a>
+    <a class="tile" href="plan-30-dni.html">
       <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="9" y="12" width="38" height="34" rx="3"/><path d="M9 21h38M18 8v8M38 8v8"/><path class="r" d="M18 31l4 4 8-8"/></svg>
-      <div><b>Plan na 30 dni</b><small>Codziennie 20–30 minut: od sylwetki do kolekcji.</small><span class="badge">Wkrótce</span></div>
-    </div>
+      <div><b>Plan na 30 dni</b><small>Codziennie 20–30 minut: od sylwetki do kolekcji.</small></div>
+    </a>
+    <a class="tile" href="marka.html">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M10 22l14-12h22v22L32 46z"/><circle class="r" cx="38" cy="18" r="3"/><path class="r" d="M20 30l8 8"/></svg>
+      <div><b>Metki i hangtagi</b><small>Nazwa marki, kolory i krój pisma. PNG do druku.</small></div>
+    </a>
   </div>
 </section>
 

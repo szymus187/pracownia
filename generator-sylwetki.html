@@ -6,18 +6,18 @@
 <title>Generator sylwetki</title>
 <style>
 :root {
-  --bg: #f4f3f0; --panel: #ffffff; --ink: #1f1f24; --muted: #6b6f78; --line: #dcdad4;
-  --accent: #3d6f99; --accent-ink: #ffffff; --paper: #ffffff; --shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.06);
+  --bg: #fbf0f3; --panel: #fffafb; --ink: #2b1922; --muted: #7c5a6b; --line: #f0d6de;
+  --accent: #b03a68; --accent-ink: #ffffff; --paper: #ffffff; --shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.06);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #18191c; --panel: #232428; --ink: #ececef; --muted: #a0a3ab; --line: #34363b;
-    --accent: #7fb0d9; --accent-ink: #10141a; --shadow: none;
+    --bg: #1a1116; --panel: #25171e; --ink: #f7e9ef; --muted: #c7a2b3; --line: #42293a;
+    --accent: #f28db4; --accent-ink: #2a0d1b; --shadow: none;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #18191c; --panel: #232428; --ink: #ececef; --muted: #a0a3ab; --line: #34363b;
-  --accent: #7fb0d9; --accent-ink: #10141a; --shadow: none;
+  --bg: #1a1116; --panel: #25171e; --ink: #f7e9ef; --muted: #c7a2b3; --line: #42293a;
+  --accent: #f28db4; --accent-ink: #2a0d1b; --shadow: none;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -61,8 +61,8 @@ input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
-<meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151312" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf0f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1116" media="(prefers-color-scheme: dark)">
 </head>
 <body>
 <div class="app">
@@ -414,8 +414,8 @@ input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
 <a class="pr-wroc" href="./" aria-label="Wróć do Pracowni">&#8592; Pracownia</a>
 <style>.pr-wroc{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:9999;
 font:600 14px/1 -apple-system,system-ui,sans-serif;padding:11px 16px;border-radius:999px;text-decoration:none;
-background:rgba(29,26,23,.86);color:#f6f1ea;box-shadow:0 4px 18px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-@media (prefers-color-scheme:dark){.pr-wroc{background:rgba(239,232,223,.9);color:#151312}}
+background:rgba(176,58,104,.92);color:#ffffff;box-shadow:0 4px 18px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media (prefers-color-scheme:dark){.pr-wroc{background:rgba(247,233,239,.92);color:#2b1922}}
 @media print{.pr-wroc{display:none}}</style>
 <script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 </body>

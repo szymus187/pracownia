@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan na 30 dni</title>
+<meta name="description" content="30 krótkich zadań rysunkowych: od sylwetki do kolekcji 6 looków.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+.pasek{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.pasek i{display:block;height:100%;background:var(--rose);width:0;transition:width .3s}
+.dni{display:grid;gap:10px}
+.dzien{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;padding:14px 16px;background:var(--card);
+  border:1px solid var(--line);border-radius:16px}
+.dzien.dzis{border-color:var(--rose);box-shadow:var(--shadow)}
+.dzien.zrobione{opacity:.62}
+.dzien label{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--rose-soft);cursor:pointer}
+.nr{font:400 22px/1 var(--serif);color:var(--rose)}
+.dzien h3{margin:0 0 2px;font-size:17px}
+.dzien p{margin:4px 0 0}
+.czas{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.pliki{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pliki span{font:600 12px/1 var(--sans);padding:6px 8px;border-radius:8px;background:var(--paper);border:1px solid var(--line)}
+.tydz{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="wroc" href="./">&#8592; Pracownia</a><span class="eyebrow">20–30 minut dziennie</span></div>
+<h1>Plan na <i>30 dni</i></h1>
+<p class="lead">Od sylwetki, przez ubrania i tkaniny, do małej kolekcji z 6 looków. Pliki z zadań są w aplikacji Pliki: Na moim iPadzie › Procreate › Pakiet. Odhaczone dni zapisują się na tym iPadzie.</p>
+<div class="card">
+  <div class="male" id="stan"></div>
+  <div class="pasek"><i id="pasek"></i></div>
+  <div class="przyciski" style="margin-bottom:0"><a class="btn mala" href="#" id="idz">Przejdź do dzisiejszego zadania</a><button class="btn alt mala" id="reset">Wyczyść postęp</button></div>
+</div>
+<div id="plan"></div>
+<footer>Pracownia · plan nauki · możesz robić dni w swoim tempie, kolejność ma znaczenie bardziej niż kalendarz</footer>
+</div>
+<script>
+'use strict';
+const T = [
+ {t:'Tydzień 1 · Sylwetka', d:[
+  ['Pierwszy szablon w Procreate', 'Zaimportuj szablon-sylwetka-przod.psd. Na warstwie „Ubranie” obrysuj sylwetkę trzy razy, za każdym razem trochę szybciej. Na koniec ukryj warstwę „Sylwetka” i zobacz, co zostało.', ['6-procreate']],
+  ['Proporcje 9 głów', 'Na pustym płótnie zaznacz 9 równych odcinków i narysuj sylwetkę z pamięci. Potem połóż na nią PNG z siatką i zaznacz kolorem, gdzie się rozjechało.', ['1-sylwetka']],
+  ['Tył i bok', 'Obrysuj szablon tyłu i boku. Kolorem zaznacz linie ramion, talii i bioder. Sprawdź, że w obu widokach są na tej samej wysokości.', ['6-procreate']],
+  ['Linia równowagi', 'Weź pozę „chód” z siatką. Narysuj linię równowagi od dołka szyi do stopy, na której stoi postać, oraz pochylenie ramion i bioder. Odrysuj pozę dwa razy.', ['7-pozy']],
+  ['Dłonie i stopy', 'Dziesięć szybkich szkiców dłoni i stóp jako prostych brył, po 2 minuty. Bez detali, liczy się kształt i kierunek.', []],
+  ['Różne figury', 'Ta sama prosta sukienka na trzech figurach: petite, plus size i wysokiej. Zwróć uwagę, gdzie tkanina się napina, a gdzie zostaje luz.', ['7-pozy']],
+  ['Sprawdzian tygodnia', 'Narysuj sylwetkę od zera w 10 minut bez szablonu. Potem nałóż szablon i porównaj. Zapisz dwie rzeczy, które już wychodzą.', ['6-procreate']]
+ ]},
+ {t:'Tydzień 2 · Ubrania i rysunek techniczny', d:[
+  ['T-shirt na płasko', 'Przerysuj rysunek techniczny T-shirtu, przód i tył. Potem zmień dekolt i długość rękawa i narysuj swoją wersję.', ['8-flaty']],
+  ['Trzy spódnice', 'Spódnica ołówkowa, rozkloszowana i plisowana na sylwetce. Zobacz, jak każda zachowuje się w biodrach i na dole.', ['6-procreate', '8-flaty']],
+  ['Spodnie i dżinsy', 'Rysunek techniczny spodni prostych i dżinsów: karczek, rozporek, 5 kieszeni, nity. Przód i tył.', ['8-flaty', '9-pedzle']],
+  ['Koszula', 'Koszula na płasko: stójka, kołnierz, listwa, mankiety, karczek z tyłu. Potem ta sama koszula na sylwetce.', ['8-flaty']],
+  ['Miksowanie detali', 'Z arkuszy detali wybierz 3 kołnierze i 3 rękawy i zaprojektuj z nich 3 bluzki.', ['8-flaty']],
+  ['Żakiet i ściegi', 'Żakiet z klapą i kieszeniami z patką. Szwy dorysuj pędzlem Stebnówka albo Stebnówka podwójna.', ['8-flaty', '9-pedzle']],
+  ['Pierwsza karta techniczna', 'Wybierz jeden projekt z tygodnia i wypełnij kartę techniczną: rysunek przód i tył, wymiary, materiały, szwy.', ['4-szablony']]
+ ]},
+ {t:'Tydzień 3 · Kolor i tkaniny', d:[
+  ['Warianty kolorystyczne', 'Pokoloruj jedną sukienkę w trzech wariantach z gotowych palet w Procreate.', ['5-palety']],
+  ['Skóra i cień', 'Pokoloruj sylwetkę paletą „Kolory skóry”. Dodaj jedną warstwę cienia w trybie Mnożenie.', ['5-palety', '10-tkaniny']],
+  ['Denim', 'Kurtka albo spódnica dżinsowa: tekstura denimu przez maskę przycinającą i kontrastowa stebnówka podwójna.', ['10-tkaniny', '9-pedzle']],
+  ['Dzianina', 'Sweter z warkoczem: tekstura warkocza, ściągacze na dole i w mankietach.', ['10-tkaniny']],
+  ['Satyna', 'Sukienka z satyny. Blaski ostre i jasne, cienie miękkie. Zajrzyj do ściągi renderowania tkanin.', ['10-tkaniny']],
+  ['Przezroczystość', 'Spódnica z tiulu albo szyfonu: krycie warstwy 30–50%, pod spodem widoczne nogi.', ['10-tkaniny']],
+  ['Wzór na ubraniu', 'Wybierz wzór (grochy, kratka, paski) i połóż go na spódnicy. Dopasuj skalę do wielkości sylwetki.', ['2-wzory']]
+ ]},
+ {t:'Tydzień 4 · Mała kolekcja', d:[
+  ['Moodboard', 'Plansza moodboardu: 8–12 obrazów i jedna myśl przewodnia. Paletę wyciągnij narzędziem „Paleta ze zdjęcia”.', ['4-szablony']],
+  ['12 miniaturek', 'Dwanaście małych sylwetek, po 2–3 minuty każda. Różne pomysły, bez poprawiania.', ['1-sylwetka']],
+  ['Wybór 6 looków', 'Wybierz 6 miniaturek, które pasują do siebie. Ujednolić paletę i tkaniny, żeby wyglądały jak jedna kolekcja.', []],
+  ['Look 1 i 2', 'Dwa looki w kolorze, z tkaninami i detalami.', ['6-procreate', '10-tkaniny']],
+  ['Look 3 i 4', 'Kolejne dwa looki. Pilnuj, żeby proporcje i paleta zgadzały się z pierwszymi.', ['6-procreate']],
+  ['Look 5 i 6', 'Ostatnie dwa looki. Na koniec ustaw wszystkie sześć obok siebie i popraw to, co odstaje.', ['6-procreate']],
+  ['Plansza kolekcji', 'Złóż kolekcję na planszy A3 albo w narzędziu „Zestawienie kolekcji”.', ['4-szablony']]
+ ]},
+ {t:'Finał', d:[
+  ['Rysunki techniczne kolekcji', 'Do każdego z 6 looków dorysuj rysunek techniczny przodu i tyłu.', ['8-flaty']],
+  ['Prezentacja', 'Karta techniczna ulubionego looku, eksport PDF i plansza kolekcji. Zapisz trzy rzeczy, które umiesz teraz, a miesiąc temu jeszcze nie.', ['4-szablony']]
+ ]}
+];
+const $ = id => document.getElementById(id);
+const KLUCZ = 'pracownia-plan30';
+let zrob = {};
+try { zrob = JSON.parse(localStorage.getItem(KLUCZ) || '{}'); } catch (e) {}
+const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(zrob)); } catch (e) {} };
+function rysuj(){
+  let n = 0, html = '';
+  T.forEach(w => {
+    html += `<h2 class="tydz">${w.t}</h2><div class="dni">`;
+    w.d.forEach(d => {
+      n++;
+      html += `<article class="dzien" id="d${n}" data-n="${n}"><label><input type="checkbox" data-n="${n}" aria-label="Dzień ${n} zrobiony"></label>` +
+        `<div><div class="czas">Dzień <span class="nr">${n}</span> · 20–30 min</div><h3>${d[0]}</h3><p>${d[1]}</p>` +
+        (d[2].length ? `<div class="pliki">${d[2].map(p => `<span>${p}</span>`).join('')}</div>` : '') + `</div></article>`;
+    });
+    html += '</div>';
+  });
+  $('plan').innerHTML = html;
+  document.querySelectorAll('input[type=checkbox]').forEach(c => {
+    c.checked = !!zrob[c.dataset.n];
+    c.onchange = () => { if (c.checked) zrob[c.dataset.n] = 1; else delete zrob[c.dataset.n]; zapisz(); stan(); };
+  });
+  stan();
+}
+function stan(){
+  const ile = Object.keys(zrob).length;
+  let dzis = 0;
+  document.querySelectorAll('.dzien').forEach(a => {
+    const n = +a.dataset.n, z = !!zrob[n];
+    a.classList.toggle('zrobione', z);
+    a.classList.remove('dzis');
+    if (!z && !dzis) dzis = n;
+  });
+  if (dzis) $('d' + dzis).classList.add('dzis');
+  $('stan').textContent = ile === 30 ? 'Wszystkie 30 dni zrobione. Gratulacje!' : `Zrobione: ${ile} z 30 · następny: dzień ${dzis}`;
+  $('pasek').style.width = (ile / 30 * 100) + '%';
+  $('idz').href = '#d' + (dzis || 30);
+}
+$('reset').onclick = () => { zrob = {}; zapisz(); rysuj(); };
+rysuj();
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Metki i hangtagi</title>
+<meta name="description" content="Wpisz nazwę marki, wybierz kolory i krój pisma, pobierz metkę i hangtag w PNG do druku.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+.podglady{display:grid;gap:18px;grid-template-columns:1fr}
+@media (min-width:640px){.podglady{grid-template-columns:1.4fr 1fr 1fr}}
+.podglady figure{margin:0;display:grid;gap:8px;justify-items:center}
+.podglady canvas{width:100%;height:auto;border-radius:6px;box-shadow:var(--shadow);background:#fff}
+.podglady figcaption{font-size:13px;color:var(--muted);text-align:center}
+.kolory{display:flex;gap:16px;flex-wrap:wrap}
+.kolory label{display:flex;align-items:center;gap:8px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="wroc" href="./">&#8592; Pracownia</a><span class="eyebrow">Marka</span></div>
+<h1>Metki i <i>hangtagi</i></h1>
+<p class="lead">Wpisz nazwę marki, wybierz dwa kolory i krój pisma. Pliki PNG są liczone na 300 dpi: metka 5 × 2 cm, hangtag 5 × 9 cm. Przy druku albo w drukarni podaj właśnie ten wymiar.</p>
+<div class="uklad">
+  <div class="card">
+    <div class="pola" style="grid-template-columns:1fr">
+      <label class="pole"><span>Nazwa marki</span><input type="text" id="nazwa" value="NAZWA MARKI" maxlength="28"></label>
+      <label class="pole"><span>Hasło (opcjonalnie)</span><input type="text" id="haslo" value="atelier · handmade" maxlength="40"></label>
+      <label class="pole"><span>Krój pisma</span><select id="kroj">
+        <option value="didot">Elegancki szeryfowy (Didot)</option>
+        <option value="bask">Klasyczny szeryfowy (Baskerville)</option>
+        <option value="futura">Geometryczny (Futura)</option>
+        <option value="avenir">Nowoczesny (Avenir)</option>
+        <option value="pisany">Pisany odręcznie</option>
+      </select></label>
+    </div>
+    <h3>Kolory</h3>
+    <div class="kolory">
+      <label><input type="color" id="k1" value="#f7d6e0"> Tło</label>
+      <label><input type="color" id="k2" value="#4a1530"> Napis</label>
+    </div>
+    <h3>Odstęp liter</h3>
+    <input type="range" id="odstep" min="0" max="40" value="18" style="width:100%;accent-color:var(--rose)" aria-label="Odstęp liter">
+    <div class="przyciski">
+      <button class="btn" data-pobierz="metka">Pobierz metkę</button>
+      <button class="btn alt" data-pobierz="przod">Hangtag przód</button>
+      <button class="btn alt" data-pobierz="tyl">Hangtag tył</button>
+    </div>
+    <p class="male">Metka ma po 0,5 cm zapasu z każdej strony na podwinięcie (linie przerywane). Na tył hangtagu wpiszesz ręcznie rozmiar, skład i cenę. Kroje pisma zależą od urządzenia; na iPadzie wszystkie z listy są dostępne.</p>
+  </div>
+  <div class="podglady">
+    <figure><canvas id="metka" width="591" height="236"></canvas><figcaption>Metka wszywana 5 × 2 cm</figcaption></figure>
+    <figure><canvas id="przod" width="591" height="1063"></canvas><figcaption>Hangtag przód 5 × 9 cm</figcaption></figure>
+    <figure><canvas id="tyl" width="591" height="1063"></canvas><figcaption>Hangtag tył</figcaption></figure>
+  </div>
+</div>
+<footer>Pracownia · szablony marki</footer>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const KROJE = {
+  didot: '"Bodoni 72", Didot, "Bodoni MT", Georgia, serif',
+  bask: 'Baskerville, "Baskerville Old Face", Georgia, serif',
+  futura: 'Futura, "Century Gothic", "Trebuchet MS", sans-serif',
+  avenir: '"Avenir Next", Avenir, "Segoe UI", sans-serif',
+  pisany: '"Snell Roundhand", "Segoe Script", "Brush Script MT", cursive'
+};
+const MM = 300 / 25.4; // px na mm przy 300 dpi
+function napis(ctx, s, x, y, px, ruch, odstep, kolor, waga){
+  ctx.font = `${waga || 400} ${px}px ${ruch}`;
+  ctx.fillStyle = kolor; ctx.textBaseline = 'middle';
+  const sp = odstep * px / 100;
+  const znaki = [...s];
+  const w = znaki.reduce((a, c) => a + ctx.measureText(c).width, 0) + sp * (znaki.length - 1);
+  let cx = x - w / 2;
+  znaki.forEach(c => { ctx.fillText(c, cx, y); cx += ctx.measureText(c).width + sp; });
+  return w;
+}
+function dopasuj(ctx, s, ruch, odstep, maxW, start){
+  let px = start;
+  while (px > 8){
+    ctx.font = `400 ${px}px ${ruch}`;
+    const w = [...s].reduce((a, c) => a + ctx.measureText(c).width, 0) + odstep * px / 100 * (s.length - 1);
+    if (w <= maxW) break;
+    px -= 2;
+  }
+  return px;
+}
+function rysuj(){
+  const nazwa = $('nazwa').value.trim() || 'NAZWA MARKI', haslo = $('haslo').value.trim();
+  const ruch = KROJE[$('kroj').value], k1 = $('k1').value, k2 = $('k2').value, od = +$('odstep').value;
+  try { localStorage.setItem('pracownia-marka', JSON.stringify({nazwa, haslo, kroj: $('kroj').value, k1, k2, od})); } catch (e) {}
+  // metka
+  let c = $('metka'), x = c.getContext('2d');
+  x.fillStyle = k1; x.fillRect(0, 0, c.width, c.height);
+  x.strokeStyle = k2; x.globalAlpha = .35; x.setLineDash([10, 8]); x.lineWidth = 2;
+  [5 * MM, c.width - 5 * MM].forEach(px => { x.beginPath(); x.moveTo(px, 0); x.lineTo(px, c.height); x.stroke(); });
+  x.setLineDash([]); x.globalAlpha = 1;
+  let px = dopasuj(x, nazwa, ruch, od, c.width - 16 * MM, haslo ? 78 : 92);
+  napis(x, nazwa, c.width / 2, haslo ? c.height * .42 : c.height / 2, px, ruch, od, k2);
+  if (haslo) napis(x, haslo, c.width / 2, c.height * .76, 26, ruch, 8, k2);
+  // hangtag przód
+  c = $('przod'); x = c.getContext('2d');
+  x.fillStyle = k1; x.fillRect(0, 0, c.width, c.height);
+  x.strokeStyle = k2; x.lineWidth = 3; x.globalAlpha = .5; x.strokeRect(3 * MM, 3 * MM, c.width - 6 * MM, c.height - 6 * MM); x.globalAlpha = 1;
+  x.beginPath(); x.arc(c.width / 2, 9 * MM, 2.5 * MM, 0, Math.PI * 2); x.fillStyle = '#ffffff'; x.fill(); x.lineWidth = 2; x.strokeStyle = k2; x.stroke();
+  px = dopasuj(x, nazwa, ruch, od, c.width - 12 * MM, 110);
+  napis(x, nazwa, c.width / 2, c.height * .5, px, ruch, od, k2);
+  x.fillStyle = k2; x.fillRect(c.width / 2 - 8 * MM, c.height * .5 + px * .8, 16 * MM, 2);
+  if (haslo) napis(x, haslo, c.width / 2, c.height * .5 + px * .8 + 50, 30, ruch, 8, k2);
+  // hangtag tył
+  c = $('tyl'); x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+  x.beginPath(); x.arc(c.width / 2, 9 * MM, 2.5 * MM, 0, Math.PI * 2); x.strokeStyle = '#999'; x.lineWidth = 2; x.stroke();
+  const sans = '-apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
+  ['ROZMIAR', 'SKŁAD', 'KOLOR', 'CENA'].forEach((p, i) => {
+    const y = 26 * MM + i * 13 * MM;
+    x.font = `600 26px ${sans}`; x.fillStyle = k2; x.textBaseline = 'alphabetic'; x.fillText(p, 6 * MM, y);
+    x.fillStyle = '#bbb'; x.fillRect(6 * MM, y + 7 * MM, c.width - 12 * MM, 2);
+  });
+  x.fillStyle = k1; x.fillRect(0, c.height - 14 * MM, c.width, 14 * MM);
+  px = dopasuj(x, nazwa, ruch, od, c.width - 14 * MM, 46);
+  napis(x, nazwa, c.width / 2, c.height - 7 * MM, px, ruch, od, k2);
+}
+['nazwa', 'haslo', 'kroj', 'k1', 'k2', 'odstep'].forEach(id => $(id).addEventListener('input', rysuj));
+try {
+  const z = JSON.parse(localStorage.getItem('pracownia-marka') || 'null');
+  if (z){ $('nazwa').value = z.nazwa; $('haslo').value = z.haslo; $('kroj').value = z.kroj; $('k1').value = z.k1; $('k2').value = z.k2; $('odstep').value = z.od; }
+} catch (e) {}
+document.querySelectorAll('[data-pobierz]').forEach(b => b.onclick = () => {
+  const id = b.dataset.pobierz, plik = {metka: 'metka-5x2cm', przod: 'hangtag-przod-5x9cm', tyl: 'hangtag-tyl-5x9cm'}[id];
+  $(id).toBlob(bl => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = plik + '.png';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, 'image/png');
+});
+rysuj();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(rysuj);
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Słownik mody</title>
+<meta name="description" content="Słownik mody polsko-angielsko-francuski z fiszkami.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+.filtry{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filtry input[type=search]{flex:1 1 260px}
+.filtry select{flex:0 1 220px}
+.lista td:first-child{font-weight:600}
+.lista td.fr{color:var(--rose)}
+.lista .kat{font-size:12px;color:var(--muted)}
+.fiszka{min-height:280px;display:grid;place-items:center;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.fiszka .pl{font:400 clamp(30px,6vw,46px)/1.1 var(--serif)}
+.fiszka .odp{margin-top:18px;display:grid;gap:6px;font-size:19px}
+.fiszka .odp .fr{color:var(--rose);font-weight:600}
+.fiszka .podp{margin-top:16px;font-size:13px;color:var(--muted)}
+.pasek{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.pasek i{display:block;height:100%;background:var(--rose);width:0}
+.znam{color:var(--ok);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="wroc" href="./">&#8592; Pracownia</a><span class="eyebrow">PL · EN · FR</span></div>
+<h1>Słownik <i>mody</i></h1>
+<p class="lead">Tkaniny, kroje, detale, szycie i zwroty z kart technicznych po polsku, angielsku i francusku. Przy francuskich rzeczownikach jest rodzajnik, bo od niego zależy reszta zdania.</p>
+
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="lista">Lista</button>
+  <button role="tab" aria-selected="false" data-tab="fiszki">Fiszki</button>
+</div>
+
+<div class="filtry">
+  <input type="search" id="szukaj" placeholder="Szukaj po polsku, angielsku lub francusku" aria-label="Szukaj">
+  <select id="kat" aria-label="Kategoria"></select>
+</div>
+
+<section id="tab-lista">
+  <div class="card" style="padding:6px 12px">
+    <table class="lista"><thead><tr><th>Polski</th><th>English</th><th>Français</th></tr></thead><tbody id="wiersze"></tbody></table>
+  </div>
+  <p class="male" id="ile"></p>
+</section>
+
+<section id="tab-fiszki" class="ukryj">
+  <div class="male" id="postep"></div>
+  <div class="pasek"><i id="pasek"></i></div>
+  <div class="card fiszka" id="fiszka" role="button" tabindex="0" aria-live="polite"></div>
+  <div class="przyciski">
+    <button class="btn alt" id="jeszcze">Jeszcze raz</button>
+    <button class="btn" id="umiem">Umiem</button>
+    <button class="btn alt mala" id="tylkoNowe" aria-pressed="true">Tylko nieopanowane</button>
+    <button class="btn alt mala" id="reset">Zacznij od nowa</button>
+  </div>
+  <p class="male">Dotknij karty, żeby zobaczyć tłumaczenie. „Umiem” zapisuje słowo na tym iPadzie; w trybie „Tylko nieopanowane” już nie wraca.</p>
+</section>
+
+<footer>(m) rodzaj męski · (f) rodzaj żeński · (pl) liczba mnoga · adj. przymiotnik</footer>
+</div>
+
+<script>
+'use strict';
+// [polski, english, français, kategoria]
+const S = [
+// Tkaniny i surowce
+['bawełna','cotton','le coton','Tkaniny'],
+['len','linen','le lin','Tkaniny'],
+['wełna','wool','la laine','Tkaniny'],
+['jedwab','silk','la soie','Tkaniny'],
+['kaszmir','cashmere','le cachemire','Tkaniny'],
+['wiskoza','viscose','la viscose','Tkaniny'],
+['poliester','polyester','le polyester','Tkaniny'],
+['elastan','elastane, spandex','l’élasthanne (m)','Tkaniny'],
+['tkanina','fabric','le tissu','Tkaniny'],
+['dzianina','knit fabric, knitwear','la maille','Tkaniny'],
+['dżersej','jersey','le jersey','Tkaniny'],
+['denim','denim','le denim','Tkaniny'],
+['szyfon','chiffon','la mousseline','Tkaniny'],
+['satyna','satin','le satin','Tkaniny'],
+['aksamit','velvet','le velours','Tkaniny'],
+['sztruks','corduroy','le velours côtelé','Tkaniny'],
+['tweed','tweed','le tweed','Tkaniny'],
+['tiul','tulle','le tulle','Tkaniny'],
+['koronka','lace','la dentelle','Tkaniny'],
+['organza','organza','l’organza (m)','Tkaniny'],
+['krepa','crepe','le crêpe','Tkaniny'],
+['tafta','taffeta','le taffetas','Tkaniny'],
+['gabardyna','gabardine','la gabardine','Tkaniny'],
+['flanela','flannel','la flanelle','Tkaniny'],
+['popelina','poplin','la popeline','Tkaniny'],
+['polar','fleece','la laine polaire','Tkaniny'],
+['skóra','leather','le cuir','Tkaniny'],
+['zamsz','suede','le daim','Tkaniny'],
+['filc','felt','le feutre','Tkaniny'],
+['płótno na prototyp','toile (UK calico, US muslin)','la toile','Tkaniny'],
+['podszewka','lining','la doublure','Tkaniny'],
+['flizelina','interfacing','l’entoilage (m)','Tkaniny'],
+['watolina','wadding, batting','la ouate','Tkaniny'],
+['splot','weave','l’armure (f)','Tkaniny'],
+['splot skośny','twill','le sergé','Tkaniny'],
+['prążek (ściągacz)','rib','la côte','Tkaniny'],
+// Ubrania i kroje
+['sukienka','dress','la robe','Ubrania i kroje'],
+['spódnica','skirt','la jupe','Ubrania i kroje'],
+['spódnica ołówkowa','pencil skirt','la jupe crayon','Ubrania i kroje'],
+['spódnica rozkloszowana','flared skirt','la jupe évasée','Ubrania i kroje'],
+['spódnica plisowana','pleated skirt','la jupe plissée','Ubrania i kroje'],
+['spodnie','trousers, pants','le pantalon','Ubrania i kroje'],
+['dżinsy','jeans','le jean','Ubrania i kroje'],
+['szorty','shorts','le short','Ubrania i kroje'],
+['koszula','shirt','la chemise','Ubrania i kroje'],
+['bluzka koszulowa','blouse','le chemisier','Ubrania i kroje'],
+['T-shirt','T-shirt','le tee-shirt','Ubrania i kroje'],
+['top na ramiączkach','camisole','le caraco','Ubrania i kroje'],
+['sweter','sweater, jumper','le pull','Ubrania i kroje'],
+['kardigan','cardigan','le cardigan','Ubrania i kroje'],
+['bluza z kapturem','hoodie','le sweat à capuche','Ubrania i kroje'],
+['żakiet','jacket (tailored)','la veste','Ubrania i kroje'],
+['marynarka','blazer','le blazer','Ubrania i kroje'],
+['płaszcz','coat','le manteau','Ubrania i kroje'],
+['trencz','trench coat','le trench','Ubrania i kroje'],
+['kurtka','jacket (casual)','le blouson','Ubrania i kroje'],
+['kamizelka','waistcoat, vest','le gilet','Ubrania i kroje'],
+['kombinezon','jumpsuit','la combinaison','Ubrania i kroje'],
+['garnitur','suit','le costume','Ubrania i kroje'],
+['kostium damski','women’s suit','le tailleur','Ubrania i kroje'],
+['gorset','corset','le corset','Ubrania i kroje'],
+['body','bodysuit','le body','Ubrania i kroje'],
+['suknia wieczorowa','evening gown','la robe du soir','Ubrania i kroje'],
+['sukienka koszulowa','shirt dress','la robe chemise','Ubrania i kroje'],
+['dopasowany','fitted','ajusté(e) adj.','Ubrania i kroje'],
+['luźny, oversize','loose, oversized','ample adj.','Ubrania i kroje'],
+['rozkloszowany','flared','évasé(e) adj.','Ubrania i kroje'],
+['taliowany','waisted','cintré(e) adj.','Ubrania i kroje'],
+['prosty (krój)','straight','droit(e) adj.','Ubrania i kroje'],
+// Detale
+['kołnierz','collar','le col','Detale'],
+['stójka','stand collar, mandarin collar','le col officier','Detale'],
+['kołnierz szalowy','shawl collar','le col châle','Detale'],
+['klapa (żakietu)','lapel','le revers','Detale'],
+['rękaw','sleeve','la manche','Detale'],
+['mankiet','cuff','le poignet','Detale'],
+['rękaw raglanowy','raglan sleeve','la manche raglan','Detale'],
+['rękaw bufiasty','puff sleeve','la manche bouffante','Detale'],
+['dekolt, podkrój szyi','neckline','l’encolure (f)','Detale'],
+['dekolt w serek','V-neck','le col en V','Detale'],
+['dekolt łódka','boat neck','l’encolure bateau (f)','Detale'],
+['golf','turtleneck, polo neck','le col roulé','Detale'],
+['kieszeń','pocket','la poche','Detale'],
+['kieszeń nakładana','patch pocket','la poche plaquée','Detale'],
+['kieszeń z wypustką','welt pocket','la poche passepoilée','Detale'],
+['patka kieszeni','pocket flap','le rabat','Detale'],
+['zamek błyskawiczny','zip, zipper','la fermeture éclair','Detale'],
+['zamek kryty','invisible zip','la fermeture invisible','Detale'],
+['guzik','button','le bouton','Detale'],
+['dziurka na guzik','buttonhole','la boutonnière','Detale'],
+['napa','snap, press stud','le bouton-pression','Detale'],
+['haftka','hook and eye','l’agrafe (f)','Detale'],
+['listwa zapięcia','button placket','la patte de boutonnage','Detale'],
+['karczek','yoke','l’empiècement (m)','Detale'],
+['pasek w talii','waistband','la ceinture','Detale'],
+['szlufka','belt loop','le passant','Detale'],
+['kaptur','hood','la capuche','Detale'],
+['falbana','ruffle, flounce','le volant','Detale'],
+['plisa, fałda','pleat','le pli','Detale'],
+['zakładka odwrócona','inverted pleat','le pli creux','Detale'],
+['marszczenie','gathers','les fronces (f, pl)','Detale'],
+['rozcięcie','slit, vent','la fente','Detale'],
+['lamówka','bias binding','le biais','Detale'],
+['wypustka','piping','le passepoil','Detale'],
+['tunel ze sznurkiem','drawstring','le cordon de serrage','Detale'],
+['ramiączko','strap','la bretelle','Detale'],
+// Szycie i konstrukcja
+['forma podstawowa','block, sloper','le patron de base','Szycie i konstrukcja'],
+['wykrój','pattern','le patron','Szycie i konstrukcja'],
+['zaszewka','dart','la pince','Szycie i konstrukcja'],
+['szew','seam','la couture','Szycie i konstrukcja'],
+['zapas na szew','seam allowance','la valeur de couture','Szycie i konstrukcja'],
+['ścieg','stitch','le point','Szycie i konstrukcja'],
+['stebnówka','topstitching','la surpiqûre','Szycie i konstrukcja'],
+['fastryga','basting, tacking','le bâti','Szycie i konstrukcja'],
+['obrzucanie (overlock)','overlocking, serging','le surjet','Szycie i konstrukcja'],
+['podłożenie dołu','hem','l’ourlet (m)','Szycie i konstrukcja'],
+['odszycie','facing','la parementure','Szycie i konstrukcja'],
+['kierunek nitki prostej','grain line','le droit-fil','Szycie i konstrukcja'],
+['krój po skosie','bias cut','la coupe en biais','Szycie i konstrukcja'],
+['złożenie (tkaniny)','fold','la pliure','Szycie i konstrukcja'],
+['brzeg fabryczny','selvedge','la lisière','Szycie i konstrukcja'],
+['linia talii','waistline','la ligne de taille','Szycie i konstrukcja'],
+['linia bioder','hip line','la ligne de hanches','Szycie i konstrukcja'],
+['linia biustu','bust line','la ligne de poitrine','Szycie i konstrukcja'],
+['środek przodu','centre front','le milieu devant','Szycie i konstrukcja'],
+['środek tyłu','centre back','le milieu dos','Szycie i konstrukcja'],
+['przód','front','le devant','Szycie i konstrukcja'],
+['tył','back','le dos','Szycie i konstrukcja'],
+['szew boczny','side seam','la couture de côté','Szycie i konstrukcja'],
+['szew ramieniowy','shoulder seam','la couture d’épaule','Szycie i konstrukcja'],
+['podkrój pachy','armhole','l’emmanchure (f)','Szycie i konstrukcja'],
+['główka rękawa','sleeve head, sleeve cap','la tête de manche','Szycie i konstrukcja'],
+['luz konstrukcyjny','ease','l’aisance (f)','Szycie i konstrukcja'],
+['przymiarka','fitting','l’essayage (m)','Szycie i konstrukcja'],
+['stopniowanie rozmiarów','grading','la gradation','Szycie i konstrukcja'],
+['nacięcia montażowe','notches','les crans (m, pl)','Szycie i konstrukcja'],
+['prasowanie','pressing','le repassage','Szycie i konstrukcja'],
+['maszyna do szycia','sewing machine','la machine à coudre','Szycie i konstrukcja'],
+['nożyce krawieckie','dressmaking shears','les ciseaux de couture (m, pl)','Szycie i konstrukcja'],
+['centymetr krawiecki','tape measure','le mètre ruban','Szycie i konstrukcja'],
+['kreda krawiecka','tailor’s chalk','la craie de tailleur','Szycie i konstrukcja'],
+['szpilki','pins','les épingles (f, pl)','Szycie i konstrukcja'],
+['naparstek','thimble','le dé à coudre','Szycie i konstrukcja'],
+// Karta techniczna i praca
+['karta techniczna','tech pack, technical sheet','la fiche technique','Karta techniczna'],
+['rysunek techniczny (płaski)','flat, technical drawing','le dessin technique','Karta techniczna'],
+['tabela wymiarów','measurement chart','le tableau des mesures','Karta techniczna'],
+['rozmiar','size','la taille','Karta techniczna'],
+['rozmiar wzorcowy','base size, sample size','la taille de base','Karta techniczna'],
+['tolerancja','tolerance','la tolérance','Karta techniczna'],
+['skład surowcowy','fibre content, composition','la composition','Karta techniczna'],
+['dodatki krawieckie','trims, notions','les fournitures (f, pl)','Karta techniczna'],
+['etykieta','label','l’étiquette (f)','Karta techniczna'],
+['metka z rozmiarem','size label','l’étiquette de taille (f)','Karta techniczna'],
+['instrukcja konserwacji','care instructions','les instructions d’entretien (f, pl)','Karta techniczna'],
+['obwód biustu','bust circumference','le tour de poitrine','Karta techniczna'],
+['obwód talii','waist circumference','le tour de taille','Karta techniczna'],
+['obwód bioder','hip circumference','le tour de hanches','Karta techniczna'],
+['wysokość bioder','hip depth','la hauteur de hanches','Karta techniczna'],
+['długość rękawa','sleeve length','la longueur de manche','Karta techniczna'],
+['długość całkowita','total length','la longueur totale','Karta techniczna'],
+['szerokość ramion','across shoulders','la carrure','Karta techniczna'],
+['pomiar, wymiar','measurement','la mesure','Karta techniczna'],
+['próbka tkaniny','fabric swatch','l’échantillon de tissu (m)','Karta techniczna'],
+['wariant kolorystyczny','colourway','le coloris','Karta techniczna'],
+['nadruk','print','l’imprimé (m)','Karta techniczna'],
+['haft','embroidery','la broderie','Karta techniczna'],
+['kolekcja','collection','la collection','Karta techniczna'],
+['wiosna-lato','spring/summer (SS)','le printemps-été','Karta techniczna'],
+['jesień-zima','autumn/winter (AW)','l’automne-hiver (m)','Karta techniczna'],
+['moodboard','moodboard','la planche d’inspiration','Karta techniczna'],
+['paleta kolorów','colour palette','la palette de couleurs','Karta techniczna'],
+['sylwetka do rysowania (croquis)','croquis, fashion figure','le croquis de mode','Karta techniczna'],
+['ilustracja modowa','fashion illustration','l’illustration de mode (f)','Karta techniczna'],
+['projektant, projektantka','fashion designer','le, la styliste','Karta techniczna'],
+['konstruktor, konstruktorka','pattern maker','le, la modéliste','Karta techniczna'],
+['krawcowa','dressmaker, seamstress','la couturière','Karta techniczna'],
+['pracownia krawiecka','sewing workroom','l’atelier de couture (m)','Karta techniczna'],
+['pokaz mody','fashion show','le défilé de mode','Karta techniczna'],
+['wybieg','runway, catwalk','le podium','Karta techniczna'],
+['lookbook','lookbook','le lookbook','Karta techniczna']
+];
+const $ = id => document.getElementById(id);
+const KLUCZ = 'pracownia-slownik-umiem';
+let umiem = new Set();
+try { umiem = new Set(JSON.parse(localStorage.getItem(KLUCZ) || '[]')); } catch (e) {}
+const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify([...umiem])); } catch (e) {} };
+const kats = [...new Set(S.map(s => s[3]))];
+$('kat').innerHTML = '<option value="">Wszystkie kategorie</option>' + kats.map(k => `<option>${k}</option>`).join('');
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
+function wybrane(){
+  const q = norm($('szukaj').value.trim()), k = $('kat').value;
+  return S.map((s, i) => ({s, i})).filter(o => (!k || o.s[3] === k) && (!q || norm(o.s.slice(0, 3).join(' ')).includes(q)));
+}
+function lista(){
+  const w = wybrane();
+  $('wiersze').innerHTML = w.map(o => `<tr><td>${o.s[0]}${umiem.has(o.i) ? ' <span class="znam" title="opanowane">✓</span>' : ''}<div class="kat">${o.s[3]}</div></td><td>${o.s[1]}</td><td class="fr">${o.s[2]}</td></tr>`).join('');
+  $('ile').textContent = `${w.length} z ${S.length} haseł · opanowane: ${umiem.size}`;
+}
+let tylkoNowe = true, talia = [], poz = 0, odkryta = false;
+function tasuj(){
+  talia = wybrane().filter(o => !tylkoNowe || !umiem.has(o.i)).map(o => o.i);
+  for (let i = talia.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [talia[i], talia[j]] = [talia[j], talia[i]]; }
+  poz = 0; odkryta = false; karta();
+}
+function karta(){
+  const zakres = wybrane().length;
+  const opan = wybrane().filter(o => umiem.has(o.i)).length;
+  $('postep').textContent = `Opanowane w tym zakresie: ${opan} z ${zakres}`;
+  $('pasek').style.width = (zakres ? opan / zakres * 100 : 0) + '%';
+  const f = $('fiszka');
+  if (!talia.length || poz >= talia.length){
+    f.innerHTML = `<div><div class="pl">Brawo!</div><div class="podp">${talia.length ? 'Koniec talii.' : 'Wszystko w tym zakresie opanowane.'} Dotknij, żeby przetasować.</div></div>`;
+    return;
+  }
+  const s = S[talia[poz]];
+  f.innerHTML = `<div><div class="pl">${s[0]}</div>${odkryta ? `<div class="odp"><div>${s[1]}</div><div class="fr">${s[2]}</div></div>` : '<div class="podp">dotknij, żeby odkryć</div>'}<div class="podp">${s[3]} · ${poz + 1}/${talia.length}</div></div>`;
+}
+$('fiszka').onclick = () => { if (!talia.length || poz >= talia.length) return tasuj(); odkryta = !odkryta; karta(); };
+$('fiszka').onkeydown = e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); $('fiszka').click(); } };
+$('umiem').onclick = () => { if (poz < talia.length){ umiem.add(talia[poz]); zapisz(); poz++; odkryta = false; karta(); lista(); } };
+$('jeszcze').onclick = () => { if (poz < talia.length){ talia.push(talia[poz]); poz++; odkryta = false; karta(); } };
+$('tylkoNowe').onclick = e => { tylkoNowe = !tylkoNowe; e.currentTarget.setAttribute('aria-pressed', tylkoNowe); e.currentTarget.textContent = tylkoNowe ? 'Tylko nieopanowane' : 'Wszystkie słowa'; tasuj(); };
+$('reset').onclick = () => { umiem.clear(); zapisz(); lista(); tasuj(); };
+['szukaj', 'kat'].forEach(id => $(id).addEventListener('input', () => { lista(); tasuj(); }));
+function pokaz(t){
+  document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  $('tab-lista').classList.toggle('ukryj', t !== 'lista');
+  $('tab-fiszki').classList.toggle('ukryj', t !== 'fiszki');
+  history.replaceState(null, '', '#' + t);
+}
+document.querySelectorAll('[role=tab]').forEach(b => b.onclick = () => pokaz(b.dataset.tab));
+lista(); tasuj();
+if (location.hash === '#fiszki') pokaz('fiszki');
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
