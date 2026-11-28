@@ -4,107 +4,284 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Generator sylwetki</title>
-<style>
-:root {
-  --bg: #fbf0f3; --panel: #fffafb; --ink: #2b1922; --muted: #7c5a6b; --line: #f0d6de;
-  --accent: #b03a68; --accent-ink: #ffffff; --paper: #ffffff; --shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.06);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #1a1116; --panel: #25171e; --ink: #f7e9ef; --muted: #c7a2b3; --line: #42293a;
-    --accent: #f28db4; --accent-ink: #2a0d1b; --shadow: none;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #1a1116; --panel: #25171e; --ink: #f7e9ef; --muted: #c7a2b3; --line: #42293a;
-  --accent: #f28db4; --accent-ink: #2a0d1b; --shadow: none;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body {
-  background: var(--bg); color: var(--ink);
-  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  -webkit-text-size-adjust: 100%;
-}
-.app { display: grid; grid-template-columns: 340px 1fr; gap: 20px; padding: 20px; min-height: 100vh; }
-.panel { background: var(--panel); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); align-self: start; position: sticky; top: 20px; }
-h1 { font-size: 20px; margin: 0 0 4px; }
-.sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
-.seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 18px; }
-.seg button { border: 0; background: transparent; color: var(--ink); padding: 11px 0; font: inherit; font-size: 15px; }
-.seg button + button { border-left: 1px solid var(--line); }
-.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.field { margin-bottom: 14px; }
-.field label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
-.field output { color: var(--muted); font-variant-numeric: tabular-nums; }
-input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
-.check { display: flex; align-items: center; gap: 10px; font-size: 15px; margin: 4px 0 18px; }
-.check input { width: 22px; height: 22px; accent-color: var(--accent); }
-.btns { display: grid; gap: 8px; }
-.btn { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 10px; padding: 12px; font: inherit; font-size: 15px; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-.btn:disabled { opacity: .5; }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.note { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
-.stage { display: flex; justify-content: center; align-items: flex-start; }
-.paper { background: var(--paper); width: min(100%, calc((100vh - 40px) * 0.7071)); aspect-ratio: 210 / 297; border-radius: 4px; box-shadow: var(--shadow); }
-.paper svg { width: 100%; height: 100%; display: block; }
-@media (max-width: 820px) {
-  .app { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
-  .panel { position: static; }
-  .paper { width: 100%; }
-}
-</style>
+<meta name="description" content="Sylwetka techniczna (croquis) do rysowania ubrań: A4, 300 dpi, przezroczyste tło, do Procreate i Affinity.">
+<link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
-<meta name="theme-color" content="#fbf0f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1a1116" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* Tylko układ narzędzia. Kolory, kroje i przyciski pochodzą z pracownia.css. */
+:root{
+  --kartka:#ffffff; /* kartka A4 to podgląd wydruku: biała także w trybie ciemnym */
+  --m:16px;         /* margines i odstęp */
+  --wys:calc(100dvh - 2 * var(--m) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --szer:calc(100vw - 2 * var(--m) - env(safe-area-inset-left) - env(safe-area-inset-right));
+  /* szerokość pola kartki: pionowe A4 na pełną wysokość, ale zostaw miejsce na panel(e) */
+  --papW:min(calc(var(--wys) * 0.7071), calc(var(--szer) - var(--m) - 340px));
+}
+body{min-height:100dvh}
+.app{display:grid;grid-template-columns:var(--papW) minmax(0,1fr);gap:var(--m);padding:var(--m);height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.app{grid-template-rows:auto minmax(0,1fr)}
+.lewa,.prawa{display:flex;flex-direction:column;gap:var(--m);min-height:0}
+.lewa{grid-column:1;grid-row:1 / 3}.ph{grid-column:2;grid-row:1}.prawa{grid-column:2;grid-row:2}
+
+/* pole kartki: stały rozmiar pionowego A4, więc zmiana zestawu nie przesuwa paneli */
+.stage{flex:none;width:var(--papW);height:calc(var(--papW) * 1.4142);display:flex;align-items:center;justify-content:center}
+.paper{background:var(--kartka);border:1px solid var(--nitka);border-radius:4px;box-shadow:var(--cien-1);width:100%;aspect-ratio:210/297}
+.paper.poziomo{aspect-ratio:297/210}
+.paper svg{width:100%;height:100%;display:block}
+
+/* karty z ustawieniami: nie wyższe niż ekran, przewijają się w środku */
+.panel{min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 0}
+.panel > :first-child{margin-top:0}
+.panel-a{padding-bottom:16px}
+.panel > .blok:first-child{padding-top:0}
+.ph{flex:none;padding:0 4px}
+.ph .top{margin:-8px 0 0}
+.ph h1{font:400 34px/1.05 var(--szeryf);margin:0 0 6px}
+.ph p{margin:0;font-size:var(--t-s)}
+
+
+.blok{padding:12px 0 0}
+.blok + .blok{margin-top:4px}
+.etyk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+
+/* zakładki trybu */
+.panel .tabs{margin:0 0 10px}
+.panel .tabs button{min-height:44px;font-size:var(--t-s)}
+
+/* presety i ulubione */
+.presety{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.presety .btn{min-height:40px;padding:0 14px}
+.presety .btn[aria-pressed="true"]{background:var(--atrament);color:var(--papier);border-color:var(--atrament)}
+.ulub{display:inline-flex;align-items:center}
+.ulub .btn.alt{border-top-right-radius:0;border-bottom-right-radius:0;padding-right:10px}
+.ulub .usun{min-height:40px;min-width:44px;padding:0;border:1px solid var(--nitka-mocna);border-left:0;
+  border-radius:0 var(--r-pill) var(--r-pill) 0;background:var(--biel);color:var(--atrament-2);font:400 20px/1 var(--bezszeryf);cursor:pointer}
+.ulub .usun:hover{background:var(--tiul);color:var(--fuksja)}
+.ulub .btn[aria-pressed="true"] + .usun{background:var(--atrament);color:var(--papier);border-color:var(--atrament)}
+.akcje{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px}
+.akcje .btn{padding:0 12px}
+.ulub-form{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin:4px 0 8px}
+.ulub-form input{min-height:44px}
+.ulub-form[hidden]{display:none}
+
+/* suwak z krokami − / + */
+.cecha{margin:0 0 4px}
+.cecha .suwak>span{min-height:20px}
+.cecha output{white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:2px 0 2px 8px}
+.krokowy{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}
+.krok.btn{width:44px;min-width:44px;padding:0;font-size:24px;font-weight:400;touch-action:manipulation}
+
+/* wymiary */
+.panel .pola{grid-template-columns:1fr 1fr;gap:8px 12px}
+.panel .pole input{min-height:44px;padding:8px 12px}
+.panel .pole{align-content:end}
+
+/* przełączniki */
+.panel .seg{display:flex}
+.panel .seg button{min-height:44px;padding:0 12px}
+.rzad{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rzad .seg{flex:1 1 auto}
+.panel .seg button[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:var(--t-s);line-height:1.25;cursor:pointer}
+.check input{flex:none}
+.opcje{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-top:4px}
+.opcje .check{gap:10px}
+
+/* instrukcja */
+details{border-top:1px solid var(--nitka);margin-top:8px}
+summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:500 var(--t-s)/1.2 var(--bezszeryf);color:var(--fuksja)}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin:0 4px 0 2px;transition:transform var(--ruch-szybki)}
+details[open] summary::before{transform:rotate(45deg)}
+summary:focus-visible{border-radius:var(--r-s)}
+details ol{margin:0 0 8px;padding-left:20px}
+details li{margin:2px 0}
+details p{margin:0 0 10px}
+
+/* eksport przyklejony do dołu panelu */
+.eksport{position:sticky;bottom:0;z-index:2;background:var(--biel);margin:10px -20px 0;padding:12px 20px 16px;border-top:1px solid var(--nitka);
+  display:grid;gap:8px}
+.eksport .btn{width:100%;padding:0 12px}
+#share{white-space:normal;line-height:1.15;text-align:center;padding:6px 16px}
+.eksport .rzad2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eksport .rzad2 .btn{font-size:var(--t-s)}
+.wiersz{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;column-gap:8px}
+.wiersz .etyk{margin:0}.wiersz .eyebrow{line-height:1.25}
+.panel-b .cecha.suwak{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;column-gap:8px}
+.panel-b .cecha.suwak>span{flex-direction:column;align-items:flex-start;gap:2px}
+.panel-b .cecha.suwak>span label{font:500 var(--t-s)/1.25 var(--bezszeryf);color:var(--atrament-2)}
+.panel-b .cecha output{padding:0;font-size:var(--t-xs)}
+.eksport .btn[aria-busy="true"]{cursor:progress;opacity:.7}
+.inne{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 2px;margin:-2px 0 -6px}
+.inne:not(:has(> :not([hidden]))){display:none}
+.inne .male{margin:0 2px 0 10px}
+.eksport .aplikacje{display:contents}
+.eksport .inne .btn{width:auto;padding:0 8px}
+/* komunikat u góry: na dole zasłaniałby przyciski zapisu */
+.toast{top:calc(12px + env(safe-area-inset-top));bottom:auto;transform:translate(-50%,-16px)}
+.toast.blad{background:var(--blad);color:var(--biel)}
+
+/* iPad poziomo: kartka | proporcje | widok i plik; nagłówek nad panelami */
+@media (min-width:700px) and (orientation:landscape){
+  :root{--papW:min(calc(var(--wys) * 0.7071), calc(var(--szer) - 3 * var(--m) - 2 * 270px))}
+  .app{grid-template-columns:var(--papW) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .lewa,.prawa{display:contents}
+  .stage{grid-column:1;grid-row:1 / 3;align-self:start}
+  .ph{grid-column:2 / 4;grid-row:1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-items:end}
+  .ph .top{grid-column:1 / -1}
+  .ph h1{white-space:nowrap;margin:0}
+  .ph p{font-size:var(--t-xs);line-height:1.4;padding-bottom:3px}
+  .panel{align-self:start}
+  .panel-a{grid-column:2;grid-row:2}
+  .panel-b{grid-column:3;grid-row:2}
+  .panel{padding-left:18px;padding-right:18px}
+  .wiersz{display:block}.wiersz .etyk{margin:0 0 6px}
+  .panel-b .cecha.suwak{display:block}.panel-b .cecha.suwak>span{flex-direction:row;align-items:baseline}.panel-b .cecha output{font-size:var(--t-s)}
+  .eksport{margin-left:-18px !important;margin-right:-18px !important;padding-left:18px !important;padding-right:18px !important}
+}
+[hidden]{display:none !important}
+
+/* telefon (poza celem): jedna kolumna, nic nie wychodzi */
+@media (max-width:699px){
+  .app{grid-template-columns:minmax(0,1fr);height:auto}
+  .lewa,.prawa{display:contents}
+  .ph{order:1}.stage{order:2;width:100%;height:auto}.panel-a{order:3}.panel-b{order:4}
+  .panel{max-height:none;overflow:visible}
+  .eksport{position:static}
+}@media print{
+  .panel,.ph{display:none}
+  .app{display:block;padding:0}
+  .paper{border:0;box-shadow:none;width:100%}
+}
+</style>
 </head>
 <body>
 <div class="app">
-  <aside class="panel">
+  <header class="ph">
+    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
     <h1>Generator sylwetki</h1>
-    <p class="sub">Sylwetka techniczna do rysowania ubrań. Format A4, 2480 × 3508 px.</p>
-    <div class="seg" role="group" aria-label="Widok">
-      <button type="button" data-view="front">Przód</button>
-      <button type="button" data-view="back">Tył</button>
-      <button type="button" data-view="side">Bok</button>
-    </div>
-    <div class="field"><label for="heads">Liczba głów <output id="o-heads"></output></label>
-      <input id="heads" type="range" min="8" max="10" step="0.1"></div>
-    <div class="field"><label for="shoulders">Szerokość ramion <output id="o-shoulders"></output></label>
-      <input id="shoulders" type="range" min="0.8" max="1.25" step="0.01"></div>
-    <div class="field"><label for="waist">Szerokość talii <output id="o-waist"></output></label>
-      <input id="waist" type="range" min="0.75" max="1.35" step="0.01"></div>
-    <div class="field"><label for="hips">Szerokość bioder <output id="o-hips"></output></label>
-      <input id="hips" type="range" min="0.8" max="1.3" step="0.01"></div>
-    <div class="field"><label for="legs">Długość nóg <output id="o-legs"></output></label>
-      <input id="legs" type="range" min="0.9" max="1.1" step="0.01"></div>
-    <div class="field"><label for="stroke">Grubość linii <output id="o-stroke"></output></label>
-      <input id="stroke" type="range" min="2" max="14" step="1"></div>
-    <label class="check"><input id="grid" type="checkbox"> Siatka głów i linie pomocnicze</label>
-    <div class="btns">
-      <button class="btn primary" id="share" type="button" hidden>Zapisz lub udostępnij PNG</button>
-      <div class="row2">
-        <button class="btn" id="png" type="button">Pobierz PNG</button>
-        <button class="btn" id="svg" type="button">Pobierz SVG</button>
+    <p class="male">Sylwetka techniczna do rysowania ubrań. A4, 300 dpi, przezroczyste tło.</p>
+  </header>
+ <div class="lewa">
+  <main class="stage"><div class="paper" id="paper" role="img" aria-label="Podgląd sylwetki na kartce A4"></div></main>
+  <aside class="panel card panel-b" aria-label="Widok i plik">
+      <section class="blok wiersz">
+        <div class="etyk"><span class="eyebrow" id="l-widok">Widok</span></div>
+        <div class="seg" role="group" aria-labelledby="l-widok" aria-label="Widok sylwetki">
+          <button type="button" data-view="front">Przód</button><button type="button" data-view="back">Tył</button><button type="button" data-view="side">Bok</button>
+        </div>
+      </section>
+
+      <section class="blok wiersz">
+        <div class="etyk"><span class="eyebrow" id="l-zestaw">Sylwetek na kartce</span></div>
+        <div class="seg" role="group" aria-labelledby="l-zestaw">
+          <button type="button" data-set="1" aria-label="Jedna sylwetka">1</button><button type="button" data-set="3" aria-label="Trzy sylwetki obok siebie">3</button><button type="button" data-set="5" aria-label="Pięć sylwetek obok siebie">5</button><button type="button" data-set="3w" aria-label="Przód, bok i tył tej samej sylwetki">3 widoki</button>
+        </div>
+      </section>
+
+      <section class="blok">
+        <div class="cecha suwak"><span><label for="stroke">Linia</label><output id="o-stroke" for="stroke" title="Stuknij dwa razy, aby przywrócić"></output></span>
+          <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="stroke" data-step="-1" aria-label="Cieńsza linia">−</button>
+          <input id="stroke" type="range" min="2" max="14" step="1"><button class="btn alt mala krok" type="button" data-k="stroke" data-step="1" aria-label="Grubsza linia">+</button></div></div>
+        <div class="opcje">
+          <label class="check"><input id="grid" type="checkbox"> Siatka na ekranie</label>
+          <label class="check"><input id="gridExport" type="checkbox"> Siatka w pliku</label>
+          <label class="check" title="Plik z linią w 35% krycia, gotowy podkład do odrysowania"><input id="trace" type="checkbox"> Jasna linia w pliku</label>
+          <label class="check" title="Plik na białym tle, do druku"><input id="white" type="checkbox"> Białe tło w pliku</label>
+          <label class="check" id="flip-l"><input id="flip" type="checkbox"> Profil w lewo</label>
+        </div>
+        <details class="male" id="jak">
+          <summary>Jak użyć w Procreate</summary>
+          <ol>
+            <li>Zapisz PNG do Zdjęć.</li>
+            <li>W Procreate: Czynności (klucz), Dodaj, Wstaw zdjęcie.</li>
+            <li>Zmniejsz krycie warstwy do około 30% i zablokuj ją. Albo zaznacz „Jasna linia w pliku”, wtedy nie musisz zmieniać krycia.</li>
+            <li>Rysuj ubranie na nowej warstwie powyżej.</li>
+          </ol>
+          <p>Płótno A4 300 dpi (2480 × 3508 px) pasuje 1:1. Kilka sylwetek trafia na A4 poziomo (3508 × 2480 px). Stuknij dwa razy w wartość przy suwaku, żeby ją przywrócić. Strona działa bez internetu.</p>
+        </details>
+      </section>
+
+      <div class="eksport" id="eksport">
+        <button class="btn" id="share" type="button" hidden>Wyślij do Procreate lub Affinity</button>
+        <div class="rzad2" id="rzad-pobierz">
+          <button class="btn alt" id="png" type="button">Pobierz PNG</button>
+          <button class="btn alt" id="svg" type="button">Pobierz SVG</button>
+        </div>
+        <div class="inne">
+          <button class="btn cichy mala" id="kopiuj" type="button" hidden>Kopiuj PNG</button>
+          <span class="male" id="apl-l" hidden>Otwórz:</span>
+          <div class="przyciski aplikacje" id="aplikacje" data-aplikacje="procreate,designer,photo" hidden></div>
+        </div>
       </div>
-      <button class="btn" id="reset" type="button">Przywróć 9 głów</button>
-    </div>
-    <p class="note">PNG ma przezroczyste tło: w Procreate wstaw go jako osobną warstwę, zmniejsz krycie i rysuj ubranie na warstwie powyżej. Strona działa bez internetu.</p>
   </aside>
-  <main class="stage"><div class="paper" id="paper"></div></main>
+ </div>
+ <div class="prawa">
+
+    <aside class="panel card panel-a" aria-label="Proporcje sylwetki">
+      <section class="blok" aria-label="Proporcje">
+        <div class="tabs" role="tablist" aria-label="Sposób ustawiania proporcji">
+          <button type="button" role="tab" id="tab-suwaki" aria-controls="tryb-suwaki" data-mode="suwaki">Suwaki</button>
+          <button type="button" role="tab" id="tab-wymiary" aria-controls="tryb-wymiary" data-mode="wymiary">Z wymiarów</button>
+        </div>
+
+        <div class="presety" id="presety" role="group" aria-label="Gotowe proporcje"></div>
+        <div class="akcje" id="akcje">
+          <button class="btn alt mala" id="ulub-dodaj" type="button">Zapisz jako ulubione</button>
+          <button class="btn cichy mala" id="reset" type="button">Domyślne proporcje</button>
+        </div>
+        <form class="ulub-form" id="ulub-form" hidden>
+          <input type="text" id="ulub-nazwa" maxlength="24" placeholder="Nazwa, np. Kolekcja zima" aria-label="Nazwa ulubionych proporcji" autocomplete="off">
+          <button class="btn mala" type="submit">Zapisz</button>
+          <button class="btn cichy mala" type="button" id="ulub-anuluj">Anuluj</button>
+        </form>
+
+        <div id="tryb-suwaki" role="tabpanel" aria-labelledby="tab-suwaki">
+          <div class="cecha suwak"><span><label for="heads">Wzrost w głowach</label><output id="o-heads" for="heads" title="Stuknij dwa razy, aby przywrócić"></output></span>
+            <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="heads" data-step="-1" aria-label="Mniej głów">−</button>
+            <input id="heads" type="range" min="8" max="10" step="0.1"><button class="btn alt mala krok" type="button" data-k="heads" data-step="1" aria-label="Więcej głów">+</button></div></div>
+          <div class="cecha suwak"><span><label for="shoulders">Ramiona</label><output id="o-shoulders" for="shoulders" title="Stuknij dwa razy, aby przywrócić"></output></span>
+            <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="shoulders" data-step="-1" aria-label="Węższe ramiona">−</button>
+            <input id="shoulders" type="range" min="0.8" max="1.25" step="0.01"><button class="btn alt mala krok" type="button" data-k="shoulders" data-step="1" aria-label="Szersze ramiona">+</button></div></div>
+          <div class="cecha suwak"><span><label for="waist">Talia</label><output id="o-waist" for="waist" title="Stuknij dwa razy, aby przywrócić"></output></span>
+            <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="waist" data-step="-1" aria-label="Węższa talia">−</button>
+            <input id="waist" type="range" min="0.75" max="1.35" step="0.01"><button class="btn alt mala krok" type="button" data-k="waist" data-step="1" aria-label="Szersza talia">+</button></div></div>
+          <div class="cecha suwak"><span><label for="hips">Biodra</label><output id="o-hips" for="hips" title="Stuknij dwa razy, aby przywrócić"></output></span>
+            <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="hips" data-step="-1" aria-label="Węższe biodra">−</button>
+            <input id="hips" type="range" min="0.8" max="1.3" step="0.01"><button class="btn alt mala krok" type="button" data-k="hips" data-step="1" aria-label="Szersze biodra">+</button></div></div>
+          <div class="cecha suwak"><span><label for="legs">Długość nóg</label><output id="o-legs" for="legs" title="Stuknij dwa razy, aby przywrócić"></output></span>
+            <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="legs" data-step="-1" aria-label="Krótsze nogi">−</button>
+            <input id="legs" type="range" min="0.9" max="1.1" step="0.01"><button class="btn alt mala krok" type="button" data-k="legs" data-step="1" aria-label="Dłuższe nogi">+</button></div></div>
+        </div>
+
+        <div id="tryb-wymiary" role="tabpanel" aria-labelledby="tab-wymiary" hidden>
+          <div class="pola" id="pola-wymiary"></div>
+          <p class="male" style="margin:8px 0 6px">Wpisz w centymetrach. Obwody orientacyjnie zmieniają szerokości rysunku, biust liczy się sam. Prawdziwa sylwetka ma około 7,5 głowy, więc liczbę głów wybierasz stylem:</p>
+          <div class="seg" role="group" aria-label="Styl sylwetki" id="styl-glow">
+            <button type="button" data-heads="8">8 głów</button><button type="button" data-heads="9">9 głów</button><button type="button" data-heads="10">10 głów</button>
+          </div>
+          <div class="akcje" style="margin-top:8px"><button class="btn alt mala" type="button" id="z-pomiarow" hidden>Wczytaj z Pomiarów</button></div>
+        </div>
+      </section>
+    </aside>
+ </div>
 </div>
+<div class="toast" id="status" role="status" aria-live="polite"></div>
+
 <script>
 /* Sylwetka techniczna – parametryczny rysunek SVG (wspólny dla plików i generatora). */
 (function (root) {
   'use strict';
 
   var PAGE_W = 2480, PAGE_H = 3508, TOP = 230, BOTTOM = 270;
+  var LINEUP_W = 3508, LINEUP_H = 2480, LINEUP_MARGIN = 110;
   var B_SH = 1.45, B_CR = 4.1, B_N = 9; // bazowe poziomy: ramiona, krok, wysokość (w głowach)
 
   var LANDMARKS = [
@@ -112,6 +289,7 @@ input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
     ['krok', 4.1], ['kolana', 6.0], ['kostki', 8.55]
   ];
   var VIEW_NAMES = { front: 'przód', back: 'tył', side: 'bok' };
+  var FONT = 'font-family="Helvetica, Arial, sans-serif"';
 
   function P(x, y, t, c) { return { x: x, y: y, t: t || 'b', c: !!c }; }
 
@@ -191,9 +369,12 @@ input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
     return keys[keys.length - 1][1];
   }
 
+  var RANGES = { heads: [8, 10], shoulders: [0.8, 1.25], waist: [0.75, 1.35], hips: [0.8, 1.3], legs: [0.9, 1.1], stroke: [2, 14] };
+
   function normalize(o) {
     o = o || {};
     function num(v, d, lo, hi) { v = +v; if (!isFinite(v)) v = d; return Math.min(hi, Math.max(lo, v)); }
+    function col(v, d) { return typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v) ? v : d; }
     return {
       view: VIEW_NAMES[o.view] ? o.view : 'front',
       grid: o.grid !== false,
@@ -203,8 +384,17 @@ input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
       hips: num(o.hips, 1, 0.8, 1.3),
       legs: num(o.legs, 1, 0.9, 1.1),
       stroke: num(o.stroke, 6, 2, 14),
-      color: o.color || '#1f1f24',
-      title: o.title !== false
+      color: col(o.color, '#1f1f24'),
+      title: o.title !== false,
+      flip: !!o.flip,                                  // profil patrzy w lewo
+      opacity: num(o.opacity, 1, 0.05, 1),             // jasna linia do odrysowania
+      background: col(o.background, null),             // np. '#ffffff' do druku
+      idSuffix: typeof o.idSuffix === 'string' ? o.idSuffix.replace(/[^\w-]/g, '') : '',
+      labelScale: num(o.labelScale, 1, 0.5, 3),        // większe etykiety tylko w podglądzie
+      guideSoft: col(o.guideSoft, '#EFC9D8'),          // linie głów
+      guide: col(o.guide, '#D9789E'),                  // oś i punkty orientacyjne
+      label: col(o.label, '#B9798F'),                  // numery głów, podpis
+      labelStrong: col(o.labelStrong, '#B0125B')       // nazwy punktów
     };
   }
 
@@ -262,48 +452,56 @@ input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
   }
 
   function shape(map, pts, closed) { return smooth(pts.map(map.pt), closed); }
+  function opAttr(o) { return o.opacity < 1 ? ' opacity="' + o.opacity + '"' : ''; }
+  function headsText(n) {
+    var r = Math.round(n * 10) / 10;
+    return String(r).replace('.', ',') + (r % 1 ? ' głowy' : ' głów');
+  }
 
   function gridSVG(o, map) {
-    var u = map.u, cx = map.cx, s = [];
+    var u = map.u, cx = map.cx, s = [], k = o.labelScale;
     var x0 = f(cx - 1.75 * u), x1 = f(cx + 1.75 * u);
-    s.push('<g id="siatka" fill="none">');
+    s.push('<g id="siatka" fill="none"' + opAttr(o) + '>');
     for (var i = 0; i <= Math.floor(map.N + 1e-6); i++) {
       var y = f(TOP + i * u);
-      s.push('<line x1="' + x0 + '" y1="' + y + '" x2="' + x1 + '" y2="' + y + '" stroke="#c5ccd6" stroke-width="2"/>');
+      s.push('<line x1="' + x0 + '" y1="' + y + '" x2="' + x1 + '" y2="' + y + '" stroke="' + o.guideSoft + '" stroke-width="2"/>');
       if (i < map.N) {
-        s.push('<text x="' + f(cx + 1.9 * u) + '" y="' + f(TOP + (i + 0.5) * u + 14) + '" font-size="40" fill="#9aa4b2" stroke="none" font-family="Helvetica, Arial, sans-serif">' + (i + 1) + '</text>');
+        s.push('<text x="' + f(cx + 1.9 * u) + '" y="' + f(TOP + (i + 0.5) * u + 14 * k) + '" font-size="' + f(40 * k) + '" fill="' + o.label + '" stroke="none" ' + FONT + '>' + (i + 1) + '</text>');
       }
     }
     var bottom = TOP + map.N * u;
     if (Math.abs(map.N - Math.round(map.N)) > 1e-6) {
-      s.push('<line x1="' + x0 + '" y1="' + f(bottom) + '" x2="' + x1 + '" y2="' + f(bottom) + '" stroke="#c5ccd6" stroke-width="2"/>');
+      s.push('<line x1="' + x0 + '" y1="' + f(bottom) + '" x2="' + x1 + '" y2="' + f(bottom) + '" stroke="' + o.guideSoft + '" stroke-width="2"/>');
     }
-    s.push('<line x1="' + f(cx) + '" y1="' + f(TOP - 60) + '" x2="' + f(cx) + '" y2="' + f(bottom + 60) + '" stroke="#7fa6c9" stroke-width="2.5" stroke-dasharray="18 12"/>');
+    s.push('<line x1="' + f(cx) + '" y1="' + f(TOP - 60) + '" x2="' + f(cx) + '" y2="' + f(bottom + 60) + '" stroke="' + o.guide + '" stroke-width="2.5" stroke-dasharray="18 12"/>');
     LANDMARKS.forEach(function (l) {
       var y = f(TOP + map.yMap(l[1]) * u);
-      s.push('<line x1="' + f(cx - 1.6 * u) + '" y1="' + y + '" x2="' + f(cx + 1.6 * u) + '" y2="' + y + '" stroke="#7fa6c9" stroke-width="2.5" stroke-dasharray="10 8"/>');
-      s.push('<text x="' + f(cx - 1.68 * u) + '" y="' + f(+y + 13) + '" text-anchor="end" font-size="38" fill="#5f88ad" stroke="none" font-family="Helvetica, Arial, sans-serif">' + l[0] + '</text>');
+      s.push('<line x1="' + f(cx - 1.6 * u) + '" y1="' + y + '" x2="' + f(cx + 1.6 * u) + '" y2="' + y + '" stroke="' + o.guide + '" stroke-width="2.5" stroke-dasharray="10 8"/>');
+      s.push('<text x="' + f(cx - 1.68 * u) + '" y="' + f(+y + 13 * k) + '" text-anchor="end" font-size="' + f(38 * k) + '" fill="' + o.labelStrong + '" stroke="none" ' + FONT + '>' + l[0] + '</text>');
     });
     s.push('</g>');
     return s.join('\n');
   }
 
   function buildSVG(opts) {
-    var o = normalize(opts), map = makeMap(o), parts = [];
+    var o = normalize(opts), map = makeMap(o), parts = [], sfx = o.idSuffix;
     var sw = o.stroke, dw = f(sw * 0.55);
     parts.push('<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 ' + PAGE_W + ' ' + PAGE_H + '">');
+    if (o.background) parts.push('<rect width="' + PAGE_W + '" height="' + PAGE_H + '" fill="' + o.background + '"/>');
     if (o.grid) parts.push(gridSVG(o, map));
-    var line = 'fill="none" stroke="' + o.color + '" stroke-linecap="round" stroke-linejoin="round"';
+    var line = 'fill="none" stroke="' + o.color + '" stroke-linecap="round" stroke-linejoin="round"' + opAttr(o);
     if (o.view === 'side') {
-      var arm = shape(map, SIDE_ARM, true);
-      parts.push('<defs><mask id="bez-reki" maskUnits="userSpaceOnUse" x="0" y="0" width="' + PAGE_W + '" height="' + PAGE_H + '">' +
+      var arm = shape(map, SIDE_ARM, true), mid = 'bez-reki' + sfx;
+      parts.push('<defs><mask id="' + mid + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + PAGE_W + '" height="' + PAGE_H + '">' +
         '<rect width="' + PAGE_W + '" height="' + PAGE_H + '" fill="#fff"/><path d="' + arm + '" fill="#000"/></mask></defs>');
-      parts.push('<g id="sylwetka" ' + line + '>');
-      parts.push('<g mask="url(#bez-reki)"><path stroke-width="' + sw + '" d="' + shape(map, SIDE_OUTLINE, true) + '"/>');
+      if (o.flip) parts.push('<g transform="translate(' + PAGE_W + ' 0) scale(-1 1)">');
+      parts.push('<g id="sylwetka' + sfx + '" ' + line + '>');
+      parts.push('<g mask="url(#' + mid + ')"><path stroke-width="' + sw + '" d="' + shape(map, SIDE_OUTLINE, true) + '"/>');
       SIDE_DETAILS.forEach(function (d) { parts.push('<path stroke-width="' + dw + '" d="' + shape(map, d, false) + '"/>'); });
       parts.push('</g><path stroke-width="' + sw + '" d="' + arm + '"/></g>');
+      if (o.flip) parts.push('</g>');
     } else {
-      parts.push('<g id="sylwetka" ' + line + '>');
+      parts.push('<g id="sylwetka' + sfx + '" ' + line + '>');
       parts.push('<path stroke-width="' + sw + '" d="' + shape(map, FRONT_OUTLINE, true) + '"/>');
       (o.view === 'front' ? FRONT_DETAILS : BACK_DETAILS).forEach(function (d) {
         parts.push('<path stroke-width="' + dw + '" d="' + shape(map, d, false) + '"/>');
@@ -311,112 +509,537 @@ input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
       parts.push('</g>');
     }
     if (o.grid && o.title) {
-      var hn = (Math.round(o.heads * 10) / 10).toString().replace('.', ',');
-      parts.push('<text x="' + PAGE_W / 2 + '" y="' + (PAGE_H - 110) + '" text-anchor="middle" font-size="42" fill="#9aa4b2" font-family="Helvetica, Arial, sans-serif">Sylwetka techniczna · ' + hn + ' głów · ' + VIEW_NAMES[o.view] + '</text>');
+      parts.push('<text x="' + PAGE_W / 2 + '" y="' + (PAGE_H - 110) + '" text-anchor="middle" font-size="' + f(42 * Math.min(o.labelScale, 1.4)) + '" fill="' + o.label + '"' + opAttr(o) + ' ' + FONT + '>Sylwetka techniczna, ' + headsText(o.heads) + ', ' + VIEW_NAMES[o.view] + '</text>');
     }
     parts.push('</svg>');
     return parts.join('\n');
   }
 
-  var api = { buildSVG: buildSVG, PAGE_W: PAGE_W, PAGE_H: PAGE_H, VIEW_NAMES: VIEW_NAMES, normalize: normalize };
+  // Kilka sylwetek obok siebie na A4 poziomo (line-up kolekcji albo arkusz przód, bok i tył).
+  function buildLineupSVG(opts, count, views) {
+    var o = normalize(opts), map = makeMap(o), parts = [], k = o.labelScale;
+    var W = LINEUP_W, H = LINEUP_H, M = LINEUP_MARGIN;
+    count = Math.max(1, Math.min(7, count | 0));
+    var cellW = (W - 2 * M) / count;
+    var u = map.u, VW = 3.4 * u, VX = PAGE_W / 2 - VW / 2;
+    var s = Math.min(cellW / VW, H / PAGE_H), offY = (H - PAGE_H * s) / 2;
+    function py(y) { return f(offY + y * s); }
+    parts.push('<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 ' + W + ' ' + H + '">');
+    if (o.background) parts.push('<rect width="' + W + '" height="' + H + '" fill="' + o.background + '"/>');
+    if (o.grid) {
+      var g = ['<g id="siatka" fill="none"' + opAttr(o) + '>'];
+      for (var i = 0; i <= Math.floor(map.N + 1e-6); i++) {
+        var y = py(TOP + i * u);
+        g.push('<line x1="' + M + '" y1="' + y + '" x2="' + (W - M) + '" y2="' + y + '" stroke="' + o.guideSoft + '" stroke-width="2"/>');
+        if (i < map.N) g.push('<text x="' + (W - M + 24) + '" y="' + py(TOP + (i + 0.5) * u + 12 / s * k) + '" font-size="' + f(34 * k) + '" fill="' + o.label + '" stroke="none" ' + FONT + '>' + (i + 1) + '</text>');
+      }
+      if (Math.abs(map.N - Math.round(map.N)) > 1e-6) {
+        var yb = py(TOP + map.N * u);
+        g.push('<line x1="' + M + '" y1="' + yb + '" x2="' + (W - M) + '" y2="' + yb + '" stroke="' + o.guideSoft + '" stroke-width="2"/>');
+      }
+      LANDMARKS.forEach(function (l) {
+        var y = py(TOP + map.yMap(l[1]) * u);
+        g.push('<line x1="' + M + '" y1="' + y + '" x2="' + (W - M) + '" y2="' + y + '" stroke="' + o.guide + '" stroke-width="2" stroke-dasharray="10 10"/>');
+        g.push('<text x="' + (M - 14) + '" y="' + f(+y + 8) + '" text-anchor="end" font-size="24" fill="' + o.labelStrong + '" stroke="none" ' + FONT + '>' + l[0] + '</text>');
+      });
+      g.push('</g>');
+      parts.push(g.join('\n'));
+    }
+    var names = [];
+    for (var j = 0; j < count; j++) {
+      var v = views && views[j] ? views[j] : o.view;
+      names.push(VIEW_NAMES[v] || VIEW_NAMES.front);
+      var inner = buildSVG(Object.assign({}, o, { view: v, grid: false, title: false, background: null, idSuffix: '-' + j }))
+        .replace(/^<svg[^>]*>\s*/, '').replace(/\s*<\/svg>\s*$/, '');
+      parts.push('<svg x="' + f(M + j * cellW) + '" y="0" width="' + f(cellW) + '" height="' + H + '" viewBox="' + f(VX) + ' 0 ' + f(VW) + ' ' + PAGE_H + '" preserveAspectRatio="xMidYMid meet">' + inner + '</svg>');
+    }
+    if (o.grid && o.title) {
+      var what = views ? names.join(', ').replace(/, ([^,]*)$/, ' i $1') : names[0];
+      parts.push('<text x="' + W / 2 + '" y="' + (H - 56) + '" text-anchor="middle" font-size="' + f(38 * Math.min(k, 1.4)) + '" fill="' + o.label + '"' + opAttr(o) + ' ' + FONT + '>' +
+        (views ? 'Sylwetka techniczna, ' : 'Sylwetki techniczne, ') + headsText(o.heads) + ', ' + what + '</text>');
+    }
+    parts.push('</svg>');
+    return parts.join('\n');
+  }
+
+  var api = { buildSVG: buildSVG, buildLineupSVG: buildLineupSVG, PAGE_W: PAGE_W, PAGE_H: PAGE_H,
+    LINEUP_W: LINEUP_W, LINEUP_H: LINEUP_H, VIEW_NAMES: VIEW_NAMES, RANGES: RANGES, normalize: normalize };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Croquis = api;
 })(this);
-
 </script>
+<script src="pomiary-store.js"></script>
+<script src="aplikacje.js"></script>
 <script>
 (function () {
   'use strict';
   var C = window.Croquis;
-  var DEF = { view: 'front', grid: true, heads: 9, shoulders: 1, waist: 1, hips: 1, legs: 1, stroke: 6 };
-  var KEY = 'generator-sylwetki-v1';
-  var st = Object.assign({}, DEF);
-  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) st = C.normalize(Object.assign({}, DEF, saved)); } catch (e) {}
-  var sliders = ['heads', 'shoulders', 'waist', 'hips', 'legs', 'stroke'];
-  var paper = document.getElementById('paper');
-  var gridBox = document.getElementById('grid');
+  var $ = function (id) { return document.getElementById(id); };
+  var FEATURES = ['heads', 'shoulders', 'waist', 'hips', 'legs'];
+  var SLIDERS = FEATURES.concat('stroke');
+  var DEF = { view: 'front', grid: true, gridExport: false, heads: 9, shoulders: 1, waist: 1, hips: 1, legs: 1, stroke: 6,
+    zestaw: '1', flip: false, trace: false, white: false, mode: 'suwaki' };
+  var STEP = { heads: 0.1, shoulders: 0.05, waist: 0.05, hips: 0.05, legs: 0.02, stroke: 1 };
+  var KEY = 'generator-sylwetki-v1', KEY_FAV = 'generator-sylwetki-ulubione-v1', KEY_MEAS = 'generator-sylwetki-wymiary-v1';
+  var PRESETS = [
+    { name: 'Klasyczna 9', v: {} },
+    { name: 'Realistyczna 8', v: { heads: 8, legs: 0.97 } },
+    { name: 'Wybieg 10', v: { heads: 10, legs: 1.06, waist: 0.9, hips: 0.95 } },
+    { name: 'Krągła', v: { heads: 9, shoulders: 1.05, waist: 1.15, hips: 1.2 } },
+    { name: 'Atletyczna', v: { heads: 9, shoulders: 1.18, waist: 0.95, hips: 0.95 } }
+  ];
+  var FILE_VIEW = { front: 'przod', back: 'tyl', side: 'bok' };
 
+  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function round(v, n) { var p = Math.pow(10, n); return Math.round(v * p) / p; }
+  function clampK(k, v) { var r = C.RANGES[k]; return Math.min(r[1], Math.max(r[0], v)); }
+
+  function sanitize(o) {
+    var n = C.normalize(o), s = Object.assign({}, DEF);
+    SLIDERS.forEach(function (k) { s[k] = n[k]; });
+    s.view = n.view; s.grid = o.grid !== false;
+    s.gridExport = o.gridExport === true;                  // migracja: brak klucza = siatka tylko na ekranie
+    s.zestaw = ['1', '3', '5', '3w'].indexOf(String(o.zestaw)) >= 0 ? String(o.zestaw) : '1';
+    s.flip = o.flip === true; s.trace = o.trace === true; s.white = o.white === true;
+    s.mode = o.mode === 'wymiary' ? 'wymiary' : 'suwaki';
+    return s;
+  }
+  var st = sanitize(Object.assign({}, DEF, lsGet(KEY, {})));
+  var favs = (lsGet(KEY_FAV, []) || []).filter(function (f) { return f && typeof f.name === 'string'; }).slice(0, 12);
+  var meas = lsGet(KEY_MEAS, {}) || {};
+
+  var paper = $('paper');
+
+  /* ---------- formatowanie ---------- */
+  function pct(v) { return Math.round(v * 100) + ' %'; }
   function fmt(k, v) {
-    if (k === 'heads') return String(Math.round(v * 10) / 10).replace('.', ',');
-    if (k === 'stroke') return v + ' px';
-    return Math.round(v * 100) + '%';
+    if (k === 'heads') { var r = round(v, 1); return String(r).replace('.', ',') + (r % 1 ? ' głowy' : ' głów'); }
+    if (k === 'stroke') return (v <= 4 ? 'cienka' : v <= 8 ? 'średnia' : 'gruba') + ' (' + v + ' px)';
+    return pct(v);
   }
-  function svgText() { return C.buildSVG(st); }
+
+  /* ---------- SVG ---------- */
+  function isLineup() { return st.zestaw !== '1'; }
+  function opts(forExport) {
+    return {
+      view: st.view, heads: st.heads, shoulders: st.shoulders, waist: st.waist, hips: st.hips, legs: st.legs, stroke: st.stroke,
+      grid: forExport ? st.gridExport : st.grid,
+      flip: st.flip,
+      opacity: forExport && st.trace ? 0.35 : 1,
+      background: forExport && st.white ? '#ffffff' : null,
+      labelScale: forExport ? 1 : 1.6
+    };
+  }
+  function svgText(forExport) {
+    var o = opts(forExport);
+    if (st.zestaw === '3w') return C.buildLineupSVG(o, 3, ['front', 'side', 'back']);
+    if (isLineup()) return C.buildLineupSVG(o, +st.zestaw);
+    return C.buildSVG(o);
+  }
+  function fileName(ext) {
+    var h = String(round(st.heads, 1)).replace('.', '_') + 'glow';
+    var base;
+    if (st.zestaw === '3w') base = 'sylwetka-3widoki-' + h;
+    else if (isLineup()) base = 'sylwetki-' + st.zestaw + 'x-' + FILE_VIEW[st.view] + '-' + h;
+    else base = 'sylwetka-' + FILE_VIEW[st.view] + '-' + h;
+    var sideShown = st.zestaw === '3w' || st.view === 'side';
+    return base + (st.flip && sideShown ? '-lustro' : '') + (st.gridExport ? '-siatka' : '') +
+      (st.trace ? '-jasna' : '') + (st.white ? '-biale' : '') + '.' + ext;
+  }
+
+  /* ---------- render ---------- */
+  function fill(r) { r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+  function samePreset(v, withStroke) {
+    var p = Object.assign({ heads: 9, shoulders: 1, waist: 1, hips: 1, legs: 1 }, v);
+    var keys = withStroke && v.stroke != null ? FEATURES.concat('stroke') : FEATURES;
+    return keys.every(function (k) { return Math.abs(st[k] - p[k]) < 1e-6; });
+  }
   function render() {
-    paper.innerHTML = svgText().replace('width="210mm" height="297mm"', '');
-    sliders.forEach(function (k) {
-      document.getElementById(k).value = st[k];
-      document.getElementById('o-' + k).textContent = fmt(k, st[k]);
+    paper.innerHTML = svgText(false).replace(/ width="(210|297)mm" height="(297|210)mm"/, '');
+    paper.classList.toggle('poziomo', isLineup());
+    SLIDERS.forEach(function (k) {
+      var r = $(k); r.value = st[k]; fill(r);
+      $('o-' + k).textContent = fmt(k, st[k]);
     });
-    gridBox.checked = st.grid;
+    $('grid').checked = st.grid; $('gridExport').checked = st.gridExport;
+    $('trace').checked = st.trace; $('white').checked = st.white;
     document.querySelectorAll('[data-view]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === st.view));
+      b.setAttribute('aria-pressed', String(st.zestaw !== '3w' && b.getAttribute('data-view') === st.view));
+      b.setAttribute('aria-disabled', String(st.zestaw === '3w'));
     });
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    document.querySelectorAll('[data-set]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-set') === st.zestaw));
+    });
+    document.querySelectorAll('[data-heads]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(Math.abs(+b.getAttribute('data-heads') - st.heads) < 1e-6));
+    });
+    $('flip-l').hidden = !(st.view === 'side' || st.zestaw === '3w');
+    $('flip').checked = st.flip;
+    document.querySelectorAll('[data-mode]').forEach(function (b) {
+      var on = b.getAttribute('data-mode') === st.mode;
+      b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+    });
+    $('tryb-suwaki').hidden = st.mode !== 'suwaki';
+    $('tryb-wymiary').hidden = st.mode !== 'wymiary';
+    presetBox.hidden = $('akcje').hidden = st.mode === 'wymiary';
+    if (st.mode === 'wymiary') favForm.hidden = true;
+    renderPresets();
+    lsSet(KEY, st);
+    scheduleBlob();
   }
-  sliders.forEach(function (k) {
-    document.getElementById(k).addEventListener('input', function (e) { st[k] = +e.target.value; render(); });
+
+  /* ---------- presety i ulubione ---------- */
+  var presetBox = $('presety');
+  function renderPresets() {
+    var h = '';
+    PRESETS.forEach(function (p, i) {
+      h += '<button class="btn alt mala" type="button" data-preset="' + i + '" aria-pressed="' + samePreset(p.v) + '">' + p.name + '</button>';
+    });
+    favs.forEach(function (f, i) {
+      var nm = f.name.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+      h += '<span class="ulub"><button class="btn alt mala" type="button" data-fav="' + i + '" aria-pressed="' + samePreset(f, true) + '">' + nm + '</button>' +
+        '<button class="usun" type="button" data-usun="' + i + '" aria-label="Usuń ulubione ' + nm + '">×</button></span>';
+    });
+    if (presetBox.innerHTML !== h) presetBox.innerHTML = h;
+  }
+  presetBox.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-preset')) {
+      Object.assign(st, { heads: 9, shoulders: 1, waist: 1, hips: 1, legs: 1 }, PRESETS[+b.getAttribute('data-preset')].v);
+      render();
+    } else if (b.hasAttribute('data-fav')) {
+      var f = favs[+b.getAttribute('data-fav')];
+      SLIDERS.forEach(function (k) { if (f[k] != null) st[k] = clampK(k, +f[k]); });
+      render();
+    } else if (b.hasAttribute('data-usun')) {
+      var i = +b.getAttribute('data-usun'), name = favs[i].name;
+      favs.splice(i, 1); lsSet(KEY_FAV, favs); render();
+      toast('Usunięto ulubione „' + name + '”.');
+    }
   });
-  gridBox.addEventListener('change', function () { st.grid = gridBox.checked; render(); });
+  var favForm = $('ulub-form'), favName = $('ulub-nazwa');
+  $('ulub-dodaj').addEventListener('click', function () {
+    favForm.hidden = !favForm.hidden;
+    if (!favForm.hidden) { favName.value = ''; favName.focus(); }
+  });
+  $('ulub-anuluj').addEventListener('click', function () { favForm.hidden = true; });
+  favForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = favName.value.trim().slice(0, 24);
+    if (!name) { toast('Wpisz nazwę, np. Kolekcja zima.', true); favName.focus(); return; }
+    var f = { name: name };
+    SLIDERS.forEach(function (k) { f[k] = st[k]; });
+    favs = favs.filter(function (x) { return x.name !== name; });
+    favs.push(f);
+    var dropped = favs.length > 12 ? favs.shift() : null;
+    lsSet(KEY_FAV, favs);
+    favForm.hidden = true; render();
+    toast('Zapisano ulubione „' + name + '”.' + (dropped ? ' Najstarsze („' + dropped.name + '”) usunięte, mieści się 12.' : ''));
+  });
+  $('reset').addEventListener('click', function () {
+    FEATURES.forEach(function (k) { st[k] = DEF[k]; }); render();
+  });
+
+  /* ---------- suwaki, kroki, dwuklik ---------- */
+  SLIDERS.forEach(function (k) {
+    $(k).addEventListener('input', function (e) { st[k] = +e.target.value; render(); });
+    var out = $('o-' + k), lastTap = 0;
+    function resetOne() { st[k] = DEF[k]; render(); toast(fmt(k, st[k]).replace(/^./, function (c) { return c.toUpperCase(); }) + ', wartość domyślna.'); }
+    out.addEventListener('dblclick', function (e) { e.preventDefault(); if (Date.now() - lastTap > 600) resetOne(); });
+    out.addEventListener('touchend', function (e) {
+      var t = Date.now();
+      if (t - lastTap < 300) { e.preventDefault(); resetOne(); lastTap = t + 400; } else lastTap = t;
+    });
+  });
+  function stepBy(k, dir) {
+    var dec = k === 'heads' ? 1 : k === 'stroke' ? 0 : 2;
+    var v = clampK(k, round(st[k] + dir * STEP[k], dec));
+    if (v === st[k]) return false;
+    st[k] = v; render(); return true;
+  }
+  document.querySelectorAll('.krok').forEach(function (b) {
+    var k = b.getAttribute('data-k'), dir = +b.getAttribute('data-step'), hold = 0, rep = 0, fired = false;
+    function stop() { clearTimeout(hold); clearInterval(rep); }
+    b.addEventListener('pointerdown', function () {
+      fired = false; stop();
+      hold = setTimeout(function () { fired = true; rep = setInterval(function () { if (!stepBy(k, dir)) stop(); }, 90); }, 450);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, stop); });
+    b.addEventListener('click', function () { if (!fired) stepBy(k, dir); fired = false; });
+  });
+
+  /* ---------- przełączniki ---------- */
   document.querySelectorAll('[data-view]').forEach(function (b) {
     b.addEventListener('click', function () { st.view = b.getAttribute('data-view'); render(); });
   });
-  document.getElementById('reset').addEventListener('click', function () {
-    st = Object.assign({}, DEF, { view: st.view, grid: st.grid }); render();
+  document.querySelectorAll('[data-set]').forEach(function (b) {
+    b.addEventListener('click', function () { st.zestaw = b.getAttribute('data-set'); render(); });
+  });
+  ['grid', 'gridExport', 'trace', 'white', 'flip'].forEach(function (id) {
+    $(id).addEventListener('change', function () { st[id] = $(id).checked; render(); });
+  });
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-mode]'));
+  tabs.forEach(function (b, i) {
+    b.addEventListener('click', function () { st.mode = b.getAttribute('data-mode'); render(); });
+    b.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      n.click(); n.focus();
+    });
+  });
+  document.querySelectorAll('[data-heads]').forEach(function (b) {
+    b.addEventListener('click', function () { st.heads = +b.getAttribute('data-heads'); render(); });
   });
 
-  function fileName(ext) {
-    var names = { front: 'przod', back: 'tyl', side: 'bok' };
-    return 'sylwetka-' + names[st.view] + '-' + String(Math.round(st.heads * 10) / 10).replace('.', '_') + 'glow' + (st.grid ? '-siatka' : '') + '.' + ext;
+  /* ---------- z wymiarów (nazwy miar jak w FreeSewing, zapis w mm) ---------- */
+  var MEAS = [
+    { k: 'height', name: 'Wzrost', lo: 130, hi: 215 },
+    { k: 'shoulderToShoulder', name: 'Szerokość ramion', lo: 26, hi: 60 },
+    { k: 'chest', name: 'Obwód biustu', lo: 60, hi: 170 },
+    { k: 'waist', name: 'Obwód talii', lo: 40, hi: 160 },
+    { k: 'seat', name: 'Obwód bioder', lo: 60, hi: 190 },
+    { k: 'waistToFloor', name: 'Talia – podłoga', lo: 75, hi: 130 }
+  ];
+  var REF = { height: 1680, shoulderToShoulder: 380, chest: 880, waist: 700, seat: 960, waistToFloor: 1050 }; // EU 38, mm
+  var measBox = $('pola-wymiary');
+  measBox.innerHTML = MEAS.map(function (m) {
+    var v = meas[m.k] ? String(meas[m.k] / 10).replace('.', ',') : '';
+    return '<label class="pole"><span>' + m.name + '</span><input type="text" inputmode="decimal" id="m-' + m.k + '" data-m="' + m.k +
+      '" value="' + v + '" placeholder="' + String(REF[m.k] / 10).replace('.', ',') + '" autocomplete="off">' + (m.info ? '<small>' + m.info + '</small>' : '') + '</label>';
+  }).join('');
+  function fromMeasurements(m) {
+    var out = {}, notes = [];
+    function set(k, v, label) {
+      var c = clampK(k, round(v, 2));
+      if (Math.abs(c - round(v, 2)) > 1e-9) notes.push(label + ' poza zakresem sylwetki, ustawiono ' + (v > c ? 'maksimum ' : 'minimum ') + pct(c) + '.');
+      out[k] = c;
+    }
+    if (m.shoulderToShoulder) set('shoulders', m.shoulderToShoulder / REF.shoulderToShoulder, 'Ramiona');
+    if (m.waist) set('waist', m.waist / REF.waist, 'Talia');
+    if (m.seat) set('hips', m.seat / REF.seat, 'Biodra');
+    if (m.waistToFloor && m.height) set('legs', (m.waistToFloor / m.height) / (REF.waistToFloor / REF.height), 'Długość nóg');
+    return { vals: out, notes: notes };
   }
-  function download(blob, name) {
-    var url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  function applyMeas(showNotes) {
+    var r = fromMeasurements(meas);
+    Object.assign(st, r.vals); render();
+    if (showNotes && r.notes.length) toast(r.notes.join(' '), true);
   }
-  function pngBlob() {
-    return new Promise(function (resolve, reject) {
-      var s = svgText().replace('width="210mm" height="297mm"', 'width="' + C.PAGE_W + '" height="' + C.PAGE_H + '"');
-      var img = new Image();
-      img.onload = function () {
-        var cv = document.createElement('canvas'); cv.width = C.PAGE_W; cv.height = C.PAGE_H;
-        cv.getContext('2d').drawImage(img, 0, 0, C.PAGE_W, C.PAGE_H);
-        cv.toBlob(function (b) { b ? resolve(b) : reject(new Error('Nie udało się utworzyć PNG')); }, 'image/png');
-      };
-      img.onerror = function () { reject(new Error('Nie udało się narysować sylwetki')); };
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  function readField(inp, strict) {
+    var m = MEAS.filter(function (x) { return x.k === inp.getAttribute('data-m'); })[0];
+    var raw = inp.value.trim().replace(',', '.');
+    if (raw === '') { delete meas[m.k]; return true; }
+    var cm = parseFloat(raw);
+    if (!isFinite(cm) || cm < m.lo || cm > m.hi) {
+      if (strict) toast(m.name + ': wpisz liczbę od ' + m.lo + ' do ' + m.hi + ' cm.', true);
+      return false;
+    }
+    meas[m.k] = Math.round(cm * 10);
+    return true;
+  }
+  measBox.addEventListener('input', function (e) {
+    if (!e.target.matches('[data-m]')) return;
+    if (readField(e.target, false)) { lsSet(KEY_MEAS, meas); applyMeas(false); }
+  });
+  measBox.addEventListener('change', function (e) {
+    if (!e.target.matches('[data-m]')) return;
+    if (readField(e.target, true)) { lsSet(KEY_MEAS, meas); applyMeas(true); }
+  });
+  // Wymiary z „Pomiarów” (wspólny magazyn, jeśli jest na tym urządzeniu)
+  var PS = window.PomiaryStore, zPom = $('z-pomiarow');
+  function activeProfile() { try { return PS && PS.getActiveProfile(); } catch (e) { return null; } }
+  function updatePomBtn() {
+    var p = activeProfile();
+    var has = p && MEAS.some(function (m) { return PS.get(p, m.k) != null; });
+    zPom.hidden = !has;
+    if (has) zPom.textContent = 'Wczytaj z Pomiarów' + (p.nazwa ? ' (' + p.nazwa + ')' : '');
+  }
+  if (PS) {
+    updatePomBtn();
+    try { PS.subscribe(updatePomBtn); } catch (e) {}
+    zPom.addEventListener('click', function () {
+      var p = activeProfile(); if (!p) return;
+      MEAS.forEach(function (m) {
+        var v = PS.get(p, m.k);
+        if (v != null && isFinite(v)) { meas[m.k] = Math.round(v * 10); $('m-' + m.k).value = String(v).replace('.', ','); }
+      });
+      lsSet(KEY_MEAS, meas); applyMeas(true);
+      toast('Wczytano wymiary z profilu' + (p.nazwa ? ' „' + p.nazwa + '”' : '') + '.');
     });
   }
-  function busy(btn, p) {
-    var t = btn.textContent; btn.disabled = true; btn.textContent = 'Przygotowuję…';
-    return p.catch(function (e) { if (e && e.name !== 'AbortError') alert(e.message || e); })
-      .then(function () { btn.disabled = false; btn.textContent = t; });
+
+  /* ---------- komunikat ---------- */
+  var toastEl = $('status'), toastT = 0;
+  function toast(msg, err) {
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('blad', !!err);
+    toastEl.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { toastEl.classList.remove('on'); toastEl.textContent = ''; }, err ? 6000 : 4000);
   }
-  document.getElementById('svg').addEventListener('click', function () {
-    download(new Blob([svgText()], { type: 'image/svg+xml' }), fileName('svg'));
+
+  /* ---------- PNG: render, 300 dpi, cache ---------- */
+  var CRC_T = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function pngWithDpi(blob, dpi) {
+    return blob.arrayBuffer().then(function (buf) {
+      var src = new Uint8Array(buf), dv = new DataView(buf), ppu = Math.round(dpi / 0.0254);
+      var chunk = new Uint8Array(21), cv = new DataView(chunk.buffer);
+      cv.setUint32(0, 9); chunk.set([0x70, 0x48, 0x59, 0x73], 4); // "pHYs"
+      cv.setUint32(8, ppu); cv.setUint32(12, ppu); chunk[16] = 1;
+      cv.setUint32(17, crc32(chunk.subarray(4, 17)));
+      // usuń istniejący pHYs (gdyby przeglądarka go dodała), nowy wstaw zaraz po IHDR
+      var parts = [src.subarray(0, 33), chunk], pos = 33;
+      while (pos + 8 <= src.length) {
+        var len = dv.getUint32(pos), type = String.fromCharCode(src[pos + 4], src[pos + 5], src[pos + 6], src[pos + 7]);
+        if (type !== 'pHYs') parts.push(src.subarray(pos, pos + 12 + len));
+        pos += 12 + len;
+        if (type === 'IEND') break;
+      }
+      return new Blob(parts, { type: 'image/png' });
+    });
+  }
+  function makePng() {
+    var svg = svgText(true);
+    var m = /viewBox="0 0 (\d+) (\d+)"/.exec(svg), W = +m[1], H = +m[2];
+    var s = svg.replace(/ width="[^"]*" height="[^"]*"/, ' width="' + W + '" height="' + H + '"');
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        cv.getContext('2d').drawImage(img, 0, 0, W, H);
+        cv.toBlob(function (b) {
+          cv.width = cv.height = 0; // zwolnij pamięć (iPad)
+          b ? resolve(b) : reject(new Error('Nie udało się utworzyć PNG. Spróbuj jeszcze raz.'));
+        }, 'image/png');
+      };
+      img.onerror = function () { reject(new Error('Nie udało się narysować sylwetki. Spróbuj jeszcze raz.')); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+    }).then(function (b) { return pngWithDpi(b, 300); });
+  }
+  var cache = null, warmT = 0, warming = null;
+  function exportKey() { return JSON.stringify([opts(true), st.zestaw]); }
+  function scheduleBlob() { clearTimeout(warmT); warmT = setTimeout(warm, 500); }
+  function warm() {
+    var k = exportKey();
+    if (cache && cache.key === k) return;
+    if (warming) { scheduleBlob(); return; }
+    warming = makePng().then(function (b) { if (exportKey() === k) cache = { key: k, blob: b }; })
+      .catch(function () {}).then(function () { warming = null; });
+  }
+  function cachedPng() { var k = exportKey(); return cache && cache.key === k ? cache.blob : null; }
+  function getPng() {
+    var hit = cachedPng(); if (hit) return Promise.resolve(hit);
+    var k = exportKey();
+    return makePng().then(function (b) { if (exportKey() === k) cache = { key: k, blob: b }; return b; });
+  }
+
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var canShare = false;
+  try { canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] })); } catch (e) {}
+  function busy(btn, p) {
+    btn.setAttribute('aria-busy', 'true');
+    return p.catch(function (e) { toast((e && e.message) || String(e), true); })
+      .then(function () { btn.removeAttribute('aria-busy'); });
+  }
+  function warnStandalone() {
+    if (standalone && !canShare) toast('Na ekranie początkowym pobieranie może nie działać. Jeśli pliku nie ma, otwórz stronę w Safari.', true);
+  }
+  function tloOpis() { return st.white ? 'białe tło' : 'przezroczyste tło'; }
+
+  $('svg').addEventListener('click', function () {
+    var n = fileName('svg');
+    download(new Blob([svgText(true)], { type: 'image/svg+xml' }), n);
+    toast('Pobrano SVG: ' + n); warnStandalone();
   });
-  var pngBtn = document.getElementById('png');
+  var pngBtn = $('png');
   pngBtn.addEventListener('click', function () {
-    busy(pngBtn, pngBlob().then(function (b) { download(b, fileName('png')); }));
-  });
-  var shareBtn = document.getElementById('share');
-  try {
-    if (navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] })) shareBtn.hidden = false;
-  } catch (e) {}
-  shareBtn.addEventListener('click', function () {
-    busy(shareBtn, pngBlob().then(function (b) {
-      return navigator.share({ files: [new File([b], fileName('png'), { type: 'image/png' })], title: 'Sylwetka' });
+    if (pngBtn.getAttribute('aria-busy')) return;
+    var hit = cachedPng();
+    if (!hit) toast('Przygotowuję PNG…');
+    busy(pngBtn, (hit ? Promise.resolve(hit) : getPng()).then(function (b) {
+      var n = fileName('png'); download(b, n); toast('Pobrano PNG: ' + n); warnStandalone(); showApps();
     }));
   });
+
+  var shareBtn = $('share');
+  if (canShare) {
+    shareBtn.hidden = false;
+  } else {
+    pngBtn.classList.remove('alt'); // bez udostępniania „Pobierz PNG” jest przyciskiem głównym
+  }
+  var appsRow = $('aplikacje');
+  function showApps() {
+    if (!(navigator.maxTouchPoints > 0) || !appsRow.children.length) return;
+    appsRow.hidden = false; $('apl-l').hidden = false;
+    Array.prototype.forEach.call(appsRow.children, function (a) { a.classList.add('mala'); a.textContent = a.textContent.replace(/^Otwórz /, ''); a.setAttribute('aria-label', 'Otwórz ' + a.textContent); });
+  }
+  function doShare(b) {
+    var n = fileName('png');
+    showApps();
+    if (window.Aplikacje && Aplikacje.wyslij) {
+      // arkusz udostępniania iOS: Procreate, Designer, Photo, Zapisz obraz; bez niego zwykłe pobranie
+      return Aplikacje.wyslij(b, n).then(function (ok) {
+        toast(ok ? 'Gotowe. PNG ma ' + tloOpis() + ', 300 dpi.' : 'Safari nie pozwoliło udostępnić, więc plik się pobrał: ' + n);
+      });
+    }
+    var file = new File([b], n, { type: 'image/png' });
+    return navigator.share({ files: [file] }).then(function () {
+      toast('Gotowe. PNG ma ' + tloOpis() + ', 300 dpi.');
+    }, function (e) {
+      if (e && e.name === 'AbortError') return;      // zamknięte okno udostępniania: cisza
+      download(b, n);
+      toast('Safari nie pozwoliło udostępnić, więc plik się pobrał: ' + n);
+    });
+  }
+  shareBtn.addEventListener('click', function () {
+    if (shareBtn.getAttribute('aria-busy')) return;
+    var hit = cachedPng();
+    if (hit) { busy(shareBtn, doShare(hit)); return; } // od razu w geście (Safari pilnuje aktywacji)
+    toast('Przygotowuję PNG…');
+    busy(shareBtn, getPng().then(doShare));
+  });
+
+  // Kopiuj do schowka (Procreate: Czynności, Dodaj, Wklej)
+  var copyBtn = $('kopiuj');
+  if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+    copyBtn.hidden = false;
+    copyBtn.addEventListener('click', function () {
+      var hit = cachedPng();
+      var item;
+      try { item = new ClipboardItem({ 'image/png': hit || getPng() }); } catch (e) { item = null; }
+      var p = item ? navigator.clipboard.write([item]) : getPng().then(function (b) { return navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); });
+      busy(copyBtn, p.then(function () {
+        toast('Skopiowano PNG. W Procreate: Czynności, Dodaj, Wklej.');
+      }, function () { throw new Error('Nie udało się skopiować. Użyj „Pobierz PNG”.'); }));
+    });
+  }
+
+  /* ---------- skróty klawiatury (Magic Keyboard) ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.matches('input[type=text], input[type=number], textarea, select') || t.isContentEditable)) return;
+    var key = e.key.toLowerCase();
+    var views = { '1': 'front', '2': 'back', '3': 'side' };
+    if (views[key] && st.zestaw !== '3w') { st.view = views[key]; render(); e.preventDefault(); }
+    else if (key === 'g') { st.grid = !st.grid; render(); e.preventDefault(); }
+    else if (key === 's') { (canShare ? shareBtn : pngBtn).click(); e.preventDefault(); }
+  });
+
   render();
 })();
 </script>
-<a class="pr-wroc" href="./" aria-label="Wróć do Pracowni">&#8592; Pracownia</a>
-<style>.pr-wroc{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:9999;
-font:600 14px/1 -apple-system,system-ui,sans-serif;padding:11px 16px;border-radius:999px;text-decoration:none;
-background:rgba(176,58,104,.92);color:#ffffff;box-shadow:0 4px 18px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-@media (prefers-color-scheme:dark){.pr-wroc{background:rgba(247,233,239,.92);color:#2b1922}}
-@media print{.pr-wroc{display:none}}</style>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
 </body>
 </html>

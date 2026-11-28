@@ -1,5 +1,5 @@
 // Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
-const WERSJA = 'pracownia-v7';
+const WERSJA = 'pracownia-v8';
 const PLIKI = ["./", "index.html", "generator-sylwetki.html", "generator-wzorow.html", "narzedzia.html", "formy.html", "slownik.html", "plan-30-dni.html", "marka.html", "pracownia.css", "manifest.webmanifest", "ikony/ikona-180.png", "ikony/ikona-192.png", "ikony/ikona-512.png", "ikony/favicon-32.png",
   "fonty/bodoni-moda-latin-opsz-normal.woff2", "fonty/bodoni-moda-latin-ext-opsz-normal.woff2", "fonty/bodoni-moda-latin-opsz-italic.woff2", "fonty/bodoni-moda-latin-ext-opsz-italic.woff2", "fonty/jost-latin-wght-normal.woff2", "fonty/jost-latin-ext-wght-normal.woff2",
   "wykroje-a4.html", "pomiary.html", "pomiary-store.js", "wycena.html", "aplikacje.js",
