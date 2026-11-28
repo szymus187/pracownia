@@ -181,11 +181,7 @@
         <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i><i>15</i><i>20</i><i>25</i><i>30</i></span>
       </span>
     </a>
-    <!-- Postępy (seria dni i poziom): odkomentuj, gdy będzie moduł, np. postepy.js z funkcją wstawiającą
-         jeden wiersz do #postepy (liczba dni serii dużą cyfrą Extra Condensed, poziom zwykłym tekstem, bez żółci).
-         Puste #postepy nie zajmuje miejsca. Moduł dopisz do PLIKI w sw.js.
     <div id="postepy" class="postepy" aria-label="Postępy"></div>
-    <script type="module">import { pokazPostepy } from './postepy.js'; pokazPostepy(document.getElementById('postepy'));</script> -->
     </div>
     <div id="inspiracja-dnia"></div>
     <script type="module">
@@ -393,12 +389,11 @@
           <span class="pliki"></span>
           <span class="probka">szew, seam<br>la couture</span>
         </a>
-        <!-- Gry: odkomentuj, gdy w repo będzie gry.html (dopisz ją też do PLIKI w sw.js).
         <a class="kafel" href="gry.html">
-          <span><b>Gry</b><small>Krótkie gry do nauki: tkaniny, słówka, proporcje.</small></span>
-          <span class="pliki"></span>
-          <span class="probka" id="grySpis">poziom 1</span>
-        </a> -->
+          <span><b>Gry</b><small>Tkaniny, epoki, słówka, kolory i szwy w 1–3 minuty.</small></span>
+          <span class="pliki"><i>PNG</i></span>
+          <span class="probka" id="grySpis">5 gier</span>
+        </a>
         <a class="kafel" href="marka.html">
           <span><b>Metki i hangtagi</b><small>Nazwa marki, kolory i krój pisma. PNG do druku.</small></span>
           <span class="pliki"><i>PNG</i></span>
@@ -436,6 +431,14 @@
 if ("serviceWorker" in navigator) { addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
 </script>
 <script src="aplikacje.js"></script>
+<script src="postepy.js"></script>
+<script>
+(function(){ if (!window.Postepy) return;
+  try { Postepy.wstaw(document.getElementById('postepy')); } catch (e) {}
+  function gry(){ try { var el=document.getElementById('grySpis'); if (el) el.textContent = Postepy.stan().punkty + ' pkt'; } catch (e) {} }
+  gry(); try { Postepy.subscribe(gry); } catch (e) {}
+})();
+</script>
 <script>
 if (window.Aplikacje && Aplikacje.teczka && Aplikacje.teczka.liczba) Aplikacje.teczka.liczba().then(function (n) { var d = n % 10, s = n % 100; document.getElementById('teczkaSpis').textContent = n + ' ' + (n === 1 ? 'plik' : (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? 'pliki' : 'plików'); }).catch(function () {});
 // w rzędzie „Otwórz w” same nazwy; pełne „Otwórz …” zostaje dla czytnika ekranu

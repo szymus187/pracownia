@@ -364,7 +364,38 @@
       catch (e) { if (e && e.name === "AbortError") wynik = "anulowano"; else pobierz(p, nazwaPliku); }
     }
     api.ostatniWynik = wynik;
+    if (wynik !== "anulowano") nalicz(meta);
     return wynik;
+  }
+
+  // Punkty do wspólnych postępów (postepy.js) za każdy zapisany lub wysłany plik.
+  // Strony z własnym licznikiem (plan, słownik, wyzwanie, ilustracja) i Gry liczą się same, więc ich tu nie ma.
+  const PUNKTY = {
+    "generator-sylwetki": ["sylwetka", 20, "Sylwetka z generatora"],
+    "generator-wzorow": ["wzor", 10, "Wzór z generatora"],
+    "rysunek-techniczny": ["rysunek-techniczny", 20, "Rysunek techniczny"],
+    "formy": ["forma", 25, "Forma z wymiarów"],
+    "wykroje-a4": ["wykroj", 15, "Wykrój na A4"],
+    "moodboard": ["moodboard", 20, "Moodboard"],
+    "kolekcja": ["kolekcja", 25, "Plan kolekcji"],
+    "portfolio": ["portfolio", 30, "Portfolio"],
+    "kolory": ["paleta", 10, "Paleta kolorów"],
+    "narzedzia": ["narzedzia", 10, "Narzędzia"],
+    "pomiary": ["pomiary", 10, "Profil wymiarów"],
+    "wycena": ["wycena", 10, "Wycena"],
+    "marka": ["marka", 10, "Metka marki"],
+  };
+  function nalicz(meta) {
+    if (meta && meta.punkty === false) return;
+    const strona = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "");
+    const p = PUNKTY[strona];
+    if (!p) return;
+    const dodaj = () => { try { window.Postepy.dodaj(p[0], p[1], p[2]); } catch (e) {} };
+    if (window.Postepy) return dodaj();
+    const s = document.createElement("script");
+    s.src = "postepy.js";
+    s.onload = dodaj;
+    document.head.appendChild(s);
   }
   // zgodne wstecz: true = arkusz się otworzył (udostępniono albo anulowano), false = pobrano
   async function wyslij(blob, nazwaPliku, meta) {

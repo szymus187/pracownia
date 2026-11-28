@@ -234,7 +234,7 @@ const TEKST = {denim: 'jpg', tweed: 'jpg', 'dzianina-gladka': 'jpg', skora: 'jpg
 function probka(t, klasy = '') {
   let obraz, tryb = 'mnoz';
   if (t.tekstura && TEKST[t.tekstura]) { obraz = `url(tekstury/${t.tekstura}.${TEKST[t.tekstura]})`; if (t.tekstura === 'satyna-blask') tryb = 'ekran'; if (t.tekstura === 'tiul' || t.tekstura === 'koronka') tryb = ''; }
-  else obraz = `url("data:image/svg+xml,${encodeURIComponent(splotSVG(t.splot, true))}")`;
+  else obraz = `url('data:image/svg+xml,${encodeURIComponent(splotSVG(t.splot, true)).replace(/'/g, '%27')}')`;
   const rozm = t.tekstura ? '' : 'background-size:34px 34px;';
   return `<div class="probka ${tryb} ${klasy}" style="background-color:${esc(t.kolor)};background-image:${obraz};${rozm}" role="img" aria-label="Próbka: ${esc(t.pl)}"></div>`;
 }
