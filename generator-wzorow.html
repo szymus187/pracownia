@@ -1,124 +1,338 @@
 <!doctype html>
-<html lang="pl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Generator wzorów</title>
-<style>
-:root{--bg:#fbf0f3;--panel:#fffafb;--ink:#2b1922;--muted:#7c5a6b;--line:#f0d6de;--acc:#b03a68}
-@media (prefers-color-scheme:dark){:root{--bg:#1a1116;--panel:#25171e;--ink:#f7e9ef;--muted:#c7a2b3;--line:#42293a;--acc:#c24a7a}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-.app{display:grid;grid-template-columns:340px 1fr;min-height:100vh}
-@media (max-width:820px){.app{grid-template-columns:1fr}#podglad{height:60vh}}
-aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 16px;overflow:auto}
-h1{font-size:20px;margin:0 0 16px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 8px}
-.wzory{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.wzory button{border:2px solid transparent;border-radius:10px;padding:0;background:none;cursor:pointer;aspect-ratio:1;overflow:hidden}
-.wzory button.on{border-color:var(--acc)}
-.wzory button span{display:block;width:100%;height:100%;background-size:50% 50%}
-.nazwa{font-weight:600;margin-top:10px}
-.kolor{display:flex;align-items:center;gap:10px;margin:8px 0}
-.kolor input[type=color]{width:56px;height:40px;border:1px solid var(--line);border-radius:8px;padding:2px;background:none}
-.kolor code{color:var(--muted)}
-input[type=range]{width:100%;height:32px}
-.btn{display:block;width:100%;margin:8px 0;padding:14px;border-radius:12px;border:none;background:var(--acc);color:#fff;font-size:16px;font-weight:600}
-.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
-#podglad{background-repeat:repeat;min-height:100%}
-small{color:var(--muted)}
-</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="Bezszwowe wzory tkanin: paski, kratki, tartan, pepitka, grochy, serduszka. Twoje kolory, eksport PNG i SVG do Procreate i Affinity.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
-<meta name="theme-color" content="#fbf0f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1a1116" media="(prefers-color-scheme: dark)">
-</head><body>
-<div class="app">
-<aside>
+<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* Układ narzędzia. Kolory, kroje i komponenty pochodzą z pracownia.css (DESIGN.md). */
+body{padding:0;background-image:none}
+.app [hidden]{display:none!important}
+.app{display:grid;grid-template-columns:360px 1fr;height:100vh;height:100dvh}
+.app::before{content:"";position:fixed;left:0;right:0;top:0;height:5px;background:var(--satyna);z-index:4;pointer-events:none}
+.app aside{grid-column:1;grid-row:1;min-height:0;background:var(--biel);border-right:1px solid var(--nitka);overflow:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:calc(var(--o-4) + env(safe-area-inset-top)) var(--o-4) calc(var(--o-8) + env(safe-area-inset-bottom)) max(var(--o-4),env(safe-area-inset-left))}
+.app main{grid-column:2;grid-row:1;position:relative;overflow:hidden;min-height:0;touch-action:none;background:#fff}
+.app.pelny{grid-template-columns:1fr;grid-template-rows:1fr}
+.app.pelny aside{display:none}
+.app.pelny main{grid-column:1;grid-row:1}
+@media (max-width:899px){
+  .app{grid-template-columns:1fr;grid-template-rows:42vh 1fr;grid-template-rows:42dvh 1fr}
+  .app main{grid-column:1;grid-row:1}
+  .app aside{grid-column:1;grid-row:2;border-right:0;border-top:1px solid var(--nitka);
+    padding:var(--o-4) max(var(--o-5),env(safe-area-inset-right)) calc(var(--o-8) + env(safe-area-inset-bottom)) max(var(--o-5),env(safe-area-inset-left))}
+  .app .wzory{grid-template-columns:repeat(6,1fr)}
+  .app .ulub{grid-template-columns:repeat(auto-fill,64px)}
+}
+
+/* panel */
+.app .top{margin-bottom:var(--o-2)}
+.app h1{font:400 var(--t-2xl)/1.05 var(--szeryf);letter-spacing:-.01em;margin:var(--o-1) 0 var(--o-2)}
+.app h2{font:italic 400 var(--t-xl)/1.15 var(--szeryf);margin:var(--o-6) 0 var(--o-3)}
+.app .male{margin:var(--o-2) 0}
+.app .btn.pelna{display:flex;width:100%;margin:var(--o-2) 0}
+.app .przyciski{margin:var(--o-3) 0}
+.app .seg button{min-height:var(--dotyk)}
+.app .seg{display:flex}
+.app .pusto{min-height:0;padding:var(--o-4);gap:var(--o-1)}
+.app .pusto strong{font-size:var(--t-l)}
+.etykieta{display:block;font:500 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament);margin:var(--o-4) 0 var(--o-2)}
+
+/* miniatury wzorów */
+.wzory{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--o-2)}
+.wzory button{aspect-ratio:1;min-width:72px;min-height:72px;padding:0;border:2px solid var(--nitka);border-radius:var(--r-m);
+  background:#fff;overflow:hidden;cursor:pointer;transition:border-color var(--ruch-szybki),box-shadow var(--ruch-szybki)}
+.wzory button span{display:block;width:100%;height:100%;background-size:50% 50%;border-radius:calc(var(--r-m) - 2px)}
+.wzory button[aria-pressed="true"]{border-color:var(--fuksja);box-shadow:0 0 0 3px var(--tiul)}
+.wzory button:focus-visible{border-radius:var(--r-m)}
+.nazwa-rzad{display:flex;align-items:center;justify-content:space-between;gap:var(--o-3);margin-top:var(--o-3)}
+.nazwa{font:500 var(--t-l)/1.2 var(--bezszeryf)}
+.ikona{display:inline-flex;align-items:center;justify-content:center;min-width:var(--dotyk);min-height:var(--dotyk);padding:0;border:1px solid var(--nitka-mocna);
+  border-radius:var(--r-pill);background:var(--biel);color:var(--fuksja);cursor:pointer}
+.ikona svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.ikona.pelne svg{fill:currentColor}
+.ikona:focus-visible{border-radius:var(--r-pill)}
+
+/* ulubione */
+.ulub{display:grid;grid-template-columns:repeat(4,64px);gap:var(--o-3) var(--o-2);justify-content:start}
+.ulub>div{display:grid;gap:2px}
+.ulub .mini{width:64px;height:64px;min-width:64px;padding:0;border:2px solid var(--nitka);border-radius:var(--r-s);background:#fff center/50% 50%;cursor:pointer}
+.ulub .usun{width:64px;min-height:var(--dotyk);padding:0;border:0;background:transparent;color:var(--atrament-2);cursor:pointer;border-radius:var(--r-s)}
+.ulub .usun svg,.paleta-moja .usun svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
+.ulub .usun:hover,.paleta-moja .usun:hover{color:var(--blad);background:var(--tiul)}
+
+/* kolory */
+.kolor{display:flex;align-items:center;gap:var(--o-3);min-height:52px;margin:var(--o-1) 0}
+.kolor>span{flex:1;font:500 var(--t-s)/1.2 var(--bezszeryf)}
+.app input.hex{width:7.6em;flex:0 0 auto;min-height:var(--dotyk);font-variant-numeric:tabular-nums;text-transform:uppercase;letter-spacing:.02em}
+.app input.hex[aria-invalid="true"],.app input.sett[aria-invalid="true"]{border-color:var(--blad)}
+.blad-tekst{color:var(--blad);font-size:var(--t-xs);margin:var(--o-1) 0 0}
+.blad-tekst:empty{display:none}
+
+/* palety */
+.palety{display:flex;gap:var(--o-2);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:var(--o-4);scrollbar-width:none;
+  margin:0 calc(-1 * var(--o-4));padding:2px var(--o-4) var(--o-2)}
+.palety::-webkit-scrollbar{display:none}
+.paleta{flex:0 0 auto;scroll-snap-align:start;display:grid;gap:6px;align-content:start;justify-items:start;width:86px;min-height:56px;padding:6px;
+  border:1px solid var(--nitka);border-radius:var(--r-s);background:var(--biel);color:var(--atrament);cursor:pointer;text-align:left;
+  font:500 var(--t-xs)/1.15 var(--bezszeryf);transition:border-color var(--ruch-szybki),background-color var(--ruch-szybki)}
+.paleta:hover{border-color:var(--fuksja);background:var(--tiul)}
+.paleta i{display:flex;width:72px;height:36px;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--nitka)}
+.paleta i b{flex:1}
+.paleta-moja{flex:0 0 auto;display:grid;gap:2px;scroll-snap-align:start}
+.paleta-moja .usun{min-height:var(--dotyk);border:0;background:transparent;color:var(--atrament-2);cursor:pointer;border-radius:var(--r-s)}
+
+/* parametry */
+.parametry{display:grid;gap:var(--o-3)}
+.parametry .suwak>span{min-height:20px}
+.sett-presety{display:flex;flex-wrap:wrap;gap:var(--o-2);margin-top:var(--o-2)}
+
+/* podgląd */
+#podglad{position:absolute;inset:0;background-repeat:repeat;transition:opacity var(--ruch-szybki) var(--krzywa)}
+#podglad.zmiana{opacity:.25;transition:none}
+#sylwetka{position:absolute;inset:0;display:grid;place-items:center;background:#fff;padding:calc(var(--o-8) + env(safe-area-inset-top)) var(--o-5) var(--o-5)}
+#sylwetka svg{width:100%;height:100%;max-height:100%}
+.na-podgladzie{position:absolute;z-index:3;top:calc(var(--o-3) + 5px + env(safe-area-inset-top));right:max(var(--o-3),env(safe-area-inset-right));
+  display:flex;gap:var(--o-2);align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.na-podgladzie .seg{box-shadow:var(--cien-2);display:inline-flex}
+.na-podgladzie .btn{box-shadow:var(--cien-2)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<aside id="panel">
+  <div class="top"><a class="wroc" href="./">Pracownia</a></div>
   <h1>Generator wzorów</h1>
+  <p class="male">Wybierz tkaninę, ustaw kolory i pobierz kafelek, który powtarza się bez szwu. Pasuje do Procreate i Affinity.</p>
+  <div class="przyciski">
+    <button class="btn alt mala" id="zaskocz">Zaskocz mnie</button>
+    <button class="btn cichy mala" id="cofnij" hidden>Cofnij</button>
+  </div>
+
+  <h2>Ulubione</h2>
+  <div id="ulubione"></div>
+
   <h2>Wzór</h2>
-  <div class="wzory" id="lista"></div>
-  <div class="nazwa" id="nazwa"></div>
+  <div class="wzory" id="lista" role="group" aria-label="Wzory"></div>
+  <div class="nazwa-rzad">
+    <div class="nazwa" id="nazwa"></div>
+    <button class="ikona" id="serce" aria-label="Dodaj do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.4-4.5-9.2-9C1.5 8 3.4 4.6 6.9 4.6c2 0 3.6 1.1 5.1 3 1.5-1.9 3.1-3 5.1-3 3.5 0 5.4 3.4 4.1 6.7-1.8 4.5-9.2 9-9.2 9z"/></svg></button>
+  </div>
+  <span class="etykieta" id="miniEt">Kolory miniatur</span>
+  <div class="seg" role="group" aria-labelledby="miniEt" id="miniSeg">
+    <button aria-pressed="true" data-v="0">Własne wzoru</button><button aria-pressed="false" data-v="1">Moje kolory</button>
+  </div>
+
   <h2>Kolory</h2>
   <div id="kolory"></div>
-  <button class="btn alt" id="reset">Przywróć kolory domyślne</button>
+  <div class="przyciski">
+    <button class="btn alt mala" id="zamien">Zamień kolory</button>
+    <button class="btn alt mala" id="reset">Przywróć domyślne</button>
+  </div>
+
+  <h2>Palety</h2>
+  <div id="palety"></div>
+  <button class="btn alt mala" id="zapiszPalete">Zapisz tę paletę</button>
+
+  <h2>Ustawienia wzoru</h2>
+  <div class="parametry" id="parametry"></div>
+
   <h2>Skala podglądu</h2>
-  <input type="range" id="skala" min="40" max="600" value="200">
-  <small id="skalaTxt"></small>
-  <h2>Eksport kafelka</h2>
-  <label class="kolor"><span>Rozmiar PNG</span>
-    <select id="rozmiar"><option>1024</option><option selected>2048</option><option>4096</option></select> px</label>
-  <button class="btn" id="png">Pobierz PNG</button>
-  <button class="btn alt" id="svg">Pobierz SVG</button>
-  <button class="btn alt" id="share" hidden>Zapisz lub udostępnij PNG</button>
-  <small>Kafelek powtarza się bez szwu. W Procreate: wstaw jako obraz i powiel, albo użyj go jako tekstury w Affinity (Wypełnienie &gt; Bitmapa).</small>
+  <label class="suwak"><span>Raport na ekranie <output id="skalaOut">200 px</output></span>
+    <input type="range" id="skala" min="40" max="600" step="1" value="200"></label>
+  <p class="male" id="skalaTxt"></p>
+
+  <h2>Pobierz</h2>
+  <span class="etykieta" id="rozmiarEt">Rozmiar kafelka PNG</span>
+  <div class="seg" role="group" aria-label="Rozmiar PNG" id="rozmiar">
+    <button aria-pressed="false" data-v="1024">1024</button><button aria-pressed="true" data-v="2048">2048</button><button aria-pressed="false" data-v="4096">4096</button>
+  </div>
+  <button class="btn pelna" id="png">Pobierz PNG</button>
+  <button class="btn alt pelna" id="share">Wyślij do Procreate albo Affinity</button>
+  <button class="btn alt pelna" id="svg">Pobierz SVG</button>
+  <p class="male" id="eksportTxt"></p>
+  <div class="przyciski" data-aplikacje="procreate,designer,canva"></div>
+
+  <h2>Do Procreate</h2>
+  <span class="etykieta" id="plachtaEt">Powtórzeń na bok w płachcie</span>
+  <div class="seg" role="group" aria-labelledby="plachtaEt" id="plachtaN">
+    <button aria-pressed="false" data-v="2">2</button><button aria-pressed="true" data-v="4">4</button><button aria-pressed="false" data-v="8">8</button><button aria-pressed="false" data-v="16">16</button>
+  </div>
+  <button class="btn alt pelna" id="plachta">Pobierz płachtę 4096 px</button>
+  <p class="male" id="plachtaTxt"></p>
+  <button class="btn alt pelna" id="ziarno">Pobierz ziarno pędzla</button>
+  <p class="male">Motyw jest biały, tło czarne. W Procreate otwórz pędzel, wybierz Ziarno, potem Edytuj i Importuj. Przy pepitce i jodełce zmniejsz skalę ziarna.</p>
+  <button class="btn alt pelna" id="swatches">Pobierz paletę Procreate</button>
+  <p class="male">Plik .swatches z kolorami tego wzoru. Otwórz go na iPadzie, Procreate doda paletę.</p>
+
+  <h2>Kopia i link</h2>
+  <p class="male">Safari potrafi wyczyścić dane strony. Zapisz kopię ulubionych i swoich palet w Plikach.</p>
+  <div class="przyciski">
+    <button class="btn alt mala" id="kopiaZapisz">Zapisz kopię</button>
+    <button class="btn alt mala" id="kopiaWczytaj">Wczytaj kopię</button>
+    <input type="file" id="kopiaPlik" accept="application/json,.json" hidden>
+  </div>
+  <button class="btn alt mala" id="link">Kopiuj link do wzoru</button>
 </aside>
-<main id="podglad"></main>
+<main id="scena" aria-label="Podgląd wzoru">
+  <div id="podglad" role="img" aria-label="Podgląd tkaniny"></div>
+  <div id="sylwetka" hidden></div>
+  <div class="na-podgladzie">
+    <div class="seg" role="group" aria-label="Podgląd" id="widok">
+      <button aria-pressed="true" data-v="plasko">Płasko</button><button aria-pressed="false" data-v="sukienka">Sukienka</button><button aria-pressed="false" data-v="tshirt">T-shirt</button>
+    </div>
+    <button class="btn alt mala" id="pelny" aria-pressed="false">Pełny podgląd</button>
+  </div>
+</main>
 </div>
-<script>// Seamless pattern tiles. Each pattern draws into a T x T tile (T = 240)
-// and returns SVG markup. Anything crossing the tile edge is drawn again
-// shifted by +-T, so the tile repeats without seams.
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ===================== Wzory =====================
+// Każdy wzór rysuje kafelek W x H jednostek (W = 240 albo 480 przy half-drop, H = 240) i zwraca znaczniki SVG.
+// Bezszwowość z konstrukcji: wszystkie parametry to „ile powtórzeń na kafelek” i przyjmują tylko wartości,
+// dla których okres dzieli T. Co przecina krawędź, rysujemy jeszcze raz przesunięte o ±W / ±T.
 (function (root) {
   const T = 240;
+  const f = v => +(+v).toFixed(3);
+  const r = (x, y, w, h, c, extra = '') => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${c}"${extra}/>`;
+  const DZ = [1, 2, 3, 4, 5, 6, 8];           // dzielniki 240 dla suwaków „ile na kafelek”
 
-  // draw fn(dx, dy) at all 9 wrapped offsets
-  function wrap(fn) {
+  // siatka motywów: n w rzędzie, half-drop = co druga kolumna niżej o pół komórki
+  function siatka(n, hd, W, motyw) {
+    const c = T / n, cols = Math.round(W / c), R = c;
     let s = '';
-    for (const dx of [-T, 0, T]) for (const dy of [-T, 0, T]) s += fn(dx, dy);
+    for (let i = 0; i < cols; i++) for (let j = 0; j < n; j++) {
+      const cx = c / 2 + i * c, cy = c / 2 + j * c + (hd && i % 2 ? c / 2 : 0);
+      for (const dx of [-W, 0, W]) for (const dy of [-T, 0, T]) {
+        const x = cx + dx, y = cy + dy;
+        if (x + R <= 0 || x - R >= W || y + R <= 0 || y - R >= T) continue;
+        s += motyw(x, y, c, i, j);
+      }
+    }
     return s;
   }
-  const r = (x, y, w, h, c, extra = '') =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"${extra}/>`;
+  const uzyj = (id, x, y, s, fill) => `<use xlink:href="#${id}" transform="translate(${f(x)} ${f(y)}) scale(${f(s)})" fill="${fill}"/>`;
+
+  // ---- tartan: sett w notacji Scottish Register
+  const TAB = { K: '#141414', W: '#F4F2EC', R: '#B0182A', G: '#1F5A3A', B: '#1C2A5A', Y: '#E2B528', N: '#808080', T: '#6B4A2B',
+    P: '#5B2A6E', LB: '#7FB2DC', DG: '#123D26', O: '#E07A1F', PK: '#F29CB8' };
+  function sett(txt) {
+    const s = String(txt || '').toUpperCase().replace(/\//g, ' ').trim();
+    if (!s || s.length > 200) return null;
+    if (!/^(\s*[A-Z]{1,2}\s*\d+\s*)+$/.test(s)) return null;
+    const toks = [...s.matchAll(/([A-Z]{1,2})\s*(\d+)/g)].map(m => [m[1], +m[2]]);
+    if (toks.length < 2 || toks.some(([l, n]) => !TAB[l] || n < 1)) return null;
+    const full = toks.concat(toks.slice(1, -1).reverse());
+    const N = full.reduce((a, t) => a + t[1], 0);
+    if (N > 480) return null;
+    const litery = [...new Set(full.map(t => t[0]))];
+    return { full, N, litery };
+  }
+  const SETTY = [
+    { nazwa: 'Black Watch', sett: 'B24 K4 B4 K4 B4 K20 G24 K6 G24 K20 B22 K4 B4' },
+    { nazwa: 'Różowy', sett: 'PK24 W4 PK24 K4 PK8 K4' },
+    { nazwa: 'Czerwony', sett: 'K4 R24 K24 Y4' },
+  ];
+
+  // ---- kształty motywów (jednostka: -1..1)
+  const SERCE = 'M0 .86C-.3 .62-1 .16-1-.3C-1-.68-.72-.92-.42-.92C-.22-.92-.08-.8 0-.62C.08-.8.22-.92.42-.92C.72-.92 1-.68 1-.3C1 .16.3 .62 0 .86Z';
+  const KOKARDA = 'M0 0C-.22-.46-.94-.64-.98-.14C-1.02 .36-.32 .4 0 0ZM0 0C.22-.46.94-.64.98-.14C1.02 .36.32 .4 0 0Z' +
+    'M-.05 .06L-.4 .78L-.22 .74L-.12 .9L.08 .12ZM.05 .06L.4 .78L.22 .74L.12 .9L-.08 .12Z';
+  const PLATKI = [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-.52" rx=".3" ry=".46" transform="rotate(${a})"/>`).join('');
+
+  const KIER = n => ({ id: 'kier', nazwa: 'Kierunek', typ: 'wybor', opcje: [['poz', 'Poziomo'], ['pion', 'Pionowo']], dom: n });
+  const RAPORT = { id: 'raport', nazwa: 'Raport', typ: 'wybor', opcje: [['prosty', 'Prosty'], ['hd', 'Half-drop']], dom: 'prosty' };
+  const lista = (id, nazwa, wartosci, dom, pokaz) => ({ id, nazwa, typ: 'lista', wartosci, dom, pokaz });
+  const zakres = (id, nazwa, min, max, krok, dom, jedn = ' %') => ({ id, nazwa, typ: 'zakres', min, max, krok, dom, jedn });
+  const motywowy = (n, wiel) => [lista('n', 'Motywów w rzędzie', [2, 3, 4, 5, 6, 8], n), zakres('wiel', 'Wielkość motywu', 30, 95, 1, wiel), RAPORT];
+  const wymiarMotyw = q => (q.raport === 'hd' && q.n % 2 ? [2 * T, T] : [T, T]);
+  const okresMotyw = q => (q.raport === 'hd' ? [2 * T / q.n, T / q.n] : [T / q.n, T / q.n]);
 
   const P = {};
 
   P['paski-rowne'] = {
-    nazwa: 'Paski równe', kolory: ['#ffffff', '#1f3a5f'], liczba: 2,
-    rysuj: ([a, b]) => r(0, 0, T, T, a) + [0, 120].map(y => r(0, y, T, 60, b)).join(''),
+    nazwa: 'Paski równe', kolory: ['#ffffff', '#1f3a5f'], liczba: 2, obrot: 'poz',
+    param: [lista('n', 'Par pasków na kafelek', DZ, 2), zakres('szer', 'Szerokość koloru 2', 20, 80, 5, 50)],
+    okres: q => [T / q.n, T / q.n],
+    rysuj: ([a, b], q) => { const c = T / q.n; let s = r(0, 0, T, T, a); for (let j = 0; j < q.n; j++) s += r(0, j * c, T, c * q.szer / 100, b); return s; },
   };
 
   P['paski-marynarskie'] = {
-    nazwa: 'Paski marynarskie', kolory: ['#f7f4ec', '#1b2a4a'], liczba: 2,
-    rysuj: ([a, b]) => r(0, 0, T, T, a) + [0, 80, 160].map(y => r(0, y + 28, T, 24, b)).join(''),
+    nazwa: 'Paski marynarskie', kolory: ['#f7f4ec', '#1b2a4a'], liczba: 2, obrot: 'poz',
+    param: [lista('n', 'Pasków na kafelek', [2, 3, 4, 5, 6], 3), zakres('szer', 'Szerokość paska', 10, 50, 1, 30)],
+    okres: q => [T / q.n, T / q.n],
+    rysuj: ([a, b], q) => { const c = T / q.n, h = c * q.szer / 100; let s = r(0, 0, T, T, a);
+      for (let j = 0; j < q.n; j++) s += r(0, j * c + (c - h) / 2, T, h, b); return s; },
   };
 
   P['prazek'] = {
-    nazwa: 'Prążek', kolory: ['#2b2f36', '#d9d9d9'], liczba: 2,
-    rysuj: ([a, b]) => r(0, 0, T, T, a) + [0, 1, 2, 3, 4, 5].map(i => r(18 + i * 40, 0, 4, T, b)).join(''),
+    nazwa: 'Prążek', kolory: ['#2b2f36', '#d9d9d9'], liczba: 2, obrot: 'pion',
+    param: [lista('n', 'Prążków na kafelek', [4, 5, 6, 8, 10, 12], 6), zakres('grub', 'Grubość prążka', 1, 10, 1, 4, '')],
+    okres: q => [T / q.n, T / q.n],
+    rysuj: ([a, b], q) => { const c = T / q.n, g = q.grub; let s = r(0, 0, T, T, a);
+      for (let i = 0; i < q.n; i++) s += r(i * c + (c - g) / 2, 0, g, T, b); return s; },
   };
 
   P['kratka-vichy'] = {
     nazwa: 'Kratka vichy', kolory: ['#ffffff', '#c8323c'], liczba: 2,
-    rysuj: ([a, b]) => r(0, 0, T, T, a) +
-      [0, 120].map(v => r(0, v, T, 60, b, ' opacity="0.5"') + r(v, 0, 60, T, b, ' opacity="0.5"')).join(''),
+    param: [lista('n', 'Kratek na kafelek', [1, 2, 3, 4], 2, v => String(v * 2))],
+    okres: q => [T / q.n, T / q.n],
+    rysuj: ([a, b], q) => { const k = T / (2 * q.n); let s = r(0, 0, T, T, a);
+      for (let j = 0; j < q.n; j++) { const v = j * 2 * k; s += r(0, v, T, k, b, ' opacity="0.5"') + r(v, 0, k, T, b, ' opacity="0.5"'); } return s; },
   };
 
   P['kratka-okienna'] = {
     nazwa: 'Kratka okienna', kolory: ['#e9e4d8', '#3b4a5a'], liczba: 2,
-    rysuj: ([a, b]) => r(0, 0, T, T, a) + r(0, 117, T, 6, b) + r(117, 0, 6, T, b),
+    param: [lista('n', 'Okien na kafelek', [1, 2, 3], 1, v => v + ' × ' + v), zakres('grub', 'Grubość linii', 2, 12, 1, 6, '')],
+    okres: q => [T / q.n, T / q.n],
+    rysuj: ([a, b], q) => { const c = T / q.n, g = q.grub; let s = r(0, 0, T, T, a);
+      for (let j = 0; j < q.n; j++) { const v = j * c + c / 2 - g / 2; s += r(0, v, T, g, b) + r(v, 0, g, T, b); } return s; },
   };
 
   P['tartan'] = {
     nazwa: 'Tartan', kolory: ['#1d4d3a', '#1c2541', '#c9a227'], liczba: 3,
-    rysuj: ([a, b, c]) => {
-      let s = r(0, 0, T, T, a);
-      // wide dark bands, both directions, translucent so crossings darken
-      for (const v of [40]) s += r(0, v, T, 80, b, ' opacity="0.6"') + r(v, 0, 80, T, b, ' opacity="0.6"');
-      // medium bands
-      for (const v of [168]) s += r(0, v, T, 24, b, ' opacity="0.45"') + r(v, 0, 24, T, b, ' opacity="0.45"');
-      // thin accent lines
-      for (const v of [78, 208]) s += r(0, v, T, 4, c, ' opacity="0.85"') + r(v, 0, 4, T, c, ' opacity="0.85"');
-      return s;
+    param: [{ id: 'sett', nazwa: 'Sett (threadcount)', typ: 'sett', dom: '' }],
+    okres: () => [T, T],
+    ostre: q => !!sett(q.sett),
+    rysuj: ([a, b, c], q) => {
+      const st = sett(q.sett);
+      if (!st) { // wygląd domyślny
+        let s = r(0, 0, T, T, a);
+        s += r(0, 40, T, 80, b, ' opacity="0.6"') + r(40, 0, 80, T, b, ' opacity="0.6"');
+        s += r(0, 168, T, 24, b, ' opacity="0.45"') + r(168, 0, 24, T, b, ' opacity="0.45"');
+        for (const v of [78, 208]) s += r(0, v, T, 4, c, ' opacity="0.85"') + r(v, 0, 4, T, c, ' opacity="0.85"');
+        return s;
+      }
+      const moje = [a, b, c], kol = {};
+      st.litery.forEach((l, i) => { kol[l] = i < 3 ? moje[i] : TAB[l]; });
+      const u = T / st.N; let pos = 0, poz = '', pion = '';
+      for (const [l, n] of st.full) {
+        const y0 = pos * u, y1 = (pos + n) * u; pos += n;
+        poz += r(0, y0, T, y1 - y0, kol[l]);                       // osnowa: pasy poziome kryjące
+        pion += r(y0, 0, y1 - y0, T, kol[l], ' opacity="0.5"');     // wątek: pionowe, półprzezroczyste
+      }
+      return r(0, 0, T, T, kol[st.full[0][0]]) + poz + pion;
     },
   };
 
   P['pepitka'] = {
-    nazwa: 'Pepitka', kolory: ['#f4f1ea', '#1a1a1a'], liczba: 2,
-    rysuj: ([a, b]) => {
-      // houndstooth woven as 2/2 twill: 4 dark + 4 light threads in warp and weft
-      let s = r(0, 0, T, T, a);
-      const n = 16, c = T / n;
+    nazwa: 'Pepitka', kolory: ['#f4f1ea', '#1a1a1a'], liczba: 2, ostre: () => true,
+    param: [{ id: 'n', nazwa: 'Wielkość', typ: 'wybor', opcje: [[24, 'Mała'], [16, 'Średnia'], [8, 'Duża']], dom: 16 }],
+    okres: q => [8 * T / q.n, 8 * T / q.n],
+    rysuj: ([a, b], q) => {
+      let s = r(0, 0, T, T, a); const n = q.n, c = T / n;
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
         const warpUp = ((x - y) % 4 + 4) % 4 < 2;
         const dark = warpUp ? (x % 8) < 4 : (y % 8) < 4;
@@ -129,150 +343,684 @@ small{color:var(--muted)}
   };
 
   P['jodelka'] = {
-    nazwa: 'Jodełka', kolory: ['#d8d2c4', '#4a4a4a'], liczba: 2,
-    rysuj: ([a, b]) => {
-      // 4 columns of slanted strips, alternating direction, offset half a step
+    nazwa: 'Jodełka', kolory: ['#d8d2c4', '#4a4a4a'], liczba: 2, obrot: 'pion',
+    param: [{ id: 'kol', nazwa: 'Kolumny', typ: 'wybor', opcje: [[2, '2'], [4, '4'], [6, '6'], [8, '8']], dom: 4 }],
+    okres: q => [2 * T / q.kol, T / q.kol / 2],
+    rysuj: ([a, b], q) => {
       let s = r(0, 0, T, T, a), defs = '<defs>';
-      const cw = 60, step = 30;
-      for (let i = 0; i < 4; i++) {
-        defs += `<clipPath id="j${i}"><rect x="${i * cw}" y="0" width="${cw}" height="${T}"/></clipPath>`;
-        const off = (i % 2) * step / 2, x0 = i * cw, x1 = x0 + cw;
+      const cw = T / q.kol, step = cw / 2, sw = f(cw * 11 / 60);
+      // kolumny przesunięte o pół szerokości: krawędź kafelka wypada w środku kolumny, nie na styku kolumn
+      for (let i = 0; i <= q.kol; i++) {
+        const xs = i * cw - cw / 2;
+        defs += `<clipPath id="j${i}"><rect x="${f(xs)}" y="0" width="${f(cw)}" height="${T}"/></clipPath>`;
+        const off = (i % 2) * step / 2, x0 = f(xs), x1 = f(xs + cw);
         let g = '';
-        for (let k = -2 * T; k <= 2 * T; k += step) {
+        for (let k = -cw - step; k <= T + step; k += step) {
           const y = k + off;
           g += i % 2 === 0
-            ? `<line x1="${x0}" y1="${y + cw}" x2="${x1}" y2="${y}" stroke="${b}" stroke-width="11"/>`
-            : `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y + cw}" stroke="${b}" stroke-width="11"/>`;
+            ? `<line x1="${x0}" y1="${f(y + cw)}" x2="${x1}" y2="${f(y)}"/>`
+            : `<line x1="${x0}" y1="${f(y)}" x2="${x1}" y2="${f(y + cw)}"/>`;
         }
-        s += `<g clip-path="url(#j${i})">${g}</g>`;
+        s += `<g clip-path="url(#j${i})" stroke="${b}" stroke-width="${sw}">${g}</g>`;
       }
       return defs + '</defs>' + s;
     },
   };
 
-  P['grochy-male'] = {
-    nazwa: 'Grochy małe', kolory: ['#1f3a5f', '#ffffff'], liczba: 2,
-    rysuj: ([a, b]) => {
-      let s = r(0, 0, T, T, a);
-      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-        s += `<circle cx="${30 + i * 60}" cy="${30 + j * 60}" r="9" fill="${b}"/>`;
-        s += wrap((dx, dy) => `<circle cx="${60 + i * 60 + dx}" cy="${60 + j * 60 + dy}" r="9" fill="${b}"/>`);
+  const grochy = (nazwa, kolory, n, rp) => ({
+    nazwa, kolory, liczba: 2,
+    param: [lista('n', 'Grochów w rzędzie', [2, 3, 4, 5, 6, 8], n), zakres('r', 'Wielkość grochu', 10, 35, 1, rp), Object.assign({}, RAPORT, { dom: 'hd' })],
+    okres: q => [T / q.n, T / q.n],
+    rysuj: ([a, b], q) => {
+      const c = T / q.n, rad = f(c * q.r / 100); let s = r(0, 0, T, T, a);
+      const kolo = (x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="${rad}" fill="${b}"/>`;
+      for (let i = 0; i < q.n; i++) for (let j = 0; j < q.n; j++) {
+        s += kolo(c / 2 + i * c, c / 2 + j * c);
+        if (q.raport === 'hd') for (const dx of [0, T]) for (const dy of [0, T]) {
+          const x = i * c + dx, y = j * c + dy;
+          if (x - rad < T && y - rad < T) s += kolo(x, y);
+        }
       }
       return s;
     },
-  };
-
-  P['grochy-duze'] = {
-    nazwa: 'Grochy duże', kolory: ['#c8323c', '#ffffff'], liczba: 2,
-    rysuj: ([a, b]) => {
-      let s = r(0, 0, T, T, a);
-      for (const [x, y] of [[60, 60], [180, 60], [60, 180], [180, 180]]) s += `<circle cx="${x}" cy="${y}" r="30" fill="${b}"/>`;
-      for (const [x, y] of [[0, 0], [120, 0], [0, 120], [120, 120]])
-        s += wrap((dx, dy) => `<circle cx="${x + dx}" cy="${y + dy}" r="30" fill="${b}"/>`);
-      return s;
-    },
-  };
+  });
+  P['grochy-male'] = grochy('Grochy małe', ['#1f3a5f', '#ffffff'], 4, 15);
+  P['grochy-duze'] = grochy('Grochy duże', ['#c8323c', '#ffffff'], 2, 25);
 
   P['romby'] = {
     nazwa: 'Romby', kolory: ['#e8dcc8', '#7a2e3a', '#2f4858'], liczba: 3,
-    rysuj: ([a, b, c]) => {
-      const d = (cx, cy, f) => `<polygon points="${cx},${cy - 60} ${cx + 60},${cy} ${cx},${cy + 60} ${cx - 60},${cy}" fill="${f}"/>`;
-      let s = r(0, 0, T, T, a);
-      s += d(60, 60, b) + d(180, 180, b);
-      s += wrap((dx, dy) => d(180 + dx, 60 + dy, c) + d(60 + dx, 180 + dy, c));
-      return s;
-    },
+    param: [lista('n', 'Par rombów w rzędzie', [1, 2, 3, 4], 1), zakres('wiel', 'Wielkość rombu', 50, 100, 1, 100), RAPORT],
+    okres: q => [T / q.n, T / q.n],
+    rysuj: ([a, b, c], q) => r(0, 0, T, T, a) + siatka(2 * q.n, q.raport === 'hd', T, (x, y, k, i, j) => {
+      const h = k / 2 * q.wiel / 100;
+      return `<polygon points="${f(x)},${f(y - h)} ${f(x + h)},${f(y)} ${f(x)},${f(y + h)} ${f(x - h)},${f(y)}" fill="${(i + j) % 2 ? c : b}"/>`;
+    }),
   };
 
   P['zygzak'] = {
-    nazwa: 'Zygzak', kolory: ['#f2e8d5', '#2f6f73'], liczba: 2,
-    rysuj: ([a, b]) => {
-      let s = r(0, 0, T, T, a);
-      // band between f(x)+y0 and f(x)+y0+30, f = triangle wave, period 120, amplitude 40
-      const xs = [0, 60, 120, 180, 240];
-      const f = x => ((x / 60) % 2 === 0 ? 0 : 40);
-      for (let y0 = -120; y0 <= 240; y0 += 60) {
-        const top = xs.map(x => `${x},${y0 + f(x)}`);
-        const bot = xs.slice().reverse().map(x => `${x},${y0 + f(x) + 30}`);
+    nazwa: 'Zygzak', kolory: ['#f2e8d5', '#2f6f73'], liczba: 2, obrot: 'poz',
+    param: [lista('n', 'Fal na kafelek', [1, 2, 3, 4], 2), zakres('ampl', 'Wysokość fali', 20, 60, 1, 100 / 3), zakres('grub', 'Grubość pasa', 15, 80, 1, 50)],
+    okres: q => [T / q.n, T / q.n / 2],
+    rysuj: ([a, b], q) => {
+      const Pd = T / q.n, s0 = Pd / 2, A = Pd * q.ampl / 100, th = s0 * q.grub / 100;
+      let s = r(0, 0, T, T, a); const xs = [];
+      for (let k = 0; k <= 2 * q.n; k++) xs.push(k * s0);
+      const fx = k => (k % 2 ? A : 0);
+      for (let y0 = -Math.ceil((A + th) / s0 + 1) * s0; y0 <= T; y0 += s0) {
+        const top = xs.map((x, k) => `${f(x)},${f(y0 + fx(k))}`);
+        const bot = xs.map((x, k) => `${f(x)},${f(y0 + fx(k) + th)}`).reverse();
         s += `<polygon points="${top.concat(bot).join(' ')}" fill="${b}"/>`;
       }
       return s;
     },
   };
 
-  function svg(key, kolory, size) {
-    const p = P[key];
-    const k = kolory || p.kolory;
-    const sz = size || T;
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${sz}" height="${sz}" viewBox="0 0 ${T} ${T}" shape-rendering="${key === 'pepitka' ? 'crispEdges' : 'auto'}">${p.rysuj(k)}</svg>`;
+  P['ukosne-paski'] = {
+    nazwa: 'Ukośne paski', kolory: ['#ffffff', '#f06595'], liczba: 2, obrot: 'poz',
+    param: [lista('n', 'Pasków na kafelek', [2, 3, 4, 5, 6, 8, 10, 12], 6), zakres('szer', 'Szerokość paska', 20, 80, 5, 50)],
+    okres: q => [T / q.n, T / q.n],
+    rysuj: ([a, b], q) => {
+      const c = T / q.n, w = c * q.szer / 100; let s = r(0, 0, T, T, a);
+      for (let k = -q.n - 1; k <= q.n; k++) { const x = k * c;
+        s += `<polygon points="${f(x)},0 ${f(x + w)},0 ${f(x + w + T)},${T} ${f(x + T)},${T}" fill="${b}"/>`; }
+      return s;
+    },
+  };
+
+  P['serduszka'] = {
+    nazwa: 'Serduszka', kolory: ['#fff0f5', '#e0218a', '#f7a1c4'], liczba: 3,
+    param: motywowy(4, 62), wymiar: wymiarMotyw, okres: okresMotyw,
+    rysuj: ([a, b, c], q, W) => `<defs><path id="s" d="${SERCE}"/></defs>` + r(0, 0, W, T, a) +
+      siatka(q.n, q.raport === 'hd', W, (x, y, k) => { const s = k / 2 * q.wiel / 100, o = q.raport === 'hd' ? [k / 2, 0] : [k / 2, k / 2];
+        return uzyj('s', x, y, s, b) + uzyj('s', x + o[0], y + o[1], s * .38, c); }),
+  };
+
+  P['stokrotki'] = {
+    nazwa: 'Stokrotki', kolory: ['#f7c6d9', '#ffffff', '#f2b134'], liczba: 3,
+    param: motywowy(3, 70), wymiar: wymiarMotyw, okres: okresMotyw,
+    rysuj: ([a, b, c], q, W) => `<defs><g id="p">${PLATKI}</g><circle id="o" r=".27"/></defs>` + r(0, 0, W, T, a) +
+      siatka(q.n, q.raport === 'hd', W, (x, y, k) => { const s = k / 2 * q.wiel / 100, o = q.raport === 'hd' ? [k / 2, 0] : [k / 2, k / 2];
+        return uzyj('p', x, y, s, b) + uzyj('o', x, y, s, c) + uzyj('p', x + o[0], y + o[1], s * .45, b) + uzyj('o', x + o[0], y + o[1], s * .45, c); }),
+  };
+
+  P['kokardki'] = {
+    nazwa: 'Kokardki', kolory: ['#fff5f8', '#c2255c', '#f4a6b8'], liczba: 3,
+    param: motywowy(3, 72), wymiar: wymiarMotyw, okres: okresMotyw,
+    rysuj: ([a, b, c], q, W) => `<defs><path id="k" d="${KOKARDA}"/><ellipse id="w" rx=".17" ry=".2"/></defs>` + r(0, 0, W, T, a) +
+      siatka(q.n, q.raport === 'hd', W, (x, y, k) => { const s = k / 2 * q.wiel / 100, o = q.raport === 'hd' ? [k / 2, 0] : [k / 2, k / 2];
+        return uzyj('k', x, y, s, b) + uzyj('w', x, y, s, c) + uzyj('w', x + o[0], y + o[1], s * .5, b); }),
+  };
+
+  // ---- parametry: definicje, walidacja, uzupełnienie wartościami domyślnymi
+  function parametry(key) {
+    const d = P[key]; if (!d) return [];
+    return (d.param || []).concat(d.obrot ? [KIER(d.obrot)] : []);
+  }
+  function poprawna(pd, v) {
+    if (pd.typ === 'zakres') return typeof v === 'number' && isFinite(v) && v >= pd.min && v <= pd.max;
+    if (pd.typ === 'lista') return pd.wartosci.includes(v);
+    if (pd.typ === 'wybor') return pd.opcje.some(o => o[0] === v);
+    if (pd.typ === 'sett') return typeof v === 'string' && v.length <= 200 && (v.trim() === '' || !!sett(v));
+    return false;
+  }
+  function pelne(key, p) {
+    const out = {};
+    for (const pd of parametry(key)) out[pd.id] = p && poprawna(pd, p[pd.id]) ? p[pd.id] : pd.dom;
+    return out;
+  }
+  const obrocony = (key, q) => !!P[key].obrot && q.kier !== P[key].obrot;
+  function wymiar(key, p) { const d = P[key], q = pelne(key, p); return d.wymiar ? d.wymiar(q) : [T, T]; }
+  function okres(key, p) {
+    const q = pelne(key, p), o = P[key].okres(q);
+    return obrocony(key, q) ? [o[1], o[0]] : o;
   }
 
-  root.WZORY = { T, P, svg };
-  if (typeof module !== 'undefined') module.exports = root.WZORY;
-})(typeof window !== 'undefined' ? window : globalThis);
+  function svg(key, kolory, size, p) {
+    const d = P[key], q = pelne(key, p), k = kolory || d.kolory;
+    const [w, h] = wymiar(key, q);
+    let body = d.rysuj(k, q, w, h);
+    if (obrocony(key, q)) body = `<g transform="rotate(90 ${T / 2} ${T / 2})">${body}</g>`;
+    const sz = size || T, ostre = d.ostre && d.ostre(q);
+    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${f(sz * w / T)}" height="${f(sz * h / T)}" viewBox="0 0 ${w} ${h}"${ostre ? ' shape-rendering="crispEdges"' : ''}>${body}</svg>`;
+  }
+
+  root.WZORY = { T, P, svg, parametry, pelne, poprawna, wymiar, okres, sett, SETTY, TAB };
+})(window);
 </script>
 <script>
-const W = window.WZORY, keys = Object.keys(W.P);
-const st = { k: keys[0], kol: {} , skala: 200 };
-try { Object.assign(st, JSON.parse(localStorage.getItem('wzory') || '{}')); } catch (e) {}
+// ===================== Aplikacja =====================
+const W = window.WZORY, keys = Object.keys(W.P), T = W.T;
 const $ = id => document.getElementById(id);
-const kolory = () => st.kol[st.k] || W.P[st.k].kolory.slice();
+const HEX = /^#[0-9a-f]{6}$/i;
+const KLUCZ = 'wzory-v2';
+
+const PALETY = [
+  ['Różowe', [['Pudrowy róż', '#F7D6E0', '#C2255C', '#2B1A22'], ['Barbie', '#FFFFFF', '#FF69B4', '#E0218A'], ['Fuksja i czerń', '#1A1216', '#F06595', '#FFFFFF'],
+    ['Róż i oliwka', '#FFF5F8', '#F4A6B8', '#6B7B3A'], ['Malina i krem', '#FFF1E6', '#A4133C', '#FF8FA3'], ['Brzoskwinia', '#FFF8F0', '#FFB7A5', '#E8718D']]],
+  ['Na sezon', [['Wiosna', '#FFF8E7', '#F6B8C1', '#8FBF98'], ['Lato', '#FDFBF7', '#2F6F73', '#F2B134'], ['Jesień', '#F1E4CC', '#B8541F', '#3F4F2A'], ['Zima', '#1C2541', '#E9EEF5', '#A4133C']]],
+  ['Klasyki', [['Marynarska', '#F7F4EC', '#1B2A4A', '#C8323C'], ['Breton', '#FFFFFF', '#1F3A5F', '#C8323C'], ['Szkocka', '#1D4D3A', '#1C2541', '#C9A227'],
+    ['Kawa z mlekiem', '#E9E4D8', '#6B4F3A', '#2B1A22'], ['Monochrom', '#FFFFFF', '#1A1A1A', '#808080'], ['Lawenda', '#FFF5F8', '#E2C6F0', '#5B3A7A']]],
+];
+
+// ---------- stan i walidacja (stary albo zepsuty localStorage nie może wywrócić strony)
+const st = { k: keys[0], kol: {}, par: {}, skala: 200, rozmiar: 2048, widok: 'plasko', plachta: 4, mini: 0, ulub: [], palety: [] };
+const okKolory = (k, a) => !!W.P[k] && Array.isArray(a) && a.length === W.P[k].liczba && a.every(c => typeof c === 'string' && HEX.test(c));
+const okPaleta = a => Array.isArray(a) && a.length >= 2 && a.length <= 3 && a.every(c => typeof c === 'string' && HEX.test(c));
+function czyscPar(k, p) {
+  if (!W.P[k] || !p || typeof p !== 'object') return null;
+  const out = {};
+  for (const pd of W.parametry(k)) if (W.poprawna(pd, p[pd.id])) out[pd.id] = p[pd.id];
+  return out;
+}
+function czyscUlub(u) {
+  if (!u || typeof u !== 'object' || !W.P[u.k]) return null;
+  return { k: u.k, kol: okKolory(u.k, u.kol) ? u.kol.map(c => c.toLowerCase()) : W.P[u.k].kolory.slice(), par: W.pelne(u.k, czyscPar(u.k, u.par) || {}) };
+}
+function wczytajStan(o) {
+  if (!o || typeof o !== 'object') return;
+  if (W.P[o.k]) st.k = o.k;
+  if (o.kol && typeof o.kol === 'object') for (const k in o.kol) if (okKolory(k, o.kol[k])) st.kol[k] = o.kol[k].map(c => c.toLowerCase());
+  if (o.par && typeof o.par === 'object') for (const k in o.par) { const p = czyscPar(k, o.par[k]); if (p) st.par[k] = p; }
+  if (typeof o.skala === 'number' && o.skala >= 40 && o.skala <= 600) st.skala = Math.round(o.skala);
+  if ([1024, 2048, 4096].includes(o.rozmiar)) st.rozmiar = o.rozmiar;
+  if (['plasko', 'sukienka', 'tshirt'].includes(o.widok)) st.widok = o.widok;
+  if ([2, 4, 8, 16].includes(o.plachta)) st.plachta = o.plachta;
+  if (o.mini === 0 || o.mini === 1) st.mini = o.mini;
+  if (Array.isArray(o.ulub)) st.ulub = o.ulub.map(czyscUlub).filter(Boolean).slice(0, 24);
+  if (Array.isArray(o.palety)) st.palety = o.palety.filter(okPaleta).map(a => a.map(c => c.toLowerCase())).slice(0, 12);
+}
+try {
+  const stary = localStorage.getItem('wzory');
+  if (stary !== null) { try { wczytajStan(JSON.parse(stary)); } catch (e) {} localStorage.removeItem('wzory'); }
+  const nowy = localStorage.getItem(KLUCZ);
+  if (nowy) wczytajStan(JSON.parse(nowy));
+} catch (e) {}
+// link do wzoru: #k=…&c=…&p=…
+try {
+  if (location.hash.length > 1) {
+    const h = new URLSearchParams(location.hash.slice(1)), k = h.get('k');
+    if (W.P[k]) {
+      st.k = k;
+      const c = (h.get('c') || '').split(',').map(x => '#' + x);
+      if (okKolory(k, c)) st.kol[k] = c.map(x => x.toLowerCase());
+      try { const p = czyscPar(k, JSON.parse(h.get('p') || '{}')); if (p) st.par[k] = p; } catch (e) {}
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+} catch (e) {}
+
+const kolory = (k = st.k) => (st.kol[k] || W.P[k].kolory).slice();
+const par = (k = st.k) => W.pelne(k, st.par[k]);
 const url = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
-function zapisz(){ try { localStorage.setItem('wzory', JSON.stringify(st)); } catch (e) {} }
-function lista(){
-  $('lista').innerHTML = '';
+function zapisz() { try { localStorage.setItem(KLUCZ, JSON.stringify(st)); } catch (e) {} }
+window.__stan = () => ({ k: st.k, kol: kolory(), par: par() });
+
+// ---------- drobiazgi
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const liczba = v => String(Math.round(v * 10) / 10).replace('.', ',');
+function wypelnij(rg) { rg.style.setProperty('--wypelnienie', ((rg.value - rg.min) / (rg.max - rg.min) * 100) + '%'); }
+let toastT;
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600); }
+function ustawSeg(box, v) { box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v)))); }
+const IKONA_X = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
+function uzupelnij(k, pal) { const d = W.P[k].kolory, out = []; for (let i = 0; i < W.P[k].liczba; i++) out.push((pal[i] || d[i]).toLowerCase()); return out; }
+
+// ---------- miniatury (budowane raz; potem tylko podmiana tła)
+function kolMini(k) { return st.mini && k !== st.k ? uzupelnij(k, kolory()) : kolory(k); }
+function tloMini(k, size) {
+  const [w, h] = W.wymiar(k, par(k));
+  return { img: `url("${url(W.svg(k, kolMini(k), size, par(k)))}")`, size: w > h ? '100% 50%' : '50% 50%' };
+}
+function lista() {
+  const box = $('lista'); box.innerHTML = '';
   keys.forEach(k => {
-    const b = document.createElement('button'); b.title = W.P[k].nazwa; if (k === st.k) b.className = 'on';
-    const sp = document.createElement('span'); sp.style.backgroundImage = `url("${url(W.svg(k, k===st.k?kolory():null, 120))}")`;
-    b.appendChild(sp); b.onclick = () => { st.k = k; render(); }; $('lista').appendChild(b);
+    const b = el('button'); b.type = 'button'; b.dataset.k = k;
+    b.setAttribute('aria-label', 'Wzór: ' + W.P[k].nazwa); b.title = W.P[k].nazwa;
+    b.appendChild(el('span')); b.onclick = () => { if (st.k !== k) { st.k = k; render(); } };
+    box.appendChild(b);
+  });
+  odswiezMiniatury();
+}
+function odswiezMiniature(k) {
+  const b = $('lista').querySelector(`[data-k="${k}"]`); if (!b) return;
+  const t = tloMini(k, 120), sp = b.firstChild;
+  if (sp.style.backgroundImage !== t.img) { sp.style.backgroundImage = t.img; sp.style.backgroundSize = t.size; }
+}
+function odswiezMiniatury() { keys.forEach(odswiezMiniature); }
+
+// ---------- ulubione
+function ulubione() {
+  const box = $('ulubione'); box.innerHTML = '';
+  if (!st.ulub.length) { box.appendChild(el('div', 'pusto', '<strong>Tu będą ulubione</strong>Zapisz wzór, do którego chcesz wrócić: dotknij serca przy nazwie wzoru.')); return; }
+  const siatka = el('div', 'ulub');
+  st.ulub.forEach((u, i) => {
+    const w = el('div'), b = el('button', 'mini'), x = el('button', 'usun', IKONA_X);
+    const [ww, hh] = W.wymiar(u.k, u.par);
+    b.style.backgroundImage = `url("${url(W.svg(u.k, u.kol, 64, u.par))}")`;
+    b.style.backgroundSize = ww > hh ? '100% 50%' : '50% 50%';
+    b.setAttribute('aria-label', 'Przywróć ulubiony: ' + W.P[u.k].nazwa);
+    b.onclick = () => { st.k = u.k; st.kol[u.k] = u.kol.slice(); st.par[u.k] = Object.assign({}, u.par); render(); toast('Przywrócono ulubiony wzór.'); };
+    x.setAttribute('aria-label', 'Usuń z ulubionych: ' + W.P[u.k].nazwa);
+    x.onclick = () => { st.ulub.splice(i, 1); zapisz(); ulubione(); serce(); };
+    w.append(b, x); siatka.appendChild(w);
+  });
+  box.appendChild(siatka);
+}
+const biezacyUlub = () => JSON.stringify({ k: st.k, kol: kolory(), par: par() });
+function jestUlub() { const s = biezacyUlub(); return st.ulub.some(u => JSON.stringify(u) === s); }
+function serce() {
+  const on = jestUlub(), b = $('serce');
+  b.classList.toggle('pelne', on);
+  b.setAttribute('aria-label', on ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'); b.title = b.getAttribute('aria-label');
+  b.setAttribute('aria-pressed', String(on));
+}
+$('serce').onclick = () => {
+  const s = biezacyUlub();
+  const i = st.ulub.findIndex(u => JSON.stringify(u) === s);
+  if (i >= 0) { st.ulub.splice(i, 1); toast('Usunięto z ulubionych.'); }
+  else {
+    if (st.ulub.length >= 24) { toast('Masz już 24 ulubione. Usuń jeden, żeby dodać nowy.'); return; }
+    st.ulub.unshift(JSON.parse(s)); toast('Dodano do ulubionych.');
+  }
+  zapisz(); ulubione(); serce();
+};
+
+// ---------- kolory i HEX
+function hexZ(v) {
+  let s = String(v).trim().replace(/^#/, '').toLowerCase();
+  if (/^[0-9a-f]{3}$/.test(s)) s = s.split('').map(c => c + c).join('');
+  return /^[0-9a-f]{6}$/.test(s) ? '#' + s : null;
+}
+function ustawKolor(i, c) { const n = kolory(); n[i] = c; st.kol[st.k] = n; zaplanuj(); }
+function budujKolory() {
+  const box = $('kolory'); box.innerHTML = '';
+  kolory().forEach((c, i) => {
+    const nazwa = ['Tło', 'Kolor 2', 'Kolor 3'][i];
+    const row = el('div', 'kolor');
+    row.innerHTML = `<input type="color" aria-label="Kolor: ${nazwa}"><span>${nazwa}</span>` +
+      `<input type="text" class="hex" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="7" aria-label="HEX: ${nazwa}">`;
+    const kol = row.querySelector('[type=color]'), hx = row.querySelector('.hex');
+    kol.value = c; hx.value = c.toUpperCase();
+    kol.addEventListener('input', () => { hx.value = kol.value.toUpperCase(); hx.removeAttribute('aria-invalid'); ustawKolor(i, kol.value.toLowerCase()); });
+    hx.addEventListener('input', () => {
+      const s = hx.value.trim().replace(/^#/, '');
+      if (/[^0-9a-f]/i.test(s) || s.length > 6) { hx.setAttribute('aria-invalid', 'true'); return; }
+      hx.removeAttribute('aria-invalid');
+      if (s.length === 6) { const v = hexZ(s); kol.value = v; ustawKolor(i, v); }
+    });
+    hx.addEventListener('change', () => {
+      const v = hexZ(hx.value);
+      if (!v) { hx.setAttribute('aria-invalid', 'true'); return; }
+      hx.removeAttribute('aria-invalid'); hx.value = v.toUpperCase(); kol.value = v; ustawKolor(i, v);
+    });
+    box.appendChild(row);
   });
 }
-function render(){
-  const p = W.P[st.k], k = kolory();
+$('zamien').onclick = () => { const n = kolory(); n.push(n.shift()); st.kol[st.k] = n; budujKolory(); zaplanuj(); };
+$('reset').onclick = () => { delete st.kol[st.k]; budujKolory(); zaplanuj(); };
+
+// ---------- palety
+function chip(nazwa, cols) {
+  const b = el('button', 'paleta'); b.type = 'button';
+  b.innerHTML = `<i aria-hidden="true">${cols.map(c => `<b style="background:${c}"></b>`).join('')}</i><span></span>`;
+  b.querySelector('span').textContent = nazwa;
+  b.setAttribute('aria-label', 'Paleta: ' + nazwa);
+  b.onclick = () => { st.kol[st.k] = uzupelnij(st.k, cols); budujKolory(); zaplanuj(); };
+  return b;
+}
+function palety() {
+  const box = $('palety'); box.innerHTML = '';
+  for (const [grupa, lista] of PALETY) {
+    box.appendChild(el('span', 'etykieta', grupa));
+    const pas = el('div', 'palety'); pas.setAttribute('role', 'group'); pas.setAttribute('aria-label', 'Palety: ' + grupa);
+    lista.forEach(([n, ...c]) => pas.appendChild(chip(n, c)));
+    box.appendChild(pas);
+  }
+  box.appendChild(el('span', 'etykieta', 'Moje palety'));
+  if (!st.palety.length) { box.appendChild(el('p', 'male', 'Ustaw kolory i dotknij „Zapisz tę paletę”, a pojawi się tutaj.')); return; }
+  const pas = el('div', 'palety'); pas.setAttribute('role', 'group'); pas.setAttribute('aria-label', 'Moje palety');
+  st.palety.forEach((c, i) => {
+    const w = el('div', 'paleta-moja'), x = el('button', 'usun', IKONA_X);
+    w.appendChild(chip('Moja ' + (i + 1), c));
+    x.setAttribute('aria-label', 'Usuń paletę: Moja ' + (i + 1));
+    x.onclick = () => { st.palety.splice(i, 1); zapisz(); palety(); };
+    w.appendChild(x); pas.appendChild(w);
+  });
+  box.appendChild(pas);
+}
+$('zapiszPalete').onclick = () => {
+  const c = kolory();
+  if (st.palety.some(p => p.join() === c.join())) { toast('Ta paleta jest już zapisana.'); return; }
+  if (st.palety.length >= 12) { toast('Masz już 12 palet. Usuń jedną, żeby zapisać nową.'); return; }
+  st.palety.push(c); zapisz(); palety(); toast('Zapisano paletę.');
+};
+
+// ---------- parametry wzoru
+function ustawPar(id, v) { st.par[st.k] = Object.assign(par(), { [id]: v }); zaplanuj(); }
+function budujParametry() {
+  const box = $('parametry'); box.innerHTML = '';
+  const q = par();
+  W.parametry(st.k).forEach(d => {
+    if (d.typ === 'zakres' || d.typ === 'lista') {
+      const lab = el('label', 'suwak', `<span></span><input type="range">`);
+      const sp = lab.querySelector('span'), inp = lab.querySelector('input'), out = el('output');
+      sp.textContent = d.nazwa + ' '; sp.appendChild(out); inp.dataset.p = d.id;
+      const vals = d.typ === 'lista' ? d.wartosci : null;
+      if (vals) { inp.min = 0; inp.max = vals.length - 1; inp.step = 1; inp.value = vals.indexOf(q[d.id]); }
+      else { inp.min = d.min; inp.max = d.max; inp.step = d.krok; inp.value = q[d.id]; }
+      const pokaz = v => { out.textContent = d.pokaz ? d.pokaz(v) : Math.round(v) + (d.jedn || ''); wypelnij(inp); };
+      pokaz(q[d.id]);
+      inp.addEventListener('input', () => { const v = vals ? vals[+inp.value] : +inp.value; pokaz(v); ustawPar(d.id, v); });
+      box.appendChild(lab);
+    } else if (d.typ === 'wybor') {
+      const w = el('div'), id = 'p-' + d.id;
+      w.appendChild(Object.assign(el('span', 'etykieta', ''), { id, textContent: d.nazwa }));
+      const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-labelledby', id); seg.dataset.p = d.id;
+      d.opcje.forEach(([v, t]) => { const b = el('button'); b.type = 'button'; b.textContent = t; b.dataset.v = v;
+        b.onclick = () => { ustawSeg(seg, v); ustawPar(d.id, v); }; seg.appendChild(b); });
+      ustawSeg(seg, q[d.id]); w.appendChild(seg); box.appendChild(w);
+    } else if (d.typ === 'sett') {
+      const lab = el('label', 'pole', '<span></span><input type="text" class="sett" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="np. K4 R24 K24 Y4">');
+      lab.firstChild.textContent = d.nazwa;
+      const inp = lab.querySelector('input'); inp.value = q.sett;
+      const info = el('p', 'male'), blad = el('p', 'blad-tekst');
+      const opis = () => { const s = W.sett(par().sett); info.textContent = s ? `Jeden pełny sett: ${s.N} nitek na kafelek. Twoje 3 kolory dostają litery ${s.litery.slice(0, 3).join(', ')}.` :
+        'Puste pole: tartan domyślny. Wpisz litery kolorów i liczby nitek, np. K4 R24 K24 Y4 (K czerń, R czerwień, Y żółć, G zieleń, B granat, W biel, PK róż).'; };
+      inp.addEventListener('input', () => {
+        const v = inp.value;
+        if (v.trim() === '' || W.sett(v)) { inp.removeAttribute('aria-invalid'); blad.textContent = ''; ustawPar('sett', v.trim() === '' ? '' : v); opis(); }
+        else { inp.setAttribute('aria-invalid', 'true'); blad.textContent = 'Nie rozumiem tego settu. Pisz litery i liczby, np. K4 R24, razem najwyżej 480 nitek.'; }
+      });
+      const pr = el('div', 'sett-presety');
+      W.SETTY.forEach(s => { const b = el('button', 'btn alt mala'); b.type = 'button'; b.textContent = s.nazwa;
+        b.onclick = () => { inp.value = s.sett; inp.removeAttribute('aria-invalid'); blad.textContent = '';
+          const x = W.sett(s.sett); st.kol[st.k] = uzupelnij(st.k, x.litery.map(l => W.TAB[l])); ustawPar('sett', s.sett); budujKolory(); opis(); };
+        pr.appendChild(b); });
+      const czysc = el('button', 'btn cichy mala'); czysc.type = 'button'; czysc.textContent = 'Domyślny';
+      czysc.onclick = () => { inp.value = ''; inp.removeAttribute('aria-invalid'); blad.textContent = ''; ustawPar('sett', ''); opis(); };
+      pr.appendChild(czysc);
+      opis(); box.append(lab, blad, pr, info);
+    }
+  });
+  if (!W.parametry(st.k).length) box.appendChild(el('p', 'male', 'Ten wzór nie ma ustawień.'));
+}
+
+// ---------- podgląd, sylwetka
+const KSZTALTY = {
+  sukienka: 'M200 70C230 70 255 60 270 45L300 55C300 110 290 150 280 180L260 250L330 560Q200 590 70 560L140 250L120 180C110 150 100 110 100 55L130 45C145 60 170 70 200 70Z',
+  tshirt: 'M200 80C225 80 245 72 260 60L330 85L360 160L300 185L300 540Q200 560 100 540L100 185L40 160L70 85L140 60C155 72 175 80 200 80Z',
+};
+function budujSylwetke() {
+  const box = $('sylwetka');
+  if (st.widok === 'plasko') { box.hidden = true; box.innerHTML = ''; $('podglad').hidden = false; return; }
+  const d = KSZTALTY[st.widok];
+  box.innerHTML = `<svg viewBox="0 0 400 600" role="img" aria-label="${st.widok === 'sukienka' ? 'Sukienka' : 'T-shirt'} we wzorze">
+    <defs><pattern id="tk" patternUnits="userSpaceOnUse" width="40" height="40"><image width="40" height="40" preserveAspectRatio="none"/></pattern>
+    <linearGradient id="fald" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".22" stop-color="#000" stop-opacity="0"/>
+    <stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>
+    <path d="${d}" fill="url(#tk)"/><path d="${d}" fill="url(#fald)" style="mix-blend-mode:multiply"/>
+    <path d="${d}" fill="none" stroke="#5a3a4a" stroke-opacity=".7" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+  box.hidden = false; $('podglad').hidden = true;
+}
+let poz = [0, 0];
+function odswiezPodglad() {
+  const [w, h] = W.wymiar(st.k, par()), s = W.svg(st.k, kolory(), 240, par()), u = `url("${url(s)}")`;
+  const pg = $('podglad');
+  pg.style.backgroundImage = u;
+  pg.style.backgroundSize = `${Math.round(st.skala * w / T)}px ${Math.round(st.skala * h / T)}px`;
+  pg.style.backgroundPosition = `${poz[0]}px ${poz[1]}px`;
+  if (st.widok !== 'plasko') {
+    const box = $('sylwetka'), p = box.querySelector('pattern'), im = box.querySelector('image');
+    const S = st.skala / 5, pw = +(S * w / T).toFixed(2), ph = +(S * h / T).toFixed(2);
+    p.setAttribute('width', pw); p.setAttribute('height', ph); im.setAttribute('width', pw); im.setAttribute('height', ph);
+    im.setAttribute('href', url(s));
+  }
+}
+function opisSkali() {
+  $('skala').value = st.skala; wypelnij($('skala'));
+  $('skalaOut').textContent = st.skala + ' px';
+  $('skalaTxt').textContent = `Raport ma około ${liczba(st.skala / 132 * 2.54)} cm na ekranie iPada. W druku 150 dpi kafelek 2048 px ma 34,7 cm, a 1024 px ma 17,3 cm.`;
+}
+
+// jedna aktualizacja na klatkę
+let rafId = 0;
+function zaplanuj() { if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; odswiez(); }); }
+function odswiez() {
+  odswiezPodglad();
+  if (st.mini) odswiezMiniatury(); else odswiezMiniature(st.k);
+  opisEksportu(); serce(); zapisz(); przygotujPozniej();
+}
+function render() {
+  const p = W.P[st.k];
   $('nazwa').textContent = p.nazwa;
-  $('kolory').innerHTML = '';
-  k.forEach((c, i) => {
-    const row = document.createElement('label'); row.className = 'kolor';
-    row.innerHTML = `<input type="color" value="${c}"><span>${['Tło','Kolor 2','Kolor 3'][i]}</span><code>${c}</code>`;
-    row.querySelector('input').oninput = e => { const n = kolory(); n[i] = e.target.value; st.kol[st.k] = n;
-      row.querySelector('code').textContent = e.target.value; podglad(); };
-    $('kolory').appendChild(row);
+  $('lista').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === st.k)));
+  budujKolory(); budujParametry();
+  if (st.mini) odswiezMiniatury();
+  odswiez();
+}
+
+$('skala').addEventListener('input', e => { st.skala = +e.target.value; opisSkali(); zaplanuj(); });
+$('widok').querySelectorAll('button').forEach(b => b.onclick = () => { st.widok = b.dataset.v; ustawSeg($('widok'), st.widok); budujSylwetke(); odswiez(); });
+$('pelny').onclick = () => { const on = $('app').classList.toggle('pelny'); $('pelny').setAttribute('aria-pressed', String(on)); $('pelny').textContent = on ? 'Pokaż panel' : 'Pełny podgląd'; };
+$('miniSeg').querySelectorAll('button').forEach(b => b.onclick = () => { st.mini = +b.dataset.v; ustawSeg($('miniSeg'), st.mini); odswiezMiniatury(); zapisz(); });
+
+// szczypanie i przesuwanie podglądu
+(() => {
+  const sc = $('scena'), pts = new Map(); let start = null;
+  const stan = () => { const a = [...pts.values()]; return { a, d: a.length > 1 ? Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) : 0 }; };
+  sc.addEventListener('pointerdown', e => {
+    if (e.target.closest('.na-podgladzie')) return;
+    try { sc.setPointerCapture(e.pointerId); } catch (x) {}
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); start = { s: stan(), skala: st.skala, poz: poz.slice() };
   });
-  podglad();
+  sc.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId) || !start) return;
+    const p0 = pts.get(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const s = stan();
+    if (s.a.length > 1 && start.s.d > 0) { st.skala = Math.max(40, Math.min(600, Math.round(start.skala * s.d / start.s.d))); opisSkali(); }
+    else if (s.a.length === 1) { poz[0] += e.clientX - p0.x; poz[1] += e.clientY - p0.y; }
+    zaplanuj();
+  });
+  const koniec = e => { pts.delete(e.pointerId); start = pts.size ? { s: stan(), skala: st.skala, poz: poz.slice() } : null; };
+  sc.addEventListener('pointerup', koniec); sc.addEventListener('pointercancel', koniec);
+})();
+
+// ---------- losowanie i cofanie
+const historia = [];
+const losuj = a => a[Math.floor(Math.random() * a.length)];
+$('zaskocz').onclick = () => {
+  historia.push(JSON.stringify({ k: st.k, kol: st.kol, par: st.par })); if (historia.length > 10) historia.shift();
+  const k = losuj(keys.filter(x => x !== st.k));
+  const pal = losuj(PALETY.flatMap(g => g[1]).map(p => p.slice(1)).concat(st.palety));
+  const q = {};
+  for (const d of W.parametry(k)) {
+    if (d.typ === 'lista') q[d.id] = losuj(d.wartosci);
+    else if (d.typ === 'wybor') q[d.id] = losuj(d.opcje)[0];
+    else if (d.typ === 'zakres') q[d.id] = d.min + Math.round(Math.random() * (d.max - d.min) / d.krok) * d.krok;
+    else if (d.typ === 'sett') q[d.id] = losuj(['', ...W.SETTY.map(s => s.sett)]);
+  }
+  st.k = k; st.kol[k] = uzupelnij(k, pal); st.par[k] = W.pelne(k, q);
+  $('podglad').classList.add('zmiana'); requestAnimationFrame(() => requestAnimationFrame(() => $('podglad').classList.remove('zmiana')));
+  $('cofnij').hidden = false; render();
+};
+$('cofnij').onclick = () => {
+  const h = historia.pop(); if (!h) return;
+  const o = JSON.parse(h); st.k = o.k; st.kol = o.kol; st.par = o.par;
+  $('cofnij').hidden = !historia.length; render();
+};
+
+// ---------- eksport
+const rozmiarTxt = n => { const [w, h] = W.wymiar(st.k, par()); return w === h ? String(n) : `${n * w / T} × ${n * h / T}`; };
+function nazwaPliku(pre, ext, rozm) {
+  return [pre, st.k, ...kolory().map(c => c.slice(1)), rozm].filter(Boolean).join('-') + '.' + ext;
 }
-function podglad(){
-  $('podglad').style.backgroundImage = `url("${url(W.svg(st.k, kolory(), 240))}")`;
-  $('podglad').style.backgroundSize = st.skala + 'px ' + st.skala + 'px';
-  $('skala').value = st.skala; $('skalaTxt').textContent = `Kafelek: ${st.skala} px na ekranie`;
-  lista(); zapisz();
+function opisEksportu() {
+  const n = st.rozmiar, [w, h] = W.wymiar(st.k, par());
+  $('png').textContent = `Pobierz PNG ${rozmiarTxt(n)}`;
+  $('eksportTxt').textContent = (w === h ? `Kafelek ${n} px to jeden raport i powtarza się bez szwu.` :
+    `Raport half-drop jest prostokątny: ${rozmiarTxt(n)} px. Powtarzaj go w siatce prostej, przesunięcie jest już w pliku.`) +
+    ' W Affinity: Wypełnienie, Bitmapa. W Procreate: wstaw plik jako obraz.';
+  $('plachtaTxt').textContent = `Jedna warstwa 4096 px z kafelkiem powtórzonym ${st.plachta} razy na bok (${4096 / st.plachta} px na raport). Wstaw ją w Procreate zamiast powielać kafelek ręcznie.`;
+  etykietaShare();
 }
-$('skala').oninput = e => { st.skala = +e.target.value; podglad(); };
-$('reset').onclick = () => { delete st.kol[st.k]; render(); };
-function pobierz(blob, name){
+function pobierz(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
-function pngBlob(){
-  const n = +$('rozmiar').value;
-  return new Promise((res, rej) => {
-    const img = new Image();
-    img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = n;
-      c.getContext('2d').drawImage(img, 0, 0, n, n); c.toBlob(res, 'image/png'); };
-    img.onerror = rej; img.src = url(W.svg(st.k, kolory(), n));
+const ladujObraz = s => new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = url(s); });
+function doBloba(c) { return new Promise(res => { try { c.toBlob(b => { c.width = c.height = 0; res(b); }, 'image/png'); } catch (e) { c.width = c.height = 0; res(null); } }); }
+async function rasteruj(svgTxt, w, h, poCanvas) {
+  const img = await ladujObraz(svgTxt);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d'); if (!ctx) return null;
+  ctx.drawImage(img, 0, 0, w, h);
+  if (poCanvas) poCanvas(ctx, w, h);
+  return doBloba(c);
+}
+function pngKafelek(n, k = st.k, kol = kolory(), q = par()) {
+  const [w, h] = W.wymiar(k, q);
+  return rasteruj(W.svg(k, kol, n, q), n * w / T, n * h / T);
+}
+const zaDuzy = () => toast('Za duży plik dla tego iPada, wybierz 2048.');
+
+$('rozmiar').querySelectorAll('button').forEach(b => b.onclick = () => { st.rozmiar = +b.dataset.v; ustawSeg($('rozmiar'), st.rozmiar); opisEksportu(); zapisz(); przygotujPozniej(); });
+$('plachtaN').querySelectorAll('button').forEach(b => b.onclick = () => { st.plachta = +b.dataset.v; ustawSeg($('plachtaN'), st.plachta); opisEksportu(); zapisz(); });
+
+$('png').onclick = async () => {
+  const n = st.rozmiar, b = await pngKafelek(n);
+  if (!b) return zaDuzy();
+  pobierz(b, nazwaPliku('wzor', 'png', rozmiarTxt(n).replace(' × ', 'x')));
+  toast(`Pobrano PNG ${rozmiarTxt(n)} px. Znajdziesz go w aplikacji Pliki, w folderze Pobrane.`);
+};
+$('svg').onclick = () => {
+  pobierz(new Blob([W.svg(st.k, kolory(), 2048, par())], { type: 'image/svg+xml' }), nazwaPliku('wzor', 'svg'));
+  toast('Pobrano SVG. Znajdziesz go w aplikacji Pliki, w folderze Pobrane.');
+};
+
+// „Wyślij do Procreate / Affinity”: PNG liczony zawczasu, żeby share() poszło w tym samym tapnięciu
+let gotowy = null, liczy = null, timerPng = 0;
+const sygnatura = () => JSON.stringify([st.k, kolory(), par(), st.rozmiar]);
+function etykietaShare() {
+  const ok = gotowy && gotowy.sig === sygnatura();
+  $('share').textContent = ok || !liczy ? 'Wyślij do Procreate albo Affinity' : 'Przygotowuję…';
+}
+function przygotujPozniej() { clearTimeout(timerPng); timerPng = setTimeout(przygotuj, 300); }
+function przygotuj() {
+  const sig = sygnatura();
+  if (gotowy && gotowy.sig === sig) return Promise.resolve(gotowy);
+  if (liczy) return liczy.then(() => przygotuj());
+  const n = st.rozmiar, name = nazwaPliku('wzor', 'png', rozmiarTxt(n).replace(' × ', 'x'));
+  liczy = pngKafelek(n).then(b => { liczy = null; gotowy = b ? { sig, blob: b, name } : null; etykietaShare(); return gotowy; },
+    () => { liczy = null; etykietaShare(); return null; });
+  etykietaShare();
+  return liczy;
+}
+async function wyslij(g) {
+  if (!g) return zaDuzy();
+  let ok = false;
+  try { ok = window.Aplikacje ? await Aplikacje.wyslij(g.blob, g.name) : (pobierz(g.blob, g.name), false); }
+  catch (e) { pobierz(g.blob, g.name); }
+  const moze = !!(navigator.canShare && (() => { try { return navigator.canShare({ files: [new File([g.blob], g.name, { type: 'image/png' })] }); } catch (e) { return false; } })());
+  if (!ok) toast(moze ? 'Nie udało się udostępnić. Zapisuję plik w Pobranych.' : `Pobrano PNG ${rozmiarTxt(st.rozmiar)} px. Znajdziesz go w aplikacji Pliki, w folderze Pobrane.`);
+}
+$('share').onclick = () => {
+  if (gotowy && gotowy.sig === sygnatura()) { wyslij(gotowy); return; }
+  $('share').textContent = 'Przygotowuję…';
+  przygotuj().then(wyslij);
+};
+
+// płachta 4096 px
+$('plachta').onclick = async () => {
+  const n = st.plachta, [w, h] = W.wymiar(st.k, par());
+  const tw = 4096 / n, th = tw * h / w;
+  const img = await ladujObraz(W.svg(st.k, kolory(), tw * T / w, par()));
+  const kaf = document.createElement('canvas'); kaf.width = tw; kaf.height = th; kaf.getContext('2d').drawImage(img, 0, 0, tw, th);
+  const c = document.createElement('canvas'); c.width = c.height = 4096;
+  const ctx = c.getContext('2d'); if (!ctx) return zaDuzy();
+  ctx.fillStyle = ctx.createPattern(kaf, 'repeat'); ctx.fillRect(0, 0, 4096, 4096); kaf.width = 0;
+  const b = await doBloba(c); if (!b) return zaDuzy();
+  pobierz(b, nazwaPliku('plachta', 'png', '4096'));
+  toast('Pobrano płachtę 4096 px. Znajdziesz ją w aplikacji Pliki, w folderze Pobrane.');
+};
+
+// ziarno pędzla: czerń tło, biel motyw, szarość kolor 3; tony sprowadzone do trzech poziomów
+$('ziarno').onclick = async () => {
+  const k = st.k, q = par(), szare = ['#000000', '#ffffff', '#808080'].slice(0, W.P[k].liczba);
+  const [w, h] = W.wymiar(k, q);
+  const b = await rasteruj(W.svg(k, szare, 2048, q), 2048 * w / T, 2048 * h / T, (ctx, cw, ch) => {
+    const d = ctx.getImageData(0, 0, cw, ch), a = d.data;
+    for (let i = 0; i < a.length; i += 4) {
+      const L = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2], v = L < 64 ? 0 : L < 192 ? 128 : 255;
+      a[i] = a[i + 1] = a[i + 2] = v; a[i + 3] = 255;
+    }
+    ctx.putImageData(d, 0, 0);
   });
+  if (!b) return zaDuzy();
+  pobierz(b, `ziarno-${k}-2048.png`);
+  toast('Pobrano ziarno pędzla 2048 px. Znajdziesz je w aplikacji Pliki, w folderze Pobrane.');
+};
+
+// paleta Procreate .swatches: ZIP bez kompresji z plikiem Swatches.json
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(nazwa, dane) {
+  const n = new TextEncoder().encode(nazwa), crc = crc32(dane), L = dane.length;
+  const lok = new DataView(new ArrayBuffer(30)), cen = new DataView(new ArrayBuffer(46)), end = new DataView(new ArrayBuffer(22));
+  [[0, 0x04034b50, 4], [4, 20, 2], [6, 0, 2], [8, 0, 2], [10, 0, 2], [12, 0x21, 2], [14, crc, 4], [18, L, 4], [22, L, 4], [26, n.length, 2], [28, 0, 2]]
+    .forEach(([o, v, s]) => s === 4 ? lok.setUint32(o, v, true) : lok.setUint16(o, v, true));
+  [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0, 2], [10, 0, 2], [12, 0, 2], [14, 0x21, 2], [16, crc, 4], [20, L, 4], [24, L, 4], [28, n.length, 2],
+    [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, 0, 4]].forEach(([o, v, s]) => s === 4 ? cen.setUint32(o, v, true) : cen.setUint16(o, v, true));
+  const cOff = 30 + n.length + L, cLen = 46 + n.length;
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, 1, 2], [10, 1, 2], [12, cLen, 4], [16, cOff, 4], [20, 0, 2]]
+    .forEach(([o, v, s]) => s === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+  return new Blob([lok.buffer, n, dane, cen.buffer, n, end.buffer], { type: 'application/zip' });
 }
-$('svg').onclick = () => pobierz(new Blob([W.svg(st.k, kolory(), 2048)], {type:'image/svg+xml'}), st.k + '.svg');
-$('png').onclick = () => pngBlob().then(b => pobierz(b, st.k + '.png'));
-if (navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', {type:'image/png'})] })) {
-  $('share').hidden = false;
-  $('share').onclick = () => pngBlob().then(b => navigator.share({ files: [new File([b], st.k + '.png', {type:'image/png'})] })).catch(()=>{});
+function hsb(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = ((h * 60) + 360) % 360 / 360;
+  return { hue: +h.toFixed(6), saturation: mx ? +(d / mx).toFixed(6) : 0, brightness: +mx.toFixed(6), alpha: 1, colorSpace: 0 };
 }
-render();
-</script><a class="pr-wroc" href="./" aria-label="Wróć do Pracowni">&#8592; Pracownia</a>
-<style>.pr-wroc{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:9999;
-font:600 14px/1 -apple-system,system-ui,sans-serif;padding:11px 16px;border-radius:999px;text-decoration:none;
-background:rgba(176,58,104,.92);color:#ffffff;box-shadow:0 4px 18px rgba(0,0,0,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-@media (prefers-color-scheme:dark){.pr-wroc{background:rgba(247,233,239,.92);color:#2b1922}}
-@media print{.pr-wroc{display:none}}</style>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
-</body></html>
+$('swatches').onclick = () => {
+  const cols = [...new Set(kolory().concat(...st.palety))].slice(0, 30);
+  const json = JSON.stringify([{ name: 'Pracownia: ' + W.P[st.k].nazwa, swatches: cols.map(hsb) }]);
+  pobierz(zip('Swatches.json', new TextEncoder().encode(json)), `paleta-${st.k}.swatches`);
+  toast('Pobrano paletę Procreate. Otwórz plik w aplikacji Pliki, Procreate doda paletę.');
+};
+
+// ---------- kopia ulubionych, link
+$('kopiaZapisz').onclick = () => {
+  pobierz(new Blob([JSON.stringify({ wersja: 2, ulub: st.ulub, palety: st.palety }, null, 1)], { type: 'application/json' }), 'pracownia-wzory-kopia.json');
+  toast('Pobrano kopię ulubionych. Znajdziesz ją w aplikacji Pliki, w folderze Pobrane.');
+};
+$('kopiaWczytaj').onclick = () => $('kopiaPlik').click();
+$('kopiaPlik').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const o = JSON.parse(await f.text());
+    const u = (Array.isArray(o.ulub) ? o.ulub : []).map(czyscUlub).filter(Boolean);
+    const p = (Array.isArray(o.palety) ? o.palety : []).filter(okPaleta).map(a => a.map(c => c.toLowerCase()));
+    if (!u.length && !p.length) throw 0;
+    const s = new Set(st.ulub.map(x => JSON.stringify(x)));
+    u.forEach(x => { if (!s.has(JSON.stringify(x))) st.ulub.push(x); }); st.ulub = st.ulub.slice(0, 24);
+    p.forEach(x => { if (!st.palety.some(y => y.join() === x.join())) st.palety.push(x); }); st.palety = st.palety.slice(0, 12);
+    zapisz(); ulubione(); palety(); serce();
+    toast(`Wczytano kopię: ${u.length} ulubionych, ${p.length} palet.`);
+  } catch (x) { toast('Ten plik to nie kopia wzorów. Wybierz plik pracownia-wzory-kopia.json.'); }
+};
+$('link').onclick = async () => {
+  const h = new URLSearchParams({ k: st.k, c: kolory().map(c => c.slice(1)).join(','), p: JSON.stringify(par()) });
+  const adres = location.origin + location.pathname + '#' + h.toString();
+  try { await navigator.clipboard.writeText(adres); toast('Skopiowano link do wzoru. Wklej go koleżance.'); }
+  catch (e) { window.prompt('Skopiuj link do wzoru:', adres); }
+};
+
+// ---------- start
+ustawSeg($('rozmiar'), st.rozmiar); ustawSeg($('plachtaN'), st.plachta); ustawSeg($('widok'), st.widok); ustawSeg($('miniSeg'), st.mini);
+lista(); ulubione(); palety(); opisSkali(); budujSylwetke(); render();
+</script>
+<script src="aplikacje.js"></script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

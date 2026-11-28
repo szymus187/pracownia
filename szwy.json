@@ -1,0 +1,3307 @@
+{
+ "wersja": 1,
+ "grupy": {
+  "szwy": "Szwy",
+  "podwiniecia": "Podwinięcia",
+  "zakonczenia": "Wykończenie brzegów",
+  "ksztalt": "Zaszewki, fałdy, marszczenie",
+  "zapiecia": "Zapięcia"
+ },
+ "szwy": [
+  {
+   "id": "rozprasowany",
+   "grupa": "szwy",
+   "pl": "Szew zwykły rozprasowany",
+   "en": "plain seam, pressed open",
+   "fr": "la couture simple ouverte",
+   "trudnosc": 1,
+   "kiedy": "Podstawowy szew łączący w spódnicach, spodniach, sukienkach i żakietach. Płaski od prawej strony, nie tworzy zgrubienia.",
+   "tkaniny": "Prawie wszystkie tkaniny o średniej i dużej gramaturze: popelina, len, gabardyna, tweed, krepa wełniana.",
+   "kroki": [
+    "Obrzuć brzegi obu elementów osobno (overlock albo zygzak), zanim je zszyjesz.",
+    "Złóż elementy prawą stroną do prawej, wyrównaj brzegi i karby, przypnij szpilkami w poprzek szwu.",
+    "Przeszyj ściegiem prostym 2,5 mm na szerokości zapasu (zwykle 1–1,5 cm), na początku i końcu zrób 2–3 ściegi wstecz.",
+    "Zaprasuj szew płasko tak, jak został uszyty, żeby ścieg „wtopił się” w tkaninę.",
+    "Rozłóż zapasy na dwie strony i rozprasuj je od lewej strony, czubkiem żelazka wzdłuż linii szwu."
+   ],
+   "wskazowka": "Przy grubej wełnie podłóż pod zapasy pasek papieru, żeby ich brzegi nie odbiły się na prawej stronie.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M73 60 H172 A6 6 0 0 1 172 72 H118"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M287 60 H188 A6 6 0 0 0 188 72 H242"
+    },
+    {
+     "s": [
+      175,
+      66,
+      185,
+      66
+     ]
+    },
+    {
+     "o": [
+      118,
+      72,
+      "l"
+     ]
+    },
+    {
+     "o": [
+      242,
+      72,
+      "p"
+     ]
+    },
+    {
+     "g": [
+      180,
+      66,
+      180,
+      96
+     ]
+    },
+    {
+     "t": [
+      180,
+      106,
+      "szew",
+      "m"
+     ]
+    },
+    {
+     "g": [
+      135,
+      72,
+      112,
+      94
+     ]
+    },
+    {
+     "t": [
+      112,
+      104,
+      "zapas rozprasowany",
+      "m"
+     ]
+    },
+    {
+     "t": [
+      103.0,
+      50,
+      "prawa strona elementu A",
+      "m"
+     ]
+    },
+    {
+     "t": [
+      257.0,
+      50,
+      "element B",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "szew": "M180 20 V130"
+    },
+    {
+     "ukr": "M130 20 V130 M230 20 V130"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "od prawej strony widać tylko linię szwu; kropkami brzegi zapasów pod spodem",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "na-bok",
+   "grupa": "szwy",
+   "pl": "Szew zaprasowany na jedną stronę",
+   "en": "seam pressed to one side",
+   "fr": "la couture couchée",
+   "trudnosc": 1,
+   "kiedy": "Gdy zapasy obrzucasz razem: szwy boczne bluzek i T-shirtów, szwy z marszczeniem, wszywanie rękawa, ramiona.",
+   "tkaniny": "Tkaniny lekkie i średnie, dzianiny; dobry tam, gdzie zapasy i tak nie dałyby się rozprasować (łuki, marszczenia).",
+   "kroki": [
+    "Złóż elementy prawą stroną do prawej, przypnij.",
+    "Przeszyj ściegiem prostym na szerokości zapasu.",
+    "Przytnij zapasy razem do ok. 7 mm i obrzuć je razem overlockiem lub zygzakiem.",
+    "Zaprasuj szew płasko, a potem zapasy na jedną stronę: zwykle do tyłu, w dół albo w stronę rękawa."
+   ],
+   "wskazowka": "Kierunek zaprasowania zapisz w karcie technicznej, bo od prawej strony widać lekkie zgrubienie po tej stronie, na którą leżą zapasy.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M127 60 H172 Q178 60 178 66 V70 Q178 77 185 77 H230"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M275 60 H192 A5 5 0 0 0 192 70 H230"
+    },
+    {
+     "s": [
+      175,
+      65,
+      189,
+      65
+     ]
+    },
+    {
+     "o": [
+      230,
+      73.5,
+      "p",
+      9
+     ]
+    },
+    {
+     "g": [
+      182,
+      65,
+      150,
+      96
+     ]
+    },
+    {
+     "t": [
+      150,
+      106,
+      "szew",
+      "m"
+     ]
+    },
+    {
+     "g": [
+      222,
+      74,
+      250,
+      98
+     ]
+    },
+    {
+     "t": [
+      262,
+      108,
+      "zapasy obrzucone razem",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "szew": "M180 20 V130"
+    },
+    {
+     "ukr": "M230 20 V130"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "zapasy leżą pod elementem B, kropki pokazują ich brzeg",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "francuski",
+   "grupa": "szwy",
+   "pl": "Szew francuski",
+   "en": "French seam",
+   "fr": "la couture anglaise",
+   "trudnosc": 2,
+   "kiedy": "Do tkanin cienkich i prześwitujących, gdzie obrzucony brzeg byłoby widać: szyfon, batyst, organza, bluzki jedwabne, bielizna. Proste szwy boczne i ramion.",
+   "tkaniny": "Szyfon, żorżeta, krepdeszyn, batyst, muślin, organza, cienka wiskoza. Nie do grubych tkanin ani mocnych łuków.",
+   "kroki": [
+    "Złóż elementy lewą stroną do lewej (tak, tak ma być) i przeszyj 6 mm od brzegu.",
+    "Przytnij zapasy do 3 mm, równo, bez strzępków.",
+    "Zaprasuj szew płasko, potem rozprasuj i przełóż elementy tak, żeby leżały prawą stroną do prawej, a szew był dokładnie na zgięciu. Zaprasuj zgięcie.",
+    "Przeszyj drugi raz 6–7 mm od zgięcia. Surowe brzegi muszą zniknąć w środku.",
+    "Zaprasuj gotowy szew na jedną stronę, zwykle do tyłu."
+   ],
+   "wskazowka": "Po francusku ten szew nazywa się couture anglaise, czyli „angielski”. Jeśli od prawej strony wystają nitki, drugi szew był za wąski albo zapas za szeroki.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M130 60 H175 Q181 60 181 66 V68 C181 72 175 72 175 76 V95 A3 3 0 0 0 181 95 V79"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M236 60 H191 Q185 60 185 66 V68 C185 72 191 72 191 76 V95 A3 3 0 0 1 185 95 V79"
+    },
+    {
+     "s": [
+      178,
+      65,
+      188,
+      65
+     ]
+    },
+    {
+     "s": [
+      179,
+      93,
+      187,
+      93
+     ]
+    },
+    {
+     "g": [
+      188,
+      65,
+      226,
+      50
+     ]
+    },
+    {
+     "t": [
+      228,
+      48,
+      "drugi szew",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      187,
+      93,
+      230,
+      100
+     ]
+    },
+    {
+     "t": [
+      234,
+      104,
+      "pierwszy szew w środku",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      183,
+      80,
+      130,
+      96
+     ]
+    },
+    {
+     "t": [
+      128,
+      106,
+      "brzegi zamknięte",
+      "e"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "szew": "M180 20 V130"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "od prawej strony zwykła linia szwu, bez stebnówki",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nakladany",
+   "grupa": "szwy",
+   "pl": "Szew nakładany podwijany (płaski, jeansowy)",
+   "en": "flat-felled seam",
+   "fr": "la couture rabattue",
+   "trudnosc": 3,
+   "kiedy": "Bardzo mocny szew z dwoma widocznymi rzędami stebnówki: jeansy, koszule męskie, odzież robocza, ubrania do częstego prania. Bywa nazywany szwem angielskim.",
+   "tkaniny": "Denim, drelich, popelina koszulowa, oxford, chambray, len, kanwa. Nie do dzianin i tkanin lejących.",
+   "kroki": [
+    "Złóż elementy lewą stroną do lewej (szew wyjdzie na prawą stronę) i przeszyj na szerokości zapasu 1,5 cm.",
+    "Przytnij zapas elementu A do 3–4 mm, zapas B zostaw cały.",
+    "Zawiń brzeg szerszego zapasu B wokół przyciętego zapasu A i zaprasuj.",
+    "Położ oba zapasy płasko na element A, przypnij.",
+    "Przestebnuj blisko zawiniętego brzegu (2 mm), potem drugi rząd blisko linii szwu. Ścieg 3 mm, nić do stebnowania."
+   ],
+   "wskazowka": "Na łukach (krok spodni) użyj stopki do szwu zwijanego albo szyj powoli i fastryguj. Oba rzędy stebnówki muszą być równoległe.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M121 66 H197 A3 3 0 0 0 197 60 H184"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M259 66 H214 C206 66 207 54 200 54 H166 A3 3 0 0 0 166 60 H178"
+    },
+    {
+     "s": [
+      169,
+      49,
+      169,
+      70
+     ]
+    },
+    {
+     "s": [
+      193,
+      49,
+      193,
+      70
+     ]
+    },
+    {
+     "g": [
+      169,
+      49,
+      150,
+      34
+     ]
+    },
+    {
+     "t": [
+      150,
+      30,
+      "stebnówka przy zawinięciu",
+      "e"
+     ]
+    },
+    {
+     "g": [
+      193,
+      49,
+      230,
+      34
+     ]
+    },
+    {
+     "t": [
+      232,
+      30,
+      "stebnówka przy szwie",
+      "s"
+     ]
+    },
+    {
+     "t": [
+      151.0,
+      80,
+      "element A",
+      "m"
+     ]
+    },
+    {
+     "t": [
+      229.0,
+      80,
+      "element B",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "kraw": "M160 20 V130"
+    },
+    {
+     "steb": "M164 20 V130 M193 20 V130"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "dwa równoległe rzędy stebnówki od prawej strony",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stebnowany",
+   "grupa": "szwy",
+   "pl": "Szew stebnowany (ze stebnówką ozdobną)",
+   "en": "topstitched seam",
+   "fr": "la couture surpiquée",
+   "trudnosc": 1,
+   "kiedy": "Gdy szew ma być widoczny i płaski: karczki, szwy spodni, kurtki, torby. Stebnówka przytrzymuje zapasy i podkreśla linię.",
+   "tkaniny": "Denim, drelich, gabardyna, kanwa, skóra ekologiczna, softshell, len.",
+   "kroki": [
+    "Uszyj zwykły szew prawą stroną do prawej i obrzuć zapasy razem.",
+    "Zaprasuj zapasy na jedną stronę.",
+    "Od prawej strony przestebnuj 5–7 mm od linii szwu, przez element i oba zapasy. Ścieg 3–3,5 mm.",
+    "Nitki na końcach wyciągnij na lewą stronę i zawiąż, zamiast cofać ścieg."
+   ],
+   "wskazowka": "Do stebnówki użyj grubszej nici i igły 90–100 z dużym uchem albo igły do stebnowania. Prowadź brzeg stopki wzdłuż szwu.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M127 60 H172 Q178 60 178 66 V70 Q178 77 185 77 H230"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M275 60 H192 A5 5 0 0 0 192 70 H230"
+    },
+    {
+     "s": [
+      175,
+      65,
+      189,
+      65
+     ]
+    },
+    {
+     "s": [
+      204,
+      55,
+      204,
+      81
+     ]
+    },
+    {
+     "o": [
+      230,
+      73.5,
+      "p",
+      9
+     ]
+    },
+    {
+     "g": [
+      204,
+      55,
+      230,
+      40
+     ]
+    },
+    {
+     "t": [
+      232,
+      36,
+      "stebnówka przez trzy warstwy",
+      "s"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "szew": "M180 20 V130"
+    },
+    {
+     "steb": "M204 20 V130"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "stebnówka 5–7 mm od szwu, po stronie zapasów",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wypustka",
+   "grupa": "szwy",
+   "pl": "Szew z wypustką",
+   "en": "piped seam",
+   "fr": "la couture passepoilée",
+   "trudnosc": 2,
+   "kiedy": "Ozdobny wąski wałek w szwie: cięcia księżniczkowe, karczki, brzegi kołnierzy, kieszenie, poduszki i torby.",
+   "tkaniny": "Tkaniny średnie i grube: bawełna, len, wełna, satyna, skóra ekologiczna. Wypustka z paska skośnego.",
+   "kroki": [
+    "Wytnij pasek ze skosu szerokości 3–4 cm, złóż go wokół sznurka i przeszyj stopką do zamka tuż przy sznurku.",
+    "Przypnij wypustkę do prawej strony elementu A tak, żeby linia jej szwu leżała na linii szwu elementu.",
+    "Przeszyj stopką do zamka po tej samej linii.",
+    "Połóż element B prawą stroną do spodu i przeszyj od strony elementu A, tuż przy poprzednim szwie, bliżej sznurka.",
+    "Zapasy przytnij i obrzuć, zaprasuj na bok (nie na sznurek)."
+   ],
+   "wskazowka": "Na łukach nacinaj zapas wypustki co 1 cm, bez dochodzenia do szwu. Prasuj przez szmatkę, żeby sznurek nie odbił się na tkaninie.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M125 60 H170 Q176 60 176 66 V102"
+    },
+    {
+     "w": "lam",
+     "pr": "l",
+     "d": "M179.6 102 V68 C179.6 62 176.6 59 176.6 52 A5.4 5.4 0 0 1 187.4 52 C187.4 59 184.4 62 184.4 68 V102"
+    },
+    {
+     "c": [
+      182,
+      52,
+      3.2
+     ]
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M239 60 H194 Q188 60 188 66 V102"
+    },
+    {
+     "s": [
+      173,
+      74,
+      191,
+      74
+     ]
+    },
+    {
+     "g": [
+      186,
+      47,
+      220,
+      34
+     ]
+    },
+    {
+     "t": [
+      222,
+      32,
+      "sznurek w pasku skośnym",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      182,
+      88,
+      230,
+      100
+     ]
+    },
+    {
+     "t": [
+      232,
+      104,
+      "zapasy razem, potem na bok",
+      "s"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "pasek": [
+      175,
+      20,
+      10,
+      110
+     ]
+    },
+    {
+     "szew": "M175 20 V130 M185 20 V130"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "wałeczek wypustki wychodzi z linii szwu",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hong-kong",
+   "grupa": "szwy",
+   "pl": "Lamówka typu Hong Kong (wykończenie zapasów)",
+   "en": "Hong Kong finish",
+   "fr": "la finition Hong Kong",
+   "trudnosc": 2,
+   "kiedy": "Eleganckie wykończenie zapasów w żakietach i płaszczach bez podszewki, w spódnicach wełnianych, w brzegu podwinięcia.",
+   "tkaniny": "Wełna, tweed, len kostiumowy, flausz, gruba krepa. Lamówka z cienkiej podszewki, jedwabiu lub batystu ze skosu.",
+   "kroki": [
+    "Uszyj szew i rozprasuj zapasy.",
+    "Wytnij paski ze skosu szerokości 2,5–3 cm z cienkiej tkaniny.",
+    "Przyłóż pasek prawą stroną do prawej strony zapasu i przeszyj 6 mm od brzegu.",
+    "Zaprasuj pasek od szwu i zawiń go wokół brzegu zapasu na drugą stronę. Brzegu paska nie podwijaj.",
+    "Przeszyj w rowku poprzedniego szwu (od strony szwu), łapiąc pasek od spodu. Nadmiar paska przytnij."
+   ],
+   "wskazowka": "Pasek z podszewki nie strzępi się mocno, a skos sam się układa, więc spód może zostać surowy. Gotowe lamówki możesz też dobrać kolorem jako ozdobę wnętrza.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M74 60 H172 A6 6 0 0 1 172 72 H121"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M286 60 H188 A6 6 0 0 0 188 72 H239"
+    },
+    {
+     "w": "lam",
+     "pr": "g",
+     "d": "M121 76 H128 A2.2 2.2 0 0 1 128 80.4 H119 A6.2 6.2 0 0 1 119 68 H135"
+    },
+    {
+     "w": "lam",
+     "pr": "g",
+     "d": "M239 76 H232 A2.2 2.2 0 0 0 232 80.4 H241 A6.2 6.2 0 0 0 241 68 H225"
+    },
+    {
+     "s": [
+      127,
+      65,
+      127,
+      84
+     ]
+    },
+    {
+     "s": [
+      233,
+      65,
+      233,
+      84
+     ]
+    },
+    {
+     "g": [
+      118,
+      80,
+      95,
+      100
+     ]
+    },
+    {
+     "t": [
+      95,
+      110,
+      "pasek skośny wokół brzegu",
+      "m"
+     ]
+    },
+    {
+     "g": [
+      180,
+      66,
+      180,
+      98
+     ]
+    },
+    {
+     "t": [
+      180,
+      108,
+      "szew",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "l"
+     ]
+    },
+    {
+     "pasek": [
+      110,
+      20,
+      20,
+      110
+     ]
+    },
+    {
+     "pasek": [
+      230,
+      20,
+      20,
+      110
+     ]
+    },
+    {
+     "szew": "M180 20 V130"
+    },
+    {
+     "steb": "M126 20 V130 M234 20 V130"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "widok od lewej strony: zapasy z lamówką",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "overlock",
+   "grupa": "szwy",
+   "pl": "Obrzucanie overlockiem",
+   "en": "overlocked edge (serged)",
+   "fr": "le surjet",
+   "trudnosc": 1,
+   "kiedy": "Najszybsze wykończenie brzegów przed szyciem albo zapasów po szyciu. Overlock jednocześnie obcina brzeg i owija go nićmi.",
+   "tkaniny": "Prawie wszystkie tkaniny i dzianiny. Przy bardzo cienkich (szyfon) lepszy szew francuski.",
+   "kroki": [
+    "Nawleczenie: overlock 3-nitkowy do obrzucania, 4-nitkowy do szycia i obrzucania naraz.",
+    "Sprawdź naprężenie na skrawku tej samej tkaniny: pętle mają leżeć dokładnie na brzegu.",
+    "Prowadź tkaninę równo z prowadnikiem, nożem ścinaj tylko 1–2 mm, nie ciągnij materiału.",
+    "Na końcu wyszyj łańcuszek 5 cm, przewlecz go igłą tapicerską pod ściegi albo zabezpiecz kropelką kleju do nici."
+   ],
+   "wskazowka": "Gdy brzeg się faluje, zmniejsz transport różnicowy; gdy ściąga, zwiększ go. Na cienkich tkaninach skróć ścieg.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M170 70 H282"
+    },
+    {
+     "ovl": [
+      258,
+      70,
+      284
+     ]
+    },
+    {
+     "g": [
+      278,
+      62,
+      300,
+      40
+     ]
+    },
+    {
+     "t": [
+      300,
+      34,
+      "pętle nici na brzegu",
+      "m"
+     ]
+    },
+    {
+     "g": [
+      258,
+      78,
+      230,
+      100
+     ]
+    },
+    {
+     "t": [
+      230,
+      110,
+      "linia igły",
+      "m"
+     ]
+    },
+    {
+     "t": [
+      210,
+      58,
+      "jedna warstwa tkaniny",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      30,
+      300,
+      90,
+      "p"
+     ]
+    },
+    {
+     "ovlg": [
+      300,
+      30,
+      300,
+      120
+     ]
+    },
+    {
+     "t": [
+      170,
+      145,
+      "gęste pętle wzdłuż brzegu",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zygzak",
+   "grupa": "szwy",
+   "pl": "Obrzucanie zygzakiem",
+   "en": "zigzag finish",
+   "fr": "le point zigzag",
+   "trudnosc": 1,
+   "kiedy": "Wykończenie brzegu zwykłą maszyną, gdy nie masz overlocka. Zapasy szwów, brzegi przed praniem tkaniny.",
+   "tkaniny": "Tkaniny średnie i grube, które nie strzępią się bardzo. Na cienkich zygzak zwija brzeg, więc szyj go dalej od brzegu i przytnij.",
+   "kroki": [
+    "Ustaw zygzak szerokości 4–5 mm i długości 1,5–2 mm.",
+    "Szyj tak, żeby prawe wkłucie igły wypadało tuż za brzegiem tkaniny, a lewe w tkaninie.",
+    "Jeśli tkanina się zwija, użyj stopki do obrzucania albo szyj 5 mm od brzegu i obetnij nadmiar przy ściegu.",
+    "Zaprasuj, żeby wyrównać ścieg."
+   ],
+   "wskazowka": "Ścieg obrzucający (overcast) z menu maszyny lepiej trzyma brzeg niż zwykły zygzak. Sprawdź, czy masz do niego specjalną stopkę.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M170 70 H282"
+    },
+    {
+     "zw": [
+      262,
+      70,
+      284
+     ]
+    },
+    {
+     "g": [
+      262,
+      76,
+      230,
+      100
+     ]
+    },
+    {
+     "t": [
+      230,
+      110,
+      "lewe wkłucie w tkaninie",
+      "m"
+     ]
+    },
+    {
+     "g": [
+      284,
+      66,
+      300,
+      44
+     ]
+    },
+    {
+     "t": [
+      300,
+      38,
+      "prawe wkłucie za brzegiem",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      30,
+      300,
+      90,
+      "p"
+     ]
+    },
+    {
+     "zyg": [
+      302,
+      30,
+      302,
+      120,
+      10,
+      8
+     ]
+    },
+    {
+     "t": [
+      170,
+      145,
+      "zygzak przechodzi przez brzeg tkaniny",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dzianina",
+   "grupa": "szwy",
+   "pl": "Szew łączący dzianiny",
+   "en": "knit seam (4-thread overlock)",
+   "fr": "la couture pour maille",
+   "trudnosc": 2,
+   "kiedy": "Każdy szew w dzianinie, który musi się rozciągać razem z nią: T-shirty, legginsy, sukienki dzianinowe, dresy.",
+   "tkaniny": "Single jersey, interlok, prążek, dresówka, pętelka, jersey wełniany, dzianiny z elastanem.",
+   "kroki": [
+    "Złóż elementy prawą stroną do prawej, przypnij szpilkami albo klipsami co 5–8 cm, nie rozciągając.",
+    "Szyj overlockiem 4-nitkowym na szerokości zapasu (zwykle 6–10 mm), nóż ścina nadmiar.",
+    "Bez overlocka: ścieg elastyczny (potrójny prosty albo wąski zygzak 0,5–1 mm) igłą do dzianin, potem obrzuć zapasy razem.",
+    "Na ramionach wszyj taśmę stabilizującą (przezroczystą lub pasek flizeliny), żeby szew się nie wyciągał.",
+    "Zaprasuj zapasy w stronę tyłu, bez przesuwania żelazka."
+   ],
+   "wskazowka": "Rozciągnij gotowy szew: jeśli pęka nić, ścieg jest za długi albo za mało elastyczny. Igła stretch 75 pomaga przy dzianinach z elastanem.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M127 60 H172 Q178 60 178 66 V84"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M233 60 H188 Q182 60 182 66 V84"
+    },
+    {
+     "s": [
+      175,
+      67,
+      185,
+      67
+     ]
+    },
+    {
+     "s": [
+      175,
+      72,
+      185,
+      72
+     ]
+    },
+    {
+     "ovl2": [
+      180,
+      72,
+      86
+     ]
+    },
+    {
+     "g": [
+      186,
+      67,
+      230,
+      52
+     ]
+    },
+    {
+     "t": [
+      232,
+      50,
+      "dwie igły overlocka",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      186,
+      86,
+      230,
+      100
+     ]
+    },
+    {
+     "t": [
+      232,
+      104,
+      "pętle wokół zapasów",
+      "s"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "szew": "M180 20 V130"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "szew elastyczny, zapasy razem w stronę tyłu",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "drabinkowy",
+   "grupa": "szwy",
+   "pl": "Ścieg kryty drabinkowy (zamykanie otworu)",
+   "en": "ladder stitch (slip stitch)",
+   "fr": "le point invisible (point d'échelle)",
+   "trudnosc": 1,
+   "kiedy": "Ręczne, niewidoczne zszycie dwóch zagiętych brzegów od prawej strony: otwór do przewracania w paskach, kołnierzach, poduszkach i podszewce.",
+   "tkaniny": "Wszystkie tkaniny; najładniej w bawełnie, lnie, wełnie i podszewkach.",
+   "kroki": [
+    "Zaprasuj zapasy otworu do środka, tak żeby zgięcia leżały na przedłużeniu szwu.",
+    "Wbij igłę od środka w zgięcie, żeby supełek się schował.",
+    "Wkłuj igłę w przeciwne zgięcie dokładnie naprzeciw, przeprowadź ją 3–5 mm wewnątrz zgięcia i wyjdź.",
+    "Wróć na pierwszą stronę naprzeciw miejsca wyjścia i powtarzaj; ściegi wewnątrz zgięć wyglądają jak szczeble drabiny.",
+    "Co kilka ściegów pociągnij nić: zgięcia się zejdą, a ścieg zniknie."
+   ],
+   "wskazowka": "Nić w kolorze tkaniny, raczej o odcień ciemniejsza. Nie wkłuwaj się skosem, tylko prosto naprzeciw.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M85 60 H172 A6 6 0 0 1 172 72 H130"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M275 60 H188 A6 6 0 0 0 188 72 H230"
+    },
+    {
+     "r": "M173 66 H187"
+    },
+    {
+     "g": [
+      180,
+      65,
+      200,
+      40
+     ]
+    },
+    {
+     "t": [
+      202,
+      36,
+      "nić przechodzi między zgięciami",
+      "s"
+     ]
+    },
+    {
+     "t": [
+      150,
+      88,
+      "zapas zagięty do środka",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "kraw": "M176 20 V130 M184 20 V130"
+    },
+    {
+     "drab": [
+      176,
+      184,
+      30,
+      120,
+      10
+     ]
+    },
+    {
+     "t": [
+      180,
+      145,
+      "przed ściągnięciem nici: szczebelki między zgięciami",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "luk",
+   "grupa": "szwy",
+   "pl": "Szew na łuku (cięcie księżniczkowe)",
+   "en": "curved seam (princess seam)",
+   "fr": "la couture arrondie (découpe princesse)",
+   "trudnosc": 2,
+   "kiedy": "Gdy łączysz łuk wklęsły z wypukłym: cięcia księżniczkowe, karczki, wszywanie rękawa, kołnierze.",
+   "tkaniny": "Wszystkie tkaniny; najłatwiej w tkaninach średnich, które dają się lekko formować żelazkiem (wełna, bawełna).",
+   "kroki": [
+    "Przenieś na oba elementy karby (znaczniki) z formy i przeszyj łuk wklęsły ściegiem stabilizującym 1–2 mm w zapasie.",
+    "Nacinaj zapas łuku wklęsłego co 1–1,5 cm prawie do ściegu stabilizującego, żeby się rozchylił.",
+    "Przypnij elementy prawą stroną do prawej, najpierw na karbach, potem pomiędzy, łukiem wklęsłym do góry.",
+    "Szyj powoli, wyrównując brzegi tuż przed stopką.",
+    "Na łuku wypukłym wytnij w zapasie małe trójkąty (karbowanie), zaprasuj szew na prasulcu albo poduszce krawieckiej."
+   ],
+   "wskazowka": "Wklęsły łuk nacinasz, wypukły karbujesz. Na zaokrąglonym prasulcu szew nie zrobi płaskich załamań.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M73 60 H172 A6 6 0 0 1 172 72 H118"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M287 60 H188 A6 6 0 0 0 188 72 H242"
+    },
+    {
+     "s": [
+      175,
+      66,
+      185,
+      66
+     ]
+    },
+    {
+     "o": [
+      118,
+      72,
+      "l"
+     ]
+    },
+    {
+     "o": [
+      242,
+      72,
+      "p"
+     ]
+    },
+    {
+     "t": [
+      180,
+      100,
+      "w przekroju jak szew rozprasowany",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "l"
+     ]
+    },
+    {
+     "szew": "M120 20 C210 50 210 100 120 130"
+    },
+    {
+     "ukr": "M108 20 C198 50 198 100 108 130"
+    },
+    {
+     "naciecia": "luk"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "widok od lewej: nacięcia w zapasie łuku co 1–1,5 cm",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "podwojne",
+   "grupa": "podwiniecia",
+   "pl": "Podwinięcie podwójne stebnowane",
+   "en": "double-fold hem",
+   "fr": "l'ourlet double piqué",
+   "trudnosc": 1,
+   "kiedy": "Proste, mocne podwinięcie dołu i rękawów: koszule, spodnie, spódnice, odzież dziecięca, zasłony.",
+   "tkaniny": "Bawełna, len, denim, drelich, popelina, tkaniny średnie. W grubych wełnach daje za dużą grubość.",
+   "kroki": [
+    "Zaprasuj brzeg na lewą stronę na 1 cm.",
+    "Zaprasuj drugi raz na szerokość podwinięcia (zwykle 1,5–3 cm), surowy brzeg chowa się w środku.",
+    "Przypnij i przestebnuj od lewej strony 1–2 mm od wewnętrznego zgięcia.",
+    "Zaprasuj gotowe podwinięcie."
+   ],
+   "wskazowka": "Na łuku (dół rozkloszowanej spódnicy) zrób węższe podwinięcie i zmarszcz lekko nadmiar ściegiem fastrygowym przed zaprasowaniem.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M177 60 H258 A5 5 0 0 1 258 70 H222 A2.5 2.5 0 0 1 222 65 H244"
+    },
+    {
+     "s": [
+      226,
+      56,
+      226,
+      74
+     ]
+    },
+    {
+     "g": [
+      263,
+      65,
+      290,
+      48
+     ]
+    },
+    {
+     "t": [
+      292,
+      44,
+      "dolny brzeg ubrania",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      226,
+      74,
+      212,
+      98
+     ]
+    },
+    {
+     "t": [
+      212,
+      108,
+      "stebnówka przy zgięciu",
+      "e"
+     ]
+    },
+    {
+     "g": [
+      240,
+      65,
+      250,
+      98
+     ]
+    },
+    {
+     "t": [
+      226,
+      120,
+      "surowy brzeg w środku",
+      "s"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      100,
+      "p"
+     ]
+    },
+    {
+     "kraw": "M20 120 H340"
+    },
+    {
+     "steb": "M20 92 H340"
+    },
+    {
+     "t": [
+      180,
+      142,
+      "od prawej strony jeden rząd stebnówki",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kryte-reczne",
+   "grupa": "podwiniecia",
+   "pl": "Podwinięcie kryte ręczne",
+   "en": "hand blind hem (catch stitch)",
+   "fr": "l'ourlet invisible à la main",
+   "trudnosc": 2,
+   "kiedy": "Niewidoczne od prawej strony podwinięcie spódnic, spodni wizytowych, żakietów, płaszczy i sukienek wieczorowych.",
+   "tkaniny": "Wełna, krepa, gabardyna, tweed, jedwab, wiskoza; wszędzie, gdzie stebnówka psułaby wygląd.",
+   "kroki": [
+    "Obrzuć brzeg podwinięcia (overlock, lamówka albo zagięcie 5 mm).",
+    "Zaprasuj podwinięcie na szerokość 3–5 cm i przyfastryguj 1 cm od zgięcia.",
+    "Odegnij brzeg podwinięcia o 5 mm do siebie i szyj między warstwami: mały ścieg w podwinięciu, potem w ubraniu łapiesz 1–2 nitki.",
+    "Kolejne ściegi co 8–10 mm, nić luźno, żeby nie ściągała tkaniny.",
+    "Usuń fastrygę i zaprasuj przez szmatkę."
+   ],
+   "wskazowka": "W wełnie używaj ściegu krzyżykowego (koziego), bo jest elastyczny. Igła cienka, nić poliestrowa w kolorze tkaniny.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M155 60 H260 A6 6 0 0 1 260 72 H200"
+    },
+    {
+     "o": [
+      200,
+      72,
+      "l"
+     ]
+    },
+    {
+     "r": "M212 72 C210 66 208 64 204 62.2"
+    },
+    {
+     "g": [
+      204,
+      62,
+      170,
+      40
+     ]
+    },
+    {
+     "t": [
+      168,
+      36,
+      "ścieg łapie 1–2 nitki ubrania",
+      "e"
+     ]
+    },
+    {
+     "g": [
+      266,
+      66,
+      290,
+      48
+     ]
+    },
+    {
+     "t": [
+      292,
+      44,
+      "dół ubrania",
+      "s"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      100,
+      "p"
+     ]
+    },
+    {
+     "kraw": "M20 120 H340"
+    },
+    {
+     "kropki": [
+      20,
+      82,
+      340,
+      82,
+      14
+     ]
+    },
+    {
+     "t": [
+      180,
+      142,
+      "od prawej strony ledwie widoczne punkty",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kryte-maszynowe",
+   "grupa": "podwiniecia",
+   "pl": "Podwinięcie kryte maszynowe",
+   "en": "machine blind hem",
+   "fr": "l'ourlet invisible à la machine",
+   "trudnosc": 2,
+   "kiedy": "Szybsza wersja krytego podwinięcia: spodnie, spódnice, zasłony. Trwałe, prawie niewidoczne.",
+   "tkaniny": "Tkaniny średnie i grube z wyraźną strukturą (wełna, gabardyna, drelich). Na cienkich i gładkich ściegi będą widoczne.",
+   "kroki": [
+    "Obrzuć brzeg i zaprasuj podwinięcie na 3–4 cm.",
+    "Złóż ubranie z powrotem na prawą stronę, tak żeby obrzucony brzeg wystawał 3–5 mm poza zgięcie.",
+    "Załóż stopkę do ściegu krytego, prowadnik oprzyj o zgięcie, wybierz ścieg kryty.",
+    "Proste ściegi idą po wystającym brzegu, a co kilka mm igła skacze w lewo i łapie zgięcie. Szerokość ustaw tak, żeby łapała tylko 1–2 nitki.",
+    "Rozłóż podwinięcie i zaprasuj."
+   ],
+   "wskazowka": "Przetestuj na skrawku: na prawej stronie mają być tylko drobne kropki. Gdy widać „ząbki”, zmniejsz szerokość ściegu.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M327 58 H194 A5.5 5.5 0 0 0 194 69 H282 A5.5 5.5 0 0 1 282 80 H182"
+    },
+    {
+     "o": [
+      182,
+      80,
+      "l"
+     ]
+    },
+    {
+     "s": [
+      186,
+      77,
+      186,
+      84
+     ]
+    },
+    {
+     "r": "M186 77 C186 72 188.5 69 189 66"
+    },
+    {
+     "g": [
+      188,
+      64,
+      160,
+      40
+     ]
+    },
+    {
+     "t": [
+      158,
+      36,
+      "igła łapie zgięcie",
+      "e"
+     ]
+    },
+    {
+     "g": [
+      184,
+      84,
+      160,
+      104
+     ]
+    },
+    {
+     "t": [
+      158,
+      110,
+      "proste ściegi po obrzuconym brzegu",
+      "e"
+     ]
+    },
+    {
+     "t": [
+      250,
+      50,
+      "ubranie odgięte na prawą stronę",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      100,
+      "p"
+     ]
+    },
+    {
+     "kraw": "M20 120 H340"
+    },
+    {
+     "kropki": [
+      20,
+      84,
+      340,
+      84,
+      12
+     ]
+    },
+    {
+     "t": [
+      180,
+      142,
+      "gotowe: od prawej strony drobne punkty",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rolowane",
+   "grupa": "podwiniecia",
+   "pl": "Wąskie podwinięcie rolowane",
+   "en": "narrow rolled hem",
+   "fr": "l'ourlet roulotté",
+   "trudnosc": 3,
+   "kiedy": "Bardzo wąskie (2–4 mm) wykończenie brzegu: chusty, falbany, dół sukienek z szyfonu, rozkloszowane spódnice.",
+   "tkaniny": "Szyfon, żorżeta, krepdeszyn, organza, batyst, cienka wiskoza.",
+   "kroki": [
+    "Przeszyj prosty ścieg 3 mm od brzegu (pomaga zawinąć tkaninę).",
+    "Zaprasuj brzeg na lewą stronę po linii ściegu i przytnij zapas tuż przy zgięciu.",
+    "Zawiń jeszcze raz na szerokość ok. 3 mm i przestebnuj po środku albo przy zgięciu.",
+    "Albo: stopka do podwijania wąskiego zwija brzeg sama, prowadzisz tylko tkaninę do ślimaka.",
+    "Albo: overlock ze ściegiem rolowanym (zwijanym), 2–3 nitki, krótki ścieg."
+   ],
+   "wskazowka": "Na skosie i łukach nie ciągnij tkaniny, bo dół się wyciągnie w falę. Czasem fala jest celem (brzeg „sałata” w dzianinie).",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M208 64 H264 A3.6 3.6 0 0 1 264 71.2 H253 A2.1 2.1 0 0 1 253 67.6 H262"
+    },
+    {
+     "s": [
+      258,
+      60,
+      258,
+      75
+     ]
+    },
+    {
+     "g": [
+      268,
+      68,
+      290,
+      50
+     ]
+    },
+    {
+     "t": [
+      292,
+      46,
+      "zawinięcie ok. 3 mm",
+      "s"
+     ]
+    },
+    {
+     "t": [
+      150,
+      52,
+      "rysunek w powiększeniu",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      100,
+      "p"
+     ]
+    },
+    {
+     "kraw": "M20 120 H340"
+    },
+    {
+     "steb": "M20 115 H340"
+    },
+    {
+     "t": [
+      180,
+      142,
+      "wąski wałek z jednym ściegiem",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "z-lamowka",
+   "grupa": "podwiniecia",
+   "pl": "Podwinięcie z lamówką",
+   "en": "bound hem edge (Hong Kong hem)",
+   "fr": "l'ourlet bordé",
+   "trudnosc": 2,
+   "kiedy": "Podwinięcie grubych tkanin, gdzie podwójne zawinięcie byłoby za grube: spódnice i spodnie z wełny, żakiety i płaszcze bez podszewki.",
+   "tkaniny": "Wełna, tweed, flausz, sztruks, gruby len, boucle.",
+   "kroki": [
+    "Obszyj brzeg podwinięcia paskiem skośnym jak lamówką Hong Kong (pasek przyszyty, zawinięty, przeszyty w rowku).",
+    "Zaprasuj podwinięcie na szerokość 4–5 cm.",
+    "Przyszyj brzeg lamówki do ubrania ściegiem krytym, łapiąc 1–2 nitki ubrania tuż pod lamówką.",
+    "Zaprasuj przez szmatkę."
+   ],
+   "wskazowka": "Zamiast paska z podszewki możesz użyć gotowej taśmy skośnej złożonej na pół.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M152 58 H262 A7 7 0 0 1 262 72 H199"
+    },
+    {
+     "w": "lam",
+     "pr": "g",
+     "d": "M199 76 H206 A2.2 2.2 0 0 1 206 80.4 H197 A6.2 6.2 0 0 1 197 68 H213"
+    },
+    {
+     "s": [
+      205,
+      65,
+      205,
+      84
+     ]
+    },
+    {
+     "r": "M214 66.4 C212 62 211 61 209 60"
+    },
+    {
+     "g": [
+      196,
+      80,
+      170,
+      100
+     ]
+    },
+    {
+     "t": [
+      168,
+      108,
+      "lamówka na brzegu",
+      "e"
+     ]
+    },
+    {
+     "g": [
+      209,
+      60,
+      190,
+      38
+     ]
+    },
+    {
+     "t": [
+      188,
+      34,
+      "ścieg kryty",
+      "e"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      100,
+      "l"
+     ]
+    },
+    {
+     "kraw": "M20 120 H340"
+    },
+    {
+     "pasek": [
+      20,
+      52,
+      320,
+      12
+     ]
+    },
+    {
+     "steb": "M20 61 H340"
+    },
+    {
+     "t": [
+      180,
+      142,
+      "widok od lewej strony",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "renderka",
+   "grupa": "podwiniecia",
+   "pl": "Podwinięcie dzianiny (renderka lub igła podwójna)",
+   "en": "coverstitch hem (twin needle)",
+   "fr": "l'ourlet à la recouvreuse",
+   "trudnosc": 2,
+   "kiedy": "Elastyczne podwinięcie dołu i rękawów w T-shirtach, sukienkach dzianinowych, legginsach.",
+   "tkaniny": "Single jersey, interlok, prążek, dzianiny z elastanem, jersey wiskozowy.",
+   "kroki": [
+    "Zaprasuj podwinięcie 2–3 cm. Na cienkiej dzianinie podklej pasek flizeliny do dzianin.",
+    "Renderka: szyj od prawej strony, igły po prawej, chwytacz po lewej tworzy siateczkę.",
+    "Igła podwójna w zwykłej maszynie: igła 4 mm stretch, ścieg 3–3,5 mm, szyj od prawej strony.",
+    "Nadmiar podwinięcia przytnij tuż przy ściegu od lewej strony.",
+    "Zaprasuj parą, nie przesuwając żelazka."
+   ],
+   "wskazowka": "Gdy między igłami tworzy się wałek („tunel”), poluzuj naprężenie górnej nici albo podłóż flizelinę rozpuszczalną.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M169 60 H258 A5 5 0 0 1 258 70 H214"
+    },
+    {
+     "s": [
+      224,
+      56,
+      224,
+      74
+     ]
+    },
+    {
+     "s": [
+      234,
+      56,
+      234,
+      74
+     ]
+    },
+    {
+     "zl": [
+      224,
+      234,
+      75
+     ]
+    },
+    {
+     "g": [
+      234,
+      56,
+      260,
+      38
+     ]
+    },
+    {
+     "t": [
+      262,
+      34,
+      "dwa rzędy igieł",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      229,
+      77,
+      229,
+      100
+     ]
+    },
+    {
+     "t": [
+      229,
+      110,
+      "siateczka od spodu",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      100,
+      "p"
+     ]
+    },
+    {
+     "kraw": "M20 120 H340"
+    },
+    {
+     "steb": "M20 88 H340 M20 96 H340"
+    },
+    {
+     "t": [
+      180,
+      142,
+      "od prawej strony dwa równoległe ściegi",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "odszycie",
+   "grupa": "zakonczenia",
+   "pl": "Podkrój szyi z odszyciem",
+   "en": "faced neckline",
+   "fr": "l'encolure parementée",
+   "trudnosc": 2,
+   "kiedy": "Czyste wykończenie dekoltu i pach bez kołnierza: sukienki, bluzki, topy, kamizelki.",
+   "tkaniny": "Tkaniny lekkie i średnie: bawełna, len, wiskoza, krepa. Odszycie z tej samej tkaniny albo cieńszej, z flizeliną.",
+   "kroki": [
+    "Wytnij odszycie z formy (kształt podkroju, szerokość 4–6 cm), podklej flizeliną, zszyj ramiona, obrzuć brzeg zewnętrzny.",
+    "Przypnij odszycie prawą stroną do prawej strony podkroju, dopasuj szwy ramion i karby.",
+    "Przeszyj po linii podkroju, przytnij zapasy do 5 mm i natnij je co 1 cm, nie dochodząc do szwu.",
+    "Odwiń odszycie, zapasy zaprasuj na odszycie i przestebnuj odszycie 2 mm od szwu (podszycie).",
+    "Wywiń odszycie do środka, zaprasuj tak, żeby szew był lekko po lewej stronie; przymocuj je ręcznie na szwach ramion."
+   ],
+   "wskazowka": "Podszycie (stebnówka na odszyciu przez zapasy) sprawia, że odszycie nie wychodzi na zewnątrz. Od prawej strony go nie widać.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M105 60 H259 A3 3 0 0 1 259 66 H244"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M244 72 H259 A3 3 0 0 1 259 78 H150"
+    },
+    {
+     "f": "M152 75 H257"
+    },
+    {
+     "s": [
+      261,
+      63,
+      261,
+      75
+     ]
+    },
+    {
+     "s": [
+      250,
+      63.5,
+      250,
+      81
+     ]
+    },
+    {
+     "o": [
+      150,
+      78,
+      "l"
+     ]
+    },
+    {
+     "g": [
+      263,
+      62,
+      290,
+      46
+     ]
+    },
+    {
+     "t": [
+      292,
+      42,
+      "brzeg dekoltu, szew",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      250,
+      81,
+      262,
+      104
+     ]
+    },
+    {
+     "t": [
+      262,
+      112,
+      "podszycie",
+      "m"
+     ]
+    },
+    {
+     "g": [
+      190,
+      75,
+      170,
+      100
+     ]
+    },
+    {
+     "t": [
+      170,
+      110,
+      "odszycie z flizeliną",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "obszar": "M20 20 H60 C70 80 290 80 300 20 H340 V130 H20 Z"
+    },
+    {
+     "kraw": "M60 20 C70 80 290 80 300 20"
+    },
+    {
+     "ukr": "M30 20 C42 108 318 108 330 20"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "od prawej strony czysty brzeg; kropki pokazują brzeg odszycia w środku",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oblozenie",
+   "grupa": "zakonczenia",
+   "pl": "Obłożenie przodu",
+   "en": "front facing (cut-on facing)",
+   "fr": "la parementure",
+   "trudnosc": 2,
+   "kiedy": "Wykończenie brzegu przodu w żakietach, płaszczach, koszulach i kamizelkach. Obłożenie usztywnia zapięcie z guzikami.",
+   "tkaniny": "Wełna, gabardyna, len, bawełna. Zawsze z flizeliną na obłożeniu.",
+   "kroki": [
+    "Obłożenie krojone razem z przodem: wytnij przód z obłożeniem w jednym kawałku, zaznacz linię zgięcia.",
+    "Podklej flizeliną obłożenie (i pas 1 cm za linią zgięcia), obrzuć brzeg wewnętrzny.",
+    "Złóż obłożenie po linii zgięcia prawą stroną do prawej, przeszyj górę i dół, przytnij rogi.",
+    "Wywiń na prawą stronę, wyprostuj rogi, zaprasuj zgięcie.",
+    "Doszyte obłożenie: przyszywasz je jak odszycie (szew na krawędzi, przycięcie, podszycie)."
+   ],
+   "wskazowka": "Przy klapach żakietu obłożenie kroi się o 2–3 mm szersze na zewnętrznym brzegu, żeby szew zawinął się na spód.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M105 60 H254 A8 8 0 0 1 254 76 H150"
+    },
+    {
+     "f": "M152 72.5 H254"
+    },
+    {
+     "o": [
+      150,
+      76,
+      "l"
+     ]
+    },
+    {
+     "g": [
+      262,
+      68,
+      290,
+      46
+     ]
+    },
+    {
+     "t": [
+      292,
+      42,
+      "zgięcie: brzeg przodu",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      200,
+      72.5,
+      180,
+      100
+     ]
+    },
+    {
+     "t": [
+      180,
+      110,
+      "obłożenie z flizeliną",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      240,
+      110,
+      "p"
+     ]
+    },
+    {
+     "kraw": "M260 20 V130"
+    },
+    {
+     "ukr": "M170 20 V130"
+    },
+    {
+     "guzik": [
+      [
+       235,
+       45
+      ],
+      [
+       235,
+       85
+      ]
+     ]
+    },
+    {
+     "t": [
+      180,
+      145,
+      "kropki: brzeg obłożenia od środka",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lamowka-skosna",
+   "grupa": "zakonczenia",
+   "pl": "Brzeg wykończony lamówką skośną",
+   "en": "bias-bound edge",
+   "fr": "le bord gansé (biais)",
+   "trudnosc": 2,
+   "kiedy": "Widoczne wykończenie dekoltu, pach, brzegów kamizelek, kieszeni. Lamówka jest ozdobą i może być w innym kolorze.",
+   "tkaniny": "Bawełna, len, wiskoza, lekka wełna. Lamówka ze skosu, gotowa albo cięta samodzielnie.",
+   "kroki": [
+    "Odetnij zapas na brzegu: lamówka obejmuje surowy brzeg, więc nie zostawiasz zapasu.",
+    "Rozłóż jedno zagięcie lamówki i przyłóż ją prawą stroną do lewej strony ubrania, brzegiem do brzegu.",
+    "Przeszyj w zagięciu lamówki.",
+    "Przełóż lamówkę na prawą stronę, zawiń wokół brzegu, tak żeby jej złożony brzeg zakrył pierwszy szew.",
+    "Przestebnuj 1–2 mm od złożonego brzegu lamówki."
+   ],
+   "wskazowka": "Na łuku dekoltu delikatnie uformuj lamówkę żelazkiem w łuk, zanim ją przyszyjesz, i nie rozciągaj jej przy szyciu.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M184 70 H251"
+    },
+    {
+     "w": "lam",
+     "pr": "g",
+     "d": "M246 63.5 H231 A2.75 2.75 0 0 1 231 58 H256 A12 12 0 0 1 256 82 H229 A2.75 2.75 0 0 1 229 76.5 H246"
+    },
+    {
+     "s": [
+      235,
+      54,
+      235,
+      86
+     ]
+    },
+    {
+     "g": [
+      268,
+      70,
+      292,
+      52
+     ]
+    },
+    {
+     "t": [
+      294,
+      48,
+      "lamówka obejmuje brzeg",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      235,
+      86,
+      215,
+      104
+     ]
+    },
+    {
+     "t": [
+      215,
+      112,
+      "stebnówka przez wszystkie warstwy",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "pasek": [
+      20,
+      20,
+      320,
+      18
+     ]
+    },
+    {
+     "steb": "M20 35 H340"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "pasek lamówki na brzegu, jeden ścieg",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zaszewka",
+   "grupa": "ksztalt",
+   "pl": "Zaszewka",
+   "en": "dart",
+   "fr": "la pince",
+   "trudnosc": 1,
+   "kiedy": "Kształtuje płaską tkaninę do biustu, talii, bioder i łopatek: spódnice, spodnie, bluzki, sukienki, żakiety.",
+   "tkaniny": "Wszystkie tkaniny. W dzianinach zwykle zastępuje się je szwem lub krojem.",
+   "kroki": [
+    "Przenieś zaszewkę z formy: końce ramion karbami w zapasie, wierzchołek nakłuciem lub kredą.",
+    "Złóż tkaninę prawą stroną do środka, tak żeby ramiona zaszewki leżały jedno na drugim, przypnij.",
+    "Szyj od szerokiego końca do wierzchołka po prostej linii; ostatnie 1–2 cm szyj prawie po zgięciu.",
+    "Na wierzchołku nie cofaj ściegu: zostaw nitki i zawiąż je na podwójny supeł.",
+    "Zaprasuj na prasulcu: zaszewki pionowe do środka, poziome w dół."
+   ],
+   "wskazowka": "Jeśli na wierzchołku robi się bąbel, ostatni odcinek był szyty za stromo. Głębokie zaszewki w grubej tkaninie rozetnij i rozprasuj.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M127 60 H172 Q177.5 60 177.5 66 V94 A2.5 2.5 0 0 0 182.5 94 V66 Q182.5 60 188 60 H340"
+    },
+    {
+     "s": [
+      175,
+      66,
+      185,
+      66
+     ]
+    },
+    {
+     "g": [
+      185,
+      66,
+      220,
+      48
+     ]
+    },
+    {
+     "t": [
+      222,
+      44,
+      "szew zaszewki",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      182,
+      96,
+      220,
+      104
+     ]
+    },
+    {
+     "t": [
+      222,
+      108,
+      "zgięcie zaszewki",
+      "s"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "l"
+     ]
+    },
+    {
+     "szew": "M160 20 L180 110 L200 20"
+    },
+    {
+     "kraw": "M180 20 V110"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "widok od lewej: ramiona schodzą się w wierzchołku",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zakladka",
+   "grupa": "ksztalt",
+   "pl": "Zakładka jednostronna",
+   "en": "knife pleat",
+   "fr": "le pli couché",
+   "trudnosc": 1,
+   "kiedy": "Dodaje luzu i ruchu: spódnice, spodnie z zakładkami przy pasie, rękawy, przody bluzek.",
+   "tkaniny": "Tkaniny, które trzymają zaprasowanie: wełna, gabardyna, poliester, bawełna, len.",
+   "kroki": [
+    "Zaznacz na tkaninie dwie linie każdej zakładki: linię zgięcia i linię, do której ją przykładasz.",
+    "Złóż tkaninę po linii zgięcia i przyłóż do drugiej linii; wszystkie zakładki w tę samą stronę.",
+    "Przypnij i przefastryguj przez wszystkie warstwy w zapasie górnego brzegu.",
+    "Przeszyj w zapasie 5 mm od brzegu, zanim doszyjesz pasek.",
+    "Zaprasuj zakładki na długości, jaką przewiduje projekt (albo tylko u góry)."
+   ],
+   "wskazowka": "Żeby zakładki trzymały się na stałe, przestebnuj ich zgięcie od lewej strony (tzw. stebnówka zakładki) w wełnie i tkaninach syntetycznych.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M109 60 H196 A3.5 3.5 0 0 1 196 67 H154 A3.5 3.5 0 0 0 154 74 H226 C236 74 238 60 250 60 H340"
+    },
+    {
+     "s": [
+      172,
+      56,
+      172,
+      78
+     ]
+    },
+    {
+     "g": [
+      199,
+      63,
+      230,
+      44
+     ]
+    },
+    {
+     "t": [
+      232,
+      40,
+      "zgięcie zakładki",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      172,
+      78,
+      150,
+      100
+     ]
+    },
+    {
+     "t": [
+      150,
+      110,
+      "przeszycie w pasie",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "kraw": "M200 20 V130"
+    },
+    {
+     "ukr": "M150 20 V130"
+    },
+    {
+     "steb": "M20 28 H340"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "widać jedno zgięcie; kropki: wewnętrzne zgięcie",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kontrafalda",
+   "grupa": "ksztalt",
+   "pl": "Kontrafałda",
+   "en": "inverted box pleat",
+   "fr": "le pli creux",
+   "trudnosc": 2,
+   "kiedy": "Dwie zakładki złożone do siebie, których zgięcia schodzą się na prawej stronie: spódnice, tył koszul, kieszenie mundurowe, płaszcze.",
+   "tkaniny": "Wełna, gabardyna, drelich, len, bawełna średniej gramatury.",
+   "kroki": [
+    "Zaznacz linię środka i dwie linie zgięć po obu stronach.",
+    "Złóż obie fałdy w stronę środka, tak żeby zgięcia zeszły się dokładnie na linii środka.",
+    "Przypnij i przefastryguj górę przez wszystkie warstwy.",
+    "Przeszyj w zapasie, a opcjonalnie stebnuj zgięcia kilka cm w dół od pasa.",
+    "Zaprasuj przez szmatkę; od lewej strony fałdy leżą płasko."
+   ],
+   "wskazowka": "Od lewej strony kontrafałda wygląda jak fałda pudełkowa. Przy rozcięciu z tyłu zawsze zabezpiecz koniec stebnówki trójkątem albo ryglem.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M99 60 H174 A3.5 3.5 0 0 1 174 67 H144 A3.5 3.5 0 0 0 144 74 H216 A3.5 3.5 0 0 0 216 67 H186 A3.5 3.5 0 0 1 186 60 H340"
+    },
+    {
+     "s": [
+      160,
+      56,
+      160,
+      78
+     ]
+    },
+    {
+     "s": [
+      200,
+      56,
+      200,
+      78
+     ]
+    },
+    {
+     "g": [
+      180,
+      61,
+      180,
+      38
+     ]
+    },
+    {
+     "t": [
+      180,
+      32,
+      "zgięcia schodzą się na środku",
+      "m"
+     ]
+    },
+    {
+     "g": [
+      144,
+      74,
+      120,
+      100
+     ]
+    },
+    {
+     "t": [
+      120,
+      110,
+      "fałda pod spodem",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "kraw": "M178 20 V130 M182 20 V130"
+    },
+    {
+     "ukr": "M140 20 V130 M220 20 V130"
+    },
+    {
+     "steb": "M20 28 H340"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "dwa zgięcia stykają się na środku",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "marszczenie",
+   "grupa": "ksztalt",
+   "pl": "Marszczenie",
+   "en": "gathers",
+   "fr": "les fronces",
+   "trudnosc": 1,
+   "kiedy": "Ściąga szerszą tkaninę do krótszego brzegu: spódnice w talii, falbany, bufiaste rękawy, karczki bluzek.",
+   "tkaniny": "Tkaniny lekkie i średnie: batyst, wiskoza, szyfon, popelina, len koszulowy. Grube tkaniny marszczą się w sztywne fałdy.",
+   "kroki": [
+    "Ustaw najdłuższy ścieg (4–5 mm) i poluzuj górną nić.",
+    "Przeszyj dwa rzędy: 5 mm i 15 mm od brzegu (linia szwu wypada pomiędzy nimi), nie cofaj ściegu, zostaw długie nitki.",
+    "Przypnij brzeg do elementu gładkiego na karbach, ściągnij dolne nitki z obu końców i rozłóż marszczenie równo.",
+    "Przeszyj od strony marszczenia po linii szwu, między rzędami, poprawiając fałdki przed stopką.",
+    "Usuń widoczny rząd ściegu, zapasy obrzuć razem i zaprasuj w stronę gładkiego elementu."
+   ],
+   "wskazowka": "Długie marszczenie dziel na odcinki z osobnymi nitkami co 50 cm, bo jedna nić pęka. W grubszej tkaninie marszcz na sznurku przeszytym zygzakiem.",
+   "przekroj": [
+    {
+     "marsz": [
+      30,
+      330,
+      62,
+      10,
+      14
+     ]
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M30 90 H330"
+    },
+    {
+     "s": [
+      90,
+      64,
+      90,
+      92
+     ]
+    },
+    {
+     "s": [
+      200,
+      64,
+      200,
+      92
+     ]
+    },
+    {
+     "s": [
+      310,
+      64,
+      310,
+      92
+     ]
+    },
+    {
+     "t": [
+      180,
+      40,
+      "przekrój wzdłuż szwu: zmarszczona tkanina na gładkim elemencie",
+      "m"
+     ]
+    },
+    {
+     "t": [
+      180,
+      112,
+      "element gładki (pasek, góra sukienki)",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      70,
+      "p"
+     ]
+    },
+    {
+     "faldy": [
+      20,
+      340,
+      20,
+      90,
+      14
+     ]
+    },
+    {
+     "pole": [
+      20,
+      90,
+      320,
+      40,
+      "p"
+     ]
+    },
+    {
+     "szew": "M20 90 H340"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "fałdki zbiegają się do linii szwu",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plisowanie",
+   "grupa": "ksztalt",
+   "pl": "Plisowanie",
+   "en": "accordion pleats (plissé)",
+   "fr": "le plissé",
+   "trudnosc": 3,
+   "kiedy": "Gęste, wąskie fałdy na całej długości: spódnice plisowane, rękawy, szale. Zwykle robione w zakładzie plisowania na formach.",
+   "tkaniny": "Poliester i mieszanki z poliestrem (plisy trwałe po termoutrwaleniu), jedwab i wełna (plisy mniej trwałe).",
+   "kroki": [
+    "Podwiń i wykończ dół, zanim oddasz tkaninę do plisowania (później się nie da).",
+    "Zaplanuj szerokość plis i zapas tkaniny: plisa akordeonowa zużywa ok. 3 razy więcej materiału niż gotowa szerokość.",
+    "W zakładzie tkanina jest układana między dwiema kartonowymi formami i utrwalana parą i temperaturą.",
+    "Po plisowaniu przefastryguj górę, ułóż na wymiar talii i doszyj pasek, nie prasując plis.",
+    "Domowo: małe fragmenty możesz zaprasować na papierowej formie złożonej w harmonijkę."
+   ],
+   "wskazowka": "Bawełna i len nie trzymają plis po praniu. Tkanina na plisę musi zawierać co najmniej ok. 60% poliestru, żeby plisy były trwałe.",
+   "przekroj": [
+    {
+     "akord": [
+      40,
+      320,
+      52,
+      86,
+      12
+     ]
+    },
+    {
+     "t": [
+      180,
+      112,
+      "przekrój: tkanina złożona w harmonijkę",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "plisy": [
+      20,
+      340,
+      20,
+      130,
+      16
+     ]
+    },
+    {
+     "t": [
+      180,
+      145,
+      "na przemian zgięcia wypukłe i wklęsłe",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zamek-kryty",
+   "grupa": "zapiecia",
+   "pl": "Zamek kryty",
+   "en": "invisible zip",
+   "fr": "la fermeture invisible",
+   "trudnosc": 2,
+   "kiedy": "Zamek, którego od prawej strony nie widać: sukienki, spódnice, spodnie damskie, suknie wieczorowe.",
+   "tkaniny": "Tkaniny lekkie i średnie: krepa, wiskoza, bawełna, satyna, lekka wełna. W bardzo grubych tkaninach zamek się nie domyka.",
+   "kroki": [
+    "Obrzuć zapasy, podklej je paskiem flizeliny 2 cm na długości zamka. Szew poniżej zamka jeszcze nie szyty.",
+    "Rozprasuj ząbki zamka żelazkiem (letnio, od lewej strony taśmy), żeby się odgięły.",
+    "Przypnij rozpiętą taśmę prawą stroną do prawej strony zapasu, ząbki na linii szwu.",
+    "Załóż stopkę do zamka krytego i szyj w rowku przy ząbkach od góry do suwaka.",
+    "Drugą połowę tak samo, bez przekręcenia zamka; potem zamknij szew poniżej stopką do zamka zwykłego, zaczynając 2–3 mm wyżej i 2 mm obok ściegu zamka."
+   ],
+   "wskazowka": "Zamek kryty kup 2–3 cm dłuższy niż otwór. Przy końcu szycia suwak musi być zsunięty w dół, inaczej nie dojedziesz stopką do końca.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M85 60 H174 A4 4 0 0 1 174 68 H130"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M275 60 H186 A4 4 0 0 0 186 68 H230"
+    },
+    {
+     "tasma": "M140 74 H176 M184 74 H220"
+    },
+    {
+     "c": [
+      177.5,
+      72,
+      2.6
+     ]
+    },
+    {
+     "c": [
+      182.5,
+      72,
+      2.6
+     ]
+    },
+    {
+     "s": [
+      173,
+      64,
+      173,
+      78
+     ]
+    },
+    {
+     "s": [
+      187,
+      64,
+      187,
+      78
+     ]
+    },
+    {
+     "g": [
+      180,
+      72,
+      210,
+      98
+     ]
+    },
+    {
+     "t": [
+      212,
+      104,
+      "ząbki schowane pod zgięciem",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      150,
+      74,
+      130,
+      98
+     ]
+    },
+    {
+     "t": [
+      130,
+      108,
+      "taśma przyszyta do zapasu",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "szew": "M180 20 V130"
+    },
+    {
+     "suwak": [
+      180,
+      20
+     ]
+    },
+    {
+     "t": [
+      180,
+      145,
+      "od prawej strony widać tylko linię szwu i uchwyt suwaka u góry",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zamek-wpuszczany",
+   "grupa": "zapiecia",
+   "pl": "Zamek wpuszczany (centralny)",
+   "en": "centred zip",
+   "fr": "la fermeture centrée",
+   "trudnosc": 1,
+   "kiedy": "Zamek pod dwoma zgięciami, które schodzą się na środku, z dwiema stebnówkami: tył sukienek, poduszki, bluzy, torby.",
+   "tkaniny": "Tkaniny średnie: bawełna, len, gabardyna, denim lekki, wełna.",
+   "kroki": [
+    "Zszyj szew poniżej zamka, a na długości zamka przeszyj go fastrygą (ścieg 5 mm). Rozprasuj zapasy.",
+    "Przyłóż zamek ząbkami do spodu, dokładnie na linii szwu, przypnij lub przyklej taśmą dwustronną do zapasów.",
+    "Od prawej strony przestebnuj stopką do zamka 6–7 mm od szwu: w dół jedną stroną, w poprzek pod zamkiem, w górę drugą.",
+    "Przy suwaku zatrzymaj się z igłą w tkaninie, podnieś stopkę i przesuń suwak za stopkę.",
+    "Wypruj fastrygę."
+   ],
+   "wskazowka": "Zaznacz linię stebnówki kredą albo przyklej taśmę malarską 7 mm od szwu i szyj wzdłuż niej.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M95 60 H174 A4 4 0 0 1 174 68 H140"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M265 60 H186 A4 4 0 0 0 186 68 H220"
+    },
+    {
+     "tasma": "M150 74 H177 M183 74 H210"
+    },
+    {
+     "zab": [
+      176,
+      71,
+      8,
+      6
+     ]
+    },
+    {
+     "s": [
+      164,
+      56,
+      164,
+      78
+     ]
+    },
+    {
+     "s": [
+      196,
+      56,
+      196,
+      78
+     ]
+    },
+    {
+     "g": [
+      164,
+      56,
+      140,
+      38
+     ]
+    },
+    {
+     "t": [
+      138,
+      34,
+      "dwie stebnówki",
+      "e"
+     ]
+    },
+    {
+     "g": [
+      180,
+      77,
+      200,
+      100
+     ]
+    },
+    {
+     "t": [
+      202,
+      106,
+      "ząbki pod zgięciami",
+      "s"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "szew": "M180 20 V130"
+    },
+    {
+     "steb": "M164 20 V110 H196 V20"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "dwie stebnówki i ścieg w poprzek na dole",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zamek-zakladka",
+   "grupa": "zapiecia",
+   "pl": "Zamek z zakładką (jednostronny)",
+   "en": "lapped zip",
+   "fr": "la fermeture à patte",
+   "trudnosc": 2,
+   "kiedy": "Zamek przykryty jedną stroną: bok spódnicy, tył sukienki, spodnie z rozporkiem. Widać jedną stebnówkę.",
+   "tkaniny": "Tkaniny średnie i grube: wełna, gabardyna, len, bawełna.",
+   "kroki": [
+    "Zaprasuj zapas strony spodniej (pod zamkiem) o 3 mm węższy niż linia szwu, a stronę wierzchnią dokładnie na linii szwu.",
+    "Przyłóż węższe zgięcie tuż przy ząbkach i przestebnuj je stopką do zamka blisko brzegu.",
+    "Nałóż stronę wierzchnią tak, żeby zgięcie przykryło ząbki i pierwszy ścieg o 3 mm.",
+    "Od prawej strony przestebnuj 1–1,2 cm od zgięcia, w poprzek pod zamkiem do szwu.",
+    "Zaprasuj przez szmatkę."
+   ],
+   "wskazowka": "W spódnicy zakładka zawsze przykrywa zamek od przodu do tyłu, czyli w stronę tyłu.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M91 60 H136 C148 60 146 74 158 74 H180 A3.5 3.5 0 0 1 180 81 H150"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M265 60 H170 A3.5 3.5 0 0 0 170 67 H220"
+    },
+    {
+     "tasma": "M160 88 H186 M192 88 H218"
+    },
+    {
+     "zab": [
+      185,
+      85,
+      8,
+      6
+     ]
+    },
+    {
+     "s": [
+      178,
+      71,
+      178,
+      92
+     ]
+    },
+    {
+     "s": [
+      206,
+      56,
+      206,
+      92
+     ]
+    },
+    {
+     "g": [
+      166,
+      62,
+      140,
+      40
+     ]
+    },
+    {
+     "t": [
+      138,
+      36,
+      "zgięcie zakładki przykrywa ząbki",
+      "e"
+     ]
+    },
+    {
+     "g": [
+      206,
+      56,
+      236,
+      40
+     ]
+    },
+    {
+     "t": [
+      238,
+      36,
+      "widoczna stebnówka",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      178,
+      92,
+      160,
+      106
+     ]
+    },
+    {
+     "t": [
+      158,
+      112,
+      "ukryta stebnówka strony spodniej",
+      "e"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "kraw": "M168 20 V130"
+    },
+    {
+     "steb": "M206 20 V110 H168"
+    },
+    {
+     "t": [
+      180,
+      145,
+      "jedno zgięcie i jedna stebnówka",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "listwa",
+   "grupa": "zapiecia",
+   "pl": "Listwa guzików (zaginana)",
+   "en": "button placket (folded)",
+   "fr": "la patte de boutonnage",
+   "trudnosc": 2,
+   "kiedy": "Brzeg przodu koszuli, bluzki koszulowej, sukienki koszulowej i kardiganu z tkaniny, na którym są guziki i dziurki.",
+   "tkaniny": "Popelina, oxford, batyst, len, chambray, wiskoza, flanela.",
+   "kroki": [
+    "Zaznacz na przodzie szerokość listwy (np. 3 cm) i podklej flizeliną pas dwa razy szerszy.",
+    "Zaprasuj brzeg na lewą stronę na szerokość listwy.",
+    "Zaprasuj drugi raz na tę samą szerokość, surowy brzeg chowa się w środku.",
+    "Przestebnuj listwę 2–3 mm od obu brzegów, w tym samym kierunku (od dołu do góry), żeby nie skręciła.",
+    "Zaznacz dziurki na środku listwy (pionowe), wykonaj je i przyszyj guziki na drugim przodzie."
+   ],
+   "wskazowka": "Środek przodu wypada na środku listwy. Guziki i dziurki leżą na tej linii, więc zaznacz ją kredą przed szyciem dziurek.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M157 60 H236 A3.5 3.5 0 0 1 236 67 H202 A3.5 3.5 0 0 0 202 74 H234"
+    },
+    {
+     "f": "M204 70.5 H236"
+    },
+    {
+     "s": [
+      206,
+      56,
+      206,
+      78
+     ]
+    },
+    {
+     "s": [
+      233,
+      56,
+      233,
+      78
+     ]
+    },
+    {
+     "guzikp": [
+      219.5,
+      53
+     ]
+    },
+    {
+     "g": [
+      220,
+      50,
+      250,
+      36
+     ]
+    },
+    {
+     "t": [
+      252,
+      32,
+      "guzik na środku listwy",
+      "s"
+     ]
+    },
+    {
+     "g": [
+      215,
+      70.5,
+      190,
+      98
+     ]
+    },
+    {
+     "t": [
+      190,
+      108,
+      "flizelina w środku",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      240,
+      110,
+      "p"
+     ]
+    },
+    {
+     "kraw": "M260 20 V130"
+    },
+    {
+     "steb": "M206 20 V130 M256 20 V130"
+    },
+    {
+     "guzik": [
+      [
+       231,
+       45
+      ],
+      [
+       231,
+       95
+      ]
+     ]
+    },
+    {
+     "t": [
+      180,
+      145,
+      "listwa z dwiema stebnówkami",
+      "m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dziurka",
+   "grupa": "zapiecia",
+   "pl": "Dziurka i przyszycie guzika",
+   "en": "buttonhole and sewn-on button",
+   "fr": "la boutonnière et le bouton cousu",
+   "trudnosc": 2,
+   "kiedy": "Każde zapięcie na guziki: koszule, żakiety, płaszcze, spódnice, mankiety.",
+   "tkaniny": "Wszystkie tkaniny z flizeliną w miejscu dziurek. W dzianinach dziurki poziome i z flizeliną do dzianin.",
+   "kroki": [
+    "Długość dziurki: średnica guzika plus jego grubość (ok. 2–3 mm).",
+    "Zaznacz dziurki kredą; pionowe na listwie, poziome w żakiecie i mankiecie (zaczynają się 2–3 mm za linią środka).",
+    "Wykonaj dziurkę automatem dziurek w maszynie na skrawku próbnym, potem na ubraniu.",
+    "Na końcach dziurki wbij szpilkę (żeby nie przeciąć rygla) i rozetnij środek prujką albo dłutkiem do dziurek.",
+    "Przyszyj guzik z nóżką: pod guzik połóż zapałkę, przeszyj 6–8 razy, wyjmij zapałkę i owiń nitką nóżkę kilka razy."
+   ],
+   "wskazowka": "Nóżka z nitki daje miejsce na grubość warstwy z dziurką. W płaszczu przyszyj pod spodem mały guzik podtrzymujący.",
+   "przekroj": [
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M140 50 H194"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M140 57 H194"
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M206 50 H246 A3.5 3.5 0 0 1 246 57 H206"
+    },
+    {
+     "dzk": [
+      194,
+      206,
+      53.5
+     ]
+    },
+    {
+     "w": "tk",
+     "pr": "g",
+     "d": "M110 72 H262 A3.5 3.5 0 0 1 262 79 H110"
+    },
+    {
+     "guzikp": [
+      200,
+      43
+     ]
+    },
+    {
+     "nozka": [
+      198,
+      202,
+      46,
+      70
+     ]
+    },
+    {
+     "g": [
+      194,
+      53,
+      160,
+      34
+     ]
+    },
+    {
+     "t": [
+      158,
+      30,
+      "brzegi dziurki obszyte gęstym zygzakiem",
+      "e"
+     ]
+    },
+    {
+     "g": [
+      202,
+      60,
+      240,
+      98
+     ]
+    },
+    {
+     "t": [
+      242,
+      104,
+      "nóżka z nitki",
+      "s"
+     ]
+    },
+    {
+     "t": [
+      80,
+      78,
+      "spodni przód",
+      "m"
+     ]
+    },
+    {
+     "t": [
+      100,
+      46,
+      "wierzchni przód",
+      "m"
+     ]
+    }
+   ],
+   "gora": [
+    {
+     "pole": [
+      20,
+      20,
+      320,
+      110,
+      "p"
+     ]
+    },
+    {
+     "dziurki": [
+      [
+       180,
+       50
+      ],
+      [
+       180,
+       100
+      ]
+     ]
+    },
+    {
+     "t": [
+      180,
+      145,
+      "dziurka: dwa rzędy gęstego zygzaka i rygle na końcach",
+      "m"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tkaniny</title>
+<meta name="description" content="Atlas tkanin i dzianin: skład, splot, gramatura, układanie się, igła, ścieg i pielęgnacja.">
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* Próbki tkanin i schematy splotów to podglądy, więc leżą na białym tle (DESIGN.md). */
+.filtry{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin:0 0 var(--o-3)}
+.filtry .szukaj{grid-column:1/-1}
+.wiersz{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:center;justify-content:space-between;margin:0 0 var(--o-5)}
+.siatka{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.tk{display:grid;grid-template-rows:auto 1fr;background:var(--biel);border:1px solid var(--nitka);border-radius:var(--r-m);overflow:hidden;color:inherit;text-decoration:none;
+  transition:border-color var(--ruch-szybki) var(--krzywa),box-shadow var(--ruch) var(--krzywa),transform var(--ruch-szybki) var(--krzywa)}
+.tk:hover{border-color:var(--nitka-mocna);box-shadow:var(--cien-2)}
+.tk:active{transform:scale(.985)}
+.tk:focus-visible{border-radius:var(--r-m)}
+.tk .gora{display:grid;grid-template-columns:1fr 64px;height:96px;border-bottom:1px solid var(--nitka)}
+.tk .gora .schemat{background:#fff;display:grid;place-items:center;border-left:1px solid var(--nitka)}
+.tk .gora .schemat svg{width:52px;height:52px}
+.tk .opis{padding:var(--o-3) var(--o-4) var(--o-4);display:grid;gap:4px;align-content:start}
+.tk b{font:500 var(--t-m)/1.2 var(--bezszeryf)}
+.tk small{color:var(--atrament-2);font-size:var(--t-xs);line-height:1.35}
+.probka{background-color:#ddd;background-size:160px 160px;background-repeat:repeat}
+.probka.mnoz{background-blend-mode:multiply}
+.probka.ekran{background-blend-mode:screen}
+.trud{display:inline-flex;gap:3px;align-items:center;vertical-align:-1px}
+.trud i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--atrament-2)}
+.trud i.on{background:var(--atrament-2)}
+.skala{display:inline-flex;gap:3px;vertical-align:middle;margin-right:var(--o-2)}
+.skala i{width:16px;height:7px;border-radius:2px;background:var(--nitka)}
+.skala i.on{background:var(--atrament-2)}
+.karta{display:grid;gap:var(--o-5)}
+@media (min-width:900px){.karta{grid-template-columns:330px 1fr;align-items:start}}
+.karta h2{margin-top:0}
+.nazwy{color:var(--atrament-2);font-size:var(--t-s);margin:calc(-1 * var(--o-2)) 0 var(--o-4)}
+.duza{height:200px;border-radius:var(--r-m);border:1px solid var(--nitka)}
+.rys{background:#fff;border:1px solid var(--nitka);border-radius:var(--r-m);padding:var(--o-4);margin:var(--o-4) 0 0}
+.rys svg{display:block;width:100%;max-width:220px;height:auto;margin:0 auto}
+.rys p{margin:var(--o-3) 0 0;font-size:var(--t-xs);color:#74495E}
+.legenda{display:flex;flex-wrap:wrap;gap:var(--o-2) var(--o-4);margin-top:var(--o-2);font-size:var(--t-xs);color:#74495E}
+.legenda span{display:inline-flex;align-items:center;gap:6px}
+.legenda i{width:18px;height:8px;border-radius:2px;display:inline-block}
+dl.fakty{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:var(--o-2) var(--o-4);margin:0}
+dl.fakty dt{color:var(--atrament-2);font-size:var(--t-s);padding-top:2px}
+dl.fakty dd{margin:0}
+.sekcja{margin-top:var(--o-5)}
+.sekcja h3{margin-top:0}
+.pasek-nawig{display:flex;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap;margin-top:var(--o-6)}
+.sploty{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.splot{display:grid;grid-template-columns:96px 1fr;gap:var(--o-4);align-items:start}
+.splot .s{background:#fff;border:1px solid var(--nitka);border-radius:var(--r-s);padding:6px}
+.splot .s svg{display:block;width:100%;height:auto}
+.splot b{display:block;font:500 var(--t-m)/1.25 var(--bezszeryf);margin-bottom:4px}
+.splot p{font-size:var(--t-s);color:var(--atrament-2);margin:0}
+
+/* ---- wersja do druku (?druk) — PDF A4 ---- */
+@page{size:A4;margin:11mm 11mm 12mm}
+body.druk{background:#fff;background-image:none;color:#2B0D1E}
+body.druk .wrap{max-width:none;padding:0}
+.d-okladka{min-height:265mm;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:16mm;break-after:page}
+.d-okladka h1{font-size:46pt;margin:0 0 6mm}
+.d-okladka p{max-width:125mm;color:#74495E;font-size:12pt}
+.d-sploty{break-after:page}
+.d-sploty h2{font-size:20pt;margin:0 0 5mm}
+.d-sploty .sploty{grid-template-columns:1fr 1fr 1fr;gap:3.5mm 6mm}
+.d-sploty .splot{grid-template-columns:17mm 1fr;gap:3mm;break-inside:avoid}
+.d-sploty .splot b{font-size:10pt;margin-bottom:1mm}
+.d-sploty .splot p{font-size:7.8pt;line-height:1.3}
+.d-grupa{font:italic 400 18pt/1.1 var(--szeryf);margin:0 0 3mm;break-after:avoid}
+.d-wpis{display:flex;gap:4mm;padding:2.6mm 0;border-top:1px solid #ECC9D6;break-inside:avoid;page-break-inside:avoid}
+.d-wpis>div:first-child{flex:0 0 27mm}.d-wpis>div:last-child{flex:1;min-width:0}
+.d-wpis .probka{height:15mm;border-radius:2mm;border:1px solid #ECC9D6;background-size:80px 80px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.d-wpis .s{margin-top:1.5mm;border:1px solid #ECC9D6;border-radius:2mm;background:#fff;padding:1mm}
+.d-wpis .s svg{display:block;width:100%;height:auto}
+.d-wpis h3{font:400 13pt/1.1 var(--szeryf);margin:0}
+.d-wpis .nazwy{font-size:8pt;margin:.6mm 0 1.4mm;color:#74495E}
+.d-wpis dl{display:grid;grid-template-columns:23mm 1fr 23mm 1fr;gap:.6mm 2.5mm;margin:0;font-size:8pt;line-height:1.3}
+.d-wpis dt{color:#74495E}
+.d-wpis dd{margin:0}
+.d-wpis dd.szer{grid-column:span 3}
+.d-sekcja{break-before:page}
+.d-sekcja:first-of-type{break-before:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="naglowek">
+  <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+  <h1>Tkaniny</h1>
+  <p class="lead">Atlas tkanin i dzianin do projektowania i szycia: skład, splot, gramatura, jak się układa, czym szyć i jak prać. Filtruj po włóknie, splocie, zastosowaniu i trudności.</p>
+</header>
+
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="tkaniny">Tkaniny</button>
+  <button role="tab" aria-selected="false" data-tab="sploty">Sploty i dzianiny</button>
+</div>
+<main id="widok"><div class="pusto"><strong>Wczytuję tkaniny</strong>Jeśli nic się nie pojawi, otwórz stronę raz z internetem.</div></main>
+
+<footer><span>Gramatura i szerokości to typowe zakresy; zawsze sprawdź metkę belki.</span><span>Pracownia, wersja do nauki</span></footer>
+</div>
+
+<script>
+'use strict';
+const DRUK = new URLSearchParams(location.search).has('druk');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let DANE = [];
+
+const GRUPY = {bawelna: 'Bawełna', len: 'Len', welna: 'Wełna', jedwab: 'Jedwab', dzianina: 'Dzianiny', celulozowe: 'Wiskoza i inne włókna celulozowe', syntetyczne: 'Syntetyczne', specjalne: 'Koronka, skóra i inne'};
+const WLOKNA = {bawelna: 'Bawełna', len: 'Len', welna: 'Wełna', jedwab: 'Jedwab', wiskoza: 'Celulozowe (wiskoza, modal, lyocell, cupro, acetat)', poliester: 'Poliester', poliamid: 'Poliamid', elastan: 'Z elastanem', skora: 'Skóra', inne: 'Inne'};
+const ZAST = {koszule: 'Koszule i bluzki', sukienki: 'Sukienki', spodnice: 'Spódnice', spodnie: 'Spodnie', zakiety: 'Żakiety i marynarki', plaszcze: 'Płaszcze i kurtki', wieczorowe: 'Stroje wieczorowe', bielizna: 'Bielizna i podszewki', dzianinowe: 'Ubrania z dzianiny', sport: 'Sport', prototypy: 'Prototypy (toile)'};
+const TRUD = ['', 'łatwa', 'średnia', 'trudna'];
+const TRUD_SZ = ['', 'łatwe', 'średnie', 'trudne'];
+const DRAPE = ['', 'sztywna, trzyma formę', 'raczej sztywna', 'średnio się układa', 'miękko się układa', 'bardzo lejąca'];
+const POLYSK = ['', 'matowa', 'lekko matowa', 'delikatny połysk', 'wyraźny połysk', 'lustrzany połysk'];
+const ROZC = ['brak (tylko w skosie)', 'lekka', 'średnia', 'duża'];
+
+/* Sploty: nazwa, grupa do filtra i krótki opis. 1 w macierzy = osnowa na wierzchu. */
+const SPLOTY = {
+  plocienny: ['Splot płócienny', 'plocienne', 'Najprostszy: nitka wątku przechodzi na przemian nad i pod jedną nitką osnowy. Tkanina jest taka sama z obu stron, mocna i matowa.'],
+  panama: ['Splot panama (koszykowy)', 'plocienne', 'Odmiana płóciennego: po dwie (lub więcej) nitki razem, jak w koszyku. Luźniejszy i bardziej miękki.'],
+  rips: ['Splot rządkowy (rips)', 'plocienne', 'Płócienny z grubszą nitką w jednym kierunku: na tkaninie widać poprzeczne prążki.'],
+  boucle: ['Płócienny z przędzy pętelkowej', 'plocienne', 'Prosty splot, ale z przędzy z pętelkami (bouclé): powierzchnia jest gruzełkowata.'],
+  skosny21: ['Splot skośny 2/1', 'skosne', 'Osnowa przechodzi nad dwiema nitkami wątku i pod jedną; przesunięcie o jedną nitkę daje ukośny prążek.'],
+  skosny22: ['Splot skośny 2/2', 'skosne', 'Po dwie nad i po dwie pod; prążek wyraźny i taki sam z obu stron (np. tweed, gabardyna, flanela).'],
+  skosny31: ['Splot skośny 3/1', 'skosne', 'Osnowa nad trzema nitkami wątku: z prawej strony dominuje osnowa, jak w denimie (granatowa osnowa, biały wątek).'],
+  jodelka: ['Jodełka', 'skosne', 'Skośny, w którym kierunek prążka odwraca się co kilka nitek, tworząc wzór jodełki.'],
+  atlas: ['Splot atłasowy (osnowowy)', 'atlasowe', 'Na prawej stronie leżą długie nitki osnowy, które tylko raz na 5–8 nitek schodzą pod wątek. Gładko i z połyskiem, łatwo się zaciąga.'],
+  satyna: ['Splot satynowy (wątkowy)', 'atlasowe', 'Odwrotność atłasu: na wierzchu długie nitki wątku. Typowy dla bawełnianej satyny.'],
+  sztruks: ['Sztruks (włos wątkowy)', 'wlosowe', 'Dodatkowy wątek tworzy pętle, które się rozcina; włos układa się w prążki wzdłuż osnowy.'],
+  welwet: ['Welwet (włos wątkowy, gładki)', 'wlosowe', 'Jak sztruks, ale pętle dodatkowego wątku rozcina się na całej powierzchni, bez prążków. Krótki włos na bawełnianym podłożu.'],
+  aksamit: ['Aksamit (włos osnowowy)', 'wlosowe', 'Krótki, gęsty włos z dodatkowej osnowy na całej powierzchni. Włos ma kierunek: kroisz wszystko w jedną stronę.'],
+  zakard: ['Żakard', 'zakard', 'Wzór tkany na maszynie żakardowej: każdą nitką osnowy steruje się osobno, więc miesza się różne sploty.'],
+  gaza: ['Splot gazejski', 'plocienne', 'Nitki osnowy skręcają się wokół wątku, tkanina jest ażurowa i stabilna.'],
+  jersey: ['Dzianina lewo-prawa (single jersey)', 'dzianiny', 'Z prawej strony rządki oczek w kształcie V, z lewej poprzeczne łuczki. Brzegi się zwijają.'],
+  interlok: ['Interlok', 'dzianiny', 'Podwójna dzianina prawo-prawa: oczka V po obu stronach, grubsza, nie zwija się i nie leci.'],
+  sciagacz11: ['Ściągacz 1×1', 'dzianiny', 'Na przemian kolumna oczek prawych i lewych. Bardzo rozciągliwy w poprzek, wraca do kształtu.'],
+  sciagacz22: ['Ściągacz 2×2', 'dzianiny', 'Po dwie kolumny oczek prawych i lewych, wyraźniejszy prążek.'],
+  petelka: ['Pętelka', 'dzianiny', 'Z prawej gładki jersey, z lewej nierozcięte pętelki (french terry). Lżejsza od dresówki drapanej.'],
+  dresowka: ['Dresówka drapana', 'dzianiny', 'Pętelki z lewej strony są wyczesane w miękki meszek. Cieplejsza i grubsza.'],
+  polar: ['Polar', 'dzianiny', 'Dzianina z poliestru drapana i strzyżona z obu stron. Nie strzępi się.'],
+  osnowowa: ['Dzianina osnowowa', 'dzianiny', 'Oczka tworzą nitki biegnące wzdłuż (np. trykot). Stabilna, nie pruje się, rozciąga się głównie w poprzek.'],
+  siatka: ['Siatka (tiul)', 'inne', 'Dzianina osnowowa o sześciokątnych oczkach. Nie strzępi się, brzegów nie trzeba wykańczać.'],
+  koronka: ['Koronka', 'inne', 'Wzór na siatce: dziś głównie z maszyn dziewiarskich (leavers, raszel) albo haftowany.'],
+  skora: ['Skóra (bez splotu)', 'inne', 'Materiał naturalny bez nitek: ma lico (prawą stronę) i mizdrę (spód). Nie strzępi się, każde wkłucie zostaje na stałe.'],
+  wloknina: ['Włóknina, filc', 'inne', 'Włókna splątane lub sklejone bez tkania i dziania. Nie ma nitki prostej ani kierunku.'],
+  runo: ['Dzianina runowa (futro)', 'dzianiny', 'Dzianinowe podłoże z wplecionymi długimi włóknami, które tworzą włos. Włos ma kierunek, a dzianina się nie strzępi.'],
+  laminat: ['Laminat (warstwy)', 'inne', 'Kilka warstw połączonych klejem lub pianką: np. tkanina wierzchnia, membrana i polar.']
+};
+const SPLOT_GR = {plocienne: 'Płócienne', skosne: 'Skośne', atlasowe: 'Atłasowe i satynowe', wlosowe: 'Włosowe (sztruks, aksamit)', zakard: 'Żakardowe', dzianiny: 'Dzianiny', inne: 'Inne (siatka, skóra, włóknina)'};
+
+/* ---------- schematy splotów (SVG, 96×96) ---------- */
+const KO = {o: '#B0125B', w: '#D9A3B8', c: '#2B0D1E', d: '#74495E', t: '#F6D9E3'};
+const KS = {o: '#8c8c8c', w: '#c4c4c4', c: '#888', d: '#aaa', t: '#e6e6e6'};
+function los(z) { let s = z; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function macierz(k) {
+  const R = (n, f) => Array.from({length: n}, (_, r) => Array.from({length: n}, (_, c) => f(r, c) ? 1 : 0));
+  switch (k) {
+    case 'plocienny': case 'boucle': case 'gaza': return R(2, (r, c) => (r + c) % 2 === 0);
+    case 'panama': return R(4, (r, c) => ((r >> 1) + (c >> 1)) % 2 === 0);
+    case 'rips': return R(2, (r, c) => (r + c) % 2 === 0);
+    case 'skosny21': return R(3, (r, c) => ((c - r) % 3 + 3) % 3 < 2);
+    case 'skosny22': return R(4, (r, c) => ((c - r) % 4 + 4) % 4 < 2);
+    case 'skosny31': return R(4, (r, c) => ((c - r) % 4 + 4) % 4 < 3);
+    case 'jodelka': return Array.from({length: 4}, (_, r) => Array.from({length: 8}, (_, c) => { const cc = c < 4 ? c - r : c + r; return ((cc % 4) + 4) % 4 < 2 ? 1 : 0; }));
+    case 'atlas': return R(5, (r, c) => c !== (2 * r) % 5);
+    case 'satyna': return R(5, (r, c) => c === (2 * r) % 5);
+    default: return null;
+  }
+}
+function tkanie(M, K, rips) {
+  // nitka na wierzchu szeroka, nitka pod spodem widoczna tylko w szczelinach
+  const n = 8, k = 12; let s = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const x = c * k, y = r * k, gora = M[r % M.length][c % M[0].length];
+    s += gora
+      ? `<rect x="${x}" y="${y + 3.5}" width="12" height="5" fill="${K.w}"/><rect x="${x + 1}" y="${y}" width="10" height="12" rx="1.5" fill="${K.o}"/>`
+      : `<rect x="${x + 3.5}" y="${y}" width="5" height="12" fill="${K.o}"/><rect x="${x}" y="${y + (rips ? .3 : 1)}" width="12" height="${rips ? 11.4 : 10}" rx="1.5" fill="${K.w}"/>`;
+  }
+  return s;
+}
+function oczkoV(x, y, kol) { return `<path d="M${x - 4.2} ${y - 4.5}Q${x - 3.6} ${y + 2.6} ${x} ${y + 4.6}M${x + 4.2} ${y - 4.5}Q${x + 3.6} ${y + 2.6} ${x} ${y + 4.6}" stroke="${kol}" stroke-width="3" fill="none" stroke-linecap="round"/>`; }
+function oczkoL(x, y, kol) { return `<path d="M${x - 4.6} ${y + 1.6}Q${x} ${y - 4.6} ${x + 4.6} ${y + 1.6}" stroke="${kol}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`; }
+function splotSVG(k, szary) {
+  const K = szary ? KS : KO, r = los(k.length * 977 + 13); let s = '';
+  const M = macierz(k);
+  if (M) s = tkanie(M, K, k === 'rips');
+  if (k === 'boucle') for (let i = 0; i < 26; i++) s += `<circle cx="${(r() * 96).toFixed(1)}" cy="${(r() * 96).toFixed(1)}" r="${(2 + r() * 2.4).toFixed(1)}" fill="none" stroke="${K.c}" stroke-width="1.1" opacity=".75"/>`;
+  else if (k === 'sztruks') { s = tkanie(macierz('plocienny'), K); for (let x = 3; x < 96; x += 24) s += `<rect x="${x}" y="-4" width="18" height="104" rx="9" fill="${K.o}"/><path d="M${x + 9} 0V96" stroke="${K.t}" stroke-width="2" opacity=".55"/>`; }
+  else if (k === 'aksamit') { s = `<rect width="96" height="96" fill="${K.o}"/>`; for (let y = 3; y < 96; y += 5.5) for (let x = 3 + (y % 11 > 5 ? 2.7 : 0); x < 96; x += 5.5) s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.7" fill="${K.t}" opacity=".35"/>`; }
+  else if (k === 'welwet') { s = tkanie(macierz('plocienny'), K); for (let y = 2; y < 96; y += 4.2) for (let x = 2 + (Math.round(y / 4.2) % 2) * 2.1; x < 96; x += 4.2) s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.9" fill="${K.o}" opacity=".85"/>`; }
+  else if (k === 'runo') { for (let y = 8; y < 96; y += 10) for (let x = 8; x < 96; x += 10) s += oczkoV(x, y, K.w);
+    for (let i = 0; i < 150; i++) { const x = r() * 100 - 4, y = r() * 100 - 4; s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}q${(4 + r() * 4).toFixed(1)} ${(3 + r() * 3).toFixed(1)} ${(6 + r() * 8).toFixed(1)} ${(12 + r() * 8).toFixed(1)}" stroke="${K.o}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`; } }
+  else if (k === 'zakard') { const A = macierz('atlas'), S = macierz('satyna'); s = ''; const kk = 8;
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) { const w = Math.abs(x - 5.5) + Math.abs(y - 5.5) < 5 ? S : A, g = w[y % 5][x % 5];
+      const wat = `<rect x="${x * kk}" y="${y * kk + 1.5}" width="${kk}" height="${kk - 3}" fill="${K.w}"/>`, osn = `<rect x="${x * kk + 1.5}" y="${y * kk}" width="${kk - 3}" height="${kk}" fill="${K.o}"/>`; s += g ? wat + osn : osn + wat; } }
+  else if (k === 'gaza') { s += ''; }
+  else if (k === 'jersey' || k === 'interlok' || k === 'petelka' && false) { for (let y = 8, j = 0; y < 96; y += 10, j++) for (let x = 8, i = 0; x < 96; x += 10, i++) s += oczkoV(x, y, k === 'interlok' && i % 2 ? K.d : K.o); }
+  else if (k === 'sciagacz11' || k === 'sciagacz22') { const n = k === 'sciagacz11' ? 1 : 2; for (let y = 8; y < 96; y += 10) for (let x = 8, i = 0; x < 96; x += 10, i++) s += Math.floor(i / n) % 2 ? oczkoL(x, y, K.d) : oczkoV(x, y, K.o); }
+  else if (k === 'petelka' || k === 'dresowka') { for (let y = 8; y < 96; y += 10) for (let x = 8 + ((y / 10 | 0) % 2) * 5; x < 96; x += 10) s += oczkoL(x, y, K.w);
+    if (k === 'petelka') for (let y = 13; y < 96; y += 10) for (let x = 6; x < 96; x += 10) s += `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="3.4" fill="none" stroke="${K.o}" stroke-width="1.6"/>`;
+    else for (let i = 0; i < 260; i++) { const x = r() * 96, y = r() * 96, a = r() * 6.28; s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a) * 4).toFixed(1)} ${(Math.sin(a) * 4).toFixed(1)}" stroke="${r() > .5 ? K.o : K.d}" stroke-width=".9" opacity=".7"/>`; } }
+  else if (k === 'polar') { s = `<rect width="96" height="96" fill="${K.t}"/>`; for (let i = 0; i < 420; i++) { const x = r() * 96, y = r() * 96, a = r() * 6.28; s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}q${(Math.cos(a) * 2).toFixed(1)} ${(Math.sin(a + 1) * 2).toFixed(1)} ${(Math.cos(a) * 4.5).toFixed(1)} ${(Math.sin(a) * 4.5).toFixed(1)}" stroke="${r() > .4 ? K.o : K.w}" stroke-width="1" fill="none"/>`; } }
+  else if (k === 'osnowowa') { for (let x = 6, i = 0; x < 100; x += 12, i++) { let d = `M${x} 0`; for (let y = 6; y <= 96; y += 6) d += `L${x + ((y / 6) % 2 ? 6 : 0)} ${y}`; s += `<path d="${d}" stroke="${i % 2 ? K.d : K.o}" stroke-width="2.4" fill="none" stroke-linejoin="round"/>`; } }
+  else if (k === 'siatka' || k === 'koronka') { const a = 7, h = a * Math.sqrt(3); let d = '';
+    for (let y = -h; y < 100; y += h) for (let x = -a; x < 100; x += 3 * a) { const p = (cx, cy) => { let q = ''; for (let i = 0; i < 6; i++) { const t = Math.PI / 3 * i; q += (i ? 'L' : 'M') + (cx + a * Math.cos(t)).toFixed(1) + ' ' + (cy + a * Math.sin(t)).toFixed(1); } return q + 'Z'; }; d += p(x, y) + p(x + 1.5 * a, y + h / 2); }
+    s = `<path d="${d}" fill="none" stroke="${k === 'siatka' ? K.o : K.d}" stroke-width="${k === 'siatka' ? 1.3 : .8}"/>`;
+    if (k === 'koronka') { const kw = (cx, cy, R) => { let q = ''; for (let i = 0; i < 6; i++) { const t = Math.PI / 3 * i; q += `<ellipse cx="${(cx + R * Math.cos(t)).toFixed(1)}" cy="${(cy + R * Math.sin(t)).toFixed(1)}" rx="${R * .62}" ry="${R * .36}" transform="rotate(${i * 60} ${(cx + R * Math.cos(t)).toFixed(1)} ${(cy + R * Math.sin(t)).toFixed(1)})" fill="#fff" stroke="${K.o}" stroke-width="2"/>`; } return q + `<circle cx="${cx}" cy="${cy}" r="${R * .4}" fill="${K.o}"/>`; };
+      s += kw(30, 32, 13) + kw(72, 70, 11) + `<path d="M30 45C34 60 50 70 61 70M44 32C60 28 74 40 72 58" fill="none" stroke="${K.o}" stroke-width="2"/>`; } }
+  else if (k === 'skora') { s = `<rect width="96" height="96" fill="${K.t}"/>`; for (let i = 0; i < 70; i++) { const x = r() * 96, y = r() * 96; s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}c${(r() * 8 - 4).toFixed(1)} ${(r() * 4).toFixed(1)} ${(r() * 10 - 2).toFixed(1)} ${(r() * 6 - 3).toFixed(1)} ${(r() * 12 - 4).toFixed(1)} ${(r() * 8 - 4).toFixed(1)}" stroke="${K.d}" stroke-width=".9" fill="none" opacity=".8"/>`; } }
+  else if (k === 'wloknina') { for (let i = 0; i < 90; i++) { const x = r() * 96, y = r() * 96, a = r() * 6.28, l = 10 + r() * 22; s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}q${(Math.cos(a + .6) * l / 2).toFixed(1)} ${(Math.sin(a + .6) * l / 2).toFixed(1)} ${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}" stroke="${i % 3 ? K.w : K.o}" stroke-width="1.2" fill="none"/>`; } }
+  else if (k === 'laminat') { s = `<rect y="10" width="96" height="26" fill="${K.o}"/><rect y="40" width="96" height="6" fill="${K.c}"/>`; for (let i = 0; i < 160; i++) { const x = r() * 96, y = 52 + r() * 34; s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${(r() * 6 - 3).toFixed(1)} ${(r() * 5 - 2.5).toFixed(1)}" stroke="${K.w}" stroke-width="1.4"/>`; }
+    for (let x = 0; x < 96; x += 8) s += `<path d="M${x} 10l4 26" stroke="${K.t}" stroke-width=".8" opacity=".6"/>`; }
+  return `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="96" height="96" fill="#fff"/>${s}</svg>`;
+}
+const DZIANINY = new Set(['runo', 'jersey', 'interlok', 'sciagacz11', 'sciagacz22', 'petelka', 'dresowka', 'polar', 'osnowowa']);
+function legendaSplotu(k) {
+  if (macierz(k) || k === 'sztruks' || k === 'zakard') return `<div class="legenda"><span><i style="background:${KO.o}"></i>osnowa (wzdłuż belki)</span><span><i style="background:${KO.w}"></i>wątek (w poprzek)</span></div>`;
+  if (k.startsWith('sciagacz')) return `<div class="legenda"><span><i style="background:${KO.o}"></i>oczka prawe</span><span><i style="background:${KO.d}"></i>oczka lewe</span></div>`;
+  return '';
+}
+
+/* ---------- próbka: kolor + szara tekstura w trybie mnożenia ---------- */
+const TEKST = {denim: 'jpg', tweed: 'jpg', 'dzianina-gladka': 'jpg', skora: 'jpg', len: 'jpg', sztruks: 'jpg', futro: 'jpg', 'satyna-blask': 'jpg', tiul: 'png', koronka: 'png'};
+function probka(t, klasy = '') {
+  let obraz, tryb = 'mnoz';
+  if (t.tekstura && TEKST[t.tekstura]) { obraz = `url(tekstury/${t.tekstura}.${TEKST[t.tekstura]})`; if (t.tekstura === 'satyna-blask') tryb = 'ekran'; if (t.tekstura === 'tiul' || t.tekstura === 'koronka') tryb = ''; }
+  else obraz = `url("data:image/svg+xml,${encodeURIComponent(splotSVG(t.splot, true))}")`;
+  const rozm = t.tekstura ? '' : 'background-size:34px 34px;';
+  return `<div class="probka ${tryb} ${klasy}" style="background-color:${esc(t.kolor)};background-image:${obraz};${rozm}" role="img" aria-label="Próbka: ${esc(t.pl)}"></div>`;
+}
+
+const trud = n => `<span class="trud" aria-label="Trudność ${n} z 3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+const skala = (n, max) => `<span class="skala" aria-hidden="true">${Array.from({length: max}, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+const gram = t => t.gramatura ? `${t.gramatura[0]}–${t.gramatura[1]} g/m²` + (t.gramatura_uw ? `, ${esc(t.gramatura_uw)}` : '') : esc(t.gramatura_uw);
+const splotNazwa = k => (SPLOTY[k] || [k])[0];
+
+/* ---------- lista z filtrami ---------- */
+let F = {q: '', wl: '', sp: '', za: '', tr: ''};
+function filtruj() {
+  const q = F.q.trim().toLowerCase();
+  return DANE.filter(t => (!q || [t.pl, t.en, t.fr, t.sklad, t.splot_opis, (t.zastosowania || []).join(' ')].join(' ').toLowerCase().includes(q))
+    && (!F.wl || t.wlokno.includes(F.wl)) && (!F.sp || (SPLOTY[t.splot] || [])[1] === F.sp)
+    && (!F.za || t.zast_tagi.includes(F.za)) && (!F.tr || String(t.trudnosc) === F.tr));
+}
+const opcje = (o, wsz, v) => `<option value="">${wsz}</option>` + Object.entries(o).map(([k, n]) => `<option value="${k}"${v === k ? ' selected' : ''}>${esc(n)}</option>`).join('');
+function lista() {
+  const w = document.getElementById('widok');
+  w.innerHTML = `<div class="filtry">
+    <input class="szukaj" type="search" id="q" placeholder="Szukaj: nazwa po polsku, angielsku lub francusku, skład, zastosowanie" aria-label="Szukaj" value="${esc(F.q)}">
+    <select id="wl" aria-label="Włókno">${opcje(WLOKNA, 'Każde włókno', F.wl)}</select>
+    <select id="sp" aria-label="Splot">${opcje(SPLOT_GR, 'Każdy splot', F.sp)}</select>
+    <select id="za" aria-label="Zastosowanie">${opcje(ZAST, 'Każde zastosowanie', F.za)}</select>
+   </div>
+   <div class="wiersz"><div class="seg" role="group" aria-label="Trudność szycia">${[['', 'Każda trudność'], ['1', 'Łatwe'], ['2', 'Średnie'], ['3', 'Trudne']].map(([v, n]) => `<button aria-pressed="${F.tr === v}" data-tr="${v}">${n}</button>`).join('')}</div>
+   <span class="male" id="ile"></span></div>
+   <div id="wyniki"></div>`;
+  const q = document.getElementById('q');
+  q.addEventListener('input', () => { F.q = q.value; wyniki(); });
+  for (const id of ['wl', 'sp', 'za']) document.getElementById(id).addEventListener('change', e => { F[id] = e.target.value; wyniki(); });
+  w.querySelectorAll('[data-tr]').forEach(b => b.addEventListener('click', () => { F.tr = b.dataset.tr; w.querySelectorAll('[data-tr]').forEach(x => x.setAttribute('aria-pressed', x === b)); wyniki(); }));
+  wyniki();
+}
+function karta(t) {
+  return `<a class="tk" href="#${t.id}">
+    <div class="gora">${probka(t)}<div class="schemat">${splotSVG(t.splot)}</div></div>
+    <div class="opis"><b>${esc(t.pl)}</b><small>${esc(t.en)}, ${esc(t.fr)}</small><small>${esc(splotNazwa(t.splot))}, ${gram(t)}</small><small>${trud(t.trudnosc)} szycie ${TRUD_SZ[t.trudnosc]}</small></div></a>`;
+}
+function wyniki() {
+  const L = filtruj(), box = document.getElementById('wyniki');
+  document.getElementById('ile').textContent = L.length === DANE.length ? `${L.length} tkanin i dzianin` : `${L.length} z ${DANE.length}`;
+  if (!L.length) { box.innerHTML = '<div class="pusto"><strong>Nic nie pasuje</strong>Zmień słowo albo wyczyść jeden z filtrów.</div>'; return; }
+  let h = '';
+  for (const [g, n] of Object.entries(GRUPY)) { const G = L.filter(t => t.grupa === g); if (G.length) h += `<h2>${n}</h2><div class="siatka">${G.map(karta).join('')}</div>`; }
+  box.innerHTML = h;
+}
+
+/* ---------- karta tkaniny ---------- */
+function szczegol(t) {
+  const i = DANE.indexOf(t), pop = DANE[i - 1], nast = DANE[i + 1];
+  document.getElementById('widok').innerHTML = `<p><a class="wroc" href="#">Wszystkie tkaniny</a></p>
+  <div class="karta">
+   <div>${probka(t, 'duza')}
+    <div class="rys">${splotSVG(t.splot)}<p><b style="font-weight:500;color:#2B0D1E">${esc(splotNazwa(t.splot))}.</b> ${esc((SPLOTY[t.splot] || [, , ''])[2])}</p>${legendaSplotu(t.splot)}</div>
+   </div>
+   <div>
+    <h2>${esc(t.pl)}</h2>
+    <p class="nazwy">${esc(t.en)} (ang.), ${esc(t.fr)} (fr.), ${esc(GRUPY[t.grupa])}</p>
+    <dl class="fakty">
+     <dt>Skład</dt><dd>${esc(t.sklad)}</dd>
+     <dt>Splot</dt><dd>${esc(t.splot_opis)}</dd>
+     <dt>Gramatura</dt><dd>${gram(t)}</dd>
+     <dt>Szerokość belki</dt><dd>${esc(t.szerokosc)}</dd>
+     <dt>Układanie się</dt><dd>${skala(t.drape, 5)}${esc(t.drape_opis || DRAPE[t.drape])}</dd>
+     <dt>Połysk</dt><dd>${skala(t.polysk, 5)}${POLYSK[t.polysk]}</dd>
+     <dt>Rozciągliwość</dt><dd>${skala(t.rozciagliwosc, 3)}${esc(t.rozciagliwosc_opis || ROZC[t.rozciagliwosc])}</dd>
+     <dt>Trudność szycia</dt><dd>${trud(t.trudnosc)} ${TRUD[t.trudnosc]}: ${esc(t.trudnosc_opis)}</dd>
+    </dl>
+    <div class="sekcja"><h3>Do czego</h3><p>${esc((t.zastosowania || []).join(', '))}.</p></div>
+    <div class="sekcja"><h3>Krojenie</h3><p>${esc(t.kroj)}</p></div>
+    <div class="sekcja"><h3>Szycie</h3><p>${esc(t.szycie)}</p>
+     <dl class="fakty"><dt>Igła</dt><dd>${esc(t.igla)}</dd><dt>Ścieg</dt><dd>${esc(t.scieg)}</dd></dl></div>
+    <div class="sekcja"><h3>Pielęgnacja</h3><p>${esc(t.pielegnacja)}</p></div>
+    ${t.rozpoznasz ? `<div class="uwaga"><b>Jak rozpoznać.</b> ${esc(t.rozpoznasz)}</div>` : ''}
+   </div>
+  </div>
+  <div class="pasek-nawig">${pop ? `<a class="btn alt mala" href="#${pop.id}">Poprzednia: ${esc(pop.pl)}</a>` : '<span></span>'}${nast ? `<a class="btn alt mala" href="#${nast.id}">Następna: ${esc(nast.pl)}</a>` : ''}</div>`;
+  document.title = t.pl + ' — Tkaniny';
+  scrollTo(0, 0);
+}
+
+function sploty() {
+  const uzyte = new Set(DANE.map(t => t.splot));
+  let h = '<p class="lead" style="font-size:var(--t-m)">Schematy powiększonej struktury. W tkaninie osnowa biegnie wzdłuż belki (równolegle do brzegu fabrycznego), a wątek w poprzek. Dzianina jest zrobiona z pętli, dlatego się rozciąga.</p>';
+  for (const [g, n] of Object.entries(SPLOT_GR)) {
+    const K = Object.keys(SPLOTY).filter(k => SPLOTY[k][1] === g && (uzyte.has(k) || ['rips', 'jodelka'].includes(k)));
+    if (!K.length) continue;
+    h += `<h2>${n}</h2><div class="sploty">` + K.map(k => `<div class="splot"><div class="s">${splotSVG(k)}</div><div><b>${esc(SPLOTY[k][0])}</b><p>${esc(SPLOTY[k][2])}</p>${uzyte.has(k) ? `<p>Np. ${DANE.filter(t => t.splot === k).slice(0, 4).map(t => `<a href="#${t.id}">${esc(t.pl.toLowerCase())}</a>`).join(', ')}.</p>` : ''}</div></div>`).join('') + '</div>';
+  }
+  document.getElementById('widok').innerHTML = h;
+}
+
+let zakladka = 'tkaniny';
+function trasa() {
+  const id = decodeURIComponent(location.hash.slice(1)), t = DANE.find(x => x.id === id);
+  document.querySelectorAll('.tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', !t && b.dataset.tab === zakladka));
+  if (t) return szczegol(t);
+  document.title = 'Tkaniny';
+  zakladka === 'sploty' ? sploty() : lista();
+}
+document.querySelectorAll('.tabs [role=tab]').forEach(b => b.addEventListener('click', () => { zakladka = b.dataset.tab; if (location.hash) history.pushState(null, '', location.pathname + location.search); trasa(); }));
+
+/* ---------- wersja do druku ---------- */
+function druk() {
+  document.body.classList.add('druk'); document.documentElement.style.background = '#fff';
+  document.querySelector('.naglowek').remove(); document.querySelector('.tabs').remove(); document.querySelector('footer').remove();
+  const uzyte = Object.keys(SPLOTY).filter(k => DANE.some(t => t.splot === k));
+  let h = `<section class="d-okladka"><h1>Tkaniny — ściąga</h1><p>${DANE.length} tkanin i dzianin: nazwy po polsku, angielsku i francusku, skład, splot, gramatura, układanie się, igła, ścieg i pielęgnacja. Gramatura i szerokość belki to typowe zakresy; zawsze sprawdź metkę.</p></section>
+   <section class="d-sploty"><h2>Sploty i dzianiny</h2><div class="sploty">${uzyte.map(k => `<div class="splot"><div class="s">${splotSVG(k)}</div><div><b>${esc(SPLOTY[k][0])}</b><p>${esc(SPLOTY[k][2])}</p></div></div>`).join('')}</div>
+   <p style="font-size:8.6pt;color:#74495E;margin-top:5mm">Na schematach tkanin fuksja to osnowa (wzdłuż belki), jasny róż to wątek (w poprzek). Skale: układanie się 1 sztywna do 5 bardzo lejąca; połysk 1 matowa do 5 lustrzany; rozciągliwość 0 brak do 3 duża.</p></section>`;
+  for (const [g, n] of Object.entries(GRUPY)) {
+    const G = DANE.filter(t => t.grupa === g); if (!G.length) continue;
+    h += `<section class="d-sekcja"><h2 class="d-grupa">${n}</h2>` + G.map(t => `<article class="d-wpis"><div>${probka(t)}<div class="s">${splotSVG(t.splot)}</div></div><div>
+      <h3>${esc(t.pl)}</h3><p class="nazwy">${esc(t.en)} (ang.), ${esc(t.fr)} (fr.). Szycie: ${TRUD_SZ[t.trudnosc]}.</p>
+      <dl><dt>Skład</dt><dd class="szer">${esc(t.sklad)}</dd><dt>Splot</dt><dd class="szer">${esc(t.splot_opis)}</dd>
+      <dt>Gramatura</dt><dd>${gram(t)}</dd><dt>Belka</dt><dd>${esc(t.szerokosc)}</dd>
+      <dt>Układanie się</dt><dd>${t.drape}/5, ${esc(t.drape_opis || DRAPE[t.drape])}</dd><dt>Połysk, stretch</dt><dd>${t.polysk}/5, ${POLYSK[t.polysk]}; ${esc(ROZC[t.rozciagliwosc])}</dd>
+      <dt>Do czego</dt><dd class="szer">${esc((t.zastosowania || []).join(', '))}</dd>
+      <dt>Krojenie</dt><dd class="szer">${esc(t.kroj)}</dd><dt>Szycie</dt><dd class="szer">${esc(t.szycie)}</dd>
+      <dt>Igła</dt><dd>${esc(t.igla)}</dd><dt>Ścieg</dt><dd>${esc(t.scieg)}</dd>
+      <dt>Pielęgnacja</dt><dd class="szer">${esc(t.pielegnacja)}</dd></dl></div></article>`).join('') + '</section>';
+  }
+  document.getElementById('widok').innerHTML = h;
+  document.documentElement.dataset.gotowe = '1';
+}
+
+fetch('tkaniny.json').then(r => r.json()).then(d => {
+  DANE = d.tkaniny;
+  if (DRUK) return document.fonts.ready.then(druk);
+  addEventListener('hashchange', trasa); trasa();
+  document.documentElement.dataset.gotowe = '1';
+}).catch(() => { document.getElementById('widok').innerHTML = '<div class="pusto"><strong>Nie udało się wczytać tkanin</strong>Otwórz stronę raz z internetem, potem działa bez sieci.</div>'; });
+if ('serviceWorker' in navigator && !DRUK) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
