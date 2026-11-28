@@ -10,29 +10,35 @@
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <style>
 .filtry{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .filtry input[type=search]{flex:1 1 260px}
 .filtry select{flex:0 1 220px}
 .lista td:first-child{font-weight:600}
-.lista td.fr{color:var(--rose)}
+.lista td.fr{color:var(--fuksja);font:italic 400 var(--t-m)/1.3 var(--szeryf)}
 .lista .kat{font-size:12px;color:var(--muted)}
-.fiszka{min-height:280px;display:grid;place-items:center;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.fiszka{position:relative;min-height:300px;display:grid;place-items:center;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;padding:var(--o-7) var(--o-5)}
+/* fiszka jak metka: oczko na sznurek */
+.fiszka::before{content:"";position:absolute;top:18px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--papier);box-shadow:inset 0 0 0 1.5px var(--nitka-mocna)}
 .fiszka .pl{font:400 clamp(30px,6vw,46px)/1.1 var(--serif)}
 .fiszka .odp{margin-top:18px;display:grid;gap:6px;font-size:19px}
-.fiszka .odp .fr{color:var(--rose);font-weight:600}
+.fiszka .odp .fr{color:var(--fuksja);font:italic 400 var(--t-xl)/1.2 var(--szeryf)}
 .fiszka .podp{margin-top:16px;font-size:13px;color:var(--muted)}
-.pasek{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 4px}
-.pasek i{display:block;height:100%;background:var(--rose);width:0}
+.pasek{height:4px;border-radius:999px;background:var(--nitka);overflow:hidden;margin:8px 0 var(--o-4)}
+.pasek i{display:block;height:100%;background:var(--fuksja);width:0;transition:width var(--ruch) var(--krzywa)}
 .znam{color:var(--ok);font-weight:700}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a class="wroc" href="./">&#8592; Pracownia</a><span class="eyebrow">PL · EN · FR</span></div>
-<h1>Słownik <i>mody</i></h1>
+<header class="naglowek">
+<div class="top"><a class="wroc" href="./">Pracownia</a></div>
+<h1>Słownik mody</h1>
 <p class="lead">Tkaniny, kroje, detale, szycie i zwroty z kart technicznych po polsku, angielsku i francusku. Przy francuskich rzeczownikach jest rodzajnik, bo od niego zależy reszta zdania.</p>
+</header>
 
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-tab="lista">Lista</button>
@@ -59,12 +65,12 @@
     <button class="btn alt" id="jeszcze">Jeszcze raz</button>
     <button class="btn" id="umiem">Umiem</button>
     <button class="btn alt mala" id="tylkoNowe" aria-pressed="true">Tylko nieopanowane</button>
-    <button class="btn alt mala" id="reset">Zacznij od nowa</button>
+    <button class="btn cichy mala" id="reset">Zacznij od nowa</button>
   </div>
   <p class="male">Dotknij karty, żeby zobaczyć tłumaczenie. „Umiem” zapisuje słowo na tym iPadzie; w trybie „Tylko nieopanowane” już nie wraca.</p>
 </section>
 
-<footer>(m) rodzaj męski · (f) rodzaj żeński · (pl) liczba mnoga · adj. przymiotnik</footer>
+<footer><span>(m) rodzaj męski, (f) rodzaj żeński, (pl) liczba mnoga, adj. przymiotnik</span></footer>
 </div>
 
 <script>
@@ -271,7 +277,7 @@ function wybrane(){
 function lista(){
   const w = wybrane();
   $('wiersze').innerHTML = w.map(o => `<tr><td>${o.s[0]}${umiem.has(o.i) ? ' <span class="znam" title="opanowane">✓</span>' : ''}<div class="kat">${o.s[3]}</div></td><td>${o.s[1]}</td><td class="fr">${o.s[2]}</td></tr>`).join('');
-  $('ile').textContent = `${w.length} z ${S.length} haseł · opanowane: ${umiem.size}`;
+  $('ile').textContent = `${w.length} z ${S.length} haseł. Opanowane: ${umiem.size}.`;
 }
 let tylkoNowe = true, talia = [], poz = 0, odkryta = false;
 function tasuj(){
@@ -290,7 +296,7 @@ function karta(){
     return;
   }
   const s = S[talia[poz]];
-  f.innerHTML = `<div><div class="pl">${s[0]}</div>${odkryta ? `<div class="odp"><div>${s[1]}</div><div class="fr">${s[2]}</div></div>` : '<div class="podp">dotknij, żeby odkryć</div>'}<div class="podp">${s[3]} · ${poz + 1}/${talia.length}</div></div>`;
+  f.innerHTML = `<div><div class="pl">${s[0]}</div>${odkryta ? `<div class="odp"><div>${s[1]}</div><div class="fr">${s[2]}</div></div>` : '<div class="podp">dotknij, żeby odkryć</div>'}<div class="podp">${s[3]}, ${poz + 1} z ${talia.length}</div></div>`;
 }
 $('fiszka').onclick = () => { if (!talia.length || poz >= talia.length) return tasuj(); odkryta = !odkryta; karta(); };
 $('fiszka').onkeydown = e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); $('fiszka').click(); } };

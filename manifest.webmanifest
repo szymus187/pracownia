@@ -1,13 +1,13 @@
 {
   "name": "Pracownia",
   "short_name": "Pracownia",
-  "description": "Narzędzia i generatory do projektowania ubrań na iPadzie.",
+  "description": "Szkicownik, krojownia i ściągi do projektowania ubrań na iPadzie. Działa bez internetu.",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FFF5F8",
-  "theme_color": "#C2255C",
+  "background_color": "#FBEEF2",
+  "theme_color": "#FBEEF2",
   "icons": [
     {"src": "ikony/ikona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "ikony/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}

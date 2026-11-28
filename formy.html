@@ -10,16 +10,19 @@
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <style>
-#rysunek{width:100%;height:auto;max-height:78vh;background:#fff;border-radius:12px;border:1px solid var(--line)}
-#uklad-svg{width:100%;height:auto;background:#fff;border-radius:12px;border:1px solid var(--line)}
+#rysunek{width:100%;height:auto;max-height:78vh;background:#fff;border-radius:var(--r-m);border:1px solid var(--nitka)}
+#uklad-svg{width:100%;height:auto;background:#fff;border-radius:var(--r-m);border:1px solid var(--nitka)}
 .el{display:grid;grid-template-columns:1.6fr 1fr 1fr .8fr auto auto;gap:6px;align-items:center;margin-bottom:6px}
-.el input{min-height:40px;padding:6px 8px}
-.el .x{min-height:40px;width:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.el input{min-height:44px;padding:6px 8px}
+.el .x{min-height:44px;width:44px;border-radius:var(--r-pill);border:1px solid transparent;background:transparent;color:var(--atrament-2);font-size:22px;cursor:pointer}
+.el .x:hover{background:var(--tiul);color:var(--fuksja)}
 .el-nag{display:grid;grid-template-columns:1.6fr 1fr 1fr .8fr auto auto;gap:6px;font-size:12px;color:var(--muted);margin-bottom:4px}
 .el-nag span:nth-last-child(2){width:44px}
-.el-nag span:last-child{width:40px}
+.el-nag span:last-child{width:44px}
 .zlo{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);width:44px;flex-direction:column}
 .kroki{padding-left:20px;margin:6px 0}
 .kroki li{margin:4px 0}
@@ -27,9 +30,11 @@
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a class="wroc" href="./">&#8592; Pracownia</a><span class="eyebrow">Konstrukcja</span></div>
-<h1>Formy <i>podstawowe</i></h1>
+<header class="naglowek">
+<div class="top"><a class="wroc" href="./">Pracownia</a></div>
+<h1>Formy podstawowe</h1>
 <p class="lead">Wpisz wymiary, a dostaniesz formę spódnicy prostej do wydrukowania w skali 1:1 na kartkach A4. Druga zakładka liczy, ile materiału kupić.</p>
+</header>
 
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-tab="spodnica">Spódnica prosta</button>
@@ -87,7 +92,7 @@
     <h3>Elementy (wymiary gotowe, bez zapasów)</h3>
     <div class="el-nag"><span>Nazwa</span><span>Szer.</span><span>Dł.</span><span>Ile</span><span>Złoż.</span><span></span></div>
     <div id="elementy"></div>
-    <div class="przyciski"><button class="btn alt mala" id="dodaj">+ Element</button><button class="btn alt mala" id="przyklad">Przykład: spódnica</button></div>
+    <div class="przyciski"><button class="btn alt mala" id="dodaj">Dodaj element</button><button class="btn cichy mala" id="przyklad">Wstaw przykład: spódnica</button></div>
   </div>
   <div>
     <div class="card">
@@ -102,7 +107,7 @@
 </div>
 </section>
 
-<footer>Pracownia · formy do nauki · bez zapasów na szwy</footer>
+<footer><span>Formy do nauki, bez zapasów na szwy.</span></footer>
 </div>
 
 <script>

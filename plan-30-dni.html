@@ -10,42 +10,53 @@
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <style>
-.pasek{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 4px}
-.pasek i{display:block;height:100%;background:var(--rose);width:0;transition:width .3s}
-.dni{display:grid;gap:10px}
-.dzien{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;padding:14px 16px;background:var(--card);
-  border:1px solid var(--line);border-radius:16px}
-.dzien.dzis{border-color:var(--rose);box-shadow:var(--shadow)}
-.dzien.zrobione{opacity:.62}
-.dzien label{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--rose-soft);cursor:pointer}
-.nr{font:400 22px/1 var(--serif);color:var(--rose)}
-.dzien h3{margin:0 0 2px;font-size:17px}
-.dzien p{margin:4px 0 0}
-.czas{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-.pliki{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.pliki span{font:600 12px/1 var(--sans);padding:6px 8px;border-radius:8px;background:var(--paper);border:1px solid var(--line)}
-.tydz{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.postep{display:grid;gap:var(--o-4)}
+.postep .tasma{margin-top:14px}
+.postep .przyciski{margin:0}
+.dni{display:grid;gap:var(--o-3)}
+.dzien{display:grid;grid-template-columns:52px 1fr;gap:var(--o-4);align-items:start;padding:var(--o-4) var(--o-5) var(--o-4) var(--o-4);background:var(--biel);
+  border:1px solid var(--nitka);border-radius:var(--r-m);scroll-margin-top:24px;transition:opacity var(--ruch) var(--krzywa),border-color var(--ruch)}
+.dzien.dzis{border-color:var(--fuksja);box-shadow:var(--cien-2)}
+.dzien.zrobione{opacity:.6}
+.dzien label{display:grid;place-items:center;width:52px;height:52px;border-radius:var(--r-s);background:var(--tiul);cursor:pointer}
+.dzien label:has(:checked){background:var(--zielen-tlo)}
+.dzien input[type=checkbox]{width:26px;height:26px;accent-color:var(--zielen)}
+.czas{font-size:var(--t-s);color:var(--atrament-2)}
+.nr{font:italic 400 var(--t-l)/1 var(--szeryf);color:var(--fuksja)}
+.dzien h3{margin:2px 0 4px;font-size:var(--t-l);font-weight:500}
+.dzien p{margin:0;max-width:68ch}
+.pliki{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--o-3)}
+.pliki span{font:500 var(--t-xs)/1 var(--bezszeryf);padding:7px 10px;border-radius:var(--r-s);background:var(--papier);border:1px solid var(--nitka)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a class="wroc" href="./">&#8592; Pracownia</a><span class="eyebrow">20–30 minut dziennie</span></div>
-<h1>Plan na <i>30 dni</i></h1>
+<header class="naglowek">
+<div class="top"><a class="wroc" href="./">Pracownia</a></div>
+<h1>Plan na 30 dni</h1>
 <p class="lead">Od sylwetki, przez ubrania i tkaniny, do małej kolekcji z 6 looków. Pliki z zadań są w aplikacji Pliki: Na moim iPadzie › Procreate › Pakiet. Odhaczone dni zapisują się na tym iPadzie.</p>
-<div class="card">
-  <div class="male" id="stan"></div>
-  <div class="pasek"><i id="pasek"></i></div>
-  <div class="przyciski" style="margin-bottom:0"><a class="btn mala" href="#" id="idz">Przejdź do dzisiejszego zadania</a><button class="btn alt mala" id="reset">Wyczyść postęp</button></div>
+</header>
+<div class="card postep">
+  <div>
+    <div class="male" id="stan"></div>
+    <div class="tasma" id="tasma" style="--wartosc:0" role="progressbar" aria-label="Postęp planu" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
+      <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i><i>15</i><i>20</i><i>25</i><i>30</i></span>
+      <span class="tasma-szpilka" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="przyciski"><a class="btn" href="#" id="idz">Przejdź do dzisiejszego zadania</a><button class="btn cichy" id="reset">Wyczyść postęp</button></div>
 </div>
 <div id="plan"></div>
-<footer>Pracownia · plan nauki · możesz robić dni w swoim tempie, kolejność ma znaczenie bardziej niż kalendarz</footer>
+<footer><span>Rób dni we własnym tempie. Kolejność jest ważniejsza niż kalendarz.</span></footer>
 </div>
 <script>
 'use strict';
 const T = [
- {t:'Tydzień 1 · Sylwetka', d:[
+ {t:'Tydzień 1: sylwetka', d:[
   ['Pierwszy szablon w Procreate', 'Zaimportuj szablon-sylwetka-przod.psd. Na warstwie „Ubranie” obrysuj sylwetkę trzy razy, za każdym razem trochę szybciej. Na koniec ukryj warstwę „Sylwetka” i zobacz, co zostało.', ['6-procreate']],
   ['Proporcje 9 głów', 'Na pustym płótnie zaznacz 9 równych odcinków i narysuj sylwetkę z pamięci. Potem połóż na nią PNG z siatką i zaznacz kolorem, gdzie się rozjechało.', ['1-sylwetka']],
   ['Tył i bok', 'Obrysuj szablon tyłu i boku. Kolorem zaznacz linie ramion, talii i bioder. Sprawdź, że w obu widokach są na tej samej wysokości.', ['6-procreate']],
@@ -54,7 +65,7 @@ const T = [
   ['Różne figury', 'Ta sama prosta sukienka na trzech figurach: petite, plus size i wysokiej. Zwróć uwagę, gdzie tkanina się napina, a gdzie zostaje luz.', ['7-pozy']],
   ['Sprawdzian tygodnia', 'Narysuj sylwetkę od zera w 10 minut bez szablonu. Potem nałóż szablon i porównaj. Zapisz dwie rzeczy, które już wychodzą.', ['6-procreate']]
  ]},
- {t:'Tydzień 2 · Ubrania i rysunek techniczny', d:[
+ {t:'Tydzień 2: ubrania i rysunek techniczny', d:[
   ['T-shirt na płasko', 'Przerysuj rysunek techniczny T-shirtu, przód i tył. Potem zmień dekolt i długość rękawa i narysuj swoją wersję.', ['8-flaty']],
   ['Trzy spódnice', 'Spódnica ołówkowa, rozkloszowana i plisowana na sylwetce. Zobacz, jak każda zachowuje się w biodrach i na dole.', ['6-procreate', '8-flaty']],
   ['Spodnie i dżinsy', 'Rysunek techniczny spodni prostych i dżinsów: karczek, rozporek, 5 kieszeni, nity. Przód i tył.', ['8-flaty', '9-pedzle']],
@@ -63,7 +74,7 @@ const T = [
   ['Żakiet i ściegi', 'Żakiet z klapą i kieszeniami z patką. Szwy dorysuj pędzlem Stebnówka albo Stebnówka podwójna.', ['8-flaty', '9-pedzle']],
   ['Pierwsza karta techniczna', 'Wybierz jeden projekt z tygodnia i wypełnij kartę techniczną: rysunek przód i tył, wymiary, materiały, szwy.', ['4-szablony']]
  ]},
- {t:'Tydzień 3 · Kolor i tkaniny', d:[
+ {t:'Tydzień 3: kolor i tkaniny', d:[
   ['Warianty kolorystyczne', 'Pokoloruj jedną sukienkę w trzech wariantach z gotowych palet w Procreate.', ['5-palety']],
   ['Skóra i cień', 'Pokoloruj sylwetkę paletą „Kolory skóry”. Dodaj jedną warstwę cienia w trybie Mnożenie.', ['5-palety', '10-tkaniny']],
   ['Denim', 'Kurtka albo spódnica dżinsowa: tekstura denimu przez maskę przycinającą i kontrastowa stebnówka podwójna.', ['10-tkaniny', '9-pedzle']],
@@ -72,7 +83,7 @@ const T = [
   ['Przezroczystość', 'Spódnica z tiulu albo szyfonu: krycie warstwy 30–50%, pod spodem widoczne nogi.', ['10-tkaniny']],
   ['Wzór na ubraniu', 'Wybierz wzór (grochy, kratka, paski) i połóż go na spódnicy. Dopasuj skalę do wielkości sylwetki.', ['2-wzory']]
  ]},
- {t:'Tydzień 4 · Mała kolekcja', d:[
+ {t:'Tydzień 4: mała kolekcja', d:[
   ['Moodboard', 'Plansza moodboardu: 8–12 obrazów i jedna myśl przewodnia. Paletę wyciągnij narzędziem „Paleta ze zdjęcia”.', ['4-szablony']],
   ['12 miniaturek', 'Dwanaście małych sylwetek, po 2–3 minuty każda. Różne pomysły, bez poprawiania.', ['1-sylwetka']],
   ['Wybór 6 looków', 'Wybierz 6 miniaturek, które pasują do siebie. Ujednolić paletę i tkaniny, żeby wyglądały jak jedna kolekcja.', []],
@@ -98,7 +109,7 @@ function rysuj(){
     w.d.forEach(d => {
       n++;
       html += `<article class="dzien" id="d${n}" data-n="${n}"><label><input type="checkbox" data-n="${n}" aria-label="Dzień ${n} zrobiony"></label>` +
-        `<div><div class="czas">Dzień <span class="nr">${n}</span> · 20–30 min</div><h3>${d[0]}</h3><p>${d[1]}</p>` +
+        `<div><div class="czas">Dzień <span class="nr">${n}</span>, 20–30 minut</div><h3>${d[0]}</h3><p>${d[1]}</p>` +
         (d[2].length ? `<div class="pliki">${d[2].map(p => `<span>${p}</span>`).join('')}</div>` : '') + `</div></article>`;
     });
     html += '</div>';
@@ -120,8 +131,8 @@ function stan(){
     if (!z && !dzis) dzis = n;
   });
   if (dzis) $('d' + dzis).classList.add('dzis');
-  $('stan').textContent = ile === 30 ? 'Wszystkie 30 dni zrobione. Gratulacje!' : `Zrobione: ${ile} z 30 · następny: dzień ${dzis}`;
-  $('pasek').style.width = (ile / 30 * 100) + '%';
+  $('stan').textContent = ile === 30 ? 'Wszystkie 30 dni zrobione. Gratulacje!' : `Zrobione ${ile} z 30. Następny: dzień ${dzis}.`;
+  const t = $('tasma'); t.style.setProperty('--wartosc', ile / 30); t.setAttribute('aria-valuenow', ile);
   $('idz').href = '#d' + (dzis || 30);
 }
 $('reset').onclick = () => { zrob = {}; zapisz(); rysuj(); };

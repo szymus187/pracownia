@@ -10,22 +10,26 @@
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <style>
 .podglady{display:grid;gap:18px;grid-template-columns:1fr}
 @media (min-width:640px){.podglady{grid-template-columns:1.4fr 1fr 1fr}}
 .podglady figure{margin:0;display:grid;gap:8px;justify-items:center}
-.podglady canvas{width:100%;height:auto;border-radius:6px;box-shadow:var(--shadow);background:#fff}
+.podglady canvas{width:100%;height:auto;border-radius:4px;box-shadow:var(--cien-2);background:#fff}
 .podglady figcaption{font-size:13px;color:var(--muted);text-align:center}
 .kolory{display:flex;gap:16px;flex-wrap:wrap}
-.kolory label{display:flex;align-items:center;gap:8px;font-weight:600}
+.kolory label{display:flex;align-items:center;gap:10px;font-weight:500;min-height:48px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a class="wroc" href="./">&#8592; Pracownia</a><span class="eyebrow">Marka</span></div>
-<h1>Metki i <i>hangtagi</i></h1>
+<header class="naglowek">
+<div class="top"><a class="wroc" href="./">Pracownia</a></div>
+<h1>Metki i hangtagi</h1>
 <p class="lead">Wpisz nazwę marki, wybierz dwa kolory i krój pisma. Pliki PNG są liczone na 300 dpi: metka 5 × 2 cm, hangtag 5 × 9 cm. Przy druku albo w drukarni podaj właśnie ten wymiar.</p>
+</header>
 <div class="uklad">
   <div class="card">
     <div class="pola" style="grid-template-columns:1fr">
@@ -45,7 +49,7 @@
       <label><input type="color" id="k2" value="#4a1530"> Napis</label>
     </div>
     <h3>Odstęp liter</h3>
-    <input type="range" id="odstep" min="0" max="40" value="18" style="width:100%;accent-color:var(--rose)" aria-label="Odstęp liter">
+    <input type="range" id="odstep" min="0" max="40" value="18" aria-label="Odstęp liter">
     <div class="przyciski">
       <button class="btn" data-pobierz="metka">Pobierz metkę</button>
       <button class="btn alt" data-pobierz="przod">Hangtag przód</button>
@@ -59,7 +63,7 @@
     <figure><canvas id="tyl" width="591" height="1063"></canvas><figcaption>Hangtag tył</figcaption></figure>
   </div>
 </div>
-<footer>Pracownia · szablony marki</footer>
+<footer><span>Metka 5 × 2 cm i hangtag 5 × 9 cm, pliki PNG w 300 dpi.</span></footer>
 </div>
 <script>
 'use strict';
@@ -140,7 +144,9 @@ document.querySelectorAll('[data-pobierz]').forEach(b => b.onclick = () => {
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }, 'image/png');
 });
-rysuj();
+function wypelnij(){ const r = $('odstep'); r.style.setProperty('--wypelnienie', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
+$('odstep').addEventListener('input', wypelnij);
+rysuj(); wypelnij();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(rysuj);
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
