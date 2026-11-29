@@ -38,10 +38,6 @@
 .dzien p{margin:0;max-width:68ch}
 .pliki{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--o-3)}
 .pliki span{font:600 var(--t-xs)/1 var(--bezszeryf);padding:7px 10px;background:var(--papier);border:1px solid var(--nitka)}
-/* przy otwartym potwierdzeniu pod rzędem czarny jest tylko przycisk czynności w potwierdzeniu */
-.przyciski:has(+ .potwierdz)>.btn:not(.alt):not(.cichy){background:transparent;color:var(--atrament)}
-/* „O tym narzędziu” (arkusz.js) przy widocznej notce ma [hidden], ale .btn go nadpisuje; do usunięcia, gdy pracownia.css dostanie .btn[hidden] */
-[data-pokaz-wstep][hidden]{display:none}
 </style>
 </head>
 <body>

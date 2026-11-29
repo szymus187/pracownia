@@ -416,7 +416,7 @@ $('przyklad').addEventListener('click', function () {
    2) localStorage "pracownia-zuzycie" = {m, opis, belka, kiedy, zrodlo:'formy'|'uklad'|'formy-prostokaty', kompletne}
    Przycisk mówi, skąd jest liczba i jak jest stara; odświeża się po zmianie w innej karcie i po powrocie na stronę. */
 var zuzycieForm = null;
-var ZRODLA_ZUZYCIA = {uklad: 'z Układu na tkaninie', formy: 'z Form', 'formy-prostokaty': 'z kalkulatora w Formach'};
+var ZRODLA_ZUZYCIA = {uklad: 'z Układu na tkaninie', formy: 'z Form', 'formy-prostokaty': 'ze Spódnicy prostej w Formach'};
 function wiekZuzycia(t) {
   if (!(t > 0)) return '';
   var a = new Date(t), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0);

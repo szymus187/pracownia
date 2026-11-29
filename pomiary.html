@@ -16,9 +16,7 @@
 <link rel="stylesheet" href="pracownia.css">
 <style>
 /* Tylko układ Wymiarów i zakładki „Tabela rozmiarów”. Kolory, kroje i komponenty: pracownia.css (DESIGN.md). */
-.sekcja[hidden],.sekcja [hidden],.pasek-akcje [hidden],.menu-lista>[hidden]{display:none!important}
 .tabs{margin-top:0}
-.uklad>.scena{overflow:auto;overscroll-behavior:contain}
 .pola>.potwierdz{grid-column:1/-1}
 .pola>.pole{align-content:start}
 @media (max-width:899px){.uklad>.scena{padding-top:var(--o-2)}}
@@ -89,7 +87,6 @@
 .dane-profilu textarea{min-height:64px}
 input[type=date]{width:100%}
 details.fs{margin-top:var(--o-5)}
-details.fs summary{cursor:pointer;min-height:var(--dotyk);display:flex;align-items:center;font:700 var(--t-s)/1.2 var(--bezszeryf);color:var(--fuksja)}
 details.fs pre{margin:var(--o-2) 0 0;padding:var(--o-3) var(--o-4);background:var(--tiul);font:400 var(--t-xs)/1.5 var(--bezszeryf);font-variant-numeric:tabular-nums;
   white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto}
 .plik-ukryty{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -220,7 +217,7 @@ details.fs pre{margin:var(--o-2) 0 0;padding:var(--o-3) var(--o-4);background:va
       <div class="uwaga"><b>Jak mierzyć.</b> Mierz w bieliźnie albo cienkiej, przylegającej odzieży. Osoba mierzona stoi prosto i swobodnie oddycha. Taśma ma przylegać, ale nie ściskać. Najpierw zawiąż cienką tasiemkę w talii: od niej liczysz wszystkie długości.</div>
       <p class="male">Wymiary są tylko na tym iPadzie. Kopię wszystkich profili zrobisz w <a href="kopia.html">Kopii zapasowej</a>.</p>
 
-      <details class="fs">
+      <details class="szczegoly fs">
         <summary>Szczegóły: dane dla innych programów (FreeSewing, milimetry)</summary>
         <pre id="fsdane"></pre>
         <button class="btn cichy mala" type="button" id="kopiuj">Kopiuj</button>

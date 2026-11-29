@@ -32,10 +32,6 @@
 .fiszka .podp{margin-top:16px;font-size:var(--t-xs);color:var(--atrament-2)}
 /* postęp fiszek: miarka (.tasma) jak w Planie na 30 dni */
 .miarka-fiszek{margin:var(--o-3) 0 var(--o-5)}
-/* przy otwartym potwierdzeniu pod rzędem czarny jest tylko przycisk czynności w potwierdzeniu */
-.przyciski:has(+ .potwierdz)>.btn:not(.alt):not(.cichy){background:transparent;color:var(--atrament)}
-/* „O tym narzędziu” (arkusz.js) przy widocznej notce ma [hidden], ale .btn go nadpisuje; do usunięcia, gdy pracownia.css dostanie .btn[hidden] */
-[data-pokaz-wstep][hidden]{display:none}
 </style>
 </head>
 <body>

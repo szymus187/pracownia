@@ -10,10 +10,6 @@
 @font-face{font-family:"Sofia Sans";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonty/sofia-sans.woff2) format("woff2")}
 @font-face{font-family:"Sofia Sans Condensed";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonty/sofia-sans-condensed.woff2) format("woff2")}
 @font-face{font-family:"Sofia Sans Extra Condensed";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonty/sofia-sans-extra-condensed.woff2) format("woff2")}
-/* Wąskie kroje nie mają kursywy. Ten sam plik pod font-style:italic sprawia, że stare
-   reguły „italic … var(--szeryf)” na podstronach dają prosty krój zamiast sztucznie pochylonego. */
-@font-face{font-family:"Sofia Sans Condensed";font-style:italic;font-weight:100 900;font-display:swap;src:url(fonty/sofia-sans-condensed.woff2) format("woff2")}
-@font-face{font-family:"Sofia Sans Extra Condensed";font-style:italic;font-weight:100 900;font-display:swap;src:url(fonty/sofia-sans-extra-condensed.woff2) format("woff2")}
 /* Bodoni Moda i Jost zostają wyłącznie dla eksportu PNG w kolory.html i wyzwanie.html (canvas).
    Przeglądarka pobiera je dopiero, gdy eksport ich użyje. Nie używaj ich w interfejsie. */
 @font-face{font-family:"Bodoni Moda";font-style:normal;font-weight:400 900;font-display:swap;
@@ -58,7 +54,6 @@
   --kreda:#FFFFFF;
   --zielen:#2F6B4C; --zielen-tlo:#DDEFE4; /* tylko „zrobione”, „opanowane” */
   --blad:#C4001A;
-  --cien-1:none; --cien-2:none;
   --fokus:0 0 0 2px var(--papier),0 0 0 4px var(--fuksja);
 
   /* typografia: jedna rodzina, trzy szerokości */
@@ -73,19 +68,10 @@
 
   /* odstępy — co 4 px */
   --o-1:4px; --o-2:8px; --o-3:12px; --o-4:16px; --o-5:24px; --o-6:32px; --o-7:48px; --o-8:64px; --o-9:96px;
-  /* promienie: wszystko prostokątne */
-  --r-s:0; --r-m:0; --r-l:0; --r-pill:0;
   /* ruch */
   --ruch-szybki:60ms; --ruch:160ms; --ruch-wolny:400ms; --krzywa:cubic-bezier(.2,.7,.2,1);
   --dotyk:44px;
   --linia:1.5px;
-
-  /* aliasy zgodności (stare nazwy używane w podstronach) */
-  --bg:var(--papier); --paper:var(--papier); --surface:var(--biel); --card:var(--biel); --panel:var(--biel);
-  --surface-2:var(--tiul); --ink:var(--atrament); --ink-2:var(--atrament-2); --muted:var(--atrament-2);
-  --line:var(--nitka); --accent:var(--fuksja); --rose:var(--fuksja); --accent-soft:var(--tiul); --rose-soft:var(--tiul);
-  --on-rose:var(--na-fuksji); --accent-ink:var(--na-fuksji); --ok:var(--zielen); --ok-soft:var(--zielen-tlo);
-  --shadow:var(--cien-1); --serif:var(--szeryf); --sans:var(--bezszeryf);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -128,11 +114,11 @@ h2{font:700 var(--t-2xl)/1 var(--waski);letter-spacing:-.005em;margin:var(--o-7)
   border-top:2px solid var(--atrament);padding-top:var(--o-3)}
 h3{font:700 var(--t-m)/1.3 var(--bezszeryf);margin:var(--o-5) 0 var(--o-2)}
 p{margin:0 0 var(--o-3)}
-.lead{max-width:66ch;color:var(--atrament);font-size:var(--t-l);line-height:1.4;margin:0 0 var(--o-5)} /* stare: nowe strony mają .wstep */
 .male{font-size:var(--t-s);color:var(--atrament-2);line-height:1.45}
-.eyebrow{font:600 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament-2)}
 .wynik{font:800 clamp(40px,5vw,60px)/.9 var(--szeryf);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.005em}
 .ukryj{display:none!important}
+/* atrybut hidden wygrywa z każdym display (.btn, pozycje menu, .pasek-akcje, wiersze list): bez lokalnych łatek na stronach */
+[hidden]{display:none!important}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 footer{margin-top:var(--o-8);padding-top:var(--o-3);border-top:var(--linia) solid var(--nitka);color:var(--atrament-2);font-size:var(--t-xs);
   display:flex;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap}
@@ -143,8 +129,7 @@ input,select,textarea,button{font-variant-numeric:tabular-nums}
      <p class="pasek-stan">…</p><div class="pasek-akcje">…</div></header>
    56 px, przyklejony, nigdy się nie zawija. Tło i różowa linia biegną na całą szerokość okna
    (border-image z outsetem nie poszerza strony) i zakrywają pas pod zegarem (safe area).
-   Selektor z „header”, bo na kilku stronach jest jeszcze własna klasa .pasek (Kalendarz, Kolory):
-   reguły niżej nadpisują wszystko, co te strony ustawiają tej klasie. */
+   Selektor zawsze z „header” (header.pasek): krótka nazwa .pasek łatwo wraca jako klasa lokalna. */
 .wrap:has(> header.pasek){padding-top:5px}
 html:has(header.pasek){scroll-padding-top:calc(var(--pod-paskiem) + var(--o-3))}
 header.pasek{position:sticky;top:env(safe-area-inset-top, 0px);z-index:40;
@@ -180,7 +165,6 @@ header.pasek h1{flex:0 1 auto;min-width:0;margin:0;padding:6px 0 4px var(--o-4);
   margin:calc(-1 * var(--o-4)) 0 var(--o-3);padding:var(--o-2) var(--o-2) var(--o-2) var(--o-4);
   background:var(--tiul);border-left:3px solid var(--roz-linia);
   font-size:var(--t-m);line-height:1.35;color:var(--atrament)}
-.wstep[data-wstep][hidden]{display:none}
 .wstep[data-wstep]>.wstep-tekst{flex:1 1 auto;min-width:0}
 .wstep[data-wstep]>.wstep-ok{flex:none;margin-left:auto}
 @media (max-width:599px){.wstep[data-wstep]{flex-wrap:wrap}}
@@ -189,17 +173,6 @@ header.pasek[hidden],header.pasek[hidden]+.wstep[data-wstep]{display:none}
 .o-narzedziu{margin:var(--o-6) 0 0}
 header.pasek+.card,.wstep[data-wstep]+.card,.wstep[data-wstep][hidden]+.card{border-top:0}
 
-/* stary nagłówek (strony sprzed paska): zostaje do Zamknięcia, potem znika */
-.naglowek{margin-bottom:var(--o-5);padding-bottom:var(--o-4);border-bottom:var(--linia) solid var(--roz-linia)}
-.naglowek h1{margin:var(--o-1) 0 var(--o-3)}
-.naglowek .lead{margin-bottom:0}
-@media (min-width:900px){
-  .naglowek{display:grid;grid-template-columns:auto 1fr;column-gap:var(--o-6);align-items:baseline}
-  .naglowek>*{grid-column:1/-1}
-  .naglowek>.top{grid-column:1;margin:0}
-  .naglowek>.top+h1{grid-column:2;margin:0 0 var(--o-3)}
-}
-.top{display:flex;align-items:center;justify-content:space-between;gap:var(--o-3);margin-bottom:var(--o-2)}
 .wroc{display:inline-flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);padding:0 var(--o-2) 0 0;
   color:var(--atrament);font:700 var(--t-m)/1 var(--bezszeryf);
   text-decoration:underline;text-decoration-color:var(--roz-linia);text-decoration-thickness:1.5px;text-underline-offset:5px}
@@ -216,16 +189,15 @@ header.pasek+.card,.wstep[data-wstep]+.card,.wstep[data-wstep][hidden]+.card{bor
 .btn:active{background:var(--roz-linia);border-color:var(--roz-linia);color:#141414}
 .btn:focus-visible{box-shadow:var(--fokus)}
 .btn:disabled,.btn[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
-.btn.alt,.btn.ghost,.btn.secondary{background:transparent;color:var(--atrament);border-color:var(--atrament)}
-.btn.alt:active,.btn.ghost:active,.btn.secondary:active{background:var(--tiul);color:var(--atrament);border-color:var(--atrament)}
-.btn.cichy,.btn.quiet{background:transparent;color:var(--atrament);border-color:transparent;padding:0 var(--o-2);
+.btn.alt{background:transparent;color:var(--atrament);border-color:var(--atrament)}
+.btn.alt:active{background:var(--tiul);color:var(--atrament);border-color:var(--atrament)}
+.btn.cichy{background:transparent;color:var(--atrament);border-color:transparent;padding:0 var(--o-2);
   text-decoration:underline;text-decoration-color:var(--roz-linia);text-decoration-thickness:1.5px;text-underline-offset:5px}
-.btn.cichy:active,.btn.quiet:active{background:var(--tiul);color:var(--atrament);border-color:transparent}
+.btn.cichy:active{background:var(--tiul);color:var(--atrament);border-color:transparent}
 .btn[aria-disabled="true"]:active{background:var(--atrament);border-color:var(--atrament);color:var(--papier)}
 .btn.alt[aria-disabled="true"]:active,.btn.cichy[aria-disabled="true"]:active{background:transparent;color:var(--atrament)}
 .btn.mala{min-height:var(--dotyk);padding:0 var(--o-4);font-size:var(--t-s)}
 .btn.cichy.mala{padding:0 var(--o-2)}
-.btn.primary{background:var(--atrament);color:var(--papier);border-color:var(--atrament)}
 /* kwadrat 44 × 44: pusty to „usuń” (× w CSS, aria-label „Usuń …”), z data-krok to minus i plus suwaka */
 .btn.kwadrat{width:var(--dotyk);min-width:var(--dotyk);min-height:var(--dotyk);height:var(--dotyk);padding:0;position:relative;flex:none;font-size:var(--t-m)}
 .btn.kwadrat:empty::before,.btn.kwadrat:empty::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:2px;margin:-1px 0 0 -9px;background:currentColor}
@@ -298,7 +270,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:var(--fokus)}
   border-radius:0;border:var(--linia) dashed var(--roz-linia);background:transparent;
   color:var(--atrament);font:700 var(--t-m)/1.35 var(--bezszeryf);cursor:pointer;transition:background-color var(--ruch-szybki)}
 .drop small{display:block;font-weight:400;font-size:var(--t-s);color:var(--atrament-2)}
-.drop.nad,.drop.over,.drop:active{background:var(--tiul)}
+.drop.nad,.drop:active{background:var(--tiul)}
 .drop input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .drop:focus-within{box-shadow:var(--fokus)}
 
@@ -352,6 +324,13 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:var(--fokus)}
   .uklad>.scena{order:-1;position:sticky;top:var(--pod-paskiem);z-index:5;max-height:46vh;max-height:46dvh;
     background:var(--papier);border-bottom:var(--linia) solid var(--roz-linia)}
 }
+/* wysoka treść sceny (mapa kilku kartek, długi rysunek) przewija się w scenie, nie nachodzi na panel */
+.uklad>.scena{min-width:0;overflow:auto;overscroll-behavior:contain}
+/* .scena.pelna: scena ma prawdziwą wysokość (do dołu okna poziomo, 46% pionowo), a .podglad wypełnia ją do końca */
+.uklad>.scena.pelna{display:flex;flex-direction:column}
+@media (min-width:900px){.uklad>.scena.pelna{height:calc(100vh - var(--pod-paskiem) - var(--o-3) - var(--o-4));height:calc(100dvh - var(--pod-paskiem) - var(--o-3) - var(--o-4))}}
+@media (max-width:899px){.uklad>.scena.pelna{height:46vh;height:46dvh}}
+.uklad>.scena.pelna>.podglad{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 /* ramka płótna: biała w obu trybach, różowa linia, bez promienia */
 .scena>.podglad{background:#fff;border:var(--linia) solid var(--roz-linia);border-radius:0}
 
@@ -376,6 +355,9 @@ details.menu[open]>summary.btn.alt{background:var(--tiul)}
 .menu-lista>p{margin:0;padding:var(--o-3) var(--o-4);border-top:1px solid var(--nitka);font-size:var(--t-s);line-height:1.4;color:var(--atrament-2);white-space:normal}
 
 /* ---------- 8c. Potwierdzenie i pytanie w miejscu (arkusz.js) ---------- */
+/* Przy otwartym pytaniu arkusz.js ustawia <html data-pyta>: czarne zostają tylko przyciski pytania (jeden czarny w kadrze),
+   eksport w pasku i czarne przyciski strony na ten czas wyglądają jak .alt. */
+html[data-pyta] .btn:not(.alt,.cichy,.na-podgladzie):not(.potwierdz .btn){background:transparent;color:var(--atrament);border-color:var(--atrament)}
 .potwierdz{margin:var(--o-3) 0}
 .potwierdz>p{margin:0}
 .potwierdz .przyciski{margin:var(--o-3) 0 0}
@@ -387,7 +369,7 @@ label:where(:has(> input[type=checkbox], > input[type=radio])){display:inline-fl
 .cel{min-width:var(--dotyk);min-height:var(--dotyk);display:inline-grid;place-items:center}
 td.cel{display:table-cell;padding:0}
 td.cel>label{display:flex;justify-content:center;min-width:var(--dotyk);min-height:var(--dotyk)}
-/* próbka koloru: kwadrat 44 px. Tylko na button, a, label, i (span.kolor i div.kolor mają jeszcze Gry i Wzory) */
+/* próbka koloru: kwadrat 44 px na button, a, label, i */
 :is(button,a,label,i).kolor{display:inline-block;flex:none;width:var(--dotyk);height:var(--dotyk);margin:0;padding:0;
   border:var(--linia) solid var(--nitka-mocna);border-radius:0;background-clip:padding-box;cursor:pointer;vertical-align:middle}
 i.kolor{cursor:default}
@@ -403,6 +385,33 @@ i.kolor{cursor:default}
   font:700 var(--t-xs)/1 var(--bezszeryf);color:var(--atrament);vertical-align:middle;white-space:nowrap}
 .znaczek.ok{border-color:var(--zielen);color:var(--zielen);background:var(--zielen-tlo)}
 .znaczek.nowe{background:var(--tiul)}
+
+/* ---------- 8f. Zwijane: grupa opcji w panelu i „Szczegóły” ---------- */
+/* <details class="grupa" open><summary>Krój <span class="ile">trapez, mini</span></summary>…</details>
+   Nagłówek to cały wiersz 44 px, bieżący wybór szarym po prawej, strzałka jak w menu. h3 w summary też działa. */
+details.grupa{border-top:1px solid var(--nitka)}
+details.grupa>summary{display:flex;align-items:center;gap:var(--o-3);min-height:var(--dotyk);list-style:none;cursor:pointer;
+  user-select:none;-webkit-user-select:none;font:700 var(--t-m)/1.3 var(--bezszeryf);color:var(--atrament)}
+details.grupa>summary::-webkit-details-marker{display:none}
+details.grupa>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 6px 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+details.grupa[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
+details.grupa>summary h3{margin:0}
+details.grupa>summary :is(small,.ile){flex:1 1 0;min-width:0;font:400 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament-2);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.grupa>summary .ile{text-align:right}
+details.grupa[open]{padding-bottom:var(--o-3)}
+/* „Szczegóły”: dane techniczne (OKLCH, progi, kod dla innych programów) zamknięte, dopóki ich nie otworzysz */
+details.szczegoly{margin:var(--o-3) 0 0}
+details.szczegoly>summary{display:inline-flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);list-style:none;cursor:pointer;
+  font:700 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament)}
+details.szczegoly>summary::-webkit-details-marker{display:none}
+details.szczegoly>summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+details.szczegoly[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
+details.szczegoly>p{margin:0 0 var(--o-2);max-width:62ch}
+/* znacznik trudności: trzy kwadraty, pełne .on (Tkaniny, Szwy) */
+.trud{display:inline-flex;gap:3px;align-items:center;vertical-align:-1px}
+.trud>i{width:10px;height:10px;border:1.5px solid var(--atrament-2)}
+.trud>i.on{background:var(--atrament-2)}
 
 /* ---------- 9. Miarka (postęp) ---------- */
 /* Linia u góry, kreska co działkę, dłuższa co piątą. Przebyta część to różowy pasek 9 px. */
@@ -424,17 +433,17 @@ i.kolor{cursor:default}
   background:var(--atrament);transition:left var(--ruch) var(--krzywa)}
 
 /* ---------- 10. Pusty stan ---------- */
-.pusto,.empty{display:grid;place-items:center;align-content:center;gap:var(--o-2);min-height:200px;padding:var(--o-6) var(--o-5);text-align:center;
+.pusto{display:grid;place-items:center;align-content:center;gap:var(--o-2);min-height:200px;padding:var(--o-6) var(--o-5);text-align:center;
   border:var(--linia) dashed var(--roz-linia);border-radius:0;color:var(--atrament-2);font-size:var(--t-s)}
-.pusto strong,.empty strong{display:block;font:700 var(--t-xl)/1.1 var(--waski);font-style:normal;color:var(--atrament)}
-.pusto svg,.empty svg{width:56px;height:56px;fill:none;stroke:var(--roz-linia);stroke-width:1.5}
-.pusto .btn,.empty .btn{margin-top:var(--o-2)}
+.pusto strong{display:block;font:700 var(--t-xl)/1.1 var(--waski);font-style:normal;color:var(--atrament)}
+.pusto svg{width:56px;height:56px;fill:none;stroke:var(--roz-linia);stroke-width:1.5}
+.pusto .btn{margin-top:var(--o-2)}
 
 /* ---------- 11. Komunikat (toast) ---------- */
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:50;transform:translate(-50%,8px);opacity:0;pointer-events:none;
   max-width:calc(100% - 32px);padding:14px 20px;border-radius:0;background:var(--atrament);color:var(--papier);
   font:600 var(--t-s)/1.3 var(--bezszeryf);box-shadow:none;transition:opacity var(--ruch) linear,transform var(--ruch) var(--krzywa)}
-.toast.on,.toast.show,.toast.pokaz{opacity:1;transform:translate(-50%,0)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- 12. Tabele ---------- */
 table{border-collapse:collapse;width:100%;font-size:var(--t-s);font-variant-numeric:tabular-nums}
@@ -449,7 +458,7 @@ td.liczba,th.liczba{text-align:right}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 @media print{
-  .top,.tabs,.przyciski,footer,.wroc,.toast,header.pasek,.pasek-akcje,.wstep[data-wstep],.o-narzedziu,.potwierdz{display:none!important}
+  .tabs,.przyciski,footer,.wroc,.toast,header.pasek,.pasek-akcje,.wstep[data-wstep],.o-narzedziu,.potwierdz{display:none!important}
   body{background:#fff!important;color:#000}
 }
 
@@ -460,11 +469,11 @@ td.liczba,th.liczba{text-align:right}
   a:hover{text-decoration-color:currentColor}
   .wroc:hover{text-decoration-color:currentColor}
   .btn:hover{background:var(--roz-linia);border-color:var(--roz-linia);color:#141414}
-  .btn.alt:hover,.btn.ghost:hover,.btn.secondary:hover{background:var(--tiul);color:var(--atrament);border-color:var(--atrament)}
-  .btn.cichy:hover,.btn.quiet:hover{background:var(--tiul);color:var(--atrament);border-color:transparent}
+  .btn.alt:hover{background:var(--tiul);color:var(--atrament);border-color:var(--atrament)}
+  .btn.cichy:hover{background:var(--tiul);color:var(--atrament);border-color:transparent}
   .btn.na-podgladzie:hover{background:#FFE1EF;color:#141414;border-color:#141414}
   .btn:disabled:hover,.btn[aria-disabled="true"]:hover{background:var(--atrament);border-color:var(--atrament);color:var(--papier)}
-  .btn.alt:disabled:hover,.btn.ghost:disabled:hover,.btn.secondary:disabled:hover,.btn.cichy:disabled:hover,.btn.quiet:disabled:hover,
+  .btn.alt:disabled:hover,.btn.cichy:disabled:hover,
   .btn.alt[aria-disabled="true"]:hover,.btn.cichy[aria-disabled="true"]:hover{background:transparent;color:var(--atrament)}
   .seg button:hover{background:var(--tiul)}
   .seg button.on:hover,.seg button[aria-pressed="true"]:hover,.seg button[aria-selected="true"]:hover,.seg button[aria-checked="true"]:hover{background:var(--atrament)}
@@ -474,18 +483,4 @@ td.liczba,th.liczba{text-align:right}
   .kafel:hover{background:var(--tiul)}
   .menu-lista>button:hover,.menu-lista>a:hover{background:var(--tiul)}
   .menu-lista>button:disabled:hover{background:transparent}
-}
-
-/* ---------- 15. Zgodność do pakietów stron (znika w Zamknięciu) ---------- */
-/* Własne przyklejone kolumny stron sprzed paska stały przy górnej krawędzi i chowałyby się pod nim.
-   Każda reguła wskazuje pakiet, który przenosi stronę na .uklad/.scena i wtedy ją usuwa. */
-.wrap:has(> header.pasek) .przyklej,.wrap:has(> header.pasek) .kol-podglad{top:calc(var(--pod-paskiem) + var(--o-3))} /* narzedzia.html: B1–B5 */
-.wrap:has(> header.pasek) .pom>.rys{top:calc(var(--pod-paskiem) + var(--o-3))}                                          /* pomiary.html: B4 */
-.wrap:has(> header.pasek) .wyc .wyniki{top:calc(var(--pod-paskiem) + var(--o-3))}                                      /* wycena.html: A6 */
-.wrap:has(> header.pasek) .panel-stron{top:calc(var(--pod-paskiem) + var(--o-3));max-height:calc(100vh - var(--pod-paskiem) - var(--o-5))} /* portfolio.html: A4 */
-.wrap:has(> header.pasek) .uklad>main.podglad{top:calc(var(--pod-paskiem) + var(--o-3))}                               /* rysunek-techniczny.html: A9 */
-.wrap:has(> header.pasek) .uklad>main.podglad .kartka{width:min(100%, calc((100dvh - var(--pod-paskiem) - 2 * var(--o-4)) * .7071))}
-@media (max-width:899px){
-  .wrap:has(> header.pasek) .uklad>main.podglad{top:var(--pod-paskiem)}
-  .wrap:has(> header.pasek) .uklad>main.podglad .kartka{width:auto}
 }

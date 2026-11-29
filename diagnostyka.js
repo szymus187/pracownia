@@ -162,6 +162,8 @@
       } catch (e) {}
     }
     try {
+      // bez sieci nie ma serwera do porównania: od razu „brak sieci” zamiast żądania, które i tak padnie (błąd w konsoli Safari)
+      if (navigator.onLine === false) throw new TypeError('Brak sieci, wersji na serwerze nie da się teraz sprawdzić');
       const odp = await zCzasem(fetch(u('sw.js') + '?diagnostyka=' + Date.now(), { cache: 'no-store' }), 8000);
       if (odp.ok) w.serwer = parsujSw(await odp.text());
     } catch (e) { w.bladSerwera = komunikat(e); }
@@ -615,7 +617,7 @@
         const r = typeof c.read === 'function', w = typeof c.write === 'function', rt = typeof c.readText === 'function', wt = typeof c.writeText === 'function';
         const ci = typeof window.ClipboardItem === 'function';
         let png = '?'; try { if (ci && ClipboardItem.supports) png = tak(ClipboardItem.supports('image/png')); } catch (e) {}
-        return { stan: r && w && ci ? 'PASS' : 'WARN', wartosc: 'read: ' + tak(r) + ', write: ' + tak(w) + ', readText: ' + tak(rt) + ', writeText: ' + tak(wt) + ', ClipboardItem: ' + tak(ci) + (png !== '?' ? ', image/png: ' + png : '') + (r ? '' : '. Wklejanie zostaje przez pole „Stuknij i wybierz Wklej”') };
+        return { stan: r && w && ci ? 'PASS' : 'WARN', wartosc: 'read: ' + tak(r) + ', write: ' + tak(w) + ', readText: ' + tak(rt) + ', writeText: ' + tak(wt) + ', ClipboardItem: ' + tak(ci) + (png !== '?' ? ', image/png: ' + png : '') + (r ? '' : '. Wklejanie zostaje przez pole „Dotknij i wybierz Wklej”') };
       } },
     { id: 'aparat-pole', grupa: 'Udostępnianie i schowek', nazwa: 'Aparat z pola pliku (atrybut capture)',
       f() {
@@ -705,12 +707,12 @@
 
   /* ---------------- próby ręczne ---------------- */
   const RECZNE = [
-    { id: 'paleta', skrot: 'paleta', tytul: 'Paleta do Procreate', opis: 'Stuknij i w oknie wybierz Procreate. Paleta trafi do Kolory, Palety.', przycisk: 'Wyślij paletę', pytanie: 'Czy paleta „Test Pracowni” pojawiła się w Procreate?' },
+    { id: 'paleta', skrot: 'paleta', tytul: 'Paleta do Procreate', opis: 'Dotknij i w oknie wybierz Procreate. Paleta trafi do Kolory, Palety.', przycisk: 'Wyślij paletę', pytanie: 'Czy paleta „Test Pracowni” pojawiła się w Procreate?' },
     { id: 'procreate', skrot: 'Procreate', tytul: 'Otwieranie Procreate', opis: 'Safari zapyta, czy otworzyć Procreate. Potem wróć tutaj.', przycisk: 'Otwórz Procreate', pytanie: 'Czy Procreate się otworzył?' },
-    { id: 'png', skrot: 'PNG', tytul: 'Obraz PNG', opis: 'Stuknij i w oknie wybierz Zachowaj obraz albo Procreate.', przycisk: 'Wyślij obraz PNG', pytanie: 'Czy okno się otworzyło i obraz dało się zapisać?' },
-    { id: 'wklej', skrot: 'wklejanie', tytul: 'Wklejanie obrazu', opis: 'W Procreate skopiuj warstwę (trzy palce w dół, Kopiuj). Wróć tutaj i stuknij Wklej obraz.', przycisk: 'Wklej obraz', pytanie: 'Czy obraz się wkleił?' },
+    { id: 'png', skrot: 'PNG', tytul: 'Obraz PNG', opis: 'Dotknij i w oknie wybierz Zachowaj obraz albo Procreate.', przycisk: 'Wyślij obraz PNG', pytanie: 'Czy okno się otworzyło i obraz dało się zapisać?' },
+    { id: 'wklej', skrot: 'wklejanie', tytul: 'Wklejanie obrazu', opis: 'W Procreate skopiuj warstwę (trzy palce w dół, Kopiuj). Wróć tutaj i dotknij Wklej obraz.', przycisk: 'Wklej obraz', pytanie: 'Czy obraz się wkleił?' },
     { id: 'aparat', skrot: 'aparat', tytul: 'Aparat', opis: 'Zrób dowolne zdjęcie. Zostaje na iPadzie, raport zapisze tylko jego rozmiar.', przycisk: 'Zrób zdjęcie', pytanie: 'Czy otworzył się aparat i zdjęcie tu dotarło?' },
-    { id: 'pakiet', skrot: 'Pakiet', tytul: 'Plik z Pakietu', opis: 'Mały PDF z Pakietu (Przeliczniki). W oknie wybierz Zapisz w Plikach.', przycisk: 'Pobierz z Pakietu', pytanie: 'Czy plik zapisał się w Plikach?' },
+    { id: 'pakiet', skrot: 'Pakiet', tytul: 'Plik z Pakietu', opis: 'Mały PDF z Pakietu (Przeliczniki). W oknie wybierz Zapisz w Plikach.', przycisk: 'Wyślij plik z Pakietu', pytanie: 'Czy plik zapisał się w Plikach?' },
   ];
   const PEDZLE = ['A', 'B', 'C'];
   const OPIS_PEDZLA = { tak: 'tak', nie: 'nie', 'nie-sprawdzalam': 'nie sprawdzałam' };
@@ -826,7 +828,7 @@
     }
     function rysujTesty(testy, wTrakcie) {
       const el = $('testy');
-      if (!testy || !testy.length) { el.innerHTML = '<div class="pusto"><strong>Tu pojawią się wyniki</strong>Stuknij Sprawdź iPada.</div>'; return; }
+      if (!testy || !testy.length) { el.innerHTML = '<div class="pusto"><strong>Tu pojawią się wyniki</strong>Dotknij Sprawdź iPada.</div>'; return; }
       const grupy = [];
       testy.forEach((t) => { let g = grupy.find((x) => x.nazwa === t.grupa); if (!g) grupy.push(g = { nazwa: t.grupa, t: [] }); g.t.push(t); });
       el.innerHTML = '<table class="wyniki"><thead><tr><th>Test</th><th>Wynik</th><th>Szczegóły</th><th class="liczba czas">Czas</th></tr></thead>' + grupy.map((g) => '<tbody><tr><th colspan="4">' + esc(g.nazwa) + '</th></tr>' +
@@ -883,7 +885,7 @@
         $('postep').textContent = 'Gotowe w ' + ms(o.ms) + '. Wynik zapisany na tym iPadzie.';
         toast('Sprawdzono: ' + licz(o.testy).PASS + ' z ' + o.testy.length + ' działa');
       } catch (e) {
-        $('postep').textContent = 'Test przerwany: ' + komunikat(e) + '. Stuknij, żeby spróbować jeszcze raz.';
+        $('postep').textContent = 'Test przerwany: ' + komunikat(e) + '. Dotknij, żeby spróbować jeszcze raz.';
       } finally {
         b.disabled = false; b.textContent = 'Sprawdź jeszcze raz';
         document.documentElement.dataset.diagnostyka = 'gotowe';
@@ -924,7 +926,7 @@
       return (f.type || 'bez typu') + ', ' + bajty(f.size) + wym;
     }
     function pokazObraz(id, f) {
-      const el = document.querySelector('.reczna[data-id="' + id + '"] .podglad');
+      const el = document.querySelector('.reczna[data-id="' + id + '"] .proba-podglad');
       if (!el) return;
       const url = URL.createObjectURL(f), img = new Image();
       img.alt = 'Podgląd: ' + (f.name || 'obraz'); img.onload = () => setTimeout(() => URL.revokeObjectURL(url), 1000); img.src = url;
@@ -943,10 +945,10 @@
     const karty = $('reczne');
     karty.innerHTML = RECZNE.map((r) => {
       const akcja = r.id === 'aparat'
-        ? '<label class="btn plik-btn">' + esc(r.przycisk) + '<input type="file" accept="image/*" capture="environment" id="aparat-plik"></label>'
-        : '<button class="btn" type="button" data-akcja="' + r.id + '">' + esc(r.przycisk) + '</button>';
+        ? '<label class="btn alt plik-btn">' + esc(r.przycisk) + '<input type="file" accept="image/*" capture="environment" id="aparat-plik"></label>'
+        : '<button class="btn alt" type="button" data-akcja="' + r.id + '"' + (/^Wyślij/.test(r.przycisk) ? ' data-wyslij' : '') + '>' + esc(r.przycisk) + '</button>';
       return '<div class="card reczna" data-id="' + r.id + '"><h3>' + esc(r.tytul) + '</h3><p class="male">' + esc(r.opis) + '</p>' +
-        '<div class="przyciski">' + akcja + '</div><div class="podglad ukryj"></div><p class="male szczegol" aria-live="polite"></p>' +
+        '<div class="przyciski">' + akcja + '</div><div class="proba-podglad ukryj"></div><p class="male szczegol" aria-live="polite"></p>' +
         '<p class="pytanie">' + esc(r.pytanie) + '</p>' +
         '<div class="seg" role="group" aria-label="' + esc(r.pytanie) + '"><button type="button" aria-pressed="false" data-odp="tak">Zadziałało</button><button type="button" aria-pressed="false" data-odp="nie">Nie zadziałało</button></div></div>';
     }).join('');
@@ -973,14 +975,14 @@
       } else if (id === 'png') {
         wyslijProbe('png', pngTeraz(), 'test-pracowni.png');
       } else if (id === 'procreate') {
-        odpowiedz('procreate', undefined, 'stuknięto ' + dzienGodz(Date.now()));
+        odpowiedz('procreate', undefined, 'dotknięto ' + dzienGodz(Date.now()));
         odswiezKarte('procreate'); rysujRaport();
         if (window.Aplikacje) Aplikacje.otworz('procreate');
       } else if (id === 'pakiet') {
         if (pakietGotowy && pakietGotowy.blob) { wyslijProbe('pakiet', pakietGotowy.blob, pakietGotowy.nazwa); return; }
         b.disabled = true; b.textContent = 'Przygotowuję…';
         przygotujPakiet().then((p) => {
-          b.disabled = false; b.textContent = p.blob ? 'Stuknij jeszcze raz' : 'Pobierz z Pakietu';
+          b.disabled = false; b.textContent = p.blob ? 'Wyślij gotowy plik' : 'Wyślij plik z Pakietu'; if (window.Aplikacje && Aplikacje.etykiety) Aplikacje.etykiety(b);
           odpowiedz('pakiet', undefined, p.blob ? 'plik gotowy: ' + p.opis : p.opis); odswiezKarte('pakiet'); rysujRaport();
         });
       }

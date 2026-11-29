@@ -51,12 +51,14 @@
     'pracownia-kolekcja': ['Plan kolekcji', { kolekcje: ['kolekcja', 'kolekcje', 'kolekcji'], obrazy: ['szkic', 'szkice', 'szkiców'] }],
     'pracownia-portfolio': ['Portfolio', { portfolia: ['portfolio', 'portfolia', 'portfoliów'], obrazy: ['obraz', 'obrazy', 'obrazów'], miniatury: ['miniatura', 'miniatury', 'miniatur'] }],
   };
+  // nazwy jak wiersze ekranu startowego; klucze nzp.* (dawne Narzędzia projektantki) pod stronami-gospodarzami
   const NAZWY_KLUCZY = [
-    [/^pracownia-zuzycie/, 'Zużycie tkaniny'], [/^pracownia-formy/, 'Formy'],
-    [/^pracownia-pakiet/, 'Pakiet'], [/^pracownia-diagnostyka/, 'Diagnostyka'], [/^pracownia-nowosci/, 'Nowości'], [/^generator-sylwetki-/, 'Generator sylwetki'], [/^wzory/, 'Generator wzorów'],
+    [/^pracownia-zuzycie/, 'Układ na tkaninie'], [/^pracownia-formy/, 'Formy'], [/^pracownia-start/, 'Ekran startowy'],
+    [/^pracownia-pakiet/, 'Pakiet na iPada'], [/^pracownia-diagnostyka/, 'Diagnostyka'], [/^pracownia-nowosci/, 'Nowości'], [/^generator-sylwetki-/, 'Sylwetka'], [/^wzory/, 'Wzory'],
     [/^pracownia-gry/, 'Gry'], [/^pracownia-ilustracja/, 'Ilustracja modowa'], [/^pracownia-kolekcja/, 'Plan kolekcji'],
-    [/^pracownia-kolory/, 'Harmonie kolorów'], [/^pracownia-marka/, 'Metki i hangtagi'], [/^pracownia-moodboard/, 'Moodboard'],
-    [/^nzp\./, 'Narzędzia projektantki'], [/^pracownia-plan30/, 'Plan na 30 dni'], [/^pracownia-pomiary/, 'Wymiary'],
+    [/^pracownia-kolory/, 'Kolory'], [/^pracownia-marka/, 'Metki'], [/^pracownia-moodboard/, 'Moodboard'],
+    [/^nzp\.wz/, 'Wzory'], [/^nzp\.pal/, 'Kolory'], [/^nzp\.kalk/, 'Przeliczniki'], [/^nzp\.sz/, 'Wymiary'], [/^nzp\.kol/, 'Plan kolekcji'], [/^nzp\./, 'Pracownia'],
+    [/^pracownia-plan30/, 'Plan na 30 dni'], [/^pracownia-pomiary/, 'Wymiary'],
     [/^pracownia-portfolio/, 'Portfolio'], [/^pracownia-postepy/, 'Postępy'], [/^przeliczniki-/, 'Przeliczniki'],
     [/^rysunek-techniczny-/, 'Rysunek techniczny'], [/^pracownia-slownik/, 'Słownik mody'], [/^pracownia-teczka/, 'Teczka'],
     [/^pracownia-wycena/, 'Wycena modelu'], [/^pracownia-wyzwani/, 'Wyzwanie dnia'],
@@ -504,7 +506,7 @@
     [/^rysunek-techniczny-v1$/, { rodzaj: 'ustawienie', listy: { projekty: 40 } }],
     [/^wzory-v2$/, { rodzaj: 'ustawienie', listy: { ulub: 24, palety: 12 } }],
     [/^(przeliczniki-|pracownia-teczka-widok$)/, { rodzaj: 'ustawienie', tekst: true }],
-    [/^(nzp\.|generator-sylwetki-(v1|wymiary-v1)$|wzory$|pracownia-(formy|formy-fs|uklad|marka|skan-v1|kolory-stan|kalendarz-widok|wyzwanie-losowe|moodboard-(biezaca|ust)|kolekcja-(biezaca|ust|paleta-z-tablicy)|portfolio-(biezace|ust))$)/, { rodzaj: 'ustawienie' }],
+    [/^(nzp\.|generator-sylwetki-(v1|wymiary-v1)$|wzory$|pracownia-(start|formy|formy-fs|uklad|marka|skan-v1|kolory-stan|kalendarz-widok|wyzwanie-losowe|moodboard-(biezaca|ust)|kolekcja-(biezaca|ust|paleta-z-tablicy)|portfolio-(biezace|ust))$)/, { rodzaj: 'ustawienie' }],
   ];
   const strategia = (k) => { for (const [r, s] of STRATEGIE) if (r.test(k)) return s; return { rodzaj: 'nieznany' }; };
   // czy wartość z kopii ma kształt, którego oczekuje narzędzie (A3: uszkodzona albo obca wartość nie trafia do pamięci)

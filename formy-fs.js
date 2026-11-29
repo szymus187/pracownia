@@ -758,7 +758,7 @@ function planA4(wynik, o = {}){
   return {kol, wier, kartki, drukowane, MAR, pw, ph, sx, sy, tytul, strona1: s, nakladka};
 }
 
-/** Cała forma na jednej dużej stronie 1:1 (ploter, punkt ksero A0, albo „Wykrój na A4”). */
+/** Cała forma na jednej dużej stronie 1:1 (ploter, punkt ksero A0, albo „Druk wykroju na A4”). */
 export function pdfPelny(wynik){
   const f = wynik.forma, w = wzor(wynik.id);
   HS = f.H;

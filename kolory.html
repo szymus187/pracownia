@@ -16,20 +16,12 @@
 <link rel="stylesheet" href="pracownia.css">
 <style>
 /* Tylko układ Kolorów. Kolory, kroje i komponenty: pracownia.css (DESIGN.md). */
-[hidden]{display:none!important}
 
 /* zakładki: w pasku od 1000 px (skrypt przenosi .tabs), niżej pod paskiem */
 header.pasek .tabs{flex:none;flex-wrap:nowrap;align-self:center;margin:0;border-bottom:0}
 header.pasek .tabs button{min-height:var(--dotyk)}
 #zakladki:not(header #zakladki){margin-bottom:var(--o-4)}
 @media (max-width:1179px){header.pasek .menu .dl{display:none}}
-.szczegoly{margin:var(--o-3) 0 0}
-.szczegoly>summary{display:inline-flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);cursor:pointer;list-style:none;
-  font:700 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament)}
-.szczegoly>summary::-webkit-details-marker{display:none}
-.szczegoly>summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.szczegoly[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
-.szczegoly>p{margin:0 0 var(--o-2);max-width:62ch}
 
 /* ---------- Harmonie: baza | praca, w pionie baza, praca, reszta ---------- */
 .harm-uklad{grid-template-areas:"baza" "praca" "reszta"}

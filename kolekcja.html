@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="pracownia.css">
 <style>
 /* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
-#tLineup [hidden],.dane-kolekcji[hidden],#kolRamka:has(> canvas[hidden]){display:none!important}
+#kolRamka:has(> canvas[hidden]){display:none!important}
 /* tryb lineupu: klasa .rysunki na #tLineup */
 #tLineup.rysunki .tryb-looki,#tLineup:not(.rysunki) .tryb-rysunki{display:none!important}
 
@@ -143,7 +143,7 @@
     <p class="pasek-stan" id="pasekStan"></p>
     <div class="pasek-akcje">
       <button class="btn alt mala" type="button" id="lineupPng" data-wyslij>Wyślij lineup PNG</button>
-      <button class="btn mala ukryj" type="button" id="kolPng" data-wyslij data-napis="Wyślij lineup PNG" data-punkty="nie" data-wznow="kolekcja.html#lineup-rysunki" disabled>Wyślij lineup PNG</button>
+      <button class="btn mala ukryj" type="button" id="kolPng" data-wyslij data-napis="Wyślij lineup PNG" data-punkty="10" data-wznow="kolekcja.html#lineup-rysunki" disabled>Wyślij lineup PNG</button>
       <details class="menu">
         <summary class="btn alt mala">Więcej</summary>
         <div class="menu-lista" id="menuLista">
@@ -733,8 +733,6 @@
     const kopia = { format: 'pracownia-plan-kolekcji', wersja: 1, zapisano: new Date().toISOString(), kolekcja: C, obrazy };
     return { blob: new Blob([JSON.stringify(kopia)], { type: 'application/json' }), nazwa: slug(C.nazwa) + '-kopia-' + dataDzis() + '.json', meta: { teczka: false, punkty: false } };
   }, { wyslij: 'Wyślij gotową kolekcję', wynik: komunikat('kolekcję JSON') });
-  // przycisk w menu: w trakcie przygotowania menu zostaje otwarte, żeby drugie dotknięcie trafiło w „Wyślij gotową kolekcję”
-  $('kopiaZapisz').addEventListener('click', ev => { if ($('kopiaZapisz').getAttribute('aria-busy') === 'true') ev.stopPropagation(); });
   $('kopiaWczytaj').onclick = () => $('kopiaPlik').click();
   function dataDzis() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   async function wczytajKopie(f) {
@@ -787,15 +785,12 @@
     if (trybRysunkow()) { if (window.NZ) NZ.pokazany(); } else rysujLineup();
   }
   $('lineupTryb').addEventListener('click', ev => { const b = ev.target.closest('button[data-tryb]'); if (b) { bezKotwicy(); ustawTryb(b.dataset.tryb); } });
-  // jeden czarny w kadrze: „Dodaj look” na Lookach, eksport w pasku na Lineupie; przy otwartym potwierdzeniu tylko jego przycisk
+  // jeden czarny w kadrze: „Dodaj look” na Lookach, eksport w pasku na Lineupie (przy otwartym potwierdzeniu gasi je arkusz.js)
   function pasekAkcji() {
-    const lineup = !$('tLineup').classList.contains('ukryj'), rys = trybRysunkow(), pyta = !!document.querySelector('.potwierdz');
+    const lineup = !$('tLineup').classList.contains('ukryj'), rys = trybRysunkow();
     $('lineupPng').classList.toggle('ukryj', rys); $('kolPng').classList.toggle('ukryj', !rys); $('kolPdf').classList.toggle('ukryj', !rys);
-    $('lineupPng').classList.toggle('alt', !lineup || pyta); $('kolPng').classList.toggle('alt', !lineup || pyta);
-    $('dodajLook').classList.toggle('alt', pyta);
+    $('lineupPng').classList.toggle('alt', !lineup); $('kolPng').classList.toggle('alt', !lineup);
   }
-  new MutationObserver(() => { const pyta = !!document.querySelector('.potwierdz'); if (pyta !== pasekAkcji.pyta) { pasekAkcji.pyta = pyta; pasekAkcji(); } })
-    .observe(document.querySelector('.wrap'), { childList: true, subtree: true });
   // „Otwórz Procreate, Canva, Goodnotes” w menu paska, przed objaśnieniem
   for (const id of ['procreate', 'canva', 'goodnotes']) {
     const ap = Aplikacje.LISTA && Aplikacje.LISTA[id]; if (!ap) continue;

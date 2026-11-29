@@ -17,7 +17,6 @@
 <style>
 /* układ tej strony; kolory i kroje wyłącznie z pracownia.css.
    Dwa widoki na jednej stronie: lista lekcji (bez hasha) i lekcja (#lekcja-N) z własnym paskiem „‹ Lekcje”. */
-.pasek-akcje[hidden]{display:none}
 #tytul:focus{outline:none} /* fokus po otwarciu lekcji: dla czytnika ekranu, bez ramki */
 .postep{display:grid;gap:var(--o-4)}
 .postep .tasma{margin-top:14px}
@@ -53,10 +52,6 @@
 .arkusz .przyciski{margin:var(--o-2) 0 0}
 .nawigacja{display:flex;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap;margin-top:var(--o-6)}
 .tabela-warstw td:first-child{width:3ch}
-/* przy otwartym potwierdzeniu pod rzędem czarny jest tylko przycisk czynności w potwierdzeniu */
-.przyciski:has(+ .potwierdz)>.btn:not(.alt):not(.cichy){background:transparent;color:var(--atrament)}
-/* „O tym narzędziu” (arkusz.js) przy widocznej notce ma [hidden], ale .btn go nadpisuje; do usunięcia, gdy pracownia.css dostanie .btn[hidden] */
-[data-pokaz-wstep][hidden]{display:none}
 </style>
 </head>
 <body>

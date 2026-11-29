@@ -6,14 +6,19 @@
 //       Zamiast confirm(). Wstawia zaraz za kotwicą (przycisk albo wiersz) div.uwaga.potwierdz[role=alertdialog]
 //       z pytaniem i dwoma przyciskami: czarny z nazwą czynności („Usuń kolekcję”, nigdy „OK”) i .alt „Zostaw”.
 //       Fokus na „Zostaw”, Escape = „Zostaw”. Otwarte jest jedno: nowe zamyka poprzednie z false.
-//       Kotwica jest na ten czas wyłączona, po zamknięciu wraca na nią fokus.
+//       Kotwica jest na ten czas wyłączona, po zamknięciu wraca na nią fokus. Na ten czas <html data-pyta>:
+//       inne czarne przyciski na stronie (eksport w pasku) wyglądają jak .alt (pracownia.css, 8c).
+//       Kotwica w .menu-lista: blok idzie pod pasek (menu w pasku) albo za całe menu (menu poza paskiem).
 //   zapytaj(kotwica, {pytanie, wartosc = '', tak = 'Zapisz', nie = 'Anuluj', maks = 80})  → Promise<string|null>
 //       Zamiast prompt(). Enter = „tak”, Escape = null.
 //   pokazTekst(kotwica, {opis, tekst})                                 → Promise<void>
 //       Pole tylko do odczytu z „Kopiuj” i „Zamknij” (np. link do wzoru).
 //   stan(tekst)          wpisuje stan narzędzia do .pasek-stan w pasku (tworzy element, gdy go nie ma)
 //   pokazWstep(id?)      pokazuje znowu schowaną notkę pierwszego uruchomienia (bez id: notkę tej strony)
-//   menu(el?)            podpina details.menu (robi się samo przy starcie; strona woła po dorysowaniu menu)
+//   menu(el?)            podpina details.menu (robi się samo przy starcie; strona woła po dorysowaniu menu).
+//                        Menu zamyka się po wyborze pozycji, ale nie wtedy, gdy pozycja to przycisk w dwóch krokach
+//                        (Aplikacje.przyciskWysylki: aria-busy w trakcie, data-gotowy z „Wyślij gotowy …”): zostaje otwarte
+//                        do drugiego dotknięcia, a zamyka się po wysyłce albo błędzie.
 //   kroki(el?)           podpina przyciski [data-krok] w .suwak-krok (też samo przy starcie)
 //   zamknij()            zamyka otwarte potwierdzenie (wynik false) i otwarte menu
 //
@@ -54,11 +59,22 @@
       if (rzad.classList.contains('menu-lista') || rzad.classList.contains('pasek-akcje')) {
         const pasek = rzad.closest('header.pasek');
         if (pasek) { const w = pasek.nextElementSibling; gdzie = w && w.matches('.wstep[data-wstep]') ? w : pasek; }
+        else if (rzad.classList.contains('menu-lista')) {
+          // menu poza paskiem: blok idzie za całym menu (albo za jego rzędem przycisków), nie do zamkniętego details
+          const d = rzad.closest('details.menu') || rzad;
+          const r2 = d.parentElement && d.parentElement.closest('.przyciski,td,th');
+          gdzie = r2 ? (r2.closest('table') || r2) : d;
+        }
       }
     }
     gdzie.insertAdjacentElement('afterend', blok);
   }
 
+  // <html data-pyta> przy otwartym pytaniu: CSS (8c) gasi wtedy inne czarne przyciski do wyglądu .alt
+  function oznaczPytanie() {
+    const root = document.documentElement;
+    if (otwarte) root.setAttribute('data-pyta', ''); else root.removeAttribute('data-pyta');
+  }
   function okno(kotwica, o, budujPole) {
     if (otwarte) otwarte.zamknij(undefined); // poprzednie pytanie kończy się swoją odpowiedzią „nie”
     zamknijMenu();
@@ -90,6 +106,7 @@
         blok.remove();
         if (k && 'disabled' in k) k.disabled = byla;
         if (otwarte && otwarte.blok === blok) otwarte = null;
+        oznaczPytanie();
         if (k && document.contains(k)) { try { k.focus({ preventScroll: true }); } catch (e) {} }
         res(wynik === undefined ? o.domyslny : wynik);
       };
@@ -101,6 +118,7 @@
       if (tak) tak.addEventListener('click', () => zamknij(o.wynikTak ? o.wynikTak() : true));
       nie.addEventListener('click', () => zamknij(o.domyslny));
       otwarte = { zamknij, blok };
+      oznaczPytanie();
       const naEkranie = () => { try { blok.scrollIntoView({ block: 'nearest' }); } catch (e) {} };
       naEkranie();
       const fokus = pole || nie;
@@ -169,9 +187,24 @@
       d.addEventListener('toggle', () => { if (d.open) zamknijMenu(d); });
       d.addEventListener('click', (ev) => {
         const b = ev.target.closest('.menu-lista button, .menu-lista a');
-        if (b && d.contains(b)) setTimeout(() => { d.open = false; }, 0);
+        if (!b || !d.contains(b)) return;
+        // pozycja w dwóch krokach (Aplikacje.przyciskWysylki): menu zostaje otwarte, póki plik się robi,
+        // a gdy jest gotowy („Wyślij gotowy …”, data-gotowy), czeka na drugie dotknięcie. Zamyka się po wysyłce albo błędzie.
+        if (b.getAttribute('aria-busy') === 'true') { czekajNaPlik(d, b); return; }
+        if (b.hasAttribute('data-gotowy')) return;
+        setTimeout(() => { d.open = false; }, 0);
       });
     });
+  }
+  function czekajNaPlik(d, b) {
+    if (b.__arkuszCzeka || !window.MutationObserver) return;
+    b.__arkuszCzeka = true;
+    const ob = new MutationObserver(() => {
+      if (b.getAttribute('aria-busy') === 'true') return;
+      ob.disconnect(); b.__arkuszCzeka = false;
+      if (!b.hasAttribute('data-gotowy')) d.open = false;
+    });
+    ob.observe(b, { attributes: true, attributeFilter: ['aria-busy', 'data-gotowy'] });
   }
   document.addEventListener('pointerdown', (ev) => {
     document.querySelectorAll('details.menu[open]').forEach((d) => { if (!d.contains(ev.target)) d.open = false; });

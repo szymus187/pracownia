@@ -31,10 +31,8 @@
 .miniatura svg{height:96px!important;width:100%!important}
 .szew small{color:var(--atrament-2);font-size:var(--t-s);line-height:1.35}
 .grupa-tytul{margin-top:var(--o-6)}
-/* trudność: trzy kwadratowe znaczniki */
-.trud{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}
-.trud i{width:10px;height:10px;border:1.5px solid var(--atrament-2)}
-.trud i.on{background:var(--atrament-2)}
+/* trudność: system .trud, w wierszu na środku linii */
+.trud{vertical-align:middle}
 .legenda{display:flex;flex-wrap:wrap;gap:var(--o-2) var(--o-5);margin:var(--o-3) 0 0;font-size:var(--t-xs);color:var(--atrament-2)}
 .legenda span{display:inline-flex;align-items:center;gap:6px}
 .legenda svg{width:34px;height:12px;background:#fff;outline:1px solid var(--nitka)}
@@ -80,8 +78,6 @@ body.druk .wrap{max-width:none;padding:0}
 .d-stopka{font-size:8pt;color:#5B5B5B;margin-top:4mm}
 body.druk .legenda{color:#5B5B5B}
 @media print{.d-okladka{height:auto;min-height:260mm}}
-/* „O tym narzędziu” (arkusz.js) przy widocznej notce ma [hidden], ale .btn go nadpisuje; do usunięcia, gdy pracownia.css dostanie .btn[hidden] */
-[data-pokaz-wstep][hidden]{display:none}
 </style>
 </head>
 <body>

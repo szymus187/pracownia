@@ -23,7 +23,6 @@ body{padding:env(safe-area-inset-top) 0 0;background-image:none}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:5px;background:var(--satyna);z-index:45;pointer-events:none}
 header.pasek{margin:0;padding:0 max(var(--o-4),env(safe-area-inset-right)) 0 max(var(--o-4),env(safe-area-inset-left))}
 .wstep[data-wstep]{margin:0}
-.app [hidden]{display:none!important}
 .app{display:grid;grid-template-columns:360px minmax(0,1fr);align-items:start}
 .app>aside{grid-column:1;grid-row:1;min-width:0;border-right:var(--linia) solid var(--roz-linia);
   padding:var(--o-3) var(--o-4) calc(var(--o-8) + env(safe-area-inset-bottom)) max(var(--o-4),env(safe-area-inset-left))}
@@ -44,16 +43,9 @@ header.pasek{margin:0;padding:0 max(var(--o-4),env(safe-area-inset-right)) 0 max
 .zrodlo{display:flex;margin:0 0 var(--o-2)}
 .zrodlo button{flex:1 1 0}
 .app .przyciski{margin:var(--o-3) 0}
-.sekcja-p{border-top:1px solid var(--nitka);margin-top:var(--o-3)}
-.sekcja-p>summary{display:flex;align-items:center;justify-content:space-between;gap:var(--o-3);min-height:var(--dotyk);
-  list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none}
-.sekcja-p>summary::-webkit-details-marker{display:none}
-.sekcja-p>summary::after{content:"";flex:none;width:8px;height:8px;margin:-5px 6px 0 0;border:solid var(--atrament);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.sekcja-p[open]>summary::after{margin-top:5px;transform:rotate(-135deg)}
-.sekcja-p>summary h3{margin:0}
-.sekcja-p[open]{padding-bottom:var(--o-3)}
+.app details.grupa{margin-top:var(--o-3)}
 .etykieta{display:block;font:700 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament);margin:var(--o-4) 0 var(--o-2)}
-.sekcja-p>.etykieta:first-of-type{margin-top:var(--o-1)}
+.grupa>.etykieta:first-of-type{margin-top:var(--o-1)}
 .app .male{margin:var(--o-2) 0}
 
 /* miniatury wzorów */
@@ -190,7 +182,7 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
     <button class="btn cichy mala" id="cofnij" type="button" hidden>Cofnij</button>
   </div>
 
-  <details class="sekcja-p" open>
+  <details class="grupa" open>
     <summary><h3>Wzór</h3></summary>
     <div class="wzory" id="lista" role="group" aria-label="Wzory"></div>
     <div class="nazwa-rzad">
@@ -203,7 +195,7 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
     </div>
   </details>
 
-  <details class="sekcja-p" open>
+  <details class="grupa" open>
     <summary><h3>Kolory</h3></summary>
     <div id="kolory"></div>
     <div class="przyciski">
@@ -212,12 +204,12 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
     </div>
   </details>
 
-  <details class="sekcja-p" open>
+  <details class="grupa" open>
     <summary><h3>Palety</h3></summary>
     <div id="palety"></div>
   </details>
 
-  <details class="sekcja-p" open>
+  <details class="grupa" open>
     <summary><h3>Zapisane</h3></summary>
     <span class="etykieta">Ulubione wzory</span>
     <div id="ulubione"></div>
@@ -226,19 +218,19 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
     <div class="przyciski"><button class="btn alt mala" id="zapiszPalete" type="button">Zapisz tę paletę</button></div>
   </details>
 
-  <details class="sekcja-p" open>
+  <details class="grupa" open>
     <summary><h3>Ustawienia wzoru</h3></summary>
     <div class="parametry" id="parametry"></div>
   </details>
 
-  <details class="sekcja-p" open>
+  <details class="grupa" open>
     <summary><h3>Skala podglądu</h3></summary>
     <label class="suwak"><span>Raport na ekranie <output id="skalaOut">200 px</output></span>
       <input type="range" id="skala" min="40" max="600" step="1" value="200"></label>
     <p class="male" id="skalaTxt"></p>
   </details>
 
-  <details class="sekcja-p" open>
+  <details class="grupa" open>
     <summary><h3>Plik</h3></summary>
     <span class="etykieta" id="rozmiarEt">Rozmiar kafelka PNG</span>
     <div class="seg" role="group" aria-labelledby="rozmiarEt" id="rozmiar">
@@ -1156,9 +1148,8 @@ $('link').onclick = async () => {
   try { await navigator.clipboard.writeText(adres); toast('Skopiowano link do wzoru. Wklej go w wiadomości.'); }
   catch (e) {
     if (!window.Arkusz) return;
-    // w otwartym polu czarny jest tylko „Kopiuj”: eksport w pasku na ten czas jasny
-    $('png').classList.add('alt');
-    Arkusz.pokazTekst($('link'), { opis: 'Link do tego wzoru', tekst: adres }).then(() => $('png').classList.remove('alt'));
+    // w otwartym polu czarny jest tylko „Kopiuj” (eksport w pasku gasi arkusz.js)
+    Arkusz.pokazTekst($('link'), { opis: 'Link do tego wzoru', tekst: adres });
   }
 };
 

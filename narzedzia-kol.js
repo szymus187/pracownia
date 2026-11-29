@@ -5,7 +5,7 @@
    Podgląd z małego canvasa (rAF), pełna plansza tylko do eksportu
    (blob przygotowany z wyprzedzeniem). Podpisy w jednej linii z „…”.
    Gospodarz może podać na #kolPng: data-napis (napis przycisku),
-   data-punkty="nie" (bez punktów: punkty Planu daje lineup z looków), data-wznow.
+   data-punkty="nie" (bez punktów) albo liczba punktów za planszę (Plan kolekcji: 10), data-wznow.
    ===================================================================== */
 (function () {
   'use strict';
@@ -196,8 +196,9 @@
   $('#kolPng').addEventListener('click', () => {
     if (!blobPng) return;
     const b = $('#kolPng');
-    if (b.dataset.punkty === 'nie' && window.Aplikacje && Aplikacje.wyslijPlik) {
-      const meta = { punkty: false }; if (b.dataset.wznow) meta.wznow = b.dataset.wznow;
+    // data-punkty="nie" albo liczba (Plan kolekcji: 10, jak dawne Zestawienie; pełne 25 daje lineup z looków)
+    if (b.dataset.punkty && window.Aplikacje && Aplikacje.wyslijPlik) {
+      const ile = Number(b.dataset.punkty), meta = { punkty: ile >= 0 ? ile : false }; if (b.dataset.wznow) meta.wznow = b.dataset.wznow;
       Aplikacje.wyslijPlik(blobPng, nazwaPliku(), meta).then(w => { const t = Aplikacje.komunikat ? Aplikacje.komunikat(w, 'lineup PNG') : ''; if (t) toast(t); }, () => {});
       return;
     }

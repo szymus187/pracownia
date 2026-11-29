@@ -17,7 +17,7 @@
 (function (g) {
   'use strict';
   const NAPIS = 'Wklej obraz';
-  const BRAK_DOSTEPU = 'Safari nie dało dostępu do schowka. Stuknij pole i wybierz Wklej.';
+  const BRAK_DOSTEPU = 'Safari nie dało dostępu do schowka. Dotknij pole i wybierz Wklej.';
   const BRAK_OBRAZU = 'W schowku nie ma obrazu. W Procreate skopiuj warstwę (trzy palce w dół, Kopiuj) i spróbuj jeszcze raz.';
   const ROZSZ = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic', 'image/tiff': 'tif' };
 
@@ -69,7 +69,7 @@
     d.setAttribute('inputmode', 'none');
     d.setAttribute('role', 'textbox');
     d.setAttribute('aria-label', 'Pole do wklejania obrazu');
-    const tekst = 'Stuknij tutaj i wybierz Wklej';
+    const tekst = 'Dotknij tutaj i wybierz Wklej';
     d.textContent = tekst;
     d.style.cssText = 'min-height:var(--dotyk,44px);margin:0;flex:1 1 220px;cursor:text;-webkit-user-select:text;user-select:text;display:none';
     // tekst wklejony zamiast obrazu nie zostaje w polu

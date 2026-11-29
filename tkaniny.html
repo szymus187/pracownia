@@ -32,10 +32,6 @@
 .probka{background-color:#ddd;background-size:160px 160px;background-repeat:repeat}
 .probka.mnoz{background-blend-mode:multiply}
 .probka.ekran{background-blend-mode:screen}
-/* trudność: trzy kwadratowe znaczniki */
-.trud{display:inline-flex;gap:3px;align-items:center;vertical-align:-1px}
-.trud i{width:10px;height:10px;border:1.5px solid var(--atrament-2)}
-.trud i.on{background:var(--atrament-2)}
 .skala{display:inline-flex;gap:3px;vertical-align:middle;margin-right:var(--o-2)}
 .skala i{width:16px;height:8px;border:1px solid var(--atrament-2)}
 .skala i.on{background:var(--atrament-2)}
@@ -99,8 +95,6 @@ body.druk .wrap{max-width:none;padding:0}
 .d-wpis dd.szer{grid-column:span 3}
 .d-sekcja{break-before:page}
 .d-sekcja:first-of-type{break-before:auto}
-/* „O tym narzędziu” (arkusz.js) przy widocznej notce ma [hidden], ale .btn go nadpisuje; do usunięcia, gdy pracownia.css dostanie .btn[hidden] */
-[data-pokaz-wstep][hidden]{display:none}
 </style>
 </head>
 <body>

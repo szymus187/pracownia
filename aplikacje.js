@@ -56,13 +56,15 @@
 
   // nazwy narzędzi w Teczce (strona bez .html → nazwa)
   const NARZEDZIA = {
-    "generator-sylwetki": "Generator sylwetki", "generator-wzorow": "Generator wzorów", formy: "Formy podstawowe",
-    "rysunek-techniczny": "Rysunek techniczny", ilustracja: "Ilustracja modowa", kolory: "Harmonie kolorów",
-    moodboard: "Moodboard", kolekcja: "Plan kolekcji", portfolio: "Portfolio", "wykroje-a4": "Wykrój na A4",
-    narzedzia: "Narzędzia projektantki", wyzwanie: "Wyzwanie dnia", marka: "Metki i hangtagi", wycena: "Wycena modelu",
+    // te same nazwy co wiersze ekranu startowego; „narzedzia” zostaje dla starych wpisów Teczki (sprzed rozbioru Narzędzi)
+    "generator-sylwetki": "Sylwetka", "generator-wzorow": "Wzory", formy: "Formy",
+    "rysunek-techniczny": "Rysunek techniczny", ilustracja: "Ilustracja modowa", kolory: "Kolory",
+    moodboard: "Moodboard", kolekcja: "Plan kolekcji", portfolio: "Portfolio", "wykroje-a4": "Druk wykroju na A4",
+    narzedzia: "Narzędzia projektantki", wyzwanie: "Wyzwanie dnia", marka: "Metki", wycena: "Wycena modelu",
     pomiary: "Wymiary", przeliczniki: "Przeliczniki", tkaniny: "Tkaniny", szwy: "Szwy i wykończenia",
     inspiracje: "Inspiracje", "plan-30-dni": "Plan na 30 dni", index: "Pracownia", teczka: "Teczka",
-    kalendarz: "Kalendarz", uklad: "Układ na tkaninie", skan: "Skan szkicu", pakiet: "Pakiet", instalacja: "Jak zainstalować",
+    kalendarz: "Kalendarz", uklad: "Układ na tkaninie", skan: "Skan szkicu", pakiet: "Pakiet na iPada", instalacja: "Jak zainstalować",
+    gry: "Gry", kopia: "Kopia zapasowa", diagnostyka: "Diagnostyka",
   };
   const BAZA = (document.currentScript && document.currentScript.src) || document.baseURI;
 
@@ -424,7 +426,7 @@
     "generator-wzorow": ["wzor", 10, "Wzór z generatora"],
     "rysunek-techniczny": ["rysunek-techniczny", 20, "Rysunek techniczny"],
     "formy": ["forma", 25, "Forma z wymiarów"],
-    "wykroje-a4": ["wykroj", 15, "Wykrój na A4"],
+    "wykroje-a4": ["wykroj", 15, "Druk wykroju na A4"],
     "moodboard": ["moodboard", 20, "Moodboard"],
     "kolekcja": ["kolekcja", 25, "Plan kolekcji"],
     "portfolio": ["portfolio", 30, "Portfolio"],
@@ -435,12 +437,15 @@
     "marka": ["marka", 10, "Metka marki"],
     "skan": ["skan", 15, "Skan szkicu"],
   };
+  // meta.punkty: false = bez punktów; liczba = tyle punktów zamiast stawki strony (np. lineup z samych rysunków: 10)
   function nalicz(meta) {
     if (meta && meta.punkty === false) return;
     const strona = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "");
     const p = PUNKTY[strona];
     if (!p) return;
-    const dodaj = () => { try { window.Postepy.dodaj(p[0], p[1], p[2]); } catch (e) {} };
+    const ile = meta && typeof meta.punkty === "number" && meta.punkty >= 0 ? meta.punkty : p[1];
+    if (!ile) return;
+    const dodaj = () => { try { window.Postepy.dodaj(p[0], ile, p[2]); } catch (e) {} };
     if (window.Postepy) return dodaj();
     const s = document.createElement("script");
     s.src = "postepy.js";
@@ -482,7 +487,8 @@
     const o = opcje || {};
     let gotowy = null, trwa = false, etykieta = btn.textContent;
     const arkusz = mozeWyslac;
-    const zeruj = () => { if (!gotowy) return; gotowy = null; btn.textContent = etykieta; };
+    // data-gotowy: plik czeka na drugie dotknięcie (arkusz.js nie zamyka wtedy menu „Więcej”)
+    const zeruj = () => { if (!gotowy) return; gotowy = null; btn.removeAttribute("data-gotowy"); btn.textContent = etykieta; };
     const wyslijTeraz = (g) => wyslijPlik(g.blob, g.nazwa, g.meta).then((w) => { if (o.wynik) o.wynik(w, g); });
     btn.addEventListener("click", () => {
       if (gotowy) { const g = gotowy; zeruj(); wyslijTeraz(g); return; } // synchronicznie w dotknięciu
@@ -493,7 +499,7 @@
         btn.textContent = etykieta;
         if (!g || !g.blob) return;
         if (!arkusz()) return wyslijTeraz(g);
-        gotowy = g; btn.textContent = o.wyslij || "Wyślij";
+        gotowy = g; btn.setAttribute("data-gotowy", ""); btn.textContent = o.wyslij || "Wyślij";
       }).catch((e) => { btn.textContent = etykieta; if (o.blad) o.blad(e); else { try { console.warn(e); } catch (_) {} } })
         .finally(() => { trwa = false; btn.disabled = false; btn.removeAttribute("aria-busy"); if (gotowy) btn.focus(); });
     });

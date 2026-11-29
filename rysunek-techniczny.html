@@ -25,15 +25,9 @@
 .blok select{width:100%;min-height:44px}
 .blok select + select{margin-top:var(--o-2)}
 .blok .podtytul{margin:var(--o-3) 0 var(--o-2)}
-/* grupy opcji zwijane: nagłówek grupy to cały wiersz 44 px z bieżącym wyborem po prawej */
-details.grupa > summary{display:flex;align-items:center;gap:var(--o-2);min-height:44px;margin:calc(-1 * var(--o-2)) 0 0;cursor:pointer;list-style:none;
-  font:700 var(--t-m)/1.3 var(--bezszeryf);color:var(--atrament);white-space:nowrap}
-details.grupa > summary::-webkit-details-marker{display:none}
-details.grupa > summary::before{content:"";flex:none;width:8px;height:8px;margin:0 6px 0 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform var(--ruch-szybki)}
-details.grupa[open] > summary::before{transform:rotate(45deg)}
-details.grupa[open] > summary{margin-bottom:var(--o-2)}
-details.grupa > summary .ile{flex:1 1 0;margin-left:var(--o-2);font:400 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament-2);text-align:right;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* grupy opcji zwijane (system details.grupa): linię nad grupą daje .blok */
+.blok.grupa{border-top:1px solid var(--nitka);padding-top:var(--o-1)}
+.blok.grupa:first-child{border-top:0}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--t-s);line-height:1.25;cursor:pointer}
 .check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--fuksja)}
 .check.wyl{opacity:.45}
@@ -63,7 +57,6 @@ details.grupa > summary .ile{flex:1 1 0;margin-left:var(--o-2);font:400 var(--t-
   .scena{padding:var(--o-2) 0}
   .kartka{width:auto;height:min(42dvh, calc((100vw - 2 * var(--o-4)) * 1.4142))}
 }
-[hidden]{display:none !important}
 </style>
 </head>
 <body>
