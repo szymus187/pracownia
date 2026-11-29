@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nowości</title>
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
+.podsumowanie{margin:0 0 var(--o-5);color:var(--atrament-2);font-size:var(--t-s)}
+.lista{max-width:960px;border-top:2px solid var(--atrament)}
+.wpis{display:grid;gap:var(--o-2) var(--o-6);padding:var(--o-4) 0 var(--o-3);border-bottom:1px solid var(--nitka);scroll-margin-top:var(--o-4)}
+@media (min-width:700px){.wpis{grid-template-columns:150px minmax(0,1fr)}}
+.wpis:target{background:var(--tiul)}
+.kiedy{margin:0;font-size:var(--t-s);line-height:1.35;font-variant-numeric:tabular-nums}
+.kiedy b{display:block;font-weight:700}
+.kiedy span{display:block;color:var(--atrament-2);font-size:var(--t-xs)}
+.wpis h2{margin:0;padding:0;border:0;font:700 var(--t-xl)/1.1 var(--waski)}
+.wpis .opis{margin:var(--o-2) 0 0;max-width:66ch;line-height:1.5}
+.wpis .linki{display:flex;flex-wrap:wrap;gap:0 var(--o-3);margin:var(--o-1) 0 0 calc(-1 * var(--o-2))}
+.znaczek{display:inline-block;margin-left:var(--o-2);padding:3px 6px;border:var(--linia) solid var(--fuksja);color:var(--fuksja);
+  font:700 var(--t-xs)/1 var(--bezszeryf);vertical-align:4px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="naglowek">
+    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+    <h1>Nowości</h1>
+    <p class="lead">Co doszło w Pracowni, od najnowszego. Wpisy od ostatniej wizyty mają znaczek „nowe”.</p>
+  </header>
+
+  <p class="podsumowanie" id="podsumowanie" role="status">Wczytuję nowości.</p>
+  <div class="lista" id="nowosci"></div>
+</div>
+<script src="nowosci.js"></script>
+<script>Nowosci.strona();</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

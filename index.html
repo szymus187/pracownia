@@ -202,6 +202,7 @@
     </a>
     <div id="postepy" class="postepy" aria-label="Postępy"></div>
     <p class="male kopia-przypomnienie" id="kopiaPrzypomnienie" hidden></p>
+    <p class="male kopia-przypomnienie" id="nowosciStart" hidden></p>
     </div>
     <div id="kalendarz-start"></div>
     <div id="inspiracja-dnia"></div>
@@ -451,6 +452,16 @@
           <span class="pliki"><i>ZIP</i></span>
           <span class="probka" id="kopiaSpis">brak kopii</span>
         </a>
+        <a class="kafel" href="nowosci.html">
+          <span><b>Nowości</b><small>Co doszło w Pracowni, od najnowszego.</small></span>
+          <span class="pliki"></span>
+          <span class="probka" id="nowosciSpis"></span>
+        </a>
+        <a class="kafel" href="diagnostyka.html">
+          <span><b>Diagnostyka</b><small>Co działa na tym iPadzie. Raport do wysłania w wiadomości.</small></span>
+          <span class="pliki"><i>TXT</i></span>
+          <span class="probka" id="diagnostykaSpis">nie sprawdzono</span>
+        </a>
       </div>
     </section>
   </main>
@@ -547,6 +558,24 @@ if (window.WyzwanieDnia) {
   addEventListener('resize', znowu); addEventListener('load', znowu);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(znowu);
   if (window.ResizeObserver) new ResizeObserver(znowu).observe(document.getElementById('inspiracja-dnia'));
+})();
+</script>
+<script src="nowosci.js"></script>
+<script>
+(function(){
+  if (window.Nowosci) {
+    Nowosci.wstaw(document.getElementById('nowosciStart')).catch(function(){});
+    Nowosci.ile().then(function (n) {
+      var el = document.getElementById('nowosciSpis'); if (!el) return;
+      var d = n % 10, s = n % 100;
+      el.textContent = !n ? '' : n === 1 ? '1 nowa' : n + ((d >= 2 && d <= 4 && (s < 12 || s > 14)) ? ' nowe' : ' nowych');
+    }).catch(function(){});
+  }
+  try {
+    var d = JSON.parse(localStorage.getItem('pracownia-diagnostyka') || 'null'), o = d && d.ostatni;
+    if (o && o.testy) document.getElementById('diagnostykaSpis').textContent =
+      o.testy.filter(function (t) { return t.stan === 'PASS'; }).length + ' z ' + o.testy.length;
+  } catch (e) {}
 })();
 </script>
 </body>

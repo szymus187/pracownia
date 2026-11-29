@@ -1,5 +1,5 @@
 // Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
-const WERSJA = 'pracownia-v20';
+const WERSJA = 'pracownia-v21';
 const OBRAZY = 'pracownia-inspiracje-obrazy'; // bez wersji: przeżywa podbicie WERSJA
 const OBRAZY_LIMIT = 450;
 const PAKIET = 'pracownia-pakiet'; // pliki z pakiet/ (ok. 100 MB): bez wersji, tylko to, co pobrano, jedna kopia na ścieżkę
@@ -19,7 +19,7 @@ const PLIKI = ["./", "index.html", "generator-sylwetki.html", "generator-wzorow.
   "moodboard.html", "kolekcja.html", "rysunek-techniczny.html", "rysunek-techniczny-czesci.js",
   "kolory.html", "kolory-nazwy.js", "wyzwanie.html", "wyzwanie-dnia.js", "swatches.js",
   "przeliczniki.html", "przeliczniki-dane.js", "portfolio.html", "ilustracja.html", "ilustracja-rysunki.js", "teczka.html",
-  "gry.html", "postepy.js",
+  "gry.html", "postepy.js", "diagnostyka.html", "diagnostyka.js", "nowosci.html", "nowosci.js", "nowosci.json",
   "kalendarz.html", "kalendarz.js", "uklad.html", "uklad.js", "kopia.html", "kopia.js", "skan.html", "skan.js",
   "pakiet.html", "pakiet.js", "instalacja.html",
   "instalacja/palety-nowa-z-pliku.jpg", "instalacja/pedzle-importuj-z-plikow.jpg", "instalacja/pedzle-nowy-zestaw.jpg", "instalacja/pliki-na-moim-ipadzie.jpg", "instalacja/pliki-pakiet.jpg", "instalacja/procreate-importuj.jpg", "instalacja/procreate-warstwy.jpg", "instalacja/safari-do-ekranu-glownego.jpg", "instalacja/skupienie-ekrany.jpg",

@@ -1,0 +1,138 @@
+[
+  {
+    "wersja": 21,
+    "data": "2026-11-29",
+    "tytul": "Diagnostyka i Nowości",
+    "opis": "Diagnostyka sprawdza, co działa na Twoim iPadzie: zapis pracy, duże płótna, okno udostępniania, wklejanie, aparat i pędzle testowe. Raport skopiujesz albo wyślesz w wiadomości, a bez tego nic nie wychodzi z iPada. Nowości, czyli ta strona, pokazują, co doszło w Pracowni.",
+    "link": "diagnostyka.html",
+    "linki": [{"tekst": "Diagnostyka", "href": "diagnostyka.html"}]
+  },
+  {
+    "wersja": 20,
+    "data": "2026-11-29",
+    "tytul": "Pakiet: pędzle, palety i szablony bez kabla",
+    "opis": "Pędzle, palety, szablony PSD, planer i ściągi PDF pobierasz prosto z Pracowni: stuknij przycisk i wybierz aplikację w oknie. Gdy plik dostanie nową wersję, Pakiet ją pokaże. Strona „Jak zainstalować” prowadzi krok po kroku do Procreate, Goodnotes, Canvy i Affinity. W grupie „Test pędzli” są trzy pędzle, A, B i C, do sprawdzenia, które rysują.",
+    "link": "pakiet.html",
+    "linki": [{"tekst": "Pakiet", "href": "pakiet.html"}, {"tekst": "Jak zainstalować", "href": "instalacja.html"}]
+  },
+  {
+    "wersja": 20,
+    "data": "2026-11-29",
+    "tytul": "Kalendarz",
+    "opis": "Zajęcia, oddania i terminy kolekcji w jednym miejscu. Trzy najbliższe widzisz na ekranie startowym, a terminy wyślesz do Kalendarza na iPadzie.",
+    "link": "kalendarz.html",
+    "linki": [{"tekst": "Kalendarz", "href": "kalendarz.html"}]
+  },
+  {
+    "wersja": 20,
+    "data": "2026-11-29",
+    "tytul": "Układ na tkaninie",
+    "opis": "Elementy formy rozkładasz na belce materiału i od razu widzisz, ile metrów kupić i jaką część tkaniny wykorzystasz.",
+    "link": "uklad.html",
+    "linki": [{"tekst": "Układ na tkaninie", "href": "uklad.html"}]
+  },
+  {
+    "wersja": 20,
+    "data": "2026-11-29",
+    "tytul": "Skan szkicu",
+    "opis": "Zdjęcie kartki ze szkicem zamienia się w wyprostowaną, czystą linię na przezroczystym tle. Wyślesz ją do Procreate jako PNG albo PSD z warstwą do kolorowania pod szkicem.",
+    "link": "skan.html",
+    "linki": [{"tekst": "Skan szkicu", "href": "skan.html"}]
+  },
+  {
+    "wersja": 20,
+    "data": "2026-11-29",
+    "tytul": "Kopia zapasowa",
+    "opis": "Cała praca z Pracowni w jednym pliku, który zapiszesz w Plikach albo na iCloud Drive. Z niego przywrócisz wszystko, gdyby Safari wyczyściło dane. Gdy kopia ma ponad tydzień, ekran startowy o niej przypomni.",
+    "link": "kopia.html",
+    "linki": [{"tekst": "Kopia zapasowa", "href": "kopia.html"}]
+  },
+  {
+    "wersja": 19,
+    "data": "2026-11-28",
+    "tytul": "Gry do nauki i postępy",
+    "opis": "Pięć gier: tkaniny, epoki, słówka, kolory i szwy. Za naukę i każdy wysłany plik zbierasz punkty, serię dni i odznaki, a poziom widać na ekranie startowym. Próbki splotu w Tkaninach wyglądają już tak, jak powinny.",
+    "link": "gry.html",
+    "linki": [{"tekst": "Gry", "href": "gry.html"}]
+  },
+  {
+    "wersja": 18,
+    "data": "2026-11-28",
+    "tytul": "Teczka",
+    "opis": "Każdy plik, który wyślesz z dowolnego narzędzia, sam zapisuje się w Teczce z miniaturą. Dodasz tagi i notatkę, wyślesz plik jeszcze raz albo wrócisz do wzoru, rysunku technicznego czy formy w tym samym miejscu. Całość spakujesz do ZIP. Gdy zamkniesz okno udostępniania bez wyboru, Pracownia nie twierdzi już, że plik się pobrał.",
+    "link": "teczka.html",
+    "linki": [{"tekst": "Teczka", "href": "teczka.html"}]
+  },
+  {
+    "wersja": 17,
+    "data": "2026-11-28",
+    "tytul": "PSD z warstwami i wklejanie z Procreate",
+    "opis": "Generator sylwetki wysyła PSD z warstwami (papier, siatka, sylwetka, ubranie), które Procreate otwiera jako nową pracę. W Moodboardzie, Planie kolekcji, Portfolio i Narzędziach jest przycisk „Wklej obraz”: w Procreate skopiuj warstwę (trzy palce w dół, Kopiuj) i wklej ją tutaj.",
+    "link": "generator-sylwetki.html",
+    "linki": [{"tekst": "Sylwetka", "href": "generator-sylwetki.html"}, {"tekst": "Moodboard", "href": "moodboard.html"}]
+  },
+  {
+    "wersja": 15,
+    "data": "2026-11-28",
+    "tytul": "Przeliczniki, Portfolio i Ilustracja modowa",
+    "opis": "Przeliczniki zamieniają cale, rozmiary, buty, igły, guziki i zamki. Portfolio składa strony do PDF na A4 albo A3 i do PNG. Ilustracja modowa to 10 lekcji z arkuszami do ćwiczeń. Ekran startowy ma teraz grupy, a na pierwszym ekranie zawsze widać dzień, cztery główne narzędzia i Twoją pracę.",
+    "link": "przeliczniki.html",
+    "linki": [{"tekst": "Przeliczniki", "href": "przeliczniki.html"}, {"tekst": "Portfolio", "href": "portfolio.html"}, {"tekst": "Ilustracja modowa", "href": "ilustracja.html"}]
+  },
+  {
+    "wersja": 14,
+    "data": "2026-11-28",
+    "tytul": "Moodboard, Plan kolekcji i Rysunek techniczny",
+    "opis": "Moodboard to tablica na zdjęcia, kolory i tkaniny, z eksportem A3. Plan kolekcji trzyma looki, etapy, terminy i lineup. Rysunek techniczny składa flat z gotowych części (kroje, dekolty, rękawy, kieszenie, zapięcia), przód i tył naraz, do SVG, PNG 300 dpi i karty technicznej PDF. Pliki PNG z kart i lineupu mają ten sam krój co Pracownia, a przycięte zdjęcia w eksporcie moodboardu i planu kolekcji nie znikają już w Safari.",
+    "link": "moodboard.html",
+    "linki": [{"tekst": "Moodboard", "href": "moodboard.html"}, {"tekst": "Plan kolekcji", "href": "kolekcja.html"}, {"tekst": "Rysunek techniczny", "href": "rysunek-techniczny.html"}]
+  },
+  {
+    "wersja": 11,
+    "data": "2026-11-28",
+    "tytul": "Nowy wygląd: Arkusz",
+    "opis": "Pracownia wygląda jak arkusz wykrojów: biały papier z kropkami, różowy tusz i krój Sofia Sans. Na ekranie startowym od razu widać dzień, wyzwanie, plan i narzędzia, a miniatury pokazują prawdziwe wyniki. Nowa ikona aplikacji. Gdy iPad ma ciemny wygląd, Pracownia też.",
+    "link": "./",
+    "linki": [{"tekst": "Ekran startowy", "href": "./"}]
+  },
+  {
+    "wersja": 10,
+    "data": "2026-11-28",
+    "tytul": "Inspiracje",
+    "opis": "201 obrazów z muzeów (The Met, Rijksmuseum, Smithsonian) w domenie publicznej, z filtrami po detalach i epokach. Obraz przybliżysz i zapiszesz do Zdjęć albo Procreate. Na ekranie startowym codziennie czeka inspiracja dnia.",
+    "link": "inspiracje.html",
+    "linki": [{"tekst": "Inspiracje", "href": "inspiracje.html"}]
+  },
+  {
+    "wersja": 9,
+    "data": "2026-11-28",
+    "tytul": "Nowy generator sylwetki i Narzędzia",
+    "opis": "Generator sylwetki ma suwaki pod rysik, zestaw 3 albo 5 sylwetek, tryb z Twoich wymiarów i PNG 300 dpi prosto do Procreate. W Narzędziach jest podgląd wzoru w centymetrach na sześciu ubraniach, paleta ze zdjęcia z polskimi nazwami kolorów (także do Procreate), kalkulator płótna, tabela rozmiarów i plansza kolekcji.",
+    "link": "generator-sylwetki.html",
+    "linki": [{"tekst": "Sylwetka", "href": "generator-sylwetki.html"}, {"tekst": "Narzędzia", "href": "narzedzia.html"}]
+  },
+  {
+    "wersja": 7,
+    "data": "2026-11-28",
+    "tytul": "Formy z wymiarów, Tkaniny, Szwy i generator wzorów",
+    "opis": "Formy rysują spódnicę ołówkową, spódnicę z koła, stanik i spodnie z Twoich wymiarów, z PDF 1:1 na kartki A4. Tkaniny to atlas 65 materiałów, Szwy i wykończenia to 31 technik z przekrojami. Generator wzorów ma 16 wzorów bez szwu, tartan z zapisu nitek i podgląd na sukience.",
+    "link": "formy.html",
+    "linki": [{"tekst": "Formy", "href": "formy.html"}, {"tekst": "Tkaniny", "href": "tkaniny.html"}, {"tekst": "Szwy i wykończenia", "href": "szwy.html"}, {"tekst": "Wzory", "href": "generator-wzorow.html"}]
+  },
+  {
+    "wersja": 5,
+    "data": "2026-11-28",
+    "tytul": "Wykrój na A4, Wymiary, Wycena, Harmonie kolorów i Wyzwanie dnia",
+    "opis": "Wykrój na A4 rozkłada formę na kartki do sklejenia. Wymiary zapisujesz raz w profilu i korzystają z nich inne narzędzia. Wycena liczy koszt modelu. Harmonie kolorów dobierają kolory i zapisują paletę do Procreate. Wyzwanie dnia daje jedno zadanie dziennie. Skróty na starcie otwierają Procreate, Designer i inne aplikacje.",
+    "link": "wykroje-a4.html",
+    "linki": [{"tekst": "Wykrój na A4", "href": "wykroje-a4.html"}, {"tekst": "Wymiary", "href": "pomiary.html"}, {"tekst": "Wycena modelu", "href": "wycena.html"}, {"tekst": "Harmonie kolorów", "href": "kolory.html"}, {"tekst": "Wyzwanie dnia", "href": "wyzwanie.html"}]
+  },
+  {
+    "wersja": 4,
+    "data": "2026-11-28",
+    "tytul": "Pierwsza Pracownia",
+    "opis": "Strona startowa, generatory i narzędzia, które po dodaniu do ekranu początkowego działają bez internetu. Na start: formy 1:1, słownik mody polsko-angielsko-francuski z fiszkami, plan nauki na 30 dni i metki marki.",
+    "link": "slownik.html",
+    "linki": [{"tekst": "Słownik mody", "href": "slownik.html"}, {"tekst": "Plan na 30 dni", "href": "plan-30-dni.html"}, {"tekst": "Metki i hangtagi", "href": "marka.html"}]
+  }
+]

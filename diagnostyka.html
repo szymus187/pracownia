@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diagnostyka</title>
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<style>
+/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
+.praca{min-width:0}
+.praca>h2:first-child{margin-top:0}
+.panel .card+.card{margin-top:var(--o-6)}
+.panel .card>p.male{margin:0 0 var(--o-4)}
+@media (max-width:899px){
+  /* pionowo: test, próby ręczne i pędzle, raport, na końcu szczegóły */
+  .panel,.praca{display:contents}
+  #start{order:0}
+  .proby{order:1}
+  #raport-akcje{order:2;margin-top:var(--o-4)}
+  .szczegoly{order:3}
+}
+.proby>h2:first-child{margin-top:0}
+.duzy{width:100%;min-height:56px;font-size:var(--t-l)}
+#start .tasma{margin:var(--o-4) 0 var(--o-2)}
+#postep{margin:0 0 var(--o-3)}
+#wynik{margin:var(--o-2) 0 var(--o-1)}
+#wynik:empty{display:none}
+.wynik-opis{margin:0;font-size:var(--t-s);font-weight:700}
+#wynik-kiedy{margin:var(--o-1) 0 0}
+#wynik-kiedy:empty{display:none}
+.lista-bledow{margin:var(--o-2) 0 0;padding-left:1.2em;font-size:var(--t-s);color:var(--blad);line-height:1.4}
+#raport-akcje .przyciski{margin:var(--o-4) 0 var(--o-3)}
+.opis-sekcji{margin:calc(-1 * var(--o-2)) 0 var(--o-4);max-width:62ch}
+.reczne{display:grid;gap:var(--o-6) var(--o-5);grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.reczna{display:flex;flex-direction:column}
+.reczna h3{margin:0 0 var(--o-1);font:700 var(--t-xl)/1.1 var(--waski)}
+.reczna>.male{margin:0}
+.reczna .przyciski{margin:var(--o-3) 0 var(--o-2)}
+.reczna .przyciski>.btn{flex:1 1 auto}
+.plik-btn{position:relative;overflow:hidden}
+.plik-btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.plik-btn:focus-within{box-shadow:var(--fokus)}
+.podglad{margin:0 0 var(--o-2)}
+.podglad img{display:block;max-width:100%;max-height:160px;background:#fff;border:1px solid var(--nitka)}
+.szczegol{margin:0}
+.szczegol:empty{display:none}
+.pytanie{margin:auto 0 var(--o-2);padding-top:var(--o-3);font:700 var(--t-s)/1.35 var(--bezszeryf)}
+.reczna .seg,.pedzel .seg{display:flex}
+.pedzle{border-top:1px solid var(--nitka)}
+.pedzel{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2) var(--o-5);padding:var(--o-3) 0;border-bottom:1px solid var(--nitka)}
+.pedzel-nazwa{flex:0 0 8.5em;font:700 var(--t-xl)/1.1 var(--waski)}
+.pedzel .seg{flex:1 1 300px}
+#pedzle-pakiet{margin:var(--o-3) 0 0}
+td.klucz{width:12em;font-weight:700}
+td.wart{overflow-wrap:anywhere}
+.wyniki td:first-child{width:38%}
+.st{font-weight:700;white-space:nowrap}
+.st-pass{color:var(--zielen)}
+.st-fail{color:var(--blad)}
+.st-warn{color:var(--fuksja)}
+.czas{white-space:nowrap;color:var(--atrament-2)}
+@media (max-width:640px){.czas{display:none}.wyniki td:first-child{width:auto}td.klucz{width:8em}}
+.raport{margin:0;padding:var(--o-3) var(--o-4);white-space:pre-wrap;overflow-wrap:anywhere;font:400 var(--t-xs)/1.5 var(--bezszeryf);
+  font-variant-numeric:tabular-nums;color:var(--atrament);background:var(--biel);border:var(--linia) solid var(--nitka-mocna)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="naglowek">
+    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+    <h1>Diagnostyka</h1>
+    <p class="lead">Sprawdza, co działa na tym iPadzie, i składa raport do wysłania w wiadomości. Nic nie wychodzi z iPada, dopóki sama go nie wyślesz.</p>
+  </header>
+
+  <div class="uklad">
+    <div class="panel">
+      <div class="card" id="start">
+        <h2>Test automatyczny</h2>
+        <p class="male">Zajmie kilka sekund. Strona zapisze i od razu usunie próbne dane, niczego nie wysyła.</p>
+        <button class="btn duzy" id="sprawdz" type="button">Sprawdź iPada</button>
+        <div class="tasma" id="tasma" style="--wartosc:0;--dzialki:30" role="progressbar" aria-label="Postęp testu" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><span class="tasma-szpilka" aria-hidden="true"></span></div>
+        <p class="male" id="postep" aria-live="polite"></p>
+        <p class="wynik" id="wynik"></p>
+        <p class="wynik-opis" id="wynik-opis"></p>
+        <p class="male" id="wynik-kiedy"></p>
+        <ul class="lista-bledow ukryj" id="lista-bledow"></ul>
+      </div>
+
+      <div class="card" id="raport-akcje">
+        <h2>Raport</h2>
+        <label class="pole"><span>Co nie działa?</span><textarea id="uwagi" rows="4" placeholder="Np. pędzel B nie rysuje, paleta się nie pojawiła."></textarea></label>
+        <div class="przyciski"><button class="btn" id="kopiuj" type="button">Kopiuj raport</button><button class="btn alt" id="wyslij" type="button">Wyślij raport</button></div>
+        <p class="male">Raport to zwykły tekst: wersja, wyniki testów i Twoje odpowiedzi, bez Twoich prac. Wklej go albo wyślij w wiadomości.</p>
+      </div>
+    </div>
+
+    <div class="praca">
+      <section class="proby" aria-label="Próby ręczne i pędzle">
+      <h2>Sprawdź ręcznie</h2>
+      <p class="male opis-sekcji">Każda próba idzie tą samą drogą co narzędzia. Po próbie zaznacz, czy zadziałało.</p>
+      <div class="reczne" id="reczne"></div>
+
+      <h2>Pędzle</h2>
+      <div class="uwaga"><b>Test pędzli.</b> W Pakiecie, w grupie Test pędzli, wyślij do Procreate pędzle A, B i C. Każdym narysuj kreskę na pustym płótnie i zaznacz tutaj, które rysują.</div>
+      <div class="przyciski"><a class="btn alt" href="pakiet.html#g-pedzle-test">Otwórz test pędzli</a><a class="btn cichy" href="instalacja.html#pedzle">Jak zainstalować pędzle</a></div>
+      <div class="pedzle" id="pedzle"></div>
+      <p class="male" id="pedzle-pakiet"></p>
+      </section>
+
+      <section class="szczegoly" aria-label="Szczegóły">
+      <h2>Urządzenie i aplikacja</h2>
+      <div id="urzadzenie"><p class="male">Wczytuję.</p></div>
+
+      <h2>Testy automatyczne</h2>
+      <div id="testy"></div>
+
+      <h2>Podgląd raportu</h2>
+      <pre class="raport" id="raport"></pre>
+
+      <h2>Poprzednie raporty</h2>
+      <div id="poprzednie"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="aplikacje.js"></script>
+<script src="swatches.js"></script>
+<script src="wklej.js"></script>
+<script src="pakiet.js"></script>
+<script src="diagnostyka.js"></script>
+<script>
+document.getElementById('tasma').style.setProperty('--dzialki', Diagnostyka.TESTY.length + 1);
+Diagnostyka.strona();
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
