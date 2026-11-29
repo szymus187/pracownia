@@ -191,7 +191,7 @@ Dane wpisuje się raz i inne narzędzia je czytają. Każdy przepływ poniżej i
 14. **Tkaniny → Moodboard i Plan kolekcji.** `tkaniny.json` (`pl`, `grupa`, `kolor`, `tekstura`) i obrazy `tekstury/*`.
 15. **Inspiracje → start.** `inspiracje-dnia.js` wybiera obraz dnia z `inspiracje.json` i wstawia kartę z linkiem `inspiracje.html#obraz=<id>`.
 16. **Pakiet → start.** `pakiet.js` porównuje `pakiet/pakiet.json` z `pracownia-pakiet` i podaje liczbę nowych wersji do wiersza Pakietu.
-17. **Sylwetka ↔ Rysunek techniczny.** Oba rysują na kartce 2480 × 3508 px z osią x = 1240, więc pojedynczy widok rysunku leży 1:1 na sylwetce. `rysunek-techniczny-czesci.js` ma zamrożoną kopię ścieżki sylwetki 9 głów (`CROQUIS_Z`, `CROQUIS_D`): zmiana geometrii w generatorze jej nie aktualizuje.
+17. **Sylwetka ↔ Rysunek techniczny.** Oba rysują na kartce 2480 × 3508 px z osią x = 1240, więc pojedynczy widok rysunku leży 1:1 na sylwetce. `rysunek-techniczny-czesci.js` ma zamrożoną kopię ścieżki sylwetki 9 głów (`CROQUIS_Z`, `CROQUIS_D`): zmiana geometrii w generatorze jej nie aktualizuje. Góra ubrania (top, koszula, sukienka, żakiet) jest przesunięta o `GORA_DY` (−12 px), żeby ramię i główka rękawa leżały na barkach sylwetki; spódnica i spodnie stoją bez przesunięcia.
 18. **Wszystko → Kopia zapasowa.** `kopia.js` zbiera każdy klucz z przedrostkami z 2.1 i każdą bazę `pracownia-*`, zapisuje jeden plik `.pracownia` i umie go przywrócić.
 
 ---
@@ -496,7 +496,7 @@ Od Zamknięcia `narzedzia.html` nie ładuje modułów: to strona przekierowując
 
 ### 4.17 Moduły jednej strony
 
-- **`rysunek-techniczny-czesci.js` — `window.RysunekCzesci`** (tylko `rysunek-techniczny.html`): `OPCJE`, `WARSTWY`, `domyslne(baza)`, `popraw(o)` (odrzuca wartości spoza list), `dostepne(o)`, `scena(opcje, {widok, warstwy}) → {widoki, W:2480, H:3508…}`, `svg(scena, {tytul})` (warstwy Inkscape), `rysujNaPlotnie(ctx, scena, {mnoznik})`, `opis(o)`, `materialy(o)`, `pomiary(o)`, `STYL`, `grubosc`, `OS`, `CM_NA_PX`.
+- **`rysunek-techniczny-czesci.js` — `window.RysunekCzesci`** (tylko `rysunek-techniczny.html`): `OPCJE`, `WARSTWY`, `domyslne(baza)`, `popraw(o)` (odrzuca wartości spoza list i kieszenie lub detale, których `dostepne` nie pokazuje dla tej bazy), `dostepne(o)`, `scena(opcje, {widok, warstwy}) → {widoki, W:2480, H:3508…}`, `svg(scena, {tytul})` (warstwy Inkscape), `rysujNaPlotnie(ctx, scena, {mnoznik})`, `opis(o)`, `materialy(o)`, `pomiary(o)`, `STYL` (pod częściami leży gruby `obrys` wszystkich konturów, więc najgrubsza jest tylko zewnętrzna linia ubrania), `grubosc`, `OS`, `CM_NA_PX`.
 - **`ilustracja-rysunki.js` — `window.IlustracjaRysunki`** (tylko `ilustracja.html`): `LEKCJE` (10 lekcji z krokami), `ATLAS` (7 typów fałd), `svg(L, i, tryb?)`, `svgAtlas(a)`, `arkusz(ctx, n, {skala, przezroczyste})`, `arkuszPNG(n, przezroczyste) → Promise<Blob>` (A4 2480 × 3508, ładuje Sofia Sans przed rysowaniem), `nazwaArkusza(n, przezr)`, `A4`. **Plik jest generowany** przez skrypt spoza repozytorium (nagłówek w linii 2): ręczna poprawka zniknie przy przebudowie, a `pakiet/ilustracja/arkusze-ilustracji.zip` nie aktualizuje się sam.
 - **`skan.js` — `window.Skan` i Web Worker** (tylko `skan.html`, także jako `new Worker('skan.js')`):
   - `wykryj({w, h, data}) → {rogi:[4 × [x,y]], pewnosc:0–1, metoda}`. Strona prosi o ręczne rogi przy `pewnosc < 0.35`.

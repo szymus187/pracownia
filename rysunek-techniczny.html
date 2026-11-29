@@ -143,7 +143,7 @@
       <details class="blok grupa" id="b-zapisane">
         <summary>Zapisane rysunki<span class="ile" id="ile-zapisane"></span></summary>
         <form class="zapisz" id="f-zapisz">
-          <input type="text" id="nazwa-projektu" maxlength="40" placeholder="Nazwa, np. Sukienka na dyplom" aria-label="Nazwa rysunku" autocomplete="off">
+          <input type="text" id="nazwa-projektu" maxlength="40" placeholder="Nazwa rysunku" aria-label="Nazwa rysunku" autocomplete="off">
           <button class="btn alt mala" type="submit">Zapisz rysunek</button>
         </form>
         <ul class="lista" id="projekty" style="margin-top:var(--o-2)"></ul>
@@ -340,7 +340,8 @@
     const czesci = [src.subarray(0, 33), chunk]; let pos = 33;
     while (pos + 8 <= src.length) {
       const len = dv.getUint32(pos), typ = String.fromCharCode(src[pos + 4], src[pos + 5], src[pos + 6], src[pos + 7]);
-      if (typ !== 'pHYs') czesci.push(src.subarray(pos, pos + 12 + len));
+      // bez metadanych: WebKit dopisuje do PNG z płótna chunk eXIf (prywatność: PNG bez EXIF i tekstów)
+      if (!['pHYs', 'eXIf', 'tEXt', 'iTXt', 'zTXt', 'tIME'].includes(typ)) czesci.push(src.subarray(pos, pos + 12 + len));
       pos += 12 + len; if (typ === 'IEND') break;
     }
     return new Blob(czesci, {type: 'image/png'});
@@ -543,7 +544,7 @@
   // („Wyślij gotowy …”) wysyła; bez arkusza (komputer) plik pobiera się od razu.
   function napis(btn, t) { btn.textContent = t; Aplikacje.etykiety(btn); }
   let czeka = [];                                              // przyciski w stanie „Wyślij gotowy …”
-  function zwykleNapisy() { czeka.forEach(([b, t]) => napis(b, t)); czeka = []; }
+  function zwykleNapisy() { czeka.forEach(([b, t]) => { b.removeAttribute('data-gotowy'); napis(b, t); }); czeka = []; }
   function przyciskPliku(btn, o) {
     btn.addEventListener('click', () => {
       if (btn.getAttribute('aria-busy')) return;
@@ -552,7 +553,8 @@
       toast(o.przygotowuje);
       zajety(btn, o.zrob().then((b) => {
         if (!Aplikacje.mozeWyslac()) return o.wyslij(b);
-        napis(btn, o.tGotowy); czeka.push([btn, o.t]);
+        // data-gotowy: arkusz.js zostawia wtedy menu „Więcej formatów” otwarte na drugie dotknięcie
+        napis(btn, o.tGotowy); btn.setAttribute('data-gotowy', ''); czeka.push([btn, o.t]);
         if (o.menu) o.menu.open = true;
         btn.focus();
         toast('Plik gotowy. Dotknij „' + o.tGotowy + '”.');
