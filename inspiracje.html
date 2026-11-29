@@ -79,11 +79,11 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="naglowek">
-    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+  <header class="pasek">
+    <a class="wroc" href="./">Pracownia</a>
     <h1>Inspiracje</h1>
-    <p class="lead">Suknie, detale, akcesoria i ryciny modowe z otwartych zbiorów muzeów (domena publiczna i CC0). Powiększ, zapisz do Zdjęć albo prosto do Procreate i szkicuj.</p>
   </header>
+  <p class="wstep" data-wstep="inspiracje">Suknie, detale, akcesoria i ryciny modowe z otwartych zbiorów muzeów (domena publiczna i CC0). Powiększ, zapisz do Zdjęć albo prosto do Procreate i szkicuj.</p>
 
   <section class="dzien" id="dzien" aria-labelledby="dzien-tytul">
     <button class="dzien-obraz" id="dzien-obraz" type="button" aria-label="Powiększ inspirację dnia"><img alt="" id="dzien-img"></button>
@@ -415,6 +415,7 @@ try {
   $('siatka').innerHTML = '<div class="pusto"><strong>Galeria się nie wczytała</strong>Połącz się z internetem i odśwież stronę.</div>';
 }
 </script>
+<script src="arkusz.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>

@@ -32,7 +32,7 @@ Biorą pod uwagę tylko pliki śledzone przez git (`git ls-files`). Plik, który
 
 ## Jak dodać stronę
 
-1. Utwórz `nazwa.html` w korzeniu. Nagłówek skopiuj z istniejącej podstrony (szablon w `DESIGN.md`): ikona, manifest, `apple-touch-icon`, oba `theme-color`, `pracownia.css`, rejestracja `sw.js`, `header.naglowek` z `a.wroc`.
+1. Utwórz `nazwa.html` w korzeniu. Nagłówek skopiuj z istniejącej podstrony (szablon w `DESIGN.md`): ikona, manifest, `apple-touch-icon`, oba `theme-color`, `pracownia.css`, `header.pasek` z `a.wroc` i `h1`, notka `p.wstep[data-wstep]`, `<script src="arkusz.js">`, rejestracja `sw.js`.
 2. Skrypty strony to `nazwa.js` w korzeniu albo biblioteka w `vendor/`. Dodaj do git każdy plik, który strona ładuje: `git add nazwa.html nazwa.js`.
 3. Strona pokazowa albo testowa ma w nazwie `-demo` lub `-test`: wtedy nie idzie do `PLIKI` i nic do niej nie linkuje.
 4. `python dev/zbuduj_sw.py` pokaże, czego brakuje w `PLIKI`. Popraw ręcznie albo uruchom `python dev/zbuduj_sw.py --pisz` (przepisze listę i podbije `WERSJA`). Nowy plik z `vendor/` dopisz ręcznie: lista vendor jest ręczna.

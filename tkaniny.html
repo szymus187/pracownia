@@ -95,11 +95,11 @@ body.druk .wrap{max-width:none;padding:0}
 </head>
 <body>
 <div class="wrap">
-<header class="naglowek">
-  <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+<header class="pasek">
+  <a class="wroc" href="./">Pracownia</a>
   <h1>Tkaniny</h1>
-  <p class="lead">Atlas tkanin i dzianin do projektowania i szycia: skład, splot, gramatura, jak się układa, czym szyć i jak prać. Filtruj po włóknie, splocie, zastosowaniu i trudności.</p>
 </header>
+<p class="wstep" data-wstep="tkaniny">Atlas tkanin i dzianin do projektowania i szycia: skład, splot, gramatura, jak się układa, czym szyć i jak prać. Filtruj po włóknie, splocie, zastosowaniu i trudności.</p>
 
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-tab="tkaniny">Tkaniny</button>
@@ -110,6 +110,7 @@ body.druk .wrap{max-width:none;padding:0}
 <footer><span>Gramatura i szerokości to typowe zakresy; zawsze sprawdź metkę belki. Igła, ścieg i pielęgnacja to wskazówki: zrób próbę na ścinku.</span><span>Pracownia, wersja do nauki</span></footer>
 </div>
 
+<script src="arkusz.js"></script>
 <script>
 'use strict';
 const DRUK = new URLSearchParams(location.search).has('druk');
@@ -344,7 +345,7 @@ document.querySelectorAll('.tabs [role=tab]').forEach(b => b.addEventListener('c
 /* ---------- wersja do druku ---------- */
 function druk() {
   document.body.classList.add('druk'); document.documentElement.style.background = '#fff';
-  document.querySelector('.naglowek').remove(); document.querySelector('.tabs').remove(); document.querySelector('footer').remove();
+  document.querySelectorAll('header.pasek,.wstep[data-wstep]').forEach(e => e.remove()); document.querySelector('.tabs').remove(); document.querySelector('footer').remove();
   const uzyte = Object.keys(SPLOTY).filter(k => DANE.some(t => t.splot === k));
   let h = `<section class="d-okladka"><h1>Tkaniny — ściąga</h1><p>${DANE.length} tkanin i dzianin: nazwy po polsku, angielsku i francusku, skład, splot, gramatura, układanie się, igła, ścieg i pielęgnacja. Gramatura i szerokość belki to typowe zakresy; zawsze sprawdź metkę. Igła, ścieg i pielęgnacja to wskazówki: zrób próbę na ścinku.</p></section>
    <section class="d-sploty"><h2>Sploty i dzianiny</h2><div class="sploty">${uzyte.map(k => `<div class="splot"><div class="s">${splotSVG(k)}</div><div><b>${esc(SPLOTY[k][0])}</b><p>${esc(SPLOTY[k][2])}</p></div></div>`).join('')}</div>

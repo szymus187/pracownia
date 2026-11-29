@@ -57,11 +57,11 @@ tr.on>td,tr.on>th{background:var(--tiul)}
 </head>
 <body>
 <div class="wrap">
-<header class="naglowek">
-  <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+<header class="pasek">
+  <a class="wroc" href="./">Pracownia</a>
   <h1>Przeliczniki</h1>
-  <p class="lead">Centymetry i cale z wykrojów, rozmiary ubrań i butów, gramatura, szerokość belki, igły, nici, guziki i zamki. Wpisz liczbę, wynik skopiujesz jednym dotknięciem.</p>
 </header>
+<p class="wstep" data-wstep="przeliczniki">Centymetry i cale z wykrojów, rozmiary ubrań i butów, gramatura, szerokość belki, igły, nici, guziki i zamki. Wpisz liczbę, wynik skopiujesz jednym dotknięciem.</p>
 
 <div class="tabs" role="tablist" aria-label="Przeliczniki">
   <button role="tab" id="tab-dlugosc" data-t="dlugosc" aria-controls="dlugosc" aria-selected="true">Długość</button>
@@ -717,6 +717,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
   if (!pokaz(location.hash.slice(1), false)) pokaz(store.get('tab', 'dlugosc'), false) || pokaz('dlugosc', false);
 })();
 </script>
+<script src="arkusz.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>

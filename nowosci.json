@@ -1,5 +1,13 @@
 [
   {
+    "wersja": 29,
+    "data": "2026-11-29",
+    "tytul": "Niski pasek na każdej stronie",
+    "opis": "Każde narzędzie ma u góry ten sam niski pasek z powrotem do Pracowni i nazwą, który zostaje na miejscu przy przewijaniu, więc praca zaczyna się wyżej. Opis narzędzia widać tylko do pierwszego „Rozumiem”; wraca pod „O tym narzędziu”. Na iPadzie przycisk po dotknięciu nie zostaje już różowy, a najmniejsze napisy są odrobinę większe.",
+    "link": "formy.html",
+    "linki": [{"tekst": "Formy", "href": "formy.html"}, {"tekst": "Kalendarz", "href": "kalendarz.html"}]
+  },
+  {
     "wersja": 28,
     "data": "2026-11-29",
     "tytul": "Kopia, praca bez internetu i wysyłanie plików",

@@ -52,11 +52,11 @@ button.kafel{width:100%;font:inherit;text-align:left;cursor:pointer}
 </head>
 <body>
 <div class="wrap">
-<header class="naglowek">
-<div class="top"><a class="wroc" href="./">Pracownia</a></div>
-<h1>Formy podstawowe</h1>
-<p class="lead">Wybierz model, weź wymiary z profilu albo wpisz własne i pobierz formę w skali 1:1 na kartki A4. Spódnica prosta pokazuje liczenie krok po kroku, a ostatnia zakładka liczy, ile materiału kupić.</p>
+<header class="pasek">
+  <a class="wroc" href="./">Pracownia</a>
+  <h1>Formy podstawowe</h1>
 </header>
+<p class="wstep" data-wstep="formy">Wybierz model, weź wymiary z profilu albo wpisz własne i pobierz formę w skali 1:1 na kartki A4. Spódnica prosta pokazuje liczenie krok po kroku, a ostatnia zakładka liczy, ile materiału kupić.</p>
 
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-tab="wzory">Modele</button>
@@ -215,6 +215,7 @@ button.kafel{width:100%;font:inherit;text-align:left;cursor:pointer}
 
 <script src="pomiary-store.js"></script>
 <script src="aplikacje.js"></script>
+<script src="arkusz.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);

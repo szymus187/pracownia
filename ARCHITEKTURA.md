@@ -24,7 +24,7 @@ Wygląd opisuje `DESIGN.md`, zasady pracy w repozytorium `CLAUDE.md`.
 - Brak serwera i kont. Cała praca zostaje w przeglądarce na iPadzie (localStorage, IndexedDB). Pliki wychodzą przez arkusz udostępniania iOS (Procreate, Goodnotes, Pliki) albo zwykłe pobranie.
 - Offline: `sw.js` trzyma wszystkie pliki aplikacji w Cache Storage (rozdział 6).
 - Dwa rodzaje modułów:
-  - **klasyczne skrypty** (IIFE), które wystawiają obiekt na `window`: `Aplikacje`, `Postepy`, `PomiaryStore`, `Swatches`, `PSD`, `Wklej`, `Kopia`, `Pakiet`, `KoloryNazwy`, `WyzwanieDnia`, `Kalendarz`, `Przeliczniki`, `RysunekCzesci`, `IlustracjaRysunki`, `Skan`, `NZ`;
+  - **klasyczne skrypty** (IIFE), które wystawiają obiekt na `window`: `Aplikacje`, `Arkusz`, `Postepy`, `PomiaryStore`, `Swatches`, `PSD`, `Wklej`, `Kopia`, `Pakiet`, `KoloryNazwy`, `WyzwanieDnia`, `Kalendarz`, `Przeliczniki`, `RysunekCzesci`, `IlustracjaRysunki`, `Skan`, `NZ`;
   - **moduły ES** (`import`): `formy-fs.js`, `uklad.js`, `inspiracje-dnia.js`, `vendor/freesewing/*.mjs`, `vendor/pdfjs-6.5.438/*.mjs`.
 - Biblioteki w `vendor/` (lokalnie, bez CDN): pdf-lib 2.11.1, pdf.js 6.5.438, FreeSewing 4.10.2 (zbudowany esbuildem do ESM), Color Thief 3.5.0. Fonty w `fonty/` (Sofia Sans, Bodoni Moda, Jost; woff2).
 - Duże zasoby poza pamięcią instalacji: `inspiracje/` (201 obrazów + 201 miniatur, ok. 47 MB) i `pakiet/` (50 plików, ok. 95 MB). Mają własne pamięci w `sw.js` i pobierają się dopiero przy użyciu.
@@ -35,7 +35,7 @@ Wygląd opisuje `DESIGN.md`, zasady pracy w repozytorium `CLAUDE.md`.
 |---|---|
 | Strona startowa | `index.html` |
 | Strony narzędzi (29) | `generator-sylwetki`, `generator-wzorow`, `rysunek-techniczny`, `formy`, `pakiet`, `teczka`, `moodboard`, `kolekcja`, `kalendarz`, `portfolio`, `narzedzia`, `kolory`, `pomiary`, `wykroje-a4`, `uklad`, `przeliczniki`, `tkaniny`, `szwy`, `wycena`, `ilustracja`, `skan`, `plan-30-dni`, `wyzwanie`, `inspiracje`, `slownik`, `gry`, `marka`, `kopia`, `instalacja` (`.html`) |
-| Moduły wspólne | `aplikacje.js`, `postepy.js`, `pomiary-store.js`, `swatches.js`, `psd.js`, `wklej.js`, `kopia.js`, `pakiet.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `inspiracje-dnia.js`, `kalendarz.js` |
+| Moduły wspólne | `aplikacje.js`, `arkusz.js`, `postepy.js`, `pomiary-store.js`, `swatches.js`, `psd.js`, `wklej.js`, `kopia.js`, `pakiet.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `inspiracje-dnia.js`, `kalendarz.js` |
 | Moduły jednej strony | `formy-fs.js` (Formy, Układ), `uklad.js`, `przeliczniki-dane.js`, `narzedzia-*.js` (6), `skan.js` (też Web Worker), `rysunek-techniczny-czesci.js`, `ilustracja-rysunki.js` (plik generowany, patrz 4.17) |
 | Dane | `inspiracje.json`, `tkaniny.json`, `szwy.json`, `pakiet/pakiet.json` |
 | Styl i PWA | `pracownia.css`, `manifest.webmanifest`, `sw.js`, `ikony/`, `fonty/`, `tekstury/` (10 próbek tkanin), `instalacja/` (9 zrzutów do instrukcji) |
@@ -82,6 +82,7 @@ Kolumna „Kopia” podaje nazwę, pod którą klucz pokazuje się na stronie Ko
 | `pracownia-kolory-palety` | `kolory.html` | `kolekcja.html` | `[{nazwa, baza, harm, kolory:[hex], data}]` | Harmonie kolorów |
 | `pracownia-kolory-stan` | `kolory.html` | — | `{baza, harm, paleta, dol, role, skora, tlo, tekst}` | Harmonie kolorów |
 | `pracownia-portfolio-biezace`, `pracownia-portfolio-ust` | `portfolio.html` | — | id (JSON); `{zakladka, filtr}` | Portfolio |
+| `pracownia-wstepy` | `arkusz.js` (każda strona narzędzia) | — | `{<id notki = nazwa pliku strony bez .html>: ms}`: notki pierwszego uruchomienia schowane przyciskiem „Rozumiem”; brak id = notka widoczna | Pracownia |
 | `pracownia-teczka-widok` | `teczka.html` | — | **zwykły tekst** `'os'\|'siatka'` | Teczka |
 | `pracownia-kalendarz` | `kalendarz.js` | `index.html` (przez `Kalendarz.najblizsze`) | `{wersja:1, wpisy:[{id, typ:'zajecia'\|'oddanie'\|'przeglad'\|'egzamin'\|'zakupy'\|'inne', tytul, data, calyDzien, od, do, miejsce, notatka, coTydzien, doDnia, przypomnienia:['dzien','godziny'], zrobione, seq, utw, zmiana}]}` | Kalendarz |
 | `pracownia-kalendarz-widok` | `kalendarz.html` | — | `{widok:'najblizsze'\|'tygodnie'\|'miesiac'}` | Kalendarz |
@@ -196,6 +197,9 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
   - Przy wyniku innym niż `'anulowano'` dolicza punkty (`nalicz(meta)`, dociąga `postepy.js`, jeśli strona go nie ma).
   - Wynik zostaje też w `Aplikacje.ostatniWynik`.
 - `przyciskWysylki(btn, przygotuj, {wyslij, przygotowuje, wynik(w, plik), blad(e)}) → {uniewaznij}`: przycisk w dwóch krokach dla plików, które powstają po `await`. Pierwsze dotknięcie woła `przygotuj() → {blob, nazwa, meta}` („Przygotowuję…”), przycisk dostaje napis `wyslij` („Wyślij gotowy PNG”), drugie dotknięcie woła `wyslijPlik` synchronicznie. Bez `navigator.share` (komputer) jedno dotknięcie przygotowuje i pobiera. Każde `input`, `change` albo dotknięcie poza przyciskiem unieważnia przygotowany plik. Używają: Ilustracja, Wyzwanie, Inspiracje, Gry (karta), Układ (PNG, PDF), Moodboard, Plan kolekcji (lineup, kopia JSON), Portfolio (PNG strony).
+- `mozeWyslac() → boolean`: czy jest arkusz udostępniania (`navigator.share` i `canShare`; to samo sprawdzenie co w `przyciskWysylki`).
+- `etykiety(korzen = document)`: w elementach `[data-wyslij]` zamienia początkowe „Wyślij” na „Pobierz”, gdy `mozeWyslac()` jest fałszem (i z powrotem). Zmienia tylko pierwszy niepusty węzeł tekstu, dzieci (np. `<span class="dl">`) zostają. Woła się samo po `DOMContentLoaded`; strona woła je znowu po dorysowaniu przycisków.
+- `komunikat(wynik, co) → string`: tekst toastu po wysyłce. `'udostepniono'` → „Wysłano {co}”, `'pobrano'` → „Pobrano {co}. Jest w Plikach, w folderze Pobrane.”, `'anulowano'` → `''` (cisza).
 - `wyslij(blob, nazwa, meta?) → Promise<boolean>`: zgodne wstecz. `true` = arkusz się otworzył (**także po anulowaniu**), `false` = pobrano. Strona, która ma milczeć po anulowaniu, sprawdza `Aplikacje.ostatniWynik === 'anulowano'`.
 - `zapiszDoTeczki(blob, nazwa, meta?) → Promise<id|null>`: tylko Teczka, bez arkusza, bez pobrania i **bez punktów**. Nigdy nie rzuca. Zapisy idą w kolejce, jeden po drugim.
 - `meta`:
@@ -236,6 +240,19 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
 | `pomiary`, `wycena`, `marka` | `pomiary`, `wycena`, `marka` | 10 (kopia JSON, CSV, metka PNG) |
 
 Plan kolekcji daje punkty za lineup; CSV i kopia JSON idą z `punkty: false` (kopia JSON także z `teczka: false`). Plan, Słownik, Wyzwanie i Ilustracja liczą się z własnych kluczy (4.2). Gry dopisują same. Układ, Kalendarz, Teczka, Pakiet i Kopia nie mają wpisu, więc nie dają punktów.
+
+### 4.1a `arkusz.js` — `window.Arkusz` (potwierdzenia, notki, menu, kroki suwaka)
+
+Kto używa: każda strona narzędzia (poza `index.html`), zwykłym `<script src="arkusz.js">` przed linią rejestracji service workera. Bez zależności. Wygląd: `DESIGN.md`, „Komponenty”.
+
+- `potwierdz(kotwica, {pytanie, tak, nie = 'Zostaw'}) → Promise<boolean>`: zamiast `confirm()`. Wstawia za kotwicą (w rzędzie `.przyciski`: za rzędem; w tabeli: pod tabelą; w pasku: pod paskiem) `div.uwaga.potwierdz[role=alertdialog]` z pytaniem (`textContent`), czarnym przyciskiem czynności i `.alt` „Zostaw”. Fokus na „Zostaw”; Escape i „Zostaw” dają `false`. Otwarte jest jedno: nowe zamyka poprzednie jego odpowiedzią „nie”. Kotwica jest na ten czas `disabled`, potem fokus wraca na nią.
+- `zapytaj(kotwica, {pytanie, wartosc = '', tak = 'Zapisz', nie = 'Anuluj', maks = 80}) → Promise<string|null>`: zamiast `prompt()`. Enter = „tak”, wynik przycięty (`trim`, `maks`); Escape i „Anuluj” dają `null`.
+- `pokazTekst(kotwica, {opis, tekst}) → Promise<void>`: pole tylko do odczytu z „Kopiuj” i „Zamknij” (zamiast `prompt('Skopiuj link…')`).
+- `stan(tekst)`: wpisuje stan narzędzia do `.pasek-stan` w pasku (`textContent`; tworzy element za `h1`, gdy go nie ma).
+- Notka pierwszego uruchomienia: każde `[data-wstep="id"]` dostaje „Rozumiem” (`.wstep-ok`), tekst notki trafia do `span.wstep-tekst`. Klucz `pracownia-wstepy` (`{id: ms}`, 2.1). Schowane notki są ukrywane już przy wczytaniu skryptu (bez mignięcia). `pokazWstep(id?)` pokazuje je znowu; robi to też przycisk `[data-pokaz-wstep]` „O tym narzędziu”, który skrypt dopisuje na końcu `details.menu .menu-lista` w pasku, a bez menu do stopki (albo do `p.o-narzedziu` na końcu `.wrap`). Przycisk jest widoczny tylko wtedy, gdy notka jest schowana.
+- `menu(el?)`: `details.menu` zamyka się po wyborze pozycji, po dotknięciu poza nim (`pointerdown`) i po Escape; otwarcie jednego zamyka inne. Przy starcie robi się samo; menu dorysowane później podpina strona.
+- `kroki(el?)`: przyciski `[data-krok="-1"|"1"]` w `.suwak-krok` zmieniają `input[type=range]` z tej samej ramki o `step` (z granicami `min`/`max`) i wysyłają `input` oraz `change`.
+- `zamknij()`: zamyka otwarte pytanie (odpowiedź „nie”) i menu.
 
 ### 4.2 `postepy.js` — `window.Postepy` (punkty, seria, poziomy, odznaki)
 
@@ -410,7 +427,7 @@ Kto używa: `przeliczniki.html`. Czyste funkcje, bez DOM.
 - Tabele: `rozmiar(system, wartosc)`, `rozmiarDlaWymiaru(miara, cm, tabela)`, `butDlaStopy(cm)`, `przeliczSzerokosc`, `kolumnaSzer`, `przeliczTabela`, `dziurka(sr, gr, wypukly)`, `dobierzZamek(cm, rodzaj)`.
 - Dane: `ROZMIARY`, `BUTY`, `TABELA_SZER`, `IGLY`, `GUZIKI`, `ZAMKI_CALE`, `ZRODLA` i inne stałe.
 
-### 4.16 `narzedzia-*.js` — `window.NZ` (tylko `narzedzia.html`)
+### 4.16 `narzedzia-*.js` — `window.NZ` (`narzedzia.html`, w fali 3 także strony-gospodarze)
 
 - `narzedzia-wspolne.js` daje `NZ`. Każda zakładka to osobny plik, który wpina się w `NZ.PLIKI[id]`:
 
@@ -424,7 +441,9 @@ Kto używa: `przeliczniki.html`. Czyste funkcje, bez DOM.
 
 - API `NZ`:
   - `store.get(k, dom)` / `store.set(k, v)`: JSON pod `'nzp.' + k`.
-  - `saveFile(blob, nazwa, komunikat)`: `Aplikacje.wyslij`, po anulowaniu milczy. Blob musi być gotowy przed dotknięciem.
+  - `saveFile(blob, nazwa, komunikat)`: `Aplikacje.wyslijPlik` (Teczka i punkty strony, na której działa moduł), toast z `Aplikacje.komunikat(wynik, co)`, gdzie `co` to `komunikat` bez początkowego „Pobrano”; po anulowaniu cisza. Blob musi być gotowy przed dotknięciem. Do Teczki idą `narzedzie` i `wznow` z `start({…})`, gdy strona je poda.
+  - `start()`: `narzedzia.html`, pięć zakładek, hash, `nzp.tab`. `start({tylko: 'wzor'|'paleta'|'kalk'|'rozm'|'kol', narzedzie?, wznow?})`: gość jednej zakładki u gospodarza (PLAN rozbioru Narzędzi): bez paska zakładek, bez zapisu `nzp.tab`, bez pisania do `location.hash`; strefa pliku, suwaki i wybór pliku tylko w sekcji `#<tylko>`; wklejony obraz trafia do gościa tylko wtedy, gdy jego sekcja jest widoczna (inaczej zdarzenie zostaje dla gospodarza). `aktywna()` zwraca wtedy `tylko`. `pokazany()`: gospodarz woła po pokazaniu zakładki z gościem (zdarzenie `nz-zakladka`, odświeża podgląd).
+  - `MOTYWY` (tła plansz palety i kolekcji) mają kolory „Arkusza”: tekst `#141414`, drugi `#5B5B5B`, akcent `#D6006E`; „Aksamit” to ciemne tokeny (`#15161B`, `#F4F4F4`).
   - `saveBlob`, `copy(tekst, komunikat)`, `printWith(html, pageCss, gotowe)` (druk przez `window.print()`).
   - `toast`, `esc`, `loadImg`, `slug`, `liczba`, `seg`, `segUstaw`, `wypelnij`, `MOTYWY`, `motyw`, `motywySeg`, `fonty()` (Bodoni Moda i Jost), `fitLine`, `SZERYF`, `BEZSZERYF`, `pokaz(t)` (zakładka, zdarzenie `nz-zakladka`), `aktywna()`, `start()`, `napisStrefy`.
 - Color Thief (`vendor/color-thief-3.5.0`): `ColorThief.getPaletteSync(imageData, {colorCount, quality, colorSpace:'oklch'})` i `getSwatchesSync`, zawsze za sprawdzeniem; bez biblioteki działa własny k-means.

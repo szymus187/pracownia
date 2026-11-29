@@ -70,11 +70,11 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
 </head>
 <body>
 <div class="wrap szeroko">
-  <header class="naglowek">
-    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+  <header class="pasek">
+    <a class="wroc" href="./">Pracownia</a>
     <h1>Moodboard</h1>
-    <p class="lead">Układaj zdjęcia, notatki, próbki kolorów i tkanin palcem albo Pencilem. Dostaniesz plik PNG do druku na A3 i paletę z tablicy.</p>
   </header>
+  <p class="wstep" data-wstep="moodboard">Układaj zdjęcia, notatki, próbki kolorów i tkanin palcem albo Pencilem. Dostaniesz plik PNG do druku na A3 i paletę z tablicy.</p>
 
   <section class="card" aria-labelledby="hTablice">
     <h3 id="hTablice" style="margin-top:0">Twoje tablice</h3>
@@ -1084,6 +1084,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
   start();
 })();
 </script>
+<script src="arkusz.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>

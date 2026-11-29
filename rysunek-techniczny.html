@@ -60,11 +60,11 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="naglowek">
-    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+  <header class="pasek">
+    <a class="wroc" href="./">Pracownia</a>
     <h1>Kreator rysunku technicznego</h1>
-    <p class="lead">Złóż rysunek techniczny (płaski) z części: krój, dekolt, rękaw, zapięcie i detale. Dostaniesz przód i tył w SVG z warstwami, PNG 300 dpi i kartę techniczną A4.</p>
   </header>
+  <p class="wstep" data-wstep="rysunek-techniczny">Złóż rysunek techniczny (płaski) z części: krój, dekolt, rękaw, zapięcie i detale. Dostaniesz przód i tył w SVG z warstwami, PNG 300 dpi i kartę techniczną A4.</p>
 
   <div class="uklad">
     <aside class="card panel" aria-label="Części rysunku">
@@ -584,6 +584,7 @@
   if (zHasha) { zapisz(); toast('Otworzono rysunek z Teczki'); }
 })();
 </script>
+<script src="arkusz.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>

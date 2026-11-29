@@ -25,13 +25,15 @@ Pierwowzór to **arkusz wykrojów**: biały papier z siatką kropek, wszystkie l
 </head>
 <body>
 <div class="wrap">
-  <header class="naglowek">
-    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+  <header class="pasek">
+    <a class="wroc" href="./">Pracownia</a>
     <h1>Nazwa narzędzia</h1>
-    <p class="lead">Jedno lub dwa zdania: co tu zrobisz i co dostaniesz.</p>
+    <div class="pasek-akcje">…</div>   <!-- opcjonalnie: eksport, patrz „Pasek eksportu i menu” -->
   </header>
+  <p class="wstep" data-wstep="nazwa-pliku">Jedno lub dwa zdania: co tu zrobisz i co dostaniesz.</p>
   …
 </div>
+<script src="arkusz.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>
@@ -42,7 +44,7 @@ Meta `Content-Security-Policy` zaraz po `charset` jest obowiązkowa: nie pozwala
 
 Druga linia skryptu pokazuje „Jest nowa wersja Pracowni. Odśwież”, gdy nowy service worker przejmie otwartą stronę (wtedy strona ma stary HTML, a pamięć nowe pliki). Kopiuj obie.
 
-Od 900 px powrót i tytuł stoją w jednym wierszu, wstęp pod nimi, a pod całym nagłówkiem biegnie różowa linia. Praca zaczyna się ok. 150 px od góry. Lead ma najwyżej dwa wiersze.
+Pasek ma 56 px i przykleja się do górnej krawędzi; praca zaczyna się zaraz pod nim. Notka `.wstep` widać tylko do pierwszego „Rozumiem” i ma najwyżej dwa wiersze przy 1180 px. Podgląd (płótno, rysunek, wynik) w żadnej orientacji nie zaczyna się niżej niż 200 px od góry strony. `arkusz.js` ładuje każda strona poza `index.html`, przed linią rejestracji service workera.
 
 Każdą nową stronę i każdy nowy plik (także z `vendor/`) dopisz do listy `PLIKI` w `sw.js` i podbij `WERSJA`. Nową stronę dopisz też jako wiersz spisu na `index.html` (patrz „Ekran startowy”).
 
@@ -85,12 +87,25 @@ Jedna rodzina, **Sofia Sans** (Lettersoup, SIL OFL 1.1, `fonty/OFL-SofiaSans.txt
 | `--waski` | Sofia Sans Condensed 700 | `h2`, zakładki, nazwy narzędzi w spisie i na kaflach, puste stany |
 | `--bezszeryf` | Sofia Sans 400–700 | tekst, pola, przyciski, etykiety |
 
-Skala (px): `--t-xs` 13 · `--t-s` 15 · `--t-m` 17 (tekst) · `--t-l` 19 (lead, zakładki) · `--t-xl` 24 · `--t-2xl` 30 (`h2`) · `--t-3xl` 52–84 (`h1`) · `--t-hero` 96–150.
+Jedna skala dla całej Pracowni:
 
-- `h1`: różowy, Extra Condensed 800, interlinia 0,85. Cały tytuł jednym krojem i kolorem.
-- `h2`: Condensed 700, czarny, nad nim czarna linia 2 px.
-- `h3` i etykiety pól: Sofia Sans 700.
-- Wąskie kroje nie mają kursywy. Stara reguła `italic … var(--szeryf)` daje prosty krój (tak jest zadeklarowane w `@font-face`), nie sztuczne pochylenie.
+| Token | px | Do czego |
+|---|---|---|
+| `--t-xs` | 14 | podpowiedzi pod polami, podpisy, stopka, liczby miarki. **Najmniejszy tekst w interfejsie** |
+| `--t-s` | 15 | przyciski `.mala`, tabele, `.male`, `.seg` |
+| `--t-m` | 17 | tekst, przyciski, `h3` (sekcja panelu), notka `.wstep` |
+| `--t-l` | 19 | zakładki |
+| `--t-xl` | 24 | nazwa na kaflu, tytuł pustego stanu |
+| `--t-2xl` | 30 | `h2` (sekcja treści) |
+| `--t-pasek` | 36 | `h1` w pasku narzędzia (30 poniżej 700 px) |
+| `--t-3xl` | 52–84 | tylko `index.html`: znak i nazwy główne |
+| `.wynik` | 40–60 | duża liczba wyniku |
+
+- `h1` jest jeden na stronę i stoi w pasku: różowy, Extra Condensed 800, cały tytuł jednym krojem i kolorem. Tytuł w pasku jest równy nazwie wiersza w spisie.
+- Sekcja treści to `h2` 30/700 Condensed z czarną linią 2 px nad nim. Sekcja w panelu ustawień to `h3` 17/700 Sofia Sans. Nie ma `h2` 24 px ani `h3` 15 i 19 px.
+- Grubości: 400, 600, 700, 800. Extra Condensed tylko 800, Condensed tylko 700.
+- Żadnego `font-size` poniżej 14 px w stylach stron. Wyjątki: treść wewnątrz płócien i podglądów (to praca użytkowniczki) i makiety cudzych aplikacji w `instalacja.html`.
+- Wąskie kroje nie mają kursywy i nie piszemy `italic`. Liczba albo cena to `.wynik` lub `font:800 … var(--szeryf)`, etykieta („Look 1”, numer dnia) to `font:700 … var(--waski)`. (Alias `@font-face` z `font-style:italic` zostaje tylko do czasu, aż żadna strona nie ma już `italic`.)
 - Eksport PNG rysowany na płótnie (karty w `kolory.html` i `wyzwanie.html`, lineup w `kolekcja.html`, opisy na moodboardzie) też jest w Sofia Sans: przed rysowaniem załaduj pliki z `fonty/` przez `FontFace`, inaczej Safari narysuje krój zastępczy. Bodoni Moda i Jost zostają w `fonty/` wyłącznie jako kroje do wyboru dla napisów użytkownika na moodboardzie. W interfejsie ich nie używaj.
 - `drawImage` z wycinkiem źródła (9 argumentów): przytnij wycinek do `[0, szerokość] × [0, wysokość]` obrazu i tak samo przytnij cel. WebKit nie rysuje nic, gdy wycinek choć o ułamek piksela wychodzi poza obraz (Chromium przycina sam). Wzór: `rysujWycinek` w `portfolio.html`.
 
@@ -100,22 +115,98 @@ Skala (px): `--t-xs` 13 · `--t-s` 15 · `--t-m` 17 (tekst) · `--t-l` 19 (lead,
 - Promienie `--r-s`, `--r-m`, `--r-l`, `--r-pill` mają wartość 0. Wszystko jest prostokątne.
 - Linie: 1,5 px (`--linia`) dla ramek i podziałów, 2 px czarna nad `h2` i kartą, 1 px różowa między wierszami tabel.
 - Ruch: brak ruchu samoczynnego. Hover zmienia tło od razu (`--ruch-szybki` 60 ms), przyciski odwracają kolory. Przy `prefers-reduced-motion` wszystko się wyłącza samo.
-- Cel dotyku: `--dotyk` 44 px minimum. Przyciski mają 48 px.
+- **Hover tylko pod `@media (hover:hover)`.** Na iPadzie palcem `:hover` zostaje na dotkniętym przycisku do następnego dotknięcia (różowy przycisk w spoczynku). Dotyk widzi `:active`, osobną regułę poza zapytaniem. Dotyczy `pracownia.css` i każdego `<style>` strony.
+- Cel dotyku: `--dotyk` 44 px minimum. Wysokości przycisków są dwie: 48 (`.btn`) i 44 (`.btn.mala`, `.seg`, przyciski w pasku). Pole wyboru i radio w `<label>` mają całą etykietę jako cel 44 px (robi to CSS).
 
 ## Komponenty
 
-### Nagłówek strony i powrót
-`<header class="naglowek">` z `.top > a.wroc`, potem `h1` i `p.lead`. Powrót to pogrubiony tekst z różowym podkreśleniem i strzałką rysowaną w CSS, bez tła i pigułki.
+### Pasek narzędzia
+```html
+<header class="pasek">
+  <a class="wroc" href="./">Pracownia</a>
+  <h1>Formy</h1>
+  <p class="pasek-stan">Spódnica ołówkowa, EU 38</p>   <!-- opcjonalnie: Arkusz.stan('…') -->
+  <div class="pasek-akcje">…</div>                     <!-- opcjonalnie: eksport -->
+</header>
+```
+Jeden niski pasek na każdej stronie poza ekranem startowym: 56 px, przyklejony do górnej krawędzi (pod zegarem w trybie aplikacji też jest papier), tło i różowa linia na całą szerokość okna. Powrót to pogrubiony tekst z różowym podkreśleniem i strzałką rysowaną w CSS; tytuł oddziela od niego pionowa różowa kreska. Pasek nigdy się nie zawija: gdy brakuje miejsca, najpierw znika stan (poniżej 1000 px), potem „Więcej formatów” skraca się do „Więcej” (poniżej 900 px), na końcu tytuł dostaje wielokropek. Poniżej 700 px (Split View, telefon) `.pasek-akcje` schodzi do paska przy dolnej krawędzi; to ten sam DOM. Strony z własną nawigacją w środku (gra, lekcja) używają tego samego paska, a `a.wroc` prowadzi wtedy do listy. Gdy strona chowa pasek (`hidden`), notka znika razem z nim.
+
+### Notka pierwszego uruchomienia
+```html
+<p class="wstep" data-wstep="formy">Wybierz model, wpisz wymiary i wyślij formę na A4.</p>
+```
+Stoi zaraz pod paskiem i wisi pod jego linią (blady róż, różowa krawędź z lewej, tekst 17 px). `arkusz.js` dopisuje „Rozumiem”; dotknięcie zapisuje `{id: czas}` w `pracownia-wstepy` i chowa notkę na stałe. „O tym narzędziu” pokazuje ją znowu: ostatnia pozycja menu w pasku albo cichy przycisk w stopce. Jedno lub dwa zdania, najwyżej dwa wiersze przy 1180 px. Bez JS to zwykły akapit.
+
+### Pasek eksportu i menu
+```html
+<div class="pasek-akcje">
+  <button class="btn mala" type="button" data-wyslij>Wyślij PDF na A4</button>
+  <details class="menu">
+    <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
+    <div class="menu-lista">
+      <button type="button" data-wyslij>Wyślij PDF w jednym arkuszu</button>
+      <button type="button" data-wyslij>Wyślij SVG</button>
+      <button type="button">Drukuj</button>
+      <p>W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+    </div>
+  </details>
+</div>
+```
+Eksport mieszka w pasku, nie na dnie kolumny. W pasku jest dokładnie jeden przycisk z najczęstszym plikiem i najwyżej jedno menu. Pozostałe formaty, druk i „Otwórz Procreate” są w menu. Pozycje menu mają 48 px, tekst do lewej, różową linię 1 px między sobą, bez cienia. `arkusz.js` zamyka menu po wyborze, po dotknięciu poza nim i po Escape; „O tym narzędziu” dopisuje sam na końcu menu w pasku. To samo `details.menu` „Więcej” służy przy wierszach (look, strona portfolio) zamiast rzędu cichych linków. Menu dorysowane skryptem: `Arkusz.menu(el)`.
+
+Przycisk leżący **na** białym podglądzie (np. „Pełny podgląd”) ma klasę `.na-podgladzie`: biel, czarny tekst i ramka w obu trybach.
+
+### Potwierdzenie i pytanie w miejscu
+```js
+if (!await Arkusz.potwierdz(btn, {pytanie: 'Usunąć kolekcję „Kreda i jedwab”?', tak: 'Usuń kolekcję'})) return;
+const nazwa = await Arkusz.zapytaj(btn, {pytanie: 'Nazwa tablicy', wartosc: t.nazwa});   // null = Anuluj
+Arkusz.pokazTekst(btn, {opis: 'Link do tego wzoru', tekst: url});                          // pole z „Kopiuj”
+```
+Zamiast `confirm()`, `prompt()` i `alert()`. Zaraz za kotwicą (przycisk albo wiersz; w rzędzie przycisków: pod rzędem) pojawia się `div.uwaga.potwierdz[role=alertdialog]`: pytanie, czarny przycisk z nazwą czynności („Usuń kolekcję”, nigdy „OK” ani „Tak”) i `.alt` „Zostaw”. Czarny jest tylko przycisk czynności. Fokus na „Zostaw”, Escape = „Zostaw”, otwarte jest jedno, kotwica jest na ten czas wyłączona, po zamknięciu fokus wraca na nią. Tekst pytania idzie przez `textContent` (nazwy pochodzą od użytkowniczki i z kopii).
+
+### Podgląd i scena
+```html
+<div class="uklad">                <!-- .uklad.prawy: praca | 300 px; .uklad.trzy: 200 | praca | 280 -->
+  <div class="panel">ustawienia</div>
+  <div class="scena"><div class="podglad"><canvas …></canvas></div></div>
+</div>
+```
+`.scena` to komórka podglądu, bezpośrednie dziecko `.uklad`. Od 900 px przykleja się pod paskiem i nie jest wyższa niż ekran. Poniżej 900 px staje się pierwsza, przyklejona pod paskiem, najwyżej 46% wysokości ekranu, z różową linią pod spodem. **W pionie zawsze najpierw podgląd, potem ustawienia**; podgląd nie zaczyna się niżej niż 200 px od góry (pasek narzędzi płótna wlicza się w te 200 px). `.scena > .podglad` to ramka płótna: biała w obu trybach, różowa linia, bez promienia.
+
+### Próbka koloru
+`<button class="kolor" type="button" style="background:#722F37" aria-label="Wino" aria-pressed="false"></button>`: kwadrat 44 × 44, ramka `--nitka-mocna`, bez promienia. Zaznaczona (`aria-pressed="true"`, `.on`): czarny obrys 2 px z odstępem. Działa na `button`, `a`, `label` i `i` (próbka do oglądania).
+
+### Suwak z krokami
+```html
+<div class="suwak-krok">
+  <button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Mniej"></button>
+  <input type="range" min="0" max="360" step="1">
+  <button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Więcej"></button>
+</div>
+```
+Tam, gdzie liczy się dokładność (obrót, rozmiar, siła, odstęp liter, kadr). Krok o `step` w dół i w górę, z `input` i `change`; obsługuje `arkusz.js` (dorysowane później: `Arkusz.kroki(el)`).
+
+### Kwadrat (usuń wiersz)
+`<button class="btn alt kwadrat" type="button" aria-label="Usuń tkaninę"></button>`: 44 × 44, pusty przycisk rysuje × w CSS. Zastępuje okrągłe „×” i `.x`.
+
+### Znaczek stanu
+`<span class="znaczek">nowe</span>`: ramka 1,5 px, 14/700, wysokość 24 px. `.znaczek.ok` (zieleń, „opanowane”), `.znaczek.nowe` (tło `--tiul`).
+
+### Cele dotyku: drobne
+- `.lista-linkow a`: każdy link na liście (źródła) jest wierszem 44 px.
+- `.cel`: narzędzie pomocnicze, co najmniej 44 × 44, zawartość na środku; `td.cel > label` dla samotnego pola wyboru w tabeli.
 
 ### Przyciski
 ```html
-<button class="btn">Pobierz PNG</button>             <!-- główny: czarny, jeden na grupę -->
-<button class="btn alt">Pobierz SVG</button>         <!-- drugorzędny: czarna ramka (też .ghost, .secondary) -->
-<button class="btn cichy">Wyczyść</button>           <!-- tekstowy z różowym podkreśleniem (też .quiet) -->
-<button class="btn mala">…</button>                  <!-- mniejszy, 44 px -->
-<div class="przyciski">…</div>                       <!-- rząd przycisków -->
+<button class="btn" data-wyslij>Wyślij PNG</button>   <!-- główny: czarny, jeden w kadrze -->
+<button class="btn alt">Zapisz paletę</button>        <!-- drugorzędny: czarna ramka -->
+<button class="btn cichy">Wyczyść</button>            <!-- tekstowy z różowym podkreśleniem -->
+<button class="btn mala">…</button>                   <!-- mniejszy, 44 px -->
+<div class="przyciski">…</div>                        <!-- rząd przycisków -->
 ```
-Hover przycisku głównego: tło w `--roz-linia`, tekst czarny. Hover `.alt`: tło `--tiul`. Wyłączony: atrybut `disabled` (krycie 40%). Przycisk nigdy nie jest różowy w spoczynku.
+Hover (tylko mysz, `@media (hover:hover)`) i `:active` (dotyk): główny dostaje tło `--roz-linia` i czarny tekst, `.alt` i `.cichy` tło `--tiul`. Wyłączony: atrybut `disabled` (krycie 40%). Przycisk nigdy nie jest różowy w spoczynku. Stare nazwy `.ghost`, `.secondary` (= `.alt`), `.quiet` (= `.cichy`), `.primary` działają do Zamknięcia; w nowym kodzie ich nie pisz.
+
+**Jeden czarny przycisk w kadrze.** Gdy strona kończy się plikiem (Sylwetka, Wzory, Rysunek techniczny, Formy, Moodboard, Metki, Portfolio, Skan, Druk wykroju, Układ), czarny jest eksport w pasku, a wszystko niżej to `.alt` albo `.cichy`. Gdy główną czynnością jest dopisywanie (Kalendarz „Dodaj termin”, Plan kolekcji „Dodaj look”, Wymiary, Wycena, Pakiet), czarny zostaje ten przycisk, a eksport w pasku jest `.btn.alt.mala`. W otwartym potwierdzeniu czarny jest tylko przycisk czynności.
 
 ### Pola
 `input[type=text|number|search|email|url|date]`, `select`, `textarea` są ostylowane globalnie: czarna ramka 1,5 px, białe tło, liczby tabelaryczne. Fokus: ramka i obwódka w `--fuksja`.
@@ -152,7 +243,7 @@ Przerywana różowa ramka jak linia cięcia na wykroju.
 <label class="drop">Dotknij, aby wybrać zdjęcie<small>PNG lub JPG, zostaje na iPadzie</small>
   <input type="file" accept="image/*"></label>
 ```
-Podczas przeciągania dodaj klasę `.nad` (albo `.over`), tło zmienia się na `--tiul`.
+Podczas przeciągania dodaj klasę `.nad` (stare `.over` działa do Zamknięcia), tło zmienia się na `--tiul`.
 
 ### Zakładki
 Zwykły tekst Condensed 19 px, pod całością różowa linia. Aktywna zakładka stoi na żółtej kredzie. To jedyne użycie żółci na stronie narzędzia.
@@ -190,16 +281,45 @@ Pasek postępu to miarka: czarna linia u góry, kreska co działkę, dłuższa c
 ```html
 <div class="pusto"><strong>Tu pojawi się paleta</strong>Najpierw wybierz zdjęcie.</div>
 ```
-(`.empty` działa tak samo.) Przerywana różowa ramka. Pusty stan mówi, co zrobić, a nie że czegoś brakuje.
+(`.empty` działa tak samo do Zamknięcia.) Przerywana różowa ramka. Pusty stan mówi, co zrobić, a nie że czegoś brakuje.
+
+**Pusty wynik szukania** (filtr, szukanie): zawsze ten sam blok, nigdy po swojemu ani wcale:
+```html
+<div class="pusto"><strong>Nic nie pasuje</strong>Zmień słowo albo pokaż całą listę.
+  <button class="btn alt mala" type="button">Pokaż wszystko</button></div>
+```
 
 ### Komunikat (toast)
 ```html
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 ```
-Czarny prostokąt. Pokaż klasą `.on` (albo `.show`), schowaj po ok. 2 s. Tekst nazywa wynik tym samym słowem co przycisk: „Pobierz PNG” → „Pobrano PNG”.
+Czarny prostokąt. Pokaż klasą `.on` (stare `.show`, `.pokaz` do Zamknięcia), schowaj po ok. 2 s. Po wysyłce tekst daje `Aplikacje.komunikat(wynik, 'PNG')`: „Wysłano PNG”, „Pobrano PNG. Jest w Plikach, w folderze Pobrane.”, a po anulowaniu arkusza nic.
 
 ### Tabele, drobne
 `table` ostylowane globalnie: nagłówek 700 z czarną linią 2 px, wiersze rozdzielone różową linią 1 px, liczby tabelaryczne (`td.liczba` wyrównuje do prawej). Tabela nie stoi w karcie. `.male`: drobny tekst drugorzędny. `.wynik`: duża liczba Extra Condensed. `.ukryj`: ukrycie. `.sr`: tylko dla czytnika ekranu.
+
+### Stare nazwy (działają do Zamknięcia przejścia „układ”)
+
+Strony sprzed paska mogą jeszcze mieć stare klasy; `pracownia.css` trzyma je jako aliasy. Przy każdym dotknięciu reguły zamień na nową nazwę, w nowym kodzie pisz tylko nowe.
+
+| Stare | Nowe |
+|---|---|
+| `header.naglowek > .top > a.wroc`, `h1`, `p.lead` | `header.pasek > a.wroc + h1 (+ p.pasek-stan + .pasek-akcje)`, pod nim `p.wstep[data-wstep]` |
+| `header.ph` (Sylwetka), `#panel > h1` (Wzory), `.gra-pasek` (Gry) | `header.pasek` |
+| eksport w karcie na końcu kolumny, `.eksport` | `.pasek-akcje` z jednym przyciskiem i `details.menu` |
+| „Pobierz/Zapisz/Udostępnij/Eksportuj X” | „Wyślij X” + `data-wyslij` |
+| własny toast po wysyłce | `toast(Aplikacje.komunikat(wynik, 'PNG'))` |
+| własne `<a download>`, własne `navigator.share` | `Aplikacje.wyslijPlik` / `przyciskWysylki` |
+| `confirm()`, własne bloki `.potwierdz`; `prompt()` | `Arkusz.potwierdz`; `Arkusz.zapytaj`, `Arkusz.pokazTekst` |
+| rząd 3–5 cichych linków przy elemencie | jeden `details.menu` „Więcej” |
+| `.x`, okrągłe „×” | `.btn.kwadrat` |
+| okrągłe i 40-pikselowe próbki | `.kolor` |
+| chipy filtrów | `.seg` |
+| własna ramka i własne przyklejanie podglądu | `.scena > .podglad` w `.uklad` |
+| `.btn.ghost`, `.secondary`; `.quiet`; `.primary`; `.empty`; `.toast.show`, `.pokaz`; `.drop.over` | `.alt`; `.cichy`; `.btn`; `.pusto`; `.on`; `.nad` |
+| `--bg`, `--ink`, `--rose`, `--line`, `--card`, `--muted`, `--accent`, `--panel`, `--serif`, `--sans`, `--shadow`, `--cien-*`, `--r-*`, `--satyna-jasna` | tokeny z tabeli „Kolor” i „Krój pisma” |
+
+Uwaga na kolizje nazw do czasu pakietów stron: Kalendarz i Kolory mają jeszcze własną klasę `.pasek` (system pisze `header.pasek`), Gry i Ilustracja własne `.wstep` (system pisze `.wstep[data-wstep]`), Gry i Wzory własne `span.kolor`/`div.kolor` (system: `button|a|label|i.kolor`), Gry, Moodboard i Skan własne `.scena` (system: `.uklad > .scena`).
 
 ## Ekran startowy
 
@@ -268,14 +388,58 @@ Nie:
 - Żadnego ruchu samoczynnego i animacji wejścia.
 - Żadnych zewnętrznych zasobów w czasie działania (fonty, skrypty, obrazy). Wszystko lokalnie i w `sw.js`.
 - Żadnych imion ani danych osobowych w plikach (repozytorium jest publiczne).
+- Żadnych okien systemowych `confirm()`, `prompt()`, `alert()`: zawsze `Arkusz.potwierdz`, `Arkusz.zapytaj`, `Arkusz.pokazTekst`.
+- Żadnego „Pobierz …” wpisanego na stałe w przycisku: przycisk mówi „Wyślij …” z `data-wyslij`, a `Aplikacje.etykiety()` sam zmienia go na „Pobierz …” tam, gdzie nie ma arkusza udostępniania.
+- Żadnego `:hover` poza `@media (hover:hover)`, żadnego tekstu poniżej 14 px.
 
 ## Teksty
 
 - Po polsku, zdania od wielkiej litery, bez wielkich liter w środku („Tabela rozmiarów”, nie „Tabela Rozmiarów”).
-- Zwykłe czasowniki w trybie rozkazującym na przyciskach: „Pobierz PNG”, „Dodaj rysunek”, „Wyczyść postęp”. Nie „Zatwierdź”, nie „OK”.
+- Zwykłe czasowniki w trybie rozkazującym na przyciskach: „Wyślij PNG”, „Dodaj rysunek”, „Wyczyść postęp”. Nie „Zatwierdź”, nie „OK”.
 - Ta sama czynność ma tę samą nazwę wszędzie: przycisk, komunikat, podpowiedź.
+
+### Czasowniki dla plików
+
+| Czynność | Czasownik | Mechanizm | Komunikat |
+|---|---|---|---|
+| plik wychodzi z Pracowni (arkusz udostępniania; w nim także „Zachowaj w Plikach”) | **Wyślij** | `Aplikacje.wyslijPlik` (albo `przyciskWysylki`, gdy plik powstaje po `await`) | „Wysłano PNG”; po anulowaniu cisza |
+| to samo na komputerze bez arkusza | **Pobierz** (podmienia `Aplikacje.etykiety()`, nigdy na stałe) | ten sam przycisk | „Pobrano PNG. Jest w Plikach, w folderze Pobrane.” |
+| zapis wewnątrz Pracowni (paleta, rysunek, profil, tablica) | **Zapisz** | localStorage, IndexedDB | „Zapisano paletę” |
+| schowek | **Kopiuj** | `navigator.clipboard` | „Skopiowano kod” |
+| druk | **Drukuj** | `window.print()` | bez komunikatu |
+| ponowna wysyłka z Teczki | **Wyślij jeszcze raz** | `wyslijPlik` | „Wysłano …” |
+
+Zakazane na przyciskach: „Eksportuj”, „Udostępnij”, „Zapisz PNG/PDF/CSV/ZIP” (plik to nie zapis), „Pobierz …” wpisane na stałe, „Do Procreate” bez czasownika, „Zapisz w Plikach” jako osobny przycisk (to pozycja w arkuszu).
+
+Napis według celu: „Wyślij” + co + format albo „Wyślij do” + aplikacja, gdy plik otwiera tylko ona.
+
+| Cel | Napis | Plik |
+|---|---|---|
+| obraz | „Wyślij PNG”, „Wyślij SVG” | `.png`, `.svg` |
+| Procreate, warstwy | „Wyślij PSD do Procreate” | `.psd` |
+| Procreate, paleta | „Wyślij paletę do Procreate” | `.swatches` |
+| Procreate, pędzle (Pakiet) | „Wyślij do Procreate” | `.brushset`, `.brush` |
+| Affinity, Photoshop, paleta | „Wyślij paletę ASE” | `.ase` |
+| druk w domu | „Wyślij PDF na A4” | `.pdf` |
+| drukarnia, ploter | „Wyślij PDF w jednym arkuszu” | `.pdf` |
+| Goodnotes (Pakiet) | „Wyślij do Goodnotes” | `.pdf` |
+| Kalendarz iPada | „Wyślij do Kalendarza” | `.ics` |
+| arkusz kalkulacyjny | „Wyślij CSV” | `.csv` |
+| wiele plików | „Wyślij ZIP” | `.zip` |
+| kopia zapasowa | „Zrób kopię” (jedyny wyjątek, tylko `kopia.html`) | `.zip` |
+| plik robiony po `await` | krok 1 ten sam napis, w trakcie „Przygotowuję…”, krok 2 „Wyślij gotowy PNG” | jak wyżej |
+
+Objaśnienie „W oknie wybierz aplikację albo Zachowaj w Plikach.” raz na stronę: w menu „Więcej formatów” albo w notce `.wstep`, nie pod każdym przyciskiem.
+
+### Słownik nazw
+
+- Narzędzia nazywamy jak w spisie: „Sylwetka”, „Wzory”, „Rysunek techniczny”, „Formy”, „Wymiary” (nie „Pomiary”), „Kolory”, „Metki”, „Pakiet na iPada”, „Druk wykroju na A4”.
+- „Lineup” to plansza looków kolekcji; „tablica” to jeden moodboard.
+- „Forma” to konstrukcja z wymiarów (Formy), „wzór” to deseń tkaniny (Wzory), „wykrój” to gotowy plik do druku i krojenia (Druk wykroju). „Tkanina” obejmuje też dzianiny.
+- „Zapisane” to lista rzeczy zapisanych w Pracowni (palety, rysunki).
+- Na dotyk mówimy „Dotknij”, nigdy „Stuknij” ani „Kliknij”.
 - Opis narzędzia w spisie: jedno zdanie, rzeczowo, co dostaniesz. Bez sloganów.
-- Lead pod tytułem: co zrobisz i co dostaniesz, jedno lub dwa zdania.
+- Notka `.wstep` pod paskiem: co zrobisz i co dostaniesz, jedno lub dwa zdania, najwyżej dwa wiersze przy 1180 px.
 - Błąd mówi, co się stało i jak to naprawić: „Ten plik to nie obraz. Wybierz PNG albo JPG.” Bez przepraszania.
 - Pusty stan zaprasza do działania: „Najpierw wybierz zdjęcie.”
 - Zwracamy się na „ty”, rzeczowo, bez wykrzykników.

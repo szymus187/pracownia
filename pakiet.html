@@ -44,11 +44,11 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="naglowek">
-    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+  <header class="pasek">
+    <a class="wroc" href="./">Pracownia</a>
     <h1>Pakiet</h1>
-    <p class="lead">Pędzle, palety, szablony PSD i ściągi PDF prosto na iPada, bez kabla. Stuknij przycisk, a w oknie wybierz aplikację.</p>
   </header>
+  <p class="wstep" data-wstep="pakiet">Pędzle, palety, szablony PSD i ściągi PDF prosto na iPada, bez kabla. Stuknij przycisk, a w oknie wybierz aplikację.</p>
 
   <p class="podsumowanie" id="podsumowanie" role="status">Wczytuję listę plików.</p>
 
@@ -365,6 +365,7 @@
   addEventListener("storage", (e) => { if (e.key === Pakiet.KLUCZ) odswiezWszystko(); });
 })();
 </script>
+<script src="arkusz.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>

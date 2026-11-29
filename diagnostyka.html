@@ -74,11 +74,11 @@ td.wart{overflow-wrap:anywhere}
 </head>
 <body>
 <div class="wrap">
-  <header class="naglowek">
-    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+  <header class="pasek">
+    <a class="wroc" href="./">Pracownia</a>
     <h1>Diagnostyka</h1>
-    <p class="lead">Sprawdza, co działa na tym iPadzie, i składa raport do wysłania w wiadomości. Nic nie wychodzi z iPada, dopóki sama go nie wyślesz.</p>
   </header>
+  <p class="wstep" data-wstep="diagnostyka">Sprawdza, co działa na tym iPadzie, i składa raport do wysłania w wiadomości. Nic nie wychodzi z iPada, dopóki sama go nie wyślesz.</p>
 
   <div class="uklad">
     <div class="panel">
@@ -141,6 +141,7 @@ td.wart{overflow-wrap:anywhere}
 document.getElementById('tasma').style.setProperty('--dzialki', Diagnostyka.TESTY.length + 1);
 Diagnostyka.strona();
 </script>
+<script src="arkusz.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>

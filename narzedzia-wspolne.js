@@ -33,14 +33,24 @@
     a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 30000);
   }
-  /* Zapis pliku. Blob MUSI być gotowy przed kliknięciem (Safari: share() tylko w oknie aktywacji).
-     Kanał: Aplikacje.wyslij (arkusz udostępniania iOS, inaczej pobranie); zapas: własne pobranie. */
+  /* Wysłanie pliku. Blob MUSI być gotowy przed dotknięciem (Safari: share() tylko w oknie aktywacji).
+     Kanał: Aplikacje.wyslijPlik (arkusz udostępniania, inaczej pobranie; plik trafia do Teczki i daje punkty
+     strony, na której działa moduł: na stronie-gospodarzu to jej narzędzie). Toast: Aplikacje.komunikat,
+     po anulowaniu cisza. `komunikat` to stary napis „Pobrano X”: z niego bierze się samo „X”. */
   async function saveFile(blob, name, komunikat) {
+    const co = String(komunikat || 'plik').replace(/^(Pobrano|Wysłano|Zapisano)\s+/i, '');
+    if (g.Aplikacje && g.Aplikacje.wyslijPlik) {
+      const meta = {};
+      if (opcjeStartu.narzedzie) meta.narzedzie = opcjeStartu.narzedzie;
+      if (opcjeStartu.wznow) meta.wznow = opcjeStartu.wznow;
+      let wynik = 'pobrano';
+      try { wynik = await g.Aplikacje.wyslijPlik(blob, name, meta); } catch (e) { saveBlob(blob, name); }
+      const t = g.Aplikacje.komunikat ? g.Aplikacje.komunikat(wynik, co) : '';
+      if (t) toast(t);
+      return;
+    }
     let arkusz = false;
-    if (g.Aplikacje && g.Aplikacje.wyslij) {
-      try { arkusz = await g.Aplikacje.wyslij(blob, name); } catch (e) { saveBlob(blob, name); }
-      if (arkusz && g.Aplikacje.ostatniWynik === 'anulowano') return;   // zamknięte okno udostępniania: cisza
-    } else {
+    {
       const file = new File([blob], name, { type: blob.type || 'application/octet-stream' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file], title: name }); arkusz = true; }
@@ -86,10 +96,10 @@
   /* ---------- motywy plansz (wspólne dla palety i kolekcji) ----------
      Wartości na sztywno, bo plansza ma wyglądać tak samo w trybie jasnym i ciemnym. */
   const MOTYWY = [
-    { id: 'biel', nazwa: 'Białe', tlo: '#FFFFFF', tekst: '#2B0D1E', tekst2: '#74495E', akcent: '#B0125B' },   // tekst = --atrament, akcent = --fuksja (jasne)
-    { id: 'papier', nazwa: 'Różowy papier', tlo: '#FBEEF2', tekst: '#2B0D1E', tekst2: '#74495E', akcent: '#B0125B' }, // tlo = --papier (jasny)
-    { id: 'tiul', nazwa: 'Tiul', tlo: '#F6D9E3', tekst: '#2B0D1E', tekst2: '#74495E', akcent: '#B0125B' },    // tlo = --tiul (jasny)
-    { id: 'aksamit', nazwa: 'Aksamit', tlo: '#1C0812', tekst: '#FBE6EE', tekst2: '#D3A5B8', akcent: '#FF7EB3' }, // ciemne --papier, --atrament, --atrament-2, --fuksja
+    { id: 'biel', nazwa: 'Białe', tlo: '#FFFFFF', tekst: '#141414', tekst2: '#5B5B5B', akcent: '#D6006E' },   // --atrament, --atrament-2, --fuksja (jasne)
+    { id: 'papier', nazwa: 'Różowy papier', tlo: '#FBEEF2', tekst: '#141414', tekst2: '#5B5B5B', akcent: '#D6006E' }, // blady róż papieru
+    { id: 'tiul', nazwa: 'Tiul', tlo: '#FFE1EF', tekst: '#141414', tekst2: '#5B5B5B', akcent: '#D6006E' },    // tlo = --tiul (jasny)
+    { id: 'aksamit', nazwa: 'Aksamit', tlo: '#15161B', tekst: '#F4F4F4', tekst2: '#A9AAB3', akcent: '#FF5CA8' }, // ciemne --papier, --atrament, --atrament-2, --fuksja
     { id: 'wlasne', nazwa: 'Własne', tlo: null }
   ];
   function motyw(id, wlasny) {
@@ -130,6 +140,8 @@
   }
 
   /* ---------- zakładki ---------- */
+  // opcjeStartu.tylko: moduł działa jako gość jednej zakładki na stronie-gospodarzu (PLAN-UKLAD.md 3.2)
+  let opcjeStartu = {};
   const PLIKI = {};   // id zakładki → funkcja(files) dla przeciągnij / wklej
   const ZAKLADKI = ['wzor', 'paleta', 'kalk', 'rozm', 'kol'];
   function pokaz(t, zapisz) {
@@ -141,7 +153,14 @@
     document.dispatchEvent(new CustomEvent('nz-zakladka', { detail: t }));
     return true;
   }
-  const aktywna = () => { const b = $('.tabs [aria-selected="true"]'); return b ? b.dataset.t : 'wzor'; };
+  const aktywna = () => {
+    if (opcjeStartu.tylko) return opcjeStartu.tylko;
+    const b = $('.tabs [aria-selected="true"]'); return b ? b.dataset.t : 'wzor';
+  };
+  // czy sekcja zakładki jest teraz widoczna (gość u gospodarza przyjmuje wklejone obrazy tylko wtedy)
+  const widoczna = t => { const s = document.getElementById(t); return !!(s && s.getClientRects().length); };
+  // gospodarz woła po pokazaniu swojej zakładki z gościem (odświeża podgląd jak dawne przełączenie zakładki)
+  function pokazany() { if (opcjeStartu.tylko) document.dispatchEvent(new CustomEvent('nz-zakladka', { detail: opcjeStartu.tylko })); }
 
   /* ---------- przeciągnij i upuść, wklej ---------- */
   const obrazy = list => [...(list || [])].filter(f => f && /^image\//.test(f.type));
@@ -158,12 +177,23 @@
       if (PLIKI[tab]) PLIKI[tab](f);
     });
   }
-  function start() {
-    $$('.tabs [role=tab]').forEach(b => b.addEventListener('click', () => pokaz(b.dataset.t, true)));
-    addEventListener('hashchange', () => pokaz(location.hash.slice(1), false));
-    const z = location.hash.slice(1);
-    if (!pokaz(z, false)) pokaz(store.get('tab', 'wzor'), false) || pokaz('wzor', false);
-    [['#patDrop', 'wzor'], ['#palDrop', 'paleta'], ['#kolDrop', 'kol']].forEach(([s, t]) => { const d = $(s); if (d) strefa(d, t); });
+  /* start()                                       narzedzia.html: pięć zakładek, hash, zapis nzp.tab
+     start({tylko: 'paleta', narzedzie?, wznow?})  gość jednej zakładki u gospodarza: bez paska zakładek, bez nzp.tab,
+       bez pisania do location.hash; wklejanie, suwaki i strefa pliku tylko w sekcji #<tylko>;
+       narzedzie i wznow idą do Teczki przy każdym saveFile. */
+  function start(opcje) {
+    opcjeStartu = Object.assign({}, opcje || {});
+    const tylko = ZAKLADKI.includes(opcjeStartu.tylko) ? opcjeStartu.tylko : null;
+    opcjeStartu.tylko = tylko;
+    const zakres = tylko ? document.getElementById(tylko) : document;
+    if (!zakres) return;
+    if (!tylko) {
+      $$('.tabs [role=tab]').forEach(b => b.addEventListener('click', () => pokaz(b.dataset.t, true)));
+      addEventListener('hashchange', () => pokaz(location.hash.slice(1), false));
+      const z = location.hash.slice(1);
+      if (!pokaz(z, false)) pokaz(store.get('tab', 'wzor'), false) || pokaz('wzor', false);
+    }
+    [['#patDrop', 'wzor'], ['#palDrop', 'paleta'], ['#kolDrop', 'kol']].forEach(([s, t]) => { const d = $(s); if (d && (!tylko || t === tylko)) strefa(d, t); });
     // upuszczenie obok strefy nie otwiera obrazu w przeglądarce
     addEventListener('dragover', e => e.preventDefault());
     addEventListener('drop', e => e.preventDefault());
@@ -172,12 +202,13 @@
       const f = g.Wklej ? g.Wklej.zZdarzenia(e) : obrazy(e.clipboardData && e.clipboardData.files);
       if (!f.length) return;          // zwykły tekst wkleja się do pól jak zawsze
       const t = aktywna();
+      if (tylko) { if (widoczna(tylko) && PLIKI[t]) { e.preventDefault(); PLIKI[t](f); } return; }
       if (!PLIKI[t]) { toast('Wklejony obraz trafia do podglądu wzoru, palety albo kolekcji. Otwórz jedną z tych zakładek.'); return; }
       e.preventDefault(); PLIKI[t](f);
     });
-    $$('input[type=range]').forEach(r => { wypelnij(r); r.addEventListener('input', () => wypelnij(r)); });
-    $$('.drop input[type=file]').forEach(inp => inp.addEventListener('change', () => {
-      const t = inp.closest('.sekcja').id, f = obrazy(inp.files);
+    [...zakres.querySelectorAll('input[type=range]')].forEach(r => { wypelnij(r); r.addEventListener('input', () => wypelnij(r)); });
+    [...zakres.querySelectorAll('.drop input[type=file]')].forEach(inp => inp.addEventListener('change', () => {
+      const sek = inp.closest('.sekcja'), t = tylko || (sek && sek.id), f = obrazy(inp.files);
       if (inp.files.length && !f.length) toast('Ten plik to nie obraz. Wybierz PNG albo JPG.');
       if (f.length && PLIKI[t]) PLIKI[t](f);
       inp.value = '';
@@ -187,5 +218,5 @@
   function napisStrefy(drop, t) { const s = drop.querySelector('[data-napis]'); if (s) s.textContent = t; }
 
   g.NZ = { $, $$, store, toast, esc, loadImg, slug, liczba, saveBlob, saveFile, copy, printWith, seg, segUstaw, wypelnij,
-    MOTYWY, motyw, motywySeg, fonty, fitLine, SZERYF, BEZSZERYF, PLIKI, pokaz, aktywna, start, napisStrefy };
+    MOTYWY, motyw, motywySeg, fonty, fitLine, SZERYF, BEZSZERYF, PLIKI, pokaz, aktywna, pokazany, start, napisStrefy };
 })(window);

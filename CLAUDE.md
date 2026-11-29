@@ -38,9 +38,10 @@ Also:
 
 ## Adding a page or a tool
 
-1. **Template.** Copy the head from `DESIGN.md`: charset, viewport, title, icon, manifest, apple-touch-icon, both `theme-color` metas, `pracownia.css`, the SW registration line, `header.naglowek` with `a.wroc`.
+1. **Template.** Copy the page template from `DESIGN.md`: charset, CSP, viewport, title, icon, manifest, apple-touch-icon, both `theme-color` metas, `pracownia.css`, the 56 px tool bar `header.pasek` (`a.wroc`, `h1` equal to the start-screen row name, optional `.pasek-stan` and `.pasek-akcje` with the export), the first-run note `p.wstep[data-wstep="<file name>"]`, `<script src="arkusz.js">` and the two SW lines. Confirmations go through `Arkusz.potwierdz` / `Arkusz.zapytaj`, never `confirm()`, `prompt()` or `alert()`. Every `:hover` rule sits inside `@media (hover:hover)`; no text under 14 px.
 2. **Exports.** Send every file through `Aplikacje.wyslijPlik(blob, name, {wznow, opis, tagi})`. That gives Teczka (history) and points for free.
-   - Build the blob before the tap: either prepare it in advance or use two buttons, „Przygotuj …” then „Zapisz …”. Rules are in `ARCHITEKTURA.md` §7.
+   - Build the blob before the tap: either prepare it in advance or use `Aplikacje.przyciskWysylki` („Przygotowuję…”, then „Wyślij gotowy …”). Rules are in `ARCHITEKTURA.md` §7.
+   - Label: „Wyślij <what>” with `data-wyslij` (`Aplikacje.etykiety()` turns it into „Pobierz …” where there is no share sheet); toast `Aplikacje.komunikat(wynik, 'PNG')`. „Zapisz” only for saving inside Pracownia. Verb table in `DESIGN.md`, „Teksty”.
    - Pass `wznow` (a same-origin URL that reopens the tool in the same state) when the state fits in a URL.
    - The integrator adds the tool to `NARZEDZIA`, and to `PUNKTY` if it should earn points, in `aplikacje.js`.
 3. **Storage.**
@@ -95,7 +96,7 @@ Also:
 ## Copy (Polish UI)
 
 - Sentence case („Tabela rozmiarów”), informal „ty”, factual, no exclamation marks, no apologies.
-- Buttons use plain imperative verbs: „Pobierz PNG”, „Dodaj rysunek”, never „OK” or „Zatwierdź”. The toast echoes the same verb: „Pobrano PNG”.
+- Buttons use plain imperative verbs: „Wyślij PNG”, „Dodaj rysunek”, never „OK” or „Zatwierdź”. The toast echoes the same verb: „Wysłano PNG”. Touch is „Dotknij”, never „Stuknij” or „Kliknij”.
 - The same action has the same name everywhere.
 - An error says what happened and how to fix it. An empty state invites the next step („Najpierw wybierz zdjęcie.”).
 - Start-screen description: one sentence of up to about 60 characters saying what you get.

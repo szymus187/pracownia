@@ -55,11 +55,11 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="naglowek">
-    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+  <header class="pasek">
+    <a class="wroc" href="./">Pracownia</a>
     <h1>Jak zainstalować</h1>
-    <p class="lead">Krok po kroku, jak przenieść pliki z Pakietu do Procreate, Goodnotes, Canvy, Affinity, Zdjęć i Kalendarza na iPadzie.</p>
   </header>
+  <p class="wstep" data-wstep="instalacja">Krok po kroku, jak przenieść pliki z Pakietu do Procreate, Goodnotes, Canvy, Affinity, Zdjęć i Kalendarza na iPadzie.</p>
   <nav aria-label="Rodzaje plików" id="spis"><ul class="spis"><li><a href="#pedzle"><b>Pędzle do Procreate</b><small>Pliki .brushset (zestaw) i .brush (jeden pędzel)</small></a></li><li><a href="#palety"><b>Palety do Procreate</b><small>Pliki .swatches</small></a></li><li><a href="#psd"><b>Szablony PSD w Procreate</b><small>Pliki .psd z warstwami</small></a></li><li><a href="#pdf-goodnotes"><b>Planer i ściągi w Goodnotes</b><small>Pliki .pdf</small></a></li><li><a href="#naklejki"><b>Naklejki</b><small>Pliki .pdf i .png do Goodnotes, .psd do Procreate</small></a></li><li><a href="#canva"><b>Portfolio w Canvie</b><small>Plik .pdf z portfolio</small></a></li><li><a href="#affinity"><b>Affinity: paleta i rysunki SVG</b><small>Pliki .ase (paleta) i .svg (rysunek wektorowy)</small></a></li><li><a href="#tapety"><b>Tapety</b><small>Pliki .jpg i .png</small></a></li><li><a href="#kalendarz"><b>Terminy w Kalendarzu</b><small>Pliki .ics</small></a></li><li><a href="#kopia"><b>Kopia zapasowa Pracowni</b><small>Plik .pracownia</small></a></li><li><a href="#pracownia-aktualizacja"><b>Jak Pracownia się aktualizuje</b><small>Aplikacja z ekranu głównego</small></a></li><li><a href="#wifi-pliki"><b>Gdzie leżą pliki Pakietu</b><small>Aplikacja Pliki</small></a></li></ul></nav>
 <section class="instr" id="pedzle" aria-labelledby="h-pedzle">
 <h2 id="h-pedzle">Pędzle do Procreate</h2>
@@ -273,6 +273,7 @@
 
   <footer><span>Pracownia. Nazwy aplikacji i marek należą do ich właścicieli; Pracownia nie jest z nimi powiązana.</span><a href="#spis">Wróć do spisu</a></footer>
 </div>
+<script src="arkusz.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>

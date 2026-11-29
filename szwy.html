@@ -81,11 +81,11 @@ body.druk .wrap{max-width:none;padding:0}
 </head>
 <body>
 <div class="wrap">
-<header class="naglowek">
-  <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+<header class="pasek">
+  <a class="wroc" href="./">Pracownia</a>
   <h1>Szwy i wykończenia</h1>
-  <p class="lead">Przekroje warstw, widok z góry i kolejność szycia dla szwów, podwinięć, brzegów, fałd i zapięć. Stuknij kartę, żeby zobaczyć szczegóły.</p>
 </header>
+<p class="wstep" data-wstep="szwy">Przekroje warstw, widok z góry i kolejność szycia dla szwów, podwinięć, brzegów, fałd i zapięć. Stuknij kartę, żeby zobaczyć szczegóły.</p>
 
 <main id="widok"><div class="pusto"><strong>Wczytuję szwy</strong>Jeśli nic się nie pojawi, otwórz stronę raz przy włączonym internecie.</div></main>
 
@@ -93,6 +93,7 @@ body.druk .wrap{max-width:none;padding:0}
 </div>
 <svg id="miara" aria-hidden="true"></svg>
 
+<script src="arkusz.js"></script>
 <script>
 'use strict';
 const NS = 'http://www.w3.org/2000/svg';
@@ -296,7 +297,7 @@ function trasa() {
 
 function druk() {
   document.body.classList.add('druk'); document.documentElement.style.background = '#fff';
-  document.querySelector('.naglowek').remove(); document.querySelector('footer').remove();
+  document.querySelectorAll('header.pasek,.wstep[data-wstep]').forEach(e => e.remove()); document.querySelector('footer').remove();
   const w = document.getElementById('widok');
   let h = `<section class="d-okladka"><h1>Szwy i wykończenia</h1><p>${DANE.szwy.length} technik z przekrojem warstw, widokiem z góry i kolejnością szycia. Na rysunkach przekroju góra to zewnętrzna strona ubrania; fuksja to prawa strona tkaniny, jasny róż lewa. Wymiary są typowe dla szycia domowego i miarowego; w dokumentacji technicznej obowiązują wartości z karty technologicznej i z normy.</p>${LEGENDA}<p>Widok z góry:</p>${LEGENDA_GORA}</section>
   <section class="d-hasla"><h2>Spis</h2><ol>${DANE.szwy.map(s => `<li>${esc(s.pl)}</li>`).join('')}</ol></section>`;

@@ -51,7 +51,7 @@
     if (!uwagaEl) {
       uwagaEl = document.createElement('div');
       uwagaEl.className = 'uwaga'; uwagaEl.id = 'stan-uwaga'; uwagaEl.setAttribute('role', 'alert');
-      const gdzie = document.querySelector('header.naglowek');
+      const gdzie = document.querySelector('header.pasek, header.naglowek');
       if (gdzie && gdzie.parentNode) gdzie.parentNode.insertBefore(uwagaEl, gdzie.nextSibling); else document.body.insertBefore(uwagaEl, document.body.firstChild);
     }
     uwagaEl.textContent = tekst + ' ';

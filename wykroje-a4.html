@@ -56,11 +56,11 @@
 </head>
 <body>
 <div class="wrap">
-<header class="naglowek">
-  <div class="top"><a class="wroc" href="./">Pracownia</a></div>
+<header class="pasek">
+  <a class="wroc" href="./">Pracownia</a>
   <h1>Wykrój na A4</h1>
-  <p class="lead">Wybierz wykrój w PDF w dużym formacie, na przykład A0 albo plik do punktu ksero. Dostaniesz PDF na kartki A4 do druku w domu, w skali 1:1, z mapą składania i kwadratem kontrolnym.</p>
 </header>
+<p class="wstep" data-wstep="wykroje-a4">Wybierz wykrój w PDF w dużym formacie, na przykład A0 albo plik do punktu ksero. Dostaniesz PDF na kartki A4 do druku w domu, w skali 1:1, z mapą składania i kwadratem kontrolnym.</p>
 
 <div class="uklad">
   <div class="card ust">
@@ -673,6 +673,7 @@ seg('papier', 'papier'); seg('orient', 'orient');
 ['oEtykiety', 'oZnaczniki', 'oInstrukcja', 'oMapa', 'oPuste'].forEach(id => $(id).addEventListener('change', odswiez));
 </script>
 <script src="aplikacje.js"></script>
+<script src="arkusz.js"></script>
 <script>
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>

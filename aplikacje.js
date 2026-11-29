@@ -17,6 +17,12 @@
 //       toast(ok ? 'Zapisano' : 'Pobrano'), nie mogą po zamknięciu arkusza twierdzić, że plik się pobrał.
 //       Strona, która chce milczeć po anulowaniu, sprawdza: if (Aplikacje.ostatniWynik === 'anulowano') return;
 //   wyslijPlik(blob, nazwa, meta?)     → Promise<'udostepniono'|'anulowano'|'pobrano'>  (to samo, wynik tekstem)
+//   mozeWyslac()                       → boolean  czy jest arkusz udostępniania (to samo sprawdzenie co przyciskWysylki)
+//   etykiety(korzen = document)        w przyciskach [data-wyslij] zamienia początkowe „Wyślij” na „Pobierz”, gdy arkusza
+//                                        nie ma (komputer). Woła się samo po DOMContentLoaded; strona woła je znowu
+//                                        po dorysowaniu przycisków. Słownik czasowników: DESIGN.md, „Teksty”.
+//   komunikat(wynik, co)               → tekst toastu po wysyłce: 'udostepniono' → „Wysłano {co}”,
+//                                        'pobrano' → „Pobrano {co}. Jest w Plikach, w folderze Pobrane.”, 'anulowano' → ''
 //   zapiszDoTeczki(blob, nazwa, meta?) → Promise<id|null>  tylko zapis w Teczce, bez arkusza i bez pobrania
 //                                        (np. dla plików, które narzędzie pobiera samo). Nigdy nie rzuca.
 //   meta (wszystko opcjonalne):
@@ -449,10 +455,33 @@
   //   przygotuj() → Promise<{blob, nazwa, meta?} | null>   (null: strona sama powiedziała, co poszło nie tak)
   //   opcje: {wyslij: 'Wyślij PNG', przygotowuje: 'Przygotowuję…', wynik(wynik, plik), blad(e)}
   //   → {uniewaznij()}
+  function mozeWyslac() { try { return !!(navigator.share && navigator.canShare); } catch (e) { return false; } }
+  // „Wyślij …” ↔ „Pobierz …” w pierwszym kawałku tekstu przycisku (dzieci, np. <span class="dl">, zostają nietknięte)
+  function etykiety(korzen) {
+    const moze = mozeWyslac();
+    const lista = [];
+    const k = korzen || document;
+    if (k.matches && k.matches("[data-wyslij]")) lista.push(k);
+    if (k.querySelectorAll) lista.push(...k.querySelectorAll("[data-wyslij]"));
+    for (const el of lista) {
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode()) && !n.nodeValue.trim()) {}
+      if (!n) continue;
+      if (!moze) n.nodeValue = n.nodeValue.replace(/^(\s*)Wyślij/, "$1Pobierz");
+      else n.nodeValue = n.nodeValue.replace(/^(\s*)Pobierz/, "$1Wyślij");
+    }
+  }
+  function komunikat(wynik, co) {
+    const c = co ? " " + co : "";
+    if (wynik === "udostepniono") return "Wysłano" + c;
+    if (wynik === "pobrano") return "Pobrano" + c + ". Jest w Plikach, w folderze Pobrane.";
+    return "";
+  }
   function przyciskWysylki(btn, przygotuj, opcje) {
     const o = opcje || {};
     let gotowy = null, trwa = false, etykieta = btn.textContent;
-    const arkusz = () => { try { return !!(navigator.share && navigator.canShare); } catch (e) { return false; } };
+    const arkusz = mozeWyslac;
     const zeruj = () => { if (!gotowy) return; gotowy = null; btn.textContent = etykieta; };
     const wyslijTeraz = (g) => wyslijPlik(g.blob, g.nazwa, g.meta).then((w) => { if (o.wynik) o.wynik(w, g); });
     btn.addEventListener("click", () => {
@@ -496,9 +525,9 @@
     get LIMIT_RAZEM() { return T.LIMIT_RAZEM; }, set LIMIT_RAZEM(v) { T.LIMIT_RAZEM = v; },
     NARZEDZIA, lista, liczba, wpis, plik, zmien, usun, zajete, limit, przytnij, wyczyscStare, miniatura, rodzaj, rozszerzenie, pdfjs,
   };
-  const api = { LISTA, otworz, wyslij, wyslijPlik, przyciskWysylki, zapiszDoTeczki, teczka, ostatniWynik: null };
+  const api = { LISTA, otworz, wyslij, wyslijPlik, przyciskWysylki, zapiszDoTeczki, mozeWyslac, etykiety, komunikat, teczka, ostatniWynik: null };
   window.Aplikacje = api;
-  const start = () => document.querySelectorAll("[data-aplikacje]").forEach(wstawPrzyciski);
+  const start = () => { document.querySelectorAll("[data-aplikacje]").forEach(wstawPrzyciski); etykiety(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
