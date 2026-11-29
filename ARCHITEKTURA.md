@@ -226,7 +226,7 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
   - `teczka: false`: nie zapisuj w Teczce.
   - `punkty: false`: nie doliczaj punktów; `punkty: <liczba>`: tyle punktów zamiast stawki strony (lineup z samych rysunków w Planie kolekcji: 10, jak dawne Zestawienie).
   - `tytul`, `tekst`: tytuł i tekst arkusza udostępniania (Wyzwanie: zadanie dnia, Inspiracje: tytuł obrazu).
-- `otworz(id)`, `LISTA`: skróty do aplikacji (`procreate`, `designer`, `photo`, `canva`, `goodnotes`, `pinterest`, `photoshop`, `pliki`) przez schematy URL. Element `<div data-aplikacje="procreate,goodnotes">` dostaje przyciski „Otwórz …” sam przy starcie.
+- `otworz(id)`, `LISTA`: skróty do aplikacji (`procreate`, `affinity` (jedna darmowa Affinity od Canvy zamiast Designera 2 i Photo 2; schemat `affinityinbound://` odczytany z iPada, czy otwiera aplikację: niesprawdzone), `canva`, `goodnotes`, `pinterest`, `photoshop`, `pliki`) przez schematy URL. Element `<div data-aplikacje="procreate,goodnotes">` dostaje przyciski „Otwórz …” sam przy starcie.
 
 **Teczka (`Aplikacje.teczka`, dla `teczka.html`)**
 
@@ -320,10 +320,11 @@ Kto używa: `pomiary.html`, `formy.html` i `formy-fs.js` (przez `globalThis`), `
 
 ### 4.4 `swatches.js` — `window.Swatches` (palety do Procreate i Affinity)
 
-Kto używa: `kolory.html`, `narzedzia.html` (`narzedzia-paleta.js`), `teczka.html` (tylko `crc32`).
+Kto używa: `kolory.html`, `kolekcja.html`, `moodboard.html` (przyciski „Wyślij paletę do Procreate” i „Wyślij paletę do Affinity”), `narzedzia.html` (`narzedzia-paleta.js`), `teczka.html` (tylko `crc32`).
 
 - `swatchesBlob(nazwa, hexy) → Blob` (`application/zip`): ZIP z jednym `Swatches.json`, **dokładnie 30 pól** (nadmiar ucięty, brak dopełniony `null`), HSB 0–1. Format sprawdzony importem w Procreate. Procreate nie czyta nazw kolorów.
-- `aseBlob([{hex, nazwa}]) → Blob`: ASE 1.0 (Affinity, Adobe), RGB, bez grup.
+- `aseBlob([{hex, nazwa}]) → Blob`: ASE 1.0 (Affinity, Adobe), RGB, bez grup. **Procreate .ase nie importuje** (sprawdzone na iPadzie 5.4.15: „Nowa z pliku” ma .ase wyszarzone), więc ASE jest tylko dla Affinity.
+- `uwagaLimitu(hexy) → string`: `„Paleta ma N kolorów, Procreate przyjmie pierwsze 30. Wszystkie są w palecie do Affinity.”` albo `''`, gdy kolorów jest najwyżej 30. `swatchesBlob` nadal tnie do 30 po cichu, więc strona dopisuje ten tekst do toastu po wysyłce `.swatches` (kolory, kolekcja, moodboard, narzędzia). `generator-wzorow.html` ma własne `.slice(0, 30)` bez ostrzeżenia.
 - `zipStore([{nazwa, dane:Uint8Array}]) → Uint8Array`: ZIP STORE, stała data DOS (plik powtarzalny), flaga UTF-8 dla nazw spoza ASCII.
 - `swatchesBajty`, `swatchesJson`, `aseBajty`, `crc32(Uint8Array)`, `hexNaRgb`, `hexNaHsb`, `SLOTY = 30`.
 
@@ -340,11 +341,16 @@ Zależy od `swatches.js` (CRC-32, ZIP STORE) i `pedzel-szablon.js` (dane: `Brush
 
 Kto używa: `generator-sylwetki.html`, `skan.html`.
 
-- `zapisz({width, height, warstwy}) → Blob` (`image/vnd.adobe.photoshop`), **synchronicznie**.
+- `zapisz({width, height, warstwy, dpi}) → Blob` (`image/vnd.adobe.photoshop`), **synchronicznie**. `dpi` (domyślnie 300, `0` = bez zasobu) trafia do zasobu obrazu `8BIM` 0x03ED (ResolutionInfo, poziomo i pionowo, Fixed 16.16, jednostka: piksele na cal). Photoshop i `psd-tools` go czytają; czy robi to Procreate, sprawdza się na iPadzie.
+- Warstwa może mieć `zablokowana: true` (blok `lspf`, „zablokuj wszystko”); czy Procreate to respektuje, nie wiadomo. Używa tego `ilustracja.html` („Linie pomocnicze”). Sylwetka podaje `dpi: 300`, Skan swoje `r.dpi`.
 - `warstwy` od dołu: `{nazwa, canvas | imageData | obraz | kolor:'#hex' | nic (pusta), krycie:0–255, ukryta, x, y}`.
 - RGB 8 bit, RLE PackBits, **bez masek** (Procreate źle je czytał), nazwy w Latin-1 i w bloku `luni` (UTF-16). Obraz scalony: biel i widoczne warstwy.
 - Rzuca `Error('PSD: zły rozmiar płótna.')`, gdy bok poza 1..30000. Limitu 16,7 MP **nie** sprawdza: pilnuje go wołający.
 - Pamięć: tworzy płótno scalone W × H obok płócien warstw wołającego.
+
+### 4.5a `png-dpi.js`: `window.PngDpi` (PNG z rozdzielczością)
+
+Kto używa: `ilustracja-rysunki.js` (`arkuszPNG`, 300 dpi). `PngDpi.pngZDpi(blob, dpi) → Promise<Blob>` wstawia chunk `pHYs` zaraz po `IHDR` (usuwa istniejący), nic poza tym nie zmienia. Trzy własne kopie tej samej funkcji siedzą jeszcze w `generator-sylwetki.html` (`pngWithDpi`), `rysunek-techniczny.html` (chunk `pHYs` przy eksporcie) i `skan.html` (`zDpi`); do scalenia z tym modułem.
 
 ### 4.6 `wklej.js` — `window.Wklej` (wklejanie obrazów, np. z Procreate)
 

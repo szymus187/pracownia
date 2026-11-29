@@ -198,7 +198,7 @@
   /* ---------- eksporty: bloby przygotowane z wyprzedzeniem ---------- */
   // Napisy według słownika (DESIGN.md, „Teksty”): „Wyślij …”, na komputerze bez arkusza Aplikacje.etykiety zmienia je na „Pobierz …”.
   // Plik powstaje zawczasu, przycisk czeka wyłączony (napis się nie zmienia, więc pasek u gospodarza nie skacze).
-  const PRZYC = { sw: ['#palSw', 'Wyślij paletę do Procreate'], png: ['#palPng', 'Wyślij planszę PNG'], ase: ['#palAse', 'Wyślij paletę ASE'] };
+  const PRZYC = { sw: ['#palSw', 'Wyślij paletę do Procreate'], png: ['#palPng', 'Wyślij planszę PNG'], ase: ['#palAse', 'Wyślij paletę do Affinity'] };
   function napis(b, t) {
     b.textContent = t; b.setAttribute('data-wyslij', '');
     if (window.Aplikacje && Aplikacje.etykiety) Aplikacje.etykiety(b);
@@ -224,8 +224,10 @@
   }
   function gotowy(k) { $(PRZYC[k][0]).disabled = false; }
   const plikNazwa = ext => 'paleta-' + slug($('#palName').value, 'kolory') + '.' + ext;
-  $('#palSw').addEventListener('click', () => pal.blobs.swatches && saveFile(pal.blobs.swatches, plikNazwa('swatches'), 'paletę do Procreate'));
-  $('#palAse').addEventListener('click', () => pal.blobs.ase && saveFile(pal.blobs.ase, plikNazwa('ase'), 'paletę ASE'));
+  // Procreate przyjmuje 30 kolorów: po wysyłce toast mówi wprost, że reszta jest tylko w palecie do Affinity (.ase)
+  $('#palSw').addEventListener('click', () => pal.blobs.swatches && saveFile(pal.blobs.swatches, plikNazwa('swatches'), 'paletę do Procreate')
+    .then(() => { const u = SW && SW.uwagaLimitu(wszystkieHex()); if (u) toast(u); }));
+  $('#palAse').addEventListener('click', () => pal.blobs.ase && saveFile(pal.blobs.ase, plikNazwa('ase'), 'paletę do Affinity'));
   $('#palPng').addEventListener('click', () => pal.blobs.png && saveFile(pal.blobs.png, plikNazwa('png'), 'planszę PNG'));
   $('#palCopyAll').addEventListener('click', () => copy(posortowane().map(c => { const n = K && K.najblizszy(c.hex); return c.hex + (n ? ' ' + n.nazwa : ''); }).join('\n'), 'Skopiowano kody'));
   $('#palCss').addEventListener('click', () => copy(':root{\n' + posortowane().map((c, i) => '  --kolor-' + (i + 1) + ': ' + c.hex + ';').join('\n') + '\n}', 'Skopiowano jako CSS'));

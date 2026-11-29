@@ -1,5 +1,5 @@
 // Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
-const WERSJA = 'pracownia-v36';
+const WERSJA = 'pracownia-v37';
 const OBRAZY = 'pracownia-inspiracje-obrazy'; // bez wersji: przeżywa podbicie WERSJA
 const OBRAZY_LIMIT = 450;
 const PAKIET = 'pracownia-pakiet'; // pliki z pakiet/ (ok. 100 MB): bez wersji, tylko to, co pobrano, jedna kopia na ścieżkę
@@ -18,8 +18,9 @@ const PLIKI = [
   "aplikacje.js", "arkusz.js", "diagnostyka.js", "formy-fs.js", "ilustracja-rysunki.js", "inspiracje-dnia.js",
   "kalendarz.js", "kolor.js", "kolory-nazwy.js", "kopia.js", "narzedzia-kalk.js", "narzedzia-kol.js",
   "narzedzia-paleta.js", "narzedzia-rozm.js", "narzedzia-wspolne.js", "narzedzia-wzor.js", "nowosci.js", "ostatnie.js",
-  "pakiet.js", "pedzel-szablon.js", "pedzel.js", "pomiary-store.js", "postepy.js", "przeliczniki-dane.js", "psd.js",
-  "rysunek-techniczny-czesci.js", "skan.js", "stan.js", "swatches.js", "uklad.js", "wklej.js", "wyzwanie-dnia.js",
+  "pakiet.js", "pedzel-szablon.js", "pedzel.js", "png-dpi.js", "pomiary-store.js", "postepy.js",
+  "przeliczniki-dane.js", "psd.js", "rysunek-techniczny-czesci.js", "skan.js", "stan.js", "swatches.js", "uklad.js",
+  "wklej.js", "wyzwanie-dnia.js",
   // dane
   "inspiracje.json", "nowosci.json", "szwy.json", "tkaniny.json",
   // ikony

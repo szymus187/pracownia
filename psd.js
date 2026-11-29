@@ -18,6 +18,9 @@
    Warstwa: canvas | imageData (albo „obraz”: canvas lub ImageData) | kolor | nic (pusta).
    krycie 0–255 (domyślnie 255), ukryta: true chowa warstwę (i nie trafia do obrazu scalonego),
    x, y: przesunięcie warstwy (domyślnie 0, 0).
+   zablokowana: true dopisuje blok „lspf” (Photoshop: zablokuj wszystko); czy Procreate go respektuje, nie wiadomo.
+   dpi (opcja pliku, domyślnie 300): zasób obrazu 0x03ED (ResolutionInfo), poziomo i pionowo, w pikselach na cal.
+     Photoshop i psd-tools czytają go na pewno; Procreate: do sprawdzenia na iPadzie (dpi: 0 pomija zasób).
    ===================================================================== */
 (function (g) {
   'use strict';
@@ -96,6 +99,25 @@
     for (let i = 0; i < n; i++) v.setUint16(16 + 2 * i, nazwa.charCodeAt(i));
     return b;
   }
+  // blok „lspf” (protected settings): 0x80000000 = zablokuj wszystko
+  function lspf() {
+    const b = new Uint8Array(16), v = new DataView(b.buffer);
+    b.set([56, 66, 73, 77, 108, 115, 112, 102], 0);   // 8BIM lspf
+    v.setUint32(8, 4); v.setUint32(12, 0x80000000);
+    return b;
+  }
+  // zasoby obrazu: jeden blok 8BIM 0x03ED (ResolutionInfo, 16 bajtów): Fixed 16.16 px/cal, jednostka 1 = cal
+  function zasobyObrazu(dpi) {
+    if (!(dpi > 0)) return new Uint8Array(0);
+    const b = new Uint8Array(28), v = new DataView(b.buffer);
+    b.set([56, 66, 73, 77], 0);                        // 8BIM
+    v.setUint16(4, 0x03ED); v.setUint16(6, 0);         // id, nazwa Pascal pusta (2 bajty z dopełnieniem)
+    v.setUint32(8, 16);
+    const fx = Math.round(dpi * 65536);
+    v.setUint32(12, fx); v.setUint16(16, 1); v.setUint16(18, 1);   // hRes, jednostka: px/cal, szerokość: cal
+    v.setUint32(20, fx); v.setUint16(24, 1); v.setUint16(26, 1);   // vRes, jednostka, wysokość
+    return b;
+  }
   function hexNaRgb(k) {
     let s = String(k || '#ffffff').trim().replace(/^#/, '');
     if (s.length === 3) s = s.split('').map(c => c + c).join('');
@@ -154,12 +176,12 @@
       // rekord warstwy
       rekordy.i32(y0).i32(x0).i32(y0 + lh).i32(x0 + lw).u16(4);
       [-1, 0, 1, 2].forEach((cid, k) => rekordy.i16(cid).u32(2 + ch[k].liczniki.length + ch[k].dane.length));
-      const pn = pascal(nazwa), lu = luni(nazwa);
+      const pn = pascal(nazwa), lu = luni(nazwa), lk = L.zablokowana ? lspf() : new Uint8Array(0);
       rekordy.ascii('8BIMnorm').u8(krycie).u8(0).u8(8 | (ukryta ? 2 : 0)).u8(0)
-        .u32(4 + 4 + pn.length + lu.length)
+        .u32(4 + 4 + pn.length + lu.length + lk.length)
         .u32(0)          // dane maski: brak
         .u32(0)          // zakresy mieszania: brak
-        .bajty(pn).bajty(lu);
+        .bajty(pn).bajty(lu).bajty(lk);
       for (const c of ch) kanaly.u16(1).bajty(c.liczniki).bajty(c.dane);
     }
     if (tymczasowe) tymczasowe.width = tymczasowe.height = 0;
@@ -178,7 +200,8 @@
     const p = new Pisarz();
     p.ascii('8BPS').u16(1).zera(6).u16(3).u32(H).u32(W).u16(8).u16(3);
     p.u32(0);                       // dane trybu koloru
-    p.u32(0);                       // zasoby obrazu
+    const zo = zasobyObrazu(o.dpi == null ? 300 : +o.dpi);
+    p.u32(zo.length).bajty(zo);     // zasoby obrazu: ResolutionInfo (dpi)
     p.u32(lmiDl);
     p.u32(infoDl).i16(warstwy.length);
     p.cz.push(...rekordy.cz, ...kanaly.cz);

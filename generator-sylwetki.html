@@ -197,7 +197,7 @@ body{min-height:100dvh}
             <li>Zmniejsz krycie warstwy do około 30% i zablokuj ją. Albo zaznacz „Jasna linia w pliku”, wtedy nie musisz zmieniać krycia.</li>
             <li>Rysuj ubranie na nowej warstwie powyżej.</li>
           </ol>
-          <p>„Wyślij PSD do Procreate” (w menu Więcej formatów) daje pracę z warstwami Papier, Siatka, Sylwetka i Ubranie. Siatka i sylwetka są już przygaszone, rysuj na warstwie Ubranie.</p>
+          <p>„Wyślij PSD do Procreate” (w menu Więcej formatów) daje pracę z warstwami Papier, Siatka, Sylwetka i Ubranie. Siatka i sylwetka są już przygaszone, rysuj na warstwie Ubranie. Otwórz PSD w Procreate przez Galeria, Importuj albo ikonę Procreate w oknie wysyłania: warstwy zostają. „Wstaw plik” na otwartym płótnie złączy je w jedną.</p>
           <p>Płótno A4 300 dpi (2480 × 3508 px) pasuje 1:1. Kilka sylwetek trafia na A4 poziomo (3508 × 2480 px). Strona działa bez internetu.</p>
         </details>
       </section>
@@ -1006,7 +1006,7 @@ body{min-height:100dvh}
   // „Otwórz Procreate” i inne aplikacje: na urządzeniu dotykowym, w menu przed objaśnieniem
   if (navigator.maxTouchPoints > 0 && Aplikacje.LISTA) {
     var menuOpis = $('menu-opis');
-    ['procreate', 'designer', 'photo'].forEach(function (id) {
+    ['procreate', 'affinity'].forEach(function (id) {
       var a = Aplikacje.LISTA[id]; if (!a) return;
       var l = document.createElement('a'); l.href = a.url; l.textContent = 'Otwórz ' + a.nazwa;
       menuOpis.parentNode.insertBefore(l, menuOpis);
@@ -1064,7 +1064,7 @@ body{min-height:100dvh}
       for (i = 0; i < W * H; i++) if (pm[i]) g[i * 4 + 3] = 0;
       sx.putImageData(gd, 0, 0);
       gd = null; m = pm = null;
-      var blob = PSD.zapisz({ width: W, height: H, warstwy: [
+      var blob = PSD.zapisz({ width: W, height: H, dpi: 300, warstwy: [
         { nazwa: 'Papier', kolor: '#ffffff' },
         { nazwa: 'Siatka', canvas: siatka, krycie: 150, ukryta: !st.gridExport },
         { nazwa: 'Sylwetka', canvas: syl, krycie: 102 },

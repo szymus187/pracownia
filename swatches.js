@@ -1,5 +1,5 @@
 /* =====================================================================
-   Pracownia — zapis palet do aplikacji: Procreate (.swatches) i Affinity/Adobe (.ase)
+   Pracownia — zapis palet do aplikacji: Procreate (.swatches) i Affinity/Adobe (.ase; Procreate .ase NIE importuje, sprawdzone na iPadzie)
    Wspólny plik, czyste funkcje bez DOM (działa też w Node do testów).
    Użycie:
      <script src="swatches.js"></script>
@@ -91,6 +91,15 @@
   }
 
   /* ---------- Procreate .swatches ---------- */
+  // Procreate przyjmuje 30 kolorów w palecie. Ucięcie nie może być ciche: uwagaLimitu daje tekst toastu
+  // („Paleta ma 34 kolory, Procreate przyjmie pierwsze 30. Wszystkie są w palecie do Affinity.”) albo '' gdy mieści się w 30.
+  // Strony dopisują go do toastu po wysyłce (toast przed arkuszem udostępniania by zniknął).
+  function liczbaKolorow(hexy) { return (hexy || []).filter(h => hexNaRgb(h)).length; }
+  function odmiana(n) { return n === 1 ? 'kolor' : (n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14)) ? 'kolory' : 'kolorów'; }
+  function uwagaLimitu(hexy) {
+    const n = liczbaKolorow(hexy);
+    return n > SLOTY ? 'Paleta ma ' + n + ' ' + odmiana(n) + ', Procreate przyjmie pierwsze ' + SLOTY + '. Wszystkie są w palecie do Affinity.' : '';
+  }
   function swatchesJson(nazwa, hexy) {
     const sw = hexy.map(hexNaHsb).filter(Boolean).slice(0, SLOTY)
       .map(c => ({ hue: c.hue, saturation: c.saturation, brightness: c.brightness, alpha: 1, colorSpace: 0 }));
@@ -128,5 +137,5 @@
   }
   const aseBlob = kolory => new Blob([aseBajty(kolory)], { type: 'application/octet-stream' });
 
-  g.Swatches = { SLOTY, crc32, zipStore, hexNaRgb, hexNaHsb, swatchesJson, swatchesBajty, swatchesBlob, aseBajty, aseBlob };
+  g.Swatches = { SLOTY, uwagaLimitu, crc32, zipStore, hexNaRgb, hexNaHsb, swatchesJson, swatchesBajty, swatchesBlob, aseBajty, aseBlob };
 })(typeof window !== 'undefined' ? window : globalThis);

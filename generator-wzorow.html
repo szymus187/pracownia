@@ -1173,7 +1173,7 @@ $('link').onclick = async () => {
 (() => {
   const L = window.Aplikacje && Aplikacje.LISTA, ml = document.querySelector('#menu .menu-lista');
   if (!L || !ml) return;
-  ['procreate', 'designer', 'canva'].forEach(id => { if (!L[id]) return; const a = document.createElement('a'); a.href = L[id].url; a.textContent = 'Otwórz ' + L[id].nazwa; ml.append(a); });
+  ['procreate', 'affinity', 'canva'].forEach(id => { if (!L[id]) return; const a = document.createElement('a'); a.href = L[id].url; a.textContent = 'Otwórz ' + L[id].nazwa; ml.append(a); });
 })();
 
 // ---------- start
