@@ -331,7 +331,7 @@ const L6 = {
   cwiczenie: 'Na arkuszu jest 8 pól z podporami: drążek, rura, dwa punkty, jeden punkt, podłoga i zgięta rura. W każdym narysuj fałdę z atlasu, po 2 minuty. Potem zegnij w łokciu rękaw swojej bluzy i przerysuj fałdy w 5 minut.',
   czas: '20 minut',
 };
-// atlas 7 typów fałd (podział Burne'a Hogartha, „Dynamic Wrinkles and Drapery”, 1995)
+// atlas 7 typów fałd (siedem praw fałd George'a B. Bridgmana)
 const atRur = (() => {
   const y = naElipsie(24, 176, 170, 8);
   const xs = [24, 49, 77, 101, 127, 153, 176];
@@ -412,7 +412,7 @@ const L7 = {
   czas: '20 minut',
 };
 
-// ---------- 8. Renderowanie tkanin ----------
+// ---------- 8. Rysowanie tkanin ----------
 const spod = (() => {
   const y = naElipsie(26, 274, 350, 22);
   const xs = [26, 66, 106, 148, 190, 234, 274];
@@ -424,7 +424,7 @@ const SPOD = 'M26 350' + spod.ciagly + 'C250 260 226 140 213 58L87 58C74 140 50 
 const pasek = 'M88 40L212 40L213 58L87 58Z';
 const skosy = []; for (let x = -320; x < 320; x += 8) skosy.push(`M${x} 50L${x + 340} 390`);
 const L8 = {
-  id: 'renderowanie', tytul: 'Renderowanie tkanin w Procreate', krotko: 'Kolor, cień, tekstura, blask, detale.',
+  id: 'renderowanie', tytul: 'Rysowanie tkanin w Procreate', krotko: 'Kolor, cień, tekstura, blask, detale.',
   wstep: 'Każdą tkaninę maluje się w tej samej kolejności warstw. Różni się tylko kontrast cieni, kształt blasków i tekstura. Szczegóły dla 12 tkanin są w ściądze z pakietu.',
   ar: '3 / 4',
   kroki: [
@@ -432,9 +432,9 @@ const L8 = {
     { t: 'Cień', o: 'Nowa warstwa nad kolorem, maska przycinająca (Clipping Mask), tryb Mnożenie (Multiply). Cień maluj w dolinach fałd i po stronie odwróconej od światła.', el: [...spod.cienie.map(T2), T2('M213 58C226 140 250 260 274 350C266 358 258 362 252 362C240 270 222 150 204 60Z')] },
     { t: 'Tekstura', o: 'Wstaw teksturę z pakietu, np. denim.png, jako warstwę nad kolorem, z maską przycinającą i w trybie Mnożenie. Zmniejsz ją do skali ubrania.', el: [E('h', skosy.join(''), { clip: SPOD })] },
     { t: 'Blask', o: 'Nowa warstwa z maską przycinającą w trybie Ekran (Screen) albo Dodaj (Add). Blask kładź na grzbietach fałd od strony światła. Na satynie jest wąski i ostry, na denimie prawie go nie ma.', el: spod.blaski.map(B) },
-    { t: 'Detale i kontur', o: 'Na końcu stebnówka (pędzle z pakietu 9-pedzle), guzik i kontur. Kontur zostaje na samej górze, żeby był czysty.', el: [E('s', 'M90 53L210 53'), E('s', 'M97 64C86 140 66 250 44 336'), E('s', 'M203 64C214 140 234 250 256 336'), L(kolo(150, 49, 4.5)), L('M87 58C74 140 50 260 26 350'), L('M213 58C226 140 250 260 274 350'), L(spod.brzeg), L(pasek), ...spod.linie.map((d, i) => (i % 2 ? D(d) : L(d))), ...spod.haczyki.map(D)] },
+    { t: 'Detale i kontur', o: 'Na końcu stębnówka (pędzle z pakietu 9-pedzle), guzik i kontur. Kontur zostaje na samej górze, żeby był czysty.', el: [E('s', 'M90 53L210 53'), E('s', 'M97 64C86 140 66 250 44 336'), E('s', 'M203 64C214 140 234 250 256 336'), L(kolo(150, 49, 4.5)), L('M87 58C74 140 50 260 26 350'), L('M213 58C226 140 250 260 274 350'), L(spod.brzeg), L(pasek), ...spod.linie.map((d, i) => (i % 2 ? D(d) : L(d))), ...spod.haczyki.map(D)] },
   ],
-  cwiczenie: 'Na arkuszu jest sześć tych samych spódnic. Wyrenderuj je jako denim, satynę, tiul, skórę, dzianinę i len, po 3 minuty na każdą. Zapisz obok, ile warstw było potrzebnych.',
+  cwiczenie: 'Na arkuszu jest sześć tych samych spódnic. Pomaluj je jako denim, satynę, tiul, skórę, dzianinę i len, po 3 minuty na każdą. Zapisz obok, ile warstw było potrzebnych.',
   czas: '20 minut',
 };
 

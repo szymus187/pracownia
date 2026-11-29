@@ -119,7 +119,7 @@ details.fs pre{margin:var(--o-2) 0 0;padding:var(--o-4);border-radius:var(--r-m)
 <header class="naglowek">
 <div class="top"><a class="wroc" href="./">Pracownia</a></div>
 <h1>Wymiary</h1>
-<p class="lead">Zapisz wymiary swoje, modelki albo klientki. Dotknij pola, a rysunek pokaże, gdzie przyłożyć taśmę. Formy i sylwetka mogą potem korzystać z aktywnego profilu.</p>
+<p class="lead">Zapisz wymiary swoje, modelki albo klientki. Stuknij pole, a rysunek pokaże, gdzie przyłożyć taśmę. Formy i sylwetka mogą potem korzystać z aktywnego profilu.</p>
 </header>
 
 <section class="card profil" aria-label="Profil wymiarów">
@@ -147,7 +147,7 @@ details.fs pre{margin:var(--o-2) 0 0;padding:var(--o-4);border-radius:var(--r-m)
 
 <div class="pom">
   <aside class="rys">
-    <div class="card"><svg id="cialo" viewBox="0 0 460 540" role="img" aria-label="Sylwetka z przodu i z tyłu. Dotknij linii, żeby wybrać pomiar."></svg></div>
+    <div class="card"><svg id="cialo" viewBox="0 0 460 540" role="img" aria-label="Sylwetka z przodu i z tyłu. Stuknij linię, żeby wybrać pomiar."></svg></div>
     <div class="jak" id="jak" aria-live="polite"></div>
   </aside>
   <div id="pola"></div>
@@ -313,9 +313,9 @@ function wybierz(k, focus) {
     if (el.dataset.k === k) el.parentNode.appendChild(el); // na wierzch
   });
   var f = S.field(k);
-  if (!f) { $('jak').innerHTML = '<p class="eyebrow">Jak mierzyć</p><h3>Wybierz pomiar</h3><p>Dotknij pola albo linii na rysunku. Linie przerywane biegną z tyłu ciała.</p>'; return; }
+  if (!f) { $('jak').innerHTML = '<p class="eyebrow">Jak mierzyć</p><h3>Wybierz pomiar</h3><p>Stuknij pole albo linię na rysunku. Linie przerywane biegną z tyłu ciała.</p>'; return; }
   $('jak').innerHTML = '<p class="eyebrow">' + (G[k].w === 'p' ? 'Rysunek z przodu' : 'Rysunek z tyłu') + ', po angielsku ' + esc(f.en) + '</p><h3>' + esc(f.nazwa) + '</h3><p>' + esc(f.jak) + '</p>' +
-    '<p class="zakres">Zwykle ' + f.typ[0] + '–' + f.typ[1] + ' ' + f.jedn + ' u dorosłych.</p>';
+    '<p class="zakres">Zwykle ' + f.typ[0] + '–' + f.typ[1] + (f.jedn === '°' ? '' : ' ') + f.jedn + ' u dorosłych. To zakres orientacyjny Pracowni, nie norma ani tabela rozmiarów.</p>';
   if (focus) { var inp = $('m-' + k); inp.focus({preventScroll: true}); inp.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
 }
 function wypelnij() {
@@ -348,7 +348,7 @@ function sprawdz() {
   });
   var t = $('tasma'); t.style.setProperty('--wartosc', ile / F.length); t.setAttribute('aria-valuenow', ile); t.setAttribute('aria-valuemax', F.length);
   var bl = Object.keys(v).filter(function (k) { return v[k].poziom === 'blad'; }).length;
-  $('stan').innerHTML = '<b>Wpisane ' + ile + ' z ' + F.length + '.</b> ' + (bl ? (bl === 1 ? 'Jedno pole' : bl + ' pola') + ' do sprawdzenia. ' : '') + 'Zapisuje się samo.';
+  $('stan').innerHTML = '<b>Wpisane ' + ile + ' z ' + F.length + '.</b> ' + (bl ? (bl === 1 ? 'Jedno pole' : bl + (bl % 10 >= 2 && bl % 10 <= 4 && (bl % 100 < 12 || bl % 100 > 14) ? ' pola' : ' pól')) + ' do sprawdzenia. ' : '') + 'Zapisuje się samo.';
   $('fsdane').textContent = JSON.stringify(S.toFreeSewing(Object.assign({}, aktywny, {wartosci: w})), null, 1);
   return w;
 }
@@ -391,11 +391,11 @@ $('duplikuj').addEventListener('click', function () {
   zapiszTeraz();
   var kopia = S.createProfile(aktywny.nazwa + ' (kopia)');
   S.saveProfile(Object.assign({}, kopia, {wartosci: aktywny.wartosci, uwagi: aktywny.uwagi}));
-  wypelnij(); toast('Zrobiono kopię profilu');
+  wypelnij(); toast('Zduplikowano profil');
 });
 $('usun').addEventListener('click', function () {
   if (!confirm('Usunąć profil „' + aktywny.nazwa + '”? Tego nie da się cofnąć, chyba że masz kopię w pliku.')) return;
-  S.deleteProfile(aktywny.id); wypelnij(); toast('Profil usunięty');
+  S.deleteProfile(aktywny.id); wypelnij(); toast('Usunięto profil');
 });
 addEventListener('storage', function (e) { if (e.key === S.KEY && !timer) wypelnij(); }); // zmiana w innej karcie
 
@@ -410,7 +410,7 @@ $('eksport').addEventListener('click', function () {
   var dane = {format: 'pracownia-pomiary', wersja: 1, jednostki: 'cm (shoulderSlope w stopniach)', zapisano: new Date().toISOString(), profile: S.getProfiles()};
   var d = new Date().toISOString().slice(0, 10);
   pobierz(new Blob([JSON.stringify(dane, null, 2)], {type: 'application/json'}), 'wymiary-' + d + '.json');
-  toast('Pobrano kopię: ' + dane.profile.length + ' ' + (dane.profile.length === 1 ? 'profil' : 'profile'));
+  toast('Pobrano kopię: ' + dane.profile.length + ' ' + (dane.profile.length === 1 ? 'profil' : dane.profile.length % 10 >= 2 && dane.profile.length % 10 <= 4 && (dane.profile.length % 100 < 12 || dane.profile.length % 100 > 14) ? 'profile' : 'profili'));
 });
 $('import').addEventListener('click', function () { $('plik').click(); });
 $('plik').addEventListener('change', function () {
@@ -427,7 +427,7 @@ $('plik').addEventListener('change', function () {
     nowe.forEach(function (p) { if (p.id && istn[p.id]) nadp++; ostatni = S.saveProfile(p.id ? p : Object.assign({}, p, {id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)})); });
     if (ostatni) S.setActive(ostatni.id);
     wypelnij();
-    toast('Wczytano ' + nowe.length + (nowe.length === 1 ? ' profil' : ' profile') + (nadp ? ', ' + nadp + ' zaktualizowano' : ''));
+    toast('Wczytano ' + nowe.length + (nowe.length === 1 ? ' profil' : nowe.length % 10 >= 2 && nowe.length % 10 <= 4 && (nowe.length % 100 < 12 || nowe.length % 100 > 14) ? ' profile' : ' profili') + (nadp ? ', ' + nadp + ' zaktualizowano' : ''));
   }).catch(function () { toast('To nie jest plik z wymiarami'); });
 });
 $('kopiuj').addEventListener('click', function () {

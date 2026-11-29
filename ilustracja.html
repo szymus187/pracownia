@@ -76,7 +76,7 @@
       <canvas id="podglad" width="248" height="351" aria-label="Podgląd arkusza ćwiczeń"></canvas>
       <div>
         <h3>Arkusz ćwiczeń</h3>
-        <p class="male" id="l-arkusz-opis">PNG A4, 2480 × 3508 px (300 dpi), z bladymi liniami pomocniczymi. W Procreate wstaw go jako warstwę: klucz (Działania) › Dodaj › Wstaw plik, potem rysuj na nowej warstwie nad nim.</p>
+        <p class="male" id="l-arkusz-opis">PNG A4, 2480 × 3508 px (300 dpi), z bladymi liniami pomocniczymi. W Procreate wstaw go jako warstwę: klucz (Czynności) › Dodaj › Wstaw plik, potem rysuj na nowej warstwie nad nim.</p>
         <div class="seg" role="group" aria-label="Tło arkusza">
           <button aria-pressed="true" data-tlo="biale">Białe tło</button><button aria-pressed="false" data-tlo="przezroczyste">Przezroczyste</button>
         </div>
@@ -133,13 +133,13 @@ function rysujListe() {
 
 function dodatki(L) {
   if (L.id === 'faldy') {
-    return `<h3>Atlas: 7 typów fałd</h3><p class="male wstep">Podział za Burne'em Hogarthem („Dynamic Wrinkles and Drapery”). Fałdy na zgięciu to w podręcznikach fałdy połówkowe (ang. half-lock), dlatego siódmym typem są fałdy bezwładne.</p>` +
+    return `<h3>Atlas: 7 typów fałd</h3><p class="male wstep">Podział za George'em B. Bridgmanem (siedem praw fałd, „The Seven Laws of Folds”). Polskie nazwy są robocze; po angielsku, w tej samej kolejności: pipe, zigzag, spiral, half-lock, diaper, drop, inert.</p>` +
       `<div class="atlas">${R.ATLAS.map((a) => `<div><div class="rys" role="img" aria-label="Fałdy ${esc(a.nazwa.toLowerCase())}">${R.svgAtlas(a)}</div><h3>${esc(a.nazwa)}</h3><p>${esc(a.skad)}</p><p class="male">Gdzie: ${esc(a.gdzie)}.</p></div>`).join('')}</div>`;
   }
   if (L.id === 'renderowanie') {
     return `<h3>Tkaniny w skrócie</h3><table><thead><tr><th>Tkanina</th><th>Cień</th><th>Blask</th><th>Tekstura z pakietu</th></tr></thead><tbody>` +
       `<tr><td>Satyna</td><td>miękki, głęboki</td><td>ostry, jasny, wzdłuż fałd</td><td>satyna-blask.png, tryb Ekran albo Dodaj</td></tr>` +
-      `<tr><td>Denim</td><td>średni</td><td>prawie brak</td><td>denim.png, tryb Mnożenie; stebnówka kontrastowa</td></tr>` +
+      `<tr><td>Denim</td><td>średni</td><td>prawie brak</td><td>denim.png, tryb Mnożenie; stębnówka kontrastowa</td></tr>` +
       `<tr><td>Dzianina</td><td>miękki, szeroki</td><td>brak</td><td>dzianina-gladka.png albo dzianina-warkocz.png, Mnożenie</td></tr>` +
       `<tr><td>Tiul</td><td>słaby</td><td>brak</td><td>tiul.png, krycie warstwy 30–50%, pod spodem widać nogi</td></tr>` +
       `<tr><td>Skóra</td><td>mocny, ostre krawędzie</td><td>ostry, w kilku miejscach</td><td>skora.png, Mnożenie</td></tr>` +

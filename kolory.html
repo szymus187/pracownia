@@ -105,7 +105,7 @@
       <label class="pole"><span>HEX</span><input type="text" id="hex" value="#D01F7A" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"></label>
       <button class="btn alt mala" id="losuj" type="button">Losuj</button>
     </div>
-    <h3>Z Twoich palet</h3>
+    <h3>Z twoich palet</h3>
     <div class="seg zawin" id="paletySeg" role="group" aria-label="Palety"></div>
     <div class="chipy" id="paletaChipy"></div>
     <p class="male" id="paletaOpis" style="margin-top:var(--o-3)"></p>
@@ -121,7 +121,7 @@
       <button class="btn alt mala" id="doPng" type="button">Pobierz kartę PNG</button>
     </div>
     <div class="przyciski ukryj" id="aplikacjePo" data-aplikacje="procreate,designer"></div>
-    <p class="male" style="margin-top:var(--o-3)">Wysyłasz kolory z bieżącej harmonii. W arkuszu udostępniania wybierz Procreate: paleta od razu trafi do panelu kolorów. Plik .ase wybierz w Affinity Designer, albo zapisz w Plikach i wczytaj przez menu panelu <b>Próbki</b>, polecenie <b>Importuj paletę</b>.</p>
+    <p class="male" style="margin-top:var(--o-3)">Wysyłasz kolory z bieżącej harmonii. W arkuszu udostępniania wybierz Procreate: paleta od razu trafi do panelu kolorów. Plik .ase wybierz w Affinity Designer albo zapisz w Plikach i wczytaj przez menu panelu <b>Swatches</b> (próbki), polecenie <b>Import Palette…</b>.</p>
     <h3>Zapisane palety</h3>
     <div class="zapisane" id="zapisane"></div>
   </section>
@@ -133,7 +133,7 @@
     <div class="seg zawin" id="harmSeg" role="group" aria-label="Rodzaj harmonii"></div>
     <p class="harm-opis" id="harmOpis"></p>
     <div id="harmWynik"></div>
-    <p class="male" style="margin:var(--o-3) 0 0">Dotknij próbki, żeby skopiować HEX. Kąty liczone w OKLCH, więc kolory w harmonii mają podobną jasność odbieraną przez oko, a nie tylko podobne liczby.</p>
+    <p class="male" style="margin:var(--o-3) 0 0">Stuknij próbkę, żeby skopiować HEX. Kąty liczone w OKLCH, więc kolory w harmonii mają podobną jasność odbieraną przez oko, a nie tylko podobne liczby. Koło OKLCH różni się od malarskiego koła Ittena: dopełnieniem czerwieni jest tu morska zieleń, a nie zieleń. Jeśli na zajęciach obowiązuje koło Ittena, sprawdź pary na nim.</p>
   </section>
 
   <section class="card" aria-labelledby="h-prop">
@@ -151,7 +151,7 @@
     <div class="pasek" id="pasek" aria-hidden="true"></div>
     <div class="legenda" id="legenda"></div>
     <div class="proporcje" style="margin-top:var(--o-4)">
-      <figure><svg id="flat" viewBox="0 0 300 380" role="img" aria-label="Strój: góra, dół i dodatki"></svg><figcaption>Rysunek płaski</figcaption></figure>
+      <figure><svg id="flat" viewBox="0 0 300 380" role="img" aria-label="Strój: góra, dół i dodatki"></svg><figcaption>Rysunek techniczny</figcaption></figure>
       <figure><svg id="croquis" viewBox="0 0 200 600" role="img" aria-label="Sylwetka w stroju"></svg><figcaption>Na sylwetce</figcaption></figure>
     </div>
   </section>
@@ -205,7 +205,7 @@ const HARMONIE = [
   {id:'ana', nazwa:'Analogiczne', katy:[-30,0,30], opis:'Sąsiedzi na kole barw. Spokojne, naturalne zestawienia, jak jesienne liście albo odcienie morza.'},
   {id:'tri', nazwa:'Triada', katy:[0,120,240], opis:'Trzy kolory co 120°. Żywe i zrównoważone — niech jeden dominuje, a dwa pozostałe go wspierają.'},
   {id:'tet', nazwa:'Tetrada', katy:[0,90,180,270], opis:'Cztery kolory co 90°. Najwięcej możliwości i najtrudniej o porządek: wybierz jeden kolor główny, resztę daj w małych ilościach.'},
-  {id:'mono', nazwa:'Monochromatyczna', katy:[0], opis:'Jeden kolor w różnej jasności: rozbielenia (tinty) i przyciemnienia. Elegancko i bezpiecznie — zróżnicuj za to faktury tkanin.'}
+  {id:'mono', nazwa:'Monochromatyczna', katy:[0], opis:'Jeden kolor w różnej jasności: rozbielenia (ang. tints) i przyciemnienia. Elegancko i bezpiecznie — zróżnicuj za to faktury tkanin.'}
 ];
 
 /* ---------- stan ---------- */
@@ -289,7 +289,7 @@ function rysujPalete(){
   const box = $('paletaChipy'); box.innerHTML = '';
   let kolory, opis;
   if (stan.paleta === 'zapisane'){ kolory = [...new Set(zapisane.flatMap(z => z.kolory))]; opis = 'Kolory ze wszystkich zapisanych palet.'; }
-  else { const p = PALETY.find(x => x.id === stan.paleta); kolory = p.kolory; opis = `Paleta „${p.nazwa}” z Twojego pakietu (${p.kolory.length} kolorów). Dotknij koloru, żeby zrobić z niego bazowy.`; }
+  else { const p = PALETY.find(x => x.id === stan.paleta); kolory = p.kolory; opis = `Paleta „${p.nazwa}” z twojego pakietu (${p.kolory.length} kolorów). Stuknij kolor, żeby zrobić z niego bazowy.`; }
   kolory.forEach(hex => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.style.background = hex; b.dataset.hex = hex;
     const n = K.najblizszy(hex); b.title = n.nazwa + ' ' + hex; b.setAttribute('aria-label', `${n.nazwa}, ${hex}`);
@@ -511,7 +511,7 @@ const nazwaWpisana = () => $('nazwaPalety').value.trim() || domyslnaNazwa();
 /* ---------- zapisane palety ---------- */
 function rysujZapisane(){
   const box = $('zapisane'); box.innerHTML = '';
-  if (!zapisane.length){ box.innerHTML = '<p class="male" style="margin:0">Jeszcze nic. Zapisane palety zostają na tym iPadzie.</p>'; return; }
+  if (!zapisane.length){ box.innerHTML = '<p class="male" style="margin:0">Zapisz pierwszą paletę przyciskiem wyżej. Palety zostają na tym iPadzie.</p>'; return; }
   zapisane.forEach((z, i) => {
     const w = document.createElement('div'); w.className = 'zap';
     w.innerHTML = `<button class="wczytaj" type="button"><b></b><div class="zap-pas">${z.kolory.map(h => `<i style="background:${h}"></i>`).join('')}</div></button>

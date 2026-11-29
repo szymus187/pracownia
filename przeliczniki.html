@@ -100,9 +100,9 @@ tr.on>td,tr.on>th{background:var(--tiul)}
     <div class="praca">
       <h3>Ułamki cala</h3>
       <div class="przewin"><table id="tabUlamki"><thead><tr><th>Ułamek</th><th class="liczba">Dziesiętnie</th><th class="liczba">mm</th><th class="liczba">cm</th></tr></thead><tbody></tbody></table></div>
-      <h3>Zapasy na szwy w wykrojach angielskich</h3>
+      <h3>Zapasy na szwy w wykrojach w calach (amerykańskich i brytyjskich)</h3>
       <div class="przewin"><table id="tabZapasy"><thead><tr><th>Zapas</th><th class="liczba">Dokładnie</th><th>W praktyce</th><th>Gdzie go spotkasz</th></tr></thead><tbody></tbody></table></div>
-      <div class="uwaga"><b>Dokładnie z definicji.</b> 1 cal to 2,54 cm, 1 stopa to 30,48 cm, 1 jard to 91,44 cm. Wykroje Burdy i polskie mają zwykle zapas 1 cm, a 1,5 cm na szwach bocznych. Sprawdź, czy wykrój ma zapasy wliczone.</div>
+      <div class="uwaga"><b>Dokładnie z definicji.</b> 1 cal to 2,54 cm, 1 stopa to 30,48 cm, 1 jard to 91,44 cm. Wykroje z magazynu Burda nie mają wliczonych dodatków na szwy i podwinięcia; instrukcja modelu podaje, ile dodać (zwykle 1,5 cm na szwy i brzegi, 4 cm na podwinięcie dołu). Przy innych wykrojach sprawdź, czy zapasy są wliczone.</div>
       <div class="zrodla" data-zrodla="dlugosc"></div>
     </div>
   </div>
@@ -479,7 +479,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
         const id = 'rzKop' + k;
         if (r) {
           const t = r[tabela][k];
-          html += `<div class="wiersz-wyniku"><span class="maly-wynik">${nazwa}: EU ${r.eu}${r.litera ? ', ' + r.litera : ''}</span><button class="btn cichy mala" data-kopiuj="${id}">Kopiuj</button><span class="opis">W tabeli ${t} cm${t - cm >= 0.5 ? ', masz ' + pl(t - cm, 1) + ' cm zapasu do następnej linii' : ''}.</span></div>`;
+          html += `<div class="wiersz-wyniku"><span class="maly-wynik">${nazwa}: EU ${r.eu}${r.litera ? ', ' + r.litera : ''}</span><button class="btn cichy mala" data-kopiuj="${id}">Kopiuj</button><span class="opis">W tabeli ${t} cm${t - cm >= 0.5 ? ', do górnej granicy tego rozmiaru zostaje ' + pl(t - cm, 1) + ' cm' : ''}.</span></div>`;
           DO_KOPII[id] = `${k} ${pl(cm, 1)} cm: EU ${r.eu}`;
         } else {
           html += `<div class="wiersz-wyniku"><span class="maly-wynik">${nazwa}: powyżej EU 50</span><span></span><span class="opis">Ten wymiar jest większy niż w tabeli. Sprawdź tabelę wykroju „Women” albo „Plus”.</span></div>`;
@@ -560,10 +560,10 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       const m = L($('#mjM').value);
       if (!isFinite(m)) { $('#mjWynik').textContent = '—'; DO_KOPII.mjKop = ''; $('#mjOpis').textContent = ''; return; }
       const jd = P.mNaJd(m);
-      $('#mjWynik').textContent = pl(m, 2) + ' m = ' + pl(jd, 2) + ' jd';
+      $('#mjWynik').textContent = pl(m, 2) + ' m = ' + pl(jd, 2) + ' yd';
       // jardy w sklepie kroi się zwykle co 1/8 jarda
       const u = P.ulamek(jd, 8);
-      $('#mjOpis').textContent = 'Na kupon w jardach: ok. ' + u.tekst.replace('"', '') + ' jd (co 1/8 jarda). 1 jard = 0,9144 m.';
+      $('#mjOpis').textContent = 'Na kupon w jardach: ok. ' + u.tekst.replace('"', '') + ' yd (co 1/8 jarda). 1 jard = 0,9144 m.';
       DO_KOPII.mjKop = $('#mjWynik').textContent;
     });
     // ilość przy innej szerokości
@@ -579,7 +579,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       const il = L($('#izIlosc').value), jedn = $('#izJedn').value, tryb = $('#izSzJedn').value;
       let od = L($('#izOd').value), doo = L($('#izDo').value);
       const odCale = tryb === 'cm' ? od / 2.54 : od, doCale = tryb === 'in' ? doo : doo / 2.54;
-      const jn = jedn === 'jd' ? 'jd' : 'm';
+      const jn = jedn === 'jd' ? 'yd' : 'm';
       $('#izOdL').textContent = 'Szerokość z wykroju, ' + (tryb === 'cm' ? 'cm' : 'cale');
       $('#izDoL').textContent = 'Twoja belka, ' + (tryb === 'in' ? 'cale' : 'cm');
       if (!(il > 0 && od > 0 && doo > 0)) {

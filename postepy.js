@@ -49,10 +49,10 @@
     { id: 'pierwszy-krok', nazwa: 'Pierwszy krok', opis: 'Pierwsze punkty w Pracowni.', warunek: s => s.punkty > 0 },
     { id: 'pierwsza-sylwetka', nazwa: 'Pierwsza sylwetka', opis: 'Pierwsza sylwetka z generatora albo pierwsza lekcja ilustracji.', warunek: s => L(s, 'sylwetka') + s.zewnetrzne.ilustracja >= 1 },
     { id: 'pierwsza-gra', nazwa: 'Pierwsza gra', opis: 'Skończona pierwsza gra.', warunek: s => L(s, 'gry') >= 1 },
-    { id: 'seria-3', nazwa: '3 dni z rzędu', opis: 'Coś w Pracowni przez trzy dni pod rząd.', warunek: s => s.najdluzszaSeria >= 3 },
+    { id: 'seria-3', nazwa: '3 dni z rzędu', opis: 'Praca w Pracowni przez trzy dni z rzędu.', warunek: s => s.najdluzszaSeria >= 3 },
     { id: 'seria-7', nazwa: '7 dni z rzędu', opis: 'Tydzień codziennej pracy.', warunek: s => s.najdluzszaSeria >= 7 },
     { id: 'seria-30', nazwa: '30 dni z rzędu', opis: 'Miesiąc bez przerwy.', warunek: s => s.najdluzszaSeria >= 30 },
-    { id: 'slowka-100', nazwa: '100 słówek', opis: 'Opanowane w słowniku i dopasowane w grze, razem 100.', warunek: s => s.zewnetrzne.slownik + L(s, 'pary-slowka') >= 100 },
+    { id: 'slowka-100', nazwa: '100 haseł', opis: 'Hasła opanowane w słowniku i pary dopasowane w grze, razem 100.', warunek: s => s.zewnetrzne.slownik + L(s, 'pary-slowka') >= 100 },
     { id: 'znawczyni-tkanin', nazwa: 'Znawczyni tkanin', opis: '50 rozpoznanych tkanin.', warunek: s => L(s, 'trafienia-tkaniny') >= 50 },
     { id: 'historyczka-mody', nazwa: 'Historyczka mody', opis: '50 trafionych epok.', warunek: s => L(s, 'trafienia-epoki') >= 50 },
     { id: 'kolorystka', nazwa: 'Kolorystka', opis: '50 trafionych kolorów.', warunek: s => L(s, 'trafienia-kolory') >= 50 },
@@ -225,7 +225,7 @@
       const seriaTxt = s.seria ? (s.aktywnyDzis ? `${dni(s.seria)} z rzędu` : `${dni(s.seria)}, zrób coś dziś`) : 'zacznij serię';
       const doNast = s.nastepny ? `${s.nastepny.brakuje} pkt do następnego` : `${s.punkty} pkt`;
       const odz = s.ostatniaOdznaka ? `Odznaka: <b>${esc(s.ostatniaOdznaka.nazwa)}</b>` : 'Pierwsza odznaka za pierwsze punkty';
-      el.innerHTML = `<a class="postepy-w" href="${esc(href)}" aria-label="Postęp: seria ${s.seria} ${dni(s.seria)}, poziom ${esc(s.poziom.nazwa)}, ${s.punkty} punktów. Otwórz gry">
+      el.innerHTML = `<a class="postepy-w" href="${esc(href)}" aria-label="Postęp: seria ${s.seria} ${dni(s.seria)}, poziom ${esc(s.poziom.nazwa)}, ${s.punkty} pkt. Otwórz gry">
 <span class="pw-seria"><b>${s.seria}</b><small>${seriaTxt}</small></span>
 <span class="pw-poziom"><b>${esc(s.poziom.nazwa)}</b><small>${doNast}</small></span>
 <span class="pw-miarka" aria-hidden="true"><i style="width:${Math.round(Math.min(1, Math.max(0, s.postepPoziomu)) * 100)}%"></i></span>

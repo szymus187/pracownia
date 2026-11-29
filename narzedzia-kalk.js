@@ -55,7 +55,8 @@
     const w = px(s.wMm), h = px(s.hMm), ok = w > 0 && h > 0;
     $('#cOut').textContent = ok ? w + ' × ' + h + ' px' : '–';
     const mp = w * h / 1e6;
-    $('#cOut2').textContent = ok ? liczba(mp, 1) + ' megapikseli przy ' + s.dpi + ' dpi, czyli ' + liczba(s.wMm / 10, 2) + ' × ' + liczba(s.hMm / 10, 2) + ' cm.' : 'Wpisz szerokość i wysokość.';
+    const mpT = liczba(mp, 1), odmK = (n, j, d, w) => n === 1 ? j : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? d : w;
+    $('#cOut2').textContent = ok ? mpT + (mpT.includes(',') ? ' megapiksela' : ' ' + odmK(+mpT, 'megapiksel', 'megapiksele', 'megapikseli')) + ' przy ' + s.dpi + ' dpi, czyli ' + liczba(s.wMm / 10, 2) + ' × ' + liczba(s.hMm / 10, 2) + ' cm.' : 'Wpisz szerokość i wysokość.';
     const p150 = [Math.round(s.wMm / 25.4 * 150), Math.round(s.hMm / 25.4 * 150)], p300 = [Math.round(s.wMm / 25.4 * 300), Math.round(s.hMm / 25.4 * 300)];
     $('#cDpiRow').textContent = ok ? 'Przy 150 dpi (podgląd): ' + p150.join(' × ') + ' px, przy 300 dpi (druk): ' + p300.join(' × ') + ' px.' : '';
     ['#cCopy', '#cCopyW', '#cCopyH'].forEach(x => { $(x).disabled = !ok; });
@@ -65,7 +66,7 @@
     $('#cWarn').hidden = !ostrz.length; $('#cWarn').innerHTML = ostrz.length ? '<b>Uwaga.</b> ' + ostrz.join(' ') : '';
     const kal = +$('#cKal').value;
     $('#cLayers').textContent = !ok ? '' : kal > 0
-      ? '≈ ' + Math.min(999, Math.max(1, Math.round(kal * A4_MP / mp))) + ' warstw (orientacyjnie)'
+      ? (n => '≈ ' + n + ' ' + odmK(n, 'warstwa', 'warstwy', 'warstw') + ' (orientacyjnie)')(Math.min(999, Math.max(1, Math.round(kal * A4_MP / mp))))
       : 'Wpisz raz liczbę z Procreate, a kalkulator oszacuje warstwy dla każdego płótna.';
     // druga karta zasilana tym samym stanem
     if (ok) { $('#pW').value = w; $('#pH').value = h; $('#pD').value = s.dpi; }

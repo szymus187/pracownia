@@ -1,5 +1,5 @@
 /* =====================================================================
-   Pracownia — polskie nazwy kolorów w modzie (lista ręczna, ok. 160 pozycji)
+   Pracownia — polskie nazwy kolorów w modzie (lista ręczna, ok. 150 pozycji)
    Wspólny plik dla narzędzi: kolory.html, wyzwanie.html, inne.
    Użycie:
      <script src="kolory-nazwy.js"></script>
@@ -40,11 +40,10 @@
     ['czerwień', 'czerwieni', '#C8102E', 'czerwienie', 'red', 'rouge'],
     ['czerwień pomidorowa', 'pomidorowej czerwieni', '#E5432F', 'czerwienie', 'tomato red', 'rouge tomate'],
     ['karmin', 'karminu', '#A00028', 'czerwienie', 'carmine', 'carmin'],
-    ['szkarłat', 'szkarłatu', '#B80F23', 'czerwienie', 'scarlet', 'écarlate'],
+    ['szkarłat', 'szkarłatu', '#E3261B', 'czerwienie', 'scarlet', 'écarlate'],
     ['rubin', 'rubinu', '#9B111E', 'czerwienie', 'ruby', 'rubis'],
     ['wiśnia', 'wiśni', '#8B0F2E', 'czerwienie', 'cherry', 'cerise'],
-    ['bordo', 'bordo', '#6D0F25', 'czerwienie', 'bordeaux', 'bordeaux'],
-    ['burgund', 'burgundu', '#800020', 'czerwienie', 'burgundy', 'bourgogne'],
+    ['bordo', 'bordo', '#6D0F25', 'czerwienie', 'burgundy (bordeaux)', 'bordeaux'],
     ['wino', 'wina', '#722F37', 'czerwienie', 'wine', 'lie-de-vin'],
     ['marsala', 'marsali', '#955251', 'czerwienie', 'marsala', 'marsala'],
     ['koral', 'koralu', '#F27A6B', 'czerwienie', 'coral', 'corail'],
@@ -61,12 +60,11 @@
     ['orchidea', 'orchidei', '#DA70D6', 'fiolety', 'orchid', 'orchidée'],
     ['ametyst', 'ametystu', '#9966CC', 'fiolety', 'amethyst', 'améthyste'],
     ['fiolet', 'fioletu', '#6A2C91', 'fiolety', 'purple', 'violet'],
-    ['purpura', 'purpury', '#7B1E6B', 'fiolety', 'purple', 'pourpre'],
+    ['purpura', 'purpury', '#8E1B4A', 'czerwienie', 'Tyrian purple', 'pourpre'],
     ['indygo', 'indygo', '#3F2A7A', 'fiolety', 'indigo', 'indigo'],
     ['jagoda', 'jagody', '#4F3466', 'fiolety', 'blueberry', 'myrtille'],
     ['śliwka', 'śliwki', '#5E2750', 'fiolety', 'plum', 'prune'],
-    ['oberżyna', 'oberżyny', '#4B1E3F', 'fiolety', 'aubergine', 'aubergine'],
-    ['bakłażan', 'bakłażana', '#3D1B35', 'fiolety', 'eggplant', 'aubergine foncé'],
+    ['oberżyna', 'oberżyny', '#4B1E3F', 'fiolety', 'aubergine (eggplant)', 'aubergine'],
     // ---- błękity i granaty
     ['granat', 'granatu', '#1F2A44', 'niebieskie', 'navy', 'bleu marine'],
     ['marynarski granat', 'marynarskiego granatu', '#14213D', 'niebieskie', 'dark navy', 'marine foncé'],
@@ -77,7 +75,6 @@
     ['lodowy błękit', 'lodowego błękitu', '#D6ECF3', 'niebieskie', 'ice blue', 'bleu glacier'],
     ['gołębi błękit', 'gołębiego błękitu', '#9DB4C8', 'niebieskie', 'dusty blue', 'bleu gris'],
     ['stalowy błękit', 'stalowego błękitu', '#4682B4', 'niebieskie', 'steel blue', 'bleu acier'],
-    ['błękit paryski', 'błękitu paryskiego', '#1B3F8B', 'niebieskie', 'Paris blue', 'bleu de Paris'],
     ['błękit królewski', 'królewskiego błękitu', '#2A52BE', 'niebieskie', 'royal blue', 'bleu roi'],
     ['błękit Kleina', 'błękitu Kleina', '#002FA7', 'niebieskie', 'Klein blue', 'bleu Klein'],
     ['pruski błękit', 'pruskiego błękitu', '#003153', 'niebieskie', 'Prussian blue', 'bleu de Prusse'],
@@ -113,7 +110,7 @@
     ['khaki', 'khaki', '#8A865D', 'zielenie', 'khaki', 'kaki'],
     ['mech', 'mchu', '#5E6B32', 'zielenie', 'moss', 'mousse'],
     ['zieleń wojskowa', 'wojskowej zieleni', '#4B5320', 'zielenie', 'army green', 'vert militaire'],
-    ['zgniła zieleń', 'zgniłej zieleni', '#6B6B2A', 'zielenie', 'drab green', 'vert-de-gris foncé'],
+    ['zgniła zieleń', 'zgniłej zieleni', '#6B6B2A', 'zielenie', 'drab green', 'kaki foncé'],
     ['awokado', 'awokado', '#568203', 'zielenie', 'avocado', 'avocat'],
     // ---- żółcie i pomarańcze
     ['cytryna', 'cytryny', '#FFF44F', 'żółcie', 'lemon', 'citron'],

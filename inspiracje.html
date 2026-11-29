@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Inspiracje</title>
-<meta name="description" content="Biblioteka inspiracji z kolekcji muzealnych w domenie publicznej: rękawy, kołnierze, draperie, gorsety, okrycia, suknie, hafty, tkaniny, akcesoria i ryciny modowe.">
+<meta name="description" content="Biblioteka inspiracji z otwartych kolekcji muzealnych (domena publiczna i CC0): rękawy, kołnierze, draperie, gorsety, okrycia, suknie, hafty, tkaniny, akcesoria i ryciny modowe.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
@@ -81,7 +81,7 @@
   <header class="naglowek">
     <div class="top"><a class="wroc" href="./">Pracownia</a></div>
     <h1>Inspiracje</h1>
-    <p class="lead">Suknie, detale, akcesoria i ryciny modowe z muzeów, wszystkie w domenie publicznej. Powiększ, zapisz do Zdjęć albo prosto do Procreate i szkicuj.</p>
+    <p class="lead">Suknie, detale, akcesoria i ryciny modowe z otwartych zbiorów muzeów (domena publiczna i CC0). Powiększ, zapisz do Zdjęć albo prosto do Procreate i szkicuj.</p>
   </header>
 
   <section class="dzien" id="dzien" aria-labelledby="dzien-tytul">
@@ -112,7 +112,7 @@
       <a id="pin-link" href="https://pl.pinterest.com/" target="_blank" rel="noopener" hidden></a>
     </div>
     <div class="siatka" id="siatka"></div>
-    <div class="pusto ukryj" id="pusto"><strong>Nic tu nie pasuje</strong>Zmień motyw albo epokę albo wyczyść wyszukiwanie.<button class="btn alt mala" id="wyczysc" type="button">Pokaż wszystko</button></div>
+    <div class="pusto ukryj" id="pusto"><strong>Nic tu nie pasuje</strong>Zmień motyw lub epokę albo wyczyść wyszukiwanie.<button class="btn alt mala" id="wyczysc" type="button">Pokaż wszystko</button></div>
     <div class="wiecej"><button class="btn alt ukryj" id="wiecej" type="button">Pokaż więcej</button></div>
   </section>
 
@@ -127,13 +127,14 @@
     <p>Każdy obraz pochodzi z otwartych zbiorów muzealnych i ma sprawdzoną licencję zapisaną przy obrazie. Muzea nie wymagają podpisu przy domenie publicznej, ale go podajemy, bo to uczciwe i pomaga wrócić do źródła.</p>
     <dl class="zrodla">
       <dt>The Metropolitan Museum of Art, Nowy Jork</dt>
-      <dd>Program Open Access. Bierzemy tylko obiekty, które API muzeum oznacza jako domenę publiczną (isPublicDomain), udostępnione na licencji CC0 1.0. <a href="https://www.metmuseum.org/hubs/open-access" target="_blank" rel="noopener">Met Open Access</a></dd>
+      <dd>Program Open Access. Bierzemy tylko obiekty, które API muzeum oznacza jako domenę publiczną (isPublicDomain), udostępnione na zasadach CC0 1.0 (przekazanie do domeny publicznej). <a href="https://www.metmuseum.org/hubs/open-access" target="_blank" rel="noopener">Met Open Access</a></dd>
       <dt>Rijksmuseum, Amsterdam</dt>
-      <dd>Obrazy oznaczone przez muzeum znakiem Public Domain Mark 1.0, opisy na licencji CC0 1.0. Ryciny, przy których muzeum zastrzega prawa (część „Gazette du Bon Ton” z lat 20.), pominęliśmy. <a href="https://data.rijksmuseum.nl/policy/" target="_blank" rel="noopener">Zasady danych Rijksmuseum</a></dd>
+      <dd>Obrazy oznaczone przez muzeum znakiem Public Domain Mark 1.0, opisy na zasadach CC0 1.0 (przekazanie do domeny publicznej). Ryciny, przy których muzeum zastrzega prawa (część „Gazette du Bon Ton” z lat 20.), pominęliśmy. <a href="https://data.rijksmuseum.nl/policy/" target="_blank" rel="noopener">Zasady danych Rijksmuseum</a></dd>
       <dt>Smithsonian Institution, Waszyngton</dt>
-      <dd>National Museum of African American History and Culture (w tym kolekcja Black Fashion Museum) oraz Cooper Hewitt, Smithsonian Design Museum. Tylko zdjęcia oznaczone w Smithsonian Open Access jako CC0 1.0. <a href="https://www.si.edu/openaccess" target="_blank" rel="noopener">Smithsonian Open Access</a></dd>
+      <dd>National Museum of African American History and Culture (w tym kolekcja Black Fashion Museum) oraz Cooper Hewitt, Smithsonian Design Museum. Tylko zdjęcia oznaczone w Smithsonian Open Access jako CC0 1.0 (przekazanie do domeny publicznej). Przy samych obiektach muzeum pisze „No known copyright restrictions”. <a href="https://www.si.edu/openaccess" target="_blank" rel="noopener">Smithsonian Open Access</a></dd>
     </dl>
-    <p class="male">Nie ma tu zdjęć z pokazów, Pinteresta, WGSN ani magazynów. Prace projektantów, którzy zmarli po 1955 roku, mogą być w Polsce i UE nadal chronione prawem autorskim, więc ich nie pokazujemy, nawet jeśli muzeum udostępnia zdjęcie.</p>
+    <p class="male">Nie ma tu zdjęć z pokazów, Pinteresta, WGSN ani magazynów. Zasada wyboru była jedna: bierzemy tylko zdjęcia, które muzeum samo oznaczyło jako domenę publiczną albo udostępniło na zasadach CC0. Praw autorskich do samych projektów nie sprawdzaliśmy osobno, a część ubrań pochodzi z lat 40.–90. XX wieku, gdy ich twórcy mogą być nadal chronieni (w Polsce przez 70 lat od śmierci autora). Zanim użyjesz takiego zdjęcia w pracy, którą publikujesz, sprawdź rekord w muzeum, a w razie wątpliwości zapytaj prowadzącą albo prawnika.</p>
+    <p class="male">Obiekt datowany na kilka dekad (np. „lata 60.–90.”) jest w filtrze epok przypisany do pierwszej z nich.</p>
   </section>
 
   <footer><span>Inspiracje w Pracowni</span><span id="stopka-ile"></span></footer>
@@ -394,7 +395,7 @@ try {
     a.href = m.pinterest; a.target = '_blank'; a.rel = 'noopener'; a.textContent = m.nazwa;
     li.append(a); ul.append(li);
   }
-  $('stopka-ile').textContent = `${DANE.obrazy.length} obrazów z domeny publicznej`;
+  $('stopka-ile').textContent = `${DANE.obrazy.length} obrazów z otwartych zbiorów muzeów`;
   ustawDzien(wybierzNaDzien(DANE.obrazy), 'Inspiracja dnia');
   $('losuj').addEventListener('click', () => {
     const pula = widoczne.length ? widoczne : DANE.obrazy;

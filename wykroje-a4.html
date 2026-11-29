@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wykrój na A4</title>
-<meta name="description" content="Wykrój w PDF w dużym formacie (A0, plotter, copy shop) podzielony na kartki A4 albo Letter do druku w domu, w skali 1:1.">
+<meta name="description" content="Wykrój w PDF w dużym formacie (A0, ploter, punkt ksero) podzielony na kartki A4 albo Letter do druku w domu, w skali 1:1.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
@@ -63,7 +63,7 @@
 
 <div class="uklad">
   <div class="card ust">
-    <label class="drop" id="drop">Dotknij, aby wybrać wykrój w PDF<small>Plik zostaje na tym urządzeniu, nic nie jest wysyłane</small>
+    <label class="drop" id="drop">Stuknij, aby wybrać wykrój w PDF<small>Plik zostaje na tym urządzeniu, nic nie jest wysyłane</small>
       <input type="file" id="plik" accept="application/pdf,.pdf"></label>
     <div class="plik ukryj" id="plikInfo"><span><b id="plikNazwa"></b><br><span class="male" id="plikOpis"></span></span>
       <button class="btn cichy mala" id="zmien" type="button">Zmień plik</button></div>
@@ -80,7 +80,7 @@
 
     <h3>Kartka</h3>
     <div class="seg" role="group" aria-label="Ułożenie kartki" id="orient">
-      <button type="button" data-v="auto" aria-pressed="true">Dobierz sama</button><button type="button" data-v="p" aria-pressed="false">Pionowo</button><button type="button" data-v="l" aria-pressed="false">Poziomo</button>
+      <button type="button" data-v="auto" aria-pressed="true">Automatycznie</button><button type="button" data-v="p" aria-pressed="false">Pionowo</button><button type="button" data-v="l" aria-pressed="false">Poziomo</button>
     </div>
 
     <h3>Odstępy</h3>
@@ -108,7 +108,7 @@
         <p class="male" id="ileSzczegoly" style="margin-top:var(--o-2)"></p>
         <div id="mapy"></div>
         <div class="legenda"><span><i></i>Drukuje się</span><span><i class="off"></i>Pominięta</span></div>
-        <p class="male" style="margin-top:var(--o-2)">Dotknij kartki na mapie, żeby ją pominąć albo przywrócić.</p>
+        <p class="male" style="margin-top:var(--o-2)">Stuknij kartkę na mapie, żeby ją pominąć albo przywrócić.</p>
 
         <div class="postep ukryj" id="postep">
           <div class="tasma" id="tasma" style="--wartosc:0;--dzialki:10" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Przygotowanie PDF">
@@ -236,7 +236,7 @@ async function wczytaj(plik) {
   if (String.fromCharCode(...bajty.slice(0, 1024)).indexOf('%PDF') < 0) { toast('To nie jest PDF. Wybierz plik z wykrojem w PDF.'); return; }
   toast('Wczytuję wykrój');
   let L;
-  try { L = await pdfLib(); } catch (e) { toast('Nie udało się wczytać biblioteki PDF. Otwórz stronę raz z internetem.'); return; }
+  try { L = await pdfLib(); } catch (e) { toast('Nie udało się wczytać biblioteki PDF. Otwórz stronę raz przy włączonym internecie.'); return; }
   let doc, haslo;
   try { doc = await L.PDFDocument.load(bajty, {updateMetadata: false}); }
   catch (e) {

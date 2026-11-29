@@ -216,7 +216,7 @@ details p{margin:0 0 10px}
           <button class="btn alt" id="png" type="button">Pobierz PNG</button>
           <button class="btn alt" id="svg" type="button">Pobierz SVG</button>
         </div>
-        <button class="btn alt" id="psd" type="button">PSD z warstwami (Procreate)</button>
+        <button class="btn alt" id="psd" type="button">Wyślij PSD z warstwami (Procreate)</button>
         <div class="inne">
           <button class="btn cichy mala" id="kopiuj" type="button" hidden>Kopiuj PNG</button>
           <span class="male" id="apl-l" hidden>Otwórz:</span>
@@ -237,7 +237,7 @@ details p{margin:0 0 10px}
         <div class="presety" id="presety" role="group" aria-label="Gotowe proporcje"></div>
         <div class="akcje" id="akcje">
           <button class="btn alt mala" id="ulub-dodaj" type="button">Zapisz jako ulubione</button>
-          <button class="btn cichy mala" id="reset" type="button">Domyślne proporcje</button>
+          <button class="btn cichy mala" id="reset" type="button">Przywróć domyślne proporcje</button>
         </div>
         <form class="ulub-form" id="ulub-form" hidden>
           <input type="text" id="ulub-nazwa" maxlength="24" placeholder="Nazwa, np. Kolekcja zima" aria-label="Nazwa ulubionych proporcji" autocomplete="off">
@@ -265,11 +265,11 @@ details p{margin:0 0 10px}
 
         <div id="tryb-wymiary" role="tabpanel" aria-labelledby="tab-wymiary" hidden>
           <div class="pola" id="pola-wymiary"></div>
-          <p class="male" style="margin:8px 0 6px">Wpisz w centymetrach. Obwody orientacyjnie zmieniają szerokości rysunku, biust liczy się sam. Prawdziwa sylwetka ma około 7,5 głowy, więc liczbę głów wybierasz stylem:</p>
+          <p class="male" style="margin:8px 0 6px">Wpisz w centymetrach. Obwody zmieniają szerokości rysunku tylko orientacyjnie; obwód biustu nie wpływa na rysunek. Człowiek ma około 7,5 głowy wysokości, a sylwetkę do rysowania mody się wydłuża, więc liczbę głów wybierasz sama:</p>
           <div class="seg" role="group" aria-label="Styl sylwetki" id="styl-glow">
             <button type="button" data-heads="8">8 głów</button><button type="button" data-heads="9">9 głów</button><button type="button" data-heads="10">10 głów</button>
           </div>
-          <div class="akcje" style="margin-top:8px"><button class="btn alt mala" type="button" id="z-pomiarow" hidden>Wczytaj z Pomiarów</button></div>
+          <div class="akcje" style="margin-top:8px"><button class="btn alt mala" type="button" id="z-pomiarow" hidden>Wczytaj z Wymiarów</button></div>
         </div>
       </section>
     </aside>
@@ -615,7 +615,7 @@ details p{margin:0 0 10px}
   var paper = $('paper');
 
   /* ---------- formatowanie ---------- */
-  function pct(v) { return Math.round(v * 100) + ' %'; }
+  function pct(v) { return Math.round(v * 100) + '%'; }
   function fmt(k, v) {
     if (k === 'heads') { var r = round(v, 1); return String(r).replace('.', ',') + (r % 1 ? ' głowy' : ' głów'); }
     if (k === 'stroke') return (v <= 4 ? 'cienka' : v <= 8 ? 'średnia' : 'gruba') + ' (' + v + ' px)';
@@ -856,7 +856,7 @@ details p{margin:0 0 10px}
     var p = activeProfile();
     var has = p && MEAS.some(function (m) { return PS.get(p, m.k) != null; });
     zPom.hidden = !has;
-    if (has) zPom.textContent = 'Wczytaj z Pomiarów' + (p.nazwa ? ' (' + p.nazwa + ')' : '');
+    if (has) zPom.textContent = 'Wczytaj z Wymiarów' + (p.nazwa ? ' (' + p.nazwa + ')' : '');
   }
   if (PS) {
     updatePomBtn();
@@ -956,7 +956,7 @@ details p{margin:0 0 10px}
       .then(function () { btn.removeAttribute('aria-busy'); });
   }
   function warnStandalone() {
-    if (standalone && !canShare) toast('Na ekranie początkowym pobieranie może nie działać. Jeśli pliku nie ma, otwórz stronę w Safari.', true);
+    if (standalone && !canShare) toast('W Pracowni otwartej z ekranu głównego pobieranie może nie działać. Jeśli pliku nie ma, otwórz stronę w Safari.', true);
   }
   function tloOpis() { return st.white ? 'białe tło' : 'przezroczyste tło'; }
 
@@ -994,12 +994,12 @@ details p{margin:0 0 10px}
       // arkusz udostępniania iOS: Procreate, Designer, Photo, Zapisz obraz; bez niego zwykłe pobranie
       return Aplikacje.wyslij(b, n).then(function (ok) {
         if (Aplikacje.ostatniWynik === 'anulowano') return;   // zamknięte okno udostępniania: cisza
-        toast(ok ? 'Gotowe. PNG ma ' + tloOpis() + ', 300 dpi.' : 'Safari nie pozwoliło udostępnić, więc plik się pobrał: ' + n);
+        toast(ok ? 'Wysłano PNG: ' + tloOpis() + ', 300 dpi.' : 'Safari nie pozwoliło udostępnić, więc plik się pobrał: ' + n);
       });
     }
     var file = new File([b], n, { type: 'image/png' });
     return navigator.share({ files: [file] }).then(function () {
-      toast('Gotowe. PNG ma ' + tloOpis() + ', 300 dpi.');
+      toast('Wysłano PNG: ' + tloOpis() + ', 300 dpi.');
     }, function (e) {
       if (e && e.name === 'AbortError') return;      // zamknięte okno udostępniania: cisza
       download(b, n);
@@ -1095,7 +1095,7 @@ details p{margin:0 0 10px}
     var n = psdNazwa();
     var p = window.Aplikacje && Aplikacje.wyslij ? Aplikacje.wyslij(b, n, { opis: 'PSD do Procreate' }) : Promise.resolve((download(b, n), false));
     return p.then(function (ok) {
-      toast(ok ? 'Gotowe. W Procreate: Galeria, Importuj, ' + n + '. Rysuj na warstwie Ubranie.'
+      toast(ok ? 'Wysłano PSD. W Procreate: Galeria, Importuj, ' + n + '. Rysuj na warstwie Ubranie.'
         : 'Pobrano PSD: ' + n + '. W Procreate: Galeria, Importuj.');
     });
   }

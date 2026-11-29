@@ -138,7 +138,7 @@
             </div>
           </div>
           <div class="materialy" id="materialy"></div>
-          <label class="drop" id="dropStrona">Dotknij, aby dodać obrazy<small>Moodboard z PNG, szkice, rysunki techniczne, zdjęcia. PNG albo JPG, zostają na iPadzie</small>
+          <label class="drop" id="dropStrona">Stuknij, aby dodać obrazy<small>Moodboard zapisany jako PNG, szkice, rysunki techniczne, zdjęcia. PNG albo JPG, zostają na iPadzie</small>
             <input type="file" id="plikStrona" accept="image/*" multiple></label>
         </div>
       </div>
@@ -891,7 +891,7 @@
   $('pomin').onchange = () => { wybrana.pomin = $('pomin').checked; zmiana('tekst'); };
   $('usunStrone').onclick = () => {
     if (P.strony.length <= 1) { toast('Portfolio musi mieć co najmniej jedną stronę.'); return; }
-    if (!confirm('Usunąć stronę „' + TYPY[wybrana.typ].nazwa + '”? Obrazy zostają w materiałach.')) return;
+    if (!confirm('Usunąć stronę „' + TYPY[wybrana.typ].nazwa + '”? Obrazy zostają w portfolio.')) return;
     const i = P.strony.indexOf(wybrana); P.strony.splice(i, 1); wybrana = P.strony[Math.min(i, P.strony.length - 1)]; slotNr = 0;
     zmiana('wszystko'); toast('Usunięto stronę');
   };
@@ -1029,7 +1029,7 @@
         <h3>Paleta</h3><div class="paleta-kol" data-paleta="${pr.id}"></div>
         <h3>Obrazy projektu</h3>
         <div class="mat-lista">${mats.map(r => `<figure><i><img alt="" src="${adres(r.id)}"></i><figcaption>${esc(r.nazwa)}</figcaption><button class="btn cichy mala" type="button" data-usun="${r.id}">Usuń</button></figure>`).join('') || '<p class="male" style="grid-column:1/-1">Jeszcze bez obrazów.</p>'}</div>
-        <label class="drop">Dotknij, aby dodać obrazy projektu<small>Moodboard z PNG, szkice, rysunki techniczne, zdjęcia</small><input type="file" accept="image/*" multiple></label>
+        <label class="drop">Stuknij, aby dodać obrazy projektu<small>Moodboard zapisany jako PNG, szkice, rysunki techniczne, zdjęcia</small><input type="file" accept="image/*" multiple></label>
         <div class="przyciski"><button class="btn alt mala" type="button" data-a="brakujace">Dodaj brakujące strony</button><button class="btn cichy mala" type="button" data-a="usun">Usuń projekt</button></div>`;
       a.querySelectorAll('[data-pole]').forEach(el => el.addEventListener('input', () => { pr[el.dataset.pole] = el.value; zmiana('tekst'); if (el.dataset.pole === 'tytul') { a.querySelector('h2').textContent = 'Projekt ' + (i + 1) + (pr.tytul ? ': ' + pr.tytul : ''); } }));
       a.querySelectorAll('[data-pole]').forEach(el => el.addEventListener('change', () => { rysujListe(); rysujEdytor(); }));

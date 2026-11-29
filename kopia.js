@@ -1,5 +1,5 @@
 // Kopia zapasowa Pracowni: cała praca (localStorage tej aplikacji i wszystkie jej bazy IndexedDB) w jednym pliku.
-// Safari potrafi usunąć dane aplikacji z ekranu początkowego, więc kopia leży poza nią: w Plikach albo na iCloud Drive.
+// Safari potrafi usunąć dane aplikacji z ekranu głównego, więc kopia leży poza nią: w Plikach albo na iCloud Drive.
 //
 // Plik „pracownia-kopia-RRRR-MM-DD.pracownia” to zwykły ZIP (metoda STORE, bez kompresji):
 //   manifest.json                     {format:'pracownia-kopia', wersja:1, utworzono, bezOryginalowTeczki, localStorage:{klucze},
@@ -57,7 +57,7 @@
     [/^pracownia-portfolio/, 'Portfolio'], [/^pracownia-postepy/, 'Postępy'], [/^przeliczniki-/, 'Przeliczniki'],
     [/^rysunek-techniczny-/, 'Rysunek techniczny'], [/^pracownia-slownik/, 'Słownik mody'], [/^pracownia-teczka/, 'Teczka'],
     [/^pracownia-wycena/, 'Wycena modelu'], [/^pracownia-wyzwani/, 'Wyzwanie dnia'],
-    [/^pracownia-kalendarz/, 'Kalendarz'], [/^pracownia-skan/, 'Skan'], [/^pracownia-uklad/, 'Układ wykroju'],
+    [/^pracownia-kalendarz/, 'Kalendarz'], [/^pracownia-skan/, 'Skan szkicu'], [/^pracownia-uklad/, 'Układ na tkaninie'],
   ];
   const narzedzieKlucza = (k) => { for (const [r, n] of NAZWY_KLUCZY) if (r.test(k)) return n; return 'Pracownia'; };
   function odm(n, a, b, c) { n = Math.abs(n); if (n === 1) return a; const d = n % 10, s = n % 100; return (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? b : c; }

@@ -39,7 +39,7 @@ export const WZORY = [
   {
     id: 'bella', klasa: 'Bella', plik: 'bella.mjs',
     nazwa: 'Forma podstawowa stanika', nazwaFs: 'Bella',
-    opis: 'Blok góry damskiej: przód z zaszewką boczną i zaszewką w talii, tył z zaszewką, rękaw. Podstawa do modelowania bluzek i sukienek.',
+    opis: 'Forma podstawowa góry damskiej: przód z zaszewką boczną i zaszewką w talii, tył z zaszewką, rękaw. Podstawa do modelowania bluzek i sukienek.',
     autorzy: 'Bella Incognito, Joost De Cock', trudnosc: 3, kategoria: 'góra',
     pomiary: ['chest', 'highBust', 'underbust', 'waist', 'waistBack', 'bustSpan', 'neck', 'hpsToBust', 'hpsToWaistFront', 'hpsToWaistBack', 'shoulderToShoulder', 'shoulderSlope', 'waistToArmpit', 'biceps', 'shoulderToWrist', 'wrist'],
     pomiaryOpcjonalne: [],
@@ -57,8 +57,8 @@ export const WZORY = [
   {
     id: 'breanna', klasa: 'Breanna', plik: 'breanna.mjs',
     nazwa: 'Stanik z przenoszeniem zaszewki', nazwaFs: 'Breanna',
-    opis: 'Drugi blok góry: zaszewkę piersiową można ustawić „na godzinie” (np. 13:30 = z ramienia). Do ćwiczeń z modelowania zaszewek.',
-    autorzy: 'Natalia Sayang, Joost De Cock', trudnosc: 4, kategoria: 'góra', dodatkowy: true,
+    opis: 'Druga forma podstawowa góry: zaszewkę piersiową można ustawić „na godzinie” (np. 12:00 = z ramienia). Do ćwiczeń z modelowania zaszewek.',
+    autorzy: 'Joost De Cock', trudnosc: 4, kategoria: 'góra', dodatkowy: true,
     pomiary: ['highBust', 'highBustFront', 'bustFront', 'bustSpan', 'waist', 'waistToHips', 'neck', 'hpsToBust', 'hpsToWaistFront', 'hpsToWaistBack', 'shoulderToShoulder', 'shoulderSlope', 'biceps', 'shoulderToWrist', 'wrist'],
     pomiaryOpcjonalne: [],
     opcje: ['primaryBustDart', 'secondaryBustDart', 'waistDart', 'shoulderDart', 'chestEase', 'waistEase', 'verticalEase', 'bicepsEase', 'cuffEase', 'sleeveLengthBonus'],
@@ -72,29 +72,29 @@ export const wzor = id => WZORY.find(w => w.id === id);
 
 export const POMIARY = {
   waist:            {nazwa: 'Obwód talii', jak: 'Taśma poziomo w najwęższym miejscu tułowia (zwykle 2–4 cm nad pępkiem). Nie wciągaj brzucha.', min: 45, max: 160},
-  waistBack:        {nazwa: 'Tylna część talii', jak: 'Po plecach w linii talii: od boku do boku. Zwykle trochę ponad połowę obwodu talii.', min: 20, max: 85},
-  seat:             {nazwa: 'Obwód bioder (pośladków)', jak: 'Poziomo przez najbardziej wystające miejsce pośladków. To „obwód bioder” z polskich tabel rozmiarów.', min: 60, max: 180},
-  seatBack:         {nazwa: 'Tylna część bioder', jak: 'Po pośladkach w linii bioder: od boku do boku. Zwykle trochę ponad połowę obwodu bioder.', min: 30, max: 95},
-  hips:             {nazwa: 'Obwód górnych bioder', jak: 'Poziomo na wysokości kości biodrowych, ok. 10–13 cm pod talią (tam leży pasek dżinsów). To nie jest obwód pośladków.', min: 55, max: 170},
-  waistToHips:      {nazwa: 'Talia → górne biodra', jak: 'Z boku, pionowo od linii talii do linii górnych bioder (kości biodrowych).', min: 5, max: 25},
-  waistToSeat:      {nazwa: 'Talia → linia bioder', jak: 'Z boku, pionowo od talii do najszerszego miejsca pośladków (zwykle 18–24 cm).', min: 12, max: 40},
-  waistToKnee:      {nazwa: 'Talia → kolano', jak: 'Z boku, pionowo od talii do środka kolana.', min: 40, max: 80},
-  waistToFloor:     {nazwa: 'Talia → podłoga', jak: 'Z boku, od talii do podłogi, boso.', min: 75, max: 130},
+  waistBack:        {nazwa: 'Tył w talii', jak: 'Po plecach w linii talii: od boku do boku. Zwykle trochę ponad połowę obwodu talii.', min: 20, max: 85},
+  seat:             {nazwa: 'Obwód bioder', jak: 'Poziomo przez najbardziej wystające miejsce pośladków. To „obwód bioder” z polskich tabel rozmiarów.', min: 60, max: 180},
+  seatBack:         {nazwa: 'Tył w biodrach', jak: 'Po pośladkach w linii bioder: od boku do boku. Zwykle trochę ponad połowę obwodu bioder.', min: 30, max: 95},
+  hips:             {nazwa: 'Obwód bioder górnych', jak: 'Poziomo na wysokości kości biodrowych, ok. 8–13 cm pod talią (tam leży pasek dżinsów). To nie jest obwód pośladków.', min: 55, max: 170},
+  waistToHips:      {nazwa: 'Talia – biodra górne', jak: 'Z boku, pionowo od linii talii do linii górnych bioder (kości biodrowych).', min: 5, max: 25},
+  waistToSeat:      {nazwa: 'Głębokość bioder', jak: 'Z boku, pionowo od talii do najszerszego miejsca pośladków (zwykle 18–24 cm).', min: 12, max: 40},
+  waistToKnee:      {nazwa: 'Talia – kolano', jak: 'Z boku, pionowo od talii do środka kolana.', min: 40, max: 80},
+  waistToFloor:     {nazwa: 'Talia – podłoga', jak: 'Z boku, od talii do podłogi, boso.', min: 75, max: 130},
   inseam:           {nazwa: 'Długość wewnętrzna nogi', jak: 'Po wewnętrznej stronie nogi, od kroku do podłogi, boso.', min: 55, max: 100},
-  crotchDepth:      {nazwa: 'Głębokość siedzenia', jak: 'Usiądź prosto na twardym krześle. Zmierz z boku od talii do siedziska.', min: 18, max: 40},
+  crotchDepth:      {nazwa: 'Wysokość siedzenia', jak: 'Usiądź prosto na twardym krześle. Zmierz z boku od talii do siedziska.', min: 18, max: 40},
   chest:            {nazwa: 'Obwód biustu', jak: 'Poziomo przez najbardziej wystające punkty biustu, w biustonoszu noszonym pod ubraniem.', min: 65, max: 160},
   highBust:         {nazwa: 'Obwód nad biustem', jak: 'Wysoko pod pachami, ponad biustem; z tyłu taśma przez łopatki, poziomo.', min: 60, max: 150},
   highBustFront:    {nazwa: 'Przód nad biustem', jak: 'Część obwodu nad biustem tylko z przodu: od boku do boku (od pachy do pachy).', min: 28, max: 80},
-  bustFront:        {nazwa: 'Przód biustu', jak: 'Część obwodu biustu tylko z przodu: od boku do boku przez szczyty biustu.', min: 30, max: 90},
+  bustFront:        {nazwa: 'Przód w biuście', jak: 'Część obwodu biustu tylko z przodu: od boku do boku przez szczyty biustu.', min: 30, max: 90},
   underbust:        {nazwa: 'Obwód pod biustem', jak: 'Poziomo tuż pod biustem, w linii fiszbinów.', min: 55, max: 140},
   bustSpan:         {nazwa: 'Rozstaw biustu', jak: 'Odległość w poziomie między szczytami biustu.', min: 10, max: 28},
   neck:             {nazwa: 'Obwód szyi', jak: 'Wokół podstawy szyi, przez wcięcie między obojczykami.', min: 25, max: 50},
-  hpsToBust:        {nazwa: 'Bok szyi → szczyt biustu', jak: 'Od najwyższego punktu ramienia przy szyi (HPS) w dół do szczytu biustu.', min: 18, max: 40},
-  hpsToWaistFront:  {nazwa: 'Bok szyi → talia z przodu', jak: 'Od HPS przez szczyt biustu w dół do linii talii.', min: 30, max: 60},
-  hpsToWaistBack:   {nazwa: 'Bok szyi → talia z tyłu', jak: 'Od HPS po plecach pionowo w dół do linii talii.', min: 30, max: 60},
+  hpsToBust:        {nazwa: 'Wysokość biustu', jak: 'Od najwyższego punktu ramienia przy szyi (HPS) w dół do szczytu biustu.', min: 18, max: 40},
+  hpsToWaistFront:  {nazwa: 'Długość przodu do talii', jak: 'Od HPS przez szczyt biustu w dół do linii talii.', min: 30, max: 60},
+  hpsToWaistBack:   {nazwa: 'Długość tyłu do talii', jak: 'Od HPS po plecach pionowo w dół do linii talii.', min: 30, max: 60},
   shoulderToShoulder:{nazwa: 'Szerokość ramion', jak: 'Po plecach, od końca jednego ramienia (kość barkowa) do końca drugiego.', min: 30, max: 55},
   shoulderSlope:    {nazwa: 'Spadek ramion', jak: 'Kąt ramienia względem poziomu, w stopniach. Typowo 10–15°. Jeśli nie wiesz, zostaw 13°.', min: 5, max: 25, jedn: '°'},
-  waistToArmpit:    {nazwa: 'Talia → pacha', jak: 'Z boku, pionowo od talii w górę do pachy (wsuń linijkę pod pachę).', min: 10, max: 30},
+  waistToArmpit:    {nazwa: 'Talia – pacha', jak: 'Z boku, pionowo od talii w górę do pachy (wsuń linijkę pod pachę).', min: 10, max: 30},
   biceps:           {nazwa: 'Obwód ramienia', jak: 'Wokół najszerszego miejsca ramienia, ręka luźno opuszczona.', min: 18, max: 50},
   shoulderToWrist:  {nazwa: 'Długość ręki', jak: 'Od końca ramienia po zewnętrznej stronie lekko zgiętej ręki do kostki nadgarstka.', min: 45, max: 75},
   wrist:            {nazwa: 'Obwód nadgarstka', jak: 'Wokół nadgarstka, przez wystającą kostkę.', min: 12, max: 25},
@@ -119,7 +119,7 @@ export function brakujacePomiary(id, wymiaryCm){
 
 /* Rozmiary przykładowe (cm). Opracowane z tabel FreeSewing (@freesewing/models 4.10.2,
    zestawy cisFemaleAdult), zaokrąglone i dopasowane do polskich tabel EU.
-   To PRZYKŁAD, nie Twoje wymiary. */
+   To PRZYKŁAD, nie twoje wymiary. */
 const R = (etykieta, m) => Object.freeze({...m, _etykieta: etykieta});
 export const PRZYKLAD_EU38 = R('Przykład, rozmiar EU 38', {
   chest: 88, highBust: 82, highBustFront: 43, bustFront: 47, underbust: 74, waist: 72, waistBack: 36.5,
@@ -180,13 +180,13 @@ export const OPCJE = {
   bicepsEase:       {nazwa: 'Luz w rękawie', opis: 'Procent obwodu ramienia.'},
   cuffEase:         {nazwa: 'Luz w nadgarstku', opis: 'Procent obwodu nadgarstka.'},
   sleeveLengthBonus:{nazwa: 'Długość rękawa', opis: '0% = do nadgarstka, ujemne krócej.'},
-  primaryBustDart:  {nazwa: 'Zaszewka główna („godzina”)', opis: '06:00 = do talii, 09:00 = z boku, 12:00 = z ramienia.'},
-  secondaryBustDart:{nazwa: 'Zaszewka druga', opis: '„none” = brak.', wartosci: {none: 'brak'}},
-  waistDart:        {nazwa: 'Zaszewka w talii', opis: ''},
+  primaryBustDart:  {nazwa: 'Zaszewka główna („godzina”)', opis: '06:00 = do talii, 09:00 = od środka przodu, 12:00 = z ramienia, 13:30 = z pachy, 15:00 = z boku.'},
+  secondaryBustDart:{nazwa: 'Zaszewka druga', opis: '', wartosci: {none: 'brak'}},
+  waistDart:        {nazwa: 'Zaszewka w talii (tył)', opis: ''},
   shoulderDart:     {nazwa: 'Zaszewka ramienia (tył)', opis: ''},
   verticalEase:     {nazwa: 'Luz w długości', opis: ''},
   // Waralee
-  legSize:          {nazwa: 'Szerokość nogawki', opis: ''},
+  legSize:          {nazwa: 'Długość nogawki', opis: 'Procent długości wewnętrznej nogi.'},
   waistRaise:       {nazwa: 'Podwyższenie pasa', opis: 'Ujemne = niżej.'},
   backRaise:        {nazwa: 'Podwyższenie tyłu', opis: ''},
   waistOverlap:     {nazwa: 'Zakładka w pasie', opis: 'Jak bardzo przód i tył na siebie zachodzą.'},
@@ -282,12 +282,15 @@ export async function draft(id, wymiaryCm, opcje = {}, zapasCm = 1){
   const surowe = [...(logs.pattern.warn || []), ...(logs.pattern.error || [])];
   (logs.sets || []).forEach(s => surowe.push(...(s.warn || []), ...(s.error || [])));
   const en = (i18n && i18n.en) || {};
+  let techniczne = 0;
   new Set(surowe.map(String)).forEach(t => {
     if (/^Store\.get\(key\) on key/.test(t)) return; // wewnętrzne, nieszkodliwe (Penelope)
+    if (/was set with a value that is not a/.test(t)) { techniczne++; return; } // błąd geometrii: jeden polski komunikat niżej
     const klucz = Object.keys(en.s || {}).find(s => s.endsWith('.t') && t.includes(s.slice(0, -2)));
     warnings.push('FreeSewing: ' + (klucz ? en.s[klucz] : t.replace(/[🔴🟠🟡🔵⚠️]/gu, '').trim()));
   });
 
+  if (techniczne) warnings.push('Z tych wymiarów nie da się narysować części formy. Sprawdź wymiary, zwłaszcza głębokości i wysokości, i spróbuj jeszcze raz.');
   const forma = zbierz(pattern, w, en);
   if (!forma.czesci.length) warnings.push('FreeSewing nie zwrócił żadnego elementu — sprawdź pomiary.');
   const svg = doSvg(forma, {klasy: true});
@@ -301,10 +304,10 @@ export async function draft(id, wymiaryCm, opcje = {}, zapasCm = 1){
 
 function sprawdzProporcje(m, warnings){
   if (m.seat && m.waist && m.seat < m.waist) warnings.push('Obwód bioder mniejszy niż talii — sprawdź, czy wymiary nie są zamienione.');
-  if (m.hips && m.seat && m.hips > m.seat * 1.05) warnings.push('Obwód górnych bioder większy niż bioder (pośladków) — „górne biodra” mierzy się wyżej, na kościach biodrowych.');
-  if (m.waistToSeat && m.waistToHips && m.waistToSeat <= m.waistToHips) warnings.push('„Talia → linia bioder” powinna być dłuższa niż „Talia → górne biodra”.');
+  if (m.hips && m.seat && m.hips > m.seat * 1.05) warnings.push('Obwód bioder górnych większy niż obwód bioder — biodra górne mierzy się wyżej, na kościach biodrowych.');
+  if (m.waistToSeat && m.waistToHips && m.waistToSeat <= m.waistToHips) warnings.push('„Głębokość bioder” powinna być dłuższa niż „Talia – biodra górne”.');
   if (m.chest && m.underbust && m.underbust > m.chest) warnings.push('Obwód pod biustem większy niż biustu — sprawdź wymiary.');
-  if (m.chest && m.waist && m.waist > m.chest * 1.15) warnings.push('Talia dużo szersza niż biust — blok stanika może wyjść zniekształcony.');
+  if (m.chest && m.waist && m.waist > m.chest * 1.15) warnings.push('Talia dużo szersza niż biust — forma stanika może wyjść zniekształcona.');
 }
 function klamra(n, min, max, k, warnings){
   if (min !== undefined && n < min){ warnings.push(`${(OPCJE[k] || {}).nazwa || k}: najmniej ${min}, ustawiono ${min}.`); return min; }
@@ -326,8 +329,8 @@ const CZESCI = {
   waistbandFront: 'Pasek przedni', waistbandBack: 'Pasek tylny', cutout: 'Wykrój', mini: 'Miniatura',
 };
 const SLOWA = {
-  grainline: 'nitka prosta', cutOnFold: 'złożenie tkaniny', cutOnFoldAndGrainline: 'złożenie · nitka prosta',
-  cut: 'Wytnij', mirrored: 'w parze (lustrzanie)', onFold: 'na złożeniu', from: 'z', fabric: 'tkaniny',
+  grainline: 'nitka prosta', cutOnFold: 'złożenie tkaniny', cutOnFoldAndGrainline: 'złożenie, nitka prosta',
+  cut: 'Wytnij', mirrored: '(lewy i prawy)', onFold: 'na złożeniu', from: 'z', fabric: 'tkaniny',
   lining: 'podszewki', interfacing: 'flizeliny', plastic: 'folii', ribbing: 'ściągacza', onBias: 'po skosie',
   and: 'i', fold: 'złożenie', cb: 'środek tyłu', cf: 'środek przodu', sa: 'zapas', hem: 'podłożenie',
   theWhiteInsideOfThisBoxShouldMeasure: 'Biały prostokąt ma mieć', x: '×', seamAllowance: 'zapas na szwy',
@@ -349,7 +352,7 @@ function tekstPunktu(lista, en){
   if (/ephemeral|patrons|supportFreeSewing|BlackOutside|^FreeSewing$/i.test(s)) return null;
   if (/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*day\b|\b20\d\d\b/.test(s) && !/plugin/.test(s)) return null; // data
   if (/v\d+\.\d+\.\d+/.test(s)) return null; // „Penelope pencil skirt v4.10.2” z logo
-  return t.map(x => tlumacz(x, en)).join(' ').replace(/\s*\n\s*/g, '\n').replace(/ ,/g, ',').trim();
+  return t.map(x => tlumacz(x, en)).join(' ').replace(/\s*\n\s*/g, '\n').replace(/ ,/g, ',').replace(/(\d)(cm|mm)\b/g, '$1 $2').trim();
 }
 
 /* ------------------------------------------------------------------ */
@@ -478,7 +481,7 @@ function zbierz(pattern, w, en){
     czesci.push({
       id: nazwaStosu, nr, nazwa: CZESCI[krotka] || krotka,
       krojenie,
-      opisKroju: krojenie.map(k => `${k.ile}× z ${SLOWA[k.material] || k.material}${k.naZlozeniu ? ', na złożeniu' : ''}${k.para ? ' (pary lustrzane)' : ''}${k.poSkosie ? ', po skosie' : ''}`).join('; '),
+      opisKroju: krojenie.map(k => `${k.ile}× z ${SLOWA[k.material] || k.material}${k.naZlozeniu && !k.para ? ', na złożeniu' : ''}${k.para ? ' (lewy i prawy)' : ''}${k.poSkosie ? ', po skosie' : ''}`).join('; '),
       // wymiary prostokąta opisującego: netto = linia szycia, brutto = z zapasem (cm)
       netto: isFinite(bbN.x1) ? {szer: r1((bbN.x2 - bbN.x1) / 10), dl: r1((bbN.y2 - bbN.y1) / 10)} : null,
       brutto: {szer: r1((bbB.x2 - bbB.x1) / 10), dl: r1((bbB.y2 - bbB.y1) / 10)},
@@ -587,9 +590,9 @@ const PL = 'ąćęłńśźżĄĆĘŁŃŚŹŻ';
 const PLN = ['aogonek','cacute','eogonek','lslash','nacute','sacute','zacute','zdotaccent','Aogonek','Cacute','Eogonek','Lslash','Nacute','Sacute','Zacute','Zdotaccent'];
 // Uwaga: kody 128–143 zajmują polskie litery (/Differences), więc „ (132) i … (133) zamieniamy przed kodowaniem.
 const WIN = {'ó': 243, 'Ó': 211, '×': 215, '–': 150, '—': 151, '·': 183, '→': 45, '°': 176, '”': 148, '“': 147, '’': 146, 'é': 233, 'á': 225};
-const ZAMIANY = {'„': '"', '…': '...'};
+const ZAMIANY = {'„': '"', '”': '"', '…': '...'};
 function pdfTekst(s){
-  s = String(s).replace(/[„…]/g, z => ZAMIANY[z]);
+  s = String(s).replace(/[„”…]/g, z => ZAMIANY[z]);
   let o = '';
   for (const ch of s){
     let c = PL.indexOf(ch);
@@ -605,7 +608,7 @@ function pdfTekst(s){
 const HW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
 const HW_PL = {'ą': 556, 'ć': 500, 'ę': 556, 'ł': 222, 'ń': 556, 'ó': 556, 'ś': 500, 'ź': 500, 'ż': 500, 'Ą': 667, 'Ć': 722, 'Ę': 667, 'Ł': 556, 'Ń': 722, 'Ó': 778, 'Ś': 667, 'Ź': 611, 'Ż': 611, '×': 584, '·': 278, '–': 556, '—': 1000, '°': 400, '”': 333, '“': 333};
 function szerTekstu(s, size, bold){
-  s = String(s).replace(/[„…]/g, z => ZAMIANY[z]);
+  s = String(s).replace(/[„”…]/g, z => ZAMIANY[z]);
   let w = 0;
   for (const ch of s){ const c = ch.charCodeAt(0); w += HW_PL[ch] || (c >= 32 && c <= 126 ? HW[c - 32] : 556); }
   return w / 1000 * size * (bold ? 1.06 : 1);
@@ -733,8 +736,8 @@ function planA4(wynik, o = {}){
   s += txt(20, y, `Kartek z formą: ${drukowane.length} (+ ta strona).${puste ? ` Pominięte puste: ${puste} (szare na mapie).` : ''}`, 10); y += 7;
   s += txt(20, y, 'Elementy:', 10, 1); y += 5;
   wynik.pieces.forEach(p => { if (y < 270){ s += txt(22, y, `${p.nr}. ${p.nazwa} — ${p.opisKroju}`, 9); y += 4.6; } });
-  s += g(0.35) + txt(20, 283, `Konstrukcja: FreeSewing ${WERSJA_FREESEWING} „${w.nazwaFs}” (${w.autorzy}), licencja MIT · freesewing.org`, 7.5);
-  s += txt(20, 287, 'Forma do nauki: przed krojeniem dobrej tkaniny uszyj próbę z płótna i sprawdź ją z prowadzącym.', 7.5);
+  s += g(0.35) + txt(20, 283, `Konstrukcja: FreeSewing ${WERSJA_FREESEWING} „${w.nazwaFs}” (${w.autorzy}), licencja MIT, freesewing.eu`, 7.5);
+  s += txt(20, 287, 'Forma do nauki: przed krojeniem dobrej tkaniny uszyj próbę z płótna i sprawdź ją z prowadzącą.', 7.5);
   const drukowaneId = new Set(drukowane.map(k => k.id));
   const nakladka = (k, n) => {
     let c = '0.45 G 0.3 w [] 0 d\n' + prost(MAR, MAR, pw, ph) + 'S\n';

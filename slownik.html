@@ -67,7 +67,7 @@
     <button class="btn alt mala" id="tylkoNowe" aria-pressed="true">Tylko nieopanowane</button>
     <button class="btn cichy mala" id="reset">Zacznij od nowa</button>
   </div>
-  <p class="male">Dotknij karty, żeby zobaczyć tłumaczenie. „Umiem” zapisuje słowo na tym iPadzie; w trybie „Tylko nieopanowane” już nie wraca.</p>
+  <p class="male">Stuknij kartę, żeby zobaczyć tłumaczenie. „Umiem” zapisuje hasło na tym iPadzie; w trybie „Tylko nieopanowane” już nie wraca.</p>
 </section>
 
 <footer><span>(m) rodzaj męski, (f) rodzaj żeński, (pl) liczba mnoga, adj. przymiotnik</span></footer>
@@ -78,42 +78,42 @@
 // [polski, english, français, kategoria]
 const S = [
 // Tkaniny i surowce
-['bawełna','cotton','le coton','Tkaniny'],
-['len','linen','le lin','Tkaniny'],
-['wełna','wool','la laine','Tkaniny'],
-['jedwab','silk','la soie','Tkaniny'],
-['kaszmir','cashmere','le cachemire','Tkaniny'],
-['wiskoza','viscose','la viscose','Tkaniny'],
-['poliester','polyester','le polyester','Tkaniny'],
-['elastan','elastane, spandex','l’élasthanne (m)','Tkaniny'],
-['tkanina','fabric','le tissu','Tkaniny'],
-['dzianina','knit fabric, knitwear','la maille','Tkaniny'],
-['dżersej','jersey','le jersey','Tkaniny'],
-['denim','denim','le denim','Tkaniny'],
-['szyfon','chiffon','la mousseline','Tkaniny'],
-['satyna','satin','le satin','Tkaniny'],
-['aksamit','velvet','le velours','Tkaniny'],
-['sztruks','corduroy','le velours côtelé','Tkaniny'],
-['tweed','tweed','le tweed','Tkaniny'],
-['tiul','tulle','le tulle','Tkaniny'],
-['koronka','lace','la dentelle','Tkaniny'],
-['organza','organza','l’organza (m)','Tkaniny'],
-['krepa','crepe','le crêpe','Tkaniny'],
-['tafta','taffeta','le taffetas','Tkaniny'],
-['gabardyna','gabardine','la gabardine','Tkaniny'],
-['flanela','flannel','la flanelle','Tkaniny'],
-['popelina','poplin','la popeline','Tkaniny'],
-['polar','fleece','la laine polaire','Tkaniny'],
-['skóra','leather','le cuir','Tkaniny'],
-['zamsz','suede','le daim','Tkaniny'],
-['filc','felt','le feutre','Tkaniny'],
-['płótno na prototyp','toile (UK calico, US muslin)','la toile','Tkaniny'],
-['podszewka','lining','la doublure','Tkaniny'],
-['flizelina','interfacing','l’entoilage (m)','Tkaniny'],
-['watolina','wadding, batting','la ouate','Tkaniny'],
-['splot','weave','l’armure (f)','Tkaniny'],
-['splot skośny','twill','le sergé','Tkaniny'],
-['prążek (ściągacz)','rib','la côte','Tkaniny'],
+['bawełna','cotton','le coton','Tkaniny i surowce'],
+['len','linen','le lin','Tkaniny i surowce'],
+['wełna','wool','la laine','Tkaniny i surowce'],
+['jedwab','silk','la soie','Tkaniny i surowce'],
+['kaszmir','cashmere','le cachemire','Tkaniny i surowce'],
+['wiskoza','viscose','la viscose','Tkaniny i surowce'],
+['poliester','polyester','le polyester','Tkaniny i surowce'],
+['elastan','elastane, spandex','l’élasthanne (m)','Tkaniny i surowce'],
+['tkanina','fabric','le tissu','Tkaniny i surowce'],
+['dzianina','knit fabric, knitwear','la maille','Tkaniny i surowce'],
+['dżersej','jersey','le jersey','Tkaniny i surowce'],
+['denim','denim','le denim','Tkaniny i surowce'],
+['szyfon','chiffon','la mousseline de soie','Tkaniny i surowce'],
+['satyna','satin','le satin','Tkaniny i surowce'],
+['aksamit','velvet','le velours','Tkaniny i surowce'],
+['sztruks','corduroy','le velours côtelé','Tkaniny i surowce'],
+['tweed','tweed','le tweed','Tkaniny i surowce'],
+['tiul','tulle','le tulle','Tkaniny i surowce'],
+['koronka','lace','la dentelle','Tkaniny i surowce'],
+['organza','organza','l’organza (m)','Tkaniny i surowce'],
+['krepa','crepe','le crêpe','Tkaniny i surowce'],
+['tafta','taffeta','le taffetas','Tkaniny i surowce'],
+['gabardyna','gabardine','la gabardine','Tkaniny i surowce'],
+['flanela','flannel','la flanelle','Tkaniny i surowce'],
+['popelina','poplin','la popeline','Tkaniny i surowce'],
+['polar','fleece','la laine polaire','Tkaniny i surowce'],
+['skóra','leather','le cuir','Tkaniny i surowce'],
+['zamsz','suede','le daim','Tkaniny i surowce'],
+['filc','felt','le feutre','Tkaniny i surowce'],
+['surówka bawełniana (na odszycie próbne)','toile (UK calico, US muslin)','la toile','Tkaniny i surowce'],
+['podszewka','lining','la doublure','Tkaniny i surowce'],
+['flizelina','interfacing','l’entoilage (m)','Tkaniny i surowce'],
+['watolina','wadding, batting','la ouate','Tkaniny i surowce'],
+['splot','weave','l’armure (f)','Tkaniny i surowce'],
+['splot skośny','twill','le sergé','Tkaniny i surowce'],
+['prążek (ściągacz)','rib','la côte','Tkaniny i surowce'],
 // Ubrania i kroje
 ['sukienka','dress','la robe','Ubrania i kroje'],
 ['spódnica','skirt','la jupe','Ubrania i kroje'],
@@ -165,7 +165,7 @@ const S = [
 ['kieszeń nakładana','patch pocket','la poche plaquée','Detale'],
 ['kieszeń z wypustką','welt pocket','la poche passepoilée','Detale'],
 ['patka kieszeni','pocket flap','le rabat','Detale'],
-['zamek błyskawiczny','zip, zipper','la fermeture éclair','Detale'],
+['zamek błyskawiczny','zip, zipper','la fermeture Éclair','Detale'],
 ['zamek kryty','invisible zip','la fermeture invisible','Detale'],
 ['guzik','button','le bouton','Detale'],
 ['dziurka na guzik','buttonhole','la boutonnière','Detale'],
@@ -178,7 +178,7 @@ const S = [
 ['kaptur','hood','la capuche','Detale'],
 ['falbana','ruffle, flounce','le volant','Detale'],
 ['plisa, fałda','pleat','le pli','Detale'],
-['zakładka odwrócona','inverted pleat','le pli creux','Detale'],
+['kontrafałda','inverted pleat','le pli creux','Detale'],
 ['marszczenie','gathers','les fronces (f, pl)','Detale'],
 ['rozcięcie','slit, vent','la fente','Detale'],
 ['lamówka','bias binding','le biais','Detale'],
@@ -192,15 +192,15 @@ const S = [
 ['szew','seam','la couture','Szycie i konstrukcja'],
 ['zapas na szew','seam allowance','la valeur de couture','Szycie i konstrukcja'],
 ['ścieg','stitch','le point','Szycie i konstrukcja'],
-['stebnówka','topstitching','la surpiqûre','Szycie i konstrukcja'],
+['stębnowanie wierzchnie (ozdobne)','topstitching','la surpiqûre','Szycie i konstrukcja'],
 ['fastryga','basting, tacking','le bâti','Szycie i konstrukcja'],
-['obrzucanie (overlock)','overlocking, serging','le surjet','Szycie i konstrukcja'],
+['obrzucanie (owerlok)','overlocking, serging','le surjet','Szycie i konstrukcja'],
 ['podłożenie dołu','hem','l’ourlet (m)','Szycie i konstrukcja'],
 ['odszycie','facing','la parementure','Szycie i konstrukcja'],
 ['kierunek nitki prostej','grain line','le droit-fil','Szycie i konstrukcja'],
 ['krój po skosie','bias cut','la coupe en biais','Szycie i konstrukcja'],
 ['złożenie (tkaniny)','fold','la pliure','Szycie i konstrukcja'],
-['brzeg fabryczny','selvedge','la lisière','Szycie i konstrukcja'],
+['krajka (brzeg fabryczny)','selvedge','la lisière','Szycie i konstrukcja'],
 ['linia talii','waistline','la ligne de taille','Szycie i konstrukcja'],
 ['linia bioder','hip line','la ligne de hanches','Szycie i konstrukcja'],
 ['linia biustu','bust line','la ligne de poitrine','Szycie i konstrukcja'],
@@ -292,17 +292,17 @@ function karta(){
   $('pasek').style.width = (zakres ? opan / zakres * 100 : 0) + '%';
   const f = $('fiszka');
   if (!talia.length || poz >= talia.length){
-    f.innerHTML = `<div><div class="pl">Brawo!</div><div class="podp">${talia.length ? 'Koniec talii.' : 'Wszystko w tym zakresie opanowane.'} Dotknij, żeby przetasować.</div></div>`;
+    f.innerHTML = `<div><div class="pl">Brawo</div><div class="podp">${talia.length ? 'Koniec talii.' : 'Wszystko w tym zakresie opanowane.'} Stuknij, żeby przetasować.</div></div>`;
     return;
   }
   const s = S[talia[poz]];
-  f.innerHTML = `<div><div class="pl">${s[0]}</div>${odkryta ? `<div class="odp"><div>${s[1]}</div><div class="fr">${s[2]}</div></div>` : '<div class="podp">dotknij, żeby odkryć</div>'}<div class="podp">${s[3]}, ${poz + 1} z ${talia.length}</div></div>`;
+  f.innerHTML = `<div><div class="pl">${s[0]}</div>${odkryta ? `<div class="odp"><div>${s[1]}</div><div class="fr">${s[2]}</div></div>` : '<div class="podp">stuknij, żeby odkryć</div>'}<div class="podp">${s[3]}, ${poz + 1} z ${talia.length}</div></div>`;
 }
 $('fiszka').onclick = () => { if (!talia.length || poz >= talia.length) return tasuj(); odkryta = !odkryta; karta(); };
 $('fiszka').onkeydown = e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); $('fiszka').click(); } };
 $('umiem').onclick = () => { if (poz < talia.length){ umiem.add(talia[poz]); zapisz(); poz++; odkryta = false; karta(); lista(); } };
 $('jeszcze').onclick = () => { if (poz < talia.length){ talia.push(talia[poz]); poz++; odkryta = false; karta(); } };
-$('tylkoNowe').onclick = e => { tylkoNowe = !tylkoNowe; e.currentTarget.setAttribute('aria-pressed', tylkoNowe); e.currentTarget.textContent = tylkoNowe ? 'Tylko nieopanowane' : 'Wszystkie słowa'; tasuj(); };
+$('tylkoNowe').onclick = e => { tylkoNowe = !tylkoNowe; e.currentTarget.setAttribute('aria-pressed', tylkoNowe); e.currentTarget.textContent = tylkoNowe ? 'Tylko nieopanowane' : 'Wszystkie hasła'; tasuj(); };
 $('reset').onclick = () => { umiem.clear(); zapisz(); lista(); tasuj(); };
 ['szukaj', 'kat'].forEach(id => $(id).addEventListener('input', () => { lista(); tasuj(); }));
 function pokaz(t){

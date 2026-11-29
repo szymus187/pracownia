@@ -70,9 +70,9 @@
 
   // zapasy na szwy: [cale (tekst), cale, gdzie spotkasz, metryczny odpowiednik w praktyce]
   const ZAPASY = [
-    ['1/4"', 0.25, 'patchwork, dzianiny na overlocku, wąskie wykończenia', '0,6 cm'],
-    ['3/8"', 0.375, 'wykroje niezależne, dekolty, odszycia', '1 cm'],
-    ['1/2"', 0.5, 'wykroje niezależne (wiele marek), dzianiny', '1,2–1,3 cm'],
+    ['1/4"', 0.25, 'patchwork, dzianiny na owerloku, wąskie wykończenia', '0,6 cm'],
+    ['3/8"', 0.375, 'wykroje małych, niezależnych marek, dekolty, odszycia', '1 cm'],
+    ['1/2"', 0.5, 'wykroje małych, niezależnych marek, dzianiny', '1,2–1,3 cm'],
     ['5/8"', 0.625, 'standard Simplicity, McCall’s, Butterick, Vogue', '1,5 cm'],
     ['1"', 1, 'zapas na dopasowanie, szwy boczne spodni, zamki', '2,5 cm'],
     ['1 1/4"', 1.25, 'podwinięcia bluzek i sukienek', '3 cm'],
@@ -202,7 +202,7 @@
     ['Universal', '60–120', 'tylko pasek rozmiaru', 'tkaniny i dzianiny, ogólnego użytku, lekko zaokrąglony czubek'],
     ['Microtex (Sharp)', '60–110', 'fioletowy', 'mikrofibra, poliester, jedwab, tkaniny powlekane, precyzyjne stębnowanie'],
     ['Jersey (Ball Point)', '70–100', 'pomarańczowy', 'dzianiny: średnio zaokrąglony czubek rozsuwa oczka'],
-    ['Stretch', '65, 75, 90', 'żółty', 'dzianiny z dużą ilością elastanu, kostiumy; zapobiega omijaniu ściegów'],
+    ['Stretch', '65, 75, 90', 'żółty', 'dzianiny z dużą ilością elastanu, kostiumy; zapobiega przepuszczaniu ściegów'],
     ['Jeans', '70–110', 'niebieski', 'denim i grube, gęste tkaniny; wzmocnione ostrze'],
     ['Leather', '70–110', 'brązowy', 'skóra i skóra ekologiczna; ostrze tnące, nie do tkanin i dzianin'],
     ['Topstitch', '80–100', 'jasnozielony', 'gruba nić do stębnowania, wydłużone ucho'],
@@ -222,7 +222,7 @@
   };
   // Gütermann Mara (poliester): numer na szpulce, tex, igła NM (US). Sewing thread guide ladieswear + WAWAK.
   const MARA = [
-    { nr: 220, tex: 13, igla: '65–70', us: '9–10', doCzego: 'szwy overlockowe w cienkich tkaninach' },
+    { nr: 220, tex: 13, igla: '65–70', us: '9–10', doCzego: 'szwy owerlokowe w cienkich tkaninach' },
     { nr: 150, tex: 20, igla: '65–70', us: '9–10', doCzego: 'bluzki, cienkie tkaniny' },
     { nr: 120, tex: 25, igla: '70–80', us: '10–12', doCzego: 'szwy w spódnicach, spodniach, sukienkach, żakietach' },
     { nr: 100, tex: 30, igla: '70–80', us: '10–12', doCzego: 'nić ogólna „do wszystkiego” (Sew-All)' },
@@ -275,8 +275,8 @@
   const RODZAJE_ZAMKOW = [
     ['Kryty (niewidoczny)', 'spiralny, ok. nr 3', 'sukienki, spódnice, bluzki; z prawej strony widać tylko szew', 'kup o 2,5–5 cm dłuższy niż rozcięcie'],
     ['Spiralny nierozdzielczy', 'nr 3 lekki, nr 5', 'spódnice, sukienki, spodnie, poszewki', 'skróć od dołu: rygiel, obetnij ok. 1,3 cm (1/2") niżej'],
-    ['Metalowy', 'nr 4,5, 5, 8', 'jeansy, kurtki, torby', 'skraca się od góry, wyjmując ząbki'],
-    ['Plastikowy (formowany)', 'nr 5, 8, 10', 'kurtki, odzież sportowa, plecaki', 'często rozdzielczy'],
+    ['Metalowy', 'nr 4,5, 5, 8', 'dżinsy, kurtki, torby', 'skraca się od góry, wyjmując ząbki'],
+    ['Kostkowy (z tworzywa, tzw. kostka)', 'nr 5, 8, 10', 'kurtki, odzież sportowa, plecaki', 'często rozdzielczy'],
     ['Rozdzielczy', 'nr 5 do 10', 'kurtki, bluzy, kamizelki: otwiera się do końca', 'długość równa rozcięciu'],
     ['Dwusuwakowy', 'nr 5 do 10', 'długie kurtki i płaszcze, torby', 'otwiera się z obu stron']
   ];

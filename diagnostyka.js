@@ -111,7 +111,7 @@
     const dm = ['standalone', 'fullscreen', 'minimal-ui', 'browser'].find((m) => mm('(display-mode: ' + m + ')')) || '?';
     const st = navigator.standalone;
     const zEkranu = st === true || dm === 'standalone' || dm === 'fullscreen';
-    return { dm, st, zEkranu, opis: zEkranu ? 'z ekranu początkowego' : 'w karcie przeglądarki' };
+    return { dm, st, zEkranu, opis: zEkranu ? 'z ekranu głównego' : 'w karcie przeglądarki' };
   }
   function orientacja() {
     const t = screen.orientation && screen.orientation.type;
@@ -595,7 +595,7 @@
       f(k) {
         const off = k.urz && k.urz._off;
         if (!off || !off.sw) return { stan: 'WARN', wartosc: 'brak service workera w tej przeglądarce' };
-        if (!off.kontroler) return { stan: 'WARN', wartosc: 'service worker nie kontroluje strony: odśwież stronę albo otwórz Pracownię z ekranu początkowego' };
+        if (!off.kontroler) return { stan: 'WARN', wartosc: 'service worker nie kontroluje strony: odśwież stronę albo otwórz Pracownię z ekranu głównego' };
         const S = off.serwer || {};
         if (S.WERSJA && off.wersjaPamieci && S.WERSJA !== off.wersjaPamieci) return { stan: 'WARN', wartosc: 'w pamięci ' + off.wersjaPamieci + ', na serwerze ' + S.WERSJA + ': zamknij Pracownię i otwórz ją jeszcze raz' };
         if (off.plikiLista == null) return { stan: 'WARN', wartosc: 'w pamięci ' + (off.wersjaPamieci || '?') + ', listy plików z serwera nie sprawdzono' + (navigator.onLine === false ? ' (bez internetu)' : '') };

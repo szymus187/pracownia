@@ -83,12 +83,12 @@ body.druk .wrap{max-width:none;padding:0}
 <header class="naglowek">
   <div class="top"><a class="wroc" href="./">Pracownia</a></div>
   <h1>Szwy i wykończenia</h1>
-  <p class="lead">Przekroje warstw, widok od strony ubrania i kolejność szycia dla szwów, podwinięć, brzegów, fałd i zapięć. Dotknij karty, żeby zobaczyć szczegóły.</p>
+  <p class="lead">Przekroje warstw, widok z góry i kolejność szycia dla szwów, podwinięć, brzegów, fałd i zapięć. Stuknij kartę, żeby zobaczyć szczegóły.</p>
 </header>
 
-<main id="widok"><div class="pusto"><strong>Wczytuję szwy</strong>Jeśli nic się nie pojawi, otwórz stronę raz z internetem.</div></main>
+<main id="widok"><div class="pusto"><strong>Wczytuję szwy</strong>Jeśli nic się nie pojawi, otwórz stronę raz przy włączonym internecie.</div></main>
 
-<footer><span>Przekrój: góra rysunku to zewnętrzna strona ubrania.</span><span>Pracownia, wersja do nauki</span></footer>
+<footer><span>Przekrój: góra rysunku to zewnętrzna strona ubrania. Wymiary są typowe dla szycia domowego i miarowego; w dokumentacji technicznej obowiązują wartości z karty technologicznej i z normy.</span><span>Pracownia, wersja do nauki</span></footer>
 </div>
 <svg id="miara" aria-hidden="true"></svg>
 
@@ -229,7 +229,7 @@ function wstaw(cel, svg, opis, min) { cel.appendChild(svg); dopasuj(svg, min, mi
 const trud = n => `<span class="trud" aria-label="Trudność ${n} z 3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 const TRUD = ['', 'łatwa', 'średnia', 'trudna'];
 const LEGENDA = `<div class="legenda">
- <span><svg viewBox="0 0 34 12"><path d="M2 4.3H32" stroke="#B0125B" stroke-width="1.7"/><path d="M2 7.7H32" stroke="#D9A3B8" stroke-width="1.7"/></svg>tkanina: prawa strona (ciemna) i lewa (jasna)</span>
+ <span><svg viewBox="0 0 34 12"><path d="M2 4.3H32" stroke="#B0125B" stroke-width="1.7"/><path d="M2 7.7H32" stroke="#D9A3B8" stroke-width="1.7"/></svg>tkanina: fuksja to prawa strona, jasny róż lewa</span>
  <span><svg viewBox="0 0 34 12"><path d="M2 4.3H32" stroke="#74495E" stroke-width="1.7"/><path d="M2 7.7H32" stroke="#ECC9D6" stroke-width="1.7"/></svg>lamówka, pasek skośny</span>
  <span><svg viewBox="0 0 34 12"><path d="M2 6H32" stroke="#2B0D1E" stroke-width="1.25" stroke-dasharray="2.6 1.6"/></svg>ścieg</span>
  <span><svg viewBox="0 0 34 12"><path d="M2 6H32" stroke="#74495E" stroke-width="1.1" stroke-dasharray="1.4 1.4"/></svg>flizelina</span>
@@ -276,7 +276,7 @@ function szczegol(s) {
     <p class="nazwy">${esc(s.en)} (ang.), ${esc(s.fr)} (fr.)</p>
     <dl class="fakty"><dt>Trudność</dt><dd>${trud(s.trudnosc)} ${TRUD[s.trudnosc]}</dd><dt>Grupa</dt><dd>${DANE.grupy[s.grupa]}</dd></dl>
     <h3>Kiedy</h3><p>${esc(s.kiedy)}</p>
-    <h3>Tkaniny</h3><p>${esc(s.tkaniny)}</p>
+    <h3>Materiały</h3><p>${esc(s.tkaniny)}</p>
     <h3>Kolejność</h3><ol class="kroki">${s.kroki.map(k => `<li>${esc(k)}</li>`).join('')}</ol>
     <div class="uwaga"><b>Wskazówka.</b> ${esc(s.wskazowka)}</div>
    </div>
@@ -297,12 +297,12 @@ function druk() {
   document.body.classList.add('druk'); document.documentElement.style.background = '#fff';
   document.querySelector('.naglowek').remove(); document.querySelector('footer').remove();
   const w = document.getElementById('widok');
-  let h = `<section class="d-okladka"><h1>Szwy i wykończenia</h1><p>${DANE.szwy.length} technik z przekrojem warstw, widokiem z góry i kolejnością szycia. Na rysunkach przekroju góra to zewnętrzna strona ubrania; tkanina ma prawą stronę w kolorze fuksji, a lewą w jasnym różu.</p>${LEGENDA}<p>Widok z góry:</p>${LEGENDA_GORA}</section>
+  let h = `<section class="d-okladka"><h1>Szwy i wykończenia</h1><p>${DANE.szwy.length} technik z przekrojem warstw, widokiem z góry i kolejnością szycia. Na rysunkach przekroju góra to zewnętrzna strona ubrania; fuksja to prawa strona tkaniny, jasny róż lewa. Wymiary są typowe dla szycia domowego i miarowego; w dokumentacji technicznej obowiązują wartości z karty technologicznej i z normy.</p>${LEGENDA}<p>Widok z góry:</p>${LEGENDA_GORA}</section>
   <section class="d-hasla"><h2>Spis</h2><ol>${DANE.szwy.map(s => `<li>${esc(s.pl)}</li>`).join('')}</ol></section>`;
   DANE.szwy.forEach((s, i) => {
     h += `<article class="d-wpis"><p class="d-grupa">${DANE.grupy[s.grupa]}</p><h3>${i + 1}. ${esc(s.pl)}</h3><p class="nazwy">${esc(s.en)} (ang.), ${esc(s.fr)} (fr.). Trudność: ${TRUD[s.trudnosc]}.</p>
      <div class="d-kol"><div><figure><div class="d-p" data-i="${i}"></div><figcaption>Przekrój warstw</figcaption></figure><figure><div class="d-g" data-i="${i}"></div><figcaption>Widok z góry</figcaption></figure></div>
-     <div><p><b>Kiedy.</b> ${esc(s.kiedy)}</p><p><b>Tkaniny.</b> ${esc(s.tkaniny)}</p><ol class="kroki">${s.kroki.map(k => `<li>${esc(k)}</li>`).join('')}</ol><p><b>Wskazówka.</b> ${esc(s.wskazowka)}</p></div></div></article>`;
+     <div><p><b>Kiedy.</b> ${esc(s.kiedy)}</p><p><b>Materiały.</b> ${esc(s.tkaniny)}</p><ol class="kroki">${s.kroki.map(k => `<li>${esc(k)}</li>`).join('')}</ol><p><b>Wskazówka.</b> ${esc(s.wskazowka)}</p></div></div></article>`;
   });
   w.innerHTML = h;
   w.querySelectorAll('.d-p').forEach(d => { const s = DANE.szwy[d.dataset.i]; wstaw(d, przekroj(s.przekroj), 'Przekrój: ' + s.pl); });
@@ -316,7 +316,7 @@ fetch('szwy.json').then(r => r.json()).then(d => {
   addEventListener('hashchange', trasa); trasa();
   document.documentElement.dataset.gotowe = '1';
 }).catch(() => {
-  document.getElementById('widok').innerHTML = '<div class="pusto"><strong>Nie udało się wczytać szwów</strong>Otwórz stronę raz z internetem, potem działa bez sieci.</div>';
+  document.getElementById('widok').innerHTML = '<div class="pusto"><strong>Nie udało się wczytać szwów</strong>Otwórz stronę raz przy włączonym internecie. Potem działa bez sieci.</div>';
 });
 if ('serviceWorker' in navigator && !DRUK) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>

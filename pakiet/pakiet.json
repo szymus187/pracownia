@@ -101,7 +101,7 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Affinity",
-  "wskazowka": "Zapisz w Plikach i rozpakuj. W Affinity: panel Próbki, menu, Importuj paletę, wybierz plik .ase.",
+  "wskazowka": "Zapisz w Plikach i rozpakuj. W Affinity: panel Swatches (próbki), menu panelu, Import Palette…, wybierz plik .ase.",
   "instrukcja": "affinity"
  },
  {
@@ -221,7 +221,7 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
@@ -341,7 +341,7 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "naklejki"
  },
  {
@@ -371,7 +371,7 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
@@ -386,7 +386,7 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
@@ -401,7 +401,7 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
@@ -416,7 +416,7 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
@@ -431,7 +431,7 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
@@ -470,11 +470,11 @@
   "nazwa": "Portfolio na praktyki",
   "opis": "Okładka i 10 stron A4 poziomo. Teksty edytowalne w Canvie.",
   "plik": "pakiet/portfolio/portfolio-szablon.pdf",
-  "rozmiar": 51919,
+  "rozmiar": 52202,
   "typ": "application/pdf",
-  "sha256": "caf92b4540e4f07bc443bda76c47e03fca8342772171cff5f54f30f9c58a1f2c",
-  "wersja": 1,
-  "zmiany": "Pierwsza wersja.",
+  "sha256": "9764cfbeff444244af2a3bd1822244d401ecaa9df821d5104b3beb438eaffda5",
+  "wersja": 2,
+  "zmiany": "Poprawione przykładowe teksty: odszycia próbne, szwy, daty i słowo „sylwetka”.",
   "gdzie": "Canva",
   "wskazowka": "W oknie stuknij Canva albo zapisz w Plikach i w Canvie wybierz Importuj plik.",
   "instrukcja": "canva"
@@ -482,7 +482,7 @@
  {
   "id": "tkaniny-renderowanie",
   "grupa": "tkaniny",
-  "nazwa": "Ściąga: renderowanie tkanin",
+  "nazwa": "Ściąga: rysowanie tkanin",
   "opis": "5 kroków i wskazówki do każdej tekstury.",
   "plik": "pakiet/tkaniny/sciaga-renderowanie-tkanin.pdf",
   "rozmiar": 137828,
@@ -491,7 +491,7 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
@@ -506,13 +506,13 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Pliki",
-  "wskazowka": "W oknie stuknij Zapisz w Plikach. W Plikach stuknij ZIP, rozpakuje się do folderu. W Procreate: Działania, Dodaj, Wstaw plik.",
+  "wskazowka": "W oknie stuknij Zapisz w Plikach. W Plikach stuknij ZIP, rozpakuje się do folderu. W Procreate: Czynności, Dodaj, Wstaw plik.",
   "instrukcja": ""
  },
  {
   "id": "wzory-png",
   "grupa": "wzory",
-  "nazwa": "12 wzorów bez szwu (PNG)",
+  "nazwa": "12 wzorów bez widocznych łączeń (PNG)",
   "opis": "Grochy, jodełka, kratki, paski, pepitka, prążek, romby, tartan, zygzak.",
   "plik": "pakiet/wzory/wzory-png.zip",
   "rozmiar": 469620,
@@ -536,7 +536,7 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
@@ -566,7 +566,7 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
@@ -581,7 +581,7 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
@@ -590,13 +590,13 @@
   "nazwa": "Tkaniny: ściąga",
   "opis": "65 tkanin i dzianin: skład, splot, gramatura, szycie, pielęgnacja.",
   "plik": "pakiet/szwy/tkaniny-sciaga.pdf",
-  "rozmiar": 2699701,
+  "rozmiar": 4677719,
   "typ": "application/pdf",
-  "sha256": "3e18f13f2c459374c9fd7c5b9021689c75e25fe039a376d31db742eeca0f9004",
-  "wersja": 1,
-  "zmiany": "Pierwsza wersja.",
+  "sha256": "96aca6e8e17513e2084180239c8bb20492a23134f822fd14ddbe4e9587429844",
+  "wersja": 2,
+  "zmiany": "Poprawione nazwy splotów i tkanin, zalecenia szycia i opisy rozciągliwości.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
@@ -605,13 +605,13 @@
   "nazwa": "Szwy i wykończenia",
   "opis": "31 technik z przekrojem warstw i kolejnością szycia.",
   "plik": "pakiet/szwy/szwy-i-wykonczenia.pdf",
-  "rozmiar": 521984,
+  "rozmiar": 452804,
   "typ": "application/pdf",
-  "sha256": "aee0ec0decd95e89051b84f76ced693a1d8db12bea14d950205b403463fe99e4",
-  "wersja": 1,
-  "zmiany": "Pierwsza wersja.",
+  "sha256": "4645848ea959751d8550c7adbf9b9d592059811b238242ccfdeb19e39f886815",
+  "wersja": 2,
+  "zmiany": "Poprawione nazwy szwów, rada o transporcie różnicowym i kilka przekrojów.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
@@ -626,37 +626,37 @@
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
   "id": "historia-sylwetki",
   "grupa": "inspiracje",
   "nazwa": "Historia sylwetki",
-  "opis": "Jak zmieniała się sylwetka od XVIII wieku do dziś.",
+  "opis": "Jak zmieniała się sylwetka od XVIII wieku do lat 90.",
   "plik": "pakiet/inspiracje/Historia-sylwetki.pdf",
-  "rozmiar": 1807583,
+  "rozmiar": 1792186,
   "typ": "application/pdf",
-  "sha256": "20e1db0f5b42cf3a4343ceb437186e8ee98487a356b51b746c752244578a75e2",
-  "wersja": 1,
-  "zmiany": "Pierwsza wersja.",
+  "sha256": "31e2818666582c33b4ed32b06102183e0ffa2cfceef8f02a69f030666ba06e11",
+  "wersja": 2,
+  "zmiany": "Poprawione nazwy strojów historycznych, podpisy zdjęć i zdjęcie do lat 80.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {
   "id": "projektanci",
   "grupa": "inspiracje",
   "nazwa": "Projektanci do poznania",
-  "opis": "Lista nazwisk z modowej historii, od których warto zacząć.",
+  "opis": "Lista nazwisk z historii mody, od których warto zacząć.",
   "plik": "pakiet/inspiracje/Projektanci-do-poznania.pdf",
-  "rozmiar": 160427,
+  "rozmiar": 162645,
   "typ": "application/pdf",
-  "sha256": "89d98cc15a4f101332a8518b4ee9bffb436d22096462f73b2c2145c6f3bbdc75",
-  "wersja": 1,
-  "zmiany": "Pierwsza wersja.",
+  "sha256": "5c137fa2308d9ef8affaa2693e8c6f90d0800afafa3828ffde200c876b6e6be4",
+  "wersja": 2,
+  "zmiany": "Poprawione opisy Halstona, Prady, Fortuny'ego i Grabowskiej oraz zdanie o prawach autorskich.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Importuj jako nowy notes.",
+  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
   "instrukcja": "pdf-goodnotes"
  },
  {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gry</title>
-<meta name="description" content="Pięć krótkich gier: tkaniny, epoki, słówka, kolory i szwy. Punkty, seria dni i odznaki.">
+<meta name="description" content="Pięć krótkich gier: materiały, epoki, słówka, kolory i szwy. Punkty, seria dni i odznaki.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
@@ -188,7 +188,7 @@
   <header class="naglowek" id="naglowek">
     <div class="top"><a class="wroc" href="./">Pracownia</a></div>
     <h1>Gry</h1>
-    <p class="lead">Pięć krótkich gier na jedną do trzech minut: tkaniny, epoki, słówka, kolory i szwy. Punkty, seria dni i odznaki są wspólne dla całej Pracowni.</p>
+    <p class="lead">Pięć krótkich gier, każda na 1–3 minuty: materiały, epoki, słówka, kolory i szwy. Punkty, seria dni i odznaki są wspólne dla całej Pracowni.</p>
   </header>
 
   <section id="ekran-spis">
@@ -363,8 +363,8 @@ function wstawSzew(cel, rodzaj, spec, zOpisami, nazwa, opis) {
    ===================================================================== */
 const GRY = {
   tkaniny: {
-    nazwa: 'Rozpoznaj tkaninę', krotko: 'Próbka, splot i gramatura. Zgadnij, co to za tkanina.',
-    zasady: 'Dziesięć próbek. Patrz na fakturę, splot, gramaturę i to, jak tkanina się układa. Podpowiedź pokazuje, po czym rozpoznasz ją w dłoni, ale daje mniej punktów.',
+    nazwa: 'Rozpoznaj materiał', krotko: 'Próbka, splot i gramatura. Zgadnij, co to za materiał.',
+    zasady: 'Dziesięć próbek tkanin, dzianin i innych materiałów. Patrz na fakturę, splot, gramaturę i to, jak materiał się układa. Podpowiedź dodaje jedną wskazówkę o materiale, ale daje mniej punktów.',
     dane: ['tkaniny'], licznik: 'trafienia-tkaniny', liczba: 10,
     podglad() {
       if (!DANE.tkaniny) return '<i></i><i></i><i></i>';
@@ -385,14 +385,14 @@ const GRY = {
         if (splot && maskuj(splot, t.pl) !== splot) splot = '';
         const gram = t.gramatura ? `${t.gramatura[0]}–${t.gramatura[1]} g/m²` : '';
         const zast = maskuj((t.zastosowania || []).slice(0, 3).join(', '), t.pl);
-        const fakty = [['Splot', splot], ['Gramatura', gram], ['Układa się', DRAPE[t.drape] || ''], ['Połysk', POLYSK[t.polysk] || ''], ['Szyjesz z niej', zast]].filter(f => f[1]);
+        const fakty = [['Splot', splot], ['Gramatura', gram], ['Układa się', DRAPE[t.drape] || ''], ['Połysk', POLYSK[t.polysk] || ''], ['Szyjesz z niego', zast]].filter(f => f[1]);
         return {
-          pytanie: 'Jaka to tkanina?',
+          pytanie: 'Jaki to materiał?',
           bodziec(el) {
-            el.insertAdjacentHTML('beforeend', `<div class="duza-probka" role="img" aria-label="Próbka tkaniny do rozpoznania" style="${stylProbki(t)}"></div>
+            el.insertAdjacentHTML('beforeend', `<div class="duza-probka" role="img" aria-label="Próbka materiału do rozpoznania" style="${stylProbki(t)}"></div>
               <dl class="fakty">${fakty.map(f => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>`);
           },
-          podpowiedz(el) { el.insertAdjacentHTML('beforeend', `<div class="uwaga podpowiedz"><b>Po czym poznasz.</b> ${esc(maskuj(t.rozpoznasz, t.pl))}</div>`); },
+          podpowiedz(el) { el.insertAdjacentHTML('beforeend', `<div class="uwaga podpowiedz"><b>Warto wiedzieć.</b> ${esc(maskuj(t.rozpoznasz, t.pl))}</div>`); },
           odpowiedzi: odp.map(k => esc(k.pl)), ok: odp.indexOf(t),
           info: ok => `<b>${esc(t.pl)}</b>, po angielsku ${esc(t.en)}, po francusku ${esc(t.fr)}. ${esc(t.rozpoznasz)}`,
           powtorka: {styl: stylProbki(t, 24), tytul: t.pl, opis: t.rozpoznasz},
@@ -443,7 +443,7 @@ const GRY = {
         q.bodziec = el => { el.insertAdjacentHTML('beforeend', `<div class="obraz-epoki"><img alt="Obiekt z muzeum do rozpoznania" src="${esc(q.obraz.miniatura)}"></div>`); };
         q.info = (ok, blisko) => { const o = q.obraz, e = E[ide.indexOf(q.epoka)];
           const kropka = t => /[.!?]$/.test(t) ? t : t + '.';
-          return `${blisko ? 'Blisko, to sąsiednia epoka. ' : ''}Epoka: <b>${esc(e.nazwa)}</b> ${esc(kropka(`${o.tytul}, ${o.data}`))} ${esc(o.muzeum_krotko)}.`; };
+          return `${blisko ? 'Blisko, to sąsiednia epoka. ' : ''}Epoka: <b>${esc(kropka(e.nazwa))}</b> ${esc(kropka(`${o.tytul}, ${o.data}`))} ${esc(o.muzeum_krotko)}.`; };
         Object.defineProperty(q, 'powtorka', {get: () => ({obraz: q.obraz.miniatura, tytul: E[ide.indexOf(q.epoka)].nazwa, opis: `${q.obraz.tytul}, ${q.obraz.data}`})});
         Object.defineProperty(q, 'karta', {get: () => ({img: q.img, podpis: E[ide.indexOf(q.epoka)].nazwa})});
         return q;
@@ -453,7 +453,7 @@ const GRY = {
 
   slowka: {
     nazwa: 'Słówka na czas', krotko: 'Pary polski, angielski, francuski. 60 sekund.',
-    zasady: 'Masz 60 sekund. Dotknij słowa po lewej, potem jego tłumaczenia po prawej. Pary bez pomyłki budują serię i dają premię.',
+    zasady: 'Masz 60 sekund. Stuknij słowo po lewej, potem jego tłumaczenia po prawej. Pary bez pomyłki budują serię i dają premię.',
     dane: ['slowka'], licznik: 'pary-slowka', czasowa: true,
     opcje: [{klucz: 'para', etykieta: 'Języki', wartosci: [['pl-en', 'Polski i angielski'], ['pl-fr', 'Polski i francuski'], ['en-fr', 'Angielski i francuski']]}],
     podglad: () => '<span class="tekst">zaszewka<i>dart</i></span><span class="tekst">la pince<i>po francusku</i></span>',
@@ -502,8 +502,8 @@ const GRY = {
   },
 
   szwy: {
-    nazwa: 'Nazwij szew', krotko: 'Przekrój warstw i widok z góry. Jaki to szew?',
-    zasady: 'Osiem rysunków ze ściągi szwów: przekrój warstw i widok z góry, bez podpisów. Podpowiedź pokazuje opisy na rysunku, ale daje mniej punktów.',
+    nazwa: 'Nazwij technikę', krotko: 'Przekrój warstw i widok z góry. Jaka to technika?',
+    zasady: 'Osiem rysunków ze ściągi szwów i wykończeń: szwy, podwinięcia, zaszewki, fałdy i zapięcia. Przekrój warstw i widok z góry, bez podpisów. Podpowiedź pokazuje opisy na rysunku, ale daje mniej punktów.',
     dane: ['szwy'], licznik: 'trafienia-szwy', liczba: 8,
     podglad: () => '<span class="mini-szew" data-szew="francuski"></span>',
     pytania() {
@@ -515,14 +515,14 @@ const GRY = {
           el.querySelector('.rysunki')?.remove();
           el.insertAdjacentHTML('beforeend', '<div class="rysunki"><figure class="przekroj"></figure><figure class="gora-widok"></figure></div>');
           const [f1, f2] = el.querySelectorAll('.rysunki figure');
-          const ok1 = wstawSzew(f1, 'przekroj', s.przekroj, opisy, s.pl, 'Przekrój warstw szwu do rozpoznania');
-          const ok2 = wstawSzew(f2, 'gora', s.gora, opisy, s.pl, 'Widok szwu z góry');
-          if (ok1) f1.insertAdjacentHTML('beforeend', '<figcaption>Przekrój warstw. Róż to prawa strona tkaniny, jasny róż lewa, kreska to nić.</figcaption>');
+          const ok1 = wstawSzew(f1, 'przekroj', s.przekroj, opisy, s.pl, 'Przekrój warstw do rozpoznania');
+          const ok2 = wstawSzew(f2, 'gora', s.gora, opisy, s.pl, 'Widok z góry');
+          if (ok1) f1.insertAdjacentHTML('beforeend', '<figcaption>Przekrój warstw. Fuksja to prawa strona tkaniny, jasny róż lewa, kreska to nić.</figcaption>');
           if (ok2) f2.insertAdjacentHTML('beforeend', '<figcaption>Widok z góry</figcaption>'); else f2.remove();
           if (!ok1) f1.innerHTML = `<p style="padding:12px;margin:0">${esc(maskuj(s.kiedy, s.pl))}</p>`;
         };
         return {
-          pytanie: 'Jak nazywa się ten szew?',
+          pytanie: 'Jak nazywa się ta technika?',
           bodziec: el => rysuj(el, false),
           podpowiedz: el => rysuj(el, true),
           odpowiedzi: odp.map(k => esc(k.pl)), ok: odp.indexOf(s),
@@ -535,7 +535,7 @@ const GRY = {
   },
 };
 const KOLEJNOSC = ['tkaniny', 'epoki', 'slowka', 'kolory', 'szwy'];
-const NAZWA_ZRODLA = {plan30: ['Plan na 30 dni', ['dzień', 'dni', 'dni']], slownik: ['Słownik mody', ['słówko', 'słówka', 'słówek']], wyzwania: ['Wyzwanie dnia', ['zadanie', 'zadania', 'zadań']], ilustracja: ['Lekcje ilustracji', ['lekcja', 'lekcje', 'lekcji']]};
+const NAZWA_ZRODLA = {plan30: ['Plan na 30 dni', ['dzień', 'dni', 'dni']], slownik: ['Słownik mody', ['hasło', 'hasła', 'haseł']], wyzwania: ['Wyzwanie dnia', ['wyzwanie', 'wyzwania', 'wyzwań']], ilustracja: ['Lekcje ilustracji', ['lekcja', 'lekcje', 'lekcji']]};
 
 /* =====================================================================
    Spis gier
@@ -550,7 +550,7 @@ function rysujSpis() {
   const seriaOpis = s.seria === 0 ? 'Zagraj, żeby zacząć serię dni.' : s.aktywnyDzis ? `${odmiana(s.seria, 'dzień', 'dni', 'dni')} z rzędu` : `${odmiana(s.seria, 'dzień', 'dni', 'dni')} z rzędu, zagraj dziś, żeby nie przerwać`;
   $('stanGora').innerHTML = `
     <div class="stan-seria"><b>${s.seria}</b><span>${seriaOpis}</span></div>
-    <div class="stan-poziom"><div class="wiersz"><b>${esc(s.poziom.nazwa)}</b><small>${s.punkty} pkt${s.nastepny ? `, do poziomu ${esc(s.nastepny.nazwa)} brakuje ${s.nastepny.brakuje}` : ', najwyższy poziom'}</small></div>
+    <div class="stan-poziom"><div class="wiersz"><b>${esc(s.poziom.nazwa)}</b><small>${s.punkty} pkt${s.nastepny ? `, do poziomu ${esc(s.nastepny.nazwa)} brakuje ${s.nastepny.brakuje} pkt` : ', najwyższy poziom'}</small></div>
       ${tasmaHTML(s.postepPoziomu, 20, 'Postęp do następnego poziomu')}</div>
     <div class="stan-dzis"><span>Dziś</span><b>${s.dzis}</b><span>pkt</span></div>`;
   $('listaGier').innerHTML = KOLEJNOSC.map(id => {
@@ -630,7 +630,7 @@ async function start(id) {
   try { await Promise.all(g.dane.map(laduj)); }
   catch (e) {
     console.warn(e);
-    $('scena').innerHTML = '<div class="pusto"><strong>Nie udało się wczytać danych gry</strong>Otwórz Pracownię raz z internetem, potem gra działa bez niego.</div>';
+    $('scena').innerHTML = '<div class="pusto"><strong>Nie udało się wczytać danych gry</strong>Otwórz Pracownię raz przy włączonym internecie. Potem gra działa bez sieci.</div>';
     return;
   }
   S = {id, op, punkty: 0, trafienia: 0, bledy: 0, combo: 0, maxCombo: 0, przebieg: [], start: performance.now()};
@@ -728,7 +728,7 @@ function nowaPlansza() {
   }
   st.plansza++; st.bledyPlanszy = 0; st.naPlanszy = 5; st.wybor = null;
   const lewa = tasuj(L), prawa = tasuj(L);
-  $('scena').innerHTML = `<p class="plansza-info"><span id="zostalo">Zostało ${Math.ceil(Math.max(0, (st.koniecCzasu - performance.now()) / 1000))} s</span>, plansza ${st.plansza}. Dotknij słowa, potem jego tłumaczenia.</p>
+  $('scena').innerHTML = `<p class="plansza-info"><span id="zostalo">Zostało ${Math.ceil(Math.max(0, (st.koniecCzasu - performance.now()) / 1000))} s</span>, plansza ${st.plansza}. Stuknij słowo, potem jego tłumaczenia.</p>
     <div class="pary" id="pary"><div class="kol"><span>${st.jezyki[0]}</span>${lewa.map(o => `<button class="odp" type="button" data-s="l" data-i="${o.i}" aria-pressed="false">${rozbij(o.l)}<span class="znak-odp"></span></button>`).join('')}</div>
     <div class="kol"><span>${st.jezyki[1]}</span>${prawa.map(o => `<button class="odp" type="button" data-s="p" data-i="${o.i}" aria-pressed="false">${rozbij(o.p)}<span class="znak-odp"></span></button>`).join('')}</div></div>`;
   $('pary').querySelectorAll('.odp').forEach(b => b.onclick = () => klikSlowo(b));
@@ -805,11 +805,11 @@ function koniec() {
       <div class="przyciski"><button class="btn" type="button" id="znowu">Zagraj jeszcze raz</button><button class="btn alt" type="button" id="kartaPng">Wyślij kartę PNG</button><a class="btn cichy" href="#">Wszystkie gry</a></div>
     </div>
     <div>
-      <div class="card"><div class="stan-poziom"><div class="wiersz"><b>${esc(po.poziom.nazwa)}</b><small>${po.punkty} pkt${po.nastepny ? `, do poziomu ${esc(po.nastepny.nazwa)} brakuje ${po.nastepny.brakuje}` : ''}</small></div>
+      <div class="card"><div class="stan-poziom"><div class="wiersz"><b>${esc(po.poziom.nazwa)}</b><small>${po.punkty} pkt${po.nastepny ? `, do poziomu ${esc(po.nastepny.nazwa)} brakuje ${po.nastepny.brakuje} pkt` : ''}</small></div>
         ${tasmaHTML(po.postepPoziomu, 20, 'Postęp do następnego poziomu')}</div>
       ${po.noweOdznaki.length ? `<div class="nowe-odznaki">${po.noweOdznaki.map(o => odznakaHTML({nazwa: 'Nowa odznaka: ' + o.nazwa, opis: o.opis, zdobyta: 1})).join('')}</div>` : ''}</div>
       <h2>Do powtórki</h2>
-      ${bledne.length ? `<div class="powtorka">${bledne.map(x => { const p = x.q.powtorka || {}; return `<div>${minPowt(x)}<span><b>${esc(p.tytul)}</b><br><span>${esc(String(p.opis || '').slice(0, 140))}</span></span></div>`; }).join('')}</div>`
+      ${bledne.length ? `<div class="powtorka">${bledne.map(x => { const p = x.q.powtorka || {}; return `<div>${minPowt(x)}<span><b>${esc(p.tytul)}</b><br><span>${esc((t => t.length > 140 ? t.slice(0, Math.max(t.lastIndexOf(' ', 140), 100)).replace(/[\s,;:.]+$/, '') + '…' : t)(String(p.opis || '')))}</span></span></div>`; }).join('')}</div>`
         : `<p class="male">${g.czasowa ? 'Bez pomyłki. Spróbuj innej pary języków.' : 'Wszystko dobrze. Szybkie odpowiedzi dają premię, spróbuj szybciej.'}</p>`}
     </div></div>`;
   $('znowu').onclick = () => start(st.id);

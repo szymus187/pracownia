@@ -51,14 +51,14 @@
     {klucz:'waist', nazwa:'Obwód talii', en:'waist', grupa:'o', min:40, max:160, typ:[58, 96],
       jak:'W najwęższym miejscu tułowia. Zawiąż tasiemkę w talii i mierz po niej.'},
     {klucz:'hips', nazwa:'Obwód bioder górnych', en:'hips (high hip)', grupa:'o', min:50, max:175, typ:[76, 108],
-      jak:'Na wysokości kości biodrowych, ok. 8–10 cm pod talią, tam gdzie siedzą spodnie.'},
+      jak:'Na wysokości kości biodrowych, ok. 8–13 cm pod talią, tam gdzie siedzą spodnie.'},
     {klucz:'seat', nazwa:'Obwód bioder', en:'seat (full hip)', grupa:'o', min:60, max:190, typ:[86, 120],
       jak:'W najszerszym miejscu pośladków, taśma poziomo. Sprawdź w lustrze z boku.'},
     {klucz:'neck', nazwa:'Obwód szyi', en:'neck', grupa:'o', min:24, max:60, typ:[31, 40],
       jak:'U nasady szyi, przez wcięcie między obojczykami i siódmy krąg z tyłu.'},
     // szerokości
     {klucz:'shoulderToShoulder', nazwa:'Szerokość ramion', en:'shoulder to shoulder', grupa:'s', min:26, max:60, typ:[34, 44],
-      jak:'Z tyłu, od jednego punktu barkowego do drugiego, przez nasadę szyi.'},
+      jak:'Z tyłu, od jednego punktu barkowego do drugiego, taśma prosto przez plecy.'},
     {klucz:'bustSpan', nazwa:'Rozstaw biustu', en:'bust span', grupa:'s', min:10, max:32, typ:[15, 22],
       jak:'Prosto między dwoma najwyższymi punktami biustu.'},
     {klucz:'bustFront', nazwa:'Przód w biuście', en:'bust front', grupa:'s', min:25, max:95, typ:[40, 60],
@@ -238,8 +238,8 @@
         var j = f.jedn;
         if (v <= 0) wyn[f.klucz] = {poziom: 'blad', tekst: 'Wartość musi być większa od zera.'};
         else if (j === 'cm' && v >= f.min * 8 && v / 10 <= f.max) wyn[f.klucz] = {poziom: 'blad', tekst: 'Wygląda na milimetry. Wpisz w centymetrach: ' + String(Math.round(v) / 10).replace('.', ',') + ' cm?'};
-        else if (v < f.min || v > f.max) wyn[f.klucz] = {poziom: 'blad', tekst: 'Mało prawdopodobne. Ten pomiar ma zwykle ' + f.typ[0] + '–' + f.typ[1] + ' ' + j + '.'};
-        else if (v < f.typ[0] * 0.85 || v > f.typ[1] * 1.15) wyn[f.klucz] = {poziom: 'uwaga', tekst: 'Nietypowa wartość (zwykle ' + f.typ[0] + '–' + f.typ[1] + ' ' + j + '). Zmierz jeszcze raz.'};
+        else if (v < f.min || v > f.max) wyn[f.klucz] = {poziom: 'blad', tekst: 'Mało prawdopodobne. Ten wymiar ma zwykle ' + f.typ[0] + '–' + f.typ[1] + (j === '°' ? '' : ' ') + j + '.'};
+        else if (v < f.typ[0] * 0.85 || v > f.typ[1] * 1.15) wyn[f.klucz] = {poziom: 'uwaga', tekst: 'Nietypowa wartość (zwykle ' + f.typ[0] + '–' + f.typ[1] + (j === '°' ? '' : ' ') + j + '). Zmierz jeszcze raz.'};
       });
       RELACJE.forEach(function (r) {
         var a = num(w[r[0]]), b = num(w[r[1]]), luz = r[3] || 0;

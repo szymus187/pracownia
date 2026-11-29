@@ -87,12 +87,12 @@
       <div class="przyciski">
         <button class="btn mala" id="eksport" type="button">Eksportuj wszystko</button>
         <button class="btn alt mala ukryj" id="zapiszZip" type="button">Zapisz ZIP</button>
-        <button class="btn cichy mala" id="wyczysc" type="button">Wyczyść stare</button>
+        <button class="btn cichy mala" id="wyczysc" type="button">Usuń stare</button>
       </div>
     </div>
     <div class="uwaga potwierdz ukryj" id="potwierdzCzysc" role="alertdialog" aria-labelledby="czyscTekst">
       <span id="czyscTekst"></span>
-      <div class="przyciski"><button class="btn mala" type="button" id="czyscTak">Wyczyść stare</button><button class="btn cichy mala" type="button" id="czyscNie">Zostaw</button></div>
+      <div class="przyciski"><button class="btn mala" type="button" id="czyscTak">Usuń stare</button><button class="btn cichy mala" type="button" id="czyscNie">Zostaw</button></div>
     </div>
     <div class="tasma ukryj" id="postepZip" style="--wartosc:0" role="progressbar" aria-label="Składanie ZIP" aria-valuemin="0" aria-valuemax="100"></div>
 
@@ -313,7 +313,7 @@
   function rysujMeta(w) {
     $('sNazwa').textContent = w.nazwa;
     const wiersze = [['Narzędzie', esc(w.narzedzieNazwa || w.narzedzie)], ['Kiedy', esc(pelnaData(w.kiedy))], ['Typ', esc(typTekst(w))], ['Rozmiar', esc(rozmiar(w.rozmiar))],
-      ['Oryginał', w.oryginal ? 'W Teczce' : w.zaDuzy ? 'Za duży na Teczkę (ponad ' + rozmiar(T.LIMIT_PLIKU) + '), jest tylko miniatura' : 'Zdjęty, żeby zrobić miejsce. Jest miniatura']];
+      ['Oryginał', w.oryginal ? 'W Teczce' : w.zaDuzy ? 'Za duży na Teczkę (ponad ' + rozmiar(T.LIMIT_PLIKU) + '), jest tylko miniatura' : 'Usunięty, żeby zrobić miejsce. Jest miniatura']];
     if (w.opis) wiersze.push(['Opis', esc(w.opis)]);
     $('sMeta').innerHTML = wiersze.map(([a, b]) => '<tr><td class="male">' + a + '</td><td>' + b + '</td></tr>').join('');
     $('sTagi').innerHTML = (w.tagi || []).length ? w.tagi.map((t, i) => '<span class="tag">' + esc(t) + '<button type="button" data-i="' + i + '" aria-label="Usuń tag ' + esc(t) + '">×</button></span>').join('') : '<span class="male">Bez tagów.</span>';
@@ -434,7 +434,7 @@
     const granica = Date.now() - DNI * 864e5, stare = st.wpisy.filter((w) => w.oryginal && w.kiedy < granica);
     if (!stare.length) { toast('Nie ma oryginałów starszych niż ' + DNI + ' dni'); return; }
     const b = stare.reduce((a, w) => a + (w.rozmiar || 0), 0);
-    $('czyscTekst').textContent = 'Zdjąć ' + stare.length + ' ' + odm(stare.length, 'oryginał starszy', 'oryginały starsze', 'oryginałów starszych') + ' niż ' + DNI + ' dni (' + rozmiar(b) + ')? Miniatury, tagi i notatki zostają.';
+    $('czyscTekst').textContent = 'Usunąć ' + stare.length + ' ' + odm(stare.length, 'oryginał starszy', 'oryginały starsze', 'oryginałów starszych') + ' niż ' + DNI + ' dni (' + rozmiar(b) + ')? Miniatury, tagi i notatki zostają.';
     $('potwierdzCzysc').classList.remove('ukryj'); $('czyscTak').focus();
   });
   $('czyscNie').addEventListener('click', () => { $('potwierdzCzysc').classList.add('ukryj'); $('wyczysc').focus(); });

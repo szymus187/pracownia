@@ -180,11 +180,11 @@
     c.fillStyle = c.createPattern(u, 'repeat'); c.fillRect(-2 * N, -2 * N, 4 * N, 4 * N); c.restore();
     const blob = await naBlob(cv);
     if (!blob) return;
-    pat.blobPng = blob; const b = $('#patPng'); b.disabled = false; b.textContent = 'Pobierz podgląd raportu PNG';
+    pat.blobPng = blob; const b = $('#patPng'); b.disabled = false; b.textContent = 'Pobierz podgląd powtórzeń PNG';
   }
   $('#patPng').addEventListener('click', () => {
     if (!pat.blobPng) return;
-    saveFile(pat.blobPng, 'raport-' + slug(pat.name.replace(/\.[a-z0-9]+$/i, ''), 'wzor') + '-' + String(ust.cm).replace('.', '-') + 'cm.png', 'Pobrano podgląd raportu PNG');
+    saveFile(pat.blobPng, 'raport-' + slug(pat.name.replace(/\.[a-z0-9]+$/i, ''), 'wzor') + '-' + String(ust.cm).replace('.', '-') + 'cm.png', 'Pobrano podgląd powtórzeń PNG');
   });
 
   addEventListener('resize', () => { if (pat.url) odswiez(); });

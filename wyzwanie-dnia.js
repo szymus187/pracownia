@@ -24,7 +24,7 @@
 (function (g) {
   'use strict';
 
-  // [mianownik, biernik, rodzaj, cechy: d = tylko dzianina, b = dół (bez detali góry), w = okrycie wierzchnie, r = bez rękawów]
+  // [mianownik, biernik, rodzaj, cechy: d = tylko dzianina, b = dół (bez detali góry), w = okrycie wierzchnie, r = bez rękawów, n = ma własny kołnierz (bez detali dekoltu)]
   const UBRANIA = [
     ['sukienka koktajlowa', 'sukienkę koktajlową', 'f'],
     ['suknia wieczorowa', 'suknię wieczorową', 'f'],
@@ -48,7 +48,7 @@
     ['top', 'top', 'm'],
     ['garnitur damski', 'garnitur damski', 'm'],
     ['komplet dwuczęściowy', 'komplet dwuczęściowy', 'm'],
-    ['golf', 'golf', 'm', 'd'],
+    ['golf', 'golf', 'm', 'dn'],
     ['sweter', 'sweter', 'm', 'd'],
     ['kardigan', 'kardigan', 'm', 'dw'],
     ['kimono', 'kimono', 'n'],
@@ -74,7 +74,7 @@
   const INSPIRACJE = [
     ['modą lat 20. i art déco', 'lata 20., art déco'],
     ['modą lat 40.', 'lata 40.'],
-    ['stylem New Look z lat 50.', 'New Look, lata 50.'],
+    ['stylem New Look Diora z 1947 roku', 'New Look, 1947'],
     ['erą kosmiczną lat 60.', 'space age, lata 60.'],
     ['stylem boho lat 70.', 'boho, lata 70.'],
     ['punkiem lat 70.', 'punk, lata 70.'],
@@ -102,22 +102,22 @@
     ['estetyką cottagecore', 'cottagecore'],
     ['estetyką dark academia', 'dark academia'],
     ['mundurem marynarskim', 'mundur marynarski'],
-    ['odzieżą roboczą', 'workwear'],
+    ['odzieżą roboczą', 'odzież robocza'],
     ['paryską bohemą', 'paryska bohema'],
     ['podwodnym światem', 'podwodny świat'],
     ['jesiennym lasem', 'jesienny las'],
     ['neonami nocnego Tokio', 'nocne Tokio']
   ];
-  // [biernik — po „Dodaj …”, mianownik do etykiety, cechy: r = rękawy, g = tylko góra, x = nie do okryć wierzchnich, k = drugi kolor]
+  // [biernik — po „Dodaj …”, mianownik do etykiety, cechy: r = rękawy, g = tylko góra, x = nie do okryć wierzchnich, k = drugi kolor, n = dekolt albo kołnierz]
   const DETALE = [
-    ['bufiaste rękawy', 'bufiaste rękawy', 'rg'], ['kołnierzyk bebe', 'kołnierzyk bebe', 'g'], ['falbanę', 'falbana'],
-    ['dużą kokardę', 'duża kokarda'], ['wiązanie na karku', 'wiązanie na karku', 'gx'], ['wysokie rozcięcie', 'wysokie rozcięcie'],
-    ['pikowanie', 'pikowanie'], ['naszywane kieszenie', 'naszywane kieszenie'], ['lamówkę w kontrastowym kolorze', 'kontrastowa lamówka', 'k'],
+    ['bufiaste rękawy', 'bufiaste rękawy', 'rg'], ['kołnierzyk bebe', 'kołnierzyk bebe', 'gn'], ['falbanę', 'falbana'],
+    ['dużą kokardę', 'duża kokarda'], ['wiązanie na karku', 'wiązanie na karku', 'gxn'], ['wysokie rozcięcie', 'wysokie rozcięcie'],
+    ['pikowanie', 'pikowanie'], ['kieszenie nakładane', 'kieszenie nakładane'], ['lamówkę w kontrastowym kolorze', 'kontrastowa lamówka', 'k'],
     ['gorsetowe fiszbiny', 'gorsetowe fiszbiny', 'gx'], ['drapowanie', 'drapowanie'], ['frędzle', 'frędzle'], ['haft', 'haft'],
     ['aplikację z koronki', 'aplikacja z koronki'], ['baskinkę', 'baskinka', 'g'], ['kaptur', 'kaptur', 'g'], ['pasek w talii', 'pasek w talii'],
     ['zamek na całej długości', 'zamek na całej długości'], ['zakładki', 'zakładki'], ['marszczenia', 'marszczenia'], ['plisy', 'plisy'],
-    ['warstwy tiulu', 'warstwy tiulu'], ['mankiety z falbanką', 'mankiety z falbanką', 'rg'], ['dekolt w łódkę', 'dekolt w łódkę', 'gx'],
-    ['dekolt karo', 'dekolt karo', 'gx'], ['głębokie wycięcie na plecach', 'wycięcie na plecach', 'gx'], ['stójkę', 'stójka', 'g'], ['epolety', 'epolety', 'g'],
+    ['warstwy tiulu', 'warstwy tiulu'], ['mankiety z falbanką', 'mankiety z falbanką', 'rg'], ['dekolt w łódkę', 'dekolt w łódkę', 'gxn'],
+    ['dekolt karo', 'dekolt karo', 'gxn'], ['głębokie wycięcie na plecach', 'wycięcie na plecach', 'gx'], ['stójkę', 'stójka', 'gn'], ['epolety', 'epolety', 'g'],
     ['kieszenie cargo', 'kieszenie cargo'], ['sznurowanie', 'sznurowanie'], ['patki', 'patki'], ['przeszycia w kontrastowym kolorze', 'kontrastowe przeszycia', 'k']
   ];
   // [zdanie, etykieta, wyklucza detale z flagą]
@@ -130,8 +130,8 @@
     ['Na szkic masz tylko 15 minut.', '15 minut'],
     ['Ubranie ma się dać nosić na dwa sposoby.', 'dwa sposoby noszenia'],
     ['Wykorzystaj w projekcie jedną rzecz z lumpeksu.', 'z drugiej ręki'],
-    ['Sylwetka ma mieć kształt litery X.', 'sylwetka X'],
-    ['Sylwetka ma mieć kształt litery A.', 'sylwetka A'],
+    ['Projekt ma mieć linię X.', 'linia X'],
+    ['Projekt ma mieć linię A.', 'linia A'],
     ['Narysuj też widok z tyłu.', 'widok z tyłu'],
     ['Same linie proste — żadnych zaokrągleń.', 'tylko linie proste'],
     ['Ma pasować i do pracy, i na wieczór.', 'dzień i wieczór'],
@@ -155,6 +155,9 @@
   const JE = { f: 'ją', m: 'go', n: 'je', pl: 'je' }, ONIM = { f: 'niej', m: 'nim', n: 'nim', pl: 'nich' };
   const POCZATKI = ['Zaprojektuj', 'Narysuj', 'Zaprojektuj'];
   const KONCOWKA = { f: 'ą', m: 'y', n: 'e', pl: 'e' };
+  // „ze sztruksu”, ale „z szyfonu”, „z satyny”: „ze” przed s, z, ś, ź, ż, sz + spółgłoska
+  const SAMOGLOSKI = 'aeiouyąęó';
+  const przyimekZ = w => (w.startsWith('sz') ? !SAMOGLOSKI.includes(w[2]) : 'szśźż'.includes(w[0]) && !SAMOGLOSKI.includes(w[1])) ? 'ze' : 'z';
 
   const ZAPAS_KOLOROW = [
     { nazwa: 'fuksja', dop: 'fuksji', hex: '#D01F7A' }, { nazwa: 'pudrowy róż', dop: 'pudrowego różu', hex: '#E8B4BC' },
@@ -184,6 +187,7 @@
       if (cd.includes('g') && cu.includes('b')) return false;
       if (cd.includes('x') && cu.includes('w')) return false;
       if (cd.includes('k') && og[2] === 'k') return false;
+      if (cd.includes('n') && cu.includes('n')) return false; // golf ma już kołnierz
       if (d[0].includes(tk[0])) return false; // „warstwy tiulu” na tiulu
       if (d[0].includes('koronki') && tk[0] === 'koronka') return false;
       return true;
@@ -192,7 +196,7 @@
     const pocz = wez(POCZATKI), zak = wez(ZAKONCZENIA);
     const zdania = [
       // skrót z kropką na końcu zdania („lat 60.”) nie dostaje drugiej kropki
-      `${pocz} ${u[1]} z ${tk[1]} w kolorze ${kol.dop}, inspirowan${KONCOWKA[u[2]]} ${ins[0]}`.replace(/\.?$/, '.'),
+      `${pocz} ${u[1]} ${przyimekZ(tk[1])} ${tk[1]} w kolorze ${kol.dop}, inspirowan${KONCOWKA[u[2]]} ${ins[0]}`.replace(/\.?$/, '.'),
       `Dodaj ${det[0]}.`,
       og[0],
       zak.replace('{je}', JE[u[2]]).replace('{o}', ONIM[u[2]]).replace('%', ok)

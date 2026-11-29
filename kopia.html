@@ -63,7 +63,7 @@
 
     <section class="card" aria-labelledby="hPrzywroc">
       <h2 id="hPrzywroc">Przywróć z kopii</h2>
-      <label class="drop" id="strefa">Dotknij, aby wybrać plik kopii<small>Plik .pracownia z Plików albo z iCloud Drive</small>
+      <label class="drop" id="strefa">Stuknij, aby wybrać plik kopii<small>Plik .pracownia z Plików albo z iCloud Drive</small>
         <input type="file" id="plik"></label>
       <div class="uwaga ukryj" id="bladPliku" role="alert"></div>
 
@@ -196,7 +196,7 @@
     for (const r of p.wiersze) {
       if (!r.wKopii && !r.teraz && !r.pominiety) continue;
       const g = grupa(r.narzedzie);
-      if (r.wKopii || r.pominiety) g.kopia.push(r.pominiety ? r.opisTeraz.replace(/^\d+ /, '') + ' pominięte' : r.opisKopii);
+      if (r.wKopii || r.pominiety) g.kopia.push(r.pominiety ? 'oryginały pominięte' : r.opisKopii);
       g.teraz.push(r.pominiety ? r.opisTeraz + ' (zostaną)' : r.opisTeraz); g.ileTeraz += r.teraz || 0;
     }
     for (const r of p.tylkoTeraz) { const g = grupa(r.narzedzie); g.teraz.push(r.opisTeraz); g.ileTeraz += r.teraz; }
@@ -220,7 +220,7 @@
     } catch (e) {
       console.warn(e);
       bladPliku(e && e.kod ? e.message : 'Nie udało się odczytać pliku. Wybierz plik .pracownia jeszcze raz.');
-    } finally { $('strefa').firstChild.textContent = 'Dotknij, aby wybrać plik kopii'; }
+    } finally { $('strefa').firstChild.textContent = 'Stuknij, aby wybrać plik kopii'; }
   });
   const strefa = $('strefa');
   strefa.addEventListener('dragover', (e) => { e.preventDefault(); strefa.classList.add('nad'); });
@@ -268,14 +268,14 @@
       : 'Ta przeglądarka nie podaje, ile miejsca zajmuje Pracownia.';
     const t = await K.trwalosc(prosic);
     $('trwala').textContent = !t.wspierane ? 'Ta przeglądarka nie obsługuje trwałej pamięci. Rób kopię co tydzień.'
-      : t.trwala ? 'Pamięć jest trwała: Safari nie powinien sam usuwać danych Pracowni. Kopia i tak się przydaje, np. przy zmianie iPada.'
+      : t.trwala ? 'Pamięć jest trwała: Safari nie powinno samo usuwać danych Pracowni. Kopia i tak się przydaje, np. przy zmianie iPada.'
       : 'Safari może usunąć dane Pracowni, gdy brakuje miejsca albo długo jej nie otwierasz. Dlatego rób kopię co tydzień.';
     pokaz('popros', t.wspierane && !t.trwala);
     return t;
   }
   $('popros').addEventListener('click', async () => {
     const t = await odswiezMiejsce(true);
-    toast(t.trwala ? 'Pamięć jest trwała' : 'Safari nie zgodził się teraz. Dodaj Pracownię do ekranu początkowego i spróbuj później');
+    toast(t.trwala ? 'Pamięć jest trwała' : 'Safari się nie zgodziło. Dodaj Pracownię do ekranu głównego i spróbuj później');
   });
 
   ustawTryb('scal');

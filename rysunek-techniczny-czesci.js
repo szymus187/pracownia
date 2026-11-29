@@ -228,9 +228,9 @@
     dol: [['olowkowa', 'Ołówkowy'], ['trapezowa', 'Trapezowy'], ['rozkloszowana', 'Rozkloszowany']],
     nogawka: [['waskie', 'Wąska'], ['proste', 'Prosta'], ['szerokie', 'Szeroka']],
     dlugosc: {
-      top: [['krotka', 'Krótka'], ['biodra', 'Do bioder'], ['tunika', 'Tunika']],
-      koszula: [['krotka', 'Krótka'], ['biodra', 'Do bioder'], ['tunika', 'Tunika']],
-      zakiet: [['krotki', 'Krótki'], ['biodra', 'Do bioder'], ['dlugi', 'Długi'], ['plaszcz', 'Płaszcz']],
+      top: [['krotka', 'Krótka'], ['biodra', 'Do bioder'], ['tunika', 'Za biodra']],
+      koszula: [['krotka', 'Krótka'], ['biodra', 'Do bioder'], ['tunika', 'Za biodra']],
+      zakiet: [['krotki', 'Krótki'], ['biodra', 'Do bioder'], ['dlugi', 'Długi'], ['plaszcz', 'Do kolan']],
       sukienka: [['mini', 'Mini'], ['kolano', 'Do kolan'], ['midi', 'Midi'], ['maxi', 'Maxi']],
       spodnica: [['mini', 'Mini'], ['kolano', 'Do kolan'], ['midi', 'Midi'], ['maxi', 'Maxi']],
       spodnie: [['szorty', 'Szorty'], ['bermudy', 'Bermudy'], ['siedem', '7/8'], ['dlugie', 'Długie']]
@@ -243,7 +243,7 @@
     kieszenie: [['piersiowa', 'Piersiowa'], ['nakladane', 'Nakładane'], ['patki', 'Z patką'], ['ciete', 'Cięte, boczne'], ['tylne', 'Tylne']],
     zapiecie: [['brak', 'Bez zapięcia'], ['guziki', 'Guziki'], ['zamek-kryty', 'Zamek kryty'], ['zamek-widoczny', 'Zamek widoczny'], ['napy', 'Napy']],
     miejsce: [['przod', 'Z przodu'], ['tyl', 'Z tyłu']],
-    detale: [['zaszewki', 'Zaszewki'], ['ksiezniczki', 'Cięcia księżniczkowe'], ['karczek', 'Karczek'], ['plisy', 'Plisy'], ['falbany', 'Falbana u dołu'], ['pasek', 'Pasek'], ['odciecie', 'Odcięcie w talii']]
+    detale: [['zaszewki', 'Zaszewki'], ['ksiezniczki', 'Cięcia francuskie'], ['karczek', 'Karczek'], ['plisy', 'Fałdy i zakładki'], ['falbany', 'Falbana u dołu'], ['pasek', 'Pasek'], ['odciecie', 'Odcięcie w talii']]
   };
   var GORA = {top: 1, koszula: 1, sukienka: 1, zakiet: 1};
   function domyslne(baza) {
@@ -1149,7 +1149,7 @@
         out.push('<g' + tr(v) + '><path d="' + CROQUIS_Z + '" ' + atr('croquis', v.k) + '/>' + (v.strona === 'przod' ? '<path d="' + CROQUIS_D + '" ' + atr('croquis', v.k) + '/>' : '') + '</g>');
       });
     });
-    [['kontur', 'Kontur'], ['szwy', 'Szwy'], ['stebnowka', 'Stebnowka'], ['detale', 'Detale']].forEach(function (gr) {
+    [['kontur', 'Kontur'], ['szwy', 'Szwy'], ['stebnowka', 'Stębnówka'], ['detale', 'Detale']].forEach(function (gr) {
       if (!w[gr[0]]) return;
       grupa(gr[0], gr[1], function () {
         sc.widoki.forEach(function (v) {
@@ -1159,7 +1159,7 @@
         });
       });
     });
-    if (w.os) grupa('os', 'Os symetrii', function () {
+    if (w.os) grupa('os', 'Oś symetrii', function () {
       sc.widoki.forEach(function (v) {
         out.push('<g' + tr(v) + '><path d="M ' + OS + ' ' + f1(v.bb[1] - 60) + ' L ' + OS + ' ' + f1(v.bb[3] + 60) + '" ' + atr('os', v.k) + '/></g>');
       });
@@ -1207,8 +1207,12 @@
   function opis(opcje) {
     var o = popraw(opcje), cz = [];
     var B = {top: 'Top', koszula: 'Koszula', sukienka: 'Sukienka', spodnica: 'Spódnica', spodnie: 'Spodnie', zakiet: 'Żakiet'}[o.baza];
-    var dlg = nazwa(OPCJE.dlugosc[o.baza], o.dlugosc).toLowerCase();
     var zen = o.baza === 'sukienka' || o.baza === 'koszula';
+    // długość jako przymiotnik zgodny z rodzajem albo opis („do bioder”), nigdy nazwa innego ubrania
+    var DLG = {krotka: zen ? 'krótka' : 'krótki', krotki: 'krótki', biodra: 'do bioder', tunika: 'za biodra', dlugi: 'długi', plaszcz: 'do kolan',
+      szorty: 'długość szortów', bermudy: 'długość bermudów', siedem: 'długość 7/8', dlugie: 'długie'};
+    var dlg = DLG[o.dlugosc] || nazwa(OPCJE.dlugosc[o.baza], o.dlugosc).toLowerCase();
+    var REK = {prosty: 'prosty', bufka: 'z bufką', dzwon: 'rozszerzany (dzwon)', biskupi: 'biskupi'};
     if (o.baza === 'spodnie') cz.push(B + ', nogawka ' + nazwa(OPCJE.nogawka, o.nogawka).toLowerCase() + ', ' + dlg);
     else if (o.baza === 'spodnica') cz.push(B + ' ' + ({olowkowa: 'ołówkowa', trapezowa: 'trapezowa', rozkloszowana: 'rozkloszowana'})[o.dol] + ', ' + dlg);
     else {
@@ -1217,7 +1221,7 @@
       if (o.baza === 'sukienka') s += ', dół ' + nazwa(OPCJE.dol, o.dol).toLowerCase();
       cz.push(s);
       cz.push(nazwa(OPCJE.dekolt, o.dekolt).toLowerCase());
-      cz.push(o.rekawDl === 'brak' ? 'bez rękawów' : 'rękaw ' + nazwa(OPCJE.rekawDl, o.rekawDl).toLowerCase() + ' ' + nazwa(OPCJE.rekawRodzaj, o.rekawRodzaj).toLowerCase() +
+      cz.push(o.rekawDl === 'brak' ? 'bez rękawów' : 'rękaw ' + nazwa(OPCJE.rekawDl, o.rekawDl).toLowerCase() + ' ' + (REK[o.rekawRodzaj] || nazwa(OPCJE.rekawRodzaj, o.rekawRodzaj).toLowerCase()) +
         (o.mankiet !== 'brak' ? ', ' + nazwa(OPCJE.mankiet, o.mankiet).toLowerCase() : ''));
     }
     return cz.join(', ');
@@ -1237,19 +1241,19 @@
     if (g.gora && (o.dekolt === 'okragly' || o.dekolt === 'serek' || o.dekolt === 'karo' || o.dekolt === 'lodka')) fl.push('odszycie dekoltu');
     if (fl.length) m.push({n: 'Flizelina', i: fl.join(', ')});
     if (z.typ === 'guziki' && z.guziki) {
-      var mm = o.baza === 'zakiet' ? '20 mm' : o.baza === 'koszula' ? '11 mm' : g.gora ? '12 mm' : '15 mm';
-      m.push({n: 'guziki ×' + z.guziki, i: (z.rozporek ? 'rozporek i pasek, ' : g.gora ? (o.miejsce === 'przod' ? 'przód, ' : 'tył, ') : '') + mm});
+      var mm = o.baza === 'zakiet' ? 'ok. 20 mm' : o.baza === 'koszula' ? 'ok. 11 mm' : g.gora ? 'ok. 12 mm' : 'ok. 15 mm';
+      m.push({n: 'Guziki ×' + z.guziki, i: (z.rozporek ? 'rozporek i pasek, ' : g.gora ? (o.miejsce === 'przod' ? 'przód, ' : 'tył, ') : '') + mm});
     }
-    if (z.rozporek && z.typ !== 'guziki') m.push({n: 'guzik ×1', i: 'pasek, 17 mm'});
-    if (o.dekolt === 'koszulowy' && g.gora) m.push({n: 'guzik ×1', i: 'stójka kołnierza, 9 mm'});
-    if (rek && o.mankiet === 'koszulowy') m.push({n: 'guziki ×2', i: 'mankiety, 9 mm'});
-    if (o.baza === 'zakiet' && o.rekawDl === 'dlugi' && o.mankiet === 'brak') m.push({n: 'guziki ×6', i: 'rękawy, 15 mm'});
-    if (!g.gora && K('patki') && !K('tylne')) m.push({n: 'guziki ×2', i: 'kieszenie tylne, 12 mm'});
-    if (z.typ === 'napy' && z.napy) m.push({n: 'napy ×' + z.napy, i: g.gora ? (o.miejsce === 'przod' ? 'przód' : 'tył') : ''});
+    if (z.rozporek && z.typ !== 'guziki') m.push({n: 'Guzik ×1', i: 'pasek, ok. 17 mm'});
+    if (o.dekolt === 'koszulowy' && g.gora) m.push({n: 'Guzik ×1', i: 'stójka kołnierza, ok. 9 mm'});
+    if (rek && o.mankiet === 'koszulowy') m.push({n: 'Guziki ×2', i: 'mankiety, ok. 9 mm'});
+    if (o.baza === 'zakiet' && o.rekawDl === 'dlugi' && o.mankiet === 'brak') m.push({n: 'Guziki ×6', i: 'rękawy, ok. 15 mm'});
+    if (!g.gora && K('patki') && !K('tylne')) m.push({n: 'Guziki ×2', i: 'kieszenie tylne, ok. 12 mm'});
+    if (z.typ === 'napy' && z.napy) m.push({n: 'Napy ×' + z.napy, i: g.gora ? (o.miejsce === 'przod' ? 'przód' : 'tył') : ''});
     if (z.zamek) {
-      if (z.rozporek) m.push({n: 'zamek spodniowy ' + z.zamek + ' cm', i: 'rozporek'});
-      else if (z.typ === 'zamek-kryty') m.push({n: 'zamek kryty ' + z.zamek + ' cm', i: o.miejsce === 'przod' ? 'przód' : 'tył'});
-      else m.push({n: (z.rozdzielczy ? 'zamek rozdzielczy ' : 'zamek widoczny, metalowy ') + z.zamek + ' cm', i: o.miejsce === 'przod' ? 'przód' : 'tył'});
+      if (z.rozporek) m.push({n: 'Zamek spodniowy ' + z.zamek + ' cm', i: 'rozporek'});
+      else if (z.typ === 'zamek-kryty') m.push({n: 'Zamek kryty ' + z.zamek + ' cm', i: o.miejsce === 'przod' ? 'przód' : 'tył'});
+      else m.push({n: (z.rozdzielczy ? 'Zamek rozdzielczy ' : 'Zamek widoczny, metalowy ') + z.zamek + ' cm', i: o.miejsce === 'przod' ? 'przód' : 'tył'});
     }
     var sci = [];
     if (g.gora && o.dekolt === 'golf') sci.push('golf');
@@ -1264,11 +1268,11 @@
   }
   function pomiary(opcje) {
     var o = popraw(opcje), r;
-    if (o.baza === 'spodnie') r = ['Obwód pasa (½)', 'Obwód bioder (½)', 'Długość boku', 'Długość wewnętrzna nogawki', 'Krok przodu', 'Krok tyłu', 'Szerokość uda (½)', 'Szerokość w kolanie (½)', 'Szerokość dołu nogawki (½)', 'Wysokość paska'];
-    else if (o.baza === 'spodnica') r = ['Obwód pasa (½)', 'Obwód bioder (½), 20 cm od pasa', 'Długość od pasa', 'Szerokość dołu (½)', 'Wysokość paska', 'Długość zamka'];
+    if (o.baza === 'spodnie') r = ['Obwód pasa (½)', 'Obwód bioder (½)', 'Długość boku', 'Długość wewnętrzna nogawki', 'Krok przodu', 'Krok tyłu', 'Szerokość uda', 'Szerokość w kolanie', 'Szerokość dołu nogawki', 'Wysokość paska'];
+    else if (o.baza === 'spodnica') r = ['Obwód pasa (½)', 'Obwód bioder (½), 20 cm od pasa', 'Długość od pasa', 'Szerokość dołu', 'Wysokość paska', 'Długość zamka'];
     else {
-      r = ['Długość całkowita od ramienia', 'Szerokość w biuście (½)', 'Szerokość w talii (½)', 'Szerokość dołu (½)', 'Szerokość ramion', 'Szerokość pleców'];
-      if (o.rekawDl !== 'brak') r.push('Długość rękawa', 'Szerokość rękawa w bicepsie (½)', 'Szerokość dołu rękawa (½)');
+      r = ['Długość całkowita od ramienia', 'Szerokość w biuście', 'Szerokość w talii', 'Szerokość dołu', 'Szerokość ramion', 'Szerokość pleców'];
+      if (o.rekawDl !== 'brak') r.push('Długość rękawa', 'Szerokość rękawa w bicepsie', 'Szerokość dołu rękawa');
       r.push('Głębokość dekoltu przodu', 'Szerokość dekoltu');
       if (o.baza === 'sukienka') r.push('Długość od talii');
     }

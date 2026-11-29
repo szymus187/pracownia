@@ -264,7 +264,7 @@
     if (dane.px.length < 3) { toast('Zdjęcie jest puste albo przezroczyste. Wybierz inne.'); return; }
     pal.img = img; pal.data = dane;
     const box = $('#palImgBox'); box.innerHTML = '';
-    const im = img.cloneNode(); im.className = 'foto'; im.alt = 'Wybrane zdjęcie, dotknij, żeby dodać kolor spod palca'; box.appendChild(im);
+    const im = img.cloneNode(); im.className = 'foto'; im.alt = 'Wybrane zdjęcie, stuknij, żeby dodać kolor spod palca'; box.appendChild(im);
     $('#palImgInfo').hidden = false;
     napisStrefy($('#palDrop'), 'Zmień zdjęcie: ' + f.name);
     analizuj();

@@ -10,8 +10,8 @@ Szkicownik, krojownia i ściągi do projektowania ubrań na iPadzie. Działa w S
 
 **Rysuj i krój**
 - **Sylwetka.** Croquis 8–10 głów: przód, tył i bok, z suwakami proporcji. PNG, SVG i PSD z warstwami do Procreate.
-- **Wzory.** Pepitka, kratki, paski, jodełka, grochy jako kafelek bez szwu. Do tego płachta i paleta do Procreate.
-- **Rysunek techniczny.** Flat ubrania, przód i tył, złożony z części, oraz karta techniczna A4 w PDF.
+- **Wzory.** Pepitka, kratki, paski, jodełka, grochy jako raport bez widocznych łączeń. Do tego płachta i paleta do Procreate.
+- **Rysunek techniczny.** Rysunek płaski ubrania, przód i tył, złożony z części, oraz karta techniczna A4 w PDF.
 - **Formy.** Spódnice, góra i spodnie z twoich wymiarów (konstrukcje FreeSewing), wydruk 1:1 na kartkach A4.
 
 **Twoja praca**
@@ -24,7 +24,7 @@ Szkicownik, krojownia i ściągi do projektowania ubrań na iPadzie. Działa w S
 
 **Kolor i wzór**
 - **Podgląd wzoru.** Raport prosto i z przesunięciem, od razu na ubraniu.
-- **Paleta ze zdjęcia.** 5–8 kolorów z kodami HEX, do Procreate i Affinity.
+- **Paleta ze zdjęcia.** 4–12 kolorów z kodami HEX, do Procreate i Affinity.
 - **Harmonie kolorów.** Dobór kolorów i proporcje na stroju.
 - **Kalkulator płótna.** Centymetry i dpi na piksele i z powrotem.
 
@@ -36,16 +36,16 @@ Szkicownik, krojownia i ściągi do projektowania ubrań na iPadzie. Działa w S
 - **Przeliczniki.** Cale, rozmiary, buty, gramatura, igły, guziki i zamki.
 - **Tkaniny.** 65 tkanin i dzianin: splot, gramatura, igła, pranie.
 - **Szwy i wykończenia.** 31 technik z przekrojem warstw i kolejnością szycia.
-- **Wycena modelu.** Koszt uszycia, marża i VAT, cena hurtowa i na metce.
+- **Wycena modelu.** Koszt uszycia, marża i VAT, cena hurtowa i detaliczna.
 
 **Ucz się i buduj markę**
 - **Ilustracja modowa.** 10 lekcji krok po kroku, od proporcji do warstw w Procreate.
 - **Skan szkicu.** Zdjęcie kartki zamienione na czystą linię: PNG 300 dpi i PSD.
 - **Plan na 30 dni.** Codziennie 20–30 minut rysowania, od sylwetki do kolekcji.
 - **Wyzwanie dnia.** Codziennie nowe zadanie do szkicownika.
-- **Inspiracje.** 201 sukni, detali i rycin z muzeów, w domenie publicznej.
+- **Inspiracje.** 201 sukni, detali i rycin z otwartych zbiorów muzeów.
 - **Słownik mody.** 179 haseł po polsku, angielsku i francusku, z fiszkami.
-- **Gry.** Tkaniny, epoki, słówka, kolory i szwy w 1–3 minuty.
+- **Gry.** Materiały, epoki, słówka, kolory i szwy w 1–3 minuty.
 - **Zestawienie kolekcji.** Rysunki z podpisami na jednej planszy.
 - **Metki i hangtagi.** Nazwa marki, kolory i krój pisma, PNG do druku.
 
@@ -54,7 +54,7 @@ Szkicownik, krojownia i ściągi do projektowania ubrań na iPadzie. Działa w S
 
 ## Jak to działa
 
-- **Bez instalowania ze sklepu.** Otwierasz stronę w Safari i dodajesz ją do ekranu początkowego. Pracownia otwiera się jak aplikacja.
+- **Bez instalowania ze sklepu.** Otwierasz stronę w Safari i dodajesz ją do ekranu głównego. Pracownia otwiera się jak aplikacja.
 - **Bez internetu.** Przy pierwszym otwarciu iPad zapisuje Pracownię w pamięci, potem działa offline. Obrazy inspiracji i pliki z Pakietu pobierają się dopiero wtedy, gdy ich użyjesz.
 - **Bez konta i bez serwera.** Wymiary, tablice, kolekcje i cała reszta zostają na iPadzie. Zdjęcia wrzucone do narzędzi nie są nigdzie wysyłane.
 - **Prosto do aplikacji.** Gotowy plik idzie przez systemowe okno udostępniania do Procreate, Goodnotes, Affinity albo do Plików.
@@ -76,7 +76,7 @@ Fonty w `fonty/`, wszystkie na licencji SIL Open Font License 1.1 (tekst w plika
 - [Bodoni Moda](https://github.com/indestructible-type/Bodoni): do napisów na moodboardzie i w eksportach. © 2020 The Bodoni Moda Project Authors.
 - [Jost](https://github.com/indestructible-type/Jost): do napisów na moodboardzie i w eksportach. © 2020 The Jost Project Authors.
 
-Obrazy w `inspiracje/` pochodzą z otwartych zbiorów muzealnych, w domenie publicznej. Przy każdym obrazie są tytuł, data, muzeum, link do strony obiektu i licencja (w aplikacji i w `inspiracje.json`).
+Obrazy w `inspiracje/` pochodzą z otwartych zbiorów muzealnych (domena publiczna i CC0). Przy każdym obrazie są tytuł, data, muzeum, link do strony obiektu i licencja (w aplikacji i w `inspiracje.json`).
 
 | Muzeum | Obrazów | Licencja |
 |---|---|---|

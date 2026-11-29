@@ -104,9 +104,9 @@ body.druk .wrap{max-width:none;padding:0}
   <button role="tab" aria-selected="true" data-tab="tkaniny">Tkaniny</button>
   <button role="tab" aria-selected="false" data-tab="sploty">Sploty i dzianiny</button>
 </div>
-<main id="widok"><div class="pusto"><strong>Wczytuję tkaniny</strong>Jeśli nic się nie pojawi, otwórz stronę raz z internetem.</div></main>
+<main id="widok"><div class="pusto"><strong>Wczytuję tkaniny</strong>Jeśli nic się nie pojawi, otwórz stronę raz przy włączonym internecie.</div></main>
 
-<footer><span>Gramatura i szerokości to typowe zakresy; zawsze sprawdź metkę belki.</span><span>Pracownia, wersja do nauki</span></footer>
+<footer><span>Gramatura i szerokości to typowe zakresy; zawsze sprawdź metkę belki. Igła, ścieg i pielęgnacja to wskazówki: zrób próbę na ścinku.</span><span>Pracownia, wersja do nauki</span></footer>
 </div>
 
 <script>
@@ -117,32 +117,32 @@ let DANE = [];
 
 const GRUPY = {bawelna: 'Bawełna', len: 'Len', welna: 'Wełna', jedwab: 'Jedwab', dzianina: 'Dzianiny', celulozowe: 'Wiskoza i inne włókna celulozowe', syntetyczne: 'Syntetyczne', specjalne: 'Koronka, skóra i inne'};
 const WLOKNA = {bawelna: 'Bawełna', len: 'Len', welna: 'Wełna', jedwab: 'Jedwab', wiskoza: 'Celulozowe (wiskoza, modal, lyocell, cupro, acetat)', poliester: 'Poliester', poliamid: 'Poliamid', elastan: 'Z elastanem', skora: 'Skóra', inne: 'Inne'};
-const ZAST = {koszule: 'Koszule i bluzki', sukienki: 'Sukienki', spodnice: 'Spódnice', spodnie: 'Spodnie', zakiety: 'Żakiety i marynarki', plaszcze: 'Płaszcze i kurtki', wieczorowe: 'Stroje wieczorowe', bielizna: 'Bielizna i podszewki', dzianinowe: 'Ubrania z dzianiny', sport: 'Sport', prototypy: 'Prototypy (toile)'};
+const ZAST = {koszule: 'Koszule i bluzki', sukienki: 'Sukienki', spodnice: 'Spódnice', spodnie: 'Spodnie', zakiety: 'Żakiety i marynarki', plaszcze: 'Płaszcze i kurtki', wieczorowe: 'Stroje wieczorowe', bielizna: 'Bielizna i podszewki', dzianinowe: 'Ubrania z dzianiny', sport: 'Sport', prototypy: 'Odszycia próbne (toile)'};
 const TRUD = ['', 'łatwa', 'średnia', 'trudna'];
 const TRUD_SZ = ['', 'łatwe', 'średnie', 'trudne'];
 const DRAPE = ['', 'sztywna, trzyma formę', 'raczej sztywna', 'średnio się układa', 'miękko się układa', 'bardzo lejąca'];
 const POLYSK = ['', 'matowa', 'lekko matowa', 'delikatny połysk', 'wyraźny połysk', 'lustrzany połysk'];
-const ROZC = ['brak (tylko w skosie)', 'lekka', 'średnia', 'duża'];
+const ROZC = ['brak (tylko po skosie)', 'lekka', 'średnia', 'duża'];
 
 /* Sploty: nazwa, grupa do filtra i krótki opis. 1 w macierzy = osnowa na wierzchu. */
 const SPLOTY = {
   plocienny: ['Splot płócienny', 'plocienne', 'Najprostszy: nitka wątku przechodzi na przemian nad i pod jedną nitką osnowy. Tkanina jest taka sama z obu stron, mocna i matowa.'],
   panama: ['Splot panama (koszykowy)', 'plocienne', 'Odmiana płóciennego: po dwie (lub więcej) nitki razem, jak w koszyku. Luźniejszy i bardziej miękki.'],
-  rips: ['Splot rządkowy (rips)', 'plocienne', 'Płócienny z grubszą nitką w jednym kierunku: na tkaninie widać poprzeczne prążki.'],
+  rips: ['Splot rypsowy (ryps)', 'plocienne', 'Płócienny z grubszą nitką w jednym kierunku: na tkaninie widać poprzeczne prążki.'],
   boucle: ['Płócienny z przędzy pętelkowej', 'plocienne', 'Prosty splot, ale z przędzy z pętelkami (bouclé): powierzchnia jest gruzełkowata.'],
   skosny21: ['Splot skośny 2/1', 'skosne', 'Osnowa przechodzi nad dwiema nitkami wątku i pod jedną; przesunięcie o jedną nitkę daje ukośny prążek.'],
-  skosny22: ['Splot skośny 2/2', 'skosne', 'Po dwie nad i po dwie pod; prążek wyraźny i taki sam z obu stron (np. tweed, gabardyna, flanela).'],
+  skosny22: ['Splot skośny 2/2', 'skosne', 'Po dwie nad i po dwie pod; prążek wyraźny i taki sam z obu stron (np. tweed, flanela).'],
   skosny31: ['Splot skośny 3/1', 'skosne', 'Osnowa nad trzema nitkami wątku: z prawej strony dominuje osnowa, jak w denimie (granatowa osnowa, biały wątek).'],
   jodelka: ['Jodełka', 'skosne', 'Skośny, w którym kierunek prążka odwraca się co kilka nitek, tworząc wzór jodełki.'],
   atlas: ['Splot atłasowy (osnowowy)', 'atlasowe', 'Na prawej stronie leżą długie nitki osnowy, które tylko raz na 5–8 nitek schodzą pod wątek. Gładko i z połyskiem, łatwo się zaciąga.'],
   satyna: ['Splot satynowy (wątkowy)', 'atlasowe', 'Odwrotność atłasu: na wierzchu długie nitki wątku. Typowy dla bawełnianej satyny.'],
-  sztruks: ['Sztruks (włos wątkowy)', 'wlosowe', 'Dodatkowy wątek tworzy pętle, które się rozcina; włos układa się w prążki wzdłuż osnowy.'],
-  welwet: ['Welwet (włos wątkowy, gładki)', 'wlosowe', 'Jak sztruks, ale pętle dodatkowego wątku rozcina się na całej powierzchni, bez prążków. Krótki włos na bawełnianym podłożu.'],
-  aksamit: ['Aksamit (włos osnowowy)', 'wlosowe', 'Krótki, gęsty włos z dodatkowej osnowy na całej powierzchni. Włos ma kierunek: kroisz wszystko w jedną stronę.'],
+  sztruks: ['Sztruks (tkanina runowa wątkowa)', 'wlosowe', 'Dodatkowy wątek tworzy długie przeploty, które się rozcina; włos układa się w prążki wzdłuż osnowy.'],
+  welwet: ['Welwet (tkanina runowa wątkowa, gładka)', 'wlosowe', 'Jak sztruks, ale przeploty dodatkowego wątku rozcina się na całej powierzchni, bez prążków. Krótki włos na bawełnianym podłożu.'],
+  aksamit: ['Aksamit (tkanina runowa osnowowa)', 'wlosowe', 'Krótki, gęsty włos z dodatkowej osnowy na całej powierzchni. Włos ma kierunek: kroisz wszystko w jedną stronę.'],
   zakard: ['Żakard', 'zakard', 'Wzór tkany na maszynie żakardowej: każdą nitką osnowy steruje się osobno, więc miesza się różne sploty.'],
-  gaza: ['Splot gazejski', 'plocienne', 'Nitki osnowy skręcają się wokół wątku, tkanina jest ażurowa i stabilna.'],
+  gaza: ['Splot gazejski', 'plocienne', 'Pary nitek osnowy krzyżują się ze sobą między nitkami wątku i je zakleszczają, tkanina jest ażurowa i stabilna.'],
   jersey: ['Dzianina lewo-prawa (single jersey)', 'dzianiny', 'Z prawej strony rządki oczek w kształcie V, z lewej poprzeczne łuczki. Brzegi się zwijają.'],
-  interlok: ['Interlok', 'dzianiny', 'Podwójna dzianina prawo-prawa: oczka V po obu stronach, grubsza, nie zwija się i nie leci.'],
+  interlok: ['Interlok', 'dzianiny', 'Podwójna dzianina prawo-prawa: oczka V po obu stronach, grubsza, nie zwija się, oczka nie puszczają.'],
   sciagacz11: ['Ściągacz 1×1', 'dzianiny', 'Na przemian kolumna oczek prawych i lewych. Bardzo rozciągliwy w poprzek, wraca do kształtu.'],
   sciagacz22: ['Ściągacz 2×2', 'dzianiny', 'Po dwie kolumny oczek prawych i lewych, wyraźniejszy prążek.'],
   petelka: ['Pętelka', 'dzianiny', 'Z prawej gładki jersey, z lewej nierozcięte pętelki (french terry). Lżejsza od dresówki drapanej.'],
@@ -150,13 +150,13 @@ const SPLOTY = {
   polar: ['Polar', 'dzianiny', 'Dzianina z poliestru drapana i strzyżona z obu stron. Nie strzępi się.'],
   osnowowa: ['Dzianina osnowowa', 'dzianiny', 'Oczka tworzą nitki biegnące wzdłuż (np. trykot). Stabilna, nie pruje się, rozciąga się głównie w poprzek.'],
   siatka: ['Siatka (tiul)', 'inne', 'Dzianina osnowowa o sześciokątnych oczkach. Nie strzępi się, brzegów nie trzeba wykańczać.'],
-  koronka: ['Koronka', 'inne', 'Wzór na siatce: dziś głównie z maszyn dziewiarskich (leavers, raszel) albo haftowany.'],
+  koronka: ['Koronka', 'inne', 'Wzór na siatce: dziś głównie maszynowa, z maszyn koronkarskich Leavers, z raszli (dzianina osnowowa) albo haftowana.'],
   skora: ['Skóra (bez splotu)', 'inne', 'Materiał naturalny bez nitek: ma lico (prawą stronę) i mizdrę (spód). Nie strzępi się, każde wkłucie zostaje na stałe.'],
   wloknina: ['Włóknina, filc', 'inne', 'Włókna splątane lub sklejone bez tkania i dziania. Nie ma nitki prostej ani kierunku.'],
   runo: ['Dzianina runowa (futro)', 'dzianiny', 'Dzianinowe podłoże z wplecionymi długimi włóknami, które tworzą włos. Włos ma kierunek, a dzianina się nie strzępi.'],
   laminat: ['Laminat (warstwy)', 'inne', 'Kilka warstw połączonych klejem lub pianką: np. tkanina wierzchnia, membrana i polar.']
 };
-const SPLOT_GR = {plocienne: 'Płócienne', skosne: 'Skośne', atlasowe: 'Atłasowe i satynowe', wlosowe: 'Włosowe (sztruks, aksamit)', zakard: 'Żakardowe', dzianiny: 'Dzianiny', inne: 'Inne (siatka, skóra, włóknina)'};
+const SPLOT_GR = {plocienne: 'Płócienne', skosne: 'Skośne', atlasowe: 'Atłasowe i satynowe', wlosowe: 'Runowe (sztruks, welwet, aksamit)', zakard: 'Żakardowe', dzianiny: 'Dzianiny', inne: 'Inne (siatka, skóra, włóknina)'};
 
 /* ---------- schematy splotów (SVG, 96×96) ---------- */
 const KO = {o: '#B0125B', w: '#D9A3B8', c: '#2B0D1E', d: '#74495E', t: '#F6D9E3'};
@@ -310,7 +310,7 @@ function szczegol(t) {
     <div class="sekcja"><h3>Szycie</h3><p>${esc(t.szycie)}</p>
      <dl class="fakty"><dt>Igła</dt><dd>${esc(t.igla)}</dd><dt>Ścieg</dt><dd>${esc(t.scieg)}</dd></dl></div>
     <div class="sekcja"><h3>Pielęgnacja</h3><p>${esc(t.pielegnacja)}</p></div>
-    ${t.rozpoznasz ? `<div class="uwaga"><b>Jak rozpoznać.</b> ${esc(t.rozpoznasz)}</div>` : ''}
+    ${t.rozpoznasz ? `<div class="uwaga"><b>Warto wiedzieć.</b> ${esc(t.rozpoznasz)}</div>` : ''}
    </div>
   </div>
   <div class="pasek-nawig">${pop ? `<a class="btn alt mala" href="#${pop.id}">Poprzednia: ${esc(pop.pl)}</a>` : '<span></span>'}${nast ? `<a class="btn alt mala" href="#${nast.id}">Następna: ${esc(nast.pl)}</a>` : ''}</div>`;
@@ -320,7 +320,7 @@ function szczegol(t) {
 
 function sploty() {
   const uzyte = new Set(DANE.map(t => t.splot));
-  let h = '<p class="lead" style="font-size:var(--t-m)">Schematy powiększonej struktury. W tkaninie osnowa biegnie wzdłuż belki (równolegle do brzegu fabrycznego), a wątek w poprzek. Dzianina jest zrobiona z pętli, dlatego się rozciąga.</p>';
+  let h = '<p class="lead" style="font-size:var(--t-m)">Schematy powiększonej struktury. W tkaninie osnowa biegnie wzdłuż belki (równolegle do krajki, czyli brzegu fabrycznego), a wątek w poprzek. Dzianina jest zbudowana z oczek, dlatego się rozciąga.</p>';
   for (const [g, n] of Object.entries(SPLOT_GR)) {
     const K = Object.keys(SPLOTY).filter(k => SPLOTY[k][1] === g && (uzyte.has(k) || ['rips', 'jodelka'].includes(k)));
     if (!K.length) continue;
@@ -344,16 +344,16 @@ function druk() {
   document.body.classList.add('druk'); document.documentElement.style.background = '#fff';
   document.querySelector('.naglowek').remove(); document.querySelector('.tabs').remove(); document.querySelector('footer').remove();
   const uzyte = Object.keys(SPLOTY).filter(k => DANE.some(t => t.splot === k));
-  let h = `<section class="d-okladka"><h1>Tkaniny — ściąga</h1><p>${DANE.length} tkanin i dzianin: nazwy po polsku, angielsku i francusku, skład, splot, gramatura, układanie się, igła, ścieg i pielęgnacja. Gramatura i szerokość belki to typowe zakresy; zawsze sprawdź metkę.</p></section>
+  let h = `<section class="d-okladka"><h1>Tkaniny — ściąga</h1><p>${DANE.length} tkanin i dzianin: nazwy po polsku, angielsku i francusku, skład, splot, gramatura, układanie się, igła, ścieg i pielęgnacja. Gramatura i szerokość belki to typowe zakresy; zawsze sprawdź metkę. Igła, ścieg i pielęgnacja to wskazówki: zrób próbę na ścinku.</p></section>
    <section class="d-sploty"><h2>Sploty i dzianiny</h2><div class="sploty">${uzyte.map(k => `<div class="splot"><div class="s">${splotSVG(k)}</div><div><b>${esc(SPLOTY[k][0])}</b><p>${esc(SPLOTY[k][2])}</p></div></div>`).join('')}</div>
-   <p style="font-size:8.6pt;color:#74495E;margin-top:5mm">Na schematach tkanin fuksja to osnowa (wzdłuż belki), jasny róż to wątek (w poprzek). Skale: układanie się 1 sztywna do 5 bardzo lejąca; połysk 1 matowa do 5 lustrzany; rozciągliwość 0 brak do 3 duża.</p></section>`;
+   <p style="font-size:8.6pt;color:#74495E;margin-top:5mm">Na schematach tkanin fuksja to osnowa (wzdłuż belki), jasny róż to wątek (w poprzek). Skale: układanie się od 1 (sztywna) do 5 (bardzo lejąca); połysk od 1 (mat) do 5 (lustrzany); rozciągliwość od 0 (brak) do 3 (duża).</p></section>`;
   for (const [g, n] of Object.entries(GRUPY)) {
     const G = DANE.filter(t => t.grupa === g); if (!G.length) continue;
     h += `<section class="d-sekcja"><h2 class="d-grupa">${n}</h2>` + G.map(t => `<article class="d-wpis"><div>${probka(t)}<div class="s">${splotSVG(t.splot)}</div></div><div>
       <h3>${esc(t.pl)}</h3><p class="nazwy">${esc(t.en)} (ang.), ${esc(t.fr)} (fr.). Szycie: ${TRUD_SZ[t.trudnosc]}.</p>
       <dl><dt>Skład</dt><dd class="szer">${esc(t.sklad)}</dd><dt>Splot</dt><dd class="szer">${esc(t.splot_opis)}</dd>
       <dt>Gramatura</dt><dd>${gram(t)}</dd><dt>Belka</dt><dd>${esc(t.szerokosc)}</dd>
-      <dt>Układanie się</dt><dd>${t.drape}/5, ${esc(t.drape_opis || DRAPE[t.drape])}</dd><dt>Połysk, stretch</dt><dd>${t.polysk}/5, ${POLYSK[t.polysk]}; ${esc(ROZC[t.rozciagliwosc])}</dd>
+      <dt>Układanie się</dt><dd>${t.drape}/5, ${esc(t.drape_opis || DRAPE[t.drape])}</dd><dt>Połysk, rozciągliwość</dt><dd>${t.polysk}/5, ${POLYSK[t.polysk]}; ${esc(t.rozciagliwosc_opis || ROZC[t.rozciagliwosc])}</dd>
       <dt>Do czego</dt><dd class="szer">${esc((t.zastosowania || []).join(', '))}</dd>
       <dt>Krojenie</dt><dd class="szer">${esc(t.kroj)}</dd><dt>Szycie</dt><dd class="szer">${esc(t.szycie)}</dd>
       <dt>Igła</dt><dd>${esc(t.igla)}</dd><dt>Ścieg</dt><dd>${esc(t.scieg)}</dd>
@@ -368,7 +368,7 @@ fetch('tkaniny.json').then(r => r.json()).then(d => {
   if (DRUK) return document.fonts.ready.then(druk);
   addEventListener('hashchange', trasa); trasa();
   document.documentElement.dataset.gotowe = '1';
-}).catch(() => { document.getElementById('widok').innerHTML = '<div class="pusto"><strong>Nie udało się wczytać tkanin</strong>Otwórz stronę raz z internetem, potem działa bez sieci.</div>'; });
+}).catch(() => { document.getElementById('widok').innerHTML = '<div class="pusto"><strong>Nie udało się wczytać tkanin</strong>Otwórz stronę raz przy włączonym internecie. Potem działa bez sieci.</div>'; });
 if ('serviceWorker' in navigator && !DRUK) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 </body>

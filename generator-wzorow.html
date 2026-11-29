@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Generator wzorów</title>
-<meta name="description" content="Bezszwowe wzory tkanin: paski, kratki, tartan, pepitka, grochy, serduszka. Twoje kolory, eksport PNG i SVG do Procreate i Affinity.">
+<meta name="description" content="Wzory tkanin powtarzające się bez widocznych łączeń: paski, kratki, tartan, pepitka, grochy, serduszka. Twoje kolory, eksport PNG i SVG do Procreate i Affinity.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
@@ -114,7 +114,7 @@ body{padding:0;background-image:none}
 <aside id="panel">
   <div class="top"><a class="wroc" href="./">Pracownia</a></div>
   <h1>Generator wzorów</h1>
-  <p class="male">Wybierz tkaninę, ustaw kolory i pobierz kafelek, który powtarza się bez szwu. Pasuje do Procreate i Affinity.</p>
+  <p class="male">Wybierz wzór, ustaw kolory i pobierz kafelek, który powtarza się bez widocznych łączeń. Pasuje do Procreate i Affinity.</p>
   <div class="przyciski">
     <button class="btn alt mala" id="zaskocz">Zaskocz mnie</button>
     <button class="btn cichy mala" id="cofnij" hidden>Cofnij</button>
@@ -131,7 +131,7 @@ body{padding:0;background-image:none}
   </div>
   <span class="etykieta" id="miniEt">Kolory miniatur</span>
   <div class="seg" role="group" aria-labelledby="miniEt" id="miniSeg">
-    <button aria-pressed="true" data-v="0">Własne wzoru</button><button aria-pressed="false" data-v="1">Moje kolory</button>
+    <button aria-pressed="true" data-v="0">Kolory wzoru</button><button aria-pressed="false" data-v="1">Moje kolory</button>
   </div>
 
   <h2>Kolory</h2>
@@ -159,13 +159,13 @@ body{padding:0;background-image:none}
     <button aria-pressed="false" data-v="1024">1024</button><button aria-pressed="true" data-v="2048">2048</button><button aria-pressed="false" data-v="4096">4096</button>
   </div>
   <button class="btn pelna" id="png">Pobierz PNG</button>
-  <button class="btn alt pelna" id="share">Wyślij do Procreate albo Affinity</button>
+  <button class="btn alt pelna" id="share">Wyślij do Procreate lub Affinity</button>
   <button class="btn alt pelna" id="svg">Pobierz SVG</button>
   <p class="male" id="eksportTxt"></p>
   <div class="przyciski" data-aplikacje="procreate,designer,canva"></div>
 
   <h2>Do Procreate</h2>
-  <span class="etykieta" id="plachtaEt">Powtórzeń na bok w płachcie</span>
+  <span class="etykieta" id="plachtaEt">Powtórzeń wzdłuż boku arkusza</span>
   <div class="seg" role="group" aria-labelledby="plachtaEt" id="plachtaN">
     <button aria-pressed="false" data-v="2">2</button><button aria-pressed="true" data-v="4">4</button><button aria-pressed="false" data-v="8">8</button><button aria-pressed="false" data-v="16">16</button>
   </div>
@@ -186,7 +186,7 @@ body{padding:0;background-image:none}
   <button class="btn alt mala" id="link">Kopiuj link do wzoru</button>
 </aside>
 <main id="scena" aria-label="Podgląd wzoru">
-  <div id="podglad" role="img" aria-label="Podgląd tkaniny"></div>
+  <div id="podglad" role="img" aria-label="Podgląd wzoru"></div>
   <div id="sylwetka" hidden></div>
   <div class="na-podgladzie">
     <div class="seg" role="group" aria-label="Podgląd" id="widok">
@@ -253,9 +253,9 @@ body{padding:0;background-image:none}
   const PLATKI = [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-.52" rx=".3" ry=".46" transform="rotate(${a})"/>`).join('');
 
   const KIER = n => ({ id: 'kier', nazwa: 'Kierunek', typ: 'wybor', opcje: [['poz', 'Poziomo'], ['pion', 'Pionowo']], dom: n });
-  const RAPORT = { id: 'raport', nazwa: 'Raport', typ: 'wybor', opcje: [['prosty', 'Prosty'], ['hd', 'Half-drop']], dom: 'prosty' };
+  const RAPORT = { id: 'raport', nazwa: 'Raport', typ: 'wybor', opcje: [['prosty', 'Prosty'], ['hd', 'Pół w dół']], dom: 'prosty' };
   const lista = (id, nazwa, wartosci, dom, pokaz) => ({ id, nazwa, typ: 'lista', wartosci, dom, pokaz });
-  const zakres = (id, nazwa, min, max, krok, dom, jedn = ' %') => ({ id, nazwa, typ: 'zakres', min, max, krok, dom, jedn });
+  const zakres = (id, nazwa, min, max, krok, dom, jedn = '%') => ({ id, nazwa, typ: 'zakres', min, max, krok, dom, jedn });
   const motywowy = (n, wiel) => [lista('n', 'Motywów w rzędzie', [2, 3, 4, 5, 6, 8], n), zakres('wiel', 'Wielkość motywu', 30, 95, 1, wiel), RAPORT];
   const wymiarMotyw = q => (q.raport === 'hd' && q.n % 2 ? [2 * T, T] : [T, T]);
   const okresMotyw = q => (q.raport === 'hd' ? [2 * T / q.n, T / q.n] : [T / q.n, T / q.n]);
@@ -303,7 +303,7 @@ body{padding:0;background-image:none}
 
   P['tartan'] = {
     nazwa: 'Tartan', kolory: ['#1d4d3a', '#1c2541', '#c9a227'], liczba: 3,
-    param: [{ id: 'sett', nazwa: 'Sett (threadcount)', typ: 'sett', dom: '' }],
+    param: [{ id: 'sett', nazwa: 'Sett (liczba nitek)', typ: 'sett', dom: '' }],
     okres: () => [T, T],
     ostre: q => !!sett(q.sett),
     rysuj: ([a, b, c], q) => {
@@ -591,7 +591,7 @@ function odswiezMiniatury() { keys.forEach(odswiezMiniature); }
 // ---------- ulubione
 function ulubione() {
   const box = $('ulubione'); box.innerHTML = '';
-  if (!st.ulub.length) { box.appendChild(el('div', 'pusto', '<strong>Tu będą ulubione</strong>Zapisz wzór, do którego chcesz wrócić: dotknij serca przy nazwie wzoru.')); return; }
+  if (!st.ulub.length) { box.appendChild(el('div', 'pusto', '<strong>Tu będą ulubione</strong>Zapisz wzór, do którego chcesz wrócić: stuknij serce przy nazwie wzoru.')); return; }
   const siatka = el('div', 'ulub');
   st.ulub.forEach((u, i) => {
     const w = el('div'), b = el('button', 'mini'), x = el('button', 'usun', IKONA_X);
@@ -677,7 +677,7 @@ function palety() {
     box.appendChild(pas);
   }
   box.appendChild(el('span', 'etykieta', 'Moje palety'));
-  if (!st.palety.length) { box.appendChild(el('p', 'male', 'Ustaw kolory i dotknij „Zapisz tę paletę”, a pojawi się tutaj.')); return; }
+  if (!st.palety.length) { box.appendChild(el('p', 'male', 'Ustaw kolory i stuknij „Zapisz tę paletę”, a pojawi się tutaj.')); return; }
   const pas = el('div', 'palety'); pas.setAttribute('role', 'group'); pas.setAttribute('aria-label', 'Moje palety');
   st.palety.forEach((c, i) => {
     const w = el('div', 'paleta-moja'), x = el('button', 'usun', IKONA_X);
@@ -724,7 +724,7 @@ function budujParametry() {
       lab.firstChild.textContent = d.nazwa;
       const inp = lab.querySelector('input'); inp.value = q.sett;
       const info = el('p', 'male'), blad = el('p', 'blad-tekst');
-      const opis = () => { const s = W.sett(par().sett); info.textContent = s ? `Jeden pełny sett: ${s.N} nitek na kafelek. Twoje 3 kolory dostają litery ${s.litery.slice(0, 3).join(', ')}.` :
+      const opis = () => { const s = W.sett(par().sett); info.textContent = s ? `Jeden pełny sett: ${s.N} ${((n, j, d, w) => n === 1 ? j : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? d : w)(s.N, 'nitka', 'nitki', 'nitek')} na kafelek. Twoje 3 kolory dostają litery ${s.litery.slice(0, 3).join(', ')}.` :
         'Puste pole: tartan domyślny. Wpisz litery kolorów i liczby nitek, np. K4 R24 K24 Y4 (K czerń, R czerwień, Y żółć, G zieleń, B granat, W biel, PK róż).'; };
       inp.addEventListener('input', () => {
         const v = inp.value;
@@ -857,10 +857,10 @@ function nazwaPliku(pre, ext, rozm) {
 function opisEksportu() {
   const n = st.rozmiar, [w, h] = W.wymiar(st.k, par());
   $('png').textContent = `Pobierz PNG ${rozmiarTxt(n)}`;
-  $('eksportTxt').textContent = (w === h ? `Kafelek ${n} px to jeden raport i powtarza się bez szwu.` :
-    `Raport half-drop jest prostokątny: ${rozmiarTxt(n)} px. Powtarzaj go w siatce prostej, przesunięcie jest już w pliku.`) +
-    ' W Affinity: Wypełnienie, Bitmapa. W Procreate: wstaw plik jako obraz.';
-  $('plachtaTxt').textContent = `Jedna warstwa 4096 px z kafelkiem powtórzonym ${st.plachta} razy na bok (${4096 / st.plachta} px na raport). Wstaw ją w Procreate zamiast powielać kafelek ręcznie.`;
+  $('eksportTxt').textContent = (w === h ? `Kafelek ${n} px to jeden raport i powtarza się bez widocznych łączeń.` :
+    `Raport z przesunięciem o pół w dół (half-drop) jest prostokątny: ${rozmiarTxt(n)} px. Powtarzaj go w siatce prostej, przesunięcie jest już w pliku.`) +
+    ' W Affinity: wypełnienie typu Bitmap (Fill, Bitmap). W Procreate: wstaw plik jako obraz.';
+  $('plachtaTxt').textContent = `Jedna warstwa 4096 px z kafelkiem powtórzonym ${st.plachta} razy wzdłuż boku (${4096 / st.plachta} px na raport). Wstaw ją w Procreate zamiast powielać kafelek ręcznie.`;
   etykietaShare();
 }
 function pobierz(blob, name) {
@@ -902,7 +902,7 @@ let gotowy = null, liczy = null, timerPng = 0;
 const sygnatura = () => JSON.stringify([st.k, kolory(), par(), st.rozmiar]);
 function etykietaShare() {
   const ok = gotowy && gotowy.sig === sygnatura();
-  $('share').textContent = ok || !liczy ? 'Wyślij do Procreate albo Affinity' : 'Przygotowuję…';
+  $('share').textContent = ok || !liczy ? 'Wyślij do Procreate lub Affinity' : 'Przygotowuję…';
 }
 function przygotujPozniej() { clearTimeout(timerPng); timerPng = setTimeout(przygotuj, 300); }
 function przygotuj() {
@@ -1008,7 +1008,7 @@ $('kopiaPlik').onchange = async e => {
     u.forEach(x => { if (!s.has(JSON.stringify(x))) st.ulub.push(x); }); st.ulub = st.ulub.slice(0, 24);
     p.forEach(x => { if (!st.palety.some(y => y.join() === x.join())) st.palety.push(x); }); st.palety = st.palety.slice(0, 12);
     zapisz(); ulubione(); palety(); serce();
-    toast(`Wczytano kopię: ${u.length} ulubionych, ${p.length} palet.`);
+    toast(`Wczytano kopię: ${u.length} ${((n, j, d, w) => n === 1 ? j : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? d : w)(u.length, 'ulubiony', 'ulubione', 'ulubionych')}, ${p.length} ${((n, j, d, w) => n === 1 ? j : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? d : w)(p.length, 'paleta', 'palety', 'palet')}.`);
   } catch (x) { toast('Ten plik to nie kopia wzorów. Wybierz plik pracownia-wzory-kopia.json.'); }
 };
 // link do wzoru: ten sam adres trafia do Teczki jako „Otwórz ponownie”
@@ -1019,7 +1019,7 @@ function linkDoWzoru() {
 function teczkaMeta() { return { wznow: linkDoWzoru(), opis: W.P[st.k].nazwa + ', ' + kolory().length + ' ' + (kolory().length === 1 ? 'kolor' : kolory().length < 5 ? 'kolory' : 'kolorów') }; }
 $('link').onclick = async () => {
   const adres = linkDoWzoru();
-  try { await navigator.clipboard.writeText(adres); toast('Skopiowano link do wzoru. Wklej go koleżance.'); }
+  try { await navigator.clipboard.writeText(adres); toast('Skopiowano link do wzoru. Wklej go w wiadomości.'); }
   catch (e) { window.prompt('Skopiuj link do wzoru:', adres); }
 };
 

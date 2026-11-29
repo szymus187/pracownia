@@ -109,7 +109,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
     <aside class="panel" aria-label="Ustawienia">
       <section class="card" id="panelEl">
         <h3 id="elTytul">Zaznaczony element</h3>
-        <div id="elPusto" class="male">Dotknij elementu na tablicy, żeby go zmienić.</div>
+        <div id="elPusto" class="male">Stuknij element na tablicy, żeby go zmienić.</div>
         <div id="elTresc" class="ukryj">
           <div id="elTekst" class="ukryj">
             <label class="pole"><span>Tekst</span><textarea id="tekst" rows="3"></textarea></label>
@@ -193,8 +193,8 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
           <div class="paleta" id="paleta"></div>
           <div class="przyciski">
             <button class="btn alt mala" type="button" id="paletaNaTablice">Dodaj próbki na tablicę</button>
-            <button class="btn cichy mala" type="button" id="paletaDoKolekcji">Przenieś do planu kolekcji</button>
-            <a class="btn cichy mala" id="paletaKolory" href="kolory.html">Otwórz w Kolorach</a>
+            <button class="btn cichy mala" type="button" id="paletaDoKolekcji">Przenieś do Planu kolekcji</button>
+            <a class="btn cichy mala" id="paletaKolory" href="kolory.html">Otwórz Harmonie kolorów</a>
           </div>
         </div>
       </section>
@@ -966,7 +966,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
       box.appendChild(d);
     }
     $('paletaKolory').href = 'kolory.html?kolor=' + encodeURIComponent(paleta[0].hex);
-    $('paletaWynik').classList.remove('ukryj'); toast('Wyciągnięto paletę: ' + paleta.length + ' kolorów');
+    $('paletaWynik').classList.remove('ukryj'); toast('Wyciągnięto paletę: ' + paleta.length + ' ' + (paleta.length === 1 ? 'kolor' : paleta.length % 10 >= 2 && paleta.length % 10 <= 4 && (paleta.length % 100 < 12 || paleta.length % 100 > 14) ? 'kolory' : 'kolorów'));
   };
   $('paletaNaTablice').onclick = () => {
     const { W, H } = wym(); const w = 120, gap = 18, start = W / 2 - (paleta.length * (w + gap) - gap) / 2 + w / 2;
@@ -975,7 +975,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
   };
   $('paletaDoKolekcji').onclick = () => {
     pisz(LS_DO_KOLEKCJI, { kolory: paleta.map(k => k.hex), z: T.nazwa, data: new Date().toISOString().slice(0, 10) });
-    toast('Przeniesiono paletę. Otwórz plan kolekcji, żeby ją wczytać.');
+    toast('Przeniesiono paletę. Otwórz Plan kolekcji, żeby ją wczytać.');
   };
 
   /* ---------- eksport PNG ---------- */

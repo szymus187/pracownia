@@ -77,9 +77,9 @@ const T = [
  {t:'Tydzień 3: kolor i tkaniny', d:[
   ['Warianty kolorystyczne', 'Pokoloruj jedną sukienkę w trzech wariantach z gotowych palet w Procreate.', ['5-palety']],
   ['Skóra i cień', 'Pokoloruj sylwetkę paletą „Kolory skóry”. Dodaj jedną warstwę cienia w trybie Mnożenie.', ['5-palety', '10-tkaniny']],
-  ['Denim', 'Kurtka albo spódnica dżinsowa: tekstura denimu przez maskę przycinającą i kontrastowa stebnówka podwójna.', ['10-tkaniny', '9-pedzle']],
+  ['Denim', 'Kurtka albo spódnica dżinsowa: tekstura denimu przez maskę przycinającą i kontrastowa stębnówka podwójna.', ['10-tkaniny', '9-pedzle']],
   ['Dzianina', 'Sweter z warkoczem: tekstura warkocza, ściągacze na dole i w mankietach.', ['10-tkaniny']],
-  ['Satyna', 'Sukienka z satyny. Blaski ostre i jasne, cienie miękkie. Zajrzyj do ściągi renderowania tkanin.', ['10-tkaniny']],
+  ['Satyna', 'Sukienka z satyny. Blaski ostre i jasne, cienie miękkie. Zajrzyj do ściągi rysowania tkanin.', ['10-tkaniny']],
   ['Przezroczystość', 'Spódnica z tiulu albo szyfonu: krycie warstwy 30–50%, pod spodem widoczne nogi.', ['10-tkaniny']],
   ['Wzór na ubraniu', 'Wybierz wzór (grochy, kratka, paski) i połóż go na spódnicy. Dopasuj skalę do wielkości sylwetki.', ['2-wzory']]
  ]},
@@ -131,7 +131,7 @@ function stan(){
     if (!z && !dzis) dzis = n;
   });
   if (dzis) $('d' + dzis).classList.add('dzis');
-  $('stan').textContent = ile === 30 ? 'Wszystkie 30 dni zrobione. Gratulacje!' : `Zrobione ${ile} z 30. Następny: dzień ${dzis}.`;
+  $('stan').textContent = ile === 30 ? 'Wszystkie 30 dni zrobione. Gratulacje.' : `Zrobione ${ile} z 30. Następny: dzień ${dzis}.`;
   const t = $('tasma'); t.style.setProperty('--wartosc', ile / 30); t.setAttribute('aria-valuenow', ile);
   $('idz').href = '#d' + (dzis || 30);
 }

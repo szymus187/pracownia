@@ -437,6 +437,8 @@ export function wymiaryForm(s){
 // Kolory podglądu: podgląd zostaje biały także w trybie ciemnym (DESIGN.md), więc bierzemy jasne wartości tokenów.
 const KOL = {tusz: '#FF2E93', fuksja: '#D6006E', tiul: '#FFE1EF', atrament: '#141414', atrament2: '#5B5B5B', blad: '#C4001A', papier: '#FFFFFF', szary: '#F2F2F2'};
 const fmt = (v, d = 1) => { const m = 10 ** d; return (Math.round(v * m) / m).toString().replace('.', ','); };
+// odmiana liczebnika: [1, 2–4 i 22–24, 5–21]
+const odmU = (n, j, d, w) => n === 1 ? j : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? d : w;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
 function start(){
@@ -538,9 +540,9 @@ function start(){
     rysuj();
   }
   function ulozTeraz(){
-    const t0 = performance.now(), r = ulozAuto(lista, ust());
+    const r = ulozAuto(lista, ust());
     poz = r.pozycje;
-    $('tkAutoInfo').textContent = lista.length ? `Sprawdzono ${r.proby} układów (${r.proby / 2} kolejności, dwa sposoby dokładania), zostaje najkrótszy. ${Math.round(performance.now() - t0)} ms.` : '';
+    $('tkAutoInfo').textContent = lista.length ? `Sprawdzono ${r.proby} ${odmU(r.proby, 'układ', 'układy', 'układów')}, zostaje najkrótszy.` : '';
     zazn = null; zapiszUklad();
   }
   function zapiszUklad(){ st.uklad = {podpis, poz}; zapisz(); }
@@ -560,7 +562,7 @@ function start(){
     $('tkDl').textContent = ile ? fmt(spr.cm) + ' cm' : '–';
     $('tkWyk').textContent = ile && spr.dl ? Math.round(spr.wykorzystanie * 100) + '%' : '–';
     $('tkIle').textContent = ile ? String(lista.reduce((s, x) => s + (x.daje - (x.zbedne || 0)), 0)) : '–';
-    $('tkOpis').textContent = ile ? `Belka ${fmt(u.szer)} cm, ${u.zlozona ? 'na złożeniu' : 'pojedyncza warstwa'}${u.kierunek ? ', jednokierunkowa' : ''}${u.raport ? `, raport ${fmt(u.raport)} cm` : ''}. Długość ${fmt(spr.cm)} cm, + ${u.zapas}% zapasu, zaokrąglone w górę do 10 cm.` : 'Wczytaj formę albo dodaj prostokąt.';
+    $('tkOpis').textContent = ile ? `Belka ${fmt(u.szer)} cm, ${u.zlozona ? 'złożona na pół' : 'rozłożona'}${u.kierunek ? ', jednokierunkowa' : ''}${u.raport ? `, raport ${fmt(u.raport)} cm` : ''}. Długość ${fmt(spr.cm)} cm, + ${u.zapas}% zapasu, zaokrąglone w górę do 10 cm.` : 'Wczytaj formę albo dodaj prostokąt.';
     porownanie(u);
     ['tkWycena', 'tkPdf', 'tkPng'].forEach(i => $(i).disabled = !ile);
     $('tkWycena').disabled = !ok || spr.bledy.size > 0;
@@ -583,16 +585,21 @@ function start(){
     const P = pas(u);
     poz.filter(p => p.poza).forEach(p => {
       const s = sztuka(p.k), K = ksztalt(s, s.orient[0]);
-      t.push(`<b>${esc(s.el.nazwa)} nie mieści się.</b> Ma ${fmt(K.w / 10)} cm szerokości, a pas do krojenia ${fmt((P.xMax - P.xMin) / 10)} cm. ${u.zlozona ? 'Wybierz pojedynczą warstwę albo szerszą tkaninę.' : 'Wybierz szerszą tkaninę albo podziel element szwem.'} Leży pod układem i nie wchodzi do długości.`);
+      t.push(`<b>${esc(s.el.nazwa)} nie mieści się.</b> Ma ${fmt(K.w / 10)} cm szerokości, a pas do krojenia ${fmt((P.xMax - P.xMin) / 10)} cm. ${u.zlozona ? 'Rozłóż tkaninę w jednej warstwie albo wybierz szerszą.' : 'Wybierz szerszą tkaninę albo podziel element szwem.'} Leży pod układem i nie wchodzi do długości.`);
     });
     if (spr && spr.bledy.size){
       const n = [...spr.bledy.keys()].filter(k => !(pozycja(k) || {}).poza).length;
-      if (n) t.push(`<b>${n === 1 ? 'Jeden element jest' : n + ' elementy są'} na czerwono.</b> ${[...new Set([...spr.bledy.values()].flatMap(v => [...v]))].map(b => ({nachodzi: 'nachodzą na siebie', poza: 'wychodzą poza tkaninę', zlozenie: 'element na złożeniu nie dotyka złożenia'}[b])).join(', ')}. Przesuń je albo ułóż automatycznie.`);
+      if (n){
+        const ileZ = b => [...spr.bledy.entries()].filter(([k, v]) => v.has(b) && !(pozycja(k) || {}).poza).length;
+        const ZDANIA = {nachodzi: ['nachodzi na inny element', 'nachodzą na siebie', 'nachodzi na siebie'], poza: ['wychodzi poza tkaninę', 'wychodzą poza tkaninę', 'wychodzi poza tkaninę'], zlozenie: ['leży na złożeniu, ale go nie dotyka', 'leżą na złożeniu, ale go nie dotykają', 'leży na złożeniu, ale go nie dotyka']};
+        const zd = Object.keys(ZDANIA).map(b => [b, ileZ(b)]).filter(([, c]) => c).map(([b, c]) => `${c === 1 ? 'Jeden element' : c + ' ' + odmU(c, 'element', 'elementy', 'elementów')} ${odmU(c, ZDANIA[b][0], ZDANIA[b][1], ZDANIA[b][2])}.`);
+        t.push(`<b>Na czerwono: ${n === 1 ? 'jeden element' : n + ' ' + odmU(n, 'element', 'elementy', 'elementów')}.</b> ${zd.join(' ')} Przesuń ${n === 1 ? 'go' : 'je'} albo ułóż automatycznie.`);
+      }
     }
     const zb = lista.filter(s => s.zbedne);
     if (zb.length) t.push(`Na złożonej tkaninie każdy element wycinasz w dwóch warstwach. ${zb.map(s => esc(s.el.nazwa)).join(', ')}: wychodzi o jedną sztukę więcej, niż trzeba. Zostaw ją na próbę albo przy krojeniu odegnij jedną warstwę.`);
-    elF.filter(e => e.flagaZlozenia && !e.naZlozeniu).forEach(e => t.push(`${esc(e.nazwa)}: FreeSewing pisze „na złożeniu”, ale forma nie ma linii złożenia, środek jest szwem. Układam ${e.ile === 2 ? 'parę' : e.ile + ' sztuk'}.`));
-    pominiete.forEach(p => t.push(`${esc(p.nazwa)} kroisz z ${p.material === 'lining' ? 'podszewki' : p.material === 'interfacing' ? 'flizeliny' : 'innego materiału'}, więc nie ma go w tym układzie.`));
+    elF.filter(e => e.flagaZlozenia && !e.naZlozeniu).forEach(e => t.push(`${esc(e.nazwa)}: FreeSewing pisze „na złożeniu”, ale forma nie ma linii złożenia, środek jest szwem. Układam ${e.ile === 2 ? 'parę' : e.ile + ' ' + odmU(e.ile, 'sztukę', 'sztuki', 'sztuk')}.`));
+    pominiete.forEach(p => t.push(`${esc(p.nazwa)} kroisz z ${p.material === 'lining' ? 'podszewki' : p.material === 'interfacing' ? 'flizeliny' : 'innego materiału'}, więc ten element nie wchodzi do układu.`));
     const poprzeczne = elF.filter(e => !e.wylaczony && e.nitka != null && Math.abs(Math.cos(e.nitka * Math.PI / 180)) > 0.7);
     if (poprzeczne.length && !u.obrot90) t.push(`${poprzeczne.map(e => esc(e.nazwa)).join(', ')}: FreeSewing ustawia nitkę prostą w poprzek długości, więc ${poprzeczne.length === 1 ? 'leży' : 'leżą'} w poprzek belki. Jeśli wolisz krój wzdłuż nitki, dodaj ${poprzeczne.length === 1 ? 'go' : 'je'} jako prostokąt i wyłącz w tabeli.`);
     if (u.raport) t.push(`Raport ${fmt(u.raport)} cm: górna krawędź każdego elementu zaczyna się na początku raportu, więc wzór wypada na nich w tym samym miejscu.`);
@@ -602,7 +609,7 @@ function start(){
 
   function opisKroju(e){
     if (e.zrodlo === 'prostokat') return `${e.ile}×${e.naZlozeniu ? ', na złożeniu' : ''}`;
-    return `${e.ile}×${e.naZlozeniu ? ', na złożeniu' : ''}${e.para ? ', pary lustrzane' : ''}`;
+    return `${e.ile}×${e.naZlozeniu ? ', na złożeniu' : ''}${e.para ? ', lewy i prawy' : ''}`;
   }
   function tabela(){
     const tb = $('tkElementy').tBodies[0];
@@ -700,7 +707,7 @@ function start(){
     skala = st.widok === 'caly' ? Math.min(cw / vb.w, ch / vb.h) : cw / vb.w;
     const f = 13 / skala; // 13 px tekstu
     let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" preserveAspectRatio="xMidYMin meet" font-family="'Sofia Sans', Helvetica, Arial, sans-serif"` +
-      ` style="height:${Math.round(vb.h * skala)}px"` + ` role="img" aria-label="Układ na tkaninie: ${lista.length} elementów, ${fmt(spr.cm)} cm">`;
+      ` style="height:${Math.round(vb.h * skala)}px"` + ` role="img" aria-label="Układ na tkaninie: ${lista.length} ${odmU(lista.length, 'element', 'elementy', 'elementów')}, ${fmt(spr.cm)} cm">`;
     s += `<g id="tkTlo">${svgPrym(scenaTkaniny(u, P, dlW), f)}</g>`;
     poz.forEach(p => {
       const sz = sztuka(p.k); if (!sz) return;
@@ -840,7 +847,7 @@ function start(){
   const przesunPrym = (x, dx, dy) => x.t === 'text' ? {...x, x: x.x + dx, y: x.y + dy} : x.t === 'rect' ? {...x, x: x.x + dx, y: x.y + dy} : {...x, pts: x.pts.map(q => [q[0] + dx, q[1] + dy])};
   function podsumowanie(u){
     return [`${opisFormy || 'Prostokąty'}`,
-      `Belka ${fmt(u.szer)} cm, ${u.zlozona ? 'na złożeniu' : 'pojedyncza warstwa'}${u.kierunek ? ', jednokierunkowa' : ''}${u.raport ? ', raport ' + fmt(u.raport) + ' cm' : ''}, brzeg ${fmt(u.brzeg)} cm`,
+      `Belka ${fmt(u.szer)} cm, ${u.zlozona ? 'złożona na pół' : 'rozłożona'}${u.kierunek ? ', jednokierunkowa' : ''}${u.raport ? ', raport ' + fmt(u.raport) + ' cm' : ''}, brzeg ${fmt(u.brzeg)} cm`,
       `Długość ${fmt(spr.cm)} cm, kup ${fmt(spr.metry)} m (z zapasem ${u.zapas}%), wykorzystanie ${Math.round(spr.wykorzystanie * 100)}%`];
   }
 

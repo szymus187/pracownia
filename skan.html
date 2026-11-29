@@ -57,7 +57,7 @@
   <header class="naglowek">
     <div class="top"><a class="wroc" href="./">Pracownia</a></div>
     <h1>Skan szkicu</h1>
-    <p class="lead">Sfotografuj szkic z kartki. Dostaniesz wyprostowany, czysty rysunek: PNG 300 dpi z przezroczystym papierem i PSD z warstwami do Procreate.</p>
+    <p class="lead">Sfotografuj szkic z kartki. Dostaniesz wyprostowany, czysty rysunek: PNG 300 dpi z przezroczystym tłem i PSD z warstwami do Procreate.</p>
   </header>
 
   <div class="uklad">
@@ -98,12 +98,12 @@
 
       <div class="card">
         <h2>Pliki</h2>
-        <p class="male">PNG z przezroczystym papierem. PSD z warstwami Szkic, Kolor (pusta, pod linią) i Papier (biała, ukryta).</p>
+        <p class="male">PNG z przezroczystym tłem. PSD z warstwami Szkic, Kolor (pusta, pod linią) i Papier (biała, ukryta).</p>
         <div class="przyciski" id="rzad-przygotuj"><button class="btn" id="przygotuj" disabled>Przygotuj pliki</button></div>
         <div class="przyciski ukryj" id="rzad-wyslij"><button class="btn" id="wyslij-png">Wyślij PNG</button><button class="btn alt" id="wyslij-psd">Wyślij PSD</button></div>
         <p class="male stan-plikow" id="stan-plikow" aria-live="polite">Najpierw zrób zdjęcie kartki.</p>
         <div class="przyciski" data-aplikacje="procreate"></div>
-        <div class="uwaga"><b>W Procreate.</b> PSD: Galeria, Importuj. Warstwa Kolor leży pod linią, więc malujesz pod szkicem. PNG wstawisz do otwartej pracy: klucz (Działania), Dodaj, Wstaw plik.</div>
+        <div class="uwaga"><b>W Procreate.</b> PSD: Galeria, Importuj. Warstwa Kolor leży pod linią, więc malujesz pod szkicem. PNG wstawisz do otwartej pracy: klucz (Czynności), Dodaj, Wstaw plik.</div>
       </div>
     </div>
 
@@ -121,7 +121,7 @@
       <div class="pusto" id="pusto">
         <strong>Tu pojawi się skan</strong>
         Najpierw zrób zdjęcie kartki ze szkicem. Połóż ją na ciemniejszym blacie i fotografuj z góry, bez lampy błyskowej.
-        <label class="drop">Dotknij, aby zrobić zdjęcie<small>Aparat iPada. Zdjęcie zostaje na tym urządzeniu.</small>
+        <label class="drop">Stuknij, aby zrobić zdjęcie<small>Aparat iPada. Zdjęcie zostaje na tym urządzeniu.</small>
           <input type="file" id="plik-pusto" accept="image/*" capture="environment"></label>
       </div>
 
@@ -134,7 +134,7 @@
           <p class="male" id="rogi-info" style="margin:0">Przeciągnij rogi na rogi kartki.</p>
           <div class="przyciski">
             <button class="btn cichy mala" id="wykryj">Wykryj kartkę ponownie</button>
-            <button class="btn cichy mala" id="cale">Całe zdjęcie</button>
+            <button class="btn cichy mala" id="cale">Zaznacz całe zdjęcie</button>
             <button class="btn cichy mala" id="obroc">Obróć o 90°</button>
           </div>
         </div>
@@ -150,12 +150,12 @@
         </div>
         <label class="suwak porownaj-suwak"><span>Porównaj zdjęcie i skan <output id="porownaj-w">50%</output></span>
           <input type="range" id="porownaj" min="0" max="100" step="1" value="50"></label>
-        <p class="male" id="wynik-info" style="text-align:center">Podgląd jest zmniejszony. Pliki liczą się w pełnej rozdzielczości.</p>
+        <p class="male" id="wynik-info" style="text-align:center">Podgląd jest zmniejszony. Pliki powstają w pełnej rozdzielczości.</p>
       </section>
     </div>
   </div>
 
-  <footer><span>Zdjęcia i skany liczą się na tym iPadzie, bez internetu.</span><span>PNG i PSD trafiają też do Teczki.</span></footer>
+  <footer><span>Zdjęcia i skany są przetwarzane na tym iPadzie, bez internetu.</span><span>PNG i PSD trafiają też do Teczki.</span></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -438,7 +438,7 @@ async function odswiezPodglad() {
     $('przygotuj').disabled = false;
     if (!pliki) $('stan-plikow').textContent = 'Podgląd gotowy. Przygotuj pliki w pełnej rozdzielczości.';
   } catch (e) {
-    toast('Nie udało się policzyć podglądu. Spróbuj mniejszego zdjęcia.');
+    toast('Nie udało się przygotować podglądu. Spróbuj mniejszego zdjęcia.');
     try { console.error(e); } catch (_) {}
   } finally {
     wTrakcie = false;
@@ -505,7 +505,7 @@ $('przygotuj').addEventListener('click', async () => {
     $('wyslij-png').focus({ preventScroll: true });
   } catch (e) {
     try { console.error(e); } catch (_) {}
-    $('stan-plikow').textContent = 'Nie udało się policzyć plików. Wybierz mniejszy format albo zamknij inne karty i spróbuj jeszcze raz.';
+    $('stan-plikow').textContent = 'Nie udało się przygotować plików. Wybierz mniejszy format albo zamknij inne karty i spróbuj jeszcze raz.';
     btn.disabled = false;
   } finally { stan.licze = false; btn.removeAttribute('aria-busy'); }
 });

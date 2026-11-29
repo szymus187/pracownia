@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kreator rysunku technicznego</title>
-<meta name="description" content="Rysunek techniczny (flat) przodu i tyłu złożony z części: SVG z warstwami, PNG 300 dpi i karta techniczna A4.">
+<meta name="description" content="Rysunek techniczny (płaski) przodu i tyłu złożony z części: SVG z warstwami, PNG 300 dpi i karta techniczna A4.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
@@ -62,7 +62,7 @@
   <header class="naglowek">
     <div class="top"><a class="wroc" href="./">Pracownia</a></div>
     <h1>Kreator rysunku technicznego</h1>
-    <p class="lead">Złóż rysunek płaski z części: krój, dekolt, rękaw, zapięcie i detale. Dostaniesz przód i tył w SVG z warstwami, PNG 300 dpi i kartę techniczną A4.</p>
+    <p class="lead">Złóż rysunek techniczny (płaski) z części: krój, dekolt, rękaw, zapięcie i detale. Dostaniesz przód i tył w SVG z warstwami, PNG 300 dpi i kartę techniczną A4.</p>
   </header>
 
   <div class="uklad">
@@ -121,12 +121,12 @@
       </section>
       <section class="blok eksport">
         <h3>Plik</h3>
-        <button class="btn" id="wyslij" type="button" hidden>Wyślij do Procreate lub Designera</button>
+        <button class="btn" id="wyslij" type="button" hidden>Wyślij do Procreate lub Affinity</button>
         <div class="dwa">
           <button class="btn alt" id="pobierz-png" type="button">Pobierz PNG</button>
           <button class="btn alt" id="pobierz-svg" type="button">Pobierz SVG</button>
         </div>
-        <p class="male" style="margin:0">PNG: A4, 2480 × 3508 px, 300 dpi, przezroczyste tło. SVG: warstwy Kontur, Szwy, Stebnowka, Detale.</p>
+        <p class="male" style="margin:0">PNG: A4, 2480 × 3508 px, 300 dpi, przezroczyste tło. SVG: warstwy Kontur, Szwy, Stębnówka, Detale.</p>
         <div class="przyciski" data-aplikacje="procreate,designer"></div>
       </section>
       <section class="blok eksport">
@@ -136,11 +136,11 @@
           <label class="pole"><span>Kolekcja lub sezon</span><input type="text" id="k-kolekcja" maxlength="40" autocomplete="off"></label>
           <label class="pole"><span>Rozmiar bazowy</span><input type="text" id="k-rozmiar" maxlength="12" autocomplete="off"></label>
           <label class="pole"><span>Tkanina</span><input type="text" id="k-tkanina" maxlength="60" autocomplete="off"></label>
-          <label class="pole"><span>Autor</span><input type="text" id="k-autor" maxlength="40" autocomplete="off"></label>
+          <label class="pole"><span>Autorka</span><input type="text" id="k-autor" maxlength="40" autocomplete="off"></label>
         </div>
         <p class="male" style="margin:var(--o-2) 0 0">Materiały wpiszą się same:</p>
         <ul class="mat" id="materialy"></ul>
-        <button class="btn" id="karta" type="button">Wstaw do karty technicznej</button>
+        <button class="btn" id="karta" type="button">Wyślij kartę PDF</button>
         <button class="btn alt" id="karta-png" type="button">Pobierz kartę PNG</button>
         <p class="male" style="margin:0">PDF A4 z rysunkiem przodu i tyłu, pustą tabelą wymiarów i listą materiałów.</p>
       </section>
@@ -422,7 +422,7 @@
   let pdfLibGotowy = null;
   function pdfLib() {
     if (!pdfLibGotowy) pdfLibGotowy = window.PDFLib ? Promise.resolve() : new Promise((ok, zle) => {
-      const s = document.createElement('script'); s.src = PDFLIB_SRC; s.onload = ok; s.onerror = () => { pdfLibGotowy = null; zle(new Error('Nie udało się wczytać biblioteki PDF. Otwórz stronę raz z internetem.')); };
+      const s = document.createElement('script'); s.src = PDFLIB_SRC; s.onload = ok; s.onerror = () => { pdfLibGotowy = null; zle(new Error('Nie udało się wczytać biblioteki PDF. Otwórz stronę raz przy włączonym internecie.')); };
       document.head.appendChild(s);
     });
     return pdfLibGotowy.then(() => window.PDFLib);
@@ -544,7 +544,7 @@
     const b = gotowy || await zrobPdf(), n = nazwaPliku('pdf', 'karta-techniczna');
     const ok = await Aplikacje.wyslij(b, n, teczkaMeta());
     if (Aplikacje.ostatniWynik === 'anulowano') return;
-    toast(ok ? 'Wstawiono rysunek do karty technicznej: ' + n : 'Pobrano kartę techniczną: ' + n);
+    toast(ok ? 'Wysłano kartę PDF: ' + n : 'Pobrano kartę PDF: ' + n);
   })()));
   $('karta-png').addEventListener('click', (e) => zajety(e.currentTarget, (async () => {
     const b = await zrobKartePng(), n = nazwaPliku('png', 'karta-techniczna'); pobierz(b, n); Aplikacje.zapiszDoTeczki(b, n, teczkaMeta()); toast('Pobrano kartę PNG: ' + n);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wycena modelu</title>
-<meta name="description" content="Kalkulacja kosztu uszycia: tkaniny, dodatki, robocizna, koszty stałe, marża i VAT. Cena hurtowa i detaliczna, CSV i wydruk.">
+<meta name="description" content="Kalkulacja kosztu uszycia: tkaniny, dodatki, robocizna, koszty pośrednie, marża i VAT. Cena hurtowa i detaliczna, CSV i wydruk.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
@@ -164,7 +164,7 @@
   <section class="card sekcja-k">
     <h3>Narzuty i podatek</h3>
     <div class="ust">
-      <label class="pole"><span>Koszty stałe</span><span class="zjedn"><input type="text" inputmode="decimal" class="liczba" data-u="ks"><i>%</i></span>prąd, czynsz, maszyny, próby</label>
+      <label class="pole"><span>Koszty pośrednie</span><span class="zjedn"><input type="text" inputmode="decimal" class="liczba" data-u="ks"><i>%</i></span>prąd, czynsz, maszyny, próby</label>
       <div class="seg-pole szeroki"><span>Cena z</span>
         <div class="seg" role="group" aria-label="Sposób liczenia ceny" id="metoda">
           <button data-v="marza">marży</button><button data-v="narzut">narzutu</button><button data-v="mnoznik">mnożnika</button>
@@ -173,7 +173,7 @@
       <label class="pole" id="pole-zysk"><span id="et-zysk">Marża</span><span class="zjedn"><input type="text" inputmode="decimal" class="liczba" data-u="zysk"><i id="jz">%</i></span><span id="op-zysk"></span><span class="blad-pola" id="bz"></span></label>
       <div class="seg-pole szeroki"><span>VAT</span>
         <div class="seg" role="group" aria-label="VAT" id="vat">
-          <button data-v="23">23%</button><button data-v="zw">zwolniona</button>
+          <button data-v="23">23%</button><button data-v="zw">zwolnienie</button>
         </div>
       </div>
       <label class="pole"><span>Mnożnik sklepu</span><span class="zjedn"><input type="text" inputmode="decimal" class="liczba" data-u="mnDet"><i>×</i></span>cena w sklepie = hurt × mnożnik</label>
@@ -188,13 +188,13 @@
     <p class="wynik" id="r-k">0 zł</p>
     <dl class="lista" id="r-lista"></dl>
     <div class="pasek" id="r-pasek" aria-hidden="true"></div>
-    <ul class="legenda"><li><b class="c1"></b>tkaniny</li><li><b class="c2"></b>dodatki</li><li><b class="c3"></b>robocizna</li><li><b class="c4"></b>koszty stałe</li><li><b class="c5"></b>zysk</li></ul>
+    <ul class="legenda"><li><b class="c1"></b>tkaniny</li><li><b class="c2"></b>dodatki</li><li><b class="c3"></b>robocizna</li><li><b class="c4"></b>koszty pośrednie</li><li><b class="c5"></b>zysk</li></ul>
   </div>
   <div class="ceny">
     <div><p class="eyebrow">Cena netto</p><p class="duza" id="r-netto"></p><small id="r-netto-op"></small></div>
     <div><p class="eyebrow">Cena brutto</p><p class="duza" id="r-brutto"></p><small id="r-brutto-op"></small></div>
     <div><p class="eyebrow">Hurt, dla sklepu</p><p class="duza" id="r-hurt"></p><small id="r-hurt-op"></small></div>
-    <div><p class="eyebrow">Detal, na metce</p><p class="duza" id="r-det"></p><small id="r-det-op"></small></div>
+    <div><p class="eyebrow">Detal, cena w sklepie</p><p class="duza" id="r-det"></p><small id="r-det-op"></small></div>
   </div>
   <p class="male" id="r-rada"></p>
 </aside>
@@ -312,14 +312,14 @@ function przelicz() {
   var et = {marza: ['Marża', '%', 'udział zysku w cenie netto'], narzut: ['Narzut', '%', 'procent doliczony do kosztu'], mnoznik: ['Mnożnik kosztu', '×', 'cena netto = koszt × mnożnik']}[m.metoda];
   $('et-zysk').textContent = et[0]; $('jz').textContent = et[1]; $('op-zysk').textContent = et[2]; $('bz').textContent = w.blad;
   $('vat-rada').innerHTML = m.vat === '23'
-    ? '<b>Płacisz VAT:</b> wpisuj ceny zakupu netto, bo VAT z faktur odliczasz.'
-    : '<b>Zwolnienie z VAT:</b> wpisuj ceny zakupu brutto, bo VAT z faktur to Twój koszt. Na rachunku cena netto = brutto.';
+    ? '<b>Płacisz VAT:</b> wpisuj ceny zakupu netto, bo VAT z faktur odliczasz. Zwolnienie z VAT przysługuje przy sprzedaży do 240 000 zł rocznie (od 1.01.2026; wcześniej 200 000 zł). Zapytaj księgową.'
+    : '<b>Zwolnienie z VAT:</b> wpisuj ceny zakupu brutto, bo VAT z faktur to twój koszt. Na rachunku cena netto = brutto. Zwolnienie przysługuje przy sprzedaży do 240 000 zł rocznie (od 1.01.2026; wcześniej 200 000 zł). Zapytaj księgową.';
   var ok = isFinite(w.netto);
   $('r-k').textContent = zl(w.K);
   $('r-lista').innerHTML =
     '<dt>Tkaniny</dt><dd>' + zl(w.M) + '</dd><dt>Dodatki</dt><dd>' + zl(w.D) + '</dd>' +
     '<dt>Robocizna (' + pl(w.H, 2) + ' h × ' + zl(num(m.stawka)) + ')</dt><dd>' + zl(w.R) + '</dd>' +
-    '<dt>Koszty stałe ' + pl(num(m.ks), 1) + '%</dt><dd>' + zl(w.KS) + '</dd><span class="linia"></span>' +
+    '<dt>Koszty pośrednie ' + pl(num(m.ks), 1) + '%</dt><dd>' + zl(w.KS) + '</dd><span class="linia"></span>' +
     '<dt class="mocno">Zysk na sztuce</dt><dd class="mocno' + (ok && w.zysk < 0 ? ' zly' : '') + '">' + (ok ? zl(w.zysk) : '–') + '</dd>' +
     (ok ? '<dt>Marża</dt><dd>' + pl(w.marzaEf, 1) + '%</dd><dt>Narzut na koszt</dt><dd>' + pl(w.narzutEf, 1) + '%</dd><dt>Mnożnik kosztu</dt><dd>' + pl(w.mnEf, 2) + '×</dd>' : '');
   var cala = ok ? Math.max(w.netto, w.K) : w.K;
@@ -331,8 +331,8 @@ function przelicz() {
   $('r-hurt').textContent = ok ? zl(w.hurtNetto) : '–'; $('r-hurt-op').textContent = ok ? 'netto; na fakturze ' + zl(w.hurtBrutto) : '';
   $('r-det').textContent = ok ? zl(w.detBrutto) : '–'; $('r-det-op').textContent = ok ? 'brutto, hurt × ' + pl(num(m.mnDet), 2) + ' + 23% VAT sklepu' : '';
   $('r-rada').textContent = !ok ? '' : w.K === 0 ? 'Wpisz ceny tkanin, dodatków i godziny pracy.'
-    : w.mnEf < 2 ? 'Cena hurtowa to ' + pl(w.mnEf, 2) + '× kosztu. W modzie hurt to zwykle 2–2,5× kosztu wytworzenia. Sprzedając samodzielnie, nie schodź poniżej ceny z metki, żeby nie podcinać sklepów.'
-    : 'Sprzedając samodzielnie, trzymaj się ceny z metki, żeby nie podcinać sklepów.';
+    : w.mnEf < 2 ? 'Cena hurtowa to ' + pl(w.mnEf, 2) + '× kosztu. W modzie hurt to zwykle 2–2,5× kosztu wytworzenia. Sprzedając samodzielnie, nie schodź poniżej ceny detalicznej, żeby nie podcinać sklepów.'
+    : 'Sprzedając samodzielnie, trzymaj się ceny detalicznej, żeby nie podcinać sklepów.';
   $('d-k').textContent = zl(w.K); $('d-n').textContent = ok ? zl(w.netto) : '–'; $('d-b').textContent = ok ? zl(w.brutto) : '–';
   return w;
 }
@@ -375,13 +375,13 @@ $('wybor').addEventListener('change', function () { zapisz(); st.aktywny = this.
 $('nowy').addEventListener('click', function () { zapisz(); m = nowyModel(); st.modele.push(m); st.aktywny = m.id; zapisz(); wypelnij(); $('nazwa').focus(); $('nazwa').select(); });
 $('duplikuj').addEventListener('click', function () {
   zapisz(); var k = JSON.parse(JSON.stringify(m)); k.id = noweId(); k.nazwa = m.nazwa + ' (kopia)';
-  st.modele.push(k); st.aktywny = k.id; m = k; zapisz(); wypelnij(); toast('Zrobiono kopię modelu');
+  st.modele.push(k); st.aktywny = k.id; m = k; zapisz(); wypelnij(); toast('Zduplikowano model');
 });
 $('usun').addEventListener('click', function () {
   if (!confirm('Usunąć wycenę „' + m.nazwa + '”?')) return;
   st.modele = st.modele.filter(function (x) { return x.id !== m.id; });
   if (!st.modele.length) st.modele.push(nowyModel('Mój pierwszy model'));
-  st.aktywny = st.modele[0].id; m = st.modele[0]; zapisz(); wypelnij(); toast('Wycena usunięta');
+  st.aktywny = st.modele[0].id; m = st.modele[0]; zapisz(); wypelnij(); toast('Usunięto wycenę');
 });
 $('przyklad').addEventListener('click', function () {
   zapisz(); m = Object.assign(nowyModel(), przyklad()); st.modele.push(m); st.aktywny = m.id; zapisz(); wypelnij();
@@ -419,13 +419,13 @@ $('csv1').addEventListener('click', function () {
   m.materialy.forEach(function (x) { r.push(['Tkanina: ' + x.n, kc(num(x.zuz)), 'm', kc(num(x.cena)), kc(num(x.cena) * num(x.zuz))]); });
   m.dodatki.forEach(function (x) { r.push(['Dodatek: ' + x.n, kc(num(x.il)), x.j, kc(num(x.cena)), kc(num(x.il) * num(x.cena))]); });
   m.robocizna.forEach(function (x) { r.push(['Praca: ' + x.n, kc(num(x.h)), 'h', kc(num(m.stawka)), kc(num(x.h) * num(m.stawka))]); });
-  r.push(['Koszty stałe', kc(num(m.ks)), '%', '', kc(w.KS)], [], ['Koszt wytworzenia', '', '', '', kc(w.K)],
+  r.push(['Koszty pośrednie', kc(num(m.ks)), '%', '', kc(w.KS)], [], ['Koszt wytworzenia', '', '', '', kc(w.K)],
     ['Cena netto', '', '', '', kc(w.netto)], ['VAT', m.vat === '23' ? '23' : 'zw.', '%', '', kc(w.vat)], ['Cena brutto', '', '', '', kc(w.brutto)],
     ['Zysk na sztuce', '', '', '', kc(w.zysk)], ['Cena detaliczna brutto (mnożnik ' + pl(num(m.mnDet), 2) + ')', '', '', '', kc(w.detBrutto)]);
   pobierz(new Blob([csv(r)], {type: 'text/csv;charset=utf-8'}), 'wycena-' + bezPolskich(m.nazwa) + '.csv'); toast('Pobrano CSV');
 });
 $('csvAll').addEventListener('click', function () {
-  zapisz(); var r = [['Model', 'Tkaniny', 'Dodatki', 'Godziny', 'Robocizna', 'Koszty stałe', 'Koszt wytworzenia', 'Cena netto', 'VAT', 'Cena brutto', 'Zysk', 'Detal brutto']];
+  zapisz(); var r = [['Model', 'Tkaniny', 'Dodatki', 'Godziny', 'Robocizna', 'Koszty pośrednie', 'Koszt wytworzenia', 'Cena netto', 'VAT', 'Cena brutto', 'Zysk', 'Detal brutto']];
   st.modele.forEach(function (x) { var w = licz(x); r.push([x.nazwa, kc(w.M), kc(w.D), kc(w.H), kc(w.R), kc(w.KS), kc(w.K), kc(w.netto), kc(w.vat), kc(w.brutto), kc(w.zysk), kc(w.detBrutto)]); });
   pobierz(new Blob([csv(r)], {type: 'text/csv;charset=utf-8'}), 'wyceny-' + new Date().toISOString().slice(0, 10) + '.csv'); toast('Pobrano CSV wszystkich modeli');
 });
@@ -438,7 +438,7 @@ function arkusz() {
   h += '<h2>Tkaniny</h2>' + t(m.materialy.map(function (x) { return tr([esc(x.n), pl(num(x.zuz), 2) + ' m', zl(num(x.cena)), zl(num(x.cena) * num(x.zuz))]); }).concat('<tr class="suma"><td>Razem</td><td></td><td></td><td class="l">' + zl(w.M) + '</td></tr>'), ['Tkanina', 'Zużycie', 'Cena za mb', 'Koszt']);
   h += '<h2>Dodatki</h2>' + t(m.dodatki.map(function (x) { return tr([esc(x.n), pl(num(x.il), 2) + ' ' + esc(x.j), zl(num(x.cena)), zl(num(x.il) * num(x.cena))]); }).concat('<tr class="suma"><td>Razem</td><td></td><td></td><td class="l">' + zl(w.D) + '</td></tr>'), ['Dodatek', 'Ilość', 'Cena jedn.', 'Koszt']);
   h += '<h2>Robocizna</h2>' + t(m.robocizna.map(function (x) { return tr([esc(x.n), pl(num(x.h), 2) + ' h', zl(num(m.stawka)), zl(num(x.h) * num(m.stawka))]); }).concat('<tr class="suma"><td>Razem</td><td class="l">' + pl(w.H, 2) + ' h</td><td></td><td class="l">' + zl(w.R) + '</td></tr>'), ['Etap', 'Czas', 'Stawka', 'Koszt']);
-  h += '<h2>Podsumowanie</h2>' + t([tr(['Materiały, dodatki, robocizna', zl(w.bezp)]), tr(['Koszty stałe ' + pl(num(m.ks), 1) + '%', zl(w.KS)]), '<tr class="suma"><td>Koszt wytworzenia</td><td class="l">' + zl(w.K) + '</td></tr>',
+  h += '<h2>Podsumowanie</h2>' + t([tr(['Materiały, dodatki, robocizna', zl(w.bezp)]), tr(['Koszty pośrednie ' + pl(num(m.ks), 1) + '%', zl(w.KS)]), '<tr class="suma"><td>Koszt wytworzenia</td><td class="l">' + zl(w.K) + '</td></tr>',
     tr([{marza: 'Marża ', narzut: 'Narzut ', mnoznik: 'Mnożnik '}[m.metoda] + pl(num(m.zysk), 2) + (m.metoda === 'mnoznik' ? '×' : '%') + ', zysk na sztuce', zl(w.zysk)])], ['', 'Kwota']);
   h += '<div class="podsum"><div><span>Cena netto</span><b>' + zl(w.netto) + '</b></div><div><span>Cena brutto (' + (m.vat === '23' ? 'VAT 23%' : 'zw. z VAT') + ')</span><b>' + zl(w.brutto) + '</b></div><div><span>Detal brutto (hurt × ' + pl(num(m.mnDet), 2) + ')</span><b>' + zl(w.detBrutto) + '</b></div></div>';
   h += '<p class="stopka">Pracownia. Wycena orientacyjna, kwoty zaokrąglone do grosza.</p>';

@@ -1,9 +1,17 @@
 [
   {
+    "wersja": 22,
+    "data": "2026-11-29",
+    "tytul": "Poprawki w treściach",
+    "opis": "Poprawione nazwy i opisy w tkaninach, szwach i ćwiczeniach.",
+    "link": "tkaniny.html",
+    "linki": [{"tekst": "Tkaniny", "href": "tkaniny.html"}, {"tekst": "Szwy", "href": "szwy.html"}]
+  },
+  {
     "wersja": 21,
     "data": "2026-11-29",
     "tytul": "Diagnostyka i Nowości",
-    "opis": "Diagnostyka sprawdza, co działa na Twoim iPadzie: zapis pracy, duże płótna, okno udostępniania, wklejanie, aparat i pędzle testowe. Raport skopiujesz albo wyślesz w wiadomości, a bez tego nic nie wychodzi z iPada. Nowości, czyli ta strona, pokazują, co doszło w Pracowni.",
+    "opis": "Diagnostyka sprawdza, co działa na twoim iPadzie: zapis pracy, duże płótna, okno udostępniania, wklejanie, aparat i pędzle testowe. Raport skopiujesz albo wyślesz w wiadomości, a bez tego nic nie wychodzi z iPada. Nowości, czyli ta strona, pokazują, co doszło w Pracowni.",
     "link": "diagnostyka.html",
     "linki": [{"tekst": "Diagnostyka", "href": "diagnostyka.html"}]
   },
@@ -75,7 +83,7 @@
     "wersja": 15,
     "data": "2026-11-28",
     "tytul": "Przeliczniki, Portfolio i Ilustracja modowa",
-    "opis": "Przeliczniki zamieniają cale, rozmiary, buty, igły, guziki i zamki. Portfolio składa strony do PDF na A4 albo A3 i do PNG. Ilustracja modowa to 10 lekcji z arkuszami do ćwiczeń. Ekran startowy ma teraz grupy, a na pierwszym ekranie zawsze widać dzień, cztery główne narzędzia i Twoją pracę.",
+    "opis": "Przeliczniki zamieniają cale, rozmiary, buty, igły, guziki i zamki. Portfolio składa strony do PDF na A4 albo A3 i do PNG. Ilustracja modowa to 10 lekcji z arkuszami do ćwiczeń. Ekran startowy ma teraz grupy, a na pierwszym ekranie zawsze widać dzień, cztery główne narzędzia i twoją pracę.",
     "link": "przeliczniki.html",
     "linki": [{"tekst": "Przeliczniki", "href": "przeliczniki.html"}, {"tekst": "Portfolio", "href": "portfolio.html"}, {"tekst": "Ilustracja modowa", "href": "ilustracja.html"}]
   },
@@ -107,7 +115,7 @@
     "wersja": 9,
     "data": "2026-11-28",
     "tytul": "Nowy generator sylwetki i Narzędzia",
-    "opis": "Generator sylwetki ma suwaki pod rysik, zestaw 3 albo 5 sylwetek, tryb z Twoich wymiarów i PNG 300 dpi prosto do Procreate. W Narzędziach jest podgląd wzoru w centymetrach na sześciu ubraniach, paleta ze zdjęcia z polskimi nazwami kolorów (także do Procreate), kalkulator płótna, tabela rozmiarów i plansza kolekcji.",
+    "opis": "Generator sylwetki ma suwaki pod rysik, zestaw 3 albo 5 sylwetek, tryb z twoich wymiarów i PNG 300 dpi prosto do Procreate. W Narzędziach jest podgląd wzoru w centymetrach na sześciu ubraniach, paleta ze zdjęcia z polskimi nazwami kolorów (także do Procreate), kalkulator płótna, tabela rozmiarów i plansza kolekcji.",
     "link": "generator-sylwetki.html",
     "linki": [{"tekst": "Sylwetka", "href": "generator-sylwetki.html"}, {"tekst": "Narzędzia", "href": "narzedzia.html"}]
   },
@@ -115,7 +123,7 @@
     "wersja": 7,
     "data": "2026-11-28",
     "tytul": "Formy z wymiarów, Tkaniny, Szwy i generator wzorów",
-    "opis": "Formy rysują spódnicę ołówkową, spódnicę z koła, stanik i spodnie z Twoich wymiarów, z PDF 1:1 na kartki A4. Tkaniny to atlas 65 materiałów, Szwy i wykończenia to 31 technik z przekrojami. Generator wzorów ma 16 wzorów bez szwu, tartan z zapisu nitek i podgląd na sukience.",
+    "opis": "Formy rysują spódnicę ołówkową, spódnicę z koła, stanik i spodnie z twoich wymiarów, z PDF 1:1 na kartki A4. Tkaniny to atlas 65 materiałów, Szwy i wykończenia to 31 technik z przekrojami. Generator wzorów ma 16 wzorów bez szwu, tartan z zapisu nitek i podgląd na sukience.",
     "link": "formy.html",
     "linki": [{"tekst": "Formy", "href": "formy.html"}, {"tekst": "Tkaniny", "href": "tkaniny.html"}, {"tekst": "Szwy i wykończenia", "href": "szwy.html"}, {"tekst": "Wzory", "href": "generator-wzorow.html"}]
   },
@@ -131,7 +139,7 @@
     "wersja": 4,
     "data": "2026-11-28",
     "tytul": "Pierwsza Pracownia",
-    "opis": "Strona startowa, generatory i narzędzia, które po dodaniu do ekranu początkowego działają bez internetu. Na start: formy 1:1, słownik mody polsko-angielsko-francuski z fiszkami, plan nauki na 30 dni i metki marki.",
+    "opis": "Strona startowa, generatory i narzędzia, które po dodaniu do ekranu głównego działają bez internetu. Na start: formy 1:1, słownik mody polsko-angielsko-francuski z fiszkami, plan nauki na 30 dni i metki marki.",
     "link": "slownik.html",
     "linki": [{"tekst": "Słownik mody", "href": "slownik.html"}, {"tekst": "Plan na 30 dni", "href": "plan-30-dni.html"}, {"tekst": "Metki i hangtagi", "href": "marka.html"}]
   }

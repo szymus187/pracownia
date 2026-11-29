@@ -85,12 +85,12 @@
 
     <h3>Paleta</h3>
     <div class="paleta-kol" id="paleta"></div>
-    <div class="pusto ukryj" id="paletaPusto" style="min-height:0;padding:var(--o-4)">Dodaj kolory albo wczytaj paletę z Kolorów lub z moodboardu.</div>
+    <div class="pusto ukryj" id="paletaPusto" style="min-height:0;padding:var(--o-4)">Dodaj kolory albo wczytaj paletę z Harmonii kolorów lub z moodboardu.</div>
     <div class="przyciski">
       <label class="btn alt mala" style="position:relative;overflow:hidden">Dodaj kolor<input type="color" id="nowyKolor" value="#e8b4bc" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer" aria-label="Kolor do palety"></label>
-      <label class="pole" style="flex:1 1 220px;max-width:320px"><span class="sr">Wczytaj paletę z Kolorów</span><select id="zKolorow"><option value="">Wczytaj paletę z Kolorów</option></select></label>
+      <label class="pole" style="flex:1 1 220px;max-width:320px"><span class="sr">Wczytaj paletę z Harmonii kolorów</span><select id="zKolorow"><option value="">Wczytaj paletę z Harmonii kolorów</option></select></label>
       <button class="btn cichy mala ukryj" type="button" id="zMoodboardu">Wczytaj paletę z moodboardu</button>
-      <a class="btn cichy mala" id="doKolorow" href="kolory.html">Otwórz w Kolorach</a>
+      <a class="btn cichy mala" id="doKolorow" href="kolory.html">Otwórz Harmonie kolorów</a>
     </div>
   </section>
 
@@ -134,11 +134,11 @@
   </section>
 
   <section id="tKopia" role="tabpanel" aria-labelledby="zKopia" class="ukryj">
-    <p class="male">Kopia to jeden plik JSON z całą kolekcją i szkicami. Zapisz ją w Plikach albo na iCloud, zanim wyczyścisz Safari albo zmienisz iPada.</p>
+    <p class="male">Kopia to jeden plik JSON z całą kolekcją i szkicami. Zapisz ją w Plikach albo w iCloud, zanim wyczyścisz Safari albo zmienisz iPada.</p>
     <div class="przyciski">
       <button class="btn" type="button" id="kopiaZapisz">Zapisz kopię JSON</button>
     </div>
-    <label class="drop" style="margin-top:var(--o-4)" id="kopiaStrefa">Dotknij, aby wczytać kopię<small>Plik JSON zapisany w Planie kolekcji. Wczytana kolekcja dołączy do listy.</small>
+    <label class="drop" style="margin-top:var(--o-4)" id="kopiaStrefa">Stuknij, aby wczytać kopię<small>Plik JSON zapisany w Planie kolekcji. Wczytana kolekcja dołączy do listy.</small>
       <input type="file" id="kopiaPlik" accept="application/json,.json"></label>
   </section>
 </div>
@@ -220,7 +220,7 @@
     const blob = await doBloba(c, typ, 0.9); if (!blob) { toast('Szkic jest za duży. Spróbuj mniejszego pliku.'); return null; }
     const id = noweId();
     try { await dbPut('obrazy', { id, buf: await blob.arrayBuffer(), typ, w: c.width, h: c.height }); }
-    catch (e) { toast('Brak miejsca na szkic. Usuń stare kolekcje albo zapisz kopię i wyczyść.'); return null; }
+    catch (e) { toast('Brak miejsca na szkic. Usuń stare kolekcje albo zapisz kopię i usuń szkice z tej kolekcji.'); return null; }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     return id;
   }
@@ -300,7 +300,7 @@
     $('doKolorow').href = 'kolory.html' + (C.paleta[0] ? '?kolor=' + encodeURIComponent(C.paleta[0]) : '');
     // palety zapisane w Kolorach (tylko odczyt)
     const zap = czytaj(LS_PALETY_KOLORY, []);
-    $('zKolorow').innerHTML = '<option value="">' + (zap.length ? 'Wczytaj paletę z Kolorów' : 'W Kolorach nie ma jeszcze zapisanych palet') + '</option>' + zap.map((p, i) => `<option value="${i}">${esc(p.nazwa)} (${(p.kolory || []).length})</option>`).join('');
+    $('zKolorow').innerHTML = '<option value="">' + (zap.length ? 'Wczytaj paletę z Harmonii kolorów' : 'W Harmoniach kolorów nie ma jeszcze zapisanych palet') + '</option>' + zap.map((p, i) => `<option value="${i}">${esc(p.nazwa)} (${(p.kolory || []).length})</option>`).join('');
     $('zKolorow').disabled = !zap.length;
     const zt = czytaj(LS_Z_TABLICY, null);
     $('zMoodboardu').classList.toggle('ukryj', !(zt && Array.isArray(zt.kolory) && zt.kolory.length));
@@ -329,7 +329,7 @@
         <div class="look-gora"><span class="numer">Look ${i + 1}</span><label class="sr" for="n${l.id}">Nazwa looku ${i + 1}</label>
           <input type="text" id="n${l.id}" data-a="nazwa" maxlength="60" placeholder="Nazwa looku" value="${esc(l.nazwa)}"></div>
         <div class="look-srodek">
-          <label class="szkic${l.szkic ? ' ma' : ''}" data-a="szkic">${l.szkic ? '<img alt="Szkic looku ' + (i + 1) + '">' : 'Dotknij, aby dodać szkic'}<input type="file" accept="image/*" aria-label="Szkic looku ${i + 1}"></label>
+          <label class="szkic${l.szkic ? ' ma' : ''}" data-a="szkic">${l.szkic ? '<img alt="Szkic looku ' + (i + 1) + '">' : 'Stuknij, aby dodać szkic'}<input type="file" accept="image/*" aria-label="Szkic looku ${i + 1}"></label>
           <div style="display:grid;gap:var(--o-3)">
             <div><span class="etykieta">Ubrania</span>
               <div class="chipy" data-a="ubrania-lista" style="margin:6px 0"></div>
@@ -512,7 +512,7 @@
       }
     });
     ctx.textAlign = 'right'; ctx.font = `400 ${11 * u}px ${BZ}`; ctx.fillStyle = '#5B5B5B';
-    ctx.fillText('Pracownia, ' + new Date().toLocaleDateString('pl-PL'), W - m, H - 20 * u);
+    ctx.fillText('Pracownia, ' + new Date().toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }), W - m, H - 20 * u);
   }
   const podgladObrazy = new Map();  // id → mniejsza kopia do podglądu
   async function obrazyPodgladu() {

@@ -79,9 +79,9 @@
     <div class="kolor-dnia"><i id="kolorProbka"></i><span><b id="kolorNazwa"></b><small id="kolorHex"></small></span>
       <a class="btn cichy mala" id="doHarmonii" href="kolory.html">Zobacz harmonie</a></div>
     <div class="przyciski">
-      <button class="btn" id="zrobione" type="button">Zrobione</button>
+      <button class="btn" id="zrobione" type="button">Oznacz jako zrobione</button>
       <span class="stan-zrobione ukryj" id="stanZrobione">Zrobione, brawo</span>
-      <button class="btn alt" id="udostepnij" type="button">Udostępnij kartę</button>
+      <button class="btn alt" id="udostepnij" type="button">Wyślij kartę PNG</button>
       <button class="btn alt" id="losuj" type="button">Losuj inne</button>
       <button class="btn cichy ukryj" id="dzisiejsze" type="button">Wróć do dzisiejszego</button>
       <button class="btn cichy ukryj" id="cofnij" type="button">Cofnij odhaczenie</button>
@@ -152,7 +152,7 @@ function rysujSerie(){
   const t = $('tasma'); t.style.setProperty('--wartosc', w30 / 30); t.setAttribute('aria-valuenow', w30);
   $('miesiacPodpis').textContent = `W ostatnich 30 dniach: ${w30} ${odmiana(w30, 'dzień', 'dni', 'dni')} ze szkicem. Ostatni kwadrat to dzisiaj.`;
   const ul = $('historia'); ul.innerHTML = '';
-  if (!h.length){ ul.innerHTML = '<li style="display:block"><div class="pusto" style="min-height:140px"><strong>Tu pojawią się Twoje szkice</strong>Zacznij od dzisiejszego wyzwania i odhacz je, gdy skończysz.</div></li>'; return; }
+  if (!h.length){ ul.innerHTML = '<li style="display:block"><div class="pusto" style="min-height:140px"><strong>Tu pojawią się twoje szkice</strong>Zacznij od dzisiejszego wyzwania i odhacz je, gdy skończysz.</div></li>'; return; }
   h.slice(0, 20).forEach(x => {
     const li = document.createElement('li'), i = document.createElement('i'), sp = document.createElement('span'), sm = document.createElement('small'), p = document.createElement('p');
     i.style.background = (x.kolor && x.kolor.hex) || 'var(--tiul)';

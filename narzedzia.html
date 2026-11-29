@@ -119,7 +119,7 @@
 <header class="naglowek">
   <div class="top"><a class="wroc" href="./">Pracownia</a></div>
   <h1>Narzędzia projektantki</h1>
-  <p class="lead">Sprawdzisz wzór na ubraniach, wyciągniesz paletę ze zdjęcia, policzysz płótno, rozpiszesz rozmiary i złożysz planszę kolekcji. Wszystko liczy się na tym iPadzie.</p>
+  <p class="lead">Sprawdzisz wzór na ubraniach, wyciągniesz paletę ze zdjęcia, policzysz płótno, rozpiszesz rozmiary i złożysz planszę kolekcji. Wszystko jest obliczane na tym iPadzie.</p>
 </header>
 
 <div class="tabs" role="tablist" aria-label="Narzędzia">
@@ -133,10 +133,10 @@
 <!-- ============ 1. Podgląd wzoru ============ -->
 <section class="sekcja" id="wzor" role="tabpanel" aria-labelledby="tab-wzor">
   <h2>Podgląd wzoru</h2>
-  <p class="male wstep">Wybierz kafelek wzoru i podaj, ile centymetrów ma mieć na tkaninie. Zobaczysz raport i sześć ubrań w tej samej skali, a granice kafelka pomogą wyłapać szwy.</p>
+  <p class="male wstep">Wybierz kafelek wzoru i podaj, ile centymetrów ma mieć na tkaninie. Zobaczysz wzór w raporcie i sześć ubrań w tej samej skali, a granice raportu pomogą wyłapać łączenia.</p>
   <div class="uklad">
     <div class="card przyklej">
-      <label class="drop" id="patDrop"><span data-napis>Dotknij, przeciągnij z Plików lub Zdjęć albo wklej (⌘V)</span><small>Kafelek PNG lub JPG, zostaje na iPadzie</small>
+      <label class="drop" id="patDrop"><span data-napis>Stuknij, przeciągnij z Plików lub Zdjęć albo wklej (⌘V)</span><small>Kafelek PNG lub JPG, zostaje na iPadzie</small>
         <input type="file" id="patFile" accept="image/*"></label>
       <div class="grupa">
         <span class="etykieta" id="patModeL">Raport</span>
@@ -153,22 +153,22 @@
       <div class="grupa">
         <span class="etykieta" id="patDirL">Kierunek wzoru</span>
         <div class="seg" id="patDir" role="group" aria-labelledby="patDirL">
-          <button type="button" data-a="0" aria-pressed="true">Prosto</button><button type="button" data-a="45" aria-pressed="false">Skos 45°</button><button type="button" data-a="90" aria-pressed="false">Poprzek 90°</button>
+          <button type="button" data-a="0" aria-pressed="true">Po nitce prostej</button><button type="button" data-a="45" aria-pressed="false">Ze skosu 45°</button><button type="button" data-a="90" aria-pressed="false">W poprzek 90°</button>
         </div>
         <label class="przelacznik"><input type="checkbox" id="patMirror">Odbicie lustrzane</label>
-        <label class="przelacznik"><input type="checkbox" id="patGrid">Pokaż granice kafelka na raporcie</label>
+        <label class="przelacznik"><input type="checkbox" id="patGrid">Pokaż granice raportu</label>
       </div>
       <div class="grupa">
         <span class="etykieta" id="patBgL">Kolor tkaniny pod wzorem</span>
         <div class="chipy" id="patBgChips" role="group" aria-labelledby="patBgL"></div>
       </div>
       <div class="przyciski">
-        <button class="btn alt" id="patPng" type="button" disabled>Pobierz podgląd raportu PNG</button>
+        <button class="btn alt" id="patPng" type="button" disabled>Pobierz podgląd powtórzeń PNG</button>
       </div>
       <div class="przyciski" data-aplikacje="procreate,canva,goodnotes"></div>
     </div>
     <div>
-      <svg class="plotno" id="patRepeat" viewBox="0 0 600 375" role="img" aria-label="Raport wzoru, około 60 cm szerokości tkaniny"></svg>
+      <svg class="plotno" id="patRepeat" viewBox="0 0 600 375" role="img" aria-label="Podgląd powtórzeń wzoru, około 60 cm szerokości tkaniny"></svg>
       <p class="male pod-plotnem" id="patRepeatInfo">Podgląd ≈ 60 cm szerokości tkaniny. Najpierw wybierz kafelek.</p>
       <div class="figury" id="garments"></div>
     </div>
@@ -182,7 +182,7 @@
   <p class="male wstep">Wybierz zdjęcie albo moodboard. Dostaniesz najważniejsze kolory z kodami HEX i polskimi nazwami, paletę do Procreate i Affinity oraz planszę PNG.</p>
   <div class="uklad">
     <div class="card przyklej">
-      <label class="drop" id="palDrop"><span data-napis>Dotknij, przeciągnij z Plików lub Zdjęć albo wklej (⌘V)</span><small>Zdjęcie PNG lub JPG, zostaje na iPadzie</small>
+      <label class="drop" id="palDrop"><span data-napis>Stuknij, przeciągnij z Plików lub Zdjęć albo wklej (⌘V)</span><small>Zdjęcie PNG lub JPG, zostaje na iPadzie</small>
         <input type="file" id="palFile" accept="image/*"></label>
       <div class="pola" style="margin-top:var(--o-4)">
         <label class="pole"><span>Liczba kolorów</span>
@@ -215,11 +215,11 @@
         <button class="btn cichy mala" id="palCss" type="button" disabled>Kopiuj jako CSS</button>
       </div>
       <div class="przyciski" data-aplikacje="procreate"></div>
-      <p class="male">Paletę do Procreate wybierz w arkuszu udostępniania albo zapisz w Plikach i dotknij plik. Plik ASE otworzysz w Affinity w panelu Próbki, opcja Importuj paletę.</p>
+      <p class="male">Paletę do Procreate wybierz w arkuszu udostępniania albo zapisz w Plikach i stuknij plik. Plik ASE otworzysz w Affinity: panel Swatches (próbki), polecenie Import Palette…</p>
     </div>
     <div>
       <div id="palImgBox"><div class="pusto"><strong>Tu pojawi się paleta</strong>Najpierw wybierz zdjęcie.</div></div>
-      <p class="male pod-plotnem" id="palImgInfo" hidden>Dotknij zdjęcia, żeby dodać kolor spod palca.</p>
+      <p class="male pod-plotnem" id="palImgInfo" hidden>Stuknij zdjęcie, żeby dodać kolor spod palca.</p>
       <div id="palRoleBox" hidden>
         <h3>Role kolorów</h3>
         <div class="role" id="palRoles"></div>
@@ -258,7 +258,7 @@
         <div class="seg wiele" id="prPro" role="group" aria-labelledby="prProL"></div>
       </div>
       <div class="grupa">
-        <span class="etykieta" id="prSocL">Social i prezentacje</span>
+        <span class="etykieta" id="prSocL">Media społecznościowe i prezentacje</span>
         <div class="seg wiele" id="prSoc" role="group" aria-labelledby="prSocL"></div>
         <p class="male">Tu ważne są piksele, dpi nie ma znaczenia.</p>
       </div>
@@ -276,7 +276,7 @@
         <div class="wynik wynik-px" id="cOut" aria-live="polite">–</div>
         <p class="male" id="cOut2"></p>
         <div class="przyciski">
-          <button class="btn" id="cCopy" type="button">Kopiuj W × H</button>
+          <button class="btn" id="cCopy" type="button">Kopiuj szer. × wys.</button>
           <button class="btn alt mala" id="cCopyW" type="button">Kopiuj szerokość</button>
           <button class="btn alt mala" id="cCopyH" type="button">Kopiuj wysokość</button>
         </div>
@@ -285,7 +285,7 @@
         <h3>Warstwy w Procreate</h3>
         <p class="male" id="cLayers"></p>
         <div class="pola">
-          <label class="pole"><span>Ile warstw Procreate pokazuje dla A4 300 dpi na Twoim iPadzie?</span><input type="number" id="cKal" min="1" max="999" step="1" inputmode="numeric" placeholder="np. 60">Procreate, plus, Nowe płótno, A4: liczba przy „Maks. warstw”.</label>
+          <label class="pole"><span>Ile warstw Procreate pokazuje dla A4 300 dpi na twoim iPadzie?</span><input type="number" id="cKal" min="1" max="999" step="1" inputmode="numeric" placeholder="np. 60">Procreate, plus, Nowe płótno, A4: liczba przy „Maks. warstw”.</label>
         </div>
       </div>
       <div class="card" style="margin-top:var(--o-5)">
@@ -305,7 +305,7 @@
 <!-- ============ 4. Tabela rozmiarów ============ -->
 <section class="sekcja" id="rozm" role="tabpanel" aria-labelledby="tab-rozm" hidden>
   <h2>Tabela rozmiarów</h2>
-  <p class="male wstep">Wpisz wymiary rozmiaru bazowego i skoki między rozmiarami. Narzędzie nie zakłada żadnej normy, liczy tylko z Twoich liczb.</p>
+  <p class="male wstep">Wpisz wymiary rozmiaru bazowego i skoki między rozmiarami. Narzędzie nie zakłada żadnej normy, liczy tylko z twoich liczb.</p>
   <div class="card">
     <div class="pola">
       <label class="pole"><span>Nazwa tabeli lub projektu</span><input type="text" id="szName" placeholder="np. Sukienka dyplomowa, rozmiary"></label>
@@ -334,14 +334,14 @@
   <div class="card" style="margin-top:var(--o-5)">
     <h3>Wynik</h3>
     <div class="przewin"><table id="sizeOut"></table></div>
-    <p class="male" style="margin-top:var(--o-3)">Dotknij dwa razy komórki, żeby wpisać własną wartość. Nadpisane liczby są w kursywie.</p>
+    <p class="male" style="margin-top:var(--o-3)">Stuknij dwa razy komórkę, żeby wpisać własną wartość. Nadpisane liczby są zapisane kursywą.</p>
     <div class="przyciski">
       <button class="btn" id="szCsv" type="button">Pobierz CSV</button>
       <button class="btn alt" id="szCopy" type="button">Kopiuj tabelę</button>
       <button class="btn alt" id="szPdf" type="button">Drukuj lub zapisz PDF</button>
       <button class="btn cichy mala" id="szClearOver" type="button" hidden>Wyczyść nadpisania</button>
     </div>
-    <p class="male">PDF: w oknie drukowania wybierz Opcje, a potem Zapisz w Plikach. Kopiuj tabelę wkleja się do Notatek, Numbers i Pages jako tabela.</p>
+    <p class="male">PDF: w oknie drukowania wybierz Opcje, a potem Zapisz w Plikach. Po „Kopiuj tabelę” tabelę wkleisz do Notatek, Numbers i Pages.</p>
   </div>
 </section>
 
@@ -351,7 +351,7 @@
   <p class="male wstep">Dodaj rysunki i podpisz każdy z nich. Powstanie plansza kolekcji do pobrania jako PNG albo PDF.</p>
   <div class="uklad kol-uklad">
     <div class="card kol-ustaw">
-      <label class="drop" id="kolDrop"><span data-napis>Dotknij, przeciągnij z Plików lub Zdjęć albo wklej (⌘V)</span><small>Rysunki PNG lub JPG, możesz wybrać kilka naraz</small>
+      <label class="drop" id="kolDrop"><span data-napis>Stuknij, przeciągnij z Plików lub Zdjęć albo wklej (⌘V)</span><small>Rysunki PNG lub JPG, możesz wybrać kilka naraz</small>
         <input type="file" id="kolFile" accept="image/*" multiple></label>
       <div class="pola" style="margin-top:var(--o-4)">
         <label class="pole"><span>Tytuł kolekcji</span><input type="text" id="kolTitle" placeholder="np. Kolekcja dyplomowa"></label>
