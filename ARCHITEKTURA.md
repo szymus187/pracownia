@@ -58,7 +58,7 @@ Kolumna „Kopia” podaje nazwę, pod którą klucz pokazuje się na stronie Ko
 | `pracownia-pomiary` | `pomiary-store.js` (strona `pomiary.html`) | `formy.html`, `formy-fs.js`, `uklad.js`, `generator-sylwetki.html` (wszyscy przez `PomiaryStore`) | `{v:1, aktywny:id\|null, profile:[{id:'p…', nazwa≤80, uwagi≤2000, data:'RRRR-MM-DD', zmieniono:ms, wartosci:{<klucz FreeSewing>: cm}}]}`. `shoulderSlope` w stopniach. 33 pola (`PomiaryStore.FIELDS`) | Wymiary |
 | `pracownia-formy` | `formy.html` (zakładka Spódnica) | — | `{ot, ob, dl, wb, lt, lb}` w cm (talia, biodra, długość, wysokość bioder, luzy) | Formy |
 | `pracownia-formy-fs` | `formy.html` (moduł, zakładka Wzory) | `uklad.js` (`stanForm`, nasłuch `storage`) | `{id:'penelope'\|'sandy'\|'bella'\|'waralee'\|'breanna', zrodlo:'profil'\|'przyklad', zapas:0\|1\|1.5, opcje:{[id]:{[opcja]:liczba(procent jako 10)\|bool\|string}}, reczne:{profil:{k:cm}, przyklad:{k:cm}}}` | Formy |
-| `pracownia-zuzycie` | `formy.html` (`licz()`, gdy otwarta zakładka Zużycie) **i** `uklad.js` (przycisk „Przenieś do wyceny”) | `wycena.html` (tylko `m`, `opis`, raz przy starcie) | `{m: metry (w górę do 0,1), opis, belka: cm, kiedy: ms}`. Ten sam kształt u obu piszących, wygrywa ostatni zapis | Formy |
+| `pracownia-zuzycie` | `formy.html` („Przenieś do wyceny” w zakładce Wzory po „Policz materiał” albo w kalkulatorze prostokątów) **i** `uklad.js` („Przenieś do wyceny”); wszyscy przez ten sam kształt, tylko po dotknięciu, nigdy samym otwarciem | `wycena.html` (przycisk „Wstaw zużycie z … (m, wiek)”, odświeżany po `storage` i `pageshow`) | `{m: metry (w górę do 0,1), opis, belka: cm, kiedy: ms, zrodlo: 'formy'\|'uklad'\|'formy-prostokaty', kompletne: true}`. Wynik z elementem poza tkaniną albo nachodzącymi nie jest zapisywany. Stare zapisy bez `zrodlo` Wycena opisuje jako „z Form” | Zużycie tkaniny |
 | `pracownia-uklad` | `uklad.js` | — | `{v:1, wzor, szer:140\|150, szerInna, inna, warstwa:'zlozona'\|'pojedyncza', kierunek, obrot90, raport, brzeg, zapas, prost:[{n,w,l,q,f}], wyl:[id], widok, przyciagaj, uklad:{podpis, poz:[{k, rot, flip, x, y, poza?}]}\|null}` (cm, pozycje w mm) | Układ na tkaninie |
 | `pracownia-wycena` | `wycena.html` | — | `{v:1, aktywny, modele:[{id, nazwa, uwagi, materialy:[{n,cena,zuz}], dodatki:[{n,il,j,cena}], robocizna:[{n,h}], stawka, ks, metoda:'marza'\|'narzut'\|'mnoznik', zysk, vat:'23'\|'zw', mnDet, zmieniono}]}`. Liczby bywają **tekstem z pola** (`'1,6'`): czytaj przez `num()` | Wycena modelu |
 | `generator-sylwetki-v1` | `generator-sylwetki.html` | — | `{view, grid, gridExport, heads:8–10, shoulders, waist, hips, legs, stroke, zestaw:'1'\|'3'\|'5'\|'3w', flip, trace, white, mode:'suwaki'\|'wymiary'}` | Generator sylwetki |
@@ -154,9 +154,10 @@ Dane wpisuje się raz i inne narzędzia je czytają. Każdy przepływ poniżej i
 
 1. **Wymiary → Formy → Układ na tkaninie → Wycena.**
    - `pomiary.html` zapisuje profil w `pracownia-pomiary` (przez `PomiaryStore`).
-   - `formy.html` czyta aktywny profil (`FS.wymiaryZProfilu()`), zapisuje wybór wzoru, opcje i ręczne poprawki w `pracownia-formy-fs`, a przy otwartej zakładce Zużycie liczy metry do `pracownia-zuzycie`.
+   - `formy.html` czyta aktywny profil (`FS.wymiaryZProfilu()`), zapisuje wybór wzoru, opcje i ręczne poprawki w `pracownia-formy-fs`, a „Policz materiał” liczy metry tym samym kodem co Układ (`zuzycieFormy` z `uklad.js`: kontury, nitka, złożenie z geometrii, tkanina i zapas z ustawień Układu), więc oba pokazują tę samą liczbę. Do `pracownia-zuzycie` zapisuje dopiero „Przenieś do wyceny”.
    - `uklad.js` czyta `pracownia-formy-fs` (`stanForm`, `wymiaryForm`) i profil, rysuje formę z FreeSewing, układa elementy, a przyciskiem „Przenieś do wyceny” zapisuje `pracownia-zuzycie`.
-   - `wycena.html` przy starcie czyta `m` i `opis` z `pracownia-zuzycie` i proponuje „Wstaw zużycie z Form”.
+   - `wycena.html` czyta `pracownia-zuzycie` i proponuje „Wstaw zużycie z Układu na tkaninie (0,9 m, dziś)” (albo „z Form”, „z kalkulatora w Formach”).
+   - Formy i Układ wybierają domyślnie profil tylko wtedy, gdy ma wszystkie pomiary potrzebne do formy; inaczej przykład EU 38. Samo otwarcie Wymiarów nie zakłada profilu.
 2. **Wymiary → Generator sylwetki.** „Wczytaj z Pomiarów” czyta profil przez `PomiaryStore` i przepisuje kilka wymiarów (×10, mm) do `generator-sylwetki-wymiary-v1`.
 3. **Harmonie kolorów → Plan kolekcji.** `kolory.html` zapisuje palety w `pracownia-kolory-palety`, `kolekcja.html` je czyta.
 4. **Moodboard → Plan kolekcji.** „Paleta do kolekcji” zapisuje `pracownia-kolekcja-paleta-z-tablicy`. Plan kolekcji wczytuje ją i usuwa klucz.
@@ -379,12 +380,13 @@ Kto używa: `formy.html` (moduł), `uklad.js`, `formy-fs-demo.html`.
 
 ### 4.14 `uklad.js` — moduł ES (Układ na tkaninie)
 
-Kto używa: tylko `uklad.html`. Przy `document` od razu woła `start()`, więc w przeglądarce nie importuje się go bez strony; czysta geometria działa w Node.
+Kto używa: `uklad.html` i `formy.html` (dynamiczny `import('./uklad.js')` przy „Policz materiał”). `start()` rusza tylko na stronie z `#tkWzor`, więc moduł da się zaimportować z innej strony; czysta geometria działa w Node.
 
 - Jednostki: mm, y w dół, nitka wzdłuż y. `RASTER = 5`.
 - Geometria: `pole`, `bbox`, `bezPetli`, `uprosc(p, tol)`, `nachodza(A, B)`.
 - `przygotujElement(…)`, `elementyZFormy(wynikDraft) → {elementy, pominiete}` (tylko `material === 'fabric'`), `prostokat({n, w, l, q, f}, i)` (cm).
 - `sztuki(elementy, ust)`, `ksztalt`, `pas(ust)`, `ulozAuto(lista, ust) → {pozycje, dl, proby}` (12 kolejności × 2 kryteria), `swiat`, `sprawdz(lista, pozycje, ust) → {bledy, pary, dl, poleEl, wykorzystanie, cm, metry}`, `metry(dlMm, zapas)`.
+- `ustawieniaUkladu()` (sprawdzony `pracownia-uklad`), `ustUkladu(st)`, `zuzycieFormy(wynikDraft) → {metry, cm, ust, poza, pominiete, prostokaty, wylaczone, kompletne}` (to samo co „Ułóż automatycznie”), `zapiszZuzycie({m, opis, belka, zrodlo})`.
 - `kalkulatorForm(…)`, `stanForm()`, `wymiaryForm(s)`: **kopie** logiki z `formy.html` (zmiana kształtu `pracownia-formy-fs` w Formach musi pójść też tutaj).
 
 ### 4.15 `przeliczniki-dane.js` — `window.Przeliczniki` (w Node `module.exports`)
@@ -609,7 +611,6 @@ Pełna lista z dowodami (plik:linia) jest w notatkach audytu poza repozytorium. 
 - **Kalendarz nie pokazuje tytułów dni Planu:** regex w `kalendarz.js` (`wczytajTytulyPlanu`) trafia 36 razy zamiast 30 (łapie też listy folderów), więc warunek `length === 30` zawsze zwraca `[]`.
 - **Przypomnienie o kopii pokaże się też w pustej Pracowni:** `postepy.js` zapisuje `pracownia-postepy` przy każdym starcie, więc warunek „są jakieś dane” w `Kopia.przypomnienie` jest zawsze spełniony.
 - **Kruche powiązania przez tekst źródła:** Gry (`tkaniny.html`, `szwy.html`, `slownik.html`) i Kalendarz (`plan-30-dni.html`).
-- **`pracownia-zuzycie`:** dwóch piszących bez znacznika źródła; Wycena nie patrzy na `kiedy`. Otwarcie `formy.html#zuzycie` nadpisuje wartość przykładową spódnicą.
 - **Trzy kodowania polskich liter w PDF** (`formy.html`, `formy-fs.js`, `wykroje-a4.html`; kopie w `rysunek-techniczny.html`, `portfolio.html`, `uklad.js`) i **cztery pisarki ZIP** (`swatches.js`, `teczka.html`, `kopia.js`, `generator-wzorow.html`).
 - **`wznow` raz bezwzględny** (z `location.origin`: Wzory, Rysunek, Formy, Układ), **raz względny** (Kalendarz). Po przywróceniu kopii pod innym adresem bezwzględne linki znikają.
 - **`gry` nie ma w `NARZEDZIA`**, a pliki Gier trafiają do Teczki z nazwą z `<title>`.

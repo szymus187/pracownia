@@ -420,14 +420,65 @@ export function kalkulatorForm(el, {belka = 140, zapas = 1, raport = 0, kierunek
 
 export function stanForm(){
   let s = {id: 'penelope', zrodlo: null, zapas: 1, opcje: {}, reczne: {profil: {}, przyklad: {}}};
-  try { const z = JSON.parse(localStorage.getItem('pracownia-formy-fs') || 'null'); if (z) s = {...s, ...z, reczne: {profil: {}, przyklad: {}, ...(z.reczne || {})}}; } catch (e) {}
+  try { const z = JSON.parse(localStorage.getItem('pracownia-formy-fs') || 'null'); if (z && typeof z === 'object') s = {...s, ...z, reczne: {profil: {}, przyklad: {}, ...(z.reczne && typeof z.reczne === 'object' ? z.reczne : {})}}; } catch (e) {}
   if (!FS.wzor(s.id)) s.id = 'penelope';
-  if (!s.zrodlo) s.zrodlo = FS.wymiaryZProfilu() ? 'profil' : 'przyklad';
+  if (s.zrodlo !== 'profil' && s.zrodlo !== 'przyklad') s.zrodlo = null;
+  // domyślnie profil tylko wtedy, gdy ma wszystkie pomiary potrzebne do tej formy (tak samo jak w Formach)
+  if (!s.zrodlo) { const p = FS.wymiaryZProfilu(); s.zrodlo = p && !FS.brakujacePomiary(s.id, p).length ? 'profil' : 'przyklad'; }
+  ['profil', 'przyklad'].forEach(k => { if (!s.reczne[k] || typeof s.reczne[k] !== 'object') s.reczne[k] = {}; });
+  if (!s.opcje || typeof s.opcje !== 'object') s.opcje = {};
   return s;
 }
 export function wymiaryForm(s){
   const baza = s.zrodlo === 'przyklad' ? {...FS.PRZYKLAD_EU38} : (FS.wymiaryZProfilu() || {});
   return {...baza, ...(s.reczne[s.zrodlo] || {})};
+}
+
+/* ------------------------------------------------------------------ */
+/* Zużycie: ten sam rachunek w Formach i w Układzie                     */
+/* ------------------------------------------------------------------ */
+
+export const USTAWIENIA_UKLADU = {v: 1, wzor: '', szer: 140, szerInna: 110, inna: false, warstwa: 'zlozona', kierunek: false, obrot90: false, raport: 0, brzeg: 1, zapas: 10,
+  prost: [], wyl: [], widok: 'caly', przyciagaj: true, uklad: null};
+/** Zapisane ustawienia Układu (pracownia-uklad), sprawdzone, z domyślnymi w miejscu złych wartości. */
+export function ustawieniaUkladu(){
+  const d = {...USTAWIENIA_UKLADU, prost: [], wyl: []};
+  let z = null; try { z = JSON.parse(localStorage.getItem('pracownia-uklad') || 'null'); } catch (e) { z = null; }
+  if (!z || typeof z !== 'object' || z.v !== 1) return d;
+  const n = (v, min, max, dom) => { const x = +v; return isFinite(x) && x >= min && x <= max ? x : dom; };
+  return {...d, ...z,
+    wzor: typeof z.wzor === 'string' && (z.wzor === '' || FS.wzor(z.wzor)) ? z.wzor : '',
+    szer: [140, 150].includes(+z.szer) ? +z.szer : 140, szerInna: n(z.szerInna, 40, 320, 110), inna: !!z.inna,
+    warstwa: z.warstwa === 'pojedyncza' ? 'pojedyncza' : 'zlozona', kierunek: !!z.kierunek, obrot90: !!z.obrot90,
+    raport: n(z.raport, 0, 200, 0), brzeg: n(z.brzeg, 0, 20, 1), zapas: n(z.zapas, 0, 50, 10),
+    prost: (Array.isArray(z.prost) ? z.prost : []).filter(p => p && typeof p === 'object').map(p => ({n: String(p.n || 'Prostokąt').slice(0, 60), w: n(p.w, 1, 1000, 30), l: n(p.l, 1, 1000, 50), q: Math.round(n(p.q, 1, 99, 1)), f: !!p.f})),
+    wyl: (Array.isArray(z.wyl) ? z.wyl : []).filter(x => typeof x === 'string'),
+    widok: z.widok === 'szer' ? 'szer' : 'caly', przyciagaj: z.przyciagaj !== false,
+    uklad: z.uklad && typeof z.uklad === 'object' && Array.isArray(z.uklad.poz) ? z.uklad : null};
+}
+export const ustUkladu = st => ({szer: st.inna ? Math.max(40, Math.min(320, +st.szerInna || 140)) : st.szer, zlozona: st.warstwa === 'zlozona',
+  kierunek: !!st.kierunek, obrot90: !!st.obrot90, raport: Math.max(0, +st.raport || 0), brzeg: Math.max(0, +st.brzeg || 0), zapas: +st.zapas || 0});
+
+/**
+ * Metry tkaniny dla formy z Form, liczone tak jak „Ułóż automatycznie” w Układzie na tkaninie: te same elementy
+ * (kontury, nitka, złożenie z geometrii), ta sama tkanina i zapas z ustawień Układu, także jego prostokąty i wyłączone elementy.
+ * → {metry, cm, ust, poza:[nazwy], pominiete:[{nazwa, material}], prostokaty, wylaczone, kompletne}
+ */
+export function zuzycieFormy(wynik){
+  const st = ustawieniaUkladu(), u = ustUkladu(st);
+  const {elementy: elF, pominiete} = elementyZFormy(wynik);
+  const elementy = [...elF, ...st.prost.map(prostokat)];
+  elementy.forEach(e => { e.wylaczony = st.wyl.includes(e.id); });
+  const lista = sztuki(elementy, u);
+  const r = ulozAuto(lista, u), s = sprawdz(lista, r.pozycje, u);
+  const poza = [...new Set(r.pozycje.filter(p => p.poza).map(p => (lista.find(x => x.k === p.k) || {el: {nazwa: '?'}}).el.nazwa))];
+  return {metry: s.metry, cm: s.cm, ust: u, poza, pominiete, prostokaty: st.prost.length, wylaczone: elementy.filter(e => e.wylaczony).map(e => e.nazwa), kompletne: !poza.length && lista.length > 0};
+}
+/** Zapis dla Wyceny: {m, opis, belka, kiedy, zrodlo:'formy'|'uklad'|'formy-prostokaty', kompletne:true}. False, gdy wynik niekompletny albo brak miejsca. */
+export function zapiszZuzycie({m, opis, belka, zrodlo, kompletne = true}){
+  if (!kompletne || !(m > 0)) return false;
+  try { localStorage.setItem('pracownia-zuzycie', JSON.stringify({m, opis: String(opis || ''), belka, kiedy: Date.now(), zrodlo, kompletne: true})); return true; }
+  catch (e){ return false; }
 }
 
 /* ------------------------------------------------------------------ */
@@ -444,15 +495,13 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&am
 function start(){
   const $ = id => document.getElementById(id);
   const KLUCZ = 'pracownia-uklad';
-  let st = {v: 1, wzor: '', szer: 140, szerInna: 110, inna: false, warstwa: 'zlozona', kierunek: false, obrot90: false, raport: 0, brzeg: 1, zapas: 10,
-    prost: [], wyl: [], widok: 'caly', przyciagaj: true, uklad: null};
-  try { const z = JSON.parse(localStorage.getItem(KLUCZ) || 'null'); if (z && z.v === 1) st = {...st, ...z}; } catch (e) {}
+  // zły albo nieznany zapis nie wywraca strony: ustawieniaUkladu() sprawdza każde pole
+  let st = ustawieniaUkladu();
   const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(st)); } catch (e) {} };
 
   let forma = null, opisFormy = '', elF = [], pominiete = [], blad = '';
   let elementy = [], lista = [], poz = [], spr = null, zazn = null, podpis = '';
-  const ust = () => ({szer: st.inna ? Math.max(40, Math.min(320, +st.szerInna || 140)) : st.szer, zlozona: st.warstwa === 'zlozona',
-    kierunek: !!st.kierunek, obrot90: !!st.obrot90, raport: Math.max(0, +st.raport || 0), brzeg: Math.max(0, +st.brzeg || 0), zapas: +st.zapas || 0});
+  const ust = () => ustUkladu(st);
 
   function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
 
@@ -823,9 +872,12 @@ function start(){
   /* ----- wycena ----- */
   $('tkWycena').onclick = () => {
     if (!spr || !lista.length) return;
+    // do Wyceny idzie tylko kompletny układ: każdy element na tkaninie i bez nachodzenia
+    const poza = poz.filter(p => p.poza).length, zle = [...spr.bledy.values()].some(b => b.has('nachodzi') || b.has('poza'));
+    if (poza) return toast('Najpierw połóż na tkaninie wszystkie elementy (szersza tkanina albo jedna warstwa).');
+    if (zle) return toast('Najpierw rozsuń elementy, które nachodzą na siebie albo wychodzą poza tkaninę.');
     const opis = (forma ? opisFormy : st.prost.map(p => p.n).join(', ') || 'Układ') + ', układ na tkaninie';
-    try { localStorage.setItem('pracownia-zuzycie', JSON.stringify({m: spr.metry, opis, belka: ust().szer, kiedy: Date.now()})); }
-    catch (e){ toast('Nie udało się zapisać. Zwolnij miejsce w przeglądarce.'); return; }
+    if (!zapiszZuzycie({m: spr.metry, opis, belka: ust().szer, zrodlo: 'uklad'})){ toast('Nie udało się zapisać. Zwolnij miejsce w przeglądarce.'); return; }
     toast(`Przeniesiono do wyceny: ${fmt(spr.metry)} m`);
     const a = $('tkDoWyceny'); if (a) a.hidden = false;
   };
@@ -964,4 +1016,5 @@ function start(){
   window.__uklad = {get lista(){ return lista; }, get poz(){ return poz; }, get spr(){ return spr; }, get forma(){ return forma; }, ust, U: {sprawdz, swiat, ksztalt, nachodza, bbox, pas, pole}, przebuduj, ulozTeraz};
 }
 
-if (typeof document !== 'undefined') start();
+// strona Układu startuje tylko w uklad.html; Formy importują z tego modułu same funkcje
+if (typeof document !== 'undefined' && document.getElementById('tkWzor')) start();

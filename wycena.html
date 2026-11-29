@@ -389,17 +389,34 @@ $('przyklad').addEventListener('click', function () {
   toast('Dodano przykład jako nowy model'); scrollTo({top: 0, behavior: 'smooth'});
 });
 
-/* ---------- zużycie z Form ----------
-   Formy mogą przekazać zużycie na dwa sposoby (patrz pomiary-wycena-integracja.md):
+/* ---------- zużycie tkaniny z Form albo z Układu na tkaninie ----------
    1) link wycena.html?zuzycie=1.6&tkanina=Wełna
-   2) localStorage "pracownia-zuzycie" = {"m":1.6,"opis":"Spódnica prosta","belka":140,"kiedy":<ms>} */
+   2) localStorage "pracownia-zuzycie" = {m, opis, belka, kiedy, zrodlo:'formy'|'uklad'|'formy-prostokaty', kompletne}
+   Przycisk mówi, skąd jest liczba i jak jest stara; odświeża się po zmianie w innej karcie i po powrocie na stronę. */
 var zuzycieForm = null;
-(function () {
+var ZRODLA_ZUZYCIA = {uklad: 'z Układu na tkaninie', formy: 'z Form', 'formy-prostokaty': 'z kalkulatora w Formach'};
+function wiekZuzycia(t) {
+  if (!(t > 0)) return '';
+  var a = new Date(t), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0);
+  var n = Math.round((b - a) / 864e5);
+  return n <= 0 ? 'dziś' : n === 1 ? 'wczoraj' : n + ' dni temu';
+}
+function wczytajZuzycie() {
+  zuzycieForm = null;
   var q = new URLSearchParams(location.search);
-  if (q.get('zuzycie')) zuzycieForm = {m: num(q.get('zuzycie')), opis: q.get('tkanina') || ''};
-  else { try { var z = JSON.parse(localStorage.getItem('pracownia-zuzycie') || 'null'); if (z && num(z.m) > 0) zuzycieForm = {m: num(z.m), opis: z.opis || ''}; } catch (e) {} }
-  if (zuzycieForm && zuzycieForm.m > 0) { $('zForm').classList.remove('ukryj'); $('zForm').textContent = 'Wstaw zużycie z Form (' + pl(zuzycieForm.m, 2) + ' m)'; }
-})();
+  if (q.get('zuzycie')) zuzycieForm = {m: num(q.get('zuzycie')), opis: q.get('tkanina') || '', zrodlo: ''};
+  else { try { var z = JSON.parse(localStorage.getItem('pracownia-zuzycie') || 'null'); if (z && num(z.m) > 0 && z.kompletne !== false) zuzycieForm = {m: num(z.m), opis: String(z.opis || ''), zrodlo: String(z.zrodlo || 'formy'), kiedy: +z.kiedy || 0}; } catch (e) {} }
+  var ok = !!(zuzycieForm && zuzycieForm.m > 0);
+  $('zForm').classList.toggle('ukryj', !ok);
+  if (ok) {
+    var skad = ZRODLA_ZUZYCIA[zuzycieForm.zrodlo] || (zuzycieForm.zrodlo ? 'z Form' : 'z linku'), wiek = wiekZuzycia(zuzycieForm.kiedy);
+    $('zForm').textContent = 'Wstaw zużycie ' + skad + ' (' + pl(zuzycieForm.m, 2) + ' m' + (wiek ? ', ' + wiek : '') + ')';
+    $('zForm').title = zuzycieForm.opis;
+  }
+}
+wczytajZuzycie();
+addEventListener('storage', function (e) { if (e.key === 'pracownia-zuzycie') wczytajZuzycie(); });
+addEventListener('pageshow', function (e) { if (e.persisted) wczytajZuzycie(); });
 $('zForm').addEventListener('click', function () {
   var r = m.materialy[0]; if (!r) { r = {n: '', cena: '', zuz: ''}; m.materialy.push(r); }
   r.zuz = pl(zuzycieForm.m, 2); if (zuzycieForm.opis && !r.n) r.n = zuzycieForm.opis;

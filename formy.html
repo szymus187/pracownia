@@ -119,6 +119,10 @@ button.kafel{width:100%;font:inherit;text-align:left;cursor:pointer}
       <button class="btn alt" id="fsPelny" disabled>Pobierz PDF w jednym arkuszu</button>
       <button class="btn cichy" id="fsZuzycie" disabled>Policz materiał</button>
     </div>
+    <div id="fsZuzycieWynik" hidden>
+      <p class="male" id="fsZuzycieOpis"></p>
+      <div class="przyciski"><a class="btn alt mala" href="uklad.html">Ułóż na tkaninie</a><button class="btn alt mala" type="button" id="fsDoWyceny">Przenieś do wyceny</button><a class="btn cichy mala" href="wycena.html">Otwórz wycenę</a></div>
+    </div>
     <div class="przyciski aplikacje" data-aplikacje="pliki,goodnotes" hidden></div>
     <p class="male" id="fsInfo"></p>
   </div>
@@ -196,7 +200,7 @@ button.kafel{width:100%;font:inherit;text-align:left;cursor:pointer}
       <div class="male">Potrzebujesz około</div>
       <div class="wynik" id="metry">–</div>
       <p class="male" id="opis"></p>
-      <div class="przyciski"><a class="btn alt mala" id="wycen" href="wycena.html">Wyceń model</a></div>
+      <div class="przyciski"><button class="btn alt mala" type="button" id="wycen">Przenieś do wyceny</button><a class="btn cichy mala" href="wycena.html">Otwórz wycenę</a></div>
     </div>
     <h3>Ułożenie na tkaninie (szkic)</h3>
     <svg id="uklad-svg" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -585,11 +589,9 @@ function licz(){
   if (elementy.length) op += `${raport ? `, z raportem ${fmt(raport)} cm na rząd` : ''}; plus ${kier}% na kierunek, plus ${bezp}% zapasu, zaokrąglone w górę do 10 cm.`;
   if (w.zaSzerokie.length) op += ` Uwaga: ${w.zaSzerokie.map(p => p.n).join(', ')} ${w.zaSzerokie.length === 1 ? 'nie mieści' : 'nie mieszczą'} się na szerokości belki — podziel element albo zmień ułożenie.`;
   $('opis').textContent = op;
-  // dla wyceny (wycena.html czyta localStorage "pracownia-zuzycie"), tylko gdy zakładka jest otwarta
+  // do Wyceny dopiero po „Przenieś do wyceny”: samo otwarcie zakładki nie nadpisuje wyniku z Układu
   $('wycen').hidden = !elementy.length;
-  if (elementy.length && !$('tab-zuzycie').classList.contains('ukryj')){
-    try { localStorage.setItem('pracownia-zuzycie', JSON.stringify({m, opis: opisZuzycia, belka, kiedy: Date.now()})); } catch (e) {}
-  }
+  ostatnieZuzycie = {m, opis: opisZuzycia, belka, kompletne: !w.zaSzerokie.length, zaSzerokie: w.zaSzerokie.map(p => p.n)};
   // szkic
   const H = Math.max(w.dl, 20), sc = 1;
   const svg = $('uklad-svg');
@@ -607,6 +609,17 @@ function licz(){
   svg.innerHTML = o;
 }
 ['belka', 'zapas', 'raport', 'kierunek', 'bezp'].forEach(k => $(k).addEventListener('input', licz));
+let ostatnieZuzycie = null;
+// wycena.html czyta localStorage "pracownia-zuzycie": {m, opis, belka, kiedy, zrodlo, kompletne}
+window.zapiszZuzycieDlaWyceny = (z, zrodlo) => {
+  if (!z || !(z.m > 0)) return false;
+  if (!z.kompletne){ toast((z.zaSzerokie && z.zaSzerokie.length ? z.zaSzerokie.join(', ') + ': nie mieści się na tkaninie. ' : '') + 'Najpierw zmień szerokość belki albo podziel element.'); return false; }
+  try { localStorage.setItem('pracownia-zuzycie', JSON.stringify({m: z.m, opis: z.opis, belka: z.belka, kiedy: Date.now(), zrodlo, kompletne: true})); }
+  catch (e){ toast('Nie udało się zapisać. Zwolnij miejsce w przeglądarce.'); return false; }
+  toast('Przeniesiono do wyceny: ' + fmt(z.m) + ' m');
+  return true;
+};
+$('wycen').onclick = () => window.zapiszZuzycieDlaWyceny(ostatnieZuzycie, 'formy-prostokaty');
 
 odswiez();
 wstawSpodnice();
@@ -630,7 +643,13 @@ if (!FS.wzor(stan.id)) stan.id = 'penelope';
 const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(stan)); } catch (e) {} };
 
 const profil = () => (window.PomiaryStore && PomiaryStore.getActiveProfile()) || null;
-if (!stan.zrodlo) stan.zrodlo = profil() ? 'profil' : 'przyklad';
+// zły albo stary zapis: każde pole na swoje miejsce (inaczej strona nie wstawała)
+if (stan.zrodlo !== 'profil' && stan.zrodlo !== 'przyklad') stan.zrodlo = null;
+['profil', 'przyklad'].forEach(k => { if (!stan.reczne[k] || typeof stan.reczne[k] !== 'object' || Array.isArray(stan.reczne[k])) stan.reczne[k] = {}; });
+if (!stan.opcje || typeof stan.opcje !== 'object' || Array.isArray(stan.opcje)) stan.opcje = {};
+if (![0, 1, 1.5].includes(stan.zapas)) stan.zapas = 1;
+// profil jest domyślny tylko wtedy, gdy ma wszystkie pomiary potrzebne do tej formy; inaczej przykład EU 38
+if (!stan.zrodlo) { const p = profil() && FS.wymiaryZProfilu(); stan.zrodlo = p && !FS.brakujacePomiary(stan.id, p).length ? 'profil' : 'przyklad'; }
 
 let wynik = null, pdfGotowy = null, numerRysunku = 0;
 
@@ -739,7 +758,7 @@ const przyciski = ['fsPdf', 'fsSvg', 'fsPelny', 'fsZuzycie'];
 function pusto(tytul, tekst){
   $('fsPodglad').innerHTML = `<div class="pusto"><strong>${tytul}</strong>${tekst}</div>`;
   $('fsElementy').tBodies[0].innerHTML = ''; $('fsInfo').textContent = ''; $('fsUwagi').hidden = true;
-  przyciski.forEach(i => $(i).disabled = true); wynik = null; pdfGotowy = null;
+  przyciski.forEach(i => $(i).disabled = true); wynik = null; pdfGotowy = null; $('fsZuzycieWynik').hidden = true; zuzycieFormy = null;
 }
 async function rysuj(){
   const nr = ++numerRysunku, id = stan.id, m = wymiary();
@@ -754,7 +773,7 @@ async function rysuj(){
   try { w = await FS.draft(id, m, stan.opcje[id] || {}, stan.zapas); }
   catch (e){ if (nr === numerRysunku) pusto('Nie da się narysować formy', escH(e.message) + ' Sprawdź wymiary.'); return; }
   if (nr !== numerRysunku) return;
-  wynik = w; pdfGotowy = null;
+  wynik = w; pdfGotowy = null; $('fsZuzycieWynik').hidden = true; zuzycieFormy = null;
   $('fsPodglad').innerHTML = FS.svgPodgladu(w);
   const svg = $('fsPodglad').querySelector('svg');
   svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `${FS.wzor(id).nazwa}: ${w.pieces.map(p => p.nazwa).join(', ')}`);
@@ -796,12 +815,26 @@ $('fsPdf').onclick = async () => {
 };
 $('fsSvg').onclick = () => wynik && wyslijPlik(FS.svgBlob(wynik), nazwaPliku(wynik) + '-1do1.svg', 'Gotowe. SVG w skali 1:1.');
 $('fsPelny').onclick = () => wynik && wyslijPlik(FS.pdfPelny(wynik), nazwaPliku(wynik) + '-1do1.pdf', 'Gotowe. PDF w jednym arkuszu, skala 1:1.');
-$('fsZuzycie').onclick = () => {
+// „Policz materiał”: ten sam rachunek co „Ułóż automatycznie” w Układzie na tkaninie (kontury, nitka, złożenie z geometrii),
+// z tkaniną i zapasem z ustawień Układu, więc oba narzędzia pokazują tę samą liczbę
+let zuzycieFormy = null;
+$('fsZuzycie').onclick = async () => {
   if (!wynik) return;
-  window.wstawElementy(FS.doKalkulatora(wynik), `${FS.wzor(wynik.id).nazwa} (${FS.wzor(wynik.id).nazwaFs})`, wynik.zapasCm || 1);
-  pokaz('zuzycie'); scrollTo({top: 0});
-  toast('Wstawiono elementy formy');
+  const b = $('fsZuzycie'); b.setAttribute('aria-busy', 'true');
+  try {
+    const U = await import('./uklad.js'), z = U.zuzycieFormy(wynik), nazwa = `${FS.wzor(wynik.id).nazwa} (${FS.wzor(wynik.id).nazwaFs})`;
+    const tk = `tkanina ${fmtL(z.ust.szer)} cm, ${z.ust.zlozona ? 'złożona na pół' : 'jedna warstwa'}, plus ${fmtL(z.ust.zapas)}% zapasu`;
+    let t = z.kompletne ? `Około ${fmtL(z.metry)} m: ${tk}. Tak samo liczy Układ na tkaninie (układ automatyczny).`
+      : `${z.poza.join(', ')}: nie ${z.poza.length === 1 ? 'mieści' : 'mieszczą'} się na tkaninie (${tk}). Zmień szerokość albo warstwę w Układzie na tkaninie.`;
+    if (z.prostokaty) t += ` Z ${odmL(z.prostokaty, 'prostokątem', 'prostokątami', 'prostokątami')} z Układu.`;
+    if (z.wylaczone.length) t += ` Bez elementów wyłączonych w Układzie: ${z.wylaczone.join(', ')}.`;
+    if (z.pominiete.length) t += ` Bez elementów z innego materiału: ${z.pominiete.map(p => p.nazwa).join(', ')}.`;
+    $('fsZuzycieOpis').textContent = t; $('fsZuzycieWynik').hidden = false; $('fsDoWyceny').disabled = !z.kompletne;
+    zuzycieFormy = {m: z.metry, opis: nazwa, belka: z.ust.szer, kompletne: z.kompletne, zaSzerokie: z.poza};
+  } catch (e){ console.warn(e); toast('Nie udało się policzyć materiału. Otwórz Układ na tkaninie.'); }
+  finally { b.removeAttribute('aria-busy'); }
 };
+$('fsDoWyceny').onclick = () => window.zapiszZuzycieDlaWyceny(zuzycieFormy, 'formy');
 
 function zbuduj(){
   kafle.forEach(k => k.setAttribute('aria-pressed', k.dataset.id === stan.id));
