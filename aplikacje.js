@@ -262,9 +262,8 @@
     return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("obraz")); i.src = url; });
   }
   async function miniObrazu(blob, max) {
-    if (window.createImageBitmap) {
-      try { const b = await createImageBitmap(blob); const c = zmniejsz(b, b.width, b.height, max); if (b.close) b.close(); if (c) return c; } catch (e) {}
-    }
+    // Bez createImageBitmap(blob): WebKit ładuje wtedy blob: przez fetch i CSP strony (connect-src 'self') zgłasza błąd
+    // „Fetch API cannot load blob:”, po czym i tak wchodzi zapas. <img> z blob: przechodzi przez img-src.
     const u = URL.createObjectURL(blob);
     try { const i = await obrazZUrl(u); return zmniejsz(i, i.naturalWidth, i.naturalHeight, max); } finally { URL.revokeObjectURL(u); }
   }
