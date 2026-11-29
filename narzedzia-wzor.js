@@ -1,13 +1,15 @@
 /* =====================================================================
-   Narzędzia — 1. Podgląd wzoru
+   Podgląd wzoru (własny kafelek): zakładka narzedzia.html#wzor i źródło „Własny kafelek”
+   w generator-wzorow.html#wlasny (gość: NZ.start({tylko:'wzor'}), PLAN-UKLAD 3.2).
    Raport jako SVG <pattern> (jeden wspólny #wz + wzory pochodne przez href),
    skala w centymetrach spójna dla raportu i ubrań, kafelek tylko jako blob: URL.
+   Gospodarz daje te same id co narzedzia.html; przycisk #patPng może mieć data-etykieta (krótki napis w pasku).
    ===================================================================== */
 (function () {
   'use strict';
   const { $, store, toast, seg, segUstaw, saveFile, slug, liczba, napisStrefy } = NZ;
   const SVGNS = 'http://www.w3.org/2000/svg', XLINK = 'http://www.w3.org/1999/xlink';
-  const KONTUR = '#2B0D1E';   // rysunek na białym tle: kolor --atrament (jasny), niezależny od trybu
+  const KONTUR = '#141414';   // rysunek na białym tle: kolor --atrament (jasny), niezależny od trybu
   const PODGLAD_CM = 60, RAPORT_W = 600, RAPORT_H = 375;   // raport: 600 jednostek = 60 cm tkaniny
 
   // [nazwa, wysokość w cm, kontur, linie wewnętrzne, górny y, dolny y] — viewBox 0 0 300 340
@@ -93,8 +95,10 @@
     if (!pat.url) return;
     pochodne[0].setAttribute('patternTransform', transformacja(cm * (RAPORT_W / PODGLAD_CM) / pat.tw));
     FIGURY.forEach(([, hCm, , , y0, y1], k) => pochodne[k + 1].setAttribute('patternTransform', transformacja(cm / hCm * (y1 - y0) / pat.tw)));
-    const naEkranie = cm * raport.getBoundingClientRect().width / PODGLAD_CM;
-    $('#patRepeatInfo').textContent = 'Podgląd ≈ 60 cm szerokości tkaniny. Kafelek ' + liczba(cm, 1) + ' cm, na ekranie około ' + Math.round(naEkranie) + ' px.';
+    // szerokość samej tkaniny (prostokąt raportu), nie ramki SVG: u gospodarza SVG bywa szersze niż raport
+    const szer = (raport.firstElementChild || raport).getBoundingClientRect().width;
+    $('#patRepeatInfo').textContent = 'Podgląd ≈ 60 cm szerokości tkaniny. Kafelek ' + liczba(cm, 1) + ' cm' +
+      (szer > 0 ? ', na ekranie około ' + Math.round(cm * szer / PODGLAD_CM) + ' px.' : '.');
     if (pat.img) {
       const dpi = pat.img.naturalWidth / (cm / 2.54);
       $('#patPx').textContent = 'Plik ma ' + pat.img.naturalWidth + ' × ' + pat.img.naturalHeight + ' px, więc przy ' + liczba(cm, 1) + ' cm wydruk na tkaninie ma około ' + Math.round(dpi) + ' dpi' + (dpi < 150 ? '. To mało, wzór może być nieostry.' : '.');
@@ -113,7 +117,7 @@
   const CHIPY = [['biel', '#FFFFFF'], ['ecru', '#EDE6D3'], ['czerń', '#111111'], ['pudrowy róż', '#E8B4BC']].map(([n, h]) => {
     const z = K && K.lista.find(x => x.nazwa === n); return [n, z ? z.hex : h];
   });
-  $('#patBgChips').innerHTML = CHIPY.map(([n, h]) => `<button type="button" class="chip-tlo" data-hex="${h}" style="background:${h}" aria-label="${n}" title="${n}" aria-pressed="false"></button>`).join('') +
+  $('#patBgChips').innerHTML = CHIPY.map(([n, h]) => `<button type="button" class="chip-tlo kolor" data-hex="${h}" style="background:${h}" aria-label="${n}" title="${n}" aria-pressed="false"></button>`).join('') +
     `<input type="color" id="patBg" value="${ust.bg}" aria-label="Własny kolor tkaniny" title="Własny kolor">`;
   $('#patBgChips').addEventListener('click', e => { const b = e.target.closest('.chip-tlo'); if (!b) return; ust.bg = b.dataset.hex; $('#patBg').value = ust.bg.toLowerCase(); tlo(); zapisz(); });
   $('#patBg').addEventListener('input', e => { ust.bg = e.target.value.toUpperCase(); tlo(); zapisz(); });
@@ -138,6 +142,7 @@
     const blob = await naBlob(cv);
     if (pat.url) URL.revokeObjectURL(pat.url);
     pat.url = URL.createObjectURL(blob); pat.tw = cv.width; pat.th = cv.height; pat.img = img; pat.name = nazwa;
+    const sek = document.getElementById('wzor'); if (sek) sek.dataset.kafel = '1';   // gospodarz chowa pusty stan
     budujKafelek(); odswiez();
     napisStrefy($('#patDrop'), 'Zmień kafelek: ' + nazwa);
     if (zapamietaj) {   // ostatni kafelek do 1 MB (mniejsza wersja) — wraca po odświeżeniu
@@ -153,21 +158,28 @@
     catch (e) { toast('Nie udało się otworzyć obrazu. Wybierz PNG albo JPG.'); }
   };
   const zapamietany = store.get('wzKafel', null);
-  if (zapamietany && zapamietany.du) {
-    fetch(zapamietany.du).then(r => r.blob()).then(b => new Promise((res, rej) => {
-      const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(b);
-    })).then(i => ustawKafelek(i, zapamietany.nazwa, false)).catch(() => {});
+  // data: URL prosto do <img> (img-src pozwala na data:); fetch() data: URL blokuje CSP connect-src 'self'
+  if (zapamietany && typeof zapamietany.du === 'string' && zapamietany.du.startsWith('data:image/')) {
+    new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = zapamietany.du; })
+      .then(i => ustawKafelek(i, String(zapamietany.nazwa || 'kafelek'), false)).catch(() => {});
   }
 
   /* ---------- PNG raportu 1200 × 1200 (60 cm), kafelek w pełnej rozdzielczości ---------- */
   let tPng = 0;
+  const pngNapis = $('#patPng').dataset.etykieta || 'Wyślij podgląd powtórzeń PNG';
+  $('#patPng').setAttribute('data-wyslij', '');   // Aplikacje.etykiety: „Pobierz …” tam, gdzie nie ma arkusza udostępniania
+  function napisPng(t) { const b = $('#patPng'); b.textContent = t; if (window.Aplikacje && Aplikacje.etykiety) Aplikacje.etykiety(b); }
+  // klucz pliku: samo pokazanie zakładki albo innego ubrania nie liczy PNG od nowa
+  const kluczPng = () => JSON.stringify([pat.url, ust.mode, ust.cm, ust.angle, ust.mirror, ust.bg]);
   function przygotujPng() {
     const b = $('#patPng');
     if (!pat.img) { b.disabled = true; return; }
+    if (pat.blobPng && pat.kluczPng === kluczPng()) return;
     b.disabled = true; b.textContent = 'Przygotowuję…'; pat.blobPng = null;
     clearTimeout(tPng); tPng = setTimeout(budujPng, 300);
   }
   async function budujPng() {
+    const klucz = kluczPng();
     const N = 1200, pxCm = N / PODGLAD_CM, img = pat.img;
     const tw = Math.max(1, Math.round(ust.cm * pxCm)), th = Math.max(1, Math.round(tw * img.naturalHeight / img.naturalWidth));
     const u = document.createElement('canvas'), x = u.getContext('2d');
@@ -179,12 +191,13 @@
     c.save(); c.rotate(ust.angle * Math.PI / 180); if (ust.mirror) c.scale(-1, 1);
     c.fillStyle = c.createPattern(u, 'repeat'); c.fillRect(-2 * N, -2 * N, 4 * N, 4 * N); c.restore();
     const blob = await naBlob(cv);
-    if (!blob) return;
-    pat.blobPng = blob; const b = $('#patPng'); b.disabled = false; b.textContent = 'Pobierz podgląd powtórzeń PNG';
+    u.width = u.height = 0; cv.width = cv.height = 0;
+    if (!blob || klucz !== kluczPng()) return;   // w trakcie coś się zmieniło: liczy już następne budujPng
+    pat.blobPng = blob; pat.kluczPng = klucz; $('#patPng').disabled = false; napisPng(pngNapis);
   }
   $('#patPng').addEventListener('click', () => {
     if (!pat.blobPng) return;
-    saveFile(pat.blobPng, 'raport-' + slug(pat.name.replace(/\.[a-z0-9]+$/i, ''), 'wzor') + '-' + String(ust.cm).replace('.', '-') + 'cm.png', 'Pobrano podgląd powtórzeń PNG');
+    saveFile(pat.blobPng, 'raport-' + slug(pat.name.replace(/\.[a-z0-9]+$/i, ''), 'wzor') + '-' + String(ust.cm).replace('.', '-') + 'cm.png', 'Wysłano podgląd powtórzeń PNG');
   });
 
   addEventListener('resize', () => { if (pat.url) odswiez(); });
