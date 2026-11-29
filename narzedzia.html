@@ -12,400 +12,43 @@
 <meta name="apple-mobile-web-app-title" content="Pracownia">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<script>
+// Stare adresy „Narzędzi projektantki”: pięć zakładek mieszka teraz u stron-gospodarzy. Z kotwicą przechodzimy od razu
+// (replace: wstecz nie wraca na tę stronę), bez kotwicy zostaje lista pięciu linków.
+(function () {
+  var MAPA = { wzor: 'generator-wzorow.html#wlasny', paleta: 'kolory.html#ze-zdjecia', kalk: 'przeliczniki.html#plotno',
+    rozm: 'pomiary.html#tabela', kol: 'kolekcja.html#lineup-rysunki' };
+  var h = (location.hash || '').slice(1);
+  if (Object.prototype.hasOwnProperty.call(MAPA, h)) location.replace(MAPA[h]);
+})();
+</script>
 <link rel="stylesheet" href="pracownia.css">
 <style>
-/* Tylko układ narzędzi. Kolory, kroje i komponenty: pracownia.css (DESIGN.md). */
-.sekcja [hidden],.sekcja[hidden]{display:none!important}
-.grupa>.wiele{border-radius:var(--r-m)} /* zawinięty segment: zaokrąglenie karty zamiast pigułki; do przeniesienia do pracownia.css */
-.pola.para{grid-template-columns:repeat(2,minmax(0,1fr))}
-.sekcja>h2:first-child{margin-top:var(--o-2)}
-.sekcja>.wstep{max-width:62ch;margin-bottom:var(--o-5)}
-.card>h3{margin-top:var(--o-5)}
-.card>label:first-child,.card>h3:first-child{margin-top:0}
-.grupa{display:grid;gap:var(--o-2);margin-top:var(--o-4)}
-.grupa>.etykieta{font:500 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament)}
-.grupa>.male{margin:0}
-.grupa>[role=group]{justify-self:start}
-.przelacznik{display:flex;align-items:center;gap:var(--o-3);min-height:var(--dotyk);font-size:var(--t-s);cursor:pointer}
-.plotno{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--nitka);border-radius:var(--r-m)}
-.pod-plotnem{margin:var(--o-2) 0 var(--o-5)}
-@media (min-width:900px){.przyklej{position:sticky;top:12px}}
-
-/* 1. wzór */
-.figury{display:grid;gap:var(--o-4);grid-template-columns:repeat(2,minmax(0,1fr))}
-@media (min-width:900px){.figury{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.figury figure{margin:0;display:grid;gap:var(--o-2)}
-.figury svg{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--nitka);border-radius:var(--r-m)}
-.figury figcaption{text-align:center;font:500 var(--t-s)/1.3 var(--bezszeryf)}
-.figury figcaption small{display:block;font-weight:400;font-size:var(--t-xs);color:var(--atrament-2)}
-.figury .cien{mix-blend-mode:multiply;pointer-events:none}
-.chipy{display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center}
-.chip-tlo{width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--nitka-mocna);cursor:pointer}
-.chip-tlo[aria-pressed="true"]{box-shadow:var(--fokus)}
-.wz-defs{position:absolute;width:0;height:0;overflow:hidden}
-
-/* 2. paleta */
-.foto{display:block;width:100%;max-height:400px;object-fit:contain;background:#fff;border:1px solid var(--nitka);border-radius:var(--r-m);cursor:crosshair}
-.role{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:var(--o-3) 0 var(--o-5)}
-.rola{display:grid;gap:var(--o-2);align-content:start}
-.rola>button:first-child{display:grid;gap:6px;min-height:var(--dotyk);padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer;border-radius:var(--r-s)}
-.rola .probka{display:block;height:72px;border-radius:var(--r-s);border:1px solid var(--nitka)}
-.rola b{font:500 var(--t-s)/1.2 var(--bezszeryf)}
-.rola code,.sw code{font:500 var(--t-s)/1.2 var(--bezszeryf);font-variant-numeric:tabular-nums}
-.lista-kolorow{display:grid;gap:0}
-.sw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--o-2) var(--o-3);align-items:center;padding:var(--o-3) 0;border-bottom:1px solid var(--nitka)}
-.sw:last-child{border-bottom:0}
-.sw-glowny{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:var(--o-3);align-items:center;min-height:56px;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer;border-radius:var(--r-s)}
-.sw-glowny .probka{width:64px;height:56px;border-radius:var(--r-s);border:1px solid var(--nitka)}
-.sw-glowny .nazwa{display:block;font-size:var(--t-s);line-height:1.3}
-.sw-glowny .obce{display:block;font-size:var(--t-xs);color:var(--atrament-2);line-height:1.35}
-.sw-glowny .udzial{font-size:var(--t-s);color:var(--atrament-2);font-variant-numeric:tabular-nums}
-.sw-akcje{display:flex;gap:var(--o-1);flex-wrap:wrap;justify-content:flex-end}
-.sw-akcje .x{min-width:var(--dotyk)}
-@media (max-width:620px){.sw{grid-template-columns:1fr}.sw-akcje{justify-content:flex-start}}
-
-/* 3. kalkulator */
-.wynik-px{font-size:clamp(34px,5vw,48px)}
-
-/* 4. tabela rozmiarów */
-.przewin{overflow-x:auto;-webkit-overflow-scrolling:touch}
-#szIn td{padding:6px 4px;vertical-align:middle}
-#szIn input{min-width:76px}
-#szIn input.nazwa{min-width:180px}
-#szIn th:first-child{width:40%}
-#szIn th:nth-child(n+2){min-width:84px}
-#sizeOut th,#sizeOut td{text-align:center;font-variant-numeric:tabular-nums}
-#sizeOut th:first-child,#sizeOut td:first-child{text-align:left}
-#sizeOut .baza{background:var(--tiul)}
-#sizeOut .polowa td{color:var(--atrament-2)}
-#sizeOut .brak td:first-child{color:var(--blad)}
-#sizeOut td.nadpis{font-style:italic;color:var(--fuksja)}
-#sizeOut td input{min-height:var(--dotyk);min-width:64px;padding:6px 8px;text-align:center}
-.x{min-height:var(--dotyk);min-width:var(--dotyk)}
-
-/* 5. kolekcja */
-.kol-uklad{display:grid;gap:var(--o-5)}
-@media (min-width:900px){
-  .kol-uklad{grid-template-columns:minmax(320px,370px) minmax(0,1fr);grid-template-areas:"ustaw podglad" "lista podglad";align-items:start}
-  .kol-ustaw{grid-area:ustaw}.kol-lista{grid-area:lista}.kol-podglad{grid-area:podglad;position:sticky;top:12px}
-}
-.kol-lista{display:grid;gap:var(--o-3)}
-.pozycja{display:grid;grid-template-columns:72px minmax(0,1fr);gap:var(--o-2) var(--o-3);padding:var(--o-3);background:var(--biel);border:1px solid var(--nitka);border-radius:var(--r-m)}
-.pozycja img{width:72px;height:96px;object-fit:contain;background:#fff;border:1px solid var(--nitka);border-radius:var(--r-s)}
-.pozycja .pola-poz{display:grid;gap:var(--o-2)}
-.pozycja input{min-width:0}
-.pozycja .przyciski{grid-column:1/-1;margin:0;gap:var(--o-2)}
-.pozycja [data-rm]{margin-left:auto}
-.pozycja .uchwyt{cursor:grab;touch-action:none}
-.pozycja.ciagnieta{box-shadow:var(--cien-2);border-color:var(--fuksja)}
-.za-dlugi{border-color:var(--blad)!important}
-.ostrzezenie{color:var(--blad);font-size:var(--t-xs)}
-
-#printArea{display:none}
-@media print{
-  .wrap{display:none!important}
-  #printArea{display:block}
-  #printArea h1{font:400 22pt/1.1 var(--szeryf);margin:0 0 4pt}
-  #printArea p{font-size:10pt;margin:0 0 8pt}
-  #printArea table{border-collapse:collapse;width:100%}
-  #printArea th,#printArea td{border:1px solid;font-size:10.5pt;padding:4px 6px;text-align:center}
-  #printArea td:first-child,#printArea th:first-child{text-align:left}
-  #printArea img{width:100%;height:auto;display:block}
-}
+.przeniesione{margin:0;padding:0;list-style:none;border-top:1px solid var(--nitka);max-width:720px}
+.przeniesione a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--o-4);align-items:center;min-height:48px;padding:var(--o-2) 0;
+  border-bottom:1px solid var(--nitka);color:var(--atrament);text-decoration:none}
+.przeniesione a:active{background:var(--tiul)}
+@media (hover:hover){.przeniesione a:hover{background:var(--tiul)}}
+.przeniesione b{font:700 var(--t-xl)/1.1 var(--waski)}
+.przeniesione small{grid-column:1;font-size:var(--t-s);color:var(--atrament-2)}
+.przeniesione span{grid-column:2;grid-row:1/3;font:700 var(--t-s)/1.2 var(--bezszeryf);text-decoration:underline;text-decoration-color:var(--roz-linia);text-decoration-thickness:1.5px;text-underline-offset:5px}
 </style>
-<style id="pageStyle"></style>
 </head>
 <body>
 <div class="wrap">
-<header class="pasek">
-  <a class="wroc" href="./">Pracownia</a>
-  <h1>Narzędzia projektantki</h1>
-</header>
-<p class="wstep" data-wstep="narzedzia">Sprawdzisz wzór na ubraniach, wyciągniesz paletę ze zdjęcia, policzysz płótno, rozpiszesz rozmiary i złożysz planszę kolekcji. Wszystko jest obliczane na tym iPadzie.</p>
-
-<div class="tabs" role="tablist" aria-label="Narzędzia">
-  <button role="tab" id="tab-wzor" data-t="wzor" aria-controls="wzor" aria-selected="true">Podgląd wzoru</button>
-  <button role="tab" id="tab-paleta" data-t="paleta" aria-controls="paleta" aria-selected="false">Paleta ze zdjęcia</button>
-  <button role="tab" id="tab-kalk" data-t="kalk" aria-controls="kalk" aria-selected="false">Kalkulator płótna</button>
-  <button role="tab" id="tab-rozm" data-t="rozm" aria-controls="rozm" aria-selected="false">Tabela rozmiarów</button>
-  <button role="tab" id="tab-kol" data-t="kol" aria-controls="kol" aria-selected="false">Zestawienie kolekcji</button>
+  <header class="pasek">
+    <a class="wroc" href="./">Pracownia</a>
+    <h1>Narzędzia projektantki</h1>
+  </header>
+  <p>Pięć narzędzi z tej strony mieszka teraz w narzędziach, do których pasują. Zapisane ustawienia, kafelki i tabele są na miejscu.</p>
+  <ul class="przeniesione">
+    <li id="wzor"><a href="generator-wzorow.html#wlasny"><b>Podgląd wzoru</b><small>Własny kafelek na ubraniu, raport prosto i z przesunięciem</small><span>Wzory</span></a></li>
+    <li id="paleta"><a href="kolory.html#ze-zdjecia"><b>Paleta ze zdjęcia</b><small>Kolory wyciągnięte ze zdjęcia, plansza próbek</small><span>Kolory</span></a></li>
+    <li id="kalk"><a href="przeliczniki.html#plotno"><b>Kalkulator płótna</b><small>Centymetry i dpi na piksele i z powrotem</small><span>Przeliczniki</span></a></li>
+    <li id="rozm"><a href="pomiary.html#tabela"><b>Tabela rozmiarów</b><small>Rozmiar bazowy i własne skoki</small><span>Wymiary</span></a></li>
+    <li id="kol"><a href="kolekcja.html#lineup-rysunki"><b>Zestawienie kolekcji</b><small>Rysunki z podpisami na planszy A3</small><span>Plan kolekcji</span></a></li>
+  </ul>
 </div>
-
-<!-- ============ 1. Podgląd wzoru ============ -->
-<section class="sekcja" id="wzor" role="tabpanel" aria-labelledby="tab-wzor">
-  <h2>Podgląd wzoru</h2>
-  <p class="male wstep">Wybierz kafelek wzoru i podaj, ile centymetrów ma mieć na tkaninie. Zobaczysz wzór w raporcie i sześć ubrań w tej samej skali, a granice raportu pomogą wyłapać łączenia.</p>
-  <div class="uklad">
-    <div class="card przyklej">
-      <label class="drop" id="patDrop"><span data-napis>Stuknij, przeciągnij z Plików lub Zdjęć albo wklej (⌘V)</span><small>Kafelek PNG lub JPG, zostaje na iPadzie</small>
-        <input type="file" id="patFile" accept="image/*"></label>
-      <div class="grupa">
-        <span class="etykieta" id="patModeL">Raport</span>
-        <div class="seg" id="patMode" role="group" aria-labelledby="patModeL">
-          <button type="button" data-m="straight" aria-pressed="true">Prosto</button><button type="button" data-m="drop" aria-pressed="false">Pół w dół</button><button type="button" data-m="brick" aria-pressed="false">Pół w bok</button>
-        </div>
-        <p class="male">Po angielsku: straight, half-drop, half-brick.</p>
-      </div>
-      <div class="grupa">
-        <label class="suwak"><span>Kafelek na tkaninie <output id="patCmV">10 cm</output></span>
-          <input type="range" id="patCm" min="2" max="60" step="0.5" value="10" aria-describedby="patPx"></label>
-        <p class="male" id="patPx">Wybierz kafelek, a pokażę, ile to pikseli na podglądzie.</p>
-      </div>
-      <div class="grupa">
-        <span class="etykieta" id="patDirL">Kierunek wzoru</span>
-        <div class="seg" id="patDir" role="group" aria-labelledby="patDirL">
-          <button type="button" data-a="0" aria-pressed="true">Po nitce prostej</button><button type="button" data-a="45" aria-pressed="false">Ze skosu 45°</button><button type="button" data-a="90" aria-pressed="false">W poprzek 90°</button>
-        </div>
-        <label class="przelacznik"><input type="checkbox" id="patMirror">Odbicie lustrzane</label>
-        <label class="przelacznik"><input type="checkbox" id="patGrid">Pokaż granice raportu</label>
-      </div>
-      <div class="grupa">
-        <span class="etykieta" id="patBgL">Kolor tkaniny pod wzorem</span>
-        <div class="chipy" id="patBgChips" role="group" aria-labelledby="patBgL"></div>
-      </div>
-      <div class="przyciski">
-        <button class="btn alt" id="patPng" type="button" disabled>Pobierz podgląd powtórzeń PNG</button>
-      </div>
-      <div class="przyciski" data-aplikacje="procreate,canva,goodnotes"></div>
-    </div>
-    <div>
-      <svg class="plotno" id="patRepeat" viewBox="0 0 600 375" role="img" aria-label="Podgląd powtórzeń wzoru, około 60 cm szerokości tkaniny"></svg>
-      <p class="male pod-plotnem" id="patRepeatInfo">Podgląd ≈ 60 cm szerokości tkaniny. Najpierw wybierz kafelek.</p>
-      <div class="figury" id="garments"></div>
-    </div>
-  </div>
-  <svg class="wz-defs" id="wzDefs" width="0" height="0" aria-hidden="true" focusable="false"><defs id="wzDefsIn"></defs></svg>
-</section>
-
-<!-- ============ 2. Paleta ze zdjęcia ============ -->
-<section class="sekcja" id="paleta" role="tabpanel" aria-labelledby="tab-paleta" hidden>
-  <h2>Paleta ze zdjęcia</h2>
-  <p class="male wstep">Wybierz zdjęcie albo moodboard. Dostaniesz najważniejsze kolory z kodami HEX i polskimi nazwami, paletę do Procreate i Affinity oraz planszę PNG.</p>
-  <div class="uklad">
-    <div class="card przyklej">
-      <label class="drop" id="palDrop"><span data-napis>Stuknij, przeciągnij z Plików lub Zdjęć albo wklej (⌘V)</span><small>Zdjęcie PNG lub JPG, zostaje na iPadzie</small>
-        <input type="file" id="palFile" accept="image/*"></label>
-      <div class="pola" style="margin-top:var(--o-4)">
-        <label class="pole"><span>Liczba kolorów</span>
-          <select id="palK"><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>10</option><option>12</option></select></label>
-        <label class="pole"><span>Nazwa palety</span><input type="text" id="palName" placeholder="np. Jesień, moodboard 1"></label>
-      </div>
-      <div class="grupa" id="palModeBox" hidden>
-        <span class="etykieta" id="palModeL">Sposób</span>
-        <div class="seg" id="palMode" role="group" aria-labelledby="palModeL">
-          <button type="button" data-m="ct" aria-pressed="true">Najważniejsze</button><button type="button" data-m="km" aria-pressed="false">Dokładne udziały</button>
-        </div>
-        <p class="male">Najważniejsze: kolory równo rozłożone dla oka, bez bieli tła. Dokładne udziały: ile miejsca zajmuje każdy kolor.</p>
-      </div>
-      <div class="grupa">
-        <span class="etykieta" id="palSortL">Kolejność</span>
-        <div class="seg" id="palSort" role="group" aria-labelledby="palSortL">
-          <button type="button" data-s="pct" aria-pressed="true">Udział</button><button type="button" data-s="L" aria-pressed="false">Jasność</button><button type="button" data-s="h" aria-pressed="false">Odcień</button>
-        </div>
-      </div>
-      <div class="grupa">
-        <span class="etykieta" id="palBgL">Tło planszy PNG</span>
-        <div class="seg wiele" id="palBg" role="group" aria-labelledby="palBgL"></div>
-        <input type="color" id="palBgOwn" value="#FFFFFF" aria-label="Własny kolor tła planszy" hidden>
-      </div>
-      <div class="przyciski">
-        <button class="btn" id="palSw" type="button" disabled>Pobierz paletę do Procreate</button>
-        <button class="btn alt" id="palPng" type="button" disabled>Pobierz planszę PNG</button>
-        <button class="btn alt" id="palAse" type="button" disabled>Pobierz paletę ASE</button>
-        <button class="btn alt" id="palCopyAll" type="button" disabled>Kopiuj kody</button>
-        <button class="btn cichy mala" id="palCss" type="button" disabled>Kopiuj jako CSS</button>
-      </div>
-      <div class="przyciski" data-aplikacje="procreate"></div>
-      <p class="male">Paletę do Procreate wybierz w arkuszu udostępniania albo zapisz w Plikach i stuknij plik. Plik ASE otworzysz w Affinity: panel Swatches (próbki), polecenie Import Palette…</p>
-    </div>
-    <div>
-      <div id="palImgBox"><div class="pusto"><strong>Tu pojawi się paleta</strong>Najpierw wybierz zdjęcie.</div></div>
-      <p class="male pod-plotnem" id="palImgInfo" hidden>Stuknij zdjęcie, żeby dodać kolor spod palca.</p>
-      <div id="palRoleBox" hidden>
-        <h3>Role kolorów</h3>
-        <div class="role" id="palRoles"></div>
-      </div>
-      <div id="palListBox" hidden>
-        <h3 id="palListH">Kolory</h3>
-        <p class="male" id="palInfo"></p>
-        <div class="lista-kolorow" id="palList"></div>
-        <div class="przyciski">
-          <label class="btn alt mala" style="position:relative">Dodaj własny kolor<input type="color" id="palAdd" value="#E8B4BC" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer"></label>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ 3. Kalkulator płótna ============ -->
-<section class="sekcja" id="kalk" role="tabpanel" aria-labelledby="tab-kalk" hidden>
-  <h2>Kalkulator płótna</h2>
-  <p class="male wstep">Ile pikseli wpisać w Procreate albo Affinity, żeby wydruk miał dany rozmiar, i odwrotnie.</p>
-  <div class="uklad">
-    <div class="card">
-      <h3>Gotowe formaty</h3>
-      <div class="grupa">
-        <span class="etykieta" id="prDrukL">Druk, 300 dpi</span>
-        <div class="seg" id="prDruk" role="group" aria-labelledby="prDrukL"></div>
-      </div>
-      <div class="grupa">
-        <span class="etykieta" id="orientL">Orientacja</span>
-        <div class="seg" id="orient" role="group" aria-labelledby="orientL">
-          <button type="button" data-o="p" aria-pressed="true">Pionowo</button><button type="button" data-o="l" aria-pressed="false">Poziomo</button>
-        </div>
-      </div>
-      <div class="grupa">
-        <span class="etykieta" id="prProL">Procreate</span>
-        <div class="seg wiele" id="prPro" role="group" aria-labelledby="prProL"></div>
-      </div>
-      <div class="grupa">
-        <span class="etykieta" id="prSocL">Media społecznościowe i prezentacje</span>
-        <div class="seg wiele" id="prSoc" role="group" aria-labelledby="prSocL"></div>
-        <p class="male">Tu ważne są piksele, dpi nie ma znaczenia.</p>
-      </div>
-      <h3>Wymiar</h3>
-      <div class="pola para">
-        <label class="pole"><span>Szerokość</span><input type="number" id="cW" step="any" min="0" inputmode="decimal"></label>
-        <label class="pole"><span>Wysokość</span><input type="number" id="cH" step="any" min="0" inputmode="decimal"></label>
-        <label class="pole"><span>Jednostka</span><select id="cU"><option value="cm">cm</option><option value="mm">mm</option><option value="in">cale</option></select></label>
-        <label class="pole"><span>Rozdzielczość (dpi)</span><select id="cD"><option>72</option><option>150</option><option>264</option><option selected>300</option><option>600</option></select></label>
-      </div>
-    </div>
-    <div>
-      <div class="card">
-        <h3>Wynik</h3>
-        <div class="wynik wynik-px" id="cOut" aria-live="polite">–</div>
-        <p class="male" id="cOut2"></p>
-        <div class="przyciski">
-          <button class="btn" id="cCopy" type="button">Kopiuj szer. × wys.</button>
-          <button class="btn alt mala" id="cCopyW" type="button">Kopiuj szerokość</button>
-          <button class="btn alt mala" id="cCopyH" type="button">Kopiuj wysokość</button>
-        </div>
-        <p class="male" id="cDpiRow"></p>
-        <div class="uwaga" id="cWarn" hidden></div>
-        <h3>Warstwy w Procreate</h3>
-        <p class="male" id="cLayers"></p>
-        <div class="pola">
-          <label class="pole"><span>Ile warstw Procreate pokazuje dla A4 300 dpi na twoim iPadzie?</span><input type="number" id="cKal" min="1" max="999" step="1" inputmode="numeric" placeholder="np. 60">Procreate, plus, Nowe płótno, A4: liczba przy „Maks. warstw”.</label>
-        </div>
-      </div>
-      <div class="card" style="margin-top:var(--o-5)">
-        <h3>Odwrotnie: piksele na centymetry i cale</h3>
-        <div class="pola" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
-          <label class="pole"><span>Szerokość (px)</span><input type="number" id="pW" value="2480" min="0" inputmode="numeric"></label>
-          <label class="pole"><span>Wysokość (px)</span><input type="number" id="pH" value="3508" min="0" inputmode="numeric"></label>
-          <label class="pole"><span>dpi</span><input type="number" id="pD" value="300" min="1" inputmode="numeric"></label>
-        </div>
-        <div class="wynik" id="pOut" style="margin-top:var(--o-4)">–</div>
-        <p class="male" id="pOut2"></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ 4. Tabela rozmiarów ============ -->
-<section class="sekcja" id="rozm" role="tabpanel" aria-labelledby="tab-rozm" hidden>
-  <h2>Tabela rozmiarów</h2>
-  <p class="male wstep">Wpisz wymiary rozmiaru bazowego i skoki między rozmiarami. Narzędzie nie zakłada żadnej normy, liczy tylko z twoich liczb.</p>
-  <div class="card">
-    <div class="pola">
-      <label class="pole"><span>Nazwa tabeli lub projektu</span><input type="text" id="szName" placeholder="np. Sukienka dyplomowa, rozmiary"></label>
-      <label class="pole"><span>Zacznij od przykładu</span><select id="szPreset">
-        <option value="">Wybierz przykład…</option>
-        <option value="damskie">Przykład: damskie 34–46 (baza 38)</option>
-        <option value="litery">Przykład: XS–XL (baza M)</option>
-        <option value="dzieciece">Przykład: dziecięce 104–140 (baza 122)</option></select></label>
-      <label class="pole"><span>Rozmiary</span><input type="text" id="szList" value="XS, S, M, L, XL">po przecinku, średniku albo spacji</label>
-      <label class="pole"><span>Rozmiar bazowy</span><select id="szBase"></select></label>
-      <label class="pole"><span>Jednostka</span><select id="szUnit"><option>cm</option><option>mm</option><option>cale</option></select></label>
-    </div>
-    <div class="uwaga"><b>Przykład.</b> Wartości i skoki są tylko punktem wyjścia. Sprawdź je z normą (np. PN) albo z prowadzącą i wpisz własne.</div>
-    <div class="przewin">
-      <table id="szIn">
-        <thead><tr><th>Wymiar</th><th>Rozmiar bazowy</th><th>Skok w dół</th><th>Skok w górę</th><th><span class="sr">Usuń</span></th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <div class="przyciski">
-      <button class="btn alt mala" id="szAdd" type="button">Dodaj wymiar</button>
-      <button class="btn alt mala" id="szReset" type="button">Przywróć domyślne wiersze</button>
-      <label class="przelacznik"><input type="checkbox" id="szHalf">Pokaż ½ obwodów</label>
-    </div>
-  </div>
-  <div class="card" style="margin-top:var(--o-5)">
-    <h3>Wynik</h3>
-    <div class="przewin"><table id="sizeOut"></table></div>
-    <p class="male" style="margin-top:var(--o-3)">Stuknij dwa razy komórkę, żeby wpisać własną wartość. Nadpisane liczby są zapisane kursywą.</p>
-    <div class="przyciski">
-      <button class="btn" id="szCsv" type="button">Pobierz CSV</button>
-      <button class="btn alt" id="szCopy" type="button">Kopiuj tabelę</button>
-      <button class="btn alt" id="szPdf" type="button">Drukuj lub zapisz PDF</button>
-      <button class="btn cichy mala" id="szClearOver" type="button" hidden>Wyczyść nadpisania</button>
-    </div>
-    <p class="male">PDF: w oknie drukowania wybierz Opcje, a potem Zapisz w Plikach. Po „Kopiuj tabelę” tabelę wkleisz do Notatek, Numbers i Pages.</p>
-  </div>
-</section>
-
-<!-- ============ 5. Zestawienie kolekcji ============ -->
-<section class="sekcja" id="kol" role="tabpanel" aria-labelledby="tab-kol" hidden>
-  <h2>Zestawienie kolekcji</h2>
-  <p class="male wstep">Dodaj rysunki i podpisz każdy z nich. Powstanie plansza kolekcji do pobrania jako PNG albo PDF.</p>
-  <div class="uklad kol-uklad">
-    <div class="card kol-ustaw">
-      <label class="drop" id="kolDrop"><span data-napis>Stuknij, przeciągnij z Plików lub Zdjęć albo wklej (⌘V)</span><small>Rysunki PNG lub JPG, możesz wybrać kilka naraz</small>
-        <input type="file" id="kolFile" accept="image/*" multiple></label>
-      <div class="pola" style="margin-top:var(--o-4)">
-        <label class="pole"><span>Tytuł kolekcji</span><input type="text" id="kolTitle" placeholder="np. Kolekcja dyplomowa"></label>
-        <label class="pole"><span>Autorka</span><input type="text" id="kolAuthor" placeholder="imię i nazwisko"></label>
-        <label class="pole"><span>Sezon lub rok</span><input type="text" id="kolSeason" placeholder="np. jesień–zima 2026"></label>
-      </div>
-      <div class="grupa">
-        <span class="etykieta" id="kolBgL">Tło planszy</span>
-        <div class="seg wiele" id="kolBgSeg" role="group" aria-labelledby="kolBgL"></div>
-        <input type="color" id="kolBg" value="#FFFFFF" aria-label="Własny kolor tła planszy" hidden>
-      </div>
-      <div class="grupa">
-        <span class="etykieta" id="kolFmtL">Format</span>
-        <div class="seg" id="kolFmt" role="group" aria-labelledby="kolFmtL">
-          <button type="button" data-f="a3" aria-pressed="true">A3 poziomo</button><button type="button" data-f="a4" aria-pressed="false">A4 pionowo</button><button type="button" data-f="169" aria-pressed="false">16:9</button>
-        </div>
-      </div>
-      <div class="przyciski"><button class="btn cichy mala" id="kolClear" type="button" disabled>Wyczyść planszę</button></div>
-    </div>
-    <div class="kol-podglad">
-      <div id="kolEmpty" class="pusto"><strong>Tu pojawi się plansza</strong>Najpierw dodaj rysunki.</div>
-      <canvas class="plotno" id="kolBoard" width="1240" height="877" hidden></canvas>
-      <div class="uwaga" id="kolWarn" hidden>Na jednej planszy mieści się 15 rysunków. Usuń kilka albo zrób drugą planszę.</div>
-      <div class="przyciski">
-        <button class="btn" id="kolPng" type="button" disabled>Pobierz planszę PNG</button>
-        <button class="btn alt" id="kolPdf" type="button" disabled>Drukuj lub zapisz PDF</button>
-      </div>
-      <div class="przyciski" data-aplikacje="procreate,canva,goodnotes"></div>
-      <p class="male" id="kolRozmiar"></p>
-      <p class="male">PDF: w oknie drukowania wybierz Opcje, a potem Zapisz w Plikach.</p>
-    </div>
-    <div class="kol-lista" id="kolItems"></div>
-  </div>
-  <datalist id="kolKolory"></datalist>
-</section>
-
-<footer><span>Wszystko działa na tym urządzeniu. Pliki nigdzie nie są wysyłane.</span></footer>
-</div>
-<div id="printArea"></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script src="kolory-nazwy.js"></script>
-<script src="aplikacje.js"></script>
-<script src="swatches.js"></script>
-<script src="vendor/color-thief-3.5.0/color-thief.global.js"></script>
-<script src="wklej.js"></script>
-<script src="narzedzia-wspolne.js"></script>
-<script src="narzedzia-wzor.js"></script>
-<script src="narzedzia-paleta.js"></script>
-<script src="narzedzia-kalk.js"></script>
-<script src="narzedzia-rozm.js"></script>
-<script src="narzedzia-kol.js"></script>
-<script>if (window.NZ) NZ.start();</script>
 <script src="arkusz.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>

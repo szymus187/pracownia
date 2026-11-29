@@ -513,6 +513,28 @@ def main():
     except Exception as e:
         w.uwaga(f'nie udało się przeczytać PLIKI z sw.js: {e}')
 
+    # stare adresy „Narzędzi projektantki”: narzedzia.html przekierowuje każdą kotwicę do gospodarza (MAPA w <head>)
+    w.naglowek('Przekierowania narzedzia.html#… do gospodarzy')
+    if 'narzedzia.html' in s.sled_set:
+        tekst = open(os.path.join(KORZEN, 'narzedzia.html'), encoding='utf-8').read()
+        m = re.search(r'MAPA\s*=\s*\{(.*?)\}', tekst, re.S)
+        mapa = dict(re.findall(r"(\w+)\s*:\s*'([^']+)'", m.group(1))) if m else {}
+        oczekiwane = {'wzor', 'paleta', 'kalk', 'rozm', 'kol'}
+        if set(mapa) != oczekiwane:
+            w.blad(f'narzedzia.html: MAPA ma {sorted(mapa)}, powinna mieć {sorted(oczekiwane)}')
+        zle = 0
+        for k, cel_url in sorted(mapa.items()):
+            o = Odn('narzedzia.html', 0, 'przekierowanie', cel_url, '')
+            cel, kotwica, blad, _ = s.rozwiaz(o)
+            if blad or not cel or cel not in s.sled_set:
+                w.blad(f'narzedzia.html#{k} → {cel_url}: {blad or "strona nie istnieje w git"}'); zle += 1; continue
+            if kotwica and not s.sprawdz_kotwice(f'narzedzia.html#{k}', cel_url, cel, kotwica):
+                zle += 1
+            if f'id="{k}"' not in tekst:
+                w.blad(f'narzedzia.html: brak id="{k}" (stare kotwice i lista bez kotwicy)'); zle += 1
+        if mapa and not zle:
+            w.ok(f'{len(mapa)} starych kotwic prowadzi do zakładek gospodarzy: ' + ', '.join(f'#{k} → {v}' for k, v in sorted(mapa.items())))
+
     # kafle na stronie startowej
     w.naglowek('Kafle na stronie startowej (index.html)')
     if 'index.html' in s.sled_set:

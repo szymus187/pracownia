@@ -165,17 +165,18 @@
     if (!u) return '';
     try { const a = new URL(u, location.href); return a.origin === location.origin && /^https?:$/.test(a.protocol) ? a.href : ''; } catch (e) { return ''; }
   }
-  // pliki z dawnych „Narzędzi projektantki” (bez wznow): zakładka dobrana po nazwie pliku, narzedzia.html przekieruje do gospodarza
+  // pliki z dawnych „Narzędzi projektantki” (bez wznow): gospodarz dobrany po nazwie pliku; bez dopasowania lista pięciu
+  // narzędzi w narzedzia.html
   function zakladkaNarzedzi(nazwa) {
     const n = String(nazwa || '').toLowerCase();
-    if (/^raport-.*\.png$/.test(n)) return '#wzor';
-    if (/^paleta-/.test(n)) return '#paleta';
-    if (/^tabela-rozmiarow.*\.csv$/.test(n)) return '#rozm';
-    if (/^kolekcja-.*\.png$/.test(n)) return '#kol';
-    return '';
+    if (/^raport-.*\.png$/.test(n)) return 'generator-wzorow.html#wlasny';
+    if (/^paleta-/.test(n)) return 'kolory.html#ze-zdjecia';
+    if (/^tabela-rozmiarow.*\.csv$/.test(n)) return 'pomiary.html#tabela';
+    if (/^kolekcja-.*\.png$/.test(n)) return 'kolekcja.html#lineup-rysunki';
+    return 'narzedzia.html';
   }
   function adresNarzedzia(w) {
-    return w.narzedzie === 'narzedzia' ? 'narzedzia.html' + zakladkaNarzedzi(w.nazwa) : (w.strona || (w.narzedzie + '.html'));
+    return w.narzedzie === 'narzedzia' ? zakladkaNarzedzi(w.nazwa) : (w.strona || (w.narzedzie + '.html'));
   }
 
   /* ---------- miniatury ---------- */
