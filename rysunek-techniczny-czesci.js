@@ -490,7 +490,7 @@
     if (o.rekawDl === 'brak') return null;
     var luz = o.kroj === 'luzny';
     // rękaw wisi wzdłuż ręki sylwetki (krótki odchyla się trochę bardziej), więc na croquis ręka zostaje w środku rękawa
-    var kat = ({krotki: 6, trzyczwarte: 5, dlugi: 4.5})[o.rekawDl] + (luz ? 3 : 0) + (o.rekawRodzaj === 'dzwon' ? 1.5 : 0);
+    var kat = ({krotki: 6, trzyczwarte: 5, dlugi: 4.5})[o.rekawDl] + (luz ? 3 : 0) + (o.rekawRodzaj === 'dzwon' ? 1.5 : o.rekawRodzaj === 'biskupi' ? 2.5 : 0);
     var al = kat * Math.PI / 180, d = [Math.sin(al), Math.cos(al)], n = [Math.cos(al), -Math.sin(al)];
     var S = g.S, U = g.U, bic = luz ? 116 : 98;
     var C0 = dod(U, mn(n, bic / 2));
@@ -510,7 +510,10 @@
     // główka rękawa: z punktu ramienia dalej w linii barku, łukiem przez mięsień barku do bicepsa
     var tB = jedn(od(Eo, S)), dlG = dl(od(Bo, S));
     var t0 = luz ? jedn([g.sd[0], g.sd[1] + 0.95]) : jedn([g.sd[0], g.sd[1] + (g.zak ? 0.22 : 0.3)]);
-    function glowka() { return new Sc(S).C(dod(S, mn(t0, dlG * (luz ? 0.33 : 0.45))), od(Bo, mn(tB, dlG * 0.35)), Bo); }
+    function glowka(tK, kS) {
+      tK = tK || tB;
+      return new Sc(S).C(dod(S, mn(t0, dlG * (kS || (luz ? 0.33 : 0.45)))), od(Bo, mn(tK, dlG * 0.35)), Bo);
+    }
     var sc, linie = [];
     if (rodz === 'bufka') {
       var Sw = dod(od(S, mn(g.sd, 30)), [0, 5]);
@@ -519,8 +522,9 @@
     } else if (rodz === 'dzwon') {
       sc = glowka().przez([dod(lerp(Bo, Eo, 0.55), mn(n, -10)), Eo], tB);
     } else if (rodz === 'biskupi') {
-      var Mo = dod(dod(C0, mn(d, Lb * 0.74)), mn(n, hw + 44));
-      sc = glowka().przez([Mo, Eo], tB, [-0.2, 1]);
+      // biskupi: wąski u góry (płaska główka), coraz szerszy ku dołowi, najszerszy w bufie tuż nad mankietem
+      var Mo = dod(dod(C0, mn(d, Lb * 0.8)), mn(n, hw + 50)), tM = jedn(od(Mo, Bo));
+      sc = glowka(tM, luz ? 0.3 : 0.34).przez([Mo, Eo], tM, [-0.25, 1]);
     } else {
       sc = glowka().przez([Eo], tB);
     }
@@ -528,7 +532,7 @@
     if (rodz === 'dzwon' && !hC) { sc.Q(dod(E, mn(d, 24)), Ei); hemPk = splaszcz(new Sc(Eo).Q(dod(E, mn(d, 24)), Ei), 4)[0]; }
     else { sc.L(Ei); hemPk = [Eo, Ei]; }
     if (rodz === 'biskupi') {
-      var Mi = od(dod(C0, mn(d, Lb * 0.74)), mn(n, hw + 34));
+      var Mi = od(dod(C0, mn(d, Lb * 0.8)), mn(n, hw + 38));
       sc.przez([Mi, U], [0.2, -1], od(U, Mi));
     } else sc.L(U);
     sc.C(g.c2, g.c1, S);
@@ -539,7 +543,8 @@
     if (rodz === 'biskupi' || (rodz === 'bufka' && o.rekawDl === 'krotki')) {
       for (var i = -2; i <= 2; i++) {
         var a = dod(E, mn(n, i * hw * 0.38));
-        linie.push({k: 'falda', pk: [dod(a, mn(d, 4)), od(a, mn(d, 44 + (i % 2 ? 0 : 14)))]});
+        // marszczenia rozchodzą się wachlarzem od ściągniętego brzegu w szerszą bufę
+        linie.push({k: 'falda', pk: [dod(a, mn(d, 4)), dod(od(a, mn(d, 46 + (i % 2 ? 0 : 16))), mn(n, i * (rodz === 'biskupi' ? 10 : 6)))]});
       }
       if (!hC && rodz === 'biskupi') linie.push({k: 'steb', pk: przedluz([od(Eo, mn(d, 16)), od(Ei, mn(d, 16))], 14)});
     }
