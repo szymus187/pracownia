@@ -84,9 +84,9 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       <div class="card">
         <h3>Centymetry, milimetry, cale</h3>
         <div class="pola trzy">
-          <label class="pole"><span>cm</span><input type="text" inputmode="decimal" id="dlCm" value="1,5" autocomplete="off"></label>
-          <label class="pole"><span>mm</span><input type="text" inputmode="decimal" id="dlMm" autocomplete="off"></label>
-          <label class="pole"><span>cale</span><input type="text" id="dlIn" autocomplete="off" placeholder="1 5/8"></label>
+          <label class="pole"><span>cm</span><input type="text" inputmode="decimal" id="dlCm" value="1,5"></label>
+          <label class="pole"><span>mm</span><input type="text" inputmode="decimal" id="dlMm"></label>
+          <label class="pole"><span>cale</span><input type="text" id="dlIn" placeholder="1 5/8"></label>
         </div>
         <p class="blad-pola" id="dlBlad" aria-live="polite"></p>
         <p class="male">Cale możesz wpisać ułamkiem: 5/8, 1 3/4, 2-1/2 albo dziesiętnie: 1,625.</p>
@@ -130,9 +130,9 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       <div class="card">
         <h3>Dobierz po wymiarach ciała</h3>
         <div class="pola trzy">
-          <label class="pole"><span>Biust</span><input type="text" inputmode="decimal" id="rzBiust" placeholder="cm" autocomplete="off"></label>
-          <label class="pole"><span>Talia</span><input type="text" inputmode="decimal" id="rzTalia" placeholder="cm" autocomplete="off"></label>
-          <label class="pole"><span>Biodra</span><input type="text" inputmode="decimal" id="rzBiodra" placeholder="cm" autocomplete="off"></label>
+          <label class="pole"><span>Biust</span><input type="text" inputmode="decimal" id="rzBiust" placeholder="cm"></label>
+          <label class="pole"><span>Talia</span><input type="text" inputmode="decimal" id="rzTalia" placeholder="cm"></label>
+          <label class="pole"><span>Biodra</span><input type="text" inputmode="decimal" id="rzBiodra" placeholder="cm"></label>
         </div>
         <div class="wyniki" id="rzDobor"></div>
         <p class="male">Góra (bluzka, sukienka, żakiet) po biuście, dół (spódnica, spodnie) po biodrach. Gdy wymiar wypada między rozmiarami, wybierz większy i zwęź.</p>
@@ -172,7 +172,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       <div class="card">
         <h3>Dobierz po długości stopy</h3>
         <div class="pola dwa">
-          <label class="pole"><span>Długość stopy</span><input type="text" inputmode="decimal" id="btStopa" placeholder="cm" autocomplete="off">od pięty do najdłuższego palca</label>
+          <label class="pole"><span>Długość stopy</span><input type="text" inputmode="decimal" id="btStopa" placeholder="cm">od pięty do najdłuższego palca</label>
         </div>
         <div class="wyniki" id="btDobor"></div>
         <p class="male">Mierz wieczorem, stojąc, obie stopy. Liczy się dłuższa. Gdy wypadasz między rozmiarami, weź większy.</p>
@@ -193,16 +193,16 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       <div class="card">
         <h3>Gramatura</h3>
         <div class="pola dwa">
-          <label class="pole"><span>g/m²</span><input type="text" inputmode="decimal" id="grGsm" value="200" autocomplete="off"></label>
-          <label class="pole"><span>oz/yd²</span><input type="text" inputmode="decimal" id="grOz" autocomplete="off"></label>
+          <label class="pole"><span>g/m²</span><input type="text" inputmode="decimal" id="grGsm" value="200"></label>
+          <label class="pole"><span>oz/yd²</span><input type="text" inputmode="decimal" id="grOz"></label>
         </div>
         <div class="wyniki"><div class="wiersz-wyniku"><span class="maly-wynik" id="grWynik"></span><button class="btn cichy mala" data-kopiuj="grKop">Kopiuj</button><span class="opis">Denim „12 oz” to 12 oz/yd², czyli ok. 407 g/m².</span></div></div>
       </div>
       <div class="card">
         <h3>Szerokość belki</h3>
         <div class="pola dwa">
-          <label class="pole"><span>cm</span><input type="text" inputmode="decimal" id="szCm" value="150" autocomplete="off"></label>
-          <label class="pole"><span>cale</span><input type="text" id="szIn" autocomplete="off"></label>
+          <label class="pole"><span>cm</span><input type="text" inputmode="decimal" id="szCm" value="150"></label>
+          <label class="pole"><span>cale</span><input type="text" id="szIn"></label>
         </div>
         <div class="grupa">
           <span id="szGotL">Typowe szerokości</span>
@@ -213,8 +213,8 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       <div class="card">
         <h3>Metry i jardy</h3>
         <div class="pola dwa">
-          <label class="pole"><span>metry</span><input type="text" inputmode="decimal" id="mjM" value="2" autocomplete="off"></label>
-          <label class="pole"><span>jardy</span><input type="text" id="mjJd" autocomplete="off"></label>
+          <label class="pole"><span>metry</span><input type="text" inputmode="decimal" id="mjM" value="2"></label>
+          <label class="pole"><span>jardy</span><input type="text" id="mjJd"></label>
         </div>
         <div class="wyniki"><div class="wiersz-wyniku"><span class="maly-wynik" id="mjWynik"></span><button class="btn cichy mala" data-kopiuj="mjKop">Kopiuj</button><span class="opis" id="mjOpis"></span></div></div>
       </div>
@@ -223,10 +223,10 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       <div class="card">
         <h3>Ile kupić przy innej szerokości belki</h3>
         <div class="pola">
-          <label class="pole"><span>Ilość z wykroju</span><input type="text" id="izIlosc" value="2 1/4" autocomplete="off"></label>
+          <label class="pole"><span>Ilość z wykroju</span><input type="text" id="izIlosc" value="2 1/4"></label>
           <label class="pole"><span>Jednostka</span><select id="izJedn"><option value="jd">jardy</option><option value="m">metry</option></select></label>
-          <label class="pole"><span id="izOdL">Szerokość z wykroju, cale</span><input type="text" id="izOd" value="45" autocomplete="off"></label>
-          <label class="pole"><span id="izDoL">Twoja belka, cm</span><input type="text" id="izDo" value="150" autocomplete="off"></label>
+          <label class="pole"><span id="izOdL">Szerokość z wykroju, cale</span><input type="text" id="izOd" value="45"></label>
+          <label class="pole"><span id="izDoL">Twoja belka, cm</span><input type="text" id="izDo" value="150"></label>
           <label class="pole"><span>Jednostki szerokości</span><select id="izSzJedn"><option value="mix">cale i cm</option><option value="cm">cm i cm</option><option value="in">cale i cale</option></select></label>
         </div>
         <div class="wyniki" id="izWyniki"></div>
@@ -257,7 +257,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       <div class="card">
         <h3>Grubość nici</h3>
         <div class="pola dwa">
-          <label class="pole"><span>Wartość</span><input type="text" inputmode="decimal" id="ncWartosc" value="30" autocomplete="off"></label>
+          <label class="pole"><span>Wartość</span><input type="text" inputmode="decimal" id="ncWartosc" value="30"></label>
           <label class="pole"><span>Jednostka</span><select id="ncJedn">
             <option value="tex">tex (g na 1000 m)</option><option value="nm">Nm (m w 1 g)</option><option value="dtex">dtex (g na 10 000 m)</option><option value="den">denier (g na 9000 m)</option><option value="ticket">numer na szpulce (ticket)</option>
           </select></label>
@@ -286,8 +286,8 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       <div class="card">
         <h3>Linie i milimetry</h3>
         <div class="pola dwa">
-          <label class="pole"><span>linie (L)</span><input type="text" inputmode="decimal" id="gzL" value="24" autocomplete="off"></label>
-          <label class="pole"><span>mm</span><input type="text" inputmode="decimal" id="gzMm" autocomplete="off"></label>
+          <label class="pole"><span>linie (L)</span><input type="text" inputmode="decimal" id="gzL" value="24"></label>
+          <label class="pole"><span>mm</span><input type="text" inputmode="decimal" id="gzMm"></label>
         </div>
         <div class="wyniki"><div class="wiersz-wyniku"><span class="wynik" id="gzWynik"></span><button class="btn cichy mala" data-kopiuj="gzKop">Kopiuj</button><span class="opis" id="gzOpis"></span></div></div>
         <p class="male">1 linia (ligne) to 1/40 cala, czyli 0,635 mm. Guzik 40 L ma 1 cal średnicy.</p>
@@ -295,8 +295,8 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       <div class="card">
         <h3>Długość dziurki</h3>
         <div class="pola dwa">
-          <label class="pole"><span>Średnica guzika</span><input type="text" inputmode="decimal" id="dzSr" value="15" autocomplete="off">mm</label>
-          <label class="pole"><span>Grubość guzika</span><input type="text" inputmode="decimal" id="dzGr" value="3" autocomplete="off">mm</label>
+          <label class="pole"><span>Średnica guzika</span><input type="text" inputmode="decimal" id="dzSr" value="15">mm</label>
+          <label class="pole"><span>Grubość guzika</span><input type="text" inputmode="decimal" id="dzGr" value="3">mm</label>
         </div>
         <label class="przelacznik"><input type="checkbox" id="dzWyp"> Guzik wypukły albo gruba tkanina (+3 mm)</label>
         <div class="wyniki"><div class="wiersz-wyniku"><span class="wynik" id="dzWynik"></span><button class="btn cichy mala" data-kopiuj="dzKop">Kopiuj</button><span class="opis">Średnica + grubość guzika. Zrób próbną dziurkę na skrawku z flizeliną.</span></div></div>
@@ -317,7 +317,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       <div class="card">
         <h3>Dobierz długość zamka</h3>
         <div class="pola dwa">
-          <label class="pole"><span>Długość rozcięcia</span><input type="text" inputmode="decimal" id="zmRoz" value="20" autocomplete="off">cm, od linii szwu do dołu</label>
+          <label class="pole"><span>Długość rozcięcia</span><input type="text" inputmode="decimal" id="zmRoz" value="20">cm, od linii szwu do dołu</label>
         </div>
         <div class="grupa">
           <span id="zmTypL">Rodzaj</span>
@@ -331,8 +331,8 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       <div class="card">
         <h3>Długość w calach</h3>
         <div class="pola dwa">
-          <label class="pole"><span>cale</span><input type="text" id="zcIn" value="22" autocomplete="off"></label>
-          <label class="pole"><span>cm</span><input type="text" inputmode="decimal" id="zcCm" autocomplete="off"></label>
+          <label class="pole"><span>cale</span><input type="text" id="zcIn" value="22"></label>
+          <label class="pole"><span>cm</span><input type="text" inputmode="decimal" id="zcCm"></label>
         </div>
         <div class="wyniki"><div class="wiersz-wyniku"><span class="maly-wynik" id="zcWynik"></span><button class="btn cichy mala" data-kopiuj="zcKop">Kopiuj</button></div></div>
       </div>

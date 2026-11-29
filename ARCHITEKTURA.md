@@ -211,7 +211,7 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
 
 - `wyslijPlik(blob, nazwa, meta?) → Promise<'udostepniono'|'anulowano'|'pobrano'>`.
   - Synchronicznie, przed pierwszym `await`: robi `File`, sprawdza `navigator.canShare({files})` i woła `navigator.share`. Gdy udostępniać nie można, pobiera plik przez `<a download>`.
-  - Pobieranie (`pobierz`, wewnętrzne): link dostaje kopię pliku z typem `application/octet-stream` i nazwą z rozszerzeniem. Safari na iPadzie otwiera PDF z prawdziwym typem w tej samej karcie i strona narzędzia znika, a octet-stream pyta o pobranie. Adres bloba żyje 60 s (po 4 s karta wracająca z innej aplikacji pokazywała „WebKitBlobResource”). `navigator.share` dostaje plik z oryginalnym typem.
+  - Pobieranie (`pobierz`, wewnętrzne): link dostaje kopię pliku z typem `application/octet-stream` i nazwą z rozszerzeniem. Safari na iPadzie otwiera PDF z prawdziwym typem w tej samej karcie i strona narzędzia znika, a octet-stream pyta o pobranie. Adres bloba żyje 60 s (po 4 s karta wracająca z innej aplikacji pokazywała „WebKitBlobResource”). `navigator.share` dostaje plik z oryginalnym typem. Zapasowe pobrania bez `aplikacje.js` (`FS.pobierz` w `formy-fs.js`, `pobierz` w `formy.html` i `wycena.html`, `saveBlob` w `narzedzia-wspolne.js`, pobieranie plik po pliku w `portfolio.html`) robią to samo.
   - Potem, nie czekając: `zapiszDoTeczki(blob, nazwa, meta)`.
   - `AbortError` z `share` daje `'anulowano'`. Każdy inny błąd (np. `NotAllowedError`, gdy minął gest) kończy się zwykłym pobraniem i wynikiem `'pobrano'`.
   - Przy wyniku innym niż `'anulowano'` dolicza punkty (`nalicz(meta)`, dociąga `postepy.js`, jeśli strona go nie ma).
@@ -328,7 +328,7 @@ Kto używa: `kolory.html`, `kolekcja.html`, `moodboard.html` (przyciski „Wyśl
 
 - `swatchesBlob(nazwa, hexy) → Blob` (`application/zip`): ZIP z jednym `Swatches.json`, **dokładnie 30 pól** (nadmiar ucięty, brak dopełniony `null`), HSB 0–1. Format sprawdzony importem w Procreate. Procreate nie czyta nazw kolorów.
 - `aseBlob([{hex, nazwa}]) → Blob`: ASE 1.0 (Affinity, Adobe), RGB, bez grup. **Procreate .ase nie importuje** (sprawdzone na iPadzie 5.4.15: „Nowa z pliku” ma .ase wyszarzone), więc ASE jest tylko dla Affinity.
-- `uwagaLimitu(hexy) → string`: `„Paleta ma N kolorów, Procreate przyjmie pierwsze 30. Wszystkie są w palecie do Affinity.”` albo `''`, gdy kolorów jest najwyżej 30. `swatchesBlob` nadal tnie do 30 po cichu, więc strona dopisuje ten tekst do toastu po wysyłce `.swatches` (kolory, kolekcja, moodboard, narzędzia). `generator-wzorow.html` ma własne `.slice(0, 30)` bez ostrzeżenia.
+- `uwagaLimitu(hexy) → string`: `„Paleta ma N kolorów, Procreate przyjmie pierwsze 30. Wszystkie są w palecie do Affinity.”` albo `''`, gdy kolorów jest najwyżej 30. `swatchesBlob` nadal tnie do 30 po cichu, więc strona dopisuje ten tekst do toastu po wysyłce `.swatches` (kolory, kolekcja, moodboard, narzędzia).  `generator-wzorow.html` tnie do 30 sam, ale ostrzega tym samym tekstem.
 - `zipStore([{nazwa, dane:Uint8Array}]) → Uint8Array`: ZIP STORE, stała data DOS (plik powtarzalny), flaga UTF-8 dla nazw spoza ASCII.
 - `swatchesBajty`, `swatchesJson`, `aseBajty`, `crc32(Uint8Array)`, `hexNaRgb`, `hexNaHsb`, `SLOTY = 30`.
 
@@ -354,7 +354,7 @@ Kto używa: `generator-sylwetki.html`, `skan.html`.
 
 ### 4.5a `png-dpi.js`: `window.PngDpi` (PNG z rozdzielczością)
 
-Kto używa: `ilustracja-rysunki.js` (`arkuszPNG`, 300 dpi). `PngDpi.pngZDpi(blob, dpi) → Promise<Blob>` wstawia chunk `pHYs` zaraz po `IHDR` (usuwa istniejący), nic poza tym nie zmienia. Trzy własne kopie tej samej funkcji siedzą jeszcze w `generator-sylwetki.html` (`pngWithDpi`), `rysunek-techniczny.html` (chunk `pHYs` przy eksporcie) i `skan.html` (`zDpi`); do scalenia z tym modułem.
+Kto używa: `ilustracja-rysunki.js` (`arkuszPNG`), `generator-sylwetki.html`, `rysunek-techniczny.html` (PNG i karta PNG) i `skan.html` (300 dpi). `PngDpi.pngZDpi(blob, dpi) → Promise<Blob>` wstawia chunk `pHYs` zaraz po `IHDR` (usuwa istniejący) i wycina metadane `eXIf`, `tEXt`, `iTXt`, `zTXt`, `tIME`: WebKit dopisuje `eXIf` do PNG z płótna, a PNG z Pracowni ma być bez EXIF i tekstów. Reszta pliku bez zmian. Własnych kopii tej funkcji nie ma, nowe narzędzie ładuje `<script src="png-dpi.js">`.
 
 ### 4.6 `wklej.js` — `window.Wklej` (wklejanie obrazów, np. z Procreate)
 
@@ -680,7 +680,7 @@ Testy na komputerze (Chromium, WebKit z Playwright) nie odtwarzają tych zachowa
 13. **Gesty.** Płótna do rysowania mają `touch-action:none` i Pointer Events z `setPointerCapture`. Systemowy zoom blokuje się przez `gesturestart`/`gesturechange` z `preventDefault`. Podwójne dotknięcie liczy się ręcznie (`dblclick` z dotyku nie zawsze przychodzi).
 14. **PDF z polskimi literami bez osadzania fontu:** Helvetica Type1 z własnym `/Differences`. Dziś są trzy niezgodne wersje (rozdział 8). Metki tego nie potrzebują: każdy napis idzie do PDF jako kontury liter z `metki-kroje.js`.
 15. **Bez danych osobowych w metadanych** PDF, ZIP i PSD: ustaw `Title`, `Creator` i `Producer` jawnie, bez `Author` (wyjątek: Portfolio, gdzie autorem jest to, co wpisze użytkowniczka).
-16. **`autocomplete="off"` czyści pole po Wstecz.** WebKit traktuje pole tekstowe z `autocomplete="off"` i pustym atrybutem `value` (oraz każde pole liczbowe z `off`) jak wrażliwe: po powrocie z pamięci stron zeruje je zadaniem kolejkowanym już po `pageshow`, choć stan w JS zostaje. Metki nie używają `off`, a `pageshow` (także `persisted`) przepisuje pola ze stanu dwa razy (od razu i po `setTimeout`). Inne narzędzia z `autocomplete="off"` mają ten sam problem.
+16. **`autocomplete="off"` czyści pole po Wstecz.** WebKit traktuje pole tekstowe z `autocomplete="off"` i pustym atrybutem `value` (oraz każde pole liczbowe z `off`) jak wrażliwe: po powrocie z pamięci stron zeruje je zadaniem kolejkowanym już po `pageshow`, choć stan w JS zostaje. Metki nie używają `off`, a `pageshow` (także `persisted`) przepisuje pola ze stanu dwa razy (od razu i po `setTimeout`). Dlatego żadna strona nie ustawia `autocomplete="off"` na polach (poza chwilowym polem tekstowym `Arkusz.zapytaj`, które znika razem z oknem); nowe pole też go nie dostaje.
 17. **Klawiatura ekranowa nie zmienia układu.** `dvh` i `innerHeight` o niej nie wiedzą, widać ją tylko w `visualViewport.height`. Metki poziomo chowają nad podglądem pasek rodzajów i widoków i skracają płótno do widocznej części, tylko przy `resize`, nie przy przewijaniu.
 18. **Płótno w skali 1:1** musi mieć `max-width:none`: ogólne `canvas{max-width:100%}` ściska je do szerokości okna (i to tylko w poziomie, bo wysokość jest ustawiona).
 

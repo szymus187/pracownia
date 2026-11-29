@@ -748,7 +748,7 @@ function budujKolory() {
     const nazwa = ['Tło', 'Kolor 2', 'Kolor 3'][i];
     const row = el('div', 'kolor-wiersz');
     row.innerHTML = `<input type="color" aria-label="Kolor: ${nazwa}"><span>${nazwa}</span>` +
-      `<input type="text" class="hex" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="7" aria-label="HEX: ${nazwa}">`;
+      `<input type="text" class="hex" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="7" aria-label="HEX: ${nazwa}">`;
     const kol = row.querySelector('[type=color]'), hx = row.querySelector('.hex');
     kol.value = c; hx.value = c.toUpperCase();
     kol.addEventListener('input', () => { hx.value = kol.value.toUpperCase(); hx.removeAttribute('aria-invalid'); ustawKolor(i, kol.value.toLowerCase()); });
@@ -830,7 +830,7 @@ function budujParametry() {
         b.onclick = () => { ustawSeg(seg, v); ustawPar(d.id, v); }; seg.appendChild(b); });
       ustawSeg(seg, q[d.id]); w.appendChild(seg); box.appendChild(w);
     } else if (d.typ === 'sett') {
-      const lab = el('label', 'pole', '<span></span><input type="text" class="sett" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="np. K4 R24 K24 Y4">');
+      const lab = el('label', 'pole', '<span></span><input type="text" class="sett" autocapitalize="characters" spellcheck="false" placeholder="np. K4 R24 K24 Y4">');
       lab.firstChild.textContent = d.nazwa;
       const inp = lab.querySelector('input'); inp.value = q.sett;
       const info = el('p', 'male'), blad = el('p', 'blad-tekst');
@@ -988,9 +988,9 @@ function nazwaPliku(pre, ext, rozm) {
 // napis przycisku z data-wyslij: „Wyślij …” albo „Pobierz …”, gdy nie ma arkusza udostępniania
 function napis(b, t) { b.textContent = t; if (window.Aplikacje && Aplikacje.etykiety) Aplikacje.etykiety(b); }
 // plik jest gotowy przed dotknięciem: wyslijPlik woła share() synchronicznie, przed swoim pierwszym await
-function wyslijGotowy(blob, name, co, meta) {
+function wyslijGotowy(blob, name, co, meta, uwaga) {
   if (!window.Aplikacje || !Aplikacje.wyslijPlik) return;
-  Aplikacje.wyslijPlik(blob, name, meta || teczkaMeta()).then(w => { const t = Aplikacje.komunikat(w, co); if (t) toast(t); });
+  Aplikacje.wyslijPlik(blob, name, meta || teczkaMeta()).then(w => { const t = Aplikacje.komunikat(w, co); if (t) toast(uwaga || t); });
 }
 function opisEksportu() {
   const n = st.rozmiar, [w, h] = W.wymiar(st.k, par());
@@ -1145,11 +1145,12 @@ function hsb(hex) {
   return { hue: +h.toFixed(6), saturation: mx ? +(d / mx).toFixed(6) : 0, brightness: +mx.toFixed(6), alpha: 1, colorSpace: 0 };
 }
 $('swatches').onclick = () => {
-  const cols = [...new Set(kolory().concat(...st.palety))].slice(0, 30);
+  const wszystkie = [...new Set(kolory().concat(...st.palety))], cols = wszystkie.slice(0, 30);
+  const uwaga = window.Swatches ? Swatches.uwagaLimitu(wszystkie) : '';
   // swatches.js: ten sam format co w Harmoniach (dokładnie 30 pól, inaczej Procreate pliku nie przyjmie)
   const plikSw = window.Swatches ? Swatches.swatchesBlob('Pracownia: ' + W.P[st.k].nazwa, cols)
     : zip('Swatches.json', new TextEncoder().encode(JSON.stringify([{ name: 'Pracownia: ' + W.P[st.k].nazwa, swatches: cols.map(hsb).concat(Array(30).fill(null)).slice(0, 30) }])));
-  wyslijGotowy(plikSw, `paleta-${st.k}.swatches`, 'paletę do Procreate');
+  wyslijGotowy(plikSw, `paleta-${st.k}.swatches`, 'paletę do Procreate', null, uwaga);
 };
 
 // link do wzoru: ten sam adres trafia do Teczki jako „Otwórz ponownie”

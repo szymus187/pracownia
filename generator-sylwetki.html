@@ -218,7 +218,7 @@ body{min-height:100dvh}
           <button class="btn cichy mala" id="reset" type="button">Przywróć domyślne proporcje</button>
         </div>
         <form class="ulub-form" id="ulub-form" hidden>
-          <input type="text" id="ulub-nazwa" maxlength="24" placeholder="Nazwa, np. Kolekcja zima" aria-label="Nazwa ulubionych proporcji" autocomplete="off">
+          <input type="text" id="ulub-nazwa" maxlength="24" placeholder="Nazwa, np. Kolekcja zima" aria-label="Nazwa ulubionych proporcji">
           <button class="btn alt mala" type="submit">Zapisz</button>
           <button class="btn cichy mala" type="button" id="ulub-anuluj">Anuluj</button>
         </form>
@@ -560,6 +560,7 @@ body{min-height:100dvh}
 <script src="pomiary-store.js"></script>
 <script src="aplikacje.js"></script>
 <script src="psd.js"></script>
+<script src="png-dpi.js"></script>
 <script>
 (function () {
   'use strict';
@@ -805,7 +806,7 @@ body{min-height:100dvh}
   measBox.innerHTML = MEAS.map(function (m) {
     var v = meas[m.k] ? String(meas[m.k] / 10).replace('.', ',') : '';
     return '<label class="pole"><span>' + m.name + '</span><input type="text" inputmode="decimal" id="m-' + m.k + '" data-m="' + m.k +
-      '" value="' + v + '" placeholder="' + String(REF[m.k] / 10).replace('.', ',') + '" autocomplete="off">' + (m.info ? '<small>' + m.info + '</small>' : '') + '</label>';
+      '" value="' + v + '" placeholder="' + String(REF[m.k] / 10).replace('.', ',') + '">' + (m.info ? '<small>' + m.info + '</small>' : '') + '</label>';
   }).join('');
   function fromMeasurements(m) {
     var out = {}, notes = [];
@@ -879,30 +880,7 @@ body{min-height:100dvh}
   }
 
   /* ---------- PNG: render, 300 dpi, cache ---------- */
-  var CRC_T = (function () {
-    var t = new Uint32Array(256);
-    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
-    return t;
-  })();
-  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-  function pngWithDpi(blob, dpi) {
-    return blob.arrayBuffer().then(function (buf) {
-      var src = new Uint8Array(buf), dv = new DataView(buf), ppu = Math.round(dpi / 0.0254);
-      var chunk = new Uint8Array(21), cv = new DataView(chunk.buffer);
-      cv.setUint32(0, 9); chunk.set([0x70, 0x48, 0x59, 0x73], 4); // "pHYs"
-      cv.setUint32(8, ppu); cv.setUint32(12, ppu); chunk[16] = 1;
-      cv.setUint32(17, crc32(chunk.subarray(4, 17)));
-      // usuń istniejący pHYs (gdyby przeglądarka go dodała), nowy wstaw zaraz po IHDR
-      var parts = [src.subarray(0, 33), chunk], pos = 33;
-      while (pos + 8 <= src.length) {
-        var len = dv.getUint32(pos), type = String.fromCharCode(src[pos + 4], src[pos + 5], src[pos + 6], src[pos + 7]);
-        if (type !== 'pHYs') parts.push(src.subarray(pos, pos + 12 + len));
-        pos += 12 + len;
-        if (type === 'IEND') break;
-      }
-      return new Blob(parts, { type: 'image/png' });
-    });
-  }
+  /* DPI i czyszczenie metadanych: wspólny png-dpi.js */
   function makePng() {
     var svg = svgText(true);
     var m = /viewBox="0 0 (\d+) (\d+)"/.exec(svg), W = +m[1], H = +m[2];
@@ -919,7 +897,7 @@ body{min-height:100dvh}
       };
       img.onerror = function () { reject(new Error('Nie udało się narysować sylwetki. Spróbuj jeszcze raz.')); };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
-    }).then(function (b) { return pngWithDpi(b, 300); });
+    }).then(function (b) { return PngDpi.pngZDpi(b, 300); });
   }
   var cache = null, warmT = 0, warming = null;
   function exportKey() { return JSON.stringify([opts(true), st.zestaw]); }

@@ -29,9 +29,10 @@
   const liczba = (x, miejsc) => { const m = Math.pow(10, miejsc); return String(Math.round(x * m) / m).replace('.', ','); };
 
   function saveBlob(blob, name) {
-    const u = URL.createObjectURL(blob), a = document.createElement('a');
+    // kopia z typem octet-stream: Safari na iPadzie otwiera PDF z prawdziwym typem w tej samej karcie (jak Aplikacje.pobierz)
+    const u = URL.createObjectURL(new Blob([blob], { type: 'application/octet-stream' })), a = document.createElement('a');
     a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(u), 30000);
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
   }
   /* Wysłanie pliku. Blob MUSI być gotowy przed dotknięciem (Safari: share() tylko w oknie aktywacji).
      Kanał: Aplikacje.wyslijPlik (arkusz udostępniania, inaczej pobranie; plik trafia do Teczki i daje punkty
