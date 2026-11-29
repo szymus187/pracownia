@@ -5,9 +5,10 @@
 //
 // API (window.Pakiet):
 //   manifest({siec})        → Promise<{lista, zSieci, kiedy}>  świeży manifest; bez sieci ostatni zapamiętany
-//   noweWersje()            → Promise<number>  ile pozycji ma nowszą wersję niż pobrana (albo nową pozycję od ostatniej wizyty)
+//   noweWersje()            → Promise<number>  ile pobranych plików ma nowszą wersję (= podsumowanie().doAktualizacji)
 //   noweWersjeTeraz()       → number           to samo bez sieci, z zapamiętanego manifestu (synchronicznie)
-//   czyAktualizacja(poz)    → bool             wersja nowsza niż pobrana; gdy nic nie pobrano: wersja > 1
+//   podsumowanie(lista?)    → {wszystkie, pobrane, doAktualizacji}  z podanej listy albo z zapamiętanego manifestu
+//   czyAktualizacja(poz)    → bool             wersja nowsza niż pobrana; pliku, którego nikt nie pobrał, nie aktualizujemy
 //   czyNowa(poz)            → bool             pozycja dodana po ostatniej wizycie w Pakiecie
 //   pobrana(id)             → number           pobrana wersja (0 = jeszcze nie)
 //   zapiszPobranie(id, w)   zapamiętuje „pobrano wersję w”
@@ -43,14 +44,23 @@
   function czyAktualizacja(poz, s) {
     if (!poz || !poz.plik || !(poz.wersja > 0)) return false;
     const p = Number(((s || stan()).pobrane || {})[poz.id]) || 0;
-    return p ? poz.wersja > p : poz.wersja > 1;
+    return p > 0 && poz.wersja > p;
   }
   function czyNowa(poz, s) {
     s = s || stan();
     // przy pierwszej wizycie nic nie jest „nowe”
     return !!(poz && poz.plik && s.znane.length && s.znane.indexOf(poz.id) < 0 && !s.pobrane[poz.id]);
   }
-  const liczNowe = (lista, s) => (lista || []).filter((p) => czyAktualizacja(p, s) || czyNowa(p, s)).length;
+  function podsumowanie(lista, s) {
+    s = s || stan();
+    const pliki = (Array.isArray(lista) ? lista : Array.isArray(s.manifest) ? s.manifest : []).filter((p) => p && p.id && p.plik);
+    return {
+      wszystkie: pliki.length,
+      pobrane: pliki.filter((p) => Number(s.pobrane[p.id]) > 0).length,
+      doAktualizacji: pliki.filter((p) => czyAktualizacja(p, s)).length,
+    };
+  }
+  const liczNowe = (lista, s) => podsumowanie(lista || [], s).doAktualizacji;
 
   // Pamięć offline (sw.js) trzyma odpowiedzi po pełnym adresie, więc manifest dostaje znacznik czasu
   // co 5 minut: świeży po aktualizacji, a bez sieci zostaje kopia z localStorage.
@@ -77,5 +87,5 @@
   }
   function noweWersjeTeraz() { const s = stan(); return liczNowe(s.manifest, s); }
 
-  window.Pakiet = { KLUCZ, ADRES, stan, manifest, noweWersje, noweWersjeTeraz, czyAktualizacja, czyNowa, pobrana, zapiszPobranie, zapiszZnane };
+  window.Pakiet = { KLUCZ, ADRES, stan, manifest, noweWersje, noweWersjeTeraz, podsumowanie, czyAktualizacja, czyNowa, pobrana, zapiszPobranie, zapiszZnane };
 })();
