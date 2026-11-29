@@ -15,63 +15,163 @@
 <link rel="stylesheet" href="pracownia.css">
 <style>
 /* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
-.wybor-kolekcji{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:end}
-.wybor-kolekcji .pole{flex:1 1 240px}
+#tLineup [hidden],.dane-kolekcji[hidden],#kolRamka:has(> canvas[hidden]){display:none!important}
+/* tryb lineupu: klasa .rysunki na #tLineup */
+#tLineup.rysunki .tryb-looki,#tLineup:not(.rysunki) .tryb-rysunki{display:none!important}
+
+/* rząd pod paskiem: paleta, „Zmień dane kolekcji”, zakładki; pod nim różowa linia */
+.kol-gora{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2) var(--o-4);margin:0 0 var(--o-4);border-bottom:var(--linia) solid var(--roz-linia)}
+.kol-gora>.tabs{flex:none;margin:0 0 0 auto;border-bottom:0;flex-wrap:nowrap}
+.kol-probki{display:flex;flex:none;padding-left:var(--linia)}
+.kol-probki:empty{display:none}
+.kol-probki i{width:18px;height:32px;margin-left:calc(-1 * var(--linia));border:var(--linia) solid var(--nitka-mocna)}
+.kol-nazwa{display:none;flex:0 1 auto;min-width:0;margin:0;font:700 var(--t-m)/1.2 var(--bezszeryf);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:999px){
+  .kol-nazwa{display:block}
+  .kol-gora>.tabs{flex:1 0 100%;margin:0}
+}
+/* dane kolekcji (zwijane) */
+.dane-kolekcji{margin:0 0 var(--o-5);padding:0 0 var(--o-5);border-bottom:var(--linia) solid var(--roz-linia)}
+.dane-kolekcji>.przyciski{align-items:end;margin-top:0}
+.dane-kolekcji>.przyciski>.pole{flex:1 1 240px}
 .pola-kolekcji{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:var(--o-4)}
 .pola-kolekcji .szeroko{grid-column:1/-1}
 .paleta-kol{display:flex;flex-wrap:wrap;gap:var(--o-2);margin:var(--o-3) 0}
-.kolor-chip{display:flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);padding:0 0 0 6px;border-radius:var(--r-pill);border:1px solid var(--nitka);background:var(--biel);font-size:var(--t-s)}
-.kolor-chip i{width:32px;height:32px;border-radius:var(--r-s);border:1px solid var(--nitka)}
-.kolor-chip small{color:var(--atrament-2)}
-.chip-usun{min-width:var(--dotyk);min-height:var(--dotyk);border:0;background:transparent;color:var(--atrament-2);font:400 20px/1 var(--bezszeryf);cursor:pointer;border-radius:var(--r-pill)}
-.chip-usun:hover{background:var(--tiul);color:var(--fuksja)}
-.looki{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.kolor-chip{display:flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);padding:0 0 0 6px;border:1px solid var(--nitka);background:var(--biel);font-size:var(--t-s)}
+.kolor-chip i{width:32px;height:32px;border:1px solid var(--nitka-mocna)}
+.kolor-chip small{font-size:var(--t-xs);color:var(--atrament-2)}
+.chip-usun{display:inline-grid;place-items:center;width:var(--dotyk);min-height:var(--dotyk);padding:0;border:0;background:transparent;color:var(--atrament);font:400 20px/1 var(--bezszeryf);cursor:pointer}
+.chip-usun:active{background:var(--tiul);color:var(--fuksja)}
+.wybierz-kolor{position:relative;overflow:hidden}
+.wybierz-kolor input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+/* looki: jeden look w wierszu */
+.looki{display:grid;gap:var(--o-6)}
+.looki>.look:first-child{border-top:0;padding-top:0}
 .look{display:grid;gap:var(--o-3);align-content:start}
-.look-gora{display:flex;gap:var(--o-3);align-items:baseline}
-.look-gora .numer{font:italic 400 var(--t-xl)/1 var(--szeryf);white-space:nowrap}
-.look-gora input{flex:1}
-.look-srodek{display:grid;grid-template-columns:120px 1fr;gap:var(--o-3);align-items:start}
-.szkic{position:relative;display:grid;place-items:center;aspect-ratio:3/4;border-radius:var(--r-s);border:1.5px dashed var(--nitka-mocna);
-  background:#fff;overflow:hidden;cursor:pointer;color:#74495E;font-size:var(--t-xs);text-align:center;padding:var(--o-2)}
+.look-gora{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2) var(--o-4)}
+.look-gora .numer{font:700 var(--t-xl)/1 var(--waski);white-space:nowrap}
+.look-gora input{flex:1 1 200px;min-width:0}
+.look-gora .stan{font-size:var(--t-s);color:var(--atrament-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.look-srodek{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1.2fr);gap:var(--o-4) var(--o-5);align-items:start}
+@media (max-width:899px){.look-srodek{grid-template-columns:120px minmax(0,1fr)}.look-srodek>.look-etapy{grid-column:2}}
+.look-szkic{display:grid;gap:var(--o-1);justify-items:start}
+.szkic{position:relative;display:grid;place-items:center;width:120px;aspect-ratio:3/4;padding:var(--o-2);border:var(--linia) dashed var(--roz-linia);
+  background:#fff;overflow:hidden;cursor:pointer;color:#5B5B5B;font-size:var(--t-xs);line-height:1.3;text-align:center}
 .szkic.ma{border-style:solid;border-color:var(--nitka);padding:0}
 .szkic img{width:100%;height:100%;object-fit:contain;display:block}
 .szkic input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.chipy{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:center;min-height:var(--dotyk);padding:0 0 0 var(--o-3);border-radius:var(--r-pill);background:var(--tiul);font-size:var(--t-s)}
+.look-kol{display:grid;gap:var(--o-4);align-content:start;min-width:0}
+.etykieta{display:block;font:600 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament)}
+.chipy{display:flex;flex-wrap:wrap;gap:var(--o-1);margin:var(--o-2) 0}
+.chip{display:inline-flex;align-items:center;min-height:var(--dotyk);padding:0 0 0 var(--o-3);background:var(--tiul);color:var(--atrament);font-size:var(--t-s)}
 .dodaj-wiersz{display:flex;gap:var(--o-2)}
 .dodaj-wiersz>*:first-child{flex:1;min-width:0}
-.etapy{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.etap{min-height:var(--dotyk);padding:4px 6px;border-radius:var(--r-s);border:1px solid var(--nitka-mocna);background:var(--biel);color:var(--atrament);
-  font:500 13px/1.15 var(--bezszeryf);cursor:pointer;text-align:center}
-.etap.zrobiony{background:var(--zielen-tlo);border-color:var(--zielen);color:var(--atrament)}
-.etap.nastepny{border:2px dashed var(--fuksja)}
-.look-dol{display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center}
-.look-dol .odstep{flex:1}
-.etykieta{font:500 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament)}
-.podglad-lineup{background:#fff;border:1px solid var(--nitka);border-radius:var(--r-m);overflow:hidden;box-shadow:var(--cien-1)}
-.podglad-lineup canvas{display:block;width:100%;height:auto}
-.terminy{list-style:none;margin:0;padding:0;display:grid;gap:var(--o-2)}
-.terminy li{display:grid;grid-template-columns:1fr auto;gap:var(--o-1) var(--o-3);padding:var(--o-3) var(--o-4);border-radius:var(--r-m);background:var(--biel);border:1px solid var(--nitka)}
+/* etapy: pasek sześciu działek, ramki nachodzą na siebie jak w .seg */
+.etapy{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:var(--o-2);padding-left:var(--linia)}
+.etap{min-width:0;min-height:var(--dotyk);margin:0 0 0 calc(-1 * var(--linia));padding:4px 3px;border:var(--linia) solid var(--nitka-mocna);border-radius:0;
+  background:var(--biel);color:var(--atrament);font:400 var(--t-xs)/1.15 var(--bezszeryf);text-align:center;cursor:pointer;overflow-wrap:break-word;hyphens:auto}
+.etap.zrobiony{background:var(--zielen-tlo);font-weight:700}
+.etap.nastepny{outline:2px dashed var(--fuksja);outline-offset:-5px}
+.etap:active{background:var(--tiul)}
+.etapy-opis{margin:var(--o-1) 0 0;font-size:var(--t-xs);color:var(--atrament-2)}
+.look-etapy .pola{grid-template-columns:minmax(0,1fr);margin-top:var(--o-4)}
+
+/* lineup: plansza w .scena, ustawienia w panelu (pionowo pod planszą) */
+.lineup-panel{display:grid;gap:var(--o-4);align-content:start;min-width:0}
+.lineup-panel>.seg{display:flex}
+.lineup-panel>.seg button{flex:1 1 0;padding:0 var(--o-2)}
+.lineup-panel .male{margin:0}
+.lineup-ust{display:grid;gap:var(--o-1)}
+.scena>.podglad canvas{display:block;width:auto;height:auto;max-width:100%;margin:0 auto;max-height:calc(100vh - var(--pasek-h) - var(--o-7));max-height:calc(100dvh - var(--pasek-h) - var(--o-7))}
+@media (max-width:899px){.scena>.podglad canvas{max-height:calc(46vh - 4px);max-height:calc(46dvh - 4px)}}
+.scena>.pusto{margin:0}
+.scena>.uwaga{margin:var(--o-2) 0 0}
+/* gość: Zestawienie kolekcji (narzedzia-kol.js) w trybie „Z samych rysunków” */
+#kol{display:grid;gap:var(--o-4);min-width:0}
+#kol .drop{min-height:112px}
+#kol .wklej-rzad{margin-top:calc(-1 * var(--o-2))!important}
+#kol .pola{grid-template-columns:minmax(0,1fr);margin:0}
+#kol .grupa{display:grid;gap:var(--o-2)}
+#kol .grupa>.etykieta{margin:0}
+#kol .grupa>.seg{justify-self:start}
+#kol .przyciski{margin:0}
+.kol-lista{display:grid;gap:0}
+.kol-lista:empty{display:none}
+.pozycja{display:grid;grid-template-columns:72px minmax(0,1fr);gap:var(--o-2) var(--o-3);padding:var(--o-3) 0;border-top:1px solid var(--nitka)}
+.pozycja img{width:72px;height:96px;object-fit:contain;background:#fff;border:1px solid var(--nitka)}
+.pozycja .pola-poz{display:grid;gap:var(--o-2);min-width:0}
+.pozycja input{min-width:0}
+.pozycja .przyciski{grid-column:1/-1;margin:0;gap:var(--o-2)}
+.pozycja [data-rm]{margin-left:auto}
+.pozycja .uchwyt{cursor:grab;touch-action:none}
+.pozycja.ciagnieta{outline:2px solid var(--fuksja);outline-offset:2px}
+.za-dlugi{border-color:var(--blad)!important}
+.ostrzezenie{color:var(--blad);font-size:var(--t-xs)}
+#printArea{display:none}
+@media print{
+  body:has(#printArea:not(:empty)) .wrap{display:none!important}
+  #printArea{display:block}
+  #printArea img{width:100%;height:auto;display:block}
+}
+
+/* postęp i terminy */
+.terminy{list-style:none;margin:0;padding:0;border-top:1px solid var(--nitka)}
+.terminy li{display:grid;grid-template-columns:1fr auto;gap:var(--o-1) var(--o-3);padding:var(--o-3) 0;border-bottom:1px solid var(--nitka)}
+.terminy b{font-weight:600}
 .terminy .kiedy{text-align:right;font-variant-numeric:tabular-nums}
-.terminy .po{color:var(--blad);font-weight:500}
-.terminy .gotowe{color:var(--zielen);font-weight:500}
-.terminy .koncowy{border-color:var(--fuksja)}
+.terminy .po{color:var(--blad);font-weight:600}
+.terminy .gotowe{color:var(--zielen);font-weight:600}
+.terminy .koncowy{padding-left:var(--o-3);border-left:3px solid var(--roz-linia)}
 .postep-tabela td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}
-.liczby{display:flex;flex-wrap:wrap;gap:var(--o-6);margin:var(--o-4) 0}
+.liczby{display:flex;flex-wrap:wrap;gap:var(--o-6);margin:0 0 var(--o-4)}
 .liczby div{display:grid}
+
+@media (hover:hover){
+  .chip-usun:hover{background:var(--tiul);color:var(--fuksja)}
+  .etap:hover{background:var(--tiul)}
+  .etap.zrobiony:hover{background:var(--zielen-tlo)}
+}
 </style>
+<style id="pageStyle"></style>
 </head>
 <body>
 <div class="wrap">
   <header class="pasek">
     <a class="wroc" href="./">Pracownia</a>
     <h1>Plan kolekcji</h1>
+    <p class="pasek-stan" id="pasekStan"></p>
+    <div class="pasek-akcje">
+      <button class="btn alt mala" type="button" id="lineupPng" data-wyslij>Wyślij lineup PNG</button>
+      <button class="btn mala ukryj" type="button" id="kolPng" data-wyslij data-napis="Wyślij lineup PNG" data-punkty="nie" data-wznow="kolekcja.html#lineup-rysunki" disabled>Wyślij lineup PNG</button>
+      <details class="menu">
+        <summary class="btn alt mala">Więcej</summary>
+        <div class="menu-lista" id="menuLista">
+          <button type="button" id="kolPdf" class="ukryj" disabled>Drukuj lineup</button>
+          <button type="button" id="csv" data-wyslij>Wyślij CSV</button>
+          <button type="button" id="kopiaZapisz" data-wyslij>Wyślij kolekcję JSON</button>
+          <button type="button" id="kopiaWczytaj">Wczytaj kolekcję z pliku</button>
+          <p id="menuUwaga">W oknie wybierz aplikację albo Zachowaj w Plikach. Plik JSON otworzy się w Planie kolekcji na innym iPadzie.</p>
+        </div>
+      </details>
+    </div>
   </header>
-  <p class="wstep" data-wstep="kolekcja">Rozpisz looki, tkaniny i terminy, odhaczaj kolejne etapy pracy. Dostaniesz lineup całej kolekcji w PNG na A3 i tabelę CSV.</p>
+  <p class="wstep" data-wstep="kolekcja">Rozpisz looki, tkaniny i terminy, odhaczaj etapy pracy. Dostaniesz lineup PNG na A3, także z samych rysunków, i tabelę CSV.</p>
 
-  <section class="card" aria-labelledby="hKol">
-    <h3 id="hKol" class="sr">Kolekcja</h3>
-    <div class="wybor-kolekcji">
+  <div class="kol-gora">
+    <span class="kol-probki" id="probkiKolekcji" aria-hidden="true"></span>
+    <p class="kol-nazwa" id="nazwaKolekcji"></p>
+    <button class="btn alt mala" type="button" id="zmienDane" aria-expanded="false" aria-controls="daneKolekcji">Zmień dane kolekcji</button>
+    <div class="tabs" role="tablist" id="zakladki" aria-label="Plan kolekcji">
+      <button role="tab" aria-selected="true" aria-controls="tLooki" id="zLooki">Looki</button>
+      <button role="tab" aria-selected="false" aria-controls="tLineup" id="zLineup">Lineup</button>
+      <button role="tab" aria-selected="false" aria-controls="tPostep" id="zPostep">Postęp i terminy</button>
+    </div>
+  </div>
+
+  <section class="dane-kolekcji" id="daneKolekcji" aria-labelledby="hKol" hidden>
+    <h3 id="hKol" class="sr">Dane kolekcji</h3>
+    <div class="przyciski">
       <label class="pole"><span>Kolekcja</span><select id="wyborKolekcji"></select></label>
       <button class="btn alt mala" type="button" id="nowaKolekcja">Nowa kolekcja</button>
       <button class="btn cichy mala" type="button" id="usunKolekcje">Usuń kolekcję</button>
@@ -86,21 +186,14 @@
 
     <h3>Paleta</h3>
     <div class="paleta-kol" id="paleta"></div>
-    <div class="pusto ukryj" id="paletaPusto" style="min-height:0;padding:var(--o-4)">Dodaj kolory albo wczytaj paletę z Harmonii kolorów lub z moodboardu.</div>
+    <div class="pusto ukryj" id="paletaPusto" style="min-height:0;padding:var(--o-4)">Dodaj kolory albo wczytaj paletę z Kolorów lub z moodboardu.</div>
     <div class="przyciski">
-      <label class="btn alt mala" style="position:relative;overflow:hidden">Dodaj kolor<input type="color" id="nowyKolor" value="#e8b4bc" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer" aria-label="Kolor do palety"></label>
-      <label class="pole" style="flex:1 1 220px;max-width:320px"><span class="sr">Wczytaj paletę z Harmonii kolorów</span><select id="zKolorow"><option value="">Wczytaj paletę z Harmonii kolorów</option></select></label>
-      <button class="btn cichy mala ukryj" type="button" id="zMoodboardu">Wczytaj paletę z moodboardu</button>
-      <a class="btn cichy mala" id="doKolorow" href="kolory.html">Otwórz Harmonie kolorów</a>
+      <label class="btn alt mala wybierz-kolor">Dodaj kolor<input type="color" id="nowyKolor" value="#e8b4bc" aria-label="Kolor do palety"></label>
+      <label class="pole" style="flex:1 1 220px;max-width:320px"><span class="sr">Wczytaj paletę z Kolorów</span><select id="zKolorow"><option value="">Wczytaj paletę z Kolorów</option></select></label>
+      <button class="btn alt mala ukryj" type="button" id="zMoodboardu">Wczytaj paletę z moodboardu</button>
+      <a class="btn cichy mala" id="doKolorow" href="kolory.html">Otwórz Kolory</a>
     </div>
   </section>
-
-  <div class="tabs" role="tablist" id="zakladki" style="margin-top:var(--o-6)">
-    <button role="tab" aria-selected="true" aria-controls="tLooki" id="zLooki">Looki</button>
-    <button role="tab" aria-selected="false" aria-controls="tLineup" id="zLineup">Lineup</button>
-    <button role="tab" aria-selected="false" aria-controls="tPostep" id="zPostep">Postęp i terminy</button>
-    <button role="tab" aria-selected="false" aria-controls="tKopia" id="zKopia">Kopia</button>
-  </div>
 
   <section id="tLooki" role="tabpanel" aria-labelledby="zLooki">
     <div class="looki" id="looki"></div>
@@ -110,15 +203,51 @@
   </section>
 
   <section id="tLineup" role="tabpanel" aria-labelledby="zLineup" class="ukryj">
-    <p class="male">Wszystkie looki obok siebie jak na wybiegu, w kolejności z zakładki Looki. Plik ma format A3 poziomo.</p>
-    <div class="podglad-lineup"><canvas id="lineup" width="1400" height="990" role="img" aria-label="Lineup kolekcji"></canvas></div>
-    <div class="przyciski">
-      <label class="check" style="display:flex;gap:var(--o-2);align-items:center;min-height:var(--dotyk)"><input type="checkbox" id="lPaleta" checked> Paleta na planszy</label>
-      <label class="check" style="display:flex;gap:var(--o-2);align-items:center;min-height:var(--dotyk)"><input type="checkbox" id="lTkaniny" checked> Tkaniny pod lookami</label>
+    <div class="uklad">
+      <div class="lineup-panel">
+        <div class="seg" role="group" aria-label="Z czego lineup" id="lineupTryb">
+          <button type="button" data-tryb="looki" aria-pressed="true">Z looków</button><button type="button" data-tryb="rysunki" data-tab="lineup-rysunki" id="lineup-rysunki" aria-pressed="false">Z samych rysunków</button>
+        </div>
+        <div class="lineup-ust tryb-looki" id="lineupUstLooki">
+          <p class="male">Wszystkie looki obok siebie jak na wybiegu, w kolejności z zakładki Looki. Plik ma format A3 poziomo.</p>
+          <label><input type="checkbox" id="lPaleta" checked> Paleta na planszy</label>
+          <label><input type="checkbox" id="lTkaniny" checked> Tkaniny pod lookami</label>
+          <p class="male" id="lineupInfo"></p>
+        </div>
+        <!-- gość: dawne „Zestawienie kolekcji” z Narzędzi (narzedzia-kol.js, stan nzp.kol) -->
+        <div id="kol" class="tryb-rysunki">
+          <p class="male">Same rysunki, bez looków z planu: dodaj je i podpisz. Lista nie zapisuje się, podpisy tak.</p>
+          <label class="drop" id="kolDrop"><span data-napis>Dotknij, przeciągnij z Plików lub Zdjęć albo wklej</span><small>Rysunki PNG lub JPG, możesz wybrać kilka naraz</small>
+            <input type="file" id="kolFile" accept="image/*" multiple></label>
+          <div class="pola">
+            <label class="pole"><span>Tytuł planszy</span><input type="text" id="kolTitle" placeholder="np. Kolekcja dyplomowa"></label>
+            <label class="pole"><span>Autorka</span><input type="text" id="kolAuthor" placeholder="imię i nazwisko"></label>
+            <label class="pole"><span>Sezon lub rok</span><input type="text" id="kolSeason" placeholder="np. jesień–zima 2026"></label>
+          </div>
+          <div class="grupa">
+            <span class="etykieta" id="kolBgL">Tło planszy</span>
+            <div class="seg" id="kolBgSeg" role="group" aria-labelledby="kolBgL"></div>
+            <input type="color" id="kolBg" value="#FFFFFF" aria-label="Własny kolor tła planszy" hidden>
+          </div>
+          <div class="grupa">
+            <span class="etykieta" id="kolFmtL">Format</span>
+            <div class="seg" id="kolFmt" role="group" aria-labelledby="kolFmtL">
+              <button type="button" data-f="a3" aria-pressed="true">A3 poziomo</button><button type="button" data-f="a4" aria-pressed="false">A4 pionowo</button><button type="button" data-f="169" aria-pressed="false">16:9</button>
+            </div>
+          </div>
+          <p class="male" id="kolRozmiar"></p>
+          <div class="kol-lista" id="kolItems"></div>
+          <div class="przyciski"><button class="btn cichy mala" id="kolClear" type="button" disabled>Wyczyść planszę</button></div>
+          <datalist id="kolKolory"></datalist>
+        </div>
+      </div>
+      <div class="scena">
+        <div class="podglad tryb-looki" id="podgladLooki"><canvas id="lineup" width="1400" height="990" role="img" aria-label="Lineup kolekcji"></canvas></div>
+        <div id="kolEmpty" class="pusto tryb-rysunki" hidden><strong>Tu pojawi się lineup z rysunków</strong>Najpierw dodaj rysunki.</div>
+        <div class="podglad tryb-rysunki" id="kolRamka"><canvas id="kolBoard" width="1240" height="877" role="img" aria-label="Lineup z rysunków" hidden></canvas></div>
+        <div class="uwaga tryb-rysunki" id="kolWarn" hidden>Na jednej planszy mieści się 15 rysunków. Usuń kilka albo zrób drugą planszę.</div>
+      </div>
     </div>
-    <div class="przyciski"><button class="btn" type="button" id="lineupPng">Zapisz lineup PNG</button></div>
-    <p class="male" id="lineupInfo"></p>
-    <div class="przyciski" data-aplikacje="procreate,canva,goodnotes"></div>
   </section>
 
   <section id="tPostep" role="tabpanel" aria-labelledby="zPostep" class="ukryj">
@@ -128,25 +257,20 @@
       <span class="tasma-szpilka" aria-hidden="true"></span>
     </div>
     <h2>Etapy</h2>
-    <div class="card" style="padding:var(--o-3) var(--o-4)"><table class="postep-tabela"><thead><tr><th>Etap</th><th>Gotowe</th><th>Jeszcze czeka</th></tr></thead><tbody id="etapyTabela"></tbody></table></div>
+    <table class="postep-tabela"><thead><tr><th>Etap</th><th>Gotowe</th><th>Jeszcze czeka</th></tr></thead><tbody id="etapyTabela"></tbody></table>
     <h2>Terminy</h2>
     <ul class="terminy" id="terminy"></ul>
-    <div class="przyciski"><button class="btn alt" type="button" id="csv">Zapisz CSV</button></div>
   </section>
-
-  <section id="tKopia" role="tabpanel" aria-labelledby="zKopia" class="ukryj">
-    <p class="male">Kopia to jeden plik JSON z całą kolekcją i szkicami. Zapisz ją w Plikach albo w iCloud, zanim wyczyścisz Safari albo zmienisz iPada.</p>
-    <div class="przyciski">
-      <button class="btn" type="button" id="kopiaZapisz">Zapisz kopię JSON</button>
-    </div>
-    <label class="drop" style="margin-top:var(--o-4)" id="kopiaStrefa">Stuknij, aby wczytać kopię<small>Plik JSON zapisany w Planie kolekcji. Wczytana kolekcja dołączy do listy.</small>
-      <input type="file" id="kopiaPlik" accept="application/json,.json"></label>
-  </section>
+  <input type="file" id="kopiaPlik" accept="application/json,.json" class="ukryj" aria-label="Plik kolekcji JSON">
 </div>
+<div id="printArea"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="kolory-nazwy.js"></script>
 <script src="aplikacje.js"></script>
 <script src="wklej.js"></script>
+<script src="narzedzia-wspolne.js"></script>
+<script src="narzedzia-kol.js"></script>
+<script>if (window.NZ) NZ.start({ tylko: 'kol', narzedzie: 'kolekcja', wznow: 'kolekcja.html#lineup-rysunki' });</script>
 <script>
 'use strict';
 (function () {
@@ -168,6 +292,10 @@
   const ust = Object.assign({ paleta: true, tkaniny: true }, czytaj(LS_UST, {}));
   let toastT = 0;
   function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+  // potwierdzenie w miejscu (arkusz.js), zamiast confirm(); bez Arkusza nic nie usuwamy
+  const potwierdz = (kotwica, o) => window.Arkusz ? Arkusz.potwierdz(kotwica, o) : Promise.resolve(false);
+  const komunikat = co => w => { const t = Aplikacje.komunikat ? Aplikacje.komunikat(w, co) : ''; if (t) toast(t); };
+  const wznow = () => 'kolekcja.html#otworz=' + encodeURIComponent(C ? C.id : '');
 
   /* ---------- IndexedDB ---------- */
   let db = null; const pamiec = { kolekcje: new Map(), obrazy: new Map() };
@@ -266,21 +394,31 @@
     $('wyborKolekcji').value = C.id;
     $('kNazwa').value = C.nazwa; $('kSezon').value = C.sezon; $('kTermin').value = C.termin; $('kTemat').value = C.temat;
   }
-  $('kNazwa').addEventListener('input', () => { C.nazwa = $('kNazwa').value; const o = $('wyborKolekcji').selectedOptions[0]; if (o) o.textContent = C.nazwa || 'Bez nazwy'; zmiana(false); rysujLineupPozniej(); });
-  $('kSezon').addEventListener('input', () => { C.sezon = $('kSezon').value; zmiana(false); rysujLineupPozniej(); });
+  // rząd pod paskiem (próbki palety, nazwa w pionie) i stan w pasku: nazwa, sezon, dni do oddania; tylko textContent
+  function rysujGore() {
+    const p = $('probkiKolekcji'); p.textContent = '';
+    for (const h of C.paleta.slice(0, 8)) { const i = document.createElement('i'); i.style.background = h; p.appendChild(i); }
+    const nazwa = C.nazwa.trim() || 'Bez nazwy', dk = dniDo(C.termin);
+    $('nazwaKolekcji').textContent = nazwa;
+    $('pasekStan').textContent = [nazwa, C.sezon.trim(), dk == null ? '' : 'oddanie ' + opisDni(dk)].filter(Boolean).join(', ');
+  }
+  function daneOtwarte(tak) { $('daneKolekcji').hidden = !tak; $('zmienDane').setAttribute('aria-expanded', String(!!tak)); }
+  $('zmienDane').onclick = () => daneOtwarte($('daneKolekcji').hidden);
+  $('kNazwa').addEventListener('input', () => { C.nazwa = $('kNazwa').value; const o = $('wyborKolekcji').selectedOptions[0]; if (o) o.textContent = C.nazwa || 'Bez nazwy'; zmiana(false); rysujGore(); rysujLineupPozniej(); });
+  $('kSezon').addEventListener('input', () => { C.sezon = $('kSezon').value; zmiana(false); rysujGore(); rysujLineupPozniej(); });
   $('kTemat').addEventListener('input', () => { C.temat = $('kTemat').value; zmiana(false); rysujLineupPozniej(); });
   $('kTermin').addEventListener('change', () => { C.termin = $('kTermin').value; zmiana(); });
-  $('wyborKolekcji').addEventListener('change', async () => { await zapiszTeraz(); otworz($('wyborKolekcji').value); });
+  $('wyborKolekcji').addEventListener('change', async () => { await zapiszTeraz(); otworz($('wyborKolekcji').value, true); });
   $('nowaKolekcja').onclick = async () => {
     await zapiszTeraz(); const k = nowaKolekcja('Kolekcja ' + (kolekcje.length + 1)); k.looki.push(nowyLook());
-    kolekcje.push(k); await dbPut('kolekcje', k).catch(() => {}); otworz(k.id); toast('Utworzono kolekcję'); $('kNazwa').focus(); $('kNazwa').select();
+    kolekcje.push(k); await dbPut('kolekcje', k).catch(() => {}); otworz(k.id, true); toast('Utworzono kolekcję'); $('kNazwa').focus(); $('kNazwa').select();
   };
   $('usunKolekcje').onclick = async () => {
-    if (!confirm('Usunąć kolekcję „' + (C.nazwa || 'Bez nazwy') + '” razem ze szkicami? Najpierw możesz zapisać kopię JSON.')) return;
+    if (!await potwierdz($('usunKolekcje'), { pytanie: 'Usunąć kolekcję „' + (C.nazwa || 'Bez nazwy') + '” razem ze szkicami? Najpierw możesz wysłać kolekcję JSON z menu Więcej.', tak: 'Usuń kolekcję' })) return;
     const id = C.id; kolekcje = kolekcje.filter(k => k.id !== id); await dbDel('kolekcje', id).catch(() => {});
     await sprzatnij();
     if (!kolekcje.length) { const k = nowaKolekcja(); kolekcje.push(k); await dbPut('kolekcje', k).catch(() => {}); }
-    C = null; otworz(kolekcje[0].id); toast('Usunięto kolekcję');
+    C = null; otworz(kolekcje[0].id, true); toast('Usunięto kolekcję');
   };
   async function sprzatnij() {
     const uzyte = new Set(); for (const k of kolekcje) for (const l of k.looki) if (l.szkic) uzyte.add(l.szkic);
@@ -301,7 +439,7 @@
     $('doKolorow').href = 'kolory.html' + (C.paleta[0] ? '?kolor=' + encodeURIComponent(C.paleta[0]) : '');
     // palety zapisane w Kolorach (tylko odczyt)
     const zap = czytaj(LS_PALETY_KOLORY, []);
-    $('zKolorow').innerHTML = '<option value="">' + (zap.length ? 'Wczytaj paletę z Harmonii kolorów' : 'W Harmoniach kolorów nie ma jeszcze zapisanych palet') + '</option>' + zap.map((p, i) => `<option value="${i}">${esc(p.nazwa)} (${(p.kolory || []).length})</option>`).join('');
+    $('zKolorow').innerHTML = '<option value="">' + (zap.length ? 'Wczytaj paletę z Kolorów' : 'W Kolorach nie ma jeszcze zapisanych palet') + '</option>' + zap.map((p, i) => `<option value="${i}">${esc(p.nazwa)} (${(p.kolory || []).length})</option>`).join('');
     $('zKolorow').disabled = !zap.length;
     const zt = czytaj(LS_Z_TABLICY, null);
     $('zMoodboardu').classList.toggle('ukryj', !(zt && Array.isArray(zt.kolory) && zt.kolory.length));
@@ -326,32 +464,39 @@
     const opcje = opcjeTkanin();
     C.looki.forEach((l, i) => {
       const a = document.createElement('article'); a.className = 'card look'; a.dataset.id = l.id;
+      const krotko = /^\d{4}-(\d{2})-(\d{2})$/.exec(l.termin || '');
       a.innerHTML = `
         <div class="look-gora"><span class="numer">Look ${i + 1}</span><label class="sr" for="n${esc(l.id)}">Nazwa looku ${i + 1}</label>
-          <input type="text" id="n${esc(l.id)}" data-a="nazwa" maxlength="60" placeholder="Nazwa looku" value="${esc(l.nazwa)}"></div>
+          <input type="text" id="n${esc(l.id)}" data-a="nazwa" maxlength="60" placeholder="Nazwa looku" value="${esc(l.nazwa)}">
+          <span class="stan">${l.etap} z 6 etapów</span>${krotko ? `<span class="stan">termin ${krotko[2]}.${krotko[1]}</span>` : ''}
+          <details class="menu"><summary class="btn alt mala" aria-label="Więcej, look ${i + 1}">Więcej</summary>
+            <div class="menu-lista">
+              <button type="button" data-a="wczesniej" ${i === 0 ? 'disabled' : ''}>Przesuń wcześniej</button>
+              <button type="button" data-a="pozniej" ${i === C.looki.length - 1 ? 'disabled' : ''}>Przesuń później</button>
+              ${l.szkic ? '<button type="button" data-a="usun-szkic">Usuń szkic</button>' : ''}
+              <button type="button" data-a="usun">Usuń look</button>
+            </div></details></div>
         <div class="look-srodek">
-          <label class="szkic${l.szkic ? ' ma' : ''}" data-a="szkic">${l.szkic ? '<img alt="Szkic looku ' + (i + 1) + '">' : 'Stuknij, aby dodać szkic'}<input type="file" accept="image/*" aria-label="Szkic looku ${i + 1}"></label>
-          <div style="display:grid;gap:var(--o-3)">
+          <div class="look-szkic">
+            <label class="szkic${l.szkic ? ' ma' : ''}" data-a="szkic">${l.szkic ? '<img alt="Szkic looku ' + (i + 1) + '">' : 'Dotknij, aby dodać szkic'}<input type="file" accept="image/*" aria-label="Szkic looku ${i + 1}"></label>
+            <button class="btn cichy mala" type="button" data-a="wklej">Wklej obraz</button>
+          </div>
+          <div class="look-kol">
             <div><span class="etykieta">Ubrania</span>
-              <div class="chipy" data-a="ubrania-lista" style="margin:6px 0"></div>
+              <div class="chipy" data-a="ubrania-lista"></div>
               <div class="dodaj-wiersz"><input type="text" list="ubrania" data-a="ubranie" placeholder="np. żakiet" aria-label="Dodaj ubranie do looku ${i + 1}"><button class="btn alt mala" type="button" data-a="dodaj-ubranie">Dodaj</button></div></div>
             <div><span class="etykieta">Tkaniny</span>
-              <div class="chipy" data-a="tkaniny-lista" style="margin:6px 0"></div>
+              <div class="chipy" data-a="tkaniny-lista"></div>
               <select data-a="tkanina" aria-label="Dodaj tkaninę do looku ${i + 1}">${opcje}</select></div>
           </div>
-        </div>
-        <div><span class="etykieta">Etap pracy</span><div class="etapy" role="group" aria-label="Etapy looku ${i + 1}" style="margin-top:6px"></div></div>
-        <div class="pola" style="grid-template-columns:1fr">
-          <label class="pole"><span>Termin looku</span><input type="date" data-a="termin" value="${esc(l.termin)}"></label>
-          <label class="pole"><span>Notatka</span><textarea data-a="notatka" rows="2" maxlength="600" placeholder="Co zostało do zrobienia, uwagi z korekty.">${esc(l.notatka)}</textarea></label>
-        </div>
-        <div class="look-dol">
-          <button class="btn cichy mala" type="button" data-a="wczesniej" ${i === 0 ? 'disabled' : ''}>Wcześniej</button>
-          <button class="btn cichy mala" type="button" data-a="pozniej" ${i === C.looki.length - 1 ? 'disabled' : ''}>Później</button>
-          <span class="odstep"></span>
-          <button class="btn cichy mala" type="button" data-a="wklej">Wklej obraz</button>
-          ${l.szkic ? '<button class="btn cichy mala" type="button" data-a="usun-szkic">Usuń szkic</button>' : ''}
-          <button class="btn cichy mala" type="button" data-a="usun">Usuń look</button>
+          <div class="look-kol look-etapy">
+            <div><span class="etykieta">Etap pracy</span><div class="etapy" role="group" aria-label="Etapy looku ${i + 1}"></div>
+              <p class="etapy-opis">${l.etap === 6 ? 'Uszyty.' : 'Gotowe ' + l.etap + ' z 6, następny etap: ' + etapNazwa(l.etap).toLowerCase() + '.'}</p>
+              <div class="pola">
+                <label class="pole"><span>Termin looku</span><input type="date" data-a="termin" value="${esc(l.termin)}"></label>
+                <label class="pole"><span>Notatka</span><textarea data-a="notatka" rows="2" maxlength="600" placeholder="Co zostało do zrobienia, uwagi z korekty.">${esc(l.notatka)}</textarea></label>
+              </div></div>
+          </div>
         </div>`;
       const q = s => a.querySelector(`[data-a="${s}"]`);
       if (l.szkic) adresSzkicu(l.szkic).then(u => { const im = a.querySelector('.szkic img'); if (u && im) im.src = u; });
@@ -386,22 +531,25 @@
       q('wczesniej').onclick = () => { C.looki.splice(i - 1, 0, C.looki.splice(i, 1)[0]); zmiana(); };
       q('pozniej').onclick = () => { C.looki.splice(i + 1, 0, C.looki.splice(i, 1)[0]); zmiana(); };
       q('usun').onclick = async () => {
-        if (!confirm('Usunąć look ' + (i + 1) + (l.nazwa ? ' „' + l.nazwa + '”' : '') + '?')) return;
+        if (!await potwierdz(a.querySelector('.look-gora'), { pytanie: 'Usunąć look ' + (i + 1) + (l.nazwa ? ' „' + l.nazwa + '”' : '') + '?', tak: 'Usuń look' })) return;
         C.looki.splice(i, 1); await zapiszTeraz(); await sprzatnij(); odswiezWidoki(); toast('Usunięto look');
       };
       box.appendChild(a);
     });
+    if (window.Arkusz) Arkusz.menu(box);
   }
   async function ustawSzkic(l, f) {
     const id = await zapiszSzkic(f); if (!id) return;
     const stary = l.szkic; l.szkic = id; await zapiszTeraz(); if (stary) await sprzatnij(); odswiezWidoki(); toast('Dodano szkic');
   }
-  // wklejony obraz (⌘V albo pole „Wklej”) trafia do looku, którego ostatnio dotykałaś;
+  // wklejony obraz (skrót klawiszowy albo pole „Wklej”) trafia do looku, którego ostatnio dotykałaś;
   // bez wyboru do pierwszego looku bez szkicu, a gdy looków nie ma, powstaje nowy
   let wybranyLook = null;
   ['pointerdown', 'focusin'].forEach(t => $('looki').addEventListener(t, ev => { const a = ev.target.closest('.look'); if (a) wybranyLook = a.dataset.id; }));
+  // w trybie „Z samych rysunków” wklejony obraz bierze lineup z rysunków (narzedzia-kol.js), nie look
   if (window.Wklej) Wklej.podlacz({
     toast,
+    kiedy: () => !trybRysunkow(),
     naObrazy: pl => {
       let l = C.looki.find(x => x.id === wybranyLook) || C.looki.find(x => !x.szkic);
       if (!l) { l = nowyLook(); C.looki.push(l); zmiana(); }
@@ -530,7 +678,7 @@
   let lineupT = 0;
   function rysujLineupPozniej() { clearTimeout(lineupT); lineupT = setTimeout(rysujLineup, 150); }
   async function rysujLineup() {
-    if ($('tLineup').classList.contains('ukryj')) return;
+    if ($('tLineup').classList.contains('ukryj') || trybRysunkow()) return;
     const c = $('lineup'); const W = 1400 * 2, H = Math.round(W * 297 / 420);
     if (c.width !== W) { c.width = W; c.height = H; }
     await fontyGotowe(); const ob = await obrazyPodgladu();
@@ -544,8 +692,6 @@
   }
   $('lPaleta').onchange = () => { ust.paleta = $('lPaleta').checked; pisz(LS_UST, ust); rysujLineup(); };
   $('lTkaniny').onchange = () => { ust.tkaniny = $('lTkaniny').checked; pisz(LS_UST, ust); rysujLineup(); };
-  async function wyslij(blob, nazwa, gotowe, meta) { const ark = await Aplikacje.wyslij(blob, nazwa, meta); if (Aplikacje.ostatniWynik === 'anulowano') return; toast(ark ? gotowe : gotowe.replace(/^Zapisano/, 'Pobrano')); }
-  const poWysylce = gotowe => w => { if (w !== 'anulowano') toast(w === 'udostepniono' ? gotowe : gotowe.replace(/^Zapisano/, 'Pobrano')); };
   // lineup i kopia JSON powstają po await, więc arkusz udostępniania otwiera drugie dotknięcie (ARCHITEKTURA.md, rozdział 7)
   Aplikacje.przyciskWysylki($('lineupPng'), async () => {
     {
@@ -560,9 +706,10 @@
         if (!blob) { w = Math.round(w * 0.75); h = Math.round(h * 0.75); }
       }
       if (!blob) { toast('Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.'); return null; }
-      return { blob, nazwa: slug(C.nazwa) + '-lineup-a3.png' };
+      // punkty Planu kolekcji tylko za lineup (CSV i JSON idą z punkty:false)
+      return { blob, nazwa: slug(C.nazwa) + '-lineup-a3.png', meta: { wznow: wznow() } };
     }
-  }, { wyslij: 'Wyślij gotowy lineup', wynik: poWysylce('Zapisano lineup PNG'), blad: e => { console.warn(e); toast('Nie udało się zrobić lineupu. Spróbuj jeszcze raz.'); } });
+  }, { wyslij: 'Wyślij gotowy lineup', wynik: komunikat('lineup PNG'), blad: e => { console.warn(e); toast('Nie udało się zrobić lineupu. Spróbuj jeszcze raz.'); } });
 
   /* ---------- CSV ---------- */
   $('csv').onclick = () => {
@@ -571,7 +718,8 @@
     C.looki.forEach((l, i) => w.push([i + 1, l.nazwa, l.ubrania.join(', '), l.tkaniny.join(', '), l.etap + ' z 6', l.etap === 6 ? 'uszyty' : etapNazwa(l.etap).toLowerCase(), l.termin, l.termin ? dniDo(l.termin) : '', l.notatka]));
     // średnik i BOM: Numbers i Excel po polsku otwierają to od razu w kolumnach
     const csv = '﻿' + w.map(r => r.map(pole).join(';')).join('\r\n');
-    wyslij(new Blob([csv], { type: 'text/csv;charset=utf-8' }), slug(C.nazwa) + '-plan.csv', 'Zapisano CSV', { punkty: false });
+    // plik gotowy w tym samym dotknięciu: wyslijPlik woła arkusz synchronicznie
+    Aplikacje.wyslijPlik(new Blob([csv], { type: 'text/csv;charset=utf-8' }), slug(C.nazwa) + '-plan.csv', { punkty: false, wznow: wznow() }).then(komunikat('CSV'));
   };
 
   /* ---------- kopia JSON ---------- */
@@ -584,7 +732,10 @@
     for (const l of C.looki) if (l.szkic && !obrazy[l.szkic]) { const r = await dbGet('obrazy', l.szkic).catch(() => null); if (r) obrazy[l.szkic] = { typ: r.typ, w: r.w, h: r.h, dane: doBase64(r.buf) }; }
     const kopia = { format: 'pracownia-plan-kolekcji', wersja: 1, zapisano: new Date().toISOString(), kolekcja: C, obrazy };
     return { blob: new Blob([JSON.stringify(kopia)], { type: 'application/json' }), nazwa: slug(C.nazwa) + '-kopia-' + dataDzis() + '.json', meta: { teczka: false, punkty: false } };
-  }, { wyslij: 'Wyślij gotową kopię', wynik: poWysylce('Zapisano kopię JSON') });
+  }, { wyslij: 'Wyślij gotową kolekcję', wynik: komunikat('kolekcję JSON') });
+  // przycisk w menu: w trakcie przygotowania menu zostaje otwarte, żeby drugie dotknięcie trafiło w „Wyślij gotową kolekcję”
+  $('kopiaZapisz').addEventListener('click', ev => { if ($('kopiaZapisz').getAttribute('aria-busy') === 'true') ev.stopPropagation(); });
+  $('kopiaWczytaj').onclick = () => $('kopiaPlik').click();
   function dataDzis() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   async function wczytajKopie(f) {
     let d; try { d = JSON.parse(await f.text()); } catch (e) { toast('To nie jest plik JSON. Wybierz kopię zapisaną w Planie kolekcji.'); return; }
@@ -603,34 +754,70 @@
         etap: Math.max(0, Math.min(6, parseInt(l.etap, 10) || 0)), termin: /^\d{4}-\d{2}-\d{2}$/.test(l.termin || '') ? l.termin : '', notatka: String(l.notatka || '') })),
     };
     kolekcje.push(nowa); await dbPut('kolekcje', nowa).catch(() => {});
-    otworz(nowa.id); toast('Wczytano kopię „' + nowa.nazwa + '”');
+    otworz(nowa.id, true); toast('Wczytano kopię „' + nowa.nazwa + '”');
   }
   $('kopiaPlik').addEventListener('change', async ev => { const f = ev.target.files[0]; if (f) await wczytajKopie(f); ev.target.value = ''; });
-  const strefa = $('kopiaStrefa');
-  strefa.addEventListener('dragover', ev => { ev.preventDefault(); strefa.classList.add('nad'); });
-  strefa.addEventListener('dragleave', () => strefa.classList.remove('nad'));
-  strefa.addEventListener('drop', ev => { ev.preventDefault(); strefa.classList.remove('nad'); const f = ev.dataTransfer.files[0]; if (f) wczytajKopie(f); });
 
   /* ---------- zakładki ---------- */
-  const ZAK = [['zLooki', 'tLooki'], ['zLineup', 'tLineup'], ['zPostep', 'tPostep'], ['zKopia', 'tKopia']];
+  const ZAK = [['zLooki', 'tLooki'], ['zLineup', 'tLineup'], ['zPostep', 'tPostep']];
   function pokazZakladke(z) {
+    if (!ZAK.some(([b]) => b === z)) return;
     for (const [b, p] of ZAK) { $(b).setAttribute('aria-selected', String(b === z)); $(p).classList.toggle('ukryj', b !== z); }
     ust.zakladka = z; pisz(LS_UST, ust);
-    if (z === 'zLineup') rysujLineup();
+    pasekAkcji();
+    if (z === 'zLineup') { if (trybRysunkow()) { if (window.NZ) NZ.pokazany(); } else rysujLineup(); }
     if (z === 'zPostep') rysujPostep();
   }
-  for (const [b] of ZAK) $(b).onclick = () => pokazZakladke(b);
+  // ręczne przełączenie zdejmuje z adresu kotwicę (#lineup-rysunki, #otworz=…), żeby odświeżenie nie cofało wyboru
+  const bezKotwicy = () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); };
+  for (const [b] of ZAK) $(b).onclick = () => { bezKotwicy(); pokazZakladke(b); };
   $('zakladki').addEventListener('keydown', ev => {
     const i = ZAK.findIndex(([b]) => b === document.activeElement.id); if (i < 0) return;
     const j = ev.key === 'ArrowRight' ? (i + 1) % ZAK.length : ev.key === 'ArrowLeft' ? (i + ZAK.length - 1) % ZAK.length : -1;
-    if (j >= 0) { ev.preventDefault(); $(ZAK[j][0]).focus(); pokazZakladke(ZAK[j][0]); }
+    if (j >= 0) { ev.preventDefault(); $(ZAK[j][0]).focus(); bezKotwicy(); pokazZakladke(ZAK[j][0]); }
   });
 
-  function odswiezWidoki() { rysujPalete(); rysujLooki(); rysujPostep(); rysujLineupPozniej(); }
-  function otworz(id) {
+  /* ---------- lineup: z looków albo z samych rysunków (gość narzedzia-kol.js, stan nzp.kol) ---------- */
+  function trybRysunkow() { return ust.lineup === 'rysunki' && !$('tLineup').classList.contains('ukryj'); }
+  function ustawTryb(t) {
+    ust.lineup = t === 'rysunki' ? 'rysunki' : 'looki'; pisz(LS_UST, ust);
+    $('tLineup').classList.toggle('rysunki', ust.lineup === 'rysunki');
+    $('lineupTryb').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tryb === ust.lineup)));
+    pasekAkcji();
+    if (trybRysunkow()) { if (window.NZ) NZ.pokazany(); } else rysujLineup();
+  }
+  $('lineupTryb').addEventListener('click', ev => { const b = ev.target.closest('button[data-tryb]'); if (b) { bezKotwicy(); ustawTryb(b.dataset.tryb); } });
+  // jeden czarny w kadrze: „Dodaj look” na Lookach, eksport w pasku na Lineupie; przy otwartym potwierdzeniu tylko jego przycisk
+  function pasekAkcji() {
+    const lineup = !$('tLineup').classList.contains('ukryj'), rys = trybRysunkow(), pyta = !!document.querySelector('.potwierdz');
+    $('lineupPng').classList.toggle('ukryj', rys); $('kolPng').classList.toggle('ukryj', !rys); $('kolPdf').classList.toggle('ukryj', !rys);
+    $('lineupPng').classList.toggle('alt', !lineup || pyta); $('kolPng').classList.toggle('alt', !lineup || pyta);
+    $('dodajLook').classList.toggle('alt', pyta);
+  }
+  new MutationObserver(() => { const pyta = !!document.querySelector('.potwierdz'); if (pyta !== pasekAkcji.pyta) { pasekAkcji.pyta = pyta; pasekAkcji(); } })
+    .observe(document.querySelector('.wrap'), { childList: true, subtree: true });
+  // „Otwórz Procreate, Canva, Goodnotes” w menu paska, przed objaśnieniem
+  for (const id of ['procreate', 'canva', 'goodnotes']) {
+    const ap = Aplikacje.LISTA && Aplikacje.LISTA[id]; if (!ap) continue;
+    const l = document.createElement('a'); l.href = ap.url; l.textContent = 'Otwórz ' + ap.nazwa; $('menuLista').insertBefore(l, $('menuUwaga'));
+  }
+
+  function odswiezWidoki() { rysujGore(); rysujPalete(); rysujLooki(); rysujPostep(); rysujLineupPozniej(); }
+  // nowa = świeżo wybrana przez użytkowniczkę: dane kolekcji otwarte; przy wejściu zwinięte, gdy kolekcja ma nazwę
+  function otworz(id, nowa) {
     C = kolekcje.find(k => k.id === id) || kolekcje[0]; pisz(LS_BIEZACA, C.id);
     rysujKolekcje(); odswiezWidoki();
+    daneOtwarte(nowa === true ? !$('daneKolekcji').hidden || !C.nazwa.trim() : !C.nazwa.trim());
   }
+  // kotwice: #otworz=<id> (przełącza kolekcję), #lineup-rysunki, #lineup, #looki, #postep
+  function zKotwicy() {
+    let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+    if (h.startsWith('otworz=')) { const id = h.slice(7); if (C && id !== C.id && kolekcje.some(k => k.id === id)) zapiszTeraz().then(() => otworz(id)); return; }
+    if (h === 'lineup-rysunki' || h === 'lineup') { ustawTryb(h === 'lineup' ? 'looki' : 'rysunki'); pokazZakladke('zLineup'); }
+    else if (h === 'looki') pokazZakladke('zLooki');
+    else if (h === 'postep') pokazZakladke('zPostep');
+  }
+  addEventListener('hashchange', zKotwicy);
 
 
   // szybkie wyjście (dotknięcie „Pracownia” zaraz po wpisaniu): zapis od razu po zmianie pola i przed przejściem linkiem,
@@ -661,8 +848,13 @@
     sezony(); $('lPaleta').checked = !!ust.paleta; $('lTkaniny').checked = !!ust.tkaniny;
     await zaladowaneTkaniny;
     const zap = czytaj(LS_BIEZACA, null);
-    otworz(kolekcje.some(k => k.id === zap) ? zap : kolekcje[0].id);
-    if (ust.zakladka && $(ust.zakladka)) pokazZakladke(ust.zakladka);
+    let zKot = ''; try { zKot = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    const doOtwarcia = zKot.startsWith('otworz=') && kolekcje.some(k => k.id === zKot.slice(7)) ? zKot.slice(7) : zap;
+    otworz(kolekcje.some(k => k.id === doOtwarcia) ? doOtwarcia : kolekcje[0].id);
+    $('tLineup').classList.toggle('rysunki', ust.lineup === 'rysunki');
+    $('lineupTryb').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tryb === (ust.lineup === 'rysunki' ? 'rysunki' : 'looki'))));
+    pokazZakladke(ust.zakladka && ZAK.some(([b]) => b === ust.zakladka) ? ust.zakladka : 'zLooki');
+    zKotwicy();
     window.__kolekcja = { stan: () => C, rozmiarA3 };
   }
   start();

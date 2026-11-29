@@ -1,11 +1,28 @@
 /* =====================================================================
-   Narzędzia — 5. Zestawienie kolekcji
+   Zestawienie kolekcji: lineup z samych rysunków
+   Gość w Planie kolekcji (kolekcja.html#lineup-rysunki, NZ.start({tylko:'kol'})),
+   do Zamknięcia rozbioru także zakładka w narzedzia.html#kol. Stan: nzp.kol.
    Podgląd z małego canvasa (rAF), pełna plansza tylko do eksportu
    (blob przygotowany z wyprzedzeniem). Podpisy w jednej linii z „…”.
+   Gospodarz może podać na #kolPng: data-napis (napis przycisku),
+   data-punkty="nie" (bez punktów: punkty Planu daje lineup z looków), data-wznow.
    ===================================================================== */
 (function () {
   'use strict';
-  const { $, store, toast, esc, seg, segUstaw, saveFile, slug, fonty, fitLine, motyw, motywySeg, printWith, SZERYF, BEZSZERYF } = NZ;
+  const { $, store, toast, esc, seg, segUstaw, saveFile, slug, fitLine, motyw, motywySeg, printWith } = NZ;
+  // krój planszy jak lineup w Planie kolekcji (DESIGN.md: eksport PNG w Sofia Sans)
+  const SZERYF = '"Sofia Sans Extra Condensed","Sofia Sans",system-ui,sans-serif', BEZSZERYF = '"Sofia Sans",system-ui,sans-serif';
+  let fontyObietnica = null;
+  function fonty() {
+    if (!fontyObietnica) {
+      const p = 'Zażółć gęślą jaźń ÉÈ';
+      fontyObietnica = (document.fonts && document.fonts.load)
+        ? Promise.all([document.fonts.load('800 120px "Sofia Sans Extra Condensed"', p), document.fonts.load('600 60px "Sofia Sans"', p),
+            document.fonts.load('400 60px "Sofia Sans"', p)]).then(() => document.fonts.ready).catch(() => {})
+        : Promise.resolve();
+    }
+    return fontyObietnica;
+  }
   const FORMATY = {
     a3: { W: 4961, H: 3508, pw: 1240, ph: 877, page: 'A3 landscape' },
     a4: { W: 2480, H: 3508, pw: 620, ph: 877, page: 'A4 portrait' },
@@ -25,7 +42,7 @@
     x.fillStyle = m.tlo; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic'; x.textAlign = 'left';
     let top = M;
     const title = zap.title.trim(), sub = [zap.author.trim(), zap.season.trim()].filter(Boolean).join(', ');
-    if (title) { x.fillStyle = m.tekst; x.font = '400 ' + Math.round(210 * f) + 'px ' + SZERYF; x.fillText(fitLine(x, title, W - 2 * M).tekst, M, top + 170 * f); top += 230 * f; }
+    if (title) { x.fillStyle = m.tekst; x.font = '800 ' + Math.round(210 * f) + 'px ' + SZERYF; x.fillText(fitLine(x, title, W - 2 * M).tekst, M, top + 170 * f); top += 230 * f; }
     if (sub) { x.fillStyle = m.tekst2; x.font = '400 ' + Math.round(84 * f) + 'px ' + BEZSZERYF; x.fillText(fitLine(x, sub, W - 2 * M).tekst, M, top + 70 * f); top += 110 * f; }
     if (title || sub) { top += 34 * f; x.fillStyle = m.akcent; x.fillRect(M, top, W - 2 * M, Math.max(1, 4 * f)); top += 90 * f; }
     const lista = kol.slice(0, MAX), n = lista.length, skrocone = lista.map(() => ({}));
@@ -39,7 +56,7 @@
       const s = Math.min(cw / im.naturalWidth, ih / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
       x.drawImage(im, cx + (cw - w) / 2, cy + (ih - h), w, h);
       x.textAlign = 'center'; let y = cy + ih + fN * 1.35;
-      x.fillStyle = m.tekst; x.font = '500 ' + fN + 'px ' + BEZSZERYF;
+      x.fillStyle = m.tekst; x.font = '600 ' + fN + 'px ' + BEZSZERYF;
       const a = fitLine(x, it.name || ('Look ' + (i + 1)), cw); x.fillText(a.tekst, cx + cw / 2, y); skrocone[i].name = a.skrocony;
       x.fillStyle = m.tekst2; x.font = '400 ' + fS + 'px ' + BEZSZERYF;
       ['mat', 'col'].forEach(k => { if (!it[k]) return; y += fS * 1.4; const t = fitLine(x, it[k], cw); x.fillText(t.tekst, cx + cw / 2, y); skrocone[i][k] = t.skrocony; });
@@ -66,10 +83,16 @@
       const o = p.querySelector('.ostrzezenie'); o.hidden = !jakies;
     });
   }
+  // „Wyślij planszę PNG” z data-wyslij: Aplikacje.etykiety zmienia na „Pobierz…”, gdy nie ma arkusza udostępniania
+  function napisPng(b) {
+    b.textContent = b.dataset.napis || 'Wyślij planszę PNG';
+    if (!b.hasAttribute('data-wyslij')) b.setAttribute('data-wyslij', '');
+    if (window.Aplikacje && Aplikacje.etykiety) Aplikacje.etykiety(b);
+  }
   function przygotuj() {
     const b = $('#kolPng'), d = $('#kolPdf'); blobPng = null; gen++;
     $('#kolClear').disabled = !kol.length;
-    if (!kol.length) { b.disabled = d.disabled = true; b.textContent = 'Pobierz planszę PNG'; return; }
+    if (!kol.length) { b.disabled = d.disabled = true; napisPng(b); return; }
     b.disabled = d.disabled = true; b.textContent = 'Przygotowuję…';
     clearTimeout(tExp); const moj = gen;
     tExp = setTimeout(async () => {
@@ -82,7 +105,7 @@
       const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
       cv.width = cv.height = 1;   // zwolnij pamięć dużego płótna
       if (moj !== gen || !blob) return;
-      blobPng = blob; b.disabled = d.disabled = false; b.textContent = 'Pobierz planszę PNG';
+      blobPng = blob; b.disabled = d.disabled = false; napisPng(b);
     }, 500);
   }
 
@@ -117,7 +140,7 @@
     renderItems();
     if (kol.length > MAX) toast('Na jednej planszy mieści się 15 rysunków.');
   };
-  // „Wklej obraz” (np. rysunek skopiowany w Procreate); ⌘V obsługuje narzedzia-wspolne.js
+  // „Wklej obraz” (np. rysunek skopiowany w Procreate); skrót klawiszowy obsługuje narzedzia-wspolne.js
   if (window.Wklej) Wklej.podlacz({ po: $('#kolDrop'), sluchaj: false, naObrazy: f => NZ.PLIKI.kol(f), toast });
   $('#kolItems').addEventListener('input', e => {
     const p = e.target.closest('.pozycja'), k = e.target.dataset.k; if (!p || !k) return;
@@ -161,14 +184,25 @@
   motywySeg($('#kolBgSeg'), $('#kolBg'), zap.motyw, id => { zap.motyw = id; zap.wlasny = $('#kolBg').value.toUpperCase(); zapisz(); if (kol.length) odswiez(); });
   segUstaw($('#kolFmt'), 'f', zap.format);
   seg($('#kolFmt'), b => { zap.format = b.dataset.f; zapisz(); odswiez(); });
-  $('#kolClear').addEventListener('click', () => {
-    if (!kol.length || !confirm('Wyczyścić planszę? Rysunki znikną z listy, podpisy zostaną zapamiętane.')) return;
+  $('#kolClear').addEventListener('click', async () => {
+    if (!kol.length || !window.Arkusz) return;
+    if (!await Arkusz.potwierdz($('#kolClear'), { pytanie: 'Wyczyścić planszę? Rysunki znikną z listy, podpisy zostaną zapamiętane.', tak: 'Wyczyść planszę' })) return;
     kol.forEach(it => URL.revokeObjectURL(it.url)); kol.length = 0; renderItems();
   });
 
   /* ---------- eksport ---------- */
   const nazwaPliku = () => 'kolekcja-' + slug(zap.title, 'plansza') + '.png';
-  $('#kolPng').addEventListener('click', () => { if (blobPng) saveFile(blobPng, nazwaPliku(), 'Pobrano planszę PNG'); });
+  // blob jest gotowy przed dotknięciem, więc arkusz otwiera się synchronicznie
+  $('#kolPng').addEventListener('click', () => {
+    if (!blobPng) return;
+    const b = $('#kolPng');
+    if (b.dataset.punkty === 'nie' && window.Aplikacje && Aplikacje.wyslijPlik) {
+      const meta = { punkty: false }; if (b.dataset.wznow) meta.wznow = b.dataset.wznow;
+      Aplikacje.wyslijPlik(blobPng, nazwaPliku(), meta).then(w => { const t = Aplikacje.komunikat ? Aplikacje.komunikat(w, 'lineup PNG') : ''; if (t) toast(t); }, () => {});
+      return;
+    }
+    saveFile(blobPng, nazwaPliku(), 'Pobrano planszę PNG');
+  });
   $('#kolPdf').addEventListener('click', () => {
     if (!blobPng) return;
     const u = URL.createObjectURL(blobPng);
