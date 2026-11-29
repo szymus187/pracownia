@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Metki</title>
-<meta name="description" content="Wpisz nazwę marki, wybierz kolory i krój pisma, wyślij metkę i hangtag w PNG do druku.">
+<meta name="description" content="Zaprojektuj komplet metek marki: główną, rozmiary, skład z praniem, hangtag, naszywkę. PDF na A4, SVG i PNG 300 dpi.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
@@ -17,24 +17,82 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* plansza: trzy podglądy na jednej białej kartce, wspólna linia dolna; podpisy zawsze w dwóch wierszach */
-.plansza{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:20px;align-items:end;padding:20px;margin:0 auto}
-.plansza figure{margin:0;display:grid;gap:8px;min-width:0}
-.plansza canvas{display:block;width:100%;height:auto;background:#fff;border:1px solid #141414}
-.plansza figcaption{font:400 var(--t-xs)/1.3 var(--bezszeryf);color:#5B5B5B}
-.plansza figcaption b{display:block;font-weight:700;color:#141414}
-@media (max-width:899px){.plansza{max-width:560px}}
-.panel-metki h3{margin:var(--o-4) 0 var(--o-2)}
-.panel-metki>.male{margin-top:var(--o-5)}
-.kolory{display:flex;gap:var(--o-4);flex-wrap:wrap}
+/* Tylko układ narzędzia. Kolory, kroje, przyciski, pasek, menu i .scena pochodzą z pracownia.css. */
+.panel{display:grid;gap:var(--o-2)}
+.blok{padding:var(--o-3) 0 0;border-top:1px solid var(--nitka)}
+.blok:first-child{border-top:0;padding-top:0}
+.blok.grupa{padding-top:var(--o-1)}
+.blok.grupa:first-child{border-top:0}
+.blok h3{margin:0 0 var(--o-2)}
+.blok .podtytul{margin:var(--o-3) 0 var(--o-2)}
+.blok .seg{display:flex;width:100%}
+.blok .seg + .seg{margin-top:var(--o-2)}
+.blok select{width:100%;min-height:44px}
+.blok .male{margin:var(--o-2) 0 0}
+.pola2{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-2) var(--o-3);margin-top:var(--o-2)}
+.pola2 .szer{grid-column:1/-1}
+.pole input,.pole select,.pole textarea{width:100%;min-height:44px}
+.pole textarea{min-height:66px;resize:vertical}
+.pole + .pole{margin-top:var(--o-2)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--t-s);line-height:1.25;cursor:pointer}
+.check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--fuksja)}
+.kolory{display:flex;gap:var(--o-4);flex-wrap:wrap;align-items:center}
 .kolory label{display:flex;align-items:center;gap:var(--o-2);font-weight:600;min-height:48px}
-.z-kolekcji .probki{display:flex;flex-wrap:wrap;gap:var(--o-2);margin-top:var(--o-2)}
-.z-kolekcji .seg{margin-top:var(--o-2)}
-/* pionowo: pola w dwóch kolumnach pod planszą */
-@media (min-width:600px) and (max-width:899px){
-  .panel-metki{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--o-5);align-items:start}
-  .panel-metki>.pola{grid-column:1/-1;grid-template-columns:1fr 1fr!important}
-  .panel-metki>.male{grid-column:1/-1}
+.probki{display:flex;flex-wrap:wrap;gap:var(--o-2);margin-top:var(--o-2)}
+/* wybór kroju: próbka nazwy marki narysowana tym samym konturem, który trafi do pliku */
+.seg.kroje{display:grid;grid-template-columns:1fr 1fr}
+.seg.kroje button{min-height:52px;padding:6px 8px;display:grid;place-items:center}
+.seg.kroje svg{display:block;width:100%;height:24px;fill:currentColor}
+.seg.symbole button{min-width:48px;padding:0 6px;flex:0 0 auto}
+.seg.symbole svg{display:block;width:30px;height:30px}
+.seg.rozmiary button{flex:0 0 auto;min-width:48px;padding:0 10px}
+/* skład */
+.czesc{border-top:1px solid var(--nitka);padding-top:var(--o-2);margin-top:var(--o-2)}
+.czesc:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.wiersz-wl{display:grid;grid-template-columns:minmax(0,1fr) 76px 44px;gap:var(--o-1);align-items:center;margin-top:var(--o-1)}
+.wiersz-wl input{min-height:44px;width:100%;text-align:right}
+.suma{display:flex;justify-content:space-between;align-items:center;min-height:36px;font-size:var(--t-s);font-weight:700}
+.suma.zle{color:var(--blad)}
+.suma.ok{color:var(--zielen)}
+.logo-mini{display:grid;grid-template-columns:88px minmax(0,1fr);gap:var(--o-3);align-items:center;margin-top:var(--o-2)}
+.logo-mini img{display:block;width:88px;height:56px;object-fit:contain;background:#fff;border:var(--linia) solid var(--nitka-mocna)}
+.drop.mala{min-height:88px;padding:var(--o-3)}
+/* lista arkusza */
+.ark{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:var(--o-1) var(--o-2);align-items:center}
+.ark .check{min-width:0}
+.ark input[type=number]{min-height:44px;width:100%;text-align:right}
+.ark small{grid-column:1/-1;margin:-6px 0 4px 32px;color:var(--atrament-2);font-size:var(--t-xs)}
+/* scena: pasek kompletu, widoki, biały podgląd */
+.scena{display:flex;flex-direction:column;gap:var(--o-2)}
+.komplet{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border-top:1px solid var(--nitka);border-bottom:1px solid var(--nitka)}
+.komplet button{display:grid;grid-template-rows:auto auto;gap:3px;align-content:start;min-width:0;min-height:44px;padding:6px 3px 5px;border:0;border-radius:0;background:transparent;color:var(--atrament);cursor:pointer;font:700 var(--t-xs)/1.1 var(--waski)}
+.komplet button + button{border-left:1px solid var(--nitka)}
+.komplet button[aria-selected="true"]{background:var(--tiul);box-shadow:inset 0 0 0 2px var(--atrament)}
+.komplet button:active{background:var(--tiul)}
+.komplet canvas{display:block;width:100%;height:46px;background:#fff}
+.komplet span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.widoki{display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center}
+.widoki .seg{flex:0 1 auto}
+.kalibracja{display:flex;align-items:center;gap:var(--o-3);flex-wrap:wrap}
+.kalibracja .suwak-krok{flex:1 1 260px}
+.kalibracja p{margin:0;font-size:var(--t-xs);color:var(--atrament-2);flex:1 1 220px}
+.scena>.podglad{display:flex;flex-direction:column;min-height:0}
+.plotno{position:relative;overflow:auto;height:min(58dvh,560px);display:grid;place-items:center;overscroll-behavior:contain}
+.plotno.skala11{place-items:start}
+#duzy{display:block;margin:auto}
+.podpis{margin:0;padding:6px 12px 8px;font:400 var(--t-xs)/1.35 var(--bezszeryf);color:#5B5B5B;border-top:1px solid #E6E6E6}
+.podpis b{color:#141414}
+.uwagi{display:grid;gap:var(--o-2)}
+.uwagi .uwaga{margin:0}
+.wrap{padding-bottom:var(--o-5)}
+.pasek-akcje .btn[aria-busy="true"],.menu-lista>button[aria-busy="true"]{cursor:progress;opacity:.7}
+@media (hover:hover){.komplet button:hover{background:var(--tiul)}}
+/* iPad pionowo: podgląd przyklejony u góry, niższy */
+@media (max-width:899px){
+  .scena{gap:var(--o-1)}
+  .komplet canvas{height:38px}
+  .plotno{height:min(26dvh,320px)}
+  .panel{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -43,175 +101,729 @@
 <header class="pasek">
   <a class="wroc" href="./">Pracownia</a>
   <h1>Metki</h1>
+  <p class="pasek-stan" id="pasekStan"></p>
   <div class="pasek-akcje">
-    <button class="btn mala" type="button" data-wyslij data-pobierz="metka">Wyślij metkę PNG</button>
-    <details class="menu">
+    <button class="btn mala" id="pdfA4" type="button" data-wyslij>Wyślij PDF na A4</button>
+    <details class="menu" id="menuPliki">
       <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
       <div class="menu-lista">
-        <button type="button" data-wyslij data-pobierz="przod">Wyślij przód hangtagu</button>
-        <button type="button" data-wyslij data-pobierz="tyl">Wyślij tył hangtagu</button>
-        <p>PNG w 300 dpi. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+        <button type="button" id="png" data-wyslij>Wyślij PNG tej metki</button>
+        <button type="button" id="svg" data-wyslij>Wyślij SVG tej metki</button>
+        <button type="button" id="pdfDrukarnia" data-wyslij>Wyślij PDF dla drukarni</button>
+        <p>PDF na A4: cały komplet w skali 1:1 ze znacznikami cięcia. PNG 300 dpi tak, jak widzisz podgląd, do makiety w Procreate. SVG z literami zamienionymi na krzywe, do Affinity. PDF dla drukarni: ta metka 1:1 ze spadem i opisem. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
       </div>
     </details>
   </div>
 </header>
-<p class="wstep" data-wstep="marka">Wpisz nazwę marki, wybierz kolory i krój pisma. PNG ma 300 dpi: metka 5 × 2 cm, hangtag 5 × 9 cm.</p>
+<p class="wstep" data-wstep="marka">Zaprojektuj komplet oznaczeń marki: metkę główną, rozmiary, skład z praniem, hangtag i naszywkę. Wszystkie biorą nazwę, krój i kolory z zestawu marki.</p>
 <div class="uklad">
-  <div class="card panel-metki">
-    <div class="pola" style="grid-template-columns:1fr">
-      <label class="pole"><span>Nazwa marki</span><input type="text" id="nazwa" value="NAZWA MARKI" maxlength="28"></label>
-      <label class="pole"><span>Hasło (opcjonalnie)</span><input type="text" id="haslo" value="atelier, handmade" maxlength="40"></label>
-      <label class="pole"><span>Krój pisma</span><select id="kroj">
-        <option value="didot">Elegancki szeryfowy (Didot)</option>
-        <option value="bask">Klasyczny szeryfowy (Baskerville)</option>
-        <option value="futura">Geometryczny (Futura)</option>
-        <option value="avenir">Nowoczesny (Avenir)</option>
-        <option value="pisany">Pisany odręcznie</option>
-      </select></label>
-    </div>
-    <div>
-      <h3>Kolory</h3>
-      <div class="kolory">
-        <label><input type="color" id="k1" value="#f7d6e0"> Tło</label>
-        <label><input type="color" id="k2" value="#4a1530"> Napis</label>
+  <aside class="card panel" id="panel" aria-label="Ustawienia metki">
+    <details class="blok grupa" id="gMarka" open>
+      <summary><h3>Marka</h3><span class="ile" id="ileMarka"></span></summary>
+      <label class="pole"><span>Nazwa marki</span><input type="text" id="nazwa" maxlength="40" autocomplete="off"></label>
+      <label class="pole"><span>Hasło albo drugi wiersz</span><input type="text" id="haslo" maxlength="60" autocomplete="off"></label>
+      <h3 class="podtytul" id="hKroj">Krój pisma</h3>
+      <div class="seg kroje" role="group" aria-labelledby="hKroj" id="kroje"></div>
+      <label class="check"><input type="checkbox" id="wielkie"> Nazwa wielkimi literami</label>
+      <h3 class="podtytul" id="hOdstep">Odstęp liter</h3>
+      <div class="suwak-krok">
+        <button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Mniejszy odstęp"></button>
+        <input type="range" id="odstep" min="0" max="60" step="1" aria-labelledby="hOdstep">
+        <button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Większy odstęp"></button>
       </div>
-      <div class="z-kolekcji" id="zKolekcji" hidden>
-        <h3 id="zKolekcjiTytul">Z palety kolekcji</h3>
+      <h3 class="podtytul">Kolory marki</h3>
+      <div class="kolory">
+        <label><input type="color" id="k1"> Tło</label>
+        <label><input type="color" id="k2"> Napis</label>
+        <button class="btn cichy mala" type="button" id="zamien">Zamień</button>
+      </div>
+      <div id="zKolekcji" hidden>
+        <h3 class="podtytul" id="zKolekcjiTytul">Z palety kolekcji</h3>
         <div class="seg" role="group" aria-label="Kolor z palety ustawia" id="cel">
           <button type="button" data-cel="k1" aria-pressed="true">Tło</button><button type="button" data-cel="k2" aria-pressed="false">Napis</button>
         </div>
         <div class="probki" id="probki"></div>
       </div>
-    </div>
-    <div>
-      <h3 id="h-odstep">Odstęp liter</h3>
-      <div class="suwak-krok">
-        <button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Mniejszy odstęp"></button>
-        <input type="range" id="odstep" min="0" max="40" step="1" value="18" aria-labelledby="h-odstep">
-        <button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Większy odstęp"></button>
+    </details>
+    <details class="blok grupa" id="gZnak">
+      <summary><h3>Logo i monogram</h3><span class="ile" id="ileZnak"></span></summary>
+      <div id="logoBrak">
+        <label class="drop mala" id="logoDrop">Dotknij, aby wybrać logo<small>PNG, JPG albo SVG, zostaje na iPadzie</small><input type="file" id="logoPlik" accept="image/*,.svg"></label>
       </div>
-    </div>
-    <p class="male">Metka ma po 0,5 cm zapasu z każdej strony na podwinięcie (linie przerywane). Na tył hangtagu wpiszesz ręcznie rozmiar, skład i cenę. W drukarni podaj wymiar z podpisu. Kroje pisma zależą od urządzenia; na iPadzie wszystkie z listy są dostępne.</p>
-  </div>
-  <div class="scena">
+      <div id="logoJest" hidden>
+        <div class="logo-mini"><img id="logoMini" alt="Twoje logo"><div>
+          <label class="check"><input type="checkbox" id="logoTint"> W kolorze napisu</label>
+          <label class="check"><input type="checkbox" id="logoBezTla"> Białe tło przezroczyste</label>
+        </div></div>
+        <div class="seg" role="group" aria-label="Znak na metkach" id="znakSeg" style="margin-top:var(--o-2)">
+          <button type="button" data-v="logo">Logo</button><button type="button" data-v="monogram">Monogram</button>
+        </div>
+        <div class="przyciski" style="margin-top:var(--o-2)"><button class="btn cichy mala" type="button" id="logoUsun">Usuń logo</button></div>
+      </div>
+      <label class="pole" style="margin-top:var(--o-3)"><span>Monogram</span><input type="text" id="monogram" maxlength="3" placeholder="inicjały z nazwy" autocomplete="off"></label>
+      <div class="seg" role="group" aria-label="Obwódka monogramu" id="obwodka" style="margin-top:var(--o-2)">
+        <button type="button" data-v="kolo">Koło</button><button type="button" data-v="kwadrat">Kwadrat</button><button type="button" data-v="romb">Romb</button><button type="button" data-v="brak">Bez obwódki</button>
+      </div>
+      <p class="male">Znak pokazuje się na metce, gdy w treści wybierzesz „Znak i napis” albo „Sam znak”.</p>
+    </details>
+    <div id="panelTypu"></div>
+  </aside>
+  <div class="scena" id="scena">
+    <div class="komplet" role="tablist" aria-label="Rodzaj metki" id="komplet"></div>
+    <div class="widoki" id="widoki"></div>
     <div class="podglad">
-      <div class="plansza">
-        <figure><canvas id="metka" width="591" height="236" aria-label="Podgląd metki"></canvas><figcaption><b>Metka wszywana</b>5 × 2 cm</figcaption></figure>
-        <figure><canvas id="przod" width="591" height="1063" aria-label="Podgląd przodu hangtagu"></canvas><figcaption><b>Hangtag przód</b>5 × 9 cm</figcaption></figure>
-        <figure><canvas id="tyl" width="591" height="1063" aria-label="Podgląd tyłu hangtagu"></canvas><figcaption><b>Hangtag tył</b>5 × 9 cm</figcaption></figure>
-      </div>
+      <div class="plotno" id="plotno"><canvas id="duzy" aria-label="Podgląd metki"></canvas></div>
+      <p class="podpis" id="podpis"></p>
     </div>
+    <div class="uwagi" id="uwagi"></div>
   </div>
 </div>
-<footer><span>Metka 5 × 2 cm i hangtag 5 × 9 cm, pliki PNG w 300 dpi.</span></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="metki-kroje.js"></script>
+<script src="metki-dane.js"></script>
+<script src="metki-silnik.js"></script>
 <script src="aplikacje.js"></script>
+<script src="wklej.js"></script>
 <script src="arkusz.js"></script>
 <script>
 'use strict';
-const $ = id => document.getElementById(id);
-const KROJE = {
-  didot: '"Bodoni 72", Didot, "Bodoni MT", Georgia, serif',
-  bask: 'Baskerville, "Baskerville Old Face", Georgia, serif',
-  futura: 'Futura, "Century Gothic", "Trebuchet MS", sans-serif',
-  avenir: '"Avenir Next", Avenir, "Segoe UI", sans-serif',
-  pisany: '"Snell Roundhand", "Segoe Script", "Brush Script MT", cursive'
+const $ = (id) => document.getElementById(id);
+const D = window.MetkiDane, Mt = window.Metki;
+const KLUCZ = 'pracownia-marka', PDFLIB_SRC = 'vendor/pdf-lib-2.11.1/pdf-lib.min.js';
+const KROJE = Mt.kroje().map((k) => k.id);
+// stare kroje systemowe iPada: najbliższy krój z repo (kontury są tylko dla krojów z fonty/)
+const STARE_KROJE = {didot: 'bodoni', bask: 'bodoni', futura: 'jost', avenir: 'sofia', pisany: 'bodoni-kursywa'};
+const SKALA_IPAD = 264 / 2 / 25.4; // px CSS na mm na iPadzie 264 ppi
+const naIpadzie = /iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+
+/* ---------- stan ---------- */
+const DOMYSLNE = {
+  v: 2, nazwa: 'NAZWA MARKI', haslo: 'atelier, handmade', kroj: 'bodoni', k1: '#f3ede4', k2: '#1f1b18', od: 18, wielkie: false,
+  monogram: '', obwodka: 'kolo', znak: 'logo', logoTint: false, logoBezTla: false,
+  typ: 'glowna', widok: 'wszyta', skala11: false, skala: naIpadzie ? SKALA_IPAD : 96 / 25.4, ubranie: '#2f3238', strona: 0,
+  t: {
+    glowna: {w: 50, h: 20, zl: 'konce', mat: 'tkana', uklad: 'napis', wyr: 's', skala: 82, haslo: true, ramka: 'brak', kolory: 'marka'},
+    rozmiar: {szereg: 'litery', wybrane: ['XS', 'S', 'M', 'L', 'XL'], wlasne: '', w: 20, h: 15, zl: 'petelka', mat: 'tkana', marka: false, kolory: 'marka'},
+    sklad: {w: 30, dl: 0, zl: 'plaska', mat: 'satyna', kolory: 'biale', pt: 6, marka: true, czesci: [{id: 'wierzch', wl: [['bawelna', 95], ['elastan', 5]]}], zwierzece: false, jezyki: ['pl', 'en', 'de'], kraj: 'pl', s: Object.assign({}, D.GOTOWCE.bawelna.s), cien: false, slowa: true, model: '', uwagi: ''},
+    flaga: {w: 15, h: 15, mat: 'tkana', uklad: 'znak', kolory: 'odwrocone', skala: 86},
+    hangtag: {w: 50, h: 90, ksztalt: 'prostokat', otwor: 5, oczko: false, sznurek: '#C9B89A', mat: 'karton', kolory: 'marka', uklad: 'napis', haslo: true, skala: 80, tyl: 'reka', tylBialy: true,
+      pola: {model: true, rozmiar: true, kolor: true, sklad: true, cena: true, modelT: '', rozmiarT: '', kolorT: '', cenaT: ''}, ean: ''},
+    naszywka: {w: 50, h: 30, ksztalt: 'zaokr', mat: 'skora', kolorSkory: '#8A5530', technika: 'tloczenie', przeszycie: true, nic: 'ton', uklad: 'napis', haslo: false, skala: 80},
+    handmade: {w: 50, h: 15, zl: 'konce', mat: 'bawelna', kolory: 'biale', tekst: 'Handmade', wlasny: '', marka: true, numeracja: false, ile: 30, ramka: 'brak', skala: 84},
+    naklejka: {w: 50, h: 50, ksztalt: 'kolo', mat: 'papier', kolory: 'marka', uklad: 'napis', haslo: true, dodatek: '', ramka: 'linia', skala: 80}
+  },
+  arkusz: {linie: true, glowna: {on: true, ile: 6}, rozmiar: {on: true, ile: 2}, sklad: {on: true, ile: 4}, flaga: {on: false, ile: 4}, hangtag: {on: true, ile: 2}, naszywka: {on: false, ile: 2}, handmade: {on: false, ile: 6}, naklejka: {on: false, ile: 6}}
 };
-const MM = 300 / 25.4; // px na mm przy 300 dpi
-function napis(ctx, s, x, y, px, ruch, odstep, kolor, waga){
-  ctx.font = `${waga || 400} ${px}px ${ruch}`;
-  ctx.fillStyle = kolor; ctx.textBaseline = 'middle';
-  const sp = odstep * px / 100;
-  const znaki = [...s];
-  const w = znaki.reduce((a, c) => a + ctx.measureText(c).width, 0) + sp * (znaki.length - 1);
-  let cx = x - w / 2;
-  znaki.forEach(c => { ctx.fillText(c, cx, y); cx += ctx.measureText(c).width + sp; });
-  return w;
-}
-function dopasuj(ctx, s, ruch, odstep, maxW, start){
-  let px = start;
-  while (px > 8){
-    ctx.font = `400 ${px}px ${ruch}`;
-    const w = [...s].reduce((a, c) => a + ctx.measureText(c).width, 0) + odstep * px / 100 * (s.length - 1);
-    if (w <= maxW) break;
-    px -= 2;
+const kopia = (o) => JSON.parse(JSON.stringify(o));
+const HEX = /^#[0-9a-f]{6}$/i;
+// stary zapis {nazwa, haslo, kroj, k1, k2, od} i nowe pola: wszystko sprawdzane, brakujące z domyślnych
+function scal(z) {
+  const S = kopia(DOMYSLNE);
+  if (!z || typeof z !== 'object') return S;
+  ['nazwa', 'haslo', 'monogram'].forEach((k) => { if (typeof z[k] === 'string') S[k] = z[k].slice(0, k === 'monogram' ? 3 : 60); });
+  if (typeof z.kroj === 'string') S.kroj = KROJE.includes(z.kroj) ? z.kroj : STARE_KROJE[z.kroj] || S.kroj;
+  ['k1', 'k2', 'ubranie'].forEach((k) => { if (HEX.test(z[k] || '')) S[k] = z[k].toLowerCase(); });
+  if (Number.isFinite(+z.od) && z.od !== '' && z.od != null) S.od = Math.max(0, Math.min(60, Math.round(+z.od)));
+  ['wielkie', 'logoTint', 'logoBezTla', 'skala11'].forEach((k) => { if (typeof z[k] === 'boolean') S[k] = z[k]; });
+  if (['kolo', 'kwadrat', 'romb', 'brak'].includes(z.obwodka)) S.obwodka = z.obwodka;
+  if (['logo', 'monogram'].includes(z.znak)) S.znak = z.znak;
+  if (['wszyta', 'druk', 'ubranie'].includes(z.widok)) S.widok = z.widok;
+  if (z.typ === 'arkusz' || D.TYPY.some((t) => t.id === z.typ)) S.typ = z.typ;
+  if (Number.isFinite(+z.skala) && +z.skala > 2 && +z.skala < 12) S.skala = +z.skala;
+  if (z.t && typeof z.t === 'object') for (const id of Object.keys(S.t)) {
+    const zt = z.t[id]; if (!zt || typeof zt !== 'object') continue;
+    for (const k of Object.keys(S.t[id])) {
+      const d = S.t[id][k], v = zt[k];
+      if (v == null) continue;
+      if (Array.isArray(d)) { if (Array.isArray(v)) S.t[id][k] = v.slice(0, 40); }
+      else if (typeof d === 'object') { if (typeof v === 'object') Object.keys(d).forEach((kk) => { if (typeof v[kk] === typeof d[kk]) d[kk] = v[kk]; }); }
+      else if (typeof v === typeof d) S.t[id][k] = typeof v === 'number' ? (Number.isFinite(v) ? v : d) : typeof v === 'string' ? v.slice(0, 200) : v;
+    }
   }
-  return px;
+  if (z.arkusz && typeof z.arkusz === 'object') {
+    if (typeof z.arkusz.linie === 'boolean') S.arkusz.linie = z.arkusz.linie;
+    for (const id of Object.keys(S.arkusz)) { const a = z.arkusz[id]; if (a && typeof a === 'object') { if (typeof a.on === 'boolean') S.arkusz[id].on = a.on; if (Number.isFinite(+a.ile)) S.arkusz[id].ile = Math.max(0, Math.min(200, Math.round(+a.ile))); } }
+  }
+  // granice wymiarów
+  for (const t of Object.values(S.t)) { if ('w' in t) t.w = Math.max(8, Math.min(180, +t.w || 20)); if ('h' in t) t.h = Math.max(8, Math.min(250, +t.h || 20)); }
+  S.t.sklad.dl = Math.max(0, Math.min(250, +S.t.sklad.dl || 0)); S.t.sklad.pt = Math.max(4, Math.min(9, +S.t.sklad.pt || 6));
+  S.t.sklad.czesci = (S.t.sklad.czesci || []).filter((c) => c && D.CZESCI.some((x) => x.id === c.id)).slice(0, 5).map((c) => ({id: c.id, wl: (Array.isArray(c.wl) ? c.wl : []).filter((w) => Array.isArray(w) && D.WLOKNA.some((x) => x.id === w[0])).slice(0, 8).map((w) => [w[0], Math.max(0, Math.min(100, Math.round(+w[1] || 0)))])}));
+  return S;
 }
-function rysuj(){
-  const nazwa = $('nazwa').value.trim() || 'NAZWA MARKI', haslo = $('haslo').value.trim();
-  const ruch = KROJE[$('kroj').value], k1 = $('k1').value, k2 = $('k2').value, od = +$('odstep').value;
-  try { localStorage.setItem('pracownia-marka', JSON.stringify({nazwa, haslo, kroj: $('kroj').value, k1, k2, od})); } catch (e) {}
-  // metka
-  let c = $('metka'), x = c.getContext('2d');
-  x.fillStyle = k1; x.fillRect(0, 0, c.width, c.height);
-  x.strokeStyle = k2; x.globalAlpha = .35; x.setLineDash([10, 8]); x.lineWidth = 2;
-  [5 * MM, c.width - 5 * MM].forEach(px => { x.beginPath(); x.moveTo(px, 0); x.lineTo(px, c.height); x.stroke(); });
-  x.setLineDash([]); x.globalAlpha = 1;
-  let px = dopasuj(x, nazwa, ruch, od, c.width - 16 * MM, haslo ? 78 : 92);
-  napis(x, nazwa, c.width / 2, haslo ? c.height * .42 : c.height / 2, px, ruch, od, k2);
-  if (haslo) napis(x, haslo, c.width / 2, c.height * .76, 26, ruch, 8, k2);
-  // hangtag przód
-  c = $('przod'); x = c.getContext('2d');
-  x.fillStyle = k1; x.fillRect(0, 0, c.width, c.height);
-  x.strokeStyle = k2; x.lineWidth = 3; x.globalAlpha = .5; x.strokeRect(3 * MM, 3 * MM, c.width - 6 * MM, c.height - 6 * MM); x.globalAlpha = 1;
-  x.beginPath(); x.arc(c.width / 2, 9 * MM, 2.5 * MM, 0, Math.PI * 2); x.fillStyle = '#ffffff'; x.fill(); x.lineWidth = 2; x.strokeStyle = k2; x.stroke();
-  px = dopasuj(x, nazwa, ruch, od, c.width - 12 * MM, 110);
-  napis(x, nazwa, c.width / 2, c.height * .5, px, ruch, od, k2);
-  x.fillStyle = k2; x.fillRect(c.width / 2 - 8 * MM, c.height * .5 + px * .8, 16 * MM, 2);
-  if (haslo) napis(x, haslo, c.width / 2, c.height * .5 + px * .8 + 50, 30, ruch, 8, k2);
-  // hangtag tył
-  c = $('tyl'); x = c.getContext('2d');
-  x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
-  x.beginPath(); x.arc(c.width / 2, 9 * MM, 2.5 * MM, 0, Math.PI * 2); x.strokeStyle = '#999'; x.lineWidth = 2; x.stroke();
-  const sans = '-apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
-  ['ROZMIAR', 'SKŁAD', 'KOLOR', 'CENA'].forEach((p, i) => {
-    const y = 26 * MM + i * 13 * MM;
-    x.font = `600 26px ${sans}`; x.fillStyle = k2; x.textBaseline = 'alphabetic'; x.fillText(p, 6 * MM, y);
-    x.fillStyle = '#bbb'; x.fillRect(6 * MM, y + 7 * MM, c.width - 12 * MM, 2);
+let S;
+try { S = scal(JSON.parse(localStorage.getItem(KLUCZ) || 'null')); } catch (e) { S = scal(null); }
+let zapisTimer = 0;
+function zapisz() {
+  S.zmiana = Date.now();
+  clearTimeout(zapisTimer);
+  zapisTimer = setTimeout(() => { try { localStorage.setItem(KLUCZ, JSON.stringify(S)); } catch (e) {} }, 120);
+}
+// link z Teczki (wznow): #m=<JSON>; stan z linku zastępuje zapis, potem adres się czyści
+(function zLinku() {
+  const m = /[#&]m=([^&]+)/.exec(location.hash);
+  if (!m) return;
+  try { const z = JSON.parse(decodeURIComponent(m[1])); const skala = S.skala; S = scal(z); S.skala = skala; zapisz(); } catch (e) {}
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+})();
+addEventListener('pagehide', () => { try { localStorage.setItem(KLUCZ, JSON.stringify(S)); } catch (e) {} });
+const typ = () => S.typ, T = () => S.t[S.typ];
+const nazwaTypu = (id) => id === 'arkusz' ? 'Arkusz A4' : D.TYPY.find((t) => t.id === id).pelna;
+
+/* ---------- logo: IndexedDB pracownia-metki, zapis {buf, typ}, zawsze z wersją ---------- */
+const BAZA = 'pracownia-metki';
+function baza() {
+  return new Promise((ok, zle) => {
+    let r; try { r = indexedDB.open(BAZA, 1); } catch (e) { return zle(e); }
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('pliki')) r.result.createObjectStore('pliki', {keyPath: 'id'}); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => zle(r.error); r.onblocked = () => zle(new Error('Baza zajęta.'));
   });
-  x.fillStyle = k1; x.fillRect(0, c.height - 14 * MM, c.width, 14 * MM);
-  px = dopasuj(x, nazwa, ruch, od, c.width - 14 * MM, 46);
-  napis(x, nazwa, c.width / 2, c.height - 7 * MM, px, ruch, od, k2);
 }
-['nazwa', 'haslo', 'kroj', 'k1', 'k2', 'odstep'].forEach(id => $(id).addEventListener('input', rysuj));
-try {
-  const z = JSON.parse(localStorage.getItem('pracownia-marka') || 'null');
-  if (z){ $('nazwa').value = z.nazwa; $('haslo').value = z.haslo; $('kroj').value = z.kroj; $('k1').value = z.k1; $('k2').value = z.k2; $('odstep').value = z.od; }
-} catch (e) {}
-let tTimer;
-function toast(t){ if (!t) return; const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tTimer); tTimer = setTimeout(() => e.classList.remove('on'), 2200); }
-document.querySelectorAll('[data-pobierz]').forEach(b => b.onclick = () => {
-  const id = b.dataset.pobierz, plik = {metka: 'metka-5x2cm', przod: 'hangtag-przod-5x9cm', tyl: 'hangtag-tyl-5x9cm'}[id];
-  // toDataURL jest synchroniczne: plik gotowy w tym samym dotknięciu, więc arkusz udostępniania otworzy się na iPadzie
-  const d = atob($(id).toDataURL('image/png').split(',')[1]), u8 = new Uint8Array(d.length);
-  for (let i = 0; i < d.length; i++) u8[i] = d.charCodeAt(i);
-  const bl = new Blob([u8], {type: 'image/png'});
-  if (window.Aplikacje) Aplikacje.wyslijPlik(bl, plik + '.png', {opis: $('nazwa').value || 'Metka'}).then(w => toast(Aplikacje.komunikat(w, 'PNG')));
-  else { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = plik + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+async function bazaRob(tryb, fn) {
+  const db = await baza();
+  return new Promise((ok, zle) => { const tx = db.transaction('pliki', tryb), q = fn(tx.objectStore('pliki')); tx.oncomplete = () => { db.close(); ok(q && q.result); }; tx.onerror = () => { db.close(); zle(tx.error); }; tx.onabort = () => { db.close(); zle(tx.error); }; });
+}
+let LOGO = null;
+const czyszczenieSvg = (tekst) => {
+  const doc = new DOMParser().parseFromString(tekst, 'image/svg+xml'), svg = doc.documentElement;
+  if (!svg || svg.nodeName.toLowerCase() !== 'svg' || doc.getElementsByTagName('parsererror').length) throw new Error('To nie jest poprawny plik SVG. Wybierz inny albo PNG.');
+  svg.querySelectorAll('script,foreignObject,iframe,object,embed,audio,video,style').forEach((n) => n.remove());
+  svg.querySelectorAll('*').forEach((n) => { for (const a of Array.from(n.attributes)) { const v = a.value.trim().toLowerCase(); if (/^on/i.test(a.name) || ((a.name === 'href' || a.name === 'xlink:href') && !(v.startsWith('#') || v.startsWith('data:image/png') || v.startsWith('data:image/jpeg')))) n.removeAttribute(a.name); } });
+  let vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+  if (vb.length !== 4 || vb.some((v) => !Number.isFinite(v)) || vb[2] <= 0 || vb[3] <= 0) vb = [0, 0, parseFloat(svg.getAttribute('width')) || 100, parseFloat(svg.getAttribute('height')) || 100];
+  return {svg, vb};
+};
+async function przygotujLogo(rec) {
+  if (!rec || !rec.buf) return null;
+  const blob = new Blob([rec.buf], {type: rec.typ || 'image/png'});
+  let zrodlo, svgWew = '', svgViewBox = '', w, h;
+  if (/svg/.test(rec.typ)) {
+    const {svg, vb} = czyszczenieSvg(new TextDecoder().decode(rec.buf));
+    svgWew = Array.from(svg.childNodes).map((n) => new XMLSerializer().serializeToString(n)).join('');
+    svgViewBox = vb.join(' ');
+    const sk = 1600 / Math.max(vb[2], vb[3]);
+    svg.setAttribute('width', Math.round(vb[2] * sk)); svg.setAttribute('height', Math.round(vb[3] * sk)); svg.setAttribute('viewBox', svgViewBox);
+    zrodlo = await obrazZ(new Blob([new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml'}));
+  } else zrodlo = await obrazZ(blob);
+  w = zrodlo.naturalWidth || zrodlo.width; h = zrodlo.naturalHeight || zrodlo.height;
+  if (!w || !h) throw new Error('Nie udało się odczytać obrazu. Wybierz PNG, JPG albo SVG.');
+  const sk = Math.min(1, 1600 / Math.max(w, h)), cw = Math.max(1, Math.round(w * sk)), ch = Math.max(1, Math.round(h * sk));
+  const baza = document.createElement('canvas'); baza.width = cw; baza.height = ch;
+  baza.getContext('2d').drawImage(zrodlo, 0, 0, cw, ch);
+  const L = {w: cw, h: ch, svgWew, svgViewBox, tint: S.logoTint, bezTla: S.logoBezTla, baza, warianty: new Map(), url: URL.createObjectURL(blob)};
+  // przycięcie pustych brzegów: logo stoi w polu metki swoim rysunkiem, nie płótnem
+  L.obraz = (kolor) => {
+    const kl = (L.tint ? kolor || '' : '') + (L.bezTla ? '|b' : '');
+    if (L.warianty.has(kl)) return L.warianty.get(kl);
+    let c = L.baza;
+    if (L.bezTla || L.tint) {
+      c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d');
+      x.drawImage(L.baza, 0, 0);
+      if (L.bezTla) { const id = x.getImageData(0, 0, cw, ch), d = id.data; for (let i = 0; i < d.length; i += 4) { const m = Math.min(d[i], d[i + 1], d[i + 2]); if (m > 200) d[i + 3] = Math.round(d[i + 3] * Math.max(0, (245 - m) / 45)); } x.putImageData(id, 0, 0); }
+      if (L.tint && kolor) { x.globalCompositeOperation = 'source-in'; x.fillStyle = kolor; x.fillRect(0, 0, cw, ch); }
+    }
+    L.warianty.set(kl, c); return c;
+  };
+  const urle = new Map();
+  L.dataUrl = (kolor) => { const kl = (L.tint ? kolor || '' : '') + (L.bezTla ? '|b' : ''); if (!urle.has(kl)) urle.set(kl, L.obraz(kolor).toDataURL('image/png')); return urle.get(kl); };
+  L.png = (kolor) => { const d = atob(L.dataUrl(kolor).split(',')[1]), u = new Uint8Array(d.length); for (let i = 0; i < d.length; i++) u[i] = d.charCodeAt(i); return u; };
+  L.odswiez = () => { L.tint = S.logoTint; L.bezTla = S.logoBezTla; L.warianty.clear(); urle.clear(); };
+  return L;
+}
+function obrazZ(blob) {
+  return new Promise((ok, zle) => { const u = URL.createObjectURL(blob), i = new Image(); i.onload = () => { ok(i); setTimeout(() => URL.revokeObjectURL(u), 1000); }; i.onerror = () => { URL.revokeObjectURL(u); zle(new Error('Nie udało się odczytać obrazu. Wybierz PNG, JPG albo SVG.')); }; i.src = u; });
+}
+async function wczytajLogo(plik) {
+  if (!plik) return;
+  const typPliku = plik.type || (/\.svg$/i.test(plik.name || '') ? 'image/svg+xml' : '');
+  if (!/^image\/(png|jpeg|svg\+xml|webp|gif|heic|heif)$/.test(typPliku)) { toast('Ten plik to nie obraz. Wybierz PNG, JPG albo SVG.'); return; }
+  if (plik.size > 8 * 1024 * 1024) { toast('Logo ma ponad 8 MB. Zmniejsz je i spróbuj jeszcze raz.'); return; }
+  try {
+    const buf = await plik.arrayBuffer(), rec = {id: 'logo', buf, typ: typPliku, nazwa: String(plik.name || 'logo').slice(0, 80), zmiana: Date.now()};
+    const L = await przygotujLogo(rec);
+    try { await bazaRob('readwrite', (st) => st.put(rec)); } catch (e) { toast('Logo jest na metce, ale nie zapisało się na iPadzie: brakuje miejsca.'); }
+    if (LOGO && LOGO.url) URL.revokeObjectURL(LOGO.url);
+    LOGO = L; S.znak = 'logo';
+    const t = S.t[S.typ]; if (t && t.uklad === 'napis' && S.typ !== 'handmade') t.uklad = 'znak-napis';
+    zapisz(); pokazLogo(); budujPanelTypu(); rysuj(); toast('Dodano logo');
+  } catch (e) { toast(e.message || 'Nie udało się wczytać logo.'); }
+}
+function pokazLogo() {
+  $('logoBrak').hidden = !!LOGO; $('logoJest').hidden = !LOGO;
+  if (LOGO) $('logoMini').src = LOGO.url;
+  $('logoTint').checked = S.logoTint; $('logoBezTla').checked = S.logoBezTla;
+  segUstaw($('znakSeg'), S.znak);
+  $('ileZnak').textContent = LOGO ? (S.znak === 'logo' ? 'logo' : 'monogram') : 'monogram ' + Mt.inicjaly(kontekst());
+}
+
+/* ---------- kontekst marki dla silnika ---------- */
+function kontekst() {
+  const sk = Mt.skladTekst(S.t.sklad);
+  const krotki = sk.map((c) => (sk.length > 1 ? c.czesc.pl.toLocaleLowerCase('pl') + ': ' : '') + c.wl.map((f) => f.pr + '% ' + f.wl.pl).join(', ')).join('; ');
+  return {nazwa: S.nazwa, haslo: S.haslo, kroj: S.kroj, k1: S.k1, k2: S.k2, od: S.od, wielkie: S.wielkie, monogram: S.monogram, obwodka: S.obwodka,
+    znak: S.znak, logo: LOGO, t: S.t, skladKrotki: krotki};
+}
+function rozmiaryWybrane() {
+  const t = S.t.rozmiar;
+  if (t.szereg === 'wlasne') return String(t.wlasne || '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean).slice(0, 24);
+  const lista = D.SZEREGI[t.szereg].lista; return lista.filter((r) => t.wybrane.includes(r));
+}
+// scena dla podglądu i eksportu: rozmiary w szeregu, hangtag przód i tył obok siebie
+function scenaTypu(M, id, widok) {
+  if (id === 'rozmiar') { const r = rozmiaryWybrane(); M.t = Object.assign({}, M.t, {rozmiar: Object.assign({}, M.t.rozmiar, {wybrane: r})}); return Mt.obok((r.length ? r : ['M']).map((x) => Mt.scena(M, 'rozmiar', widok, {rozmiar: x})), widok === 'druk' ? 4 : 3); }
+  if (id === 'hangtag') return Mt.obok([Mt.scena(M, 'hangtag', widok, {strona: 'przod'}), Mt.scena(M, 'hangtag', widok, {strona: 'tyl'})], widok === 'druk' ? 8 : 6);
+  return Mt.scena(M, id, widok, {numer: 1});
+}
+function kontekstArkusza() { const M = kontekst(); M.t = Object.assign({}, M.t, {rozmiar: Object.assign({}, M.t.rozmiar, {wybrane: rozmiaryWybrane()})}); return M; }
+
+/* ---------- rysowanie ---------- */
+let klatka = 0, stronyArkusza = null;
+function rysuj() { if (!klatka) klatka = requestAnimationFrame(() => { klatka = 0; rysujTeraz(); }); }
+function plotnoDla(cv, sw, sh, cssW, cssH) {
+  const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  let pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+  const max = 12e6; if (pw * ph > max) { const k = Math.sqrt(max / (pw * ph)); pw = Math.round(pw * k); ph = Math.round(ph * k); }
+  cv.width = Math.max(1, pw); cv.height = Math.max(1, ph);
+  cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px';
+  return {ctx: cv.getContext('2d'), px: pw / sw};
+}
+function scenaPodgladu(M) {
+  if (typ() === 'arkusz') { stronyArkusza = Mt.arkusz(kontekstArkusza(), S.arkusz); S.strona = Math.min(S.strona, stronyArkusza.length - 1); return stronyArkusza[S.strona]; }
+  const w = widokTypu();
+  if (w === 'ubranie') return Mt.makieta(M, typ(), S.ubranie);
+  return scenaTypu(M, typ(), w);
+}
+function widokTypu() { return S.widok === 'ubranie' && !Mt.MAKIETY[typ()] ? 'wszyta' : S.widok; }
+const KARTA = [85.6, 53.98];
+let kompletTimer = 0;
+function rysujTeraz() {
+  const M = kontekst(), sc = scenaPodgladu(M), tusz = Kolor.plotno();
+  const box = $('plotno'), cv = $('duzy');
+  const sw = sc.x1 - sc.x0, sh = sc.y1 - sc.y0, ark = typ() === 'arkusz';
+  const skala11 = S.skala11 && !ark;
+  box.classList.toggle('skala11', skala11);
+  let px, karta = skala11 && S.widok !== 'ubranie';
+  const pm = ark ? 0 : 1.5, ox = (karta ? KARTA[0] + 8 : 0) + pm; // margines w mm: krawędź metki nie styka się z brzegiem płótna
+  const tw = sw + ox + pm, th = Math.max(sh, karta ? KARTA[1] : 0) + 2 * pm;
+  if (skala11) px = S.skala;
+  else { const pad = ark ? 12 : 28; px = Math.min((box.clientWidth - 2 * pad) / tw, (box.clientHeight - 2 * pad) / th, ark ? 8 : 18); px = Math.max(0.5, px); }
+  const P = plotnoDla(cv, tw, th, Math.round(tw * px), Math.round(th * px));
+  P.ctx.fillStyle = '#fff'; P.ctx.fillRect(0, 0, cv.width, cv.height);
+  const wid = ark ? 'druk' : widokTypu();
+  if (karta) {
+    P.ctx.save(); P.ctx.scale(P.px, P.px); P.ctx.strokeStyle = tusz.linia; P.ctx.lineWidth = 1.5 / P.px * (window.devicePixelRatio || 1);
+    P.ctx.setLineDash([2, 1.4]); P.ctx.strokeRect(pm + 0.5, (th - KARTA[1]) / 2 + 0.5, KARTA[0] - 1, KARTA[1] - 1); P.ctx.restore();
+  }
+  if (ark) { P.ctx.save(); P.ctx.scale(P.px, P.px); P.ctx.strokeStyle = '#C9C9C9'; P.ctx.lineWidth = 1 / P.px; P.ctx.strokeRect(0, 0, sw, sh); P.ctx.restore(); }
+  Mt.naPlotnie(P.ctx, sc, {px: P.px, faktura: wid !== 'druk', pomoc: wid === 'druk', kolorPomocy: tusz.linia, kolorCiecia: '#141414', minLinia: 1.2 * (window.devicePixelRatio || 1), logo: LOGO, dx: ox, dy: (th - sh) / 2, obrys: wid === 'ubranie' ? null : '#C9C9C9'});
+  // podpis pod podglądem
+  const t = T();
+  let podpis = '';
+  if (ark) {
+    const n = stronyArkusza.reduce((a, s) => a + s.elementy, 0);
+    podpis = stronyArkusza.puste ? 'Zaznacz w ustawieniach, co ma się znaleźć na arkuszu.' : `<b>Arkusz A4, ${S.strona + 1} z ${stronyArkusza.length}.</b> Razem ${n} ${odmiana(n, 'element', 'elementy', 'elementów')} w skali 1:1.`;
+  } else {
+    const prz = Mt.scena(M, typ(), 'druk', {strona: 'przod', rozmiar: rozmiaryWybrane()[0], numer: 1});
+    podpis = `<b>${nazwaTypu(typ())}</b> ${prz.wymiar || ''}${prz.opis ? ', ' + prz.opis : ''}.` + (skala11 ? ' Skala 1:1.' : '');
+  }
+  $('podpis').innerHTML = podpis;
+  // uwagi
+  const uw = Array.from(new Set(ark ? stronyArkusza.uwagi : sc.uwagi || []));
+  // znaki, których kroje nie mają (np. ő w kroju bez tego akcentu): uprzedzić, zanim pójdzie do druku
+  const ht = S.t.hangtag.pola, brak = Array.from(new Set([...Mt.brakujace(S.nazwa + S.haslo + S.monogram + S.t.handmade.wlasny, S.kroj),
+    ...Mt.brakujace([S.t.sklad.model, S.t.sklad.uwagi, S.t.naklejka.dodatek, ht.modelT, ht.rozmiarT, ht.kolorT, ht.cenaT].join(''), 'sofia')]));
+  if (brak.length) uw.unshift('W krojach nie ma znaków ' + brak.slice(0, 6).map((c) => '„' + c + '”').join(', ') + ': na metce będą bez akcentu albo jako „?”. Zmień krój albo tekst.');
+  uw.splice(3);
+  $('uwagi').replaceChildren(...uw.map((u) => { const d = document.createElement('div'); d.className = 'uwaga'; d.textContent = u; return d; }));
+  // pasek stanu
+  Arkusz.stan(ark ? 'Arkusz A4' : nazwaTypu(typ()) + (t && t.w ? ', ' + Mt.mmTxt(t.w) + ' × ' + Mt.mmTxt(typ() === 'sklad' ? (t.dl || 0) || Mt.scena(M, 'sklad', 'druk').y1 : t.h) + ' mm' : ''));
+  $('ileMarka').textContent = (S.nazwa || '').trim() || 'bez nazwy';
+  clearTimeout(kompletTimer); kompletTimer = setTimeout(() => rysujKomplet(kontekst()), 160);
+}
+const odmiana = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? b : c;
+function rysujKomplet(M) {
+  document.querySelectorAll('#komplet button').forEach((b) => {
+    const id = b.dataset.typ, cv = b.querySelector('canvas'), r = cv.getBoundingClientRect();
+    if (!r.width) return;
+    let sc;
+    if (id === 'arkusz') sc = (stronyArkusza && typ() === 'arkusz' ? stronyArkusza : Mt.arkusz(kontekstArkusza(), S.arkusz))[0];
+    else if (id === 'hangtag') sc = Mt.scena(M, 'hangtag', 'wszyta', {strona: 'przod'});
+    else if (id === 'rozmiar') sc = Mt.scena(M, 'rozmiar', 'wszyta', {rozmiar: rozmiaryWybrane()[Math.floor((rozmiaryWybrane().length - 1) / 2)] || 'M'});
+    else sc = Mt.scena(M, id, 'wszyta', {numer: 1});
+    const sw = sc.x1 - sc.x0, sh = sc.y1 - sc.y0, pad = 4;
+    const px = Math.min((r.width - 2 * pad) / sw, (r.height - 2 * pad) / sh);
+    const P = plotnoDla(cv, sw, sh, r.width, r.height); cv.style.width = ''; cv.style.height = '';
+    P.ctx.fillStyle = '#fff'; P.ctx.fillRect(0, 0, cv.width, cv.height);
+    const k = cv.width / r.width;
+    Mt.naPlotnie(P.ctx, sc, {px: px * k, faktura: id !== 'arkusz', logo: LOGO, dx: (r.width / px - sw) / 2, dy: (r.height / px - sh) / 2, obrys: '#C9C9C9'});
+  });
+}
+
+/* ---------- panel: małe klocki ---------- */
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+function segUstaw(seg, v) { seg.querySelectorAll('button[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === String(v)))); }
+function seg(etykieta, opcje, v, zmien, o = {}) {
+  const s = el('div', 'seg' + (o.klasa ? ' ' + o.klasa : '')); s.setAttribute('role', 'group'); s.setAttribute('aria-label', etykieta);
+  opcje.forEach(([wart, napis, html]) => { const b = el('button'); b.type = 'button'; b.dataset.v = wart; if (html) { b.innerHTML = html; b.setAttribute('aria-label', napis); } else b.textContent = napis; s.append(b); });
+  segUstaw(s, v);
+  s.addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; segUstaw(s, b.dataset.v); zmien(b.dataset.v); });
+  return s;
+}
+function check(napis, v, zmien) { const l = el('label', 'check'), i = el('input'); i.type = 'checkbox'; i.checked = !!v; i.addEventListener('change', () => zmien(i.checked)); l.append(i, ' ' + napis); return l; }
+function pole(napis, v, zmien, o = {}) {
+  const l = el('label', 'pole' + (o.klasa ? ' ' + o.klasa : '')), s = el('span', null, napis);
+  const i = el(o.textarea ? 'textarea' : 'input');
+  if (!o.textarea) { i.type = o.typ || 'text'; if (o.typ === 'number') { i.inputMode = o.krok && o.krok < 1 ? 'decimal' : 'numeric'; i.min = o.min; i.max = o.max; i.step = o.krok || 1; } }
+  if (o.max && o.typ !== 'number') i.maxLength = o.max;
+  if (o.placeholder) i.placeholder = o.placeholder;
+  i.value = v == null ? '' : v; i.autocomplete = 'off';
+  i.addEventListener('input', () => zmien(o.typ === 'number' ? (i.value === '' ? null : +i.value) : i.value, i));
+  l.append(s, i); if (o.podpowiedz) l.append(o.podpowiedz); return l;
+}
+function suwak(napis, v, min, max, krok, zmien, fmt) {
+  const w = el('div'), h = el('h3', 'podtytul'), id = 'h' + Math.random().toString(36).slice(2, 8); h.id = id;
+  const out = el('output', null, fmt ? fmt(v) : v); h.append(napis + ' ', out);
+  const r = el('div', 'suwak-krok'), a = el('button', 'btn alt kwadrat'), i = el('input'), b = el('button', 'btn alt kwadrat');
+  a.type = b.type = 'button'; a.dataset.krok = '-1'; b.dataset.krok = '1'; a.setAttribute('aria-label', 'Mniej'); b.setAttribute('aria-label', 'Więcej');
+  i.type = 'range'; i.min = min; i.max = max; i.step = krok; i.value = v; i.setAttribute('aria-labelledby', id);
+  const wyp = () => i.style.setProperty('--wypelnienie', (i.value - min) / (max - min) * 100 + '%'); wyp();
+  i.addEventListener('input', () => { wyp(); out.textContent = fmt ? fmt(+i.value) : i.value; zmien(+i.value); });
+  r.append(a, i, b); w.append(h, r); Arkusz.kroki(r); return w;
+}
+const otwarte = {};
+function grupa(id, tytul, ile, zawartosc, otw) {
+  const d = el('details', 'blok grupa'); d.id = id;
+  d.open = otwarte[id] != null ? otwarte[id] : !!otw;
+  d.addEventListener('toggle', () => { otwarte[id] = d.open; });
+  const s = el('summary'); const h = el('h3', null, tytul); s.append(h); if (ile != null) s.append(el('span', 'ile', ile));
+  d.append(s, ...zawartosc.filter(Boolean)); return d;
+}
+const podtytul = (t) => el('h3', 'podtytul', t);
+const male = (t) => el('p', 'male', t);
+function zmienT(k, v, przebuduj) { T()[k] = v; zapisz(); rysuj(); if (przebuduj) budujPanelTypu(); }
+const KOLORY_TRYB = [['marka', 'Jak marka'], ['odwrocone', 'Odwrócone'], ['biale', 'Białe tło']];
+const UKLADY = [['napis', 'Napis'], ['znak-napis', 'Znak i napis'], ['znak', 'Sam znak']];
+const RAMKI = [['brak', 'Bez ramki'], ['linia', 'Linia'], ['podwojna', 'Podwójna'], ['przerywana', 'Przerywana']];
+const OPIS_ZLOZEN = {
+  plaska: 'Płaska: brzegi cięte na gorąco, przyszywasz ją dookoła albo na dwóch bokach.',
+  konce: 'Końce podwinięte: po 7 mm z każdej strony chowa się pod spód, przyszywasz ją na końcach.',
+  petelka: 'Pętelka: zgięta na pół, oba końce po 7 mm wszywasz w szew, np. przy dekolcie.',
+  mitra: 'Mitra: końce zagięte pod 45° tworzą dwie zakładki wszyte w szew, przód ma kształt trapezu.'
+};
+// wymiar: presety drukarni i własny
+function grupaWymiaru(id, tytul, o = {}) {
+  const t = T(), pres = D.WYMIARY[id], klucz = (w, h) => w + 'x' + h;
+  const akt = pres.some(([w, h]) => w === t.w && h === t.h) && !t.wlasny ? klucz(t.w, t.h) : 'wlasny';
+  const opcje = pres.map(([w, h]) => [klucz(w, h), o.kolo ? 'ø ' + w : Mt.mmTxt(w) + ' × ' + Mt.mmTxt(h)]).concat([['wlasny', 'Własny']]);
+  const s = seg('Wymiar w mm', opcje, akt, (v) => {
+    if (v === 'wlasny') { t.wlasny = true; } else { const [w, h] = v.split('x').map(Number); t.w = w; t.h = h; t.wlasny = false; }
+    zapisz(); rysuj(); budujPanelTypu();
+  });
+  const czesci = [s];
+  if (akt === 'wlasny') {
+    const p = el('div', 'pola2');
+    p.append(pole('Szerokość (mm)', t.w, (v) => { if (v >= 8 && v <= 180) { t.w = v; zapisz(); rysuj(); } }, {typ: 'number', min: 8, max: 180}));
+    if (!o.kolo) p.append(pole(o.wysokosc || 'Wysokość (mm)', t.h, (v) => { if (v >= 8 && v <= 250) { t.h = v; zapisz(); rysuj(); } }, {typ: 'number', min: 8, max: 250}));
+    czesci.push(p);
+  }
+  if (o.zlozenia) {
+    czesci.push(podtytul('Złożenie'), seg('Złożenie', D.ZLOZENIA.filter(([v]) => o.zlozenia.includes(v)), t.zl, (v) => { zmienT('zl', v, true); }), male(OPIS_ZLOZEN[t.zl] || ''));
+  }
+  return grupa('g-wym-' + id, tytul || 'Rozmiar i złożenie', akt === 'wlasny' ? Mt.mmTxt(t.w) + (o.kolo ? '' : ' × ' + Mt.mmTxt(t.h)) + ' mm' : opcje.find((x) => x[0] === akt)[1] + (o.kolo ? ' mm' : ''), czesci, true);
+}
+function grupaMaterialu(lista, o = {}) {
+  const t = T();
+  return grupa('g-mat-' + typ(), 'Materiał', D.MATERIALY[t.mat] ? D.MATERIALY[t.mat].nazwa : '', [
+    seg('Materiał', lista.map((m) => [m, D.MATERIALY[m].nazwa]), t.mat, (v) => zmienT('mat', v, true)),
+    male(D.MATERIALY[t.mat] ? 'Teraz: ' + D.MATERIALY[t.mat].opis + '.' : ''), o.dodatek
+  ], o.otwarta);
+}
+function grupaTresci(o = {}) {
+  const t = T(), cz = [];
+  if (!o.bezUkladu) cz.push(seg('Układ', o.uklady || UKLADY, t.uklad, (v) => zmienT('uklad', v)));
+  if (o.haslo !== false && 'haslo' in t) cz.push(check('Hasło pod nazwą', t.haslo, (v) => zmienT('haslo', v)));
+  if (o.wyr) cz.push(podtytul('Wyrównanie'), seg('Wyrównanie', [['l', 'Do lewej'], ['s', 'Do środka'], ['p', 'Do prawej']], t.wyr, (v) => zmienT('wyr', v)));
+  if ('skala' in t) cz.push(suwak('Wielkość napisu', t.skala, 40, 100, 1, (v) => { t.skala = v; zapisz(); rysuj(); }, (v) => v + '%'));
+  (o.dodatki || []).forEach((d) => cz.push(d));
+  return grupa('g-tresc-' + typ(), o.tytul || 'Treść', o.ile != null ? o.ile : (UKLADY.find((u) => u[0] === t.uklad) || ['', ''])[1], cz, o.otwarta);
+}
+function grupaWygladu(o = {}) {
+  const t = T(), cz = [];
+  if ('kolory' in t) cz.push(seg('Kolory metki', KOLORY_TRYB, t.kolory, (v) => zmienT('kolory', v)));
+  if ('ramka' in t) cz.push(podtytul('Ramka'), seg('Ramka', RAMKI, t.ramka, (v) => zmienT('ramka', v)));
+  (o.dodatki || []).forEach((d) => cz.push(d));
+  return grupa('g-wyg-' + typ(), 'Kolory i ramka', (KOLORY_TRYB.find((k) => k[0] === t.kolory) || ['', ''])[1].toLocaleLowerCase('pl'), cz, false);
+}
+
+/* ---------- panele typów ---------- */
+const PANELE = {
+  glowna() { return [grupaWymiaru('glowna', null, {zlozenia: ['plaska', 'konce', 'petelka', 'mitra']}), grupaTresci({wyr: true, otwarta: true}), grupaMaterialu(['tkana', 'satyna', 'bawelna']), grupaWygladu()]; },
+  rozmiar() {
+    const t = T(), sz = D.SZEREGI[t.szereg];
+    const cz = [seg('Szereg', Object.entries(D.SZEREGI).map(([k, v]) => [k, v.nazwa]), t.szereg, (v) => { t.szereg = v; if (v !== 'wlasne') t.wybrane = D.SZEREGI[v].domyslne.slice(); zapisz(); rysuj(); budujPanelTypu(); })];
+    if (t.szereg === 'wlasne') cz.push(pole('Rozmiary po przecinku', t.wlasne, (v) => { t.wlasne = v; zapisz(); rysuj(); }, {max: 120, placeholder: 'np. One size, 1, 2, 3'}));
+    else {
+      const s = el('div', 'seg rozmiary'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Rozmiary w szeregu'); s.style.marginTop = 'var(--o-2)';
+      sz.lista.forEach((r) => { const b = el('button', null, r); b.type = 'button'; b.setAttribute('aria-pressed', String(t.wybrane.includes(r))); b.onclick = () => { const on = !t.wybrane.includes(r); t.wybrane = on ? sz.lista.filter((x) => x === r || t.wybrane.includes(x)) : t.wybrane.filter((x) => x !== r); b.setAttribute('aria-pressed', String(on)); zapisz(); rysuj(); }; s.append(b); });
+      cz.push(s, male('Dotknij rozmiar, żeby go dodać albo usunąć. Na arkuszu A4 będzie cały szereg.'));
+    }
+    cz.push(check('Nazwa marki pod rozmiarem', t.marka, (v) => zmienT('marka', v)));
+    return [grupa('g-szereg', 'Rozmiary', rozmiaryWybrane().join(', ') || 'brak', cz, true), grupaWymiaru('rozmiar', null, {zlozenia: ['plaska', 'konce', 'petelka']}), grupaMaterialu(['tkana', 'satyna', 'bawelna']), grupaWygladu()];
+  },
+  sklad() {
+    const t = T(), grupy = [];
+    // skład: części i włókna
+    const sk = [];
+    t.czesci.forEach((c, ci) => {
+      const box = el('div', 'czesc');
+      if (t.czesci.length > 1 || c.id !== 'wierzch') {
+        const sel = el('select'); sel.setAttribute('aria-label', 'Część ubrania');
+        D.CZESCI.forEach((x) => { const o = el('option', null, x.pl); o.value = x.id; sel.append(o); }); sel.value = c.id;
+        sel.onchange = () => { c.id = sel.value; zapisz(); rysuj(); };
+        const r = el('div', 'wiersz-wl'); r.style.gridTemplateColumns = 'minmax(0,1fr) 44px';
+        const u = el('button', 'btn alt kwadrat'); u.type = 'button'; u.setAttribute('aria-label', 'Usuń część');
+        u.onclick = () => { t.czesci.splice(ci, 1); if (!t.czesci.length) t.czesci.push({id: 'wierzch', wl: [['bawelna', 100]]}); zapisz(); rysuj(); budujPanelTypu(); };
+        r.append(sel, u); box.append(r);
+      }
+      c.wl.forEach((w, wi) => {
+        const r = el('div', 'wiersz-wl'), sel = el('select'), pr = el('input'), u = el('button', 'btn alt kwadrat');
+        sel.setAttribute('aria-label', 'Włókno'); D.WLOKNA.forEach((x) => { const o = el('option', null, x.pl); o.value = x.id; sel.append(o); }); sel.value = w[0];
+        sel.onchange = () => { w[0] = sel.value; zapisz(); rysuj(); };
+        pr.type = 'number'; pr.inputMode = 'numeric'; pr.min = 0; pr.max = 100; pr.value = w[1]; pr.setAttribute('aria-label', 'Procent');
+        pr.oninput = () => { w[1] = Math.max(0, Math.min(100, Math.round(+pr.value || 0))); zapisz(); rysuj(); pokazSume(); };
+        u.type = 'button'; u.setAttribute('aria-label', 'Usuń włókno'); u.onclick = () => { c.wl.splice(wi, 1); zapisz(); rysuj(); budujPanelTypu(); };
+        r.append(sel, pr, u); box.append(r);
+      });
+      const sumaEl = el('div', 'suma');
+      const pokazSume = () => { const s = Mt.sumaSkladu(c); sumaEl.className = 'suma ' + (s === 100 ? 'ok' : 'zle'); sumaEl.replaceChildren(el('span', null, s === 100 ? 'Razem 100%' : s < 100 ? 'Razem ' + s + '%, brakuje ' + (100 - s) + '%' : 'Razem ' + s + '%, o ' + (s - 100) + '% za dużo'), dodaj); };
+      const dodaj = el('button', 'btn cichy mala', 'Dodaj włókno'); dodaj.type = 'button';
+      dodaj.onclick = () => { const brak = Math.max(0, 100 - Mt.sumaSkladu(c)); c.wl.push(['poliester', brak]); zapisz(); rysuj(); budujPanelTypu(); };
+      pokazSume(); box.append(sumaEl); sk.push(box);
+    });
+    const dc = el('button', 'btn alt mala', 'Dodaj część, np. podszewkę'); dc.type = 'button';
+    dc.onclick = () => { const wolna = D.CZESCI.find((x) => !t.czesci.some((c) => c.id === x.id)); if (!wolna) return; t.czesci.push({id: wolna.id === 'wierzch' ? 'podszewka' : wolna.id, wl: [['poliester', 100]]}); zapisz(); rysuj(); budujPanelTypu(); };
+    sk.push(el('div', 'przyciski'));
+    sk[sk.length - 1].style.marginTop = 'var(--o-2)'; sk[sk.length - 1].append(dc);
+    sk.push(check('Zawiera nietekstylne części pochodzenia zwierzęcego (np. skórzaną naszywkę)', t.zwierzece, (v) => zmienT('zwierzece', v)));
+    sk.push(male('Nazwy włókien według rozporządzenia UE 1007/2011. Procenty masy od największego, zapis „100%” tylko dla jednego włókna.'));
+    grupy.push(grupa('g-sklad', 'Skład', Mt.skladTekst(t).map((c) => c.wl.map((f) => f.pr + '% ' + f.wl.pl).join(', ')).join('; ') || 'pusto', sk, true));
+    // pranie
+    const pr = [seg('Gotowe ustawienia', Object.entries(D.GOTOWCE).map(([k, v]) => [k, v.nazwa]), '', (v) => { t.s = Object.assign({}, D.GOTOWCE[v].s); t.cien = D.GOTOWCE[v].cien; zapisz(); rysuj(); budujPanelTypu(); })];
+    D.KOLEJNOSC.forEach((g) => {
+      const def = D.SYMBOLE[g];
+      pr.push(podtytul(def.nazwa));
+      pr.push(seg(def.nazwa, Object.keys(def.opcje).map((k) => k === 'brak' ? [k, 'Bez symbolu'] : [k, def.opcje[k].pl, Mt.symbolSvg(k + (g === 'naturalne' && t.cien ? 'c' : ''))]), t.s[g] || 'brak', (v) => { t.s[g] = v; zapisz(); rysuj(); pokazOpis(); }, {klasa: 'symbole'}));
+      if (g === 'naturalne') pr.push(check('W cieniu', t.cien, (v) => { t.cien = v; zapisz(); rysuj(); budujPanelTypu(); }));
+    });
+    const opis = male(''); const pokazOpis = () => { opis.textContent = Mt.opisPrania(t, 'pl'); }; pokazOpis();
+    pr.push(opis, male('Gotowe ustawienia to punkt wyjścia: sprawdź prawdziwe pranie na próbce tkaniny. Symbole są znakami towarowymi GINETEX: przy sprzedaży zapytaj drukarnię o licencję.'));
+    grupy.push(grupa('g-pranie', 'Pranie i prasowanie', Mt.kodySymboli(t).length + ' ' + odmiana(Mt.kodySymboli(t).length, 'symbol', 'symbole', 'symboli'), pr, false));
+    // języki, kraj, dodatki
+    const jz = el('div', 'seg'); jz.setAttribute('role', 'group'); jz.setAttribute('aria-label', 'Języki');
+    [['pl', 'Polski'], ['en', 'Angielski'], ['de', 'Niemiecki']].forEach(([k, n]) => { const b = el('button', null, n); b.type = 'button'; b.setAttribute('aria-pressed', String(t.jezyki.includes(k))); b.onclick = () => { const on = !t.jezyki.includes(k); if (!on && t.jezyki.length === 1) return; t.jezyki = ['pl', 'en', 'de'].filter((x) => x === k ? on : t.jezyki.includes(x)); b.setAttribute('aria-pressed', String(on)); zapisz(); rysuj(); }; jz.append(b); });
+    const kraj = el('select'); kraj.setAttribute('aria-label', 'Kraj produkcji');
+    [['', 'Bez kraju produkcji']].concat(D.KRAJE.map((k) => [k.id, D.KRAJ_NAZWA[k.id]])).forEach(([v, n]) => { const o = el('option', null, n); o.value = v; kraj.append(o); }); kraj.value = t.kraj || '';
+    kraj.onchange = () => zmienT('kraj', kraj.value);
+    const lp = el('label', 'pole'); lp.append(el('span', null, 'Kraj produkcji'), kraj);
+    grupy.push(grupa('g-jezyki', 'Języki i dodatki', t.jezyki.map((j) => j.toUpperCase()).join(', '), [
+      jz, el('div'), lp, check('Opis prania słowami', t.slowa, (v) => zmienT('slowa', v)), check('Nazwa marki u góry', t.marka, (v) => zmienT('marka', v)),
+      pole('Numer modelu albo partii', t.model, (v) => { t.model = v; zapisz(); rysuj(); }, {max: 40, placeholder: 'np. Model 07, partia 2026'}),
+      pole('Dodatkowy tekst', t.uwagi, (v) => { t.uwagi = v; zapisz(); rysuj(); }, {textarea: true, max: 240, placeholder: 'np. Prać na lewej stronie'})
+    ], false));
+    // rozmiar metki
+    const dl = [[0, 'Sama'], [60, '60'], [80, '80'], [100, '100']];
+    grupy.push(grupa('g-wym-sklad', 'Rozmiar metki', Mt.mmTxt(t.w) + ' mm szeroka, ' + (t.dl ? t.dl + ' mm' : 'długość sama'), [
+      podtytul('Szerokość (mm)'), seg('Szerokość', [[25, '25'], [30, '30'], [35, '35'], [40, '40']].map(([v, n]) => [String(v), n]), String(t.w), (v) => zmienT('w', +v)),
+      podtytul('Długość (mm)'), seg('Długość', dl.map(([v, n]) => [String(v), n]), String(t.dl), (v) => zmienT('dl', +v)),
+      suwak('Wielkość tekstu', t.pt, 5, 8, 0.5, (v) => { t.pt = v; zapisz(); rysuj(); }, (v) => Mt.mmTxt(v) + ' pt'),
+      check('Pas 7 mm do wszycia u góry', t.zl === 'plaska', (v) => zmienT('zl', v ? 'plaska' : 'brak')),
+      podtytul('Materiał'), seg('Materiał', ['satyna', 'bawelna', 'tkana'].map((m) => [m, D.MATERIALY[m].nazwa]), t.mat, (v) => zmienT('mat', v)),
+      podtytul('Kolory'), seg('Kolory metki', KOLORY_TRYB, t.kolory, (v) => zmienT('kolory', v))
+    ], false));
+    return grupy;
+  },
+  flaga() { return [grupaWymiaru('flaga', 'Rozmiar', {wysokosc: 'Wystaje z szwu (mm)'}), grupaTresci({uklady: [['znak', 'Sam znak'], ['napis', 'Napis'], ['znak-napis', 'Znak i napis']], haslo: false, otwarta: true}), grupaMaterialu(['tkana', 'satyna', 'bawelna']), grupaWygladu()]; },
+  hangtag() {
+    const t = T(), cz = [];
+    cz.push(podtytul('Kształt'), seg('Kształt', [['prostokat', 'Prostokąt'], ['sciete', 'Ścięte rogi'], ['zaokr', 'Zaokrąglony'], ['kolo', 'Koło']], t.ksztalt, (v) => { t.ksztalt = v; if (v === 'kolo') { t.w = 60; t.h = 60; } else if (t.w === t.h) { t.w = 50; t.h = 90; } zapisz(); rysuj(); budujPanelTypu(); }));
+    cz.push(suwak('Otwór', t.otwor, 3, 7, 0.5, (v) => { t.otwor = v; zapisz(); rysuj(); }, (v) => 'ø ' + Mt.mmTxt(v) + ' mm'));
+    cz.push(check('Metalowe oczko w otworze', t.oczko, (v) => zmienT('oczko', v)));
+    cz.push(podtytul('Sznurek na podglądzie'), seg('Sznurek', [['#C9B89A', 'Lniany'], ['#1E1E1E', 'Czarny'], ['#F1EEE7', 'Biały'], ['#9E2B2F', 'Czerwony'], ['', 'Bez']], t.sznurek, (v) => zmienT('sznurek', v)));
+    const g1 = grupaWymiaru('hangtag', 'Kształt i rozmiar', {kolo: t.ksztalt === 'kolo'}); g1.append(...cz);
+    const ty = [seg('Tył', [['reka', 'Do wpisania ręcznie'], ['wpisane', 'Wypełniony']], t.tyl, (v) => zmienT('tyl', v, true))];
+    const pola = [['model', 'Model'], ['rozmiar', 'Rozmiar'], ['kolor', 'Kolor'], ['sklad', 'Skład'], ['cena', 'Cena']];
+    pola.forEach(([k, n]) => {
+      ty.push(check(n, t.pola[k], (v) => { t.pola[k] = v; zapisz(); rysuj(); budujPanelTypu(); }));
+      if (t.tyl === 'wpisane' && t.pola[k] && k !== 'sklad') ty.push(pole(n, t.pola[k + 'T'], (v) => { t.pola[k + 'T'] = v; zapisz(); rysuj(); }, {max: 40, placeholder: {model: 'np. Sukienka Lato', rozmiar: 'np. S, M, L', kolor: 'np. ecru', cena: 'np. 349 zł'}[k]}));
+      if (k === 'sklad' && t.pola.sklad) ty.push(male('Skład bierze się z metki składu: ' + (kontekst().skladKrotki || 'jeszcze pusto') + '.'));
+    });
+    const blad = el('p', 'male');
+    const pokazEan = () => { const r = Mt.ean(t.ean); blad.style.color = r.blad ? 'var(--blad)' : ''; blad.textContent = r.blad || (r.kod ? 'Kod z cyfrą kontrolną: ' + r.kod : 'Kod dostaniesz z GS1 Polska; do kolekcji dyplomowej możesz go pominąć.'); };
+    ty.push(pole('Kod kreskowy EAN-13', t.ean, (v) => { t.ean = v; zapisz(); rysuj(); pokazEan(); }, {max: 16, placeholder: '12 albo 13 cyfr', podpowiedz: blad}));
+    pokazEan();
+    ty.push(check('Tył na białym tle', t.tylBialy, (v) => zmienT('tylBialy', v)));
+    return [g1, grupaTresci({tytul: 'Przód', otwarta: true}), grupa('g-tyl', 'Tył', t.tyl === 'reka' ? 'do wpisania' : 'wypełniony', ty, false), grupaMaterialu(['karton', 'kraft', 'czerpany']), grupaWygladu()];
+  },
+  naszywka() {
+    const t = T(), kol = D.KOLORY_SKORY[t.mat] || D.KOLORY_SKORY.skora;
+    const pr = el('div', 'probki');
+    kol.forEach(([h, n]) => { const b = el('button', 'kolor'); b.type = 'button'; b.style.background = h; b.setAttribute('aria-label', n); b.setAttribute('aria-pressed', String(h.toLowerCase() === t.kolorSkory.toLowerCase())); b.onclick = () => zmienT('kolorSkory', h, true); pr.append(b); });
+    const wl = el('label'); wl.style.cssText = 'display:flex;align-items:center;gap:8px;font-weight:600;min-height:48px'; const ci = el('input'); ci.type = 'color'; ci.value = t.kolorSkory.toLowerCase(); ci.oninput = () => { t.kolorSkory = ci.value; zapisz(); rysuj(); }; wl.append(ci, ' Własny');
+    pr.append(wl);
+    const g = grupaWymiaru('naszywka', 'Kształt i rozmiar', {kolo: t.ksztalt === 'kolo'});
+    g.append(podtytul('Kształt'), seg('Kształt', [['prostokat', 'Prostokąt'], ['zaokr', 'Zaokrąglony'], ['owal', 'Owal'], ['kolo', 'Koło']], t.ksztalt, (v) => { t.ksztalt = v; if (v === 'kolo') { t.w = 40; t.h = 40; } zapisz(); rysuj(); budujPanelTypu(); }));
+    return [g,
+      grupaMaterialu(['skora', 'ekoskora', 'jacron'], {otwarta: true, dodatek: pr}),
+      grupa('g-technika', 'Technika', {tloczenie: 'tłoczenie', wytloczenie: 'wytłoczenie', grawer: 'grawer', nadruk: 'nadruk'}[t.technika], [
+        seg('Technika', [['tloczenie', 'Tłoczenie'], ['wytloczenie', 'Wytłoczenie'], ['grawer', 'Grawer laserowy'], ['nadruk', 'Nadruk']], t.technika, (v) => zmienT('technika', v, true)),
+        male(t.technika === 'nadruk' ? 'Nadruk w kolorze napisu marki.' : 'W PDF i SVG rysunek jest czarny: z niego drukarnia robi matrycę.'),
+        check('Przeszycie dookoła', t.przeszycie, (v) => zmienT('przeszycie', v, true)),
+        t.przeszycie ? seg('Nić', [['ton', 'Ton w ton'], ['kontrast', 'Jasna']], t.nic, (v) => zmienT('nic', v)) : null
+      ], true),
+      grupaTresci()];
+  },
+  handmade() {
+    const t = T();
+    const cz = [seg('Tekst', D.HANDMADE.map((h) => [h, h]).concat([['wlasny', 'Własny']]), t.tekst, (v) => zmienT('tekst', v, true))];
+    if (t.tekst === 'wlasny') cz.push(pole('Twój tekst', t.wlasny, (v) => { t.wlasny = v; zapisz(); rysuj(); }, {max: 40, placeholder: 'np. Uszyte w Gdańsku'}));
+    cz.push(check('Nazwa marki', t.marka, (v) => zmienT('marka', v)));
+    cz.push(check('Numeracja sztuk, np. 1/30', t.numeracja, (v) => zmienT('numeracja', v, true)));
+    if (t.numeracja) cz.push(pole('Ile sztuk w serii', t.ile, (v) => { if (v >= 1 && v <= 200) { t.ile = Math.round(v); zapisz(); rysuj(); } }, {typ: 'number', min: 1, max: 200}), male('Na arkuszu A4 każda metka dostaje swój numer.'));
+    if ('skala' in t) cz.push(suwak('Wielkość napisu', t.skala, 40, 100, 1, (v) => { t.skala = v; zapisz(); rysuj(); }, (v) => v + '%'));
+    return [grupa('g-hm', 'Treść', t.tekst === 'wlasny' ? (t.wlasny || 'własny') : t.tekst, cz, true), grupaWymiaru('handmade', null, {zlozenia: ['plaska', 'konce', 'petelka']}), grupaMaterialu(['bawelna', 'satyna', 'tkana']), grupaWygladu()];
+  },
+  naklejka() {
+    const t = T();
+    const g = grupaWymiaru('naklejka', 'Kształt i rozmiar', {kolo: t.ksztalt === 'kolo'});
+    g.append(podtytul('Kształt'), seg('Kształt', [['kolo', 'Koło'], ['prostokat', 'Prostokąt'], ['zaokr', 'Zaokrąglony'], ['owal', 'Owal']], t.ksztalt, (v) => { t.ksztalt = v; if (v === 'kolo') { t.h = t.w; } else if (t.w === t.h && v !== 'prostokat') { t.w = 60; t.h = 40; } zapisz(); rysuj(); budujPanelTypu(); }));
+    return [g, grupaTresci({otwarta: true, dodatki: [pole('Dodatkowy wiersz', t.dodatek, (v) => { t.dodatek = v; zapisz(); rysuj(); }, {max: 40, placeholder: 'np. dziękuję albo @twojamarka'})]}), grupaMaterialu(['papier', 'kraft']), grupaWygladu()];
+  },
+  arkusz() {
+    const A = S.arkusz, cz = [];
+    const box = el('div', 'ark');
+    D.TYPY.forEach((ty) => {
+      const a = A[ty.id], l = check(ty.pelna, a.on, (v) => { a.on = v; zapisz(); rysuj(); budujPanelTypu(); });
+      const n = el('input'); n.type = 'number'; n.inputMode = 'numeric'; n.min = 0; n.max = 200; n.value = a.ile; n.setAttribute('aria-label', 'Ile sztuk: ' + ty.pelna);
+      n.oninput = () => { const v = Math.round(+n.value); if (v >= 0 && v <= 200) { a.ile = v; zapisz(); rysuj(); } };
+      const num = ty.id === 'handmade' && S.t.handmade.numeracja;
+      if (num) { n.disabled = true; n.value = S.t.handmade.ile; }
+      box.append(l, n);
+      const op = ty.id === 'rozmiar' ? 'po ' + a.ile + ' z każdego rozmiaru: ' + (rozmiaryWybrane().join(', ') || 'brak') : ty.id === 'hangtag' ? (['prostokat', 'sciete'].includes(S.t.hangtag.ksztalt) ? 'przód i tył obok siebie, zginasz na pół' : 'przód i tył osobno, sklejasz plecami') : num ? 'numeracja 1/' + S.t.handmade.ile : '';
+      if (op && a.on) box.append(el('small', null, op));
+    });
+    cz.push(box, check('Linie zgięcia, szwu i strefy bezpiecznej', A.linie, (v) => { A.linie = v; zapisz(); rysuj(); }));
+    cz.push(male('Do druku w domu: satyna albo płótno do drukarek w arkuszach A4 z podkładem, na hangtagi karton 300 g. Drukuj w rzeczywistym rozmiarze i sprawdź linijką kreskę 50 mm.'));
+    return [grupa('g-ark', 'Na arkuszu', null, cz, true)];
+  }
+};
+function budujPanelTypu() {
+  const p = $('panelTypu'), y = window.scrollY;
+  p.replaceChildren(...PANELE[typ()]());
+  window.scrollTo(0, y);
+}
+
+/* ---------- komplet (wybór rodzaju) i widoki ---------- */
+function budujKomplet() {
+  const k = $('komplet');
+  D.TYPY.concat([{id: 'arkusz', nazwa: 'Arkusz A4'}]).forEach((t) => {
+    const b = el('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.typ = t.id; b.id = 'tab-' + t.id;
+    b.setAttribute('aria-label', t.id === 'arkusz' ? 'Arkusz A4 do druku' : t.pelna);
+    b.append(el('canvas'), el('span', null, t.nazwa));
+    b.onclick = () => { if (S.typ === t.id) return; S.typ = t.id; zapisz(); ustawKomplet(); budujPanelTypu(); budujWidoki(); rysuj(); };
+    k.append(b);
+  });
+  ustawKomplet();
+}
+function ustawKomplet() { document.querySelectorAll('#komplet button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.typ === typ()))); }
+function budujWidoki() {
+  const w = $('widoki'); w.replaceChildren();
+  if (typ() === 'arkusz') {
+    const n = (stronyArkusza = Mt.arkusz(kontekstArkusza(), S.arkusz)).length;
+    S.strona = Math.min(S.strona, n - 1);
+    if (n > 1) w.append(seg('Strona arkusza', Array.from({length: n}, (_, i) => [String(i), 'Strona ' + (i + 1)]), String(S.strona), (v) => { S.strona = +v; rysuj(); }));
+    return;
+  }
+  const opcje = [['wszyta', 'Jak wszyta'], ['druk', 'Do druku']];
+  if (Mt.MAKIETY[typ()]) opcje.push(['ubranie', 'Na ubraniu']);
+  w.append(seg('Widok', opcje, widokTypu(), (v) => { S.widok = v; zapisz(); budujWidoki(); rysuj(); }));
+  w.append(seg('Skala', [['dopasuj', 'Dopasuj'], ['11', '1:1']], S.skala11 ? '11' : 'dopasuj', (v) => { S.skala11 = v === '11'; zapisz(); budujWidoki(); rysuj(); }));
+  if (widokTypu() === 'ubranie') {
+    const l = el('label'); l.style.cssText = 'display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px';
+    const c = el('input'); c.type = 'color'; c.value = S.ubranie; c.oninput = () => { S.ubranie = c.value; zapisz(); rysuj(); }; l.append(c, ' Kolor ubrania'); w.append(l);
+  }
+  if (S.skala11) {
+    const k = el('div', 'kalibracja');
+    k.append(suwak('Skala ekranu', Math.round(S.skala * 100) / 100, 3, 8, 0.01, (v) => { S.skala = v; zapisz(); rysuj(); }, (v) => Mt.mmTxt(Math.round(v * 100) / 100) + ' px na mm'),
+      el('p', null, 'Przyłóż kartę płatniczą do przerywanego prostokąta. Jeśli się nie zgadza, popraw skalę suwakiem.'));
+    w.append(k);
+  }
+}
+
+/* ---------- zestaw marki: pola ---------- */
+function budujKroje() {
+  const s = $('kroje'); s.replaceChildren();
+  const probka = (String(S.nazwa || '').trim() || 'Nazwa marki').slice(0, 18);
+  Mt.kroje().forEach((k) => {
+    const b = el('button'); b.type = 'button'; b.dataset.v = k.id; b.setAttribute('aria-label', k.nazwa); b.title = k.nazwa;
+    const em = 10, w = Mt.szer(probka, k.id, em, Math.min(S.od, 20)), d = Mt.sciezka(probka, k.id, em, Math.min(S.od, 20), 0, 9.5);
+    b.innerHTML = `<svg viewBox="-1 0 ${Math.max(1, w + 2).toFixed(2)} 13" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="${d}"/></svg>`;
+    s.append(b);
+  });
+  segUstaw(s, S.kroj);
+}
+let krojeTimer = 0;
+function polaMarki() {
+  $('nazwa').value = S.nazwa; $('haslo').value = S.haslo; $('wielkie').checked = S.wielkie; $('odstep').value = S.od;
+  $('k1').value = S.k1; $('k2').value = S.k2; $('monogram').value = S.monogram;
+  segUstaw($('obwodka'), S.obwodka); wypelnij($('odstep'));
+}
+function wypelnij(r) { r.style.setProperty('--wypelnienie', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
+$('nazwa').addEventListener('input', (e) => { S.nazwa = e.target.value; zapisz(); rysuj(); clearTimeout(krojeTimer); krojeTimer = setTimeout(budujKroje, 250); pokazLogo(); });
+$('haslo').addEventListener('input', (e) => { S.haslo = e.target.value; zapisz(); rysuj(); });
+$('wielkie').addEventListener('change', (e) => { S.wielkie = e.target.checked; zapisz(); rysuj(); });
+$('odstep').addEventListener('input', (e) => { S.od = +e.target.value; wypelnij(e.target); zapisz(); rysuj(); clearTimeout(krojeTimer); krojeTimer = setTimeout(budujKroje, 250); });
+['k1', 'k2'].forEach((k) => $(k).addEventListener('input', (e) => { S[k] = e.target.value; zapisz(); rysuj(); }));
+$('zamien').addEventListener('click', () => { [S.k1, S.k2] = [S.k2, S.k1]; $('k1').value = S.k1; $('k2').value = S.k2; zapisz(); rysuj(); });
+$('kroje').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.kroj = b.dataset.v; segUstaw($('kroje'), S.kroj); zapisz(); rysuj(); });
+$('monogram').addEventListener('input', (e) => { S.monogram = e.target.value; zapisz(); rysuj(); pokazLogo(); });
+$('obwodka').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.obwodka = b.dataset.v; segUstaw($('obwodka'), S.obwodka); zapisz(); rysuj(); });
+$('znakSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; S.znak = b.dataset.v; pokazLogo(); zapisz(); rysuj(); });
+$('logoTint').addEventListener('change', (e) => { S.logoTint = e.target.checked; if (LOGO) LOGO.odswiez(); zapisz(); rysuj(); });
+$('logoBezTla').addEventListener('change', (e) => { S.logoBezTla = e.target.checked; if (LOGO) LOGO.odswiez(); zapisz(); rysuj(); });
+$('logoPlik').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; wczytajLogo(f); });
+$('logoUsun').addEventListener('click', async (e) => {
+  if (!await Arkusz.potwierdz(e.currentTarget, {pytanie: 'Usunąć logo z metek?', tak: 'Usuń logo'})) return;
+  try { await bazaRob('readwrite', (st) => st.delete('logo')); } catch (err) {}
+  if (LOGO && LOGO.url) URL.revokeObjectURL(LOGO.url);
+  LOGO = null; S.znak = 'logo'; zapisz(); pokazLogo(); rysuj(); toast('Usunięto logo');
 });
-// kolory z palety bieżącej kolekcji (Plan kolekcji): baza otwierana bez wersji, tylko do odczytu; bez kolekcji wiersza nie ma
-function paletaKolekcji(){
-  return new Promise(res => {
+const drop = $('logoDrop');
+['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('nad'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('nad')));
+drop.addEventListener('drop', (e) => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; wczytajLogo(f); });
+if (window.Wklej) Wklej.podlacz({obok: drop, etykieta: 'Wklej logo', naObrazy: (pl) => wczytajLogo(pl[0]), toast});
+
+/* ---------- paleta bieżącej kolekcji (Plan kolekcji): baza otwierana bez wersji, tylko do odczytu ---------- */
+function paletaKolekcji() {
+  return new Promise((res) => {
     if (!window.indexedDB) return res(null);
     let r, koniec = false, biez = null;
-    const wynik = v => { if (!koniec){ koniec = true; res(v); } };
+    const wynik = (v) => { if (!koniec) { koniec = true; res(v); } };
     try { biez = JSON.parse(localStorage.getItem('pracownia-kolekcja-biezaca') || 'null'); } catch (e) {}
     try { r = indexedDB.open('pracownia-kolekcja'); } catch (e) { return wynik(null); }
     r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };
-    r.onerror = ev => { if (ev && ev.preventDefault) ev.preventDefault(); wynik(null); };
+    r.onerror = (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); wynik(null); };
     r.onblocked = () => wynik(null);
     r.onsuccess = () => {
       const db = r.result; db.onversionchange = () => db.close();
-      if (!db.objectStoreNames.contains('kolekcje')){ db.close(); return wynik(null); }
+      if (!db.objectStoreNames.contains('kolekcje')) { db.close(); return wynik(null); }
       try {
         const q = db.transaction('kolekcje', 'readonly').objectStore('kolekcje').getAll();
         q.onsuccess = () => {
           db.close();
-          const lista = (Array.isArray(q.result) ? q.result : []).filter(k => k && Array.isArray(k.paleta));
-          const k = lista.find(x => x.id === biez) || lista.sort((a, b) => (+b.zmiana || 0) - (+a.zmiana || 0))[0];
-          wynik(k ? {nazwa: String(k.nazwa || ''), kolory: k.paleta.filter(h => /^#[0-9a-f]{6}$/i.test(h)).slice(0, 16)} : null);
+          const lista = (Array.isArray(q.result) ? q.result : []).filter((k) => k && Array.isArray(k.paleta));
+          const k = lista.find((x) => x.id === biez) || lista.sort((a, b) => (+b.zmiana || 0) - (+a.zmiana || 0))[0];
+          wynik(k ? {nazwa: String(k.nazwa || ''), kolory: k.paleta.filter((h) => /^#[0-9a-f]{6}$/i.test(h)).slice(0, 16)} : null);
         };
         q.onerror = () => { db.close(); wynik(null); };
       } catch (e) { db.close(); wynik(null); }
@@ -220,25 +832,104 @@ function paletaKolekcji(){
   });
 }
 let celKoloru = 'k1';
-$('cel').addEventListener('click', e => {
-  const b = e.target.closest('button[data-cel]'); if (!b) return;
-  celKoloru = b.dataset.cel; $('cel').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-});
-paletaKolekcji().then(p => {
+$('cel').addEventListener('click', (e) => { const b = e.target.closest('button[data-cel]'); if (!b) return; celKoloru = b.dataset.cel; $('cel').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
+paletaKolekcji().then((p) => {
   if (!p || !p.kolory.length) return;
   $('zKolekcjiTytul').textContent = p.nazwa ? 'Z palety kolekcji „' + p.nazwa + '”' : 'Z palety kolekcji';
-  p.kolory.forEach(h => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'kolor'; b.style.background = h;
-    b.setAttribute('aria-label', h.toUpperCase());
-    b.onclick = () => { $(celKoloru).value = h.toLowerCase(); rysuj(); };
-    $('probki').appendChild(b);
-  });
+  p.kolory.forEach((h) => { const b = el('button', 'kolor'); b.type = 'button'; b.style.background = h; b.setAttribute('aria-label', h.toUpperCase()); b.onclick = () => { S[celKoloru] = h.toLowerCase(); $(celKoloru).value = S[celKoloru]; zapisz(); rysuj(); }; $('probki').append(b); });
   $('zKolekcji').hidden = false;
 });
-function wypelnij(){ const r = $('odstep'); r.style.setProperty('--wypelnienie', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
-$('odstep').addEventListener('input', wypelnij);
-rysuj(); wypelnij();
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(rysuj);
+
+/* ---------- eksporty ---------- */
+let tTimer;
+function toast(t) { if (!t) return; const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tTimer); tTimer = setTimeout(() => e.classList.remove('on'), 2400); }
+const slug = (s) => String(s || '').toLocaleLowerCase('pl').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'marka';
+const PLIKI_TYPOW = {glowna: 'metka-glowna', rozmiar: 'metki-rozmiarowe', sklad: 'metka-skladu', flaga: 'metka-flagowa', hangtag: 'hangtag', naszywka: 'naszywka', handmade: 'metka-handmade', naklejka: 'naklejka', arkusz: 'metki-arkusz'};
+function nazwaPliku(id, ext, dopisek) {
+  const t = S.t[id], wym = t && t.w ? '-' + Math.round(t.w) + 'x' + Math.round(id === 'sklad' ? (t.dl || Mt.scena(kontekst(), 'sklad', 'druk').y1) : t.h) + 'mm' : '';
+  return PLIKI_TYPOW[id] + '-' + slug(S.nazwa) + (dopisek || '') + wym + '.' + ext;
+}
+function linkWznow() { const z = kopia(S); delete z.skala; delete z.zmiana; return 'marka.html#m=' + encodeURIComponent(JSON.stringify(z)); }
+function meta(opis) { return {opis, tagi: ['metki', nazwaTypu(typ())], wznow: linkWznow()}; }
+const wyslany = (w, co) => toast(Aplikacje.komunikat(w, co));
+// PNG i SVG powstają synchronicznie w dotknięciu (kontury liter są gotowe), więc arkusz udostępniania otworzy się od razu
+$('png').addEventListener('click', () => {
+  if (typ() === 'arkusz') { toast('Arkusz A4 wyślesz jako PDF. PNG robisz z jednej metki.'); return; }
+  const M = kontekst(), w = widokTypu(), sc = w === 'ubranie' ? Mt.makieta(M, typ(), S.ubranie) : scenaTypu(M, typ(), w);
+  const px = 300 / 25.4, sw = sc.x1 - sc.x0, sh = sc.y1 - sc.y0;
+  let k = 1; if (sw * px * sh * px > 16e6) k = Math.sqrt(16e6 / (sw * px * sh * px)) * 0.98;
+  const cv = document.createElement('canvas'); cv.width = Math.round(sw * px * k); cv.height = Math.round(sh * px * k);
+  const ctx = cv.getContext('2d');
+  Mt.naPlotnie(ctx, sc, {px: px * k, faktura: w !== 'druk', pomoc: w === 'druk', kolorPomocy: '#8C8C8C', kolorCiecia: '#000000', logo: LOGO});
+  let blob; try { blob = Mt.plotnoNaPng(cv, Math.round(300 * k)); } catch (e) { toast('Nie udało się utworzyć PNG. Spróbuj jeszcze raz.'); return; }
+  cv.width = cv.height = 0;
+  Aplikacje.wyslijPlik(blob, nazwaPliku(typ(), 'png', w === 'ubranie' ? '-na-ubraniu' : w === 'druk' ? '-do-druku' : ''), meta(nazwaTypu(typ()) + ', PNG 300 dpi')).then((r) => wyslany(r, 'PNG'));
+});
+$('svg').addEventListener('click', () => {
+  if (typ() === 'arkusz') { toast('Arkusz A4 wyślesz jako PDF. SVG robisz z jednej metki.'); return; }
+  const M = kontekst(), sc = scenaTypu(M, typ(), 'druk');
+  const blob = new Blob([Mt.svg(sc, {logo: LOGO, tytul: nazwaTypu(typ())})], {type: 'image/svg+xml'});
+  Aplikacje.wyslijPlik(blob, nazwaPliku(typ(), 'svg'), meta(nazwaTypu(typ()) + ', SVG')).then((r) => wyslany(r, 'SVG'));
+});
+let pdfLibGotowy = null;
+function pdfLib() {
+  if (!pdfLibGotowy) pdfLibGotowy = window.PDFLib ? Promise.resolve() : new Promise((ok, zle) => {
+    const s = document.createElement('script'); s.src = PDFLIB_SRC; s.onload = ok;
+    s.onerror = () => { pdfLibGotowy = null; zle(new Error('Nie udało się wczytać biblioteki PDF. Otwórz stronę raz przy włączonym internecie.')); };
+    document.head.appendChild(s);
+  });
+  return pdfLibGotowy.then(() => window.PDFLib);
+}
+async function nowyPdf(tytul) {
+  const L = await pdfLib(), doc = await L.PDFDocument.create();
+  doc.setTitle(tytul); doc.setCreator('Pracownia, Metki'); doc.setProducer('Pracownia (pdf-lib)');
+  return {L, doc};
+}
+async function obrazyLogo(doc, sceny) {
+  const mapa = new Map();
+  if (!LOGO) return () => null;
+  for (const k of Mt.koloryLogo(sceny)) mapa.set(k, await doc.embedPng(LOGO.png(k || null)));
+  return (k) => mapa.get(k || '') || null;
+}
+async function zrobPdfA4() {
+  const strony = Mt.arkusz(kontekstArkusza(), S.arkusz);
+  if (strony.puste) throw new Error('Arkusz jest pusty. Zaznacz w „Arkusz A4”, co ma się na nim znaleźć.');
+  const {L, doc} = await nowyPdf('Metki do druku');
+  const obraz = await obrazyLogo(doc, strony);
+  for (const s of strony) { const p = doc.addPage([210 * Mt.MM_PT, 297 * Mt.MM_PT]); Mt.pdfRysuj(L, p, s, {x: 0, y: 0, obraz}); }
+  const bajty = await doc.save();
+  return {blob: new Blob([bajty], {type: 'application/pdf'}), nazwa: 'metki-' + slug(S.nazwa) + '-a4.pdf', meta: Object.assign(meta('Komplet metek na A4, ' + strony.length + ' ' + odmiana(strony.length, 'strona', 'strony', 'stron')), {tagi: ['metki', 'Arkusz A4']})};
+}
+const MATERIAL_OPIS = (t) => t.mat && D.MATERIALY[t.mat] ? D.MATERIALY[t.mat].nazwa.toLocaleLowerCase('pl') : '';
+async function zrobPdfDrukarni() {
+  const id = typ() === 'arkusz' ? 'glowna' : typ(), M = kontekstArkusza(), t = S.t[id];
+  const sceny = [];
+  if (id === 'rozmiar') rozmiaryWybrane().forEach((r) => sceny.push([Mt.scena(M, 'rozmiar', 'druk', {rozmiar: r}), 'rozmiar ' + r]));
+  else if (id === 'hangtag') { sceny.push([Mt.scena(M, 'hangtag', 'druk', {strona: 'przod'}), 'przód']); sceny.push([Mt.scena(M, 'hangtag', 'druk', {strona: 'tyl'}), 'tył']); }
+  else sceny.push([Mt.scena(M, id, 'druk', {numer: 1}), t.numeracja ? 'numeracja od 1/' + t.ile + ' do ' + t.ile + '/' + t.ile : '']);
+  const {L, doc} = await nowyPdf(nazwaTypu(id) + ' dla drukarni');
+  const kolory = (sc) => Array.from(new Set(sc.el.flatMap((e) => [e.fill, e.stroke]).filter((c) => c && c !== Mt.POMOC && /^#/.test(c)).map((c) => c.toUpperCase()))).slice(0, 8).join(', ');
+  const strony = sceny.map(([sc, dop]) => {
+    const opis = [nazwaTypu(id) + (dop ? ', ' + dop : '') + ': ' + sc.wymiar + (sc.opis ? ', ' + sc.opis : '') + '.', MATERIAL_OPIS(t) ? 'Materiał: ' + MATERIAL_OPIS(t) + '.' : '', 'Kolory (HEX): ' + kolory(sc) + '.', 'Ciągła cienka linia: cięcie, kreski: zgięcie, kropki: szew i strefa bezpieczna. Litery zamienione na krzywe.'].filter(Boolean).join(' ');
+    return Mt.stronaDrukarni(M, sc, opis);
+  });
+  const obraz = await obrazyLogo(doc, strony);
+  strony.forEach((s) => { const p = doc.addPage([(s.x1 - s.x0) * Mt.MM_PT, (s.y1 - s.y0) * Mt.MM_PT]); Mt.pdfRysuj(L, p, s, {x: 0, y: 0, obraz}); });
+  const bajty = await doc.save();
+  return {blob: new Blob([bajty], {type: 'application/pdf'}), nazwa: nazwaPliku(id, 'pdf', '-drukarnia'), meta: meta(nazwaTypu(id) + ', PDF dla drukarni')};
+}
+const blad = (e) => toast(e && e.message ? e.message : 'Nie udało się przygotować pliku. Spróbuj jeszcze raz.');
+Aplikacje.przyciskWysylki($('pdfA4'), zrobPdfA4, {wyslij: 'Wyślij gotowy PDF', wynik: (w) => wyslany(w, 'PDF'), blad});
+Aplikacje.przyciskWysylki($('pdfDrukarnia'), zrobPdfDrukarni, {wyslij: 'Wyślij gotowy PDF dla drukarni', wynik: (w) => wyslany(w, 'PDF'), blad});
+
+/* ---------- start ---------- */
+polaMarki(); budujKroje(); budujKomplet(); budujPanelTypu(); budujWidoki(); pokazLogo(); rysuj();
+bazaRob('readonly', (st) => st.get('logo')).then((rec) => rec ? przygotujLogo(rec) : null).then((L) => { if (L) { LOGO = L; pokazLogo(); rysuj(); } }).catch(() => {});
+let rozTimer = 0;
+addEventListener('resize', () => { clearTimeout(rozTimer); rozTimer = setTimeout(rysuj, 80); });
+addEventListener('pracownia-kolor', rysuj);
+// pdf-lib wczytany zawczasu, żeby pierwsze dotknięcie PDF nie czekało
+setTimeout(() => { pdfLib().catch(() => {}); }, 1500);
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>

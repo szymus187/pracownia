@@ -36,7 +36,7 @@ Wygląd opisuje `DESIGN.md`, zasady pracy w repozytorium `CLAUDE.md`.
 | Strona startowa | `index.html` |
 | Strony (31) | `generator-sylwetki`, `generator-wzorow`, `rysunek-techniczny`, `formy`, `pakiet`, `teczka`, `moodboard`, `kolekcja`, `kalendarz`, `portfolio`, `narzedzia` (od Zamknięcia tylko przekierowanie), `kolory`, `pomiary`, `wykroje-a4`, `uklad`, `przeliczniki`, `tkaniny`, `szwy`, `wycena`, `ilustracja`, `skan`, `plan-30-dni`, `wyzwanie`, `inspiracje`, `slownik`, `gry`, `marka`, `kopia`, `instalacja`, `nowosci`, `diagnostyka` (`.html`) |
 | Moduły wspólne | `kolor.js` (w `<head>` każdej strony, 4.1b), `aplikacje.js`, `arkusz.js`, `postepy.js`, `pomiary-store.js`, `swatches.js`, `psd.js`, `wklej.js`, `kopia.js`, `pakiet.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `inspiracje-dnia.js`, `kalendarz.js` |
-| Moduły jednej strony | `ostatnie.js` (tylko start, 4.16a), `nowosci.js`, `diagnostyka.js`, `formy-fs.js` (Formy, Układ), `uklad.js`, `przeliczniki-dane.js`, `narzedzia-*.js` (6, goście u gospodarzy), `skan.js` (też Web Worker), `rysunek-techniczny-czesci.js`, `ilustracja-rysunki.js` (plik generowany, patrz 4.17) |
+| Moduły jednej strony | `ostatnie.js` (tylko start, 4.16a), `nowosci.js`, `diagnostyka.js`, `formy-fs.js` (Formy, Układ), `uklad.js`, `przeliczniki-dane.js`, `narzedzia-*.js` (6, goście u gospodarzy), `skan.js` (też Web Worker), `rysunek-techniczny-czesci.js`, `ilustracja-rysunki.js` (plik generowany, patrz 4.17), `metki-kroje.js` (plik generowany), `metki-dane.js`, `metki-silnik.js` (Metki) |
 | Dane | `inspiracje.json`, `tkaniny.json`, `szwy.json`, `pakiet/pakiet.json` |
 | Styl i PWA | `pracownia.css`, `manifest.webmanifest`, `sw.js`, `ikony/`, `fonty/`, `tekstury/` (10 próbek tkanin), `instalacja/` (9 zrzutów do instrukcji) |
 | Poza aplikacją | `formy-fs-demo.html` (nieśledzona strona testowa FreeSewing, `noindex`, nic do niej nie linkuje), `docs/` (obrazy do README), `dev/` (skrypty kontrolne) |
@@ -96,7 +96,7 @@ Kolumna „Kopia” podaje nazwę, pod którą klucz pokazuje się na stronie Ko
 | `pracownia-slownik-umiem` | `slownik.html` | `postepy.js` | `[indeks w tablicy S]` (**indeksy**, nie słowa) | Słownik mody |
 | `pracownia-gry` | `gry.html` | — | `{dzwiek, rekordy:{[gra]:{data, punkty}}, najlepsze:{[gra]:n}, opcje:{[gra]:{para?, tryb?, trudnosc?}}}` | Gry |
 | `pracownia-postepy` | `postepy.js` | `index.html`, `gry.html` (przez `Postepy`) | `{v:1, punkty, dni:{'RRRR-MM-DD':pkt}, liczniki:{zrodlo:n}, wpisy:[{t,d,zrodlo,punkty,opis}]≤300, odznaki:{id:ms}, zew:{plan30,slownik,wyzwania,ilustracja}, najdluzsza}` | Postępy |
-| `pracownia-marka` | `marka.html` | `ostatnie.js` (nazwa na starcie) | `{nazwa, haslo, kroj, k1, k2, od}` | Metki |
+| `pracownia-marka` | `marka.html` | `ostatnie.js` (nazwa na starcie) | `{v:2, nazwa, haslo, kroj, k1, k2, od, wielkie, monogram, obwodka:'kolo'\|'kwadrat'\|'romb'\|'brak', znak:'logo'\|'monogram', logoTint, logoBezTla, typ, widok:'wszyta'\|'druk'\|'ubranie', skala11, skala (px CSS na mm), ubranie, t:{glowna, rozmiar, sklad, flaga, hangtag, naszywka, handmade, naklejka}, arkusz:{linie, <typ>:{on, ile}}, zmiana}`. Pierwsze sześć pól jak przed rozbudową; stare kroje systemowe (`didot`, `bask`, `futura`, `avenir`, `pisany`) przechodzą na kroje z `fonty/`, brakujące pola biorą się z domyślnych, wartości spoza zakresu są odrzucane | Metki |
 | `pracownia-skan-v1` | `skan.html` | — | `{format, orient, szer, wys, tryb, sila, grubosc, drobinki, kolor}` | Skan szkicu |
 | `pracownia-pakiet` | `pakiet.js` | `index.html` (przez `Pakiet.podsumowanie`) | `{pobrane:{id:wersja}, kiedy:{id:ms}, znane:[id], manifest:[…cała lista z pakiet.json…], manifestKiedy}` | Pakiet na iPada (stan urządzenia: przy przywracaniu zostaje z iPada) |
 | `<klucz>-uszkodzone` | `stan.js` (`Stan.czytaj`) | — | surowy tekst zapisu, którego narzędzie nie umiało odczytać (jedna kopia na klucz) | jak narzędzie klucza |
@@ -105,7 +105,7 @@ Kolumna „Kopia” podaje nazwę, pod którą klucz pokazuje się na stronie Ko
 
 ### 2.2 IndexedDB
 
-Wszystkie bazy mają wersję 1 i `keyPath: 'id'`. **Dane binarne zawsze jako `ArrayBuffer` + typ, nigdy jako Blob** (rozdział 7). Wszystkie cztery są w `BAZY_ZNANE` i `NAZWY_BAZ` w `kopia.js`.
+Wszystkie bazy mają wersję 1 i `keyPath: 'id'`. **Dane binarne zawsze jako `ArrayBuffer` + typ, nigdy jako Blob** (rozdział 7). Cztery pierwsze są w `BAZY_ZNANE` i `NAZWY_BAZ` w `kopia.js`; `pracownia-metki` czeka na wpis integratora.
 
 | Baza / magazyn | Indeksy | Rekord | Pisze | Czyta też |
 |---|---|---|---|---|
@@ -117,6 +117,7 @@ Wszystkie bazy mają wersję 1 i `keyPath: 'id'`. **Dane binarne zawsze jako `Ar
 | `pracownia-kolekcja` / `obrazy` | — | `{id, buf (≤2400 px), typ, w, h}` | jw. | `portfolio.html` (kopiuje szkice do siebie) |
 | `pracownia-portfolio` / `portfolia` | — | `{id, nazwa, format:'a4'\|'a3', motyw:'arkusz'\|'galeria'\|'noc', pominPuste, autor:{imie, tytul, rok, podtytul, omnie, umiejetnosci, kontakt}, projekty:[{id, z:idKolekcji\|null, tytul, sezon, koncepcja, paleta}], strony:[{id, typ, projekt, tytul, opis, pomin, sloty:[{obraz, fit, fx, fy, zoom, podpis}]}], utw, zmiana}` | `portfolio.html` | `ostatnie.js` (tylko odczyt) |
 | `pracownia-portfolio` / `obrazy` | — | `{id, buf (≤3200 px), typ}` | jw. | — |
+| `pracownia-metki` / `pliki` | — | `{id:'logo', buf:ArrayBuffer, typ, nazwa, zmiana}` (jedno logo marki, PNG, JPG albo SVG ≤8 MB; SVG czyszczone z `script`, `foreignObject`, `on*` i obcych `href` przy wczytaniu) | `marka.html` | — |
 | `pracownia-portfolio` / `miniatury` | — | `{id, portfolio, projekt, nazwa, typ, w, h, buf (≤640 px), mtyp, dodano}` | jw. | — |
 
 ### 2.3 Cache Storage, kanały i zdarzenia
@@ -146,6 +147,7 @@ Kopia zapasowa nie obejmuje Cache Storage (to pliki aplikacji, nie praca).
 | `przeliczniki.html#plotno` | start, `narzedzia.html#kalk` | Przeliczniki, zakładka „Płótno i dpi” |
 | `pomiary.html#tabela` / `#wymiary` | start, `narzedzia.html#rozm`, Teczka (CSV tabeli) | Wymiary |
 | `kolekcja.html#otworz=<id>` / `#lineup-rysunki` / `#lineup` / `#looki` / `#postep` | start („Wróć do pracy”), Teczka (`wznow`), `narzedzia.html#kol` | Plan kolekcji (`#otworz=` przełącza kolekcję, też na `hashchange`; ręczne przełączenie zdejmuje kotwicę) |
+| `marka.html#m=<JSON stanu>` | Metki (`wznow` każdego eksportu: cały `pracownia-marka` bez `skala` i `zmiana`) | Metki: stan przez to samo sprawdzanie co zapis, skala ekranu zostaje z tego iPada, potem czyści hash |
 | `moodboard.html#otworz=<id>` | start, Teczka (`wznow` PNG) | Moodboard, potem czyści hash |
 | `portfolio.html#otworz=<id>` | start, Teczka (`wznow`) | Portfolio (przy starcie i `hashchange`), potem czyści hash; nieznane id: bieżące portfolio |
 | `wycena.html#otworz=<id modelu>` | start („Wróć do pracy”) | Wycena, potem czyści hash |
@@ -192,7 +194,8 @@ Dane wpisuje się raz i inne narzędzia je czytają. Każdy przepływ poniżej i
 15. **Inspiracje → start.** `inspiracje-dnia.js` wybiera obraz dnia z `inspiracje.json` i wstawia kartę z linkiem `inspiracje.html#obraz=<id>`.
 16. **Pakiet → start.** `pakiet.js` porównuje `pakiet/pakiet.json` z `pracownia-pakiet` i podaje liczbę nowych wersji do wiersza Pakietu.
 17. **Sylwetka ↔ Rysunek techniczny.** Oba rysują na kartce 2480 × 3508 px z osią x = 1240, więc pojedynczy widok rysunku leży 1:1 na sylwetce. `rysunek-techniczny-czesci.js` ma zamrożoną kopię ścieżki sylwetki 9 głów (`CROQUIS_Z`, `CROQUIS_D`): zmiana geometrii w generatorze jej nie aktualizuje.
-18. **Wszystko → Kopia zapasowa.** `kopia.js` zbiera każdy klucz z przedrostkami z 2.1 i każdą bazę `pracownia-*`, zapisuje jeden plik `.pracownia` i umie go przywrócić.
+18. **Plan kolekcji → Metki.** `marka.html` otwiera bazę `pracownia-kolekcja` bez wersji (tylko odczyt) i pokazuje paletę bieżącej kolekcji (`pracownia-kolekcja-biezaca`) jako próbki do tła albo napisu marki. W samych Metkach skład z metki składu trafia na tył hangtagu.
+19. **Wszystko → Kopia zapasowa.** `kopia.js` zbiera każdy klucz z przedrostkami z 2.1 i każdą bazę `pracownia-*`, zapisuje jeden plik `.pracownia` i umie go przywrócić.
 
 ---
 
@@ -489,6 +492,12 @@ Od Zamknięcia `narzedzia.html` nie ładuje modułów: to strona przekierowując
 
 - **`rysunek-techniczny-czesci.js` — `window.RysunekCzesci`** (tylko `rysunek-techniczny.html`): `OPCJE`, `WARSTWY`, `domyslne(baza)`, `popraw(o)` (odrzuca wartości spoza list), `dostepne(o)`, `scena(opcje, {widok, warstwy}) → {widoki, W:2480, H:3508…}`, `svg(scena, {tytul})` (warstwy Inkscape), `rysujNaPlotnie(ctx, scena, {mnoznik})`, `opis(o)`, `materialy(o)`, `pomiary(o)`, `STYL`, `grubosc`, `OS`, `CM_NA_PX`.
 - **`ilustracja-rysunki.js` — `window.IlustracjaRysunki`** (tylko `ilustracja.html`): `LEKCJE` (10 lekcji z krokami), `ATLAS` (7 typów fałd), `svg(L, i, tryb?)`, `svgAtlas(a)`, `arkusz(ctx, n, {skala, przezroczyste})`, `arkuszPNG(n, przezroczyste) → Promise<Blob>` (A4 2480 × 3508, ładuje Sofia Sans przed rysowaniem), `nazwaArkusza(n, przezr)`, `A4`. **Plik jest generowany** przez skrypt spoza repozytorium (nagłówek w linii 2): ręczna poprawka zniknie przy przebudowie, a `pakiet/ilustracja/arkusze-ilustracji.zip` nie aktualizuje się sam.
+- **`metki-kroje.js` — `window.MetkiKroje`** (tylko `marka.html`, plik generowany przez `dev/zbuduj_kroje_metek.py` z `fonty/`; bez `--pisz` skrypt sprawdza, czy plik jest aktualny): 8 krojów (Bodoni Moda w trzech odmianach, Jost w dwóch, Sofia Sans, gruba i bardzo wąska) jako `{upm:1000, asc, desc, cap, xh, g:{znak:[szerokość, ścieżka względna]}, k:{para:kerning}, a:{znak łączący:[ścieżka, xMin, xMax, góra, dół]}, nazwa}`. Litery spoza zestawu (é, ñ, č…) silnik składa z litery bazowej i akcentu `a`; znaki nie do złożenia zgłasza `brakujace()`.
+- **`metki-dane.js` — `window.MetkiDane`** (tylko Metki): `TYPY` (8), `WYMIARY` (presety drukarni w mm), `ZLOZENIA` i `ZAKLADKA` (7 mm), `MATERIALY`, `KOLORY_SKORY`, `SZEREGI` rozmiarów, `WLOKNA` (nazwy z zał. I rozp. UE 1007/2011 po polsku, angielsku i niemiecku), `CZESCI`, `ZWIERZECE` (zdanie z art. 12), `KRAJE`, `SYMBOLE` (grupy konserwacji ISO 3758 w kolejności GINETEX, opis każdego symbolu PL/EN/DE), `GOTOWCE`, `HANDMADE`.
+- **`metki-silnik.js` — `window.Metki`** (tylko Metki): jeden model sceny w mm `{x0, y0, x1, y1, el:[{t:'p', d, fill, stroke, sw, dash}|{t:'img'}|{t:'fakt'}], pomoc, uwagi, wymiar, opis, ciecie, spad}` dla płótna, SVG i PDF; tekst zawsze jako kontury liter z `metki-kroje.js`, więc PDF nie potrzebuje kodowania Helvetiki (rozdział 7), a SVG otwiera się w Affinity bez fontów.
+  - `scena(M, typ, widok:'wszyta'|'druk', {strona, rozmiar, numer})`, `obok(sceny, odstęp)`, `makieta(M, typ, kolorUbrania)` (kołnierz, szew boczny, pasek dżinsów), `arkusz(M, A) → [strony A4]` (upakowanie „skyline” od najwyższych elementów, znaczniki cięcia, nagłówek z kreską 50 mm; `.uwagi`, `.puste`), `stronaDrukarni(M, scena, opis)`.
+  - `naPlotnie(ctx, scena, {px, faktura, pomoc, obrys, logo, dx, dy})`, `svg(scena, {logo, tytul})` (grupy `Metka` i `Linie_pomocnicze`, wymiary w mm), `pdfRysuj(PDFLib, strona, scena, {obraz(kolor)})` (`drawSvgPath`, linia cięcia z białą obwódką), `plotnoNaPng(canvas, dpi)` (synchronicznie, chunk `pHYs`, bez chunków tekstowych).
+  - Tekst i znaki: `szer`, `sciezka`, `napis`, `zawin`, `capDoEm`, `kroje()`, `brakujace(tekst, krój)`, `symbol`/`symbolSvg(kod)` (własne rysunki symboli konserwacji), `ean(tekst) → {kod}|{blad}` i kod kreskowy EAN-13, `skladTekst`, `sumaSkladu`, `opisPrania(t, język)`.
 - **`skan.js` — `window.Skan` i Web Worker** (tylko `skan.html`, także jako `new Worker('skan.js')`):
   - `wykryj({w, h, data}) → {rogi:[4 × [x,y]], pewnosc:0–1, metoda}`. Strona prosi o ręczne rogi przy `pewnosc < 0.35`.
   - `homografia(zr, do)`, `prostuj(zrodlo, rogi, W, H) → RGBA`.
@@ -583,7 +592,7 @@ Struktura danych: `tkaniny.json` = `{wersja, tkaniny:[65 × {id, pl, en, fr, gru
 | `inspiracje.html` — Inspiracje | 201 obrazów muzealnych w domenie publicznej: filtry `.seg` w lewej kolumnie, szukanie, inspiracja dnia jako pierwszy kafel, podgląd z przybliżaniem (wstecz go zamyka), źródła i licencje | moduł `inspiracje-dnia.js`, `aplikacje.js`, `arkusz.js` | brak; adres `#obraz=<id>`; cache obrazów | „Wyślij obraz” (`przyciskWysylki`, `Aplikacje.komunikat(w, 'obraz')`) | oryginalny JPEG |
 | `slownik.html` — Słownik mody | 179 haseł PL, EN, FR w 5 kategoriach, lista i fiszki | tylko inline | `pracownia-slownik-umiem` (indeksy); adres `#lista`/`#fiszki` | licznik | — |
 | `gry.html` — Gry | 5 gier (tkaniny, epoki, słówka, kolory, szwy), seria, poziomy, odznaki | `kolory-nazwy.js`, `aplikacje.js`, `postepy.js`; `fetch` JSON i kodu stron (przepływ 13) | `pracownia-gry`, `pracownia-postepy`; adres `#<gra>` | karta: `Aplikacje.wyslij` T; punkty: `Postepy.dodaj('gra-<id>', …, {gry:1, 'gry-bez-bledu', 'trafienia-…'})` | `gra-<id>-RRRR-MM-DD.png` (1080 × 1350) |
-| `marka.html` — Metki | metka 5 × 2 cm i hangtag 5 × 9 cm z nazwą marki na jednej planszy, PNG 300 dpi; paleta bieżącej kolekcji | `aplikacje.js`, `arkusz.js` (PNG z `toDataURL`, `wyslijPlik` w tym samym dotknięciu) | `pracownia-marka`; czyta bazę `pracownia-kolekcja` i `pracownia-kolekcja-biezaca` | T+P, 10 pkt | `metka-5x2cm.png`, `hangtag-przod-5x9cm.png`, `hangtag-tyl-5x9cm.png` |
+| `marka.html` — Metki | komplet oznaczeń marki: metka główna, rozmiarowa (cały szereg), skład i pranie (włókna wg UE, suma 100%, symbole, PL/EN/DE, kraj), flagowa, hangtag (przód i tył, EAN-13), naszywka skórzana, handmade (numeracja sztuk), naklejka; wspólny zestaw marki (nazwa, krój, kolory, logo albo monogram), wymiary w mm, złożenia z linią zgięcia i strefą szwu, materiały z fakturą, widoki „Jak wszyta”, „Do druku”, „Na ubraniu”, skala 1:1 kalibrowana kartą płatniczą; paleta bieżącej kolekcji | `metki-kroje.js`, `metki-dane.js`, `metki-silnik.js`, `aplikacje.js` (`przyciskWysylki` dla PDF, PNG i SVG robione w dotknięciu), `wklej.js` (logo), `arkusz.js`; pdf-lib z `vendor/` dopiero przy PDF | `pracownia-marka`, baza `pracownia-metki` (logo); czyta bazę `pracownia-kolekcja` i `pracownia-kolekcja-biezaca` | T+P, 10 pkt | `metki-<marka>-a4.pdf` (komplet 1:1 na A4 ze znacznikami cięcia), `<typ>-<marka>-drukarnia-<wymiar>.pdf` (jedna metka 1:1 ze spadem i opisem), `<typ>-<marka>-<wymiar>.svg` (litery jako krzywe), `<typ>-<marka>-<wymiar>.png` (300 dpi) |
 
 Inspiracje mają źródło i licencję przy każdym obrazie w `inspiracje.json`: `{id, motyw, epoka, tytul, tytul_oryg, data, rok, tworca, muzeum, muzeum_krotko, url, licencja, licencja_url, plik, miniatura, w, h, mw, mh}`. Obrazy leżą w `inspiracje/<motyw>/` (do 1600 px), miniatury w `inspiracje/min/` (480 px).
 
@@ -651,7 +660,7 @@ Testy na komputerze (Chromium, WebKit z Playwright) nie odtwarzają tych zachowa
 11. **localStorage rzuca** przy braku miejsca i w trybie prywatnym. Każdy zapis w `try/catch`.
 12. **Tryb standalone.** `target="_blank"` przenosi do Safari. Schematy URL (`si.savage.procreate://`) otwierają aplikację po pytaniu „Otworzyć w …?”. `<a download>` z callbacku asynchronicznego bywa zawodne.
 13. **Gesty.** Płótna do rysowania mają `touch-action:none` i Pointer Events z `setPointerCapture`. Systemowy zoom blokuje się przez `gesturestart`/`gesturechange` z `preventDefault`. Podwójne dotknięcie liczy się ręcznie (`dblclick` z dotyku nie zawsze przychodzi).
-14. **PDF z polskimi literami bez osadzania fontu:** Helvetica Type1 z własnym `/Differences`. Dziś są trzy niezgodne wersje (rozdział 8).
+14. **PDF z polskimi literami bez osadzania fontu:** Helvetica Type1 z własnym `/Differences`. Dziś są trzy niezgodne wersje (rozdział 8). Metki tego nie potrzebują: każdy napis idzie do PDF jako kontury liter z `metki-kroje.js`.
 15. **Bez danych osobowych w metadanych** PDF, ZIP i PSD: ustaw `Title`, `Creator` i `Producer` jawnie, bez `Author` (wyjątek: Portfolio, gdzie autorem jest to, co wpisze użytkowniczka).
 
 ---
