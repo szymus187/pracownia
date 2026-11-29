@@ -64,6 +64,8 @@ Strona jest napisana w zwykłym HTML, CSS i JavaScript, bez budowania i bez zewn
 
 ## Źródła i licencje
 
+Kod i pliki zrobione dla Pracowni (także `tekstury/` i `pakiet/`): licencja MIT, plik [LICENSE](LICENSE). Materiały innych autorów mają własne licencje:
+
 Biblioteki w `vendor/` (pełne licencje leżą obok plików):
 - [pdf-lib](https://github.com/Hopding/pdf-lib) 2.11.1: składanie PDF. Licencja MIT, © 2019 Andrew Dillon.
 - [pdf.js](https://github.com/mozilla/pdf.js) 6.5.438: podgląd PDF i miniatury. Licencja Apache 2.0, © Mozilla Foundation.
