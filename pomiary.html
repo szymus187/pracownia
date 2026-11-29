@@ -210,7 +210,7 @@ details.fs pre{margin:var(--o-2) 0 0;padding:var(--o-3) var(--o-4);background:va
       <section class="card dane-profilu" aria-labelledby="daneH">
         <h3 id="daneH">Dane profilu</h3>
         <div class="pola">
-          <label class="pole"><span>Nazwa</span><input type="text" id="nazwa" maxlength="80" autocomplete="off" placeholder="np. modelka do kolekcji dyplomowej"></label>
+          <label class="pole"><span>Nazwa</span><input type="text" id="nazwa" maxlength="80" placeholder="np. modelka do kolekcji dyplomowej"></label>
           <label class="pole"><span>Data pomiaru</span><input type="date" id="data"></label>
           <label class="pole uwagi"><span>Uwagi</span><textarea id="uwagi" maxlength="2000" placeholder="np. mierzone w bieliźnie, rano; obcasy 7 cm"></textarea></label>
         </div>
@@ -435,7 +435,7 @@ function zbudujPola() {
     h += '<section class="grupa"><h3>' + gr[1] + '</h3><div class="pola miary">';
     F.filter(function (f) { return f.grupa === gr[0]; }).forEach(function (f) {
       h += '<div class="miara" data-k="' + f.klucz + '"><label for="m-' + f.klucz + '"><span class="n">' + esc(f.nazwa) + '</span><span class="en">' + esc(f.en) + '</span></label>' +
-        '<div class="wej"><input type="text" id="m-' + f.klucz + '" inputmode="decimal" enterkeyhint="next" autocomplete="off" spellcheck="false" aria-describedby="k-' + f.klucz + '"><span class="j">' + f.jedn + '</span></div>' +
+        '<div class="wej"><input type="text" id="m-' + f.klucz + '" inputmode="decimal" enterkeyhint="next" spellcheck="false" aria-describedby="k-' + f.klucz + '"><span class="j">' + f.jedn + '</span></div>' +
         '<p class="kom" id="k-' + f.klucz + '"></p></div>';
     });
     h += '</div></section>';
