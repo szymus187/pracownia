@@ -1,0 +1,15 @@
+#!/bin/sh
+# Pracownia: sprawdzenia przed commitem. Nie omijać przez --no-verify (CLAUDE.md).
+# Prywatna lista słów: zmienna PRACOWNIA_ZAKAZANE albo `git config pracownia.zakazane <ścieżka>`.
+PY=${PYTHON:-python}
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if [ -z "$PRACOWNIA_ZAKAZANE" ]; then
+  PRACOWNIA_ZAKAZANE=$(git config --get pracownia.zakazane)
+  export PRACOWNIA_ZAKAZANE
+fi
+"$PY" -B dev/prywatnosc.py --indeks || { echo "pre-commit: skan prywatności zablokował commit"; exit 1; }
+"$PY" -B dev/zbuduj_sw.py --check   || { echo "pre-commit: PLIKI w sw.js nie zgadza się z git"; exit 1; }
+"$PY" -B dev/sprawdz_linki.py       || { echo "pre-commit: odnośnik do pliku spoza git"; exit 1; }
+if [ -n "$PRACOWNIA_DYM" ]; then
+  "$PY" -B dev/test_dym.py --szybko || { echo "pre-commit: test dymny"; exit 1; }
+fi

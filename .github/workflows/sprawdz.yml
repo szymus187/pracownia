@@ -1,0 +1,28 @@
+name: Sprawdzenia
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: sprawdz-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sprawdz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.65.2 pymupdf
+      - run: python -m playwright install --with-deps chromium webkit
+      - name: Prywatna lista słów z sekretu
+        env:
+          ZAKAZANE: ${{ secrets.PRACOWNIA_ZAKAZANE }}
+        run: |
+          test -n "$ZAKAZANE" || { echo "brak sekretu PRACOWNIA_ZAKAZANE"; exit 1; }
+          printf '%s\n' "$ZAKAZANE" > "$RUNNER_TEMP/zakazane.txt"
+          echo "PRACOWNIA_ZAKAZANE=$RUNNER_TEMP/zakazane.txt" >> "$GITHUB_ENV"
+      - run: python dev/sprawdz.py

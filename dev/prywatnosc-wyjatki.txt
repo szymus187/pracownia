@@ -1,0 +1,9 @@
+# Znane fałszywe alarmy dev/prywatnosc.py.
+# Format: <sha256 linii z trafieniem> [ścieżka albo wzór ścieżki]  # dlaczego to nie są dane osobowe
+# sha256 wypisuje sam skan („sha256 linii: …”). Bez ścieżki wyjątek działa w każdym pliku.
+# W komentarzach nie wpisuj zakazanych słów ani adresów: ten plik też jest skanowany.
+# Zmiana treści linii zmienia sha256, więc wyjątek przestaje działać i skan pokaże linię znowu.
+
+6f7497b3c8461bfb787b8d59e9393a386abe6e4c1479403765fede2665adb2f3 pakiet/portfolio/portfolio-szablon.pdf  # przykładowy adres w polu do wpisania w szablonie (s. 1 i 10)
+39250fcc21d6f3cd101241cd0521e6b63c75ed541945d5bac241163aa3ad42c4 vendor/pdfjs-6.5.438/pdf.worker.min.mjs  # zakodowane dane w pdf.js, nie adres
+0eb599dd897a62ddece3c2d768a5f4c1da6e649e33175b51fdca827d5da262fe wyzwanie-dnia.js  # przymiotnik od nazwy epoki (XIX w.), nie imię
