@@ -41,7 +41,7 @@
   const KLUCZE_DOKLADNE = ['wzory'];
   const czyKluczAplikacji = (k) => !/^pracownia-kopia-/.test(k) && (KLUCZE_DOKLADNE.includes(k) || PRZEDROSTKI.some((p) => k.startsWith(p)));
   // Bazy tej aplikacji. indexedDB.databases() znajdzie też nowe „pracownia-…”; ta lista to zapas dla przeglądarek bez databases().
-  const BAZY_ZNANE = ['pracownia-teczka', 'pracownia-moodboard', 'pracownia-kolekcja', 'pracownia-portfolio'];
+  const BAZY_ZNANE = ['pracownia-teczka', 'pracownia-moodboard', 'pracownia-kolekcja', 'pracownia-portfolio', 'pracownia-metki'];
   const czyBazaAplikacji = (n) => typeof n === 'string' && n.startsWith('pracownia-');
 
   /* ---------------- nazwy do wyświetlenia ---------------- */
@@ -50,6 +50,7 @@
     'pracownia-moodboard': ['Moodboard', { tablice: ['tablica', 'tablice', 'tablic'], obrazy: ['obraz', 'obrazy', 'obrazów'] }],
     'pracownia-kolekcja': ['Plan kolekcji', { kolekcje: ['kolekcja', 'kolekcje', 'kolekcji'], obrazy: ['szkic', 'szkice', 'szkiców'] }],
     'pracownia-portfolio': ['Portfolio', { portfolia: ['portfolio', 'portfolia', 'portfoliów'], obrazy: ['obraz', 'obrazy', 'obrazów'], miniatury: ['miniatura', 'miniatury', 'miniatur'] }],
+    'pracownia-metki': ['Metki', { pliki: ['logo', 'logo', 'logo'] }],
   };
   // nazwy jak wiersze ekranu startowego; klucze nzp.* (dawne Narzędzia projektantki) pod stronami-gospodarzami
   const NAZWY_KLUCZY = [

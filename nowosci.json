@@ -1,5 +1,13 @@
 [
   {
+    "wersja": 32,
+    "data": "2026-11-29",
+    "tytul": "Metki: komplet oznaczeń marki do druku",
+    "opis": "Metki mają osiem rodzajów: główną, rozmiarową, skład z praniem, flagową, hangtag, naszywkę, handmade i naklejkę. Wszystkie biorą nazwę, krój, kolory i logo z jednego zestawu marki. Skład pilnuje nazw włókien z przepisów UE i sumy 100%, symbole prania same układają się w kolejności jak na metkach ze sklepu, a tekst może być po polsku, angielsku i niemiecku. Wymiary wpisujesz w milimetrach, podgląd pokazuje metkę jak wszytą, do druku, na ubraniu albo w skali 1:1. Wysyłasz PDF na A4 z liniami cięcia, PDF dla drukarni, SVG do Affinity i PNG 300 dpi.",
+    "link": "marka.html",
+    "linki": [{"tekst": "Metki", "href": "marka.html"}]
+  },
+  {
     "wersja": 31,
     "data": "2026-11-29",
     "tytul": "Wzory: pędzel do Procreate",

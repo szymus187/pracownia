@@ -32,7 +32,7 @@ Na ekranie startowym jest szukanie (także po słowach takich jak „croquis”,
 - **Plan kolekcji.** Looki, tkaniny, etapy i terminy, lineup A3 z looków albo z samych rysunków.
 - **Portfolio.** Kolekcje, moodboardy i rysunki w jednym PDF na A4 albo A3.
 - **Wycena modelu.** Koszt uszycia, marża i VAT, cena hurtowa i detaliczna.
-- **Metki.** Nazwa marki, kolory i krój pisma na metce i hangtagu, PNG do druku.
+- **Metki.** Komplet oznaczeń marki: metka główna, rozmiarowa, skład z praniem, flagowa, hangtag z kodem EAN-13, naszywka, handmade i naklejka. PDF na A4 z liniami cięcia, PDF dla drukarni, SVG z literami jako krzywymi i PNG 300 dpi.
 - **Kalendarz.** Zajęcia, oddania i terminy kolekcji, eksport do Kalendarza.
 
 **Nauka**
