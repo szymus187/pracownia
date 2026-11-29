@@ -141,8 +141,8 @@ export const PRZYKLADY = {
 
 /** Opisy zależne od wzoru (nadpisują OPCJE) */
 export const OPCJE_WZORU = {
-  sandy: {lengthBonus: {nazwa: 'Długość', opis: 'Procent odcinka talia → podłoga: 50% to mniej więcej do kolana, 100% do ziemi.'},
-          waistbandWidth: {nazwa: 'Szerokość paska', opis: 'Procent odcinka talia → podłoga.'}},
+  sandy: {lengthBonus: {nazwa: 'Długość', opis: 'Procent odległości od talii do podłogi: 50% to mniej więcej do kolana, 100% do ziemi.'},
+          waistbandWidth: {nazwa: 'Szerokość paska', opis: 'Procent odległości od talii do podłogi.'}},
   waralee: {waistbandWidth: {nazwa: 'Szerokość paska', opis: 'Procent długości nogi.'}, hemWidth: {nazwa: 'Szerokość podłożenia', opis: 'Procent długości nogi.'}},
 };
 export const OPCJE = {

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Formy podstawowe</title>
-<meta name="description" content="Formy FreeSewing (spódnice, stanik, spodnie) i spódnica prosta z wymiarów, wydruk 1:1 na A4 i kalkulator zużycia materiału.">
+<title>Formy</title>
+<meta name="description" content="Formy z twoich wymiarów: spódnice, stanik, spodnie i spódnica prosta, wydruk 1:1 na kartkach A4.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
@@ -13,203 +13,231 @@
 <meta name="apple-mobile-web-app-title" content="Pracownia">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<script>/* dawna zakładka „Zużycie materiału” mieszka teraz w Układzie na tkaninie */ if (location.hash === '#zuzycie') location.replace('uklad.html');</script>
 <link rel="stylesheet" href="pracownia.css">
 <style>
-#rysunek{width:100%;height:auto;max-height:78vh;background:#fff;border-radius:var(--r-m);border:1px solid var(--nitka)}
-#uklad-svg{width:100%;height:auto;background:#fff;border-radius:var(--r-m);border:1px solid var(--nitka)}
-.el{display:grid;grid-template-columns:1.6fr 1fr 1fr .8fr auto auto;gap:6px;align-items:center;margin-bottom:6px}
-.el input{min-height:44px;padding:6px 8px}
-.el .x{min-height:44px;width:44px;border-radius:var(--r-pill);border:1px solid transparent;background:transparent;color:var(--atrament-2);font-size:22px;cursor:pointer}
-.el .x:hover{background:var(--tiul);color:var(--fuksja)}
-.el-nag{display:grid;grid-template-columns:1.6fr 1fr 1fr .8fr auto auto;gap:6px;font-size:12px;color:var(--muted);margin-bottom:4px}
-.el-nag span:nth-last-child(2){width:44px}
-.el-nag span:last-child{width:44px}
-.zlo{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);width:44px;flex-direction:column}
-.kroki{padding-left:20px;margin:6px 0}
-.kroki li{margin:4px 0}
-/* Wzory FreeSewing */
-button.kafel{width:100%;font:inherit;text-align:left;cursor:pointer}
-.kafel[aria-pressed="true"]{border-color:var(--fuksja);box-shadow:var(--cien-2)}
-.kafel small i{font-style:normal;color:var(--fuksja)}
-#fsWzory{margin-bottom:var(--o-5)}
-.fs-zrodlo{display:grid;gap:var(--o-2);margin-bottom:var(--o-4)}
-.fs-zrodlo .male{margin:0}
-#fsPomiary .pole .opc{color:var(--atrament-2);font-weight:400}
-#fsOpcje{display:grid;gap:var(--o-4)}
+/* panel 320 | scena (podgląd przyklejony pod paskiem); w pionie najpierw scena */
+[hidden]{display:none!important} /* .btn i pozycje menu mają własne display */
+.formy>.panel{min-width:0}
+.formy>.panel>h3:first-child{margin-top:0}
+.formy>.scena{display:flex;flex-direction:column}
+@media (min-width:900px){
+  .formy>.scena{height:calc(100vh - var(--pod-paskiem) - var(--o-3) - var(--o-4));height:calc(100dvh - var(--pod-paskiem) - var(--o-3) - var(--o-4))}
+  /* koniec układu blisko dołu strony: przyklejona scena nie odjeżdża przy końcu przewijania */
+  .wrap{padding-bottom:var(--o-4)}
+}
+@media (max-width:899px){
+  .formy>.scena{height:46vh;height:46dvh;padding-bottom:var(--o-1)}
+}
+.scena>.podglad{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.podglad>div{height:100%}
+.podglad svg{display:block;width:100%;height:100%}
+.podglad .pusto{height:100%;min-height:0;border:0;background:#fff;color:#5B5B5B}
+.podglad .pusto strong{color:#141414}
+.podglad .pusto a{color:#141414}
+.scena-dol{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--o-3);padding-top:var(--o-1)}
+.scena-info{flex:1 1 240px;min-width:0;min-height:var(--dotyk);display:flex;align-items:center;margin:0;font-size:var(--t-s);line-height:1.3;color:var(--atrament-2)}
+.scena-akcje{display:flex;flex-wrap:wrap;gap:var(--o-2);margin-left:auto}
+.zuzycie{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2) var(--o-3);padding:var(--o-2) 0 0;border-top:1px solid var(--nitka)}
+.zuzycie[hidden]{display:none}
+.zuzycie p{flex:1 1 260px;margin:0;font-size:var(--t-s);line-height:1.35}
+.zuzycie p b{font:800 var(--t-l)/1 var(--szeryf)}
+
+/* lista form: poziomo wiersze 56 px, pionowo rząd kafli przewijany w bok */
+.formy-lista{display:grid;border-top:1px solid var(--nitka)}
+.forma{display:grid;grid-template-columns:32px minmax(0,1fr);gap:var(--o-3);align-items:center;min-height:56px;margin:0;padding:0 var(--o-3) 0 calc(var(--o-3) - 3px);
+  border:0;border-left:3px solid transparent;border-bottom:1px solid var(--nitka);border-radius:0;background:transparent;color:var(--atrament);
+  font:700 var(--t-l)/1.1 var(--waski);text-align:left;cursor:pointer}
+.forma svg{width:32px;height:32px;fill:none;stroke:var(--roz-linia);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.forma svg .r{stroke:var(--atrament)}
+.forma:active{background:var(--tiul)}
+.forma[aria-pressed="true"]{background:var(--tiul);border-left-color:var(--atrament)}
+@media (hover:hover){.forma:hover{background:var(--tiul)}}
+.forma-opis{margin:var(--o-2) 0 0}
+@media (max-width:899px){
+  .formy-lista{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;border-left:1px solid var(--nitka);-webkit-overflow-scrolling:touch}
+  .forma{flex:0 0 128px;grid-template-columns:1fr;grid-template-rows:32px auto;align-content:start;justify-items:start;gap:var(--o-2);
+    min-height:96px;padding:var(--o-3) var(--o-3) var(--o-2);border-left:0;border-top:3px solid transparent;border-right:1px solid var(--nitka);
+    font-size:var(--t-m);scroll-snap-align:start}
+  .forma[aria-pressed="true"]{border-top-color:var(--atrament)}
+}
+
+/* pola liczb: poziomo nazwa i pole w jednym wierszu, pionowo trzy w rzędzie; pole co najmniej 96 px */
+.formy .pola{grid-template-columns:repeat(3,minmax(0,1fr))}
+.formy label.pole{align-content:start}
+.formy label.pole input{min-width:72px}
+.formy .jak{display:block;line-height:1.35}
+.formy .opc{color:var(--atrament-2);font-weight:400}
+@media (min-width:900px){
+  .formy .pola{grid-template-columns:1fr;gap:var(--o-4)}
+  .formy label.pole{grid-template-columns:minmax(0,1fr) 96px;column-gap:var(--o-3);align-items:center}
+  .formy label.pole>span:first-child{grid-column:1;grid-row:1}
+  .formy label.pole>input{grid-column:2;grid-row:1}
+  .formy label.pole>.jak{grid-column:1/-1}
+}
+.zrodlo{display:grid;gap:var(--o-2);margin-bottom:var(--o-4)}
+.zrodlo .male{margin:0}
+
+/* krój: zwijany, suwaki z krokami */
+.zwijane{margin-top:var(--o-5);border-top:1px solid var(--nitka)}
+.zwijane>summary{display:flex;align-items:center;justify-content:space-between;gap:var(--o-3);min-height:var(--dotyk);list-style:none;cursor:pointer;
+  font:700 var(--t-m)/1.3 var(--bezszeryf);color:var(--atrament)}
+.zwijane>summary::-webkit-details-marker{display:none}
+.zwijane>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 6px 0 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.zwijane[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
+.zwijane>summary small{flex:1 1 auto;font:400 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament-2)}
+#fsOpcje{display:grid;gap:var(--o-4);padding:var(--o-2) 0 var(--o-2)}
 #fsOpcje .seg{justify-self:start}
-#fsOpcje .opis{font-size:var(--t-xs);color:var(--atrament-2);margin-top:2px}
-.fs-wiecej{border-top:1px solid var(--nitka);margin-top:var(--o-2);padding-top:var(--o-2)}
-.fs-wiecej summary{min-height:var(--dotyk);display:flex;align-items:center;cursor:pointer;font:500 var(--t-s)/1.2 var(--bezszeryf);color:var(--fuksja)}
+#fsOpcje .opis{display:block;font:400 var(--t-xs)/1.35 var(--bezszeryf);color:var(--atrament-2)}
+#fsOpcje .przyciski{margin:0}
+.fs-wiecej{border-top:1px solid var(--nitka);padding-top:var(--o-1)}
+.fs-wiecej summary{min-height:var(--dotyk);display:flex;align-items:center;cursor:pointer;font:600 var(--t-s)/1.2 var(--bezszeryf);color:var(--fuksja)}
 .fs-wiecej[open] summary{margin-bottom:var(--o-3)}
 .fs-wiecej>div{display:grid;gap:var(--o-4)}
-.fs-podglad{background:#fff;border:1px solid var(--nitka);border-radius:var(--r-m);overflow:hidden}
-.fs-podglad svg{display:block;width:100%;height:min(70vh,760px)}
-.fs-podglad .pusto{background:var(--biel)}
+
 #fsUwagi p{margin:0 0 var(--o-1)}
 #fsUwagi p:last-child{margin:0}
-.aplikacje[hidden]{display:none}
+.kroki{padding-left:20px;margin:var(--o-2) 0}
+.kroki li{margin:var(--o-1) 0;font-size:var(--t-s)}
+.panel footer{margin-top:var(--o-6)}
+
+@media print{
+  .formy>.panel,.scena-dol{display:none!important}
+  .formy{display:block;background:none}
+  .formy>.scena{position:static;height:auto;border:0}
+  .scena>.podglad,.podglad>div{height:auto;overflow:visible;border:0}
+  .podglad svg{width:100%;height:auto;max-height:95vh}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="pasek">
   <a class="wroc" href="./">Pracownia</a>
-  <h1>Formy podstawowe</h1>
-</header>
-<p class="wstep" data-wstep="formy">Wybierz model, weź wymiary z profilu albo wpisz własne i pobierz formę w skali 1:1 na kartki A4. Spódnica prosta pokazuje liczenie krok po kroku, a ostatnia zakładka liczy, ile materiału kupić.</p>
-
-<div class="tabs" role="tablist">
-  <button role="tab" aria-selected="true" data-tab="wzory">Modele</button>
-  <button role="tab" aria-selected="false" data-tab="spodnica">Spódnica prosta</button>
-  <button role="tab" aria-selected="false" data-tab="zuzycie">Zużycie materiału</button>
-</div>
-
-<!-- WZORY (FreeSewing) -->
-<section id="tab-wzory">
-<div class="uwaga"><b>Formy FreeSewing do nauki.</b> To konstrukcje open source (licencja MIT), liczone z twoich wymiarów. Przed krojeniem dobrej tkaniny uszyj próbę z płótna i sprawdź ją z prowadzącą.</div>
-
-<div class="kafle" id="fsWzory" role="group" aria-label="Model">
-  <button class="kafel" type="button" aria-pressed="true" data-id="penelope">
-    <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M17 10h22l4 38H13z"/><path d="M28 40v8"/><path class="r" d="M23 10l1 11M33 10l-1 11"/></svg>
-    <span><b>Spódnica ołówkowa</b><small>Dopasowana, do kolan, z zaszewkami i rozporkiem. Dobry pierwszy model.</small></span>
-  </button>
-  <button class="kafel" type="button" aria-pressed="false" data-id="sandy">
-    <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M21 14h14l13 32q-20 6-40 0z"/><path d="M24 22l-6 24M32 22l6 24" stroke-dasharray="2 3"/><path class="r" d="M20 10h16v4H20z"/></svg>
-    <span><b>Spódnica z koła</b><small>Rozkloszowana, od ćwierci do pełnego koła, z paskiem.</small></span>
-  </button>
-  <button class="kafel" type="button" aria-pressed="false" data-id="bella">
-    <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M16 13l8-5q4 5 8 0l8 5-2 11 2 23H16l2-23z"/><path class="r" d="M23 47l2-11M33 47l-2-11M18 26l8 3"/></svg>
-    <span><b>Forma podstawowa stanika</b><small>Forma podstawowa góry z zaszewkami i rękawem, baza do modelowania.</small></span>
-  </button>
-  <button class="kafel" type="button" aria-pressed="false" data-id="waralee">
-    <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M14 14h28l4 34H36l-8-24-8 24H10z"/><path class="r" d="M14 10h28v4M42 12l7 5M42 12l5 8"/></svg>
-    <span><b>Spodnie kopertowe</b><small>Luźne, wiązane w pasie, bez zamka. Cztery pomiary.</small></span>
-  </button>
-  <button class="kafel" type="button" aria-pressed="false" data-id="breanna">
-    <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M16 13l8-5q4 5 8 0l8 5-2 11 2 23H16l2-23z"/><path class="r" d="M35 10l-5 17"/></svg>
-    <span><b>Stanik z przenoszeniem zaszewki</b><small>Zaszewka ustawiana „na godzinie”. Dla zaawansowanych.</small></span>
-  </button>
-</div>
-
-<div class="uklad">
-  <div class="card">
-    <h3>Wymiary</h3>
-    <div class="fs-zrodlo">
-      <div class="seg" role="group" aria-label="Skąd wziąć wymiary">
-        <button type="button" aria-pressed="true" data-zrodlo="profil">Mój profil</button>
-        <button type="button" aria-pressed="false" data-zrodlo="przyklad">Przykład EU 38</button>
+  <h1>Formy</h1>
+  <p class="pasek-stan" id="pasekStan"></p>
+  <div class="pasek-akcje">
+    <button class="btn mala" type="button" id="wyslijA4" data-wyslij disabled>Wyślij PDF na A4</button>
+    <details class="menu">
+      <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
+      <div class="menu-lista" id="menuLista">
+        <button type="button" id="wyslijPelny" data-wyslij disabled>Wyślij PDF w jednym arkuszu</button>
+        <button type="button" id="wyslijSvg" data-wyslij disabled>Wyślij SVG</button>
+        <button type="button" id="drukuj">Drukuj</button>
+        <p>W oknie wybierz aplikację albo Zachowaj w Plikach. PDF drukuj w skali 100%.</p>
       </div>
-      <p class="male" id="fsZrodlo"></p>
-    </div>
-    <div class="pola" id="fsPomiary"></div>
-
-    <h3>Krój</h3>
-    <div id="fsOpcje"></div>
-
-    <h3>Zapas na szwy</h3>
-    <div class="seg" role="group" aria-label="Zapas na szwy" id="fsZapas">
-      <button type="button" aria-pressed="false" data-zapas="0">Bez zapasu</button>
-      <button type="button" aria-pressed="true" data-zapas="1">1 cm</button>
-      <button type="button" aria-pressed="false" data-zapas="1.5">1,5 cm</button>
-    </div>
-
-    <div class="przyciski">
-      <button class="btn" id="fsPdf" disabled>Pobierz PDF na A4</button>
-      <button class="btn alt" id="fsSvg" disabled>Pobierz SVG</button>
-      <button class="btn alt" id="fsPelny" disabled>Pobierz PDF w jednym arkuszu</button>
-      <button class="btn cichy" id="fsZuzycie" disabled>Policz materiał</button>
-    </div>
-    <div id="fsZuzycieWynik" hidden>
-      <p class="male" id="fsZuzycieOpis"></p>
-      <div class="przyciski"><a class="btn alt mala" href="uklad.html">Ułóż na tkaninie</a><button class="btn alt mala" type="button" id="fsDoWyceny">Przenieś do wyceny</button><a class="btn cichy mala" href="wycena.html">Otwórz wycenę</a></div>
-    </div>
-    <div class="przyciski aplikacje" data-aplikacje="pliki,goodnotes" hidden></div>
-    <p class="male" id="fsInfo"></p>
+    </details>
   </div>
+</header>
+<p class="wstep" data-wstep="formy">Wybierz formę, weź wymiary z profilu albo wpisz własne i wyślij ją w skali 1:1 na kartki A4.</p>
 
-  <div>
-    <div class="fs-podglad" id="fsPodglad"><div class="pusto"><strong>Tu pojawi się forma</strong>Wybierz model i wpisz wymiary.</div></div>
-    <div class="uwaga" id="fsUwagi" hidden></div>
-    <div class="card" style="margin-top:var(--o-4)">
+<div class="uklad formy">
+  <div class="panel">
+    <h3>Forma</h3>
+    <div class="formy-lista" id="fsWzory" role="group" aria-label="Forma" data-tab="wzory">
+      <button class="forma" type="button" aria-pressed="false" data-id="penelope">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M17 10h22l4 38H13z"/><path d="M28 40v8"/><path class="r" d="M23 10l1 11M33 10l-1 11"/></svg>
+        <span>Spódnica ołówkowa</span>
+      </button>
+      <button class="forma" type="button" aria-pressed="false" data-id="sandy">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M21 14h14l13 32q-20 6-40 0z"/><path d="M24 22l-6 24M32 22l6 24" stroke-dasharray="2 3"/><path class="r" d="M20 10h16v4H20z"/></svg>
+        <span>Spódnica z koła</span>
+      </button>
+      <button class="forma" type="button" aria-pressed="false" data-id="bella">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M16 13l8-5q4 5 8 0l8 5-2 11 2 23H16l2-23z"/><path class="r" d="M23 47l2-11M33 47l-2-11M18 26l8 3"/></svg>
+        <span>Forma podstawowa stanika</span>
+      </button>
+      <button class="forma" type="button" aria-pressed="false" data-id="waralee">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M14 14h28l4 34H36l-8-24-8 24H10z"/><path class="r" d="M14 10h28v4M42 12l7 5M42 12l5 8"/></svg>
+        <span>Spodnie kopertowe</span>
+      </button>
+      <button class="forma" type="button" aria-pressed="false" data-id="breanna">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M16 13l8-5q4 5 8 0l8 5-2 11 2 23H16l2-23z"/><path class="r" d="M35 10l-5 17"/></svg>
+        <span>Stanik z przenoszeniem zaszewki</span>
+      </button>
+      <button class="forma" type="button" aria-pressed="false" data-id="spodnica" data-tab="spodnica">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M17 10h22l3 38H14z"/><path class="r" d="M24 10l1 10M32 10l-1 10M14 22h28" stroke-dasharray="0"/></svg>
+        <span>Spódnica prosta</span>
+      </button>
+    </div>
+    <p class="male forma-opis" id="formaOpis"></p>
+
+    <!-- formy FreeSewing -->
+    <section id="panelFs">
+      <h3>Wymiary</h3>
+      <div class="zrodlo">
+        <div class="seg" role="group" aria-label="Skąd wziąć wymiary">
+          <button type="button" aria-pressed="true" data-zrodlo="profil">Mój profil</button>
+          <button type="button" aria-pressed="false" data-zrodlo="przyklad">Przykład EU 38</button>
+        </div>
+        <p class="male" id="fsZrodlo"></p>
+      </div>
+      <div class="uwaga" id="fsUwagi" hidden></div>
+      <div class="pola" id="fsPomiary"></div>
+
+      <details class="zwijane" id="fsKroj">
+        <summary>Krój <small id="fsKrojIle"></small></summary>
+        <div id="fsOpcje"></div>
+      </details>
+
+      <h3>Zapas na szwy</h3>
+      <div class="seg" role="group" aria-label="Zapas na szwy" id="fsZapas">
+        <button type="button" aria-pressed="false" data-zapas="0">Bez zapasu</button>
+        <button type="button" aria-pressed="true" data-zapas="1">1 cm</button>
+        <button type="button" aria-pressed="false" data-zapas="1.5">1,5 cm</button>
+      </div>
+
       <h3>Elementy</h3>
       <table id="fsElementy"><thead><tr><th>Nr</th><th>Element</th><th>Krojenie</th><th>Wymiar bez zapasu</th></tr></thead><tbody></tbody></table>
-      <p class="male">Druk: w oknie drukowania ustaw <b>skalę 100%</b> (rzeczywisty rozmiar). Na stronie 1 zmierz kwadrat kontrolny, ma mieć dokładnie 10 × 10 cm. Linia ciągła to linia szycia, przerywana to linia cięcia z zapasem.</p>
-      <p class="male">Modele: FreeSewing 4.10.2 (freesewing.eu), licencja MIT. Autorzy są podani w PDF.</p>
-    </div>
-  </div>
-</div>
-</section>
+      <p class="male">Druk w skali 100% (rzeczywisty rozmiar). Na stronie 1 zmierz kwadrat kontrolny: ma mieć dokładnie 10 × 10 cm. Linia ciągła to linia szycia, przerywana to linia cięcia z zapasem.</p>
+      <p class="male">Formy do nauki, liczone z twoich wymiarów. Przed krojeniem dobrej tkaniny uszyj próbę z płótna i sprawdź ją z prowadzącą.</p>
+    </section>
 
-<!-- SPÓDNICA -->
-<section id="tab-spodnica" class="ukryj">
-<div class="uwaga"><b>Forma uproszczona do nauki.</b> To podstawowa konstrukcja szkolna bez zapasów na szwy. Przed krojeniem z dobrej tkaniny sprawdź ją z prowadzącą i uszyj próbę z płótna.</div>
-<div class="uklad">
-  <div class="card">
-    <h3>Wymiary (cm)</h3>
-    <p class="male" id="spProfil" hidden></p>
-    <div class="pola">
-      <label class="pole"><span>Obwód talii</span><input type="number" id="ot" value="70" step="0.5" min="40" max="160"></label>
-      <label class="pole"><span>Obwód bioder</span><input type="number" id="ob" value="96" step="0.5" min="60" max="180"></label>
-      <label class="pole"><span>Długość spódnicy</span><input type="number" id="dl" value="60" step="0.5" min="30" max="120"></label>
-      <label class="pole"><span>Głębokość bioder</span><input type="number" id="wb" value="20" step="0.5" min="12" max="28">od talii do linii bioder</label>
-    </div>
-    <h3>Luzy (cm, na cały obwód)</h3>
-    <div class="pola">
-      <label class="pole"><span>Luz w talii</span><input type="number" id="lt" value="1" step="0.5" min="0" max="6"></label>
-      <label class="pole"><span>Luz w biodrach</span><input type="number" id="lb" value="4" step="0.5" min="0" max="10"></label>
-    </div>
-    <div class="przyciski">
-      <button class="btn" id="pdf">Pobierz PDF na A4</button>
-      <button class="btn alt" id="svg">Pobierz SVG</button>
-      <button class="btn cichy" id="dozuz">Policz materiał</button>
-    </div>
-    <div class="przyciski aplikacje" data-aplikacje="pliki,goodnotes" hidden></div>
-    <p class="male" id="info"></p>
-  </div>
-  <div>
-    <svg id="rysunek" xmlns="http://www.w3.org/2000/svg"></svg>
-    <div class="card" style="margin-top:14px">
+    <!-- spódnica prosta (szkolna konstrukcja, liczona tutaj) -->
+    <section id="panelSp" hidden>
+      <h3>Wymiary</h3>
+      <p class="male" id="spProfil" hidden></p>
+      <div class="pola">
+        <label class="pole"><span>Obwód talii (cm)</span><input type="number" inputmode="decimal" id="ot" value="70" step="0.5" min="40" max="160"></label>
+        <label class="pole"><span>Obwód bioder (cm)</span><input type="number" inputmode="decimal" id="ob" value="96" step="0.5" min="60" max="180"></label>
+        <label class="pole"><span>Długość spódnicy (cm)</span><input type="number" inputmode="decimal" id="dl" value="60" step="0.5" min="30" max="120"></label>
+        <label class="pole"><span>Głębokość bioder (cm)</span><input type="number" inputmode="decimal" id="wb" value="20" step="0.5" min="12" max="28"><span class="jak">Od talii do linii bioder.</span></label>
+      </div>
+      <h3>Luzy na cały obwód</h3>
+      <div class="pola">
+        <label class="pole"><span>Luz w talii (cm)</span><input type="number" inputmode="decimal" id="lt" value="1" step="0.5" min="0" max="6"></label>
+        <label class="pole"><span>Luz w biodrach (cm)</span><input type="number" inputmode="decimal" id="lb" value="4" step="0.5" min="0" max="10"></label>
+      </div>
+      <p class="male" id="info"></p>
       <h3>Jak to jest liczone</h3>
       <ol class="kroki" id="kroki"></ol>
-      <p class="male">Druk: w oknie drukowania ustaw <b>skalę 100%</b> (bez „dopasuj do strony”). Zmierz kwadrat kontrolny na stronie 1, powinien mieć dokładnie 10 × 10 cm. Kartki sklej na zakładkę wzdłuż przerywanych linii.</p>
+      <p class="male">Druk w skali 100% (bez dopasowania do strony). Zmierz kwadrat kontrolny na stronie 1: ma mieć dokładnie 10 × 10 cm. Kartki sklej na zakładkę wzdłuż przerywanych linii.</p>
+      <p class="male">Forma uproszczona do nauki, bez zapasów na szwy. Przed krojeniem dobrej tkaniny uszyj próbę z płótna i sprawdź ją z prowadzącą.</p>
+    </section>
+
+    <footer><span>Spódnica ołówkowa, spódnica z koła, oba staniki i spodnie to modele FreeSewing 4.10.2 (freesewing.eu), licencja MIT. Autorzy są podani w PDF.</span></footer>
+  </div>
+
+  <div class="scena">
+    <div class="podglad">
+      <div class="fs-podglad" id="fsPodglad"><div class="pusto"><strong>Tu pojawi się forma</strong>Wybierz formę i wpisz wymiary.</div></div>
+      <div id="spPodglad" hidden><svg id="rysunek" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spódnica prosta: tył i przód"></svg></div>
     </div>
-    <div class="uwaga">Formę góry znajdziesz w zakładce <a href="#wzory" data-idz="wzory">Modele</a>: to forma podstawowa stanika Bella z FreeSewing. Zależy od wielu wymiarów, więc sprawdź ją na próbie z płótna i z prowadzącą.</div>
+    <div class="scena-dol">
+      <p class="scena-info" id="scenaInfo" aria-live="polite"></p>
+      <div class="scena-akcje">
+        <a class="btn alt mala" href="uklad.html" id="ulozLink" data-tab="zuzycie">Ułóż na tkaninie</a>
+        <button class="btn cichy mala" type="button" id="liczMaterial" disabled>Policz materiał</button>
+      </div>
+      <div class="zuzycie" id="zuzycieWynik" hidden>
+        <p id="zuzycieOpis"></p>
+        <button class="btn alt mala" type="button" id="doWyceny">Przenieś do wyceny</button>
+        <a class="btn cichy mala" href="wycena.html">Otwórz wycenę</a>
+      </div>
+    </div>
   </div>
 </div>
-</section>
 
-<!-- ZUŻYCIE -->
-<section id="tab-zuzycie" class="ukryj">
-<div class="uklad">
-  <div class="card">
-    <h3>Tkanina</h3>
-    <div class="pola">
-      <label class="pole"><span>Szerokość belki (cm)</span><input type="number" id="belka" value="140" step="5" min="50" max="320"></label>
-      <label class="pole"><span>Zapas na szwy (cm)</span><input type="number" id="zapas" value="1.5" step="0.5" min="0" max="5">na każdą krawędź</label>
-      <label class="pole"><span>Raport wzoru (cm)</span><input type="number" id="raport" value="0" step="1" min="0" max="100">0 = bez dopasowania</label>
-      <label class="pole"><span>Kierunek</span><select id="kierunek"><option value="0">Bez kierunku (gładka)</option><option value="10">Jednokierunkowa (+10%)</option></select></label>
-      <label class="pole"><span>Zapas bezpieczeństwa</span><select id="bezp"><option value="0">0%</option><option value="10" selected>10%</option><option value="15">15%</option></select></label>
-    </div>
-    <h3>Elementy (wymiary gotowe, bez zapasów)</h3>
-    <div class="el-nag"><span>Nazwa</span><span>Szer.</span><span>Dł.</span><span>Ile</span><span>Złoż.</span><span></span></div>
-    <div id="elementy"></div>
-    <div class="przyciski"><button class="btn alt mala" id="dodaj">Dodaj element</button><button class="btn cichy mala" id="przyklad">Wstaw przykład: spódnica</button></div>
-  </div>
-  <div>
-    <div class="card">
-      <div class="male">Potrzebujesz około</div>
-      <div class="wynik" id="metry">–</div>
-      <p class="male" id="opis"></p>
-      <div class="przyciski"><button class="btn alt mala" type="button" id="wycen">Przenieś do wyceny</button><a class="btn cichy mala" href="wycena.html">Otwórz wycenę</a></div>
-    </div>
-    <h3>Ułożenie na tkaninie (szkic)</h3>
-    <svg id="uklad-svg" xmlns="http://www.w3.org/2000/svg"></svg>
-    <p class="male">Szacunek dla prostokątów: każdy element zajmuje prostokąt z zapasami, nitka prosta wzdłuż belki. Prawdziwe elementy często da się ułożyć ciaśniej. „Złoż.” oznacza krojenie na złożeniu, więc element zajmuje podwójną szerokość.</p>
-  </div>
-</div>
-</section>
-
-<footer><span>Formy do nauki. Modele FreeSewing 4.10.2, licencja MIT.</span></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -221,28 +249,88 @@ button.kafel{width:100%;font:inherit;text-align:left;cursor:pointer}
 const $ = id => document.getElementById(id);
 const r1 = v => Math.round(v * 10) / 10;
 const fmt = v => r1(v).toString().replace('.', ',');
+// odmiana: 1 strona, 2–4 strony, 5 stron, 22 strony
+const odm = (n, j, d, w) => n + ' ' + (n === 1 ? j : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? d : w);
+function toast(t){ if (!t) return; const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
+function pobierz(blob, nazwa){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nazwa;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+/* Plik wychodzi przez arkusz udostępniania (wołane synchronicznie w dotknięciu, z gotowym plikiem).
+   Teczka: „Otwórz ponownie” wraca do tej samej formy (#spodnica albo forma zapisana w pracownia-formy-fs). */
+function wyslijPlik(blob, nazwa, co){
+  const meta = {wznow: location.origin + location.pathname + (location.hash === '#spodnica' ? '#spodnica' : '')};
+  if (!window.Aplikacje){ pobierz(blob, nazwa); return Promise.resolve('pobrano'); }
+  return Aplikacje.wyslijPlik(blob, nazwa, meta).then(w => { toast(Aplikacje.komunikat(w, co)); return w; });
+}
 
-/* ---------- zakładki ---------- */
-const ZAKLADKI = ['wzory', 'spodnica', 'zuzycie'];
-function pokaz(t){
-  if (!ZAKLADKI.includes(t)) t = 'wzory';
-  document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
-  ZAKLADKI.forEach(z => $('tab-' + z).classList.toggle('ukryj', z !== t));
-  if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
-  if (t === 'zuzycie') licz();
+/* ---------- wybór formy: pięć form FreeSewing (moduł niżej) i spódnica prosta (ten skrypt) ----------
+   Adresy: #spodnica wybiera spódnicę prostą, #wzory nic nie zmienia (dawna zakładka), #zuzycie prowadzi do Układu. */
+const Formy = window.Formy = {
+  wybor: location.hash === '#spodnica' ? 'spodnica' : 'fs',
+  fsId: null,           // moduł: id wybranej formy FreeSewing
+  naFs: null,           // moduł: (id) => wybór formy FreeSewing
+  fs: {gotowe: false, info: '', stan: '', opis: '', elementy: 0},
+  fsAkcje: null,        // moduł: {pdfA4(btn), svg(), pelny(), licz(btn)}
+};
+const lista = [...document.querySelectorAll('#fsWzory .forma')];
+function zaznacz(){
+  const id = Formy.wybor === 'spodnica' ? 'spodnica' : Formy.fsId;
+  lista.forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+  // zaznaczona forma widoczna w rzędzie przewijanym w bok (pionowo), bez przewijania strony
+  const b = lista.find(x => x.dataset.id === id), rz = $('fsWzory');
+  if (b && rz.scrollWidth > rz.clientWidth){
+    const l = b.offsetLeft - rz.offsetLeft, p = l + b.offsetWidth;
+    if (l < rz.scrollLeft) rz.scrollLeft = l; else if (p > rz.scrollLeft + rz.clientWidth) rz.scrollLeft = p - rz.clientWidth;
+  }
 }
-document.querySelectorAll('[role=tab]').forEach(b => b.onclick = () => pokaz(b.dataset.tab));
-document.querySelectorAll('[data-idz]').forEach(a => a.onclick = e => { e.preventDefault(); pokaz(a.dataset.idz); scrollTo({top: 0}); });
-function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
-/* Plik do Plików / Goodnotes: arkusz udostępniania na iPadzie, zwykłe pobranie gdzie indziej */
-function wyslijPlik(blob, nazwa, gotowe){
-  const rzad = document.querySelectorAll('.aplikacje');
-  if (navigator.maxTouchPoints > 0) rzad.forEach(r => r.hidden = false);
-  // Teczka: „Otwórz ponownie” wraca do tej samej zakładki (wymiary są zapamiętane na iPadzie)
-  const meta = {wznow: location.origin + location.pathname + (location.hash || '')};
-  const p = window.Aplikacje ? Aplikacje.wyslij(blob, nazwa, meta) : Promise.resolve(pobierz(blob, nazwa) || false);
-  return p.then(ok => { if (window.Aplikacje && Aplikacje.ostatniWynik === 'anulowano') return; toast(ok ? gotowe : 'Pobrano plik ' + nazwa); });
+function wybierz(co, bezAdresu){
+  Formy.wybor = co;
+  const sp = co === 'spodnica';
+  $('panelSp').hidden = !sp; $('panelFs').hidden = sp;
+  $('spPodglad').hidden = !sp; $('fsPodglad').hidden = sp;
+  $('ulozLink').hidden = sp;               // Układ na tkaninie zna formy FreeSewing, nie spódnicę prostą
+  $('wyslijPelny').hidden = sp;            // spódnica prosta nie ma PDF w jednym arkuszu
+  if (!bezAdresu){
+    const h = sp ? '#spodnica' : (location.hash === '#spodnica' ? '' : location.hash);
+    if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h);
+  }
+  schowajZuzycie();
+  zaznacz();
+  odswiezScene();
 }
+lista.forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.id === 'spodnica') return wybierz('spodnica');
+  wybierz('fs');
+  if (Formy.naFs) Formy.naFs(b.dataset.id);
+}));
+addEventListener('hashchange', () => {
+  if (location.hash === '#zuzycie') return location.replace('uklad.html');
+  if (location.hash === '#spodnica') wybierz('spodnica', true);
+});
+
+/* scena: jedno zdanie pod podglądem, stan w pasku, dostępność eksportu */
+function odswiezScene(){
+  const sp = Formy.wybor === 'spodnica';
+  let info, stan, gotowe;
+  if (sp){
+    const s = stronySp(forma);
+    info = `2 elementy, rysunek ${fmt(forma.W)} × ${fmt(forma.H)} cm, ${odm(s, 'kartka', 'kartki', 'kartek')} A4`;
+    const m = wym();
+    stan = `Spódnica prosta, talia ${fmt(m.ot)}, biodra ${fmt(m.ob)} cm`;
+    gotowe = !!forma;
+    $('formaOpis').textContent = 'Szkolna konstrukcja z czterech wymiarów, liczona krok po kroku.';
+  } else {
+    info = Formy.fs.info; stan = Formy.fs.stan; gotowe = Formy.fs.gotowe;
+    $('formaOpis').textContent = Formy.fs.opis;
+  }
+  $('scenaInfo').textContent = info;
+  if (window.Arkusz) Arkusz.stan(stan); else $('pasekStan').textContent = stan;
+  ['wyslijA4', 'wyslijSvg', 'wyslijPelny', 'liczMaterial'].forEach(i => $(i).disabled = !gotowe);
+}
+Formy.odswiezScene = () => { if (Formy.wybor !== 'spodnica') odswiezScene(); };
 
 /* ---------- geometria spódnicy (cm, oś y w dół) ---------- */
 function bez(p0, p1, p2, p3, t){
@@ -471,6 +559,13 @@ function pdfFormy(f, m){
   return {blob: budujPdf(strony), kol, wier};
 }
 
+/* liczba stron PDF spódnicy (strona 1 + kartki), ten sam rachunek co pdfFormy */
+function stronySp(f){
+  if (!f) return 0;
+  const sx = A4W - 2 * MAR - ZAK, sy = A4H - 2 * MAR - ZAK;
+  return Math.max(1, Math.ceil((f.W - ZAK) / sx)) * Math.max(1, Math.ceil((f.H - ZAK) / sy)) + 1;
+}
+
 /* ---------- interfejs: spódnica ---------- */
 const POLA = ['ot', 'ob', 'dl', 'wb', 'lt', 'lb'];
 function wym(){ const m = {}; POLA.forEach(k => m[k] = parseFloat(String($(k).value).replace(',', '.')) || 0); return m; }
@@ -494,8 +589,10 @@ function odswiez(){
   ].map(t => `<li>${t}</li>`).join('');
   const ost = [];
   if (d.Sp <= 0 || d.St <= 0) ost.push('Talia jest szersza niż biodra, więc forma nie ma zaszewek. Sprawdź wymiary.');
-  if (m.ob < m.ot) ost.push('Obwód bioder mniejszy niż talii — to rzadkie, upewnij się, że wymiary są dobrze wpisane.');
-  $('info').textContent = (ost.join(' ') || `Rysunek ${fmt(forma.W)} × ${fmt(forma.H)} cm.`);
+  if (m.ob < m.ot) ost.push('Obwód bioder mniejszy niż talii. To rzadkie, upewnij się, że wymiary są dobrze wpisane.');
+  $('info').textContent = ost.join(' ');
+  $('info').hidden = !ost.length;
+  if (Formy.wybor === 'spodnica'){ schowajZuzycie(); odswiezScene(); }
 }
 POLA.forEach(k => $(k).addEventListener('input', odswiez));
 let zapisaneSp = null;
@@ -521,54 +618,12 @@ function wstawZProfilu(p){
 { const p = profilSp(); if (p && !zapisaneSp) Object.entries(Z_PROFILU).forEach(([pole, k]) => { if (p.wartosci[k] != null) $(pole).value = p.wartosci[k]; }); }
 if (window.PomiaryStore) PomiaryStore.subscribe(profilSp);
 
-function pobierz(blob, nazwa){
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = nazwa;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-$('pdf').onclick = () => { const p = pdfFormy(forma, wym()); wyslijPlik(p.blob, 'spodnica-prosta-1do1-A4.pdf', `Gotowe. PDF ma ${p.kol * p.wier + 1} stron A4.`); };
-$('svg').onclick = () => wyslijPlik(new Blob([plikSvg(forma)], {type: 'image/svg+xml'}), 'spodnica-prosta-1do1.svg', 'Gotowe. SVG w skali 1:1.');
-$('dozuz').onclick = () => { wstawSpodnice(); pokaz('zuzycie'); };
-
-/* ---------- zużycie materiału ---------- */
-let elementy = [], opisZuzycia = 'Spódnica prosta';
-/* mostek z zakładki Wzory: elementy w cm bez zapasów, zapas na szwy w cm */
-window.wstawElementy = (el, opis, zapasCm) => {
-  elementy = el.map(e => ({...e}));
-  opisZuzycia = opis || 'Forma';
-  if (zapasCm !== undefined) $('zapas').value = zapasCm;
-  rysujListe();
-};
-function wierszEl(e, i){
-  const w = document.createElement('div'); w.className = 'el';
-  w.innerHTML = `<input type="text" value="${esc(e.n)}" aria-label="Nazwa"><input type="number" value="${+e.w || 0}" step="0.5" aria-label="Szerokość">` +
-    `<input type="number" value="${+e.l || 0}" step="0.5" aria-label="Długość"><input type="number" value="${Math.max(1, Math.round(+e.q || 1))}" min="1" step="1" aria-label="Ile">` +
-    `<label class="zlo"><input type="checkbox" ${e.f ? 'checked' : ''} aria-label="Na złożeniu"></label><button class="x" aria-label="Usuń">×</button>`;
-  const [n, sw, dl, q] = w.querySelectorAll('input');
-  const zl = w.querySelector('input[type=checkbox]');
-  const akt = () => { elementy[i] = {n: n.value, w: +sw.value || 0, l: +dl.value || 0, q: Math.max(1, Math.round(+q.value || 1)), f: zl.checked}; licz(); };
-  [n, sw, dl, q, zl].forEach(x => x.addEventListener('input', akt));
-  w.querySelector('.x').onclick = () => { elementy.splice(i, 1); rysujListe(); };
-  return w;
-}
-function rysujListe(){ const c = $('elementy'); c.innerHTML = ''; elementy.forEach((e, i) => c.appendChild(wierszEl(e, i))); licz(); }
-$('dodaj').onclick = () => { elementy.push({n: 'Element', w: 30, l: 50, q: 1, f: false}); rysujListe(); };
-function wstawSpodnice(){
-  const m = wym(), d = spodnica(m).dane;
-  opisZuzycia = 'Spódnica prosta';
-  elementy = [
-    {n: 'Przód', w: r1(d.Hp), l: m.dl, q: 1, f: true},
-    {n: 'Tył', w: r1(d.Ht), l: m.dl, q: 2, f: false},
-    {n: 'Pasek', w: 6, l: r1(m.ot + m.lt + 3), q: 1, f: false}
-  ];
-  rysujListe();
-}
-$('przyklad').onclick = wstawSpodnice;
-
-function pakuj(belka, zapas, raport){
+/* ---------- zużycie tkaniny ----------
+   Formy FreeSewing: ten sam rachunek co Układ na tkaninie (moduł). Spódnica prosta: prostokąty z wymiarów,
+   jak w dawnym kalkulatorze (tkanina 140 cm, zapas na szwy 1,5 cm, plus 10%); własne prostokąty dopiszesz w Układzie. */
+function pakuj(el, belka, zapas, raport){
   const prost = [];
-  elementy.forEach(e => { for (let k = 0; k < e.q; k++) prost.push({n: e.n, w: (e.f ? 2 * e.w : e.w) + 2 * zapas, l: e.l + 2 * zapas}); });
+  el.forEach(e => { for (let k = 0; k < e.q; k++) prost.push({n: e.n, w: (e.f ? 2 * e.w : e.w) + 2 * zapas, l: e.l + 2 * zapas}); });
   prost.sort((a, b) => b.l - a.l || b.w - a.w);
   const zaSzerokie = prost.filter(p => p.w > belka);
   const polki = [];
@@ -579,62 +634,81 @@ function pakuj(belka, zapas, raport){
   });
   return {polki, zaSzerokie, dl: polki.reduce((s, p) => s + p.h, 0)};
 }
-function licz(){
-  const belka = +$('belka').value || 140, zapas = +$('zapas').value || 0, raport = +$('raport').value || 0;
-  const kier = +$('kierunek').value || 0, bezp = +$('bezp').value || 0;
-  const w = pakuj(belka, zapas, raport);
-  const cm = w.dl * (1 + kier / 100) * (1 + bezp / 100);
-  const m = Math.ceil(cm / 10) / 10;
-  $('metry').textContent = elementy.length ? fmt(m) + ' m' : '–';
-  let op = elementy.length ? `Ułożenie: ${fmt(w.dl)} cm, w ${w.polki.length} ${w.polki.length === 1 ? 'rzędzie' : 'rzędach'}` : 'Dodaj elementy albo wstaw przykład.';
-  if (elementy.length) op += `${raport ? `, z raportem ${fmt(raport)} cm na rząd` : ''}; plus ${kier}% na kierunek, plus ${bezp}% zapasu, zaokrąglone w górę do 10 cm.`;
-  if (w.zaSzerokie.length) op += ` Uwaga: ${w.zaSzerokie.map(p => p.n).join(', ')} ${w.zaSzerokie.length === 1 ? 'nie mieści' : 'nie mieszczą'} się na szerokości belki — podziel element albo zmień ułożenie.`;
-  $('opis').textContent = op;
-  // do Wyceny dopiero po „Przenieś do wyceny”: samo otwarcie zakładki nie nadpisuje wyniku z Układu
-  $('wycen').hidden = !elementy.length;
-  ostatnieZuzycie = {m, opis: opisZuzycia, belka, kompletne: !w.zaSzerokie.length, zaSzerokie: w.zaSzerokie.map(p => p.n)};
-  // szkic
-  const H = Math.max(w.dl, 20), sc = 1;
-  const svg = $('uklad-svg');
-  svg.setAttribute('viewBox', `-4 -4 ${belka + 8} ${H + 8}`);
-  let o = `<rect x="0" y="0" width="${belka}" height="${H}" fill="#f4efe8" stroke="#999" stroke-width="0.4"/>`;
-  let y = 0;
-  w.polki.forEach(p => {
-    p.el.forEach(e => {
-      o += `<rect x="${e.x}" y="${y}" width="${e.w}" height="${e.l}" fill="#e9c9cd" stroke="#8a4b53" stroke-width="0.5"/>`;
-      o += `<text x="${e.x + e.w / 2}" y="${y + e.l / 2}" font-size="${Math.min(5, e.w / 5)}" text-anchor="middle" fill="#3a1f22" font-family="Helvetica, Arial, sans-serif">${esc(e.n)}</text>`;
-    });
-    y += p.h;
-  });
-  o += `<text x="${belka / 2}" y="-1" font-size="3" text-anchor="middle" fill="#777" font-family="Helvetica, Arial, sans-serif">szerokość ${belka} cm</text>`;
-  svg.innerHTML = o;
+const SP_TKANINA = {belka: 140, zapas: 1.5, raport: 0, kierunek: 0, bezp: 10};
+function zuzycieSpodnicy(){
+  const m = wym(), d = spodnica(m).dane, t = SP_TKANINA;
+  const el = [
+    {n: 'Przód', w: r1(d.Hp), l: m.dl, q: 1, f: true},
+    {n: 'Tył', w: r1(d.Ht), l: m.dl, q: 2, f: false},
+    {n: 'Pasek', w: 6, l: r1(m.ot + m.lt + 3), q: 1, f: false}
+  ];
+  const w = pakuj(el, t.belka, t.zapas, t.raport);
+  const metry = Math.ceil(w.dl * (1 + t.kierunek / 100) * (1 + t.bezp / 100) / 10) / 10;
+  return {m: metry, opis: 'Spódnica prosta', belka: t.belka, kompletne: !w.zaSzerokie.length, zaSzerokie: w.zaSzerokie.map(p => p.n), dl: w.dl, rzedy: w.polki.length};
 }
-['belka', 'zapas', 'raport', 'kierunek', 'bezp'].forEach(k => $(k).addEventListener('input', licz));
-let ostatnieZuzycie = null;
-// wycena.html czyta localStorage "pracownia-zuzycie": {m, opis, belka, kiedy, zrodlo, kompletne}
+let ostatnieZuzycie = null, zrodloZuzycia = null;
+function schowajZuzycie(){ $('zuzycieWynik').hidden = true; ostatnieZuzycie = null; }
+/* wynik pod podglądem: z = {m, opis, belka, kompletne, zaSzerokie}, tekst = zdanie o tkaninie */
+Formy.pokazZuzycie = (z, tekst, zrodlo) => {
+  ostatnieZuzycie = z; zrodloZuzycia = zrodlo;
+  $('zuzycieOpis').innerHTML = '';
+  if (z.kompletne && z.m > 0){ const b = document.createElement('b'); b.textContent = 'Około ' + fmt(z.m) + ' m'; $('zuzycieOpis').append(b, ' '); }
+  $('zuzycieOpis').append(tekst);
+  $('doWyceny').disabled = !z.kompletne;
+  $('zuzycieWynik').hidden = false;
+};
+function liczSpodnice(){
+  const z = zuzycieSpodnicy(), t = SP_TKANINA;
+  const tekst = z.kompletne
+    ? `tkaniny 140 cm: prostokąty przodu, dwóch tyłów i paska z zapasem ${fmt(t.zapas)} cm, plus ${t.bezp}% zapasu.`
+    : `${z.zaSzerokie.join(', ')}: nie ${z.zaSzerokie.length === 1 ? 'mieści' : 'mieszczą'} się na tkaninie 140 cm.`;
+  Formy.pokazZuzycie(z, tekst, 'formy-prostokaty');
+}
+// wycena.html czyta localStorage "pracownia-zuzycie": {m, opis, belka, kiedy, zrodlo, kompletne}; zapis tylko po dotknięciu
 window.zapiszZuzycieDlaWyceny = (z, zrodlo) => {
   if (!z || !(z.m > 0)) return false;
-  if (!z.kompletne){ toast((z.zaSzerokie && z.zaSzerokie.length ? z.zaSzerokie.join(', ') + ': nie mieści się na tkaninie. ' : '') + 'Najpierw zmień szerokość belki albo podziel element.'); return false; }
+  if (!z.kompletne){ toast((z.zaSzerokie && z.zaSzerokie.length ? z.zaSzerokie.join(', ') + ': nie mieści się na tkaninie. ' : '') + 'Najpierw zmień szerokość tkaniny albo podziel element.'); return false; }
   try { localStorage.setItem('pracownia-zuzycie', JSON.stringify({m: z.m, opis: z.opis, belka: z.belka, kiedy: Date.now(), zrodlo, kompletne: true})); }
   catch (e){ toast('Nie udało się zapisać. Zwolnij miejsce w przeglądarce.'); return false; }
   toast('Przeniesiono do wyceny: ' + fmt(z.m) + ' m');
   return true;
 };
-$('wycen').onclick = () => window.zapiszZuzycieDlaWyceny(ostatnieZuzycie, 'formy-prostokaty');
+$('doWyceny').onclick = () => window.zapiszZuzycieDlaWyceny(ostatnieZuzycie, zrodloZuzycia);
+
+/* ---------- eksport (pasek) ---------- */
+$('wyslijA4').onclick = () => {
+  if (Formy.wybor === 'spodnica'){
+    const p = pdfFormy(forma, wym());
+    return wyslijPlik(p.blob, 'spodnica-prosta-1do1-A4.pdf', `PDF na A4 (${odm(p.kol * p.wier + 1, 'strona', 'strony', 'stron')})`);
+  }
+  if (Formy.fsAkcje) Formy.fsAkcje.pdfA4($('wyslijA4'));
+};
+$('wyslijSvg').onclick = () => {
+  if (Formy.wybor === 'spodnica') return wyslijPlik(new Blob([plikSvg(forma)], {type: 'image/svg+xml'}), 'spodnica-prosta-1do1.svg', 'SVG w skali 1:1');
+  if (Formy.fsAkcje) Formy.fsAkcje.svg();
+};
+$('wyslijPelny').onclick = () => { if (Formy.wybor !== 'spodnica' && Formy.fsAkcje) Formy.fsAkcje.pelny(); };
+$('drukuj').onclick = () => window.print();
+$('liczMaterial').onclick = () => {
+  if (Formy.wybor === 'spodnica') return liczSpodnice();
+  if (Formy.fsAkcje) Formy.fsAkcje.licz($('liczMaterial'));
+};
+/* na iPadzie: po wysłaniu otwórz plik w Plikach albo w Goodnotes */
+if (navigator.maxTouchPoints > 0 && window.Aplikacje && Aplikacje.LISTA){
+  const p = $('menuLista').querySelector('p');
+  ['pliki', 'goodnotes'].forEach(k => { const a = Aplikacje.LISTA[k]; if (!a) return;
+    const l = document.createElement('a'); l.href = a.url; l.textContent = 'Otwórz ' + a.nazwa; $('menuLista').insertBefore(l, p); });
+}
 
 odswiez();
-wstawSpodnice();
-pokaz(location.hash.slice(1) || 'wzory');
-addEventListener('hashchange', () => pokaz(location.hash.slice(1)));
+wybierz(Formy.wybor, true);
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 <script type="module">
-/* ---------- Wzory FreeSewing (moduł; formy-fs.js + vendor/freesewing) ---------- */
+/* ---------- Formy FreeSewing (moduł; formy-fs.js + vendor/freesewing) ---------- */
 import * as FS from './formy-fs.js';
 const KLUCZ = 'pracownia-formy-fs';
 const fmtL = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
-// odmiana: 1 strona, 2–4 strony, 5 stron, 22 strony
-const odmL = (n, j, d, w) => n + ' ' + (n === 1 ? j : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? d : w);
 const num = v => parseFloat(String(v ?? '').replace(',', '.'));
 const escH = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
@@ -661,9 +735,22 @@ function baza(){
 }
 function wymiary(){ return {...baza(), ...stan.reczne[stan.zrodlo]}; }
 
-/* ----- wybór wzoru ----- */
-const kafle = [...document.querySelectorAll('#fsWzory .kafel')];
-kafle.forEach(k => k.onclick = () => { stan.id = k.dataset.id; zapisz(); zbuduj(); });
+/* ----- wybór formy (lista na stronie obsługuje skrypt klasyczny) ----- */
+Formy.fsId = stan.id;
+Formy.naFs = id => { if (!FS.wzor(id)) return; stan.id = id; Formy.fsId = id; zapisz(); zbuduj(); };
+
+/* stan w pasku i zdanie pod podglądem */
+function opisStanu(){
+  const w = FS.wzor(stan.id);
+  Formy.fs.stan = `${w.nazwa}, ${stan.zrodlo === 'przyklad' ? 'przykład EU 38' : 'twoje wymiary'}`;
+  Formy.fs.opis = w.opis;
+}
+function ustawInfo(w, stron){
+  const n = w.pieces.length;
+  Formy.fs.info = `${odm(n, 'element', 'elementy', 'elementów')}, arkusz ${fmtL(w.szerMm / 10)} × ${fmtL(w.wysMm / 10)} cm` +
+    (stron ? `, ${odm(stron, 'kartka', 'kartki', 'kartek')} A4` : '');
+  Formy.odswiezScene();
+}
 
 /* ----- źródło wymiarów ----- */
 const segZr = [...document.querySelectorAll('[data-zrodlo]')];
@@ -676,7 +763,7 @@ function opisZrodla(){
   else if (!p) el.innerHTML = 'Nie masz jeszcze profilu wymiarów. <a href="pomiary.html">Zapisz wymiary</a> albo wpisz je tutaj.' + przywroc;
   else {
     const brak = w.pomiary.filter(k => p.wartosci[k] == null).length;
-    el.innerHTML = `Profil „${escH(p.nazwa)}”` + (brak ? `, brakuje ${brak} z ${w.pomiary.length} wymiarów dla tego modelu.` : ', wszystkie wymiary dla tego modelu.') +
+    el.innerHTML = `Profil „${escH(p.nazwa)}”` + (brak ? `, brakuje ${brak} z ${w.pomiary.length} wymiarów dla tej formy.` : ', wszystkie wymiary dla tej formy.') +
       ' Zmiany tutaj nie zmieniają profilu. <a href="pomiary.html">Popraw w Wymiarach</a>.' + przywroc;
   }
   const b = $('fsPrzywroc');
@@ -692,7 +779,7 @@ function rysujPomiary(){
     const o = FS.opisPomiaru(k), opc = w.pomiaryOpcjonalne.includes(k);
     const l = document.createElement('label'); l.className = 'pole';
     l.innerHTML = `<span>${escH(o.nazwa)}${o.jedn === '°' ? ' (°)' : ' (cm)'}${opc ? ' <span class="opc">opcjonalnie</span>' : ''}</span>` +
-      `<input type="number" inputmode="decimal" step="0.5" min="${o.min}" max="${o.max}" data-k="${k}">${escH(o.jak)}`;
+      `<input type="number" inputmode="decimal" step="0.5" min="${o.min}" max="${o.max}" data-k="${k}">` + (o.jak ? `<span class="jak">${escH(o.jak)}</span>` : '');
     const i = l.querySelector('input');
     if (m[k] != null && m[k] !== '') i.value = m[k];
     i.addEventListener('input', () => {
@@ -704,9 +791,11 @@ function rysujPomiary(){
     c.appendChild(l);
   });
   opisZrodla();
+  opisStanu(); Formy.odswiezScene();
 }
 
-/* ----- opcje kroju ----- */
+/* ----- opcje kroju: suwaki z krokami − / + (kroki obsługuje arkusz.js) ----- */
+let nrSuwaka = 0;
 async function rysujOpcje(){
   const id = stan.id, lista = await FS.opcjeWzoru(id);
   if (id !== stan.id) return;
@@ -714,12 +803,18 @@ async function rysujOpcje(){
   const c = $('fsOpcje'); c.innerHTML = '';
   const det = document.createElement('details'); det.className = 'fs-wiecej';
   det.innerHTML = '<summary>Więcej opcji</summary><div></div>';
+  let ile = 0;
   lista.forEach((o, n) => {
     const v = wart[o.klucz] ?? o.domyslna;
     let el;
     if (o.typ === 'procent' || o.typ === 'liczba'){
-      el = document.createElement('label'); el.className = 'suwak';
-      el.innerHTML = `<span>${escH(o.nazwa)} <output></output></span><input type="range" min="${o.min}" max="${o.max}" step="${o.krok}">` + (o.opis ? `<span class="opis">${escH(o.opis)}</span>` : '');
+      const idN = 'fsSuwak' + (++nrSuwaka);
+      el = document.createElement('div'); el.className = 'suwak';
+      el.innerHTML = `<span id="${idN}">${escH(o.nazwa)} <output></output></span>` +
+        `<div class="suwak-krok"><button type="button" class="btn alt kwadrat" data-krok="-1" aria-label="${escH(o.nazwa)}: mniej"></button>` +
+        `<input type="range" min="${o.min}" max="${o.max}" step="${o.krok}" aria-labelledby="${idN}">` +
+        `<button type="button" class="btn alt kwadrat" data-krok="1" aria-label="${escH(o.nazwa)}: więcej"></button></div>` +
+        (o.opis ? `<span class="opis">${escH(o.opis)}</span>` : '');
       const r = el.querySelector('input'), out = el.querySelector('output');
       r.value = v;
       const pokazW = () => { out.textContent = fmtL(+r.value) + (o.jedn ? (o.jedn === '%' ? '%' : ' ' + o.jedn) : ''); r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); };
@@ -734,10 +829,11 @@ async function rysujOpcje(){
       bt.forEach(b => b.onclick = () => { wart[o.klucz] = b.dataset.v === '1'; ustaw(wart[o.klucz]); zapisz(); rysuj(); });
     } else if (o.typ === 'lista'){
       el = document.createElement('label'); el.className = 'pole';
-      el.innerHTML = `<span>${escH(o.nazwa)}</span><select>${o.wartosci.map(x => `<option value="${escH(x.v)}">${escH(x.nazwa)}</option>`).join('')}</select>` + (o.opis ? escH(o.opis) : '');
+      el.innerHTML = `<span>${escH(o.nazwa)}</span><select>${o.wartosci.map(x => `<option value="${escH(x.v)}">${escH(x.nazwa)}</option>`).join('')}</select>` + (o.opis ? `<span class="opis">${escH(o.opis)}</span>` : '');
       const s = el.querySelector('select'); s.value = v;
       s.addEventListener('change', () => { wart[o.klucz] = s.value; zapisz(); rysuj(); });
     } else return;
+    ile++;
     (n < 4 ? c : det.lastElementChild).appendChild(el);
   });
   if (det.lastElementChild.children.length) c.appendChild(det);
@@ -745,6 +841,8 @@ async function rysujOpcje(){
   res.innerHTML = '<button type="button" class="btn cichy mala">Przywróć domyślny krój</button>';
   res.firstElementChild.onclick = () => { stan.opcje[id] = {}; zapisz(); rysujOpcje(); rysuj(); };
   c.appendChild(res);
+  $('fsKrojIle').textContent = odm(ile, 'ustawienie', 'ustawienia', 'ustawień');
+  if (window.Arkusz) Arkusz.kroki(c);
 }
 
 /* ----- zapas na szwy ----- */
@@ -755,11 +853,13 @@ segZap.forEach(b => b.onclick = () => { stan.zapas = +b.dataset.zapas; zapisz();
 /* ----- rysowanie ----- */
 let timer = null;
 function odswiezZaChwile(){ clearTimeout(timer); timer = setTimeout(rysuj, 180); }
-const przyciski = ['fsPdf', 'fsSvg', 'fsPelny', 'fsZuzycie'];
 function pusto(tytul, tekst){
   $('fsPodglad').innerHTML = `<div class="pusto"><strong>${tytul}</strong>${tekst}</div>`;
-  $('fsElementy').tBodies[0].innerHTML = ''; $('fsInfo').textContent = ''; $('fsUwagi').hidden = true;
-  przyciski.forEach(i => $(i).disabled = true); wynik = null; pdfGotowy = null; $('fsZuzycieWynik').hidden = true; zuzycieFormy = null;
+  $('fsElementy').tBodies[0].innerHTML = ''; $('fsUwagi').hidden = true;
+  wynik = null; pdfGotowy = null;
+  Formy.fs.gotowe = false; Formy.fs.info = tytul + '.';
+  if (Formy.wybor !== 'spodnica') schowajZuzycie();
+  Formy.odswiezScene();
 }
 async function rysuj(){
   const nr = ++numerRysunku, id = stan.id, m = wymiary();
@@ -774,7 +874,8 @@ async function rysuj(){
   try { w = await FS.draft(id, m, stan.opcje[id] || {}, stan.zapas); }
   catch (e){ if (nr === numerRysunku) pusto('Nie da się narysować formy', escH(e.message) + ' Sprawdź wymiary.'); return; }
   if (nr !== numerRysunku) return;
-  wynik = w; pdfGotowy = null; $('fsZuzycieWynik').hidden = true; zuzycieFormy = null;
+  wynik = w; pdfGotowy = null; uniewaznijPdf();
+  if (Formy.wybor !== 'spodnica') schowajZuzycie();
   $('fsPodglad').innerHTML = FS.svgPodgladu(w);
   const svg = $('fsPodglad').querySelector('svg');
   svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `${FS.wzor(id).nazwa}: ${w.pieces.map(p => p.nazwa).join(', ')}`);
@@ -784,16 +885,15 @@ async function rysuj(){
     const wy = p.netto || p.brutto;
     return `<tr><td>${p.nr}</td><td>${escH(p.nazwa)}</td><td>${escH(p.opisKroju)}</td><td>${fmtL(wy.szer)} × ${fmtL(wy.dl)} cm</td></tr>`;
   }).join('');
-  przyciski.forEach(i => $(i).disabled = false);
-  $('fsInfo').textContent = `Arkusz ${fmtL(w.szerMm / 10)} × ${fmtL(w.wysMm / 10)} cm.`;
+  Formy.fs.gotowe = true;
+  opisStanu(); ustawInfo(w, 0);
   // PDF przygotowany z wyprzedzeniem: na iPadzie arkusz udostępniania musi się otworzyć od razu po dotknięciu
   setTimeout(() => { if (wynik === w && !pdfGotowy) przygotujPdf(w); }, 500);
 }
 function przygotujPdf(w){
   const prom = FS.pdfA4(w).then(p => {
     prom.gotowyP = p;
-    if (wynik === w){ const puste = p.kartki.filter(k => k.pusta).length;
-      $('fsInfo').textContent = `Arkusz ${fmtL(w.szerMm / 10)} × ${fmtL(w.wysMm / 10)} cm. PDF: ${odmL(p.stron, 'strona', 'strony', 'stron')} A4` + (puste ? `, ${odmL(puste, 'pusta kartka pominięta', 'puste kartki pominięte', 'pustych kartek pominiętych')}.` : '.'); }
+    if (wynik === w) ustawInfo(w, p.stron);
     return p;
   });
   prom.wynik = w;
@@ -801,44 +901,56 @@ function przygotujPdf(w){
   return prom;
 }
 const nazwaPliku = r => `${r.id}-${FS.wzor(r.id).nazwaFs.toLowerCase()}`.replace(/^(\w+)-\1$/, '$1');
+const coPdf = p => `PDF na A4 (${odm(p.stron, 'strona', 'strony', 'stron')})`;
 
-/* ----- eksport ----- */
-$('fsPdf').onclick = async () => {
+/* ----- eksport: wysyłka zawsze synchronicznie z gotowym plikiem ----- */
+// PDF na A4 robi się w tle zaraz po narysowaniu. Gdy nie jest jeszcze gotowy: „Przygotowuję…”, a na iPadzie
+// drugie dotknięcie „Wyślij gotowy PDF” (arkusz musi ruszyć w dotknięciu); na komputerze pobranie od razu.
+let czekaNaWyslanie = null;
+const ETYKIETA_A4 = () => Aplikacje.mozeWyslac() ? 'Wyślij PDF na A4' : 'Pobierz PDF na A4';
+function uniewaznijPdf(){ if (czekaNaWyslanie){ czekaNaWyslanie = null; $('wyslijA4').textContent = ETYKIETA_A4(); } }
+function pdfA4(b){
   if (!wynik) return;
-  const b = $('fsPdf');
-  if (pdfGotowy && pdfGotowy.wynik === wynik && pdfGotowy.gotowyP){ wyslijPlik(pdfGotowy.gotowyP.blob, nazwaPliku(wynik) + '-A4.pdf', `Gotowe. PDF ma ${odmL(pdfGotowy.gotowyP.stron, 'stronę', 'strony', 'stron')} A4.`); return; }
-  b.setAttribute('aria-busy', 'true');
-  try {
-    const p = await (pdfGotowy && pdfGotowy.wynik === wynik ? pdfGotowy : przygotujPdf(wynik));
-    await wyslijPlik(p.blob, nazwaPliku(wynik) + '-A4.pdf', `Gotowe. PDF ma ${odmL(p.stron, 'stronę', 'strony', 'stron')} A4.`);
-  } catch (e){ toast('Nie udało się zrobić PDF. Spróbuj jeszcze raz.'); console.error(e); }
-  finally { b.removeAttribute('aria-busy'); }
+  const g = pdfGotowy && pdfGotowy.wynik === wynik && pdfGotowy.gotowyP;
+  if (g){ czekaNaWyslanie = null; b.textContent = ETYKIETA_A4(); wyslijPlik(g.blob, nazwaPliku(wynik) + '-A4.pdf', coPdf(g)); return; }
+  if (b.getAttribute('aria-busy')) return;
+  const w = wynik;
+  b.setAttribute('aria-busy', 'true'); b.textContent = 'Przygotowuję…';
+  (pdfGotowy && pdfGotowy.wynik === w ? pdfGotowy : przygotujPdf(w)).then(p => {
+    b.removeAttribute('aria-busy');
+    if (wynik !== w){ b.textContent = ETYKIETA_A4(); return; }
+    if (!Aplikacje.mozeWyslac()){ b.textContent = ETYKIETA_A4(); wyslijPlik(p.blob, nazwaPliku(w) + '-A4.pdf', coPdf(p)); return; }
+    czekaNaWyslanie = w; b.textContent = 'Wyślij gotowy PDF';
+  }).catch(e => { b.removeAttribute('aria-busy'); b.textContent = ETYKIETA_A4(); toast('Nie udało się zrobić PDF. Spróbuj jeszcze raz.'); console.warn(e); });
+}
+Formy.fsAkcje = {
+  pdfA4,
+  svg: () => wynik && wyslijPlik(FS.svgBlob(wynik), nazwaPliku(wynik) + '-1do1.svg', 'SVG w skali 1:1'),
+  pelny: () => wynik && wyslijPlik(FS.pdfPelny(wynik), nazwaPliku(wynik) + '-1do1.pdf', 'PDF w jednym arkuszu'),
+  // „Policz materiał”: ten sam rachunek co „Ułóż automatycznie” w Układzie na tkaninie (kontury, nitka, złożenie z geometrii),
+  // z tkaniną i zapasem z ustawień Układu, więc oba narzędzia pokazują tę samą liczbę
+  async licz(b){
+    if (!wynik) return;
+    b.setAttribute('aria-busy', 'true');
+    try {
+      const U = await import('./uklad.js'), z = U.zuzycieFormy(wynik), nazwa = `${FS.wzor(wynik.id).nazwa} (${FS.wzor(wynik.id).nazwaFs})`;
+      const tk = `tkanina ${fmtL(z.ust.szer)} cm, ${z.ust.zlozona ? 'złożona na pół' : 'jedna warstwa'}, plus ${fmtL(z.ust.zapas)}% zapasu`;
+      let t = z.kompletne ? `${tk}. Tak samo liczy Układ na tkaninie.`
+        : `${z.poza.join(', ')}: nie ${z.poza.length === 1 ? 'mieści' : 'mieszczą'} się na tkaninie (${tk}). Zmień szerokość albo warstwę w Układzie na tkaninie.`;
+      if (z.prostokaty) t += ` Z ${odm(z.prostokaty, 'prostokątem', 'prostokątami', 'prostokątami')} z Układu.`;
+      if (z.wylaczone.length) t += ` Bez elementów wyłączonych w Układzie: ${z.wylaczone.join(', ')}.`;
+      if (z.pominiete.length) t += ` Bez elementów z innego materiału: ${z.pominiete.map(p => p.nazwa).join(', ')}.`;
+      Formy.pokazZuzycie({m: z.metry, opis: nazwa, belka: z.ust.szer, kompletne: z.kompletne, zaSzerokie: z.poza}, t, 'formy');
+    } catch (e){ console.warn(e); toast('Nie udało się policzyć materiału. Otwórz Układ na tkaninie.'); }
+    finally { b.removeAttribute('aria-busy'); }
+  },
 };
-$('fsSvg').onclick = () => wynik && wyslijPlik(FS.svgBlob(wynik), nazwaPliku(wynik) + '-1do1.svg', 'Gotowe. SVG w skali 1:1.');
-$('fsPelny').onclick = () => wynik && wyslijPlik(FS.pdfPelny(wynik), nazwaPliku(wynik) + '-1do1.pdf', 'Gotowe. PDF w jednym arkuszu, skala 1:1.');
-// „Policz materiał”: ten sam rachunek co „Ułóż automatycznie” w Układzie na tkaninie (kontury, nitka, złożenie z geometrii),
-// z tkaniną i zapasem z ustawień Układu, więc oba narzędzia pokazują tę samą liczbę
-let zuzycieFormy = null;
-$('fsZuzycie').onclick = async () => {
-  if (!wynik) return;
-  const b = $('fsZuzycie'); b.setAttribute('aria-busy', 'true');
-  try {
-    const U = await import('./uklad.js'), z = U.zuzycieFormy(wynik), nazwa = `${FS.wzor(wynik.id).nazwa} (${FS.wzor(wynik.id).nazwaFs})`;
-    const tk = `tkanina ${fmtL(z.ust.szer)} cm, ${z.ust.zlozona ? 'złożona na pół' : 'jedna warstwa'}, plus ${fmtL(z.ust.zapas)}% zapasu`;
-    let t = z.kompletne ? `Około ${fmtL(z.metry)} m: ${tk}. Tak samo liczy Układ na tkaninie (układ automatyczny).`
-      : `${z.poza.join(', ')}: nie ${z.poza.length === 1 ? 'mieści' : 'mieszczą'} się na tkaninie (${tk}). Zmień szerokość albo warstwę w Układzie na tkaninie.`;
-    if (z.prostokaty) t += ` Z ${odmL(z.prostokaty, 'prostokątem', 'prostokątami', 'prostokątami')} z Układu.`;
-    if (z.wylaczone.length) t += ` Bez elementów wyłączonych w Układzie: ${z.wylaczone.join(', ')}.`;
-    if (z.pominiete.length) t += ` Bez elementów z innego materiału: ${z.pominiete.map(p => p.nazwa).join(', ')}.`;
-    $('fsZuzycieOpis').textContent = t; $('fsZuzycieWynik').hidden = false; $('fsDoWyceny').disabled = !z.kompletne;
-    zuzycieFormy = {m: z.metry, opis: nazwa, belka: z.ust.szer, kompletne: z.kompletne, zaSzerokie: z.poza};
-  } catch (e){ console.warn(e); toast('Nie udało się policzyć materiału. Otwórz Układ na tkaninie.'); }
-  finally { b.removeAttribute('aria-busy'); }
-};
-$('fsDoWyceny').onclick = () => window.zapiszZuzycieDlaWyceny(zuzycieFormy, 'formy');
+// zmiana wymiarów albo kroju unieważnia przygotowany „Wyślij gotowy PDF”
+document.addEventListener('input', e => { if (!e.target.closest('header.pasek')) uniewaznijPdf(); }, true);
 
 function zbuduj(){
-  kafle.forEach(k => k.setAttribute('aria-pressed', k.dataset.id === stan.id));
+  Formy.fsId = stan.id;
+  if (Formy.wybor !== 'spodnica'){ zaznacz(); schowajZuzycie(); }
   rysujPomiary(); rysujOpcje(); ustawZapas(); rysuj();
 }
 if (window.PomiaryStore) PomiaryStore.subscribe(() => { if (stan.zrodlo === 'profil'){ rysujPomiary(); rysuj(); } });
