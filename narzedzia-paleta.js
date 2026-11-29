@@ -224,7 +224,9 @@
   }
   function gotowy(k) { $(PRZYC[k][0]).disabled = false; }
   const plikNazwa = ext => 'paleta-' + slug($('#palName').value, 'kolory') + '.' + ext;
-  $('#palSw').addEventListener('click', () => pal.blobs.swatches && saveFile(pal.blobs.swatches, plikNazwa('swatches'), 'paletę do Procreate'));
+  // Procreate przyjmuje 30 kolorów: po wysyłce toast mówi wprost, że reszta jest tylko w ASE
+  $('#palSw').addEventListener('click', () => pal.blobs.swatches && saveFile(pal.blobs.swatches, plikNazwa('swatches'), 'paletę do Procreate')
+    .then(() => { const u = SW && SW.uwagaLimitu(wszystkieHex()); if (u) toast(u); }));
   $('#palAse').addEventListener('click', () => pal.blobs.ase && saveFile(pal.blobs.ase, plikNazwa('ase'), 'paletę ASE'));
   $('#palPng').addEventListener('click', () => pal.blobs.png && saveFile(pal.blobs.png, plikNazwa('png'), 'planszę PNG'));
   $('#palCopyAll').addEventListener('click', () => copy(posortowane().map(c => { const n = K && K.najblizszy(c.hex); return c.hex + (n ? ' ' + n.nazwa : ''); }).join('\n'), 'Skopiowano kody'));

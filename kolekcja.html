@@ -193,6 +193,8 @@
       <label class="btn alt mala wybierz-kolor">Dodaj kolor<input type="color" id="nowyKolor" value="#e8b4bc" aria-label="Kolor do palety"></label>
       <label class="pole" style="flex:1 1 220px;max-width:320px"><span class="sr">Wczytaj paletę z Kolorów</span><select id="zKolorow"><option value="">Wczytaj paletę z Kolorów</option></select></label>
       <button class="btn alt mala ukryj" type="button" id="zMoodboardu">Wczytaj paletę z moodboardu</button>
+      <button class="btn alt mala" type="button" id="palSw" data-wyslij disabled>Wyślij paletę</button>
+      <button class="btn alt mala" type="button" id="palAse" data-wyslij disabled>Wyślij paletę ASE</button>
       <a class="btn cichy mala" id="doKolorow" href="kolory.html">Otwórz Kolory</a>
     </div>
   </section>
@@ -270,6 +272,7 @@
 <script src="kolory-nazwy.js"></script>
 <script src="aplikacje.js"></script>
 <script src="wklej.js"></script>
+<script src="swatches.js"></script>
 <script src="narzedzia-wspolne.js"></script>
 <script src="narzedzia-kol.js"></script>
 <script>if (window.NZ) NZ.start({ tylko: 'kol', narzedzie: 'kolekcja', wznow: 'kolekcja.html#lineup-rysunki' });</script>
@@ -438,6 +441,7 @@
       d.querySelector('button').onclick = () => { C.paleta.splice(i, 1); zmiana(); };
       box.appendChild(d);
     });
+    $('palSw').disabled = $('palAse').disabled = !C.paleta.length;
     $('doKolorow').href = 'kolory.html' + (C.paleta[0] ? '?kolor=' + encodeURIComponent(C.paleta[0]) : '');
     // palety zapisane w Kolorach (tylko odczyt)
     const zap = czytaj(LS_PALETY_KOLORY, []);
@@ -447,6 +451,17 @@
     $('zMoodboardu').classList.toggle('ukryj', !(zt && Array.isArray(zt.kolory) && zt.kolory.length));
     if (zt && zt.z) $('zMoodboardu').textContent = 'Wczytaj paletę z moodboardu „' + zt.z + '”';
   }
+  // paleta do Procreate (.swatches) i do Affinity i Procreate (.ase, z nazwami kolorów)
+  function wyslijPalete(ase) {
+    if (!C || !C.paleta.length) { toast('Najpierw dodaj kolory do palety.'); return; }
+    const nazwa = C.nazwa || 'Paleta', hexy = C.paleta.slice();
+    const blob = ase ? Swatches.aseBlob(hexy.map(hex => ({ hex, nazwa: hex + ' ' + nazwaKoloru(hex) }))) : Swatches.swatchesBlob(nazwa, hexy);
+    const uwaga = ase ? '' : Swatches.uwagaLimitu(hexy);
+    Aplikacje.wyslijPlik(blob, slug(nazwa) + '-paleta.' + (ase ? 'ase' : 'swatches'), { punkty: false, wznow: wznow() })
+      .then(w => { const t = Aplikacje.komunikat(w, ase ? 'paletę ASE' : 'paletę do Procreate'); if (t) toast(uwaga || t); });
+  }
+  $('palSw').addEventListener('click', () => wyslijPalete(false));
+  $('palAse').addEventListener('click', () => wyslijPalete(true));
   function dodajKolory(lista) { let n = 0; for (const h of lista) { const x = norm(h); if (x && !C.paleta.includes(x) && C.paleta.length < 16) { C.paleta.push(x); n++; } } zmiana(); return n; }
   $('nowyKolor').addEventListener('change', () => { const n = dodajKolory([$('nowyKolor').value]); toast(n ? 'Dodano kolor' : 'Ten kolor już jest w palecie'); });
   $('zKolorow').addEventListener('change', () => {

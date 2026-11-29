@@ -657,8 +657,8 @@ function rysujKontrast(){
    .swatches i .ase powstają od ręki w dotknięciu; karta PNG jest przygotowana zawczasu (fonty, toBlob). */
 const plikSwatches = (nazwa, kolory) => Swatches.swatchesBlob(nazwa, kolory);
 const plikAse = kolory => Swatches.aseBlob(kolory.map(hex => ({hex, nazwa: hex + ' ' + K.najblizszy(hex).nazwa})));
-function wyslij(blob, plik, co, meta){
-  Aplikacje.wyslijPlik(blob, plik, meta || metaHarmonii()).then(w => { const t = Aplikacje.komunikat(w, co); if (t) toast(t); });
+function wyslij(blob, plik, co, meta, uwaga){
+  Aplikacje.wyslijPlik(blob, plik, meta || metaHarmonii()).then(w => { const t = Aplikacje.komunikat(w, co); if (t) toast(uwaga || t); });
 }
 function metaHarmonii(){
   const h = harmoniaZ(stan.harm), k = biezacaPaleta();
@@ -727,7 +727,7 @@ function przygotujKarte(){
     karta = {blob: b, nazwa: slug(n) + '.png'}; $('doPng').disabled = false;
   }, 300);
 }
-$('doProcreate').onclick = () => { const n = nazwaWpisana(); wyslij(plikSwatches(n, biezacaPaleta()), slug(n) + '.swatches', 'paletę do Procreate'); };
+$('doProcreate').onclick = () => { const n = nazwaWpisana(); wyslij(plikSwatches(n, biezacaPaleta()), slug(n) + '.swatches', 'paletę do Procreate', null, Swatches.uwagaLimitu(biezacaPaleta())); };
 $('doAse').onclick = () => { const n = nazwaWpisana(); wyslij(plikAse(biezacaPaleta()), slug(n) + '.ase', 'paletę ASE'); };
 $('doPng').onclick = () => { if (karta) wyslij(karta.blob, karta.nazwa, 'kartę PNG'); };
 document.querySelectorAll('[data-otworz]').forEach(b => b.addEventListener('click', () => Aplikacje.otworz(b.dataset.otworz)));
@@ -763,7 +763,7 @@ function rysujZapisane(){
       $('nazwaPalety').value = z.nazwa; ustawBaze(z.baza || z.kolory[0]);
       pokazZakladke('harmonie', true); scrollTo(0, 0); toast('Wczytano „' + z.nazwa + '”');
     };
-    w.querySelector('[data-a=sw]').onclick = () => wyslij(plikSwatches(z.nazwa, z.kolory), slug(z.nazwa) + '.swatches', 'paletę do Procreate', {opis: z.nazwa});
+    w.querySelector('[data-a=sw]').onclick = () => wyslij(plikSwatches(z.nazwa, z.kolory), slug(z.nazwa) + '.swatches', 'paletę do Procreate', {opis: z.nazwa}, Swatches.uwagaLimitu(z.kolory));
     w.querySelector('[data-a=usun]').onclick = async e => {
       if (!await Arkusz.potwierdz(e.currentTarget, {pytanie: 'Usunąć paletę „' + z.nazwa + '”?', tak: 'Usuń paletę'})) return;
       const i = zapisane.indexOf(z); if (i < 0) return;
