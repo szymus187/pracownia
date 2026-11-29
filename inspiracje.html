@@ -340,6 +340,7 @@ function pokaz() {
   lbImg.style.transform = 'translate(-50%,-50%) scale(0)';
   lbImg.onload = dopasuj;
   lbImg.src = o.plik;
+  wczytajObraz(o).obietnica.catch(() => {}); // blob gotowy przed dotknięciem „Wyślij obraz”
   $('lb-poprz').hidden = $('lb-nast').hidden = lista.length < 2;
   history.replaceState(history.state, '', '#obraz=' + encodeURIComponent(o.id));
 }
@@ -380,15 +381,28 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- zapis do Zdjęć / Procreate ---------- */
-// obraz trzeba najpierw pobrać (await fetch), więc arkusz udostępniania otwiera drugie dotknięcie; plik trafia też do Teczki
+// Obraz pobieramy przy pokazaniu pozycji, więc w dotknięciu blob jest już gotowy i arkusz udostępniania otwiera się od razu.
+// Gdy obraz jeszcze się pobiera, przycisk działa w dwóch krokach (Przygotowuję…, Wyślij gotowy obraz).
+const obrazy = new Map(); // id → {blob, obietnica}; trzymamy kilka ostatnich
+function wczytajObraz(o) {
+  let w = obrazy.get(o.id);
+  if (w) return w;
+  w = { blob: null, obietnica: null };
+  w.obietnica = fetch(o.plik)
+    .then(r => { if (!r.ok) throw new Error('obraz ' + r.status); return r.blob(); })
+    .then(b => (w.blob = new Blob([b], { type: b.type || 'image/jpeg' })))
+    .catch(e => { obrazy.delete(o.id); throw e; });
+  obrazy.set(o.id, w);
+  while (obrazy.size > 4) obrazy.delete(obrazy.keys().next().value);
+  return w;
+}
+const plikObrazu = (o, blob) => ({ blob, nazwa: o.plik.split('/').pop(), meta: { tytul: o.tytul, opis: o.tytul } });
 Aplikacje.przyciskWysylki($('lb-zapisz'), async () => {
-  const o = lista[poz], nazwa = o.plik.split('/').pop();
-  const r = await fetch(o.plik);
-  if (!r.ok) throw new Error('obraz ' + r.status);
-  const blob = await r.blob();
-  return { blob: new Blob([blob], { type: blob.type || 'image/jpeg' }), nazwa, meta: { tytul: o.tytul, opis: o.tytul } };
+  const o = lista[poz];
+  return plikObrazu(o, await wczytajObraz(o).obietnica);
 }, {
   wyslij: 'Wyślij gotowy obraz',
+  zawczasu: () => { const o = lista[poz], w = o && obrazy.get(o.id); return w && w.blob ? plikObrazu(o, w.blob) : null; },
   wynik: (w) => { const t = Aplikacje.komunikat(w, 'obraz'); if (t) toast(t); },
   blad: () => toast('Nie udało się wczytać obrazu. Bez internetu zapiszesz tylko obrazy, które już oglądałaś.'),
 });

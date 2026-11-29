@@ -2,8 +2,12 @@
 """Lista PLIKI w sw.js wyliczona z plików śledzonych przez git (git ls-files).
 
   python dev/zbuduj_sw.py            to samo co --check: porównanie z sw.js, kod 1 przy niezgodności
-  python dev/zbuduj_sw.py --pisz     przepisuje PLIKI i podbija WERSJA, gdy zmieniła się lista
-                                     albo treść plików z listy od ostatniego podbicia
+  python dev/zbuduj_sw.py --pisz     przepisuje tylko PLIKI (jeden plik w wierszu); WERSJA zostaje.
+                                     Tak robią gałęzie i agenci: dzięki temu gałęzie nie kłócą się o sw.js.
+  python dev/zbuduj_sw.py --wydanie  przepisuje PLIKI i podbija WERSJA, gdy zmieniła się lista albo treść
+                                     plików z listy od ostatniego podbicia. Tylko integrator, raz, tuż przed
+                                     wypchnięciem na main (hak dev/hooks/pre-push tego pilnuje).
+  --wymagaj-wersji                   przy sprawdzaniu: nieaktualna WERSJA to błąd, nie uwaga (hak pre-push)
   --sw ŚCIEŻKA                       inny plik sw.js (np. kopia do próby --pisz)
 
 Co powinno być w PLIKI: "./", strony *.html z korzenia (bez stron demo i testowych), *.js z korzenia (bez sw.js),
@@ -65,7 +69,8 @@ def zmienione_od_podbicia(lista):
     """Pliki z listy zmienione od ostatniego commita, który zmienił linię WERSJA (łącznie ze zmianami
     nie zapisanymi w commicie). Zwraca (commit, [ścieżki], czy_wersja_podbita_w_drzewie)."""
     try:
-        c = git('log', '-n', '1', '--format=%H', '-G', r'const WERSJA', '--', 'sw.js').strip()
+        # -m --first-parent: WERSJA podbita w commicie scalającym (konflikt w sw.js rozwiązany przy scaleniu) też się liczy
+        c = git('log', '-n', '1', '-m', '--first-parent', '--format=%H', '-G', r'const WERSJA', '--', 'sw.js').strip()
     except Exception:
         return None, [], False
     if not c:
@@ -85,20 +90,14 @@ def zmienione_od_podbicia(lista):
 
 
 def zapis_listy(grupy, nl):
+    # jeden plik w wierszu: dwie gałęzie dopisujące różne pliki scalają się bez konfliktu
     linie = ['const PLIKI = [', '  // wygenerowane przez dev/zbuduj_sw.py --pisz z plików śledzonych przez git', '  "./",']
     for kom, pliki in grupy:
         if not pliki:
             continue
         linie.append(f'  // {kom}')
-        wiersz = '  '
         for p in pliki:
-            el = '"' + p.replace('\\', '\\\\').replace('"', '\\"') + '", '
-            if len(wiersz) + len(el) > 120 and wiersz.strip():
-                linie.append(wiersz.rstrip())
-                wiersz = '  '
-            wiersz += el
-        if wiersz.strip():
-            linie.append(wiersz.rstrip())
+            linie.append('  "' + p.replace('\\', '\\\\').replace('"', '\\"') + '",')
     linie[-1] = linie[-1].rstrip(',')
     linie.append('];')
     return nl.join(linie)
@@ -116,7 +115,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     tryb = ap.add_mutually_exclusive_group()
     tryb.add_argument('--check', action='store_true', help='porównaj z sw.js (domyślne)')
-    tryb.add_argument('--pisz', action='store_true', help='przepisz PLIKI i podbij WERSJA')
+    tryb.add_argument('--pisz', action='store_true', help='przepisz tylko PLIKI (gałęzie, agenci)')
+    tryb.add_argument('--wydanie', action='store_true', help='przepisz PLIKI i podbij WERSJA (integrator, przed main)')
+    ap.add_argument('--wymagaj-wersji', action='store_true', help='nieaktualna WERSJA to błąd (hak pre-push)')
     ap.add_argument('--sw', default=os.path.join(KORZEN, 'sw.js'), help='ścieżka do sw.js')
     a = ap.parse_args()
 
@@ -167,7 +168,10 @@ def main():
 
     # 5. treść plików z listy zmieniona bez podbicia WERSJA
     c, zmienione, podbita = zmienione_od_podbicia(nowa)
-    if c and zmienione and not podbita:
+    if c and zmienione and not podbita and a.wymagaj_wersji:
+        w.blad(f'od ostatniego podbicia WERSJA (commit {c[:7]}) zmieniło się {len(zmienione)} plików z PLIKI, '
+               f'a WERSJA nadal {wersja!r}: uruchom python dev/zbuduj_sw.py --wydanie i zrób commit')
+    elif c and zmienione and not podbita:
         w.uwaga(f'od ostatniego podbicia WERSJA (commit {c[:7]}) zmieniło się {len(zmienione)} plików z PLIKI, '
                 f'a WERSJA nadal {wersja!r}: iPad nie pobierze nowej wersji. Np.: {", ".join(zmienione[:8])}'
                 + (' …' if len(zmienione) > 8 else ''))
@@ -178,11 +182,11 @@ def main():
 
     lista_zgodna = zb_obecne == zb_nowa and len(obecne) == len(zb_obecne)
 
-    if a.pisz:
+    if a.pisz or a.wydanie:
         nl = '\r\n' if '\r\n' in tekst else '\n'
         nowy_fragment = zapis_listy(grupy, nl)
         nowa_wersja = wersja
-        if (not lista_zgodna or (zmienione and not podbita)):
+        if a.wydanie and (not lista_zgodna or (zmienione and not podbita)):
             nowa_wersja = podbij(wersja)
         nowy = tekst[:od] + nowy_fragment + tekst[do:]
         if nowa_wersja != wersja:
