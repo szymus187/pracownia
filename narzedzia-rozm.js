@@ -34,7 +34,7 @@
       <td><input type="text" data-k="v" inputmode="decimal" value="${esc(r.v)}" placeholder="wpisz" aria-label="${esc(r.n)}, rozmiar bazowy"></td>
       <td><input type="text" data-k="dn" inputmode="decimal" value="${esc(r.dn)}" placeholder="np. 4" aria-label="${esc(r.n)}, skok w dół"></td>
       <td><input type="text" data-k="up" inputmode="decimal" value="${esc(r.up)}" placeholder="np. 4" aria-label="${esc(r.n)}, skok w górę"></td>
-      <td><button type="button" class="btn cichy mala x" aria-label="Usuń wiersz ${esc(r.n)}" data-del="${i}">×</button></td></tr>`).join('');
+      <td><button type="button" class="btn alt kwadrat" aria-label="Usuń wiersz ${esc(r.n)}" data-del="${i}"></button></td></tr>`).join('');
   }
   function renderBaseSel() {
     const L = sizes(); if (sz.base >= L.length) sz.base = Math.max(0, Math.floor(L.length / 2));
@@ -84,15 +84,16 @@
     sz.rows.push(R('Nowy wymiar')); renderSzIn(); renderSzOut();
     const ins = $$('#szIn input.nazwa'); ins[ins.length - 1].focus(); ins[ins.length - 1].select();
   });
-  $('#szReset').addEventListener('click', () => {
-    if (maLiczby() && !confirm('Przywrócić domyślne wiersze? Wpisane liczby znikną.')) return;
+  // potwierdzenie w miejscu (Arkusz.potwierdz, bez okna systemowego): pod rzędem przycisków albo pod polem przykładu
+  $('#szReset').addEventListener('click', async e => {
+    if (maLiczby() && !await Arkusz.potwierdz(e.currentTarget, { pytanie: 'Przywrócić domyślne wiersze? Wpisane liczby znikną.', tak: 'Przywróć wiersze' })) return;
     sz.rows = DEF_ROWS(); sz.over = {}; sz.przyklad = ''; renderSzIn(); renderSzOut();
   });
-  $('#szPreset').addEventListener('change', e => {
-    const p = PRZYKLADY[e.target.value]; if (!p) return;
-    if (maLiczby() && !confirm('Zastąpić obecne wartości?')) { e.target.value = ''; return; }
-    sz.rows = p.rows(); $('#szList').value = p.list; sz.base = p.base; sz.over = {}; sz.przyklad = e.target.value;
-    renderSzIn(); renderBaseSel(); renderSzOut(); e.target.value = '';
+  $('#szPreset').addEventListener('change', async e => {
+    const sel = e.target, id = sel.value, p = PRZYKLADY[id]; if (!p) return;
+    if (maLiczby() && !await Arkusz.potwierdz(sel.closest('.pole') || sel, { pytanie: 'Zastąpić obecne wartości przykładem?', tak: 'Zastąp wartości' })) { sel.value = ''; return; }
+    sz.rows = p.rows(); $('#szList').value = p.list; sz.base = p.base; sz.over = {}; sz.przyklad = id;
+    renderSzIn(); renderBaseSel(); renderSzOut(); sel.value = '';
   });
   $('#szList').addEventListener('input', () => { sz.over = {}; edytowano(); renderBaseSel(); renderSzOut(); });
   $('#szBase').addEventListener('change', () => { sz.base = +$('#szBase').value; edytowano(); renderSzOut(); });

@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wymiary</title>
-<meta name="description" content="Zapisane profile wymiarów z rysunkiem, gdzie i jak mierzyć. Plik kopii zapasowej i karta do druku.">
+<meta name="description" content="Zapisane profile wymiarów z rysunkiem, gdzie i jak mierzyć, karta do druku i tabela rozmiarów ze skokami.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
@@ -15,171 +15,272 @@
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <style>
-/* --- pasek profilu --- */
-.profil{display:grid;gap:var(--o-4);margin-bottom:var(--o-5)}
-.profil-gora{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:end}
-.profil-gora .pole{flex:1 1 260px}
-.profil-dane{display:grid;gap:var(--o-4);grid-template-columns:1fr}
-@media (min-width:700px){.profil-dane{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr)}}
-.profil-dane .uwagi{grid-column:1/-1}
-.profil textarea{min-height:64px}
-input[type=date]{width:100%;min-height:48px;padding:10px 14px;border-radius:var(--r-s);border:1px solid var(--nitka-mocna);
-  background-color:var(--biel);color:var(--atrament);font:400 var(--t-m)/1.3 var(--bezszeryf);-webkit-appearance:none;appearance:none}
-input[type=date]:focus-visible{border-color:var(--fuksja);box-shadow:0 0 0 3px color-mix(in srgb,var(--fuksja) 25%,transparent)}
-.postep{display:grid;gap:var(--o-2)}
-.postep p{margin:0;font-size:var(--t-s);color:var(--atrament-2)}
-.postep p b{color:var(--atrament);font-weight:500}
+/* Tylko układ Wymiarów i zakładki „Tabela rozmiarów”. Kolory, kroje i komponenty: pracownia.css (DESIGN.md). */
+.sekcja[hidden],.sekcja [hidden],.pasek-akcje [hidden],.menu-lista>[hidden]{display:none!important}
+.tabs{margin-top:0}
+.uklad>.scena{overflow:auto;overscroll-behavior:contain}
+.pola>.potwierdz{grid-column:1/-1}
+.pola>.pole{align-content:start}
+@media (max-width:899px){.uklad>.scena{padding-top:var(--o-2)}}
+/* pod przyklejoną sceną w pionie pole z fokusem nie chowa się pod rysunkiem */
+@media (max-width:899px){html:has(header.pasek){scroll-padding-top:calc(var(--pod-paskiem) + 46dvh + var(--o-3))}}
 
-/* --- układ: rysunek + pola --- */
-.pom{display:grid;gap:var(--o-5)}
-@media (min-width:760px){.pom{grid-template-columns:minmax(250px,320px) minmax(0,1fr);align-items:start}
-  .rys{position:sticky;top:var(--o-4)}}
-@media (min-width:1100px){.pom{grid-template-columns:380px minmax(0,1fr)}}
-.rys{display:grid;gap:var(--o-3)}
-.rys .card{padding:var(--o-3)}
-#cialo{display:block;width:100%;height:auto;max-height:min(66vh,620px);touch-action:manipulation}
-#cialo .fig{fill:color-mix(in srgb,var(--tiul) 70%,var(--biel));stroke:var(--atrament-2);stroke-width:1.1;stroke-linejoin:round}
-#cialo .det{fill:none;stroke:var(--nitka-mocna);stroke-width:.8;stroke-dasharray:3 3}
-#cialo .pkt{fill:var(--atrament-2)}
-#cialo .podpis{font:500 11px var(--bezszeryf);fill:var(--atrament-2);text-anchor:middle}
-#cialo .m{fill:none;stroke:var(--fuksja);stroke-width:1.1;opacity:.28;stroke-linecap:round;stroke-linejoin:round;transition:opacity var(--ruch-szybki),stroke-width var(--ruch-szybki)}
+/* --- scena: profil, miarka, rysunek, jak mierzyć --- */
+.wym-scena{display:grid;gap:var(--o-3);align-content:start}
+.profil{display:grid;gap:var(--o-2)}
+.profil .przyciski{margin:0;gap:var(--o-1) var(--o-2)}
+.postep{display:grid;gap:var(--o-2);margin-top:var(--o-2)}
+.postep p{margin:0;font-size:var(--t-s);color:var(--atrament-2)}
+.postep p b{color:var(--atrament);font-weight:700}
+/* liczby miarki stoją na swoich kreskach (33 pola, nie 30) */
+.postep .tasma-liczby i{position:absolute;bottom:0;justify-content:center;padding:0}
+.postep .tasma-liczby i:first-child{justify-content:flex-start;padding-left:3px}
+.postep .tasma-liczby i:last-child{left:auto!important;right:0;justify-content:flex-end;padding-right:3px}
+.wym-scena .podglad{display:grid;place-items:center;padding:var(--o-2)}
+#cialo{display:block;width:100%;height:auto;max-height:max(200px,calc(100vh - 560px));max-height:max(200px,calc(100dvh - 560px));touch-action:manipulation}
+/* rysunek leży na białym podglądzie: jasne wartości także w trybie ciemnym */
+#cialo .fig{fill:#FFF0F7;stroke:#5B5B5B;stroke-width:1.1;stroke-linejoin:round}
+#cialo .det{fill:none;stroke:#141414;stroke-width:.8;stroke-dasharray:3 3}
+#cialo .pkt{fill:#5B5B5B}
+#cialo .podpis{font:600 11px var(--bezszeryf);fill:#5B5B5B;text-anchor:middle}
+#cialo .m{fill:none;stroke:#D6006E;stroke-width:1.1;opacity:.28;stroke-linecap:round;stroke-linejoin:round}
 #cialo .m.tyl{stroke-dasharray:2.5 2.5}
-#cialo .m.pom-p{stroke-dasharray:2 3}
-#cialo .halo{fill:none;stroke:var(--biel);stroke-width:6;opacity:0;stroke-linecap:round;stroke-linejoin:round}
-#cialo .kon{fill:var(--fuksja);opacity:0}
+#cialo .halo{fill:none;stroke:#fff;stroke-width:6;opacity:0;stroke-linecap:round;stroke-linejoin:round}
+#cialo .kon{fill:#D6006E;opacity:0}
 #cialo .hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer;pointer-events:stroke}
 #cialo g.mi.wpis .m{opacity:.5}
 #cialo g.mi.on .m{opacity:1;stroke-width:2.6}
 #cialo g.mi.on .halo{opacity:.9}
 #cialo g.mi.on .kon{opacity:1}
-.jak{background:var(--tiul);border-radius:var(--r-m);padding:var(--o-4) var(--o-5);min-height:132px}
-.jak .eyebrow{margin:0 0 2px}
-.jak h3{margin:0 0 var(--o-2);font-size:var(--t-l)}
-.jak p{margin:0 0 var(--o-2);font-size:var(--t-s);line-height:1.5}
+.jak{background:var(--tiul);border-left:3px solid var(--roz-linia);padding:var(--o-3) var(--o-4)}
+.jak .widok{margin:0 0 var(--o-1);font-size:var(--t-xs);color:var(--atrament-2)}
+.jak h3{margin:0 0 var(--o-1);font-size:var(--t-m)}
+.jak p{margin:0 0 var(--o-2);font-size:var(--t-s);line-height:1.45}
 .jak .zakres{color:var(--atrament-2);font-size:var(--t-xs);margin:0}
+@media (max-width:899px){
+  /* pionowo: rysunek z lewej, profil i „jak mierzyć” z prawej, razem najwyżej 46% ekranu */
+  .wym-scena{grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:"rys profil" "rys jak";padding-bottom:var(--o-3)}
+  .wym-scena .profil{grid-area:profil}.wym-scena .podglad{grid-area:rys;align-self:start}.wym-scena .jak{grid-area:jak;align-self:start}
+  #cialo{max-height:calc(46vh - 40px);max-height:calc(46dvh - 40px)}
+}
 
-.grupa h3{margin:var(--o-6) 0 var(--o-3);font-size:var(--t-l)}
+/* --- 33 pola wymiarów: wzorzec .pola, bez ramek wokół pól, zaznaczone na tiulu --- */
+.grupa h3{margin:var(--o-5) 0 var(--o-1);font-size:var(--t-m)}
 .grupa:first-child h3{margin-top:0}
-.miary{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(186px,1fr))}
-.miara{display:grid;gap:6px;align-content:start;padding:var(--o-3);border-radius:var(--r-m);border:1px solid var(--nitka);background:var(--biel);
-  transition:border-color var(--ruch-szybki),box-shadow var(--ruch-szybki)}
-.miara.on{border-color:var(--fuksja);box-shadow:0 0 0 1px var(--fuksja)}
-.miara label{display:grid;gap:1px;cursor:pointer}
-.miara .n{font:500 var(--t-s)/1.25 var(--bezszeryf);color:var(--atrament)}
+.miary{gap:var(--o-1) var(--o-2)}
+.miara{display:grid;gap:6px;align-content:start;margin:0;padding:var(--o-2);border:0;background:transparent;transition:background-color var(--ruch-szybki)}
+.miara.on{background:var(--tiul)}
+.miara label{display:grid;gap:2px;cursor:pointer}
+.miara .n{font:700 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament)}
 .miara .en{font-size:var(--t-xs);color:var(--atrament-2);line-height:1.2}
 .wej{position:relative}
-.wej input{padding-right:44px;font-variant-numeric:tabular-nums}
+.wej input{width:100%;padding-right:44px;font-variant-numeric:tabular-nums}
 .wej .j{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--atrament-2);font-size:var(--t-s);pointer-events:none}
-.miara .kom{margin:0;font-size:var(--t-xs);line-height:1.35;min-height:0}
+.miara .kom{margin:0;font-size:var(--t-xs);line-height:1.35}
 .miara .kom:empty{display:none}
 .miara.blad input{border-color:var(--blad)}
 .miara.blad .kom{color:var(--blad)}
 .miara.uwaga .kom{color:var(--atrament-2)}
-.miara.uwaga .kom::before{content:"Uwaga: ";font-weight:600;color:var(--fuksja)}
-.miara.blad .kom::before{content:"Sprawdź: ";font-weight:600}
-
+.miara.uwaga .kom::before{content:"Uwaga: ";font-weight:700;color:var(--fuksja)}
+.miara.blad .kom::before{content:"Sprawdź: ";font-weight:700}
+.dane-profilu{margin-top:var(--o-6)}
+.dane-profilu .pola{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.dane-profilu .uwagi{grid-column:1/-1}
+.dane-profilu textarea{min-height:64px}
+input[type=date]{width:100%}
 details.fs{margin-top:var(--o-5)}
-details.fs summary{cursor:pointer;min-height:var(--dotyk);display:flex;align-items:center;font:500 var(--t-s)/1.2 var(--bezszeryf);color:var(--fuksja)}
-details.fs pre{margin:var(--o-2) 0 0;padding:var(--o-4);border-radius:var(--r-m);background:var(--tiul);font:400 13px/1.5 ui-monospace,Menlo,monospace;
+details.fs summary{cursor:pointer;min-height:var(--dotyk);display:flex;align-items:center;font:700 var(--t-s)/1.2 var(--bezszeryf);color:var(--fuksja)}
+details.fs pre{margin:var(--o-2) 0 0;padding:var(--o-3) var(--o-4);background:var(--tiul);font:400 var(--t-xs)/1.5 var(--bezszeryf);font-variant-numeric:tabular-nums;
   white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto}
 .plik-ukryty{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 
-/* --- karta do druku --- */
-#karta{display:none}
+/* --- zakładka „Tabela rozmiarów” (gość narzedzia-rozm.js) --- */
+@media (min-width:900px){
+  .uklad.tab-uklad{grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    background:linear-gradient(var(--roz-linia),var(--roz-linia)) calc(50% - .75px) 0/1.5px 100% no-repeat}
+}
+.tab-uklad h3{font-size:var(--t-m)}
+.tab-uklad .scena>h3:first-child{margin-top:0}
+.przelacznik{display:flex;align-items:center;gap:var(--o-3);min-height:var(--dotyk);font-size:var(--t-s);cursor:pointer;margin-top:var(--o-3)}
+.przewin{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#szIn td{padding:6px 4px;vertical-align:middle}
+#szIn input{min-width:76px;width:100%}
+#szIn input.nazwa{min-width:170px}
+#szIn th:first-child{width:40%}
+#szIn td:last-child{width:52px}
+#sizeOut th,#sizeOut td{text-align:center;font-variant-numeric:tabular-nums}
+#sizeOut th:first-child,#sizeOut td:first-child{text-align:left}
+#sizeOut .baza{background:var(--tiul)}
+#sizeOut .polowa td{color:var(--atrament-2)}
+#sizeOut .brak td:first-child{color:var(--blad)}
+#sizeOut td.nadpis{font-weight:700;color:var(--fuksja)}
+#sizeOut td[data-r]{cursor:pointer}
+#sizeOut td input{min-height:var(--dotyk);min-width:64px;padding:6px 8px;text-align:center}
+
+/* --- druk: karta wymiarów albo tabela rozmiarów --- */
+#karta,#printArea{display:none}
 @media print{
   @page{size:A4 portrait;margin:14mm}
   body{background:#fff!important;background-image:none!important;padding:0}
   body>.wrap,body>.toast{display:none!important}
-  #karta{display:block;color:var(--atrament);font:400 10.5pt/1.4 var(--bezszeryf)}
-  #karta h1{font:400 26pt/1.05 var(--szeryf);margin:0 0 2mm;color:var(--atrament)}
-  #karta .meta{margin:0 0 5mm;color:var(--atrament-2)}
+  #karta,#printArea{display:block;color:#141414}
+  #karta{font:400 10.5pt/1.4 var(--bezszeryf)}
+  #karta h1{font:800 26pt/1.05 var(--szeryf);margin:0 0 2mm;color:#141414}
+  #karta .meta{margin:0 0 5mm;color:#5B5B5B}
   #karta .k-uklad{display:grid;grid-template-columns:1fr 58mm;gap:7mm;align-items:start}
-  #karta h2{font:italic 400 13pt/1.1 var(--szeryf);margin:4mm 0 1.5mm;color:var(--atrament);display:block}
-  #karta h2::after{display:none}
+  #karta h2{font:700 13pt/1.1 var(--waski);margin:4mm 0 1.5mm;padding:0;border:0;color:#141414;display:block}
+  #karta h2::after,#karta h2::before{display:none}
   #karta table{font-size:9.5pt;break-inside:avoid;table-layout:fixed}
   #karta td:first-child{width:48%}#karta td.e{width:34%}
-  #karta th,#karta td{padding:.7mm 1.5mm;border-bottom:.3mm solid var(--nitka);color:var(--atrament)}
-  #karta td.w{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
-  #karta td.e{color:var(--atrament-2);font-size:8.5pt}
-  #karta .puste{color:var(--nitka-mocna)}
+  #karta th,#karta td{padding:.7mm 1.5mm;border-bottom:.3mm solid #FF2E93;color:#141414}
+  #karta td.w{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+  #karta td.e{color:#5B5B5B;font-size:8.5pt}
+  #karta .puste{color:#5B5B5B}
   #karta svg{width:100%;height:auto}
-  #karta svg .fig{fill:var(--tiul);stroke:var(--atrament-2);stroke-width:1}
-  #karta svg .det{fill:none;stroke:var(--nitka-mocna);stroke-width:.7;stroke-dasharray:3 3}
-  #karta svg .pkt{fill:var(--atrament-2)}
-  #karta svg .podpis{font:500 11px var(--bezszeryf);fill:var(--atrament-2);text-anchor:middle}
-  #karta svg .m{fill:none;stroke:var(--fuksja);stroke-width:1;opacity:.75}
+  #karta svg .fig{fill:#FFE1EF;stroke:#5B5B5B;stroke-width:1}
+  #karta svg .det{fill:none;stroke:#141414;stroke-width:.7;stroke-dasharray:3 3}
+  #karta svg .pkt{fill:#5B5B5B}
+  #karta svg .podpis{font:600 11px var(--bezszeryf);fill:#5B5B5B;text-anchor:middle}
+  #karta svg .m{fill:none;stroke:#D6006E;stroke-width:1;opacity:.75}
   #karta svg .m.tyl{stroke-dasharray:2.5 2.5}
   #karta svg .halo,#karta svg .hit,#karta svg .kon{display:none}
-  #karta .uw{margin-top:4mm;padding:3mm 4mm;border:.3mm solid var(--nitka);border-radius:2mm;white-space:pre-wrap}
-  #karta .stopka{margin-top:6mm;color:var(--atrament-2);font-size:8.5pt}
+  #karta .uw{margin-top:4mm;padding:3mm 4mm;border:.3mm solid #FF2E93;white-space:pre-wrap}
+  #karta .stopka{margin-top:6mm;color:#5B5B5B;font-size:8.5pt}
+  #printArea h1{font:800 22pt/1.1 var(--szeryf);margin:0 0 4pt;color:#141414}
+  #printArea p{font-size:10pt;margin:0 0 8pt}
+  #printArea table{border-collapse:collapse;width:100%}
+  #printArea th,#printArea td{border:1px solid #141414;font-size:10.5pt;padding:4px 6px;text-align:center;color:#141414}
+  #printArea td:first-child,#printArea th:first-child{text-align:left}
 }
 </style>
+<style id="pageStyle"></style>
 </head>
 <body>
 <div class="wrap">
 <header class="pasek">
   <a class="wroc" href="./">Pracownia</a>
   <h1>Wymiary</h1>
+  <div class="pasek-akcje">
+    <button class="btn alt mala" type="button" id="drukuj" data-dla="wymiary">Drukuj kartę wymiarów</button>
+    <button class="btn alt mala" type="button" id="szCsv" data-dla="tabela" data-wyslij hidden>Wyślij CSV</button>
+    <details class="menu">
+      <summary class="btn alt mala">Więcej</summary>
+      <div class="menu-lista">
+        <button type="button" id="import" data-dla="wymiary">Wczytaj wymiary z pliku</button>
+        <p data-dla="wymiary">Kopię wszystkich profili zrobisz w Kopii zapasowej.</p>
+        <button type="button" id="szCopy" data-dla="tabela" hidden>Kopiuj tabelę</button>
+        <button type="button" id="szPdf" data-dla="tabela" hidden>Drukuj tabelę</button>
+        <p data-dla="tabela" hidden>W oknie wybierz aplikację albo Zachowaj w Plikach. Skopiowaną tabelę wkleisz do Notatek, Numbers i Pages.</p>
+      </div>
+    </details>
+  </div>
 </header>
-<p class="wstep" data-wstep="pomiary">Zapisz wymiary swoje, modelki albo klientki. Stuknij pole, a rysunek pokaże, gdzie przyłożyć taśmę. Formy i sylwetka mogą potem korzystać z aktywnego profilu.</p>
+<p class="wstep" data-wstep="pomiary">Zapisz wymiary swoje, modelki albo klientki: dotknij pole, a rysunek pokaże, gdzie przyłożyć taśmę. Tabela rozmiarów rozpisze skoki między rozmiarami.</p>
 
-<section class="card profil" aria-label="Profil wymiarów">
-  <div class="profil-gora">
-    <label class="pole"><span>Profil</span><select id="wybor"></select></label>
-    <div class="przyciski" style="margin:0">
-      <button class="btn alt mala" id="nowy">Nowy profil</button>
-      <button class="btn cichy mala" id="duplikuj">Duplikuj</button>
-      <button class="btn cichy mala" id="usun">Usuń</button>
+<div class="tabs" role="tablist" aria-label="Wymiary">
+  <button role="tab" id="tab-wymiary" data-tab="wymiary" aria-controls="wymiary" aria-selected="true">Moje wymiary</button>
+  <button role="tab" id="tab-tabela" data-tab="tabela" aria-controls="tabela" aria-selected="false">Tabela rozmiarów</button>
+</div>
+
+<!-- ============ Moje wymiary ============ -->
+<section class="sekcja" id="wymiary" role="tabpanel" aria-labelledby="tab-wymiary">
+  <div class="uklad">
+    <div class="scena wym-scena">
+      <div class="profil" aria-label="Profil wymiarów" role="group">
+        <select id="wybor" aria-label="Profil"></select>
+        <div class="przyciski">
+          <button class="btn alt mala" type="button" id="nowy">Nowy profil</button>
+          <button class="btn cichy mala" type="button" id="duplikuj">Duplikuj</button>
+          <button class="btn cichy mala" type="button" id="usun">Usuń</button>
+        </div>
+        <div class="postep">
+          <span class="tasma" id="tasma" role="progressbar" aria-valuemin="0" aria-valuemax="33" aria-label="Wpisane wymiary">
+            <span class="tasma-liczby" aria-hidden="true"></span>
+            <span class="tasma-szpilka" aria-hidden="true"></span>
+          </span>
+          <p id="stan"></p>
+        </div>
+      </div>
+      <div class="podglad"><svg id="cialo" viewBox="0 0 460 540" role="img" aria-label="Sylwetka z przodu i z tyłu. Dotknij linię, żeby wybrać pomiar."></svg></div>
+      <div class="jak" id="jak" aria-live="polite"></div>
     </div>
-  </div>
-  <div class="profil-dane">
-    <label class="pole"><span>Nazwa</span><input type="text" id="nazwa" maxlength="80" autocomplete="off" placeholder="np. modelka do kolekcji dyplomowej"></label>
-    <label class="pole"><span>Data pomiaru</span><input type="date" id="data"></label>
-    <label class="pole uwagi"><span>Uwagi</span><textarea id="uwagi" maxlength="2000" placeholder="np. mierzone w bieliźnie, rano; obcasy 7 cm"></textarea></label>
-  </div>
-  <div class="postep">
-    <span class="tasma" id="tasma" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-label="Wpisane wymiary">
-      <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i><i>15</i><i>20</i><i>25</i><i>30</i></span>
-      <span class="tasma-szpilka" aria-hidden="true"></span>
-    </span>
-    <p id="stan"></p>
+
+    <div class="panel">
+      <div id="pola"></div>
+
+      <section class="card dane-profilu" aria-labelledby="daneH">
+        <h3 id="daneH">Dane profilu</h3>
+        <div class="pola">
+          <label class="pole"><span>Nazwa</span><input type="text" id="nazwa" maxlength="80" autocomplete="off" placeholder="np. modelka do kolekcji dyplomowej"></label>
+          <label class="pole"><span>Data pomiaru</span><input type="date" id="data"></label>
+          <label class="pole uwagi"><span>Uwagi</span><textarea id="uwagi" maxlength="2000" placeholder="np. mierzone w bieliźnie, rano; obcasy 7 cm"></textarea></label>
+        </div>
+      </section>
+
+      <div class="uwaga"><b>Jak mierzyć.</b> Mierz w bieliźnie albo cienkiej, przylegającej odzieży. Osoba mierzona stoi prosto i swobodnie oddycha. Taśma ma przylegać, ale nie ściskać. Najpierw zawiąż cienką tasiemkę w talii: od niej liczysz wszystkie długości.</div>
+      <p class="male">Wymiary są tylko na tym iPadzie. Kopię wszystkich profili zrobisz w <a href="kopia.html">Kopii zapasowej</a>.</p>
+
+      <details class="fs">
+        <summary>Szczegóły: dane dla innych programów (FreeSewing, milimetry)</summary>
+        <pre id="fsdane"></pre>
+        <button class="btn cichy mala" type="button" id="kopiuj">Kopiuj</button>
+      </details>
+      <input type="file" id="plik" class="plik-ukryty" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+    </div>
   </div>
 </section>
 
-<div class="pom">
-  <aside class="rys">
-    <div class="card"><svg id="cialo" viewBox="0 0 460 540" role="img" aria-label="Sylwetka z przodu i z tyłu. Stuknij linię, żeby wybrać pomiar."></svg></div>
-    <div class="jak" id="jak" aria-live="polite"></div>
-  </aside>
-  <div id="pola"></div>
-</div>
-
-<div class="uwaga"><b>Jak mierzyć.</b> Mierz w bieliźnie albo cienkiej, przylegającej odzieży. Osoba mierzona stoi prosto i swobodnie oddycha. Taśma ma przylegać, ale nie ściskać. Najpierw zawiąż cienką tasiemkę w talii: od niej liczysz wszystkie długości.</div>
-
-<div class="przyciski">
-  <button class="btn" id="drukuj">Drukuj kartę</button>
-  <button class="btn alt" id="eksport">Pobierz kopię (JSON)</button>
-  <button class="btn alt" id="import">Wczytaj z pliku</button>
-  <input type="file" id="plik" class="plik-ukryty" accept=".json,application/json" tabindex="-1" aria-hidden="true">
-</div>
-<p class="male">Wymiary są tylko na tym iPadzie. Kopia zapasowa to jeden plik JSON ze wszystkimi profilami. Możesz ją wysłać sobie mailem albo trzymać w Plikach.</p>
-
-<details class="fs">
-  <summary>Dane dla innych programów (FreeSewing, milimetry)</summary>
-  <pre id="fsdane"></pre>
-  <button class="btn cichy mala" id="kopiuj">Kopiuj</button>
-</details>
+<!-- ============ Tabela rozmiarów (gość: narzedzia-rozm.js, stan nzp.sz*) ============ -->
+<section class="sekcja" id="tabela" role="tabpanel" aria-labelledby="tab-tabela" hidden>
+  <div class="uklad tab-uklad" id="rozm">
+    <div class="panel">
+      <div class="pola">
+        <label class="pole"><span>Nazwa tabeli lub projektu</span><input type="text" id="szName" placeholder="np. Sukienka dyplomowa, rozmiary"></label>
+        <label class="pole"><span>Zacznij od przykładu</span><select id="szPreset">
+          <option value="">Wybierz przykład…</option>
+          <option value="damskie">Przykład: damskie 34–46 (baza 38)</option>
+          <option value="litery">Przykład: XS–XL (baza M)</option>
+          <option value="dzieciece">Przykład: dziecięce 104–140 (baza 122)</option></select></label>
+        <label class="pole"><span>Rozmiary</span><input type="text" id="szList" value="XS, S, M, L, XL">po przecinku, średniku albo spacji</label>
+        <label class="pole"><span>Rozmiar bazowy</span><select id="szBase"></select></label>
+        <label class="pole"><span>Jednostka</span><select id="szUnit"><option>cm</option><option>mm</option><option>cale</option></select></label>
+      </div>
+      <label class="przelacznik"><input type="checkbox" id="szHalf">Pokaż ½ obwodów</label>
+      <div class="uwaga"><b>Przykład.</b> Wartości i skoki są tylko punktem wyjścia. Sprawdź je z normą (np. PN) albo z prowadzącą i wpisz własne.</div>
+      <h3>Rozmiar bazowy i skoki</h3>
+      <div class="przewin">
+        <table id="szIn">
+          <thead><tr><th>Wymiar</th><th>Rozmiar bazowy</th><th>Skok w dół</th><th>Skok w górę</th><th><span class="sr">Usuń</span></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="przyciski">
+        <button class="btn alt mala" id="szAdd" type="button">Dodaj wymiar</button>
+        <button class="btn cichy mala" id="szReset" type="button">Przywróć domyślne wiersze</button>
+      </div>
+    </div>
+    <div class="scena">
+      <h3>Wynik</h3>
+      <div class="przewin"><table id="sizeOut"></table></div>
+      <p class="male">Dotknij dwa razy komórkę, żeby wpisać własną wartość. Nadpisane liczby są różowe.</p>
+      <div class="przyciski"><button class="btn cichy mala" id="szClearOver" type="button" hidden>Wyczyść nadpisania</button></div>
+    </div>
+  </div>
+</section>
 
 <footer><span>Pracownia</span><span>Nazwy pomiarów jak w FreeSewing</span></footer>
 </div>
 
 <section id="karta" aria-hidden="true"></section>
+<div id="printArea"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="stan.js"></script>
 <script src="aplikacje.js"></script>
 <script src="pomiary-store.js"></script>
-<script src="arkusz.js"></script>
+<script src="narzedzia-wspolne.js"></script>
+<script src="narzedzia-rozm.js"></script>
+<script>if (window.NZ) NZ.start({tylko: 'rozm', narzedzie: 'pomiary', wznow: 'pomiary.html#tabela'});</script>
 <script>
 (function(){
 'use strict';
@@ -189,6 +290,28 @@ var GRUPY = [['o','Obwody'],['s','Szerokości'],['d','Długości'],['r','Ręka']
 var fmt = function (n) { return (Math.round(n * 10) / 10).toLocaleString('pl-PL', {maximumFractionDigits: 1}); };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
 function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function(){ el.classList.remove('on'); }, 2000); }
+
+/* ---------- zakładki: Moje wymiary | Tabela rozmiarów (#tabela) ---------- */
+var ZAKLADKI = ['wymiary', 'tabela'], zakladka = 'wymiary';
+function pokaz(t, zapisz) {
+  if (ZAKLADKI.indexOf(t) < 0) return false;
+  zakladka = t;
+  document.querySelectorAll('.tabs [role=tab]').forEach(function (b) { var on = b.dataset.tab === t; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+  document.querySelectorAll('.sekcja').forEach(function (s) { s.hidden = s.id !== t; });
+  // eksport w pasku należy do zakładki
+  document.querySelectorAll('header.pasek [data-dla]').forEach(function (el) { el.hidden = el.dataset.dla !== t; });
+  if (zapisz && location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
+  if (t === 'tabela' && window.NZ) NZ.pokazany();
+  return true;
+}
+document.querySelectorAll('.tabs [role=tab]').forEach(function (b) { b.addEventListener('click', function () { pokaz(b.dataset.tab, true); }); });
+document.querySelector('.tabs').addEventListener('keydown', function (e) {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  var n = ZAKLADKI[(ZAKLADKI.indexOf(zakladka) + 1) % ZAKLADKI.length];
+  pokaz(n, true); $('tab-' + n).focus();
+});
+addEventListener('hashchange', function () { pokaz(location.hash.slice(1), false); });
+pokaz(location.hash.slice(1), false) || pokaz('wymiary', false);
 
 /* ---------- rysunek sylwetki ---------- */
 // kontur prawej połowy (x od osi 100), potem lustrzane odbicie
@@ -294,12 +417,23 @@ function svgCiala() {
     '<g transform="translate(240 0)">' + figura(true) + t + '<text class="podpis" x="100" y="534">tył</text></g>';
 }
 
+/* ---------- miarka: tyle działek, ile pól (33), liczby na swoich kreskach ---------- */
+(function () {
+  var n = F.length, h = '';
+  // liczba tuż przed końcem (30 przy 33) zlewałaby się z ostatnią, więc zostaje sama kreska
+  for (var i = 0; i < n; i += 5) if (n - i >= 4) h += '<i style="left:' + (i / n * 100) + '%">' + i + '</i>';
+  h += '<i>' + n + '</i>';
+  $('tasma').style.setProperty('--dzialki', n);
+  $('tasma').setAttribute('aria-valuemax', n);
+  $('tasma').querySelector('.tasma-liczby').innerHTML = h;
+})();
+
 /* ---------- pola ---------- */
 var aktywny = null, wybrana = null, timer = null;
 function zbudujPola() {
   var h = '';
   GRUPY.forEach(function (gr) {
-    h += '<section class="grupa"><h3>' + gr[1] + '</h3><div class="miary">';
+    h += '<section class="grupa"><h3>' + gr[1] + '</h3><div class="pola miary">';
     F.filter(function (f) { return f.grupa === gr[0]; }).forEach(function (f) {
       h += '<div class="miara" data-k="' + f.klucz + '"><label for="m-' + f.klucz + '"><span class="n">' + esc(f.nazwa) + '</span><span class="en">' + esc(f.en) + '</span></label>' +
         '<div class="wej"><input type="text" id="m-' + f.klucz + '" inputmode="decimal" enterkeyhint="next" autocomplete="off" spellcheck="false" aria-describedby="k-' + f.klucz + '"><span class="j">' + f.jedn + '</span></div>' +
@@ -317,9 +451,9 @@ function wybierz(k, focus) {
     if (el.dataset.k === k) el.parentNode.appendChild(el); // na wierzch
   });
   var f = S.field(k);
-  if (!f) { $('jak').innerHTML = '<p class="eyebrow">Jak mierzyć</p><h3>Wybierz pomiar</h3><p>Stuknij pole albo linię na rysunku. Linie przerywane biegną z tyłu ciała.</p>'; return; }
-  $('jak').innerHTML = '<p class="eyebrow">' + (G[k].w === 'p' ? 'Rysunek z przodu' : 'Rysunek z tyłu') + ', po angielsku ' + esc(f.en) + '</p><h3>' + esc(f.nazwa) + '</h3><p>' + esc(f.jak) + '</p>' +
-    '<p class="zakres">Zwykle ' + f.typ[0] + '–' + f.typ[1] + (f.jedn === '°' ? '' : ' ') + f.jedn + ' u dorosłych. To zakres orientacyjny Pracowni, nie norma ani tabela rozmiarów.</p>';
+  if (!f) { $('jak').innerHTML = '<p class="widok">Jak mierzyć</p><h3>Wybierz pomiar</h3><p>Dotknij pole albo linię na rysunku. Linie przerywane biegną z tyłu ciała.</p>'; return; }
+  $('jak').innerHTML = '<p class="widok">' + (G[k].w === 'p' ? 'Rysunek z przodu' : 'Rysunek z tyłu') + ', po angielsku ' + esc(f.en) + '</p><h3>' + esc(f.nazwa) + '</h3><p>' + esc(f.jak) + '</p>' +
+    '<p class="zakres">Zwykle ' + f.typ[0] + '–' + f.typ[1] + (f.jedn === '°' ? '' : ' ') + f.jedn + ' u dorosłych. Zakres orientacyjny, nie norma.</p>';
   if (focus) { var inp = $('m-' + k); inp.focus({preventScroll: true}); inp.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
 }
 // Bez profilu strona pokazuje pusty „Moje wymiary”, ale zapisuje go dopiero, gdy coś wpiszesz.
@@ -398,7 +532,9 @@ $('cialo').addEventListener('click', function (e) {
 ['nazwa', 'data', 'uwagi'].forEach(function (id) { $(id).addEventListener('input', zapiszPozniej); $(id).addEventListener('change', zapiszTeraz); });
 $('wybor').addEventListener('change', function () { var id = this.value; zapiszTeraz(); if (id) S.setActive(id); wypelnij(); toast('Aktywny profil: ' + aktywny.nazwa); });
 $('nowy').addEventListener('click', function () {
-  zapiszTeraz(); S.createProfile('Nowy profil'); wypelnij(); $('nazwa').focus(); $('nazwa').select();
+  zapiszTeraz(); S.createProfile('Nowy profil'); wypelnij();
+  // nazwa nowego profilu: pole „Nazwa” w danych profilu, pod wymiarami
+  $('nazwa').focus({preventScroll: true}); $('nazwa').select(); $('nazwa').scrollIntoView({block: 'center'});
 });
 $('duplikuj').addEventListener('click', function () {
   zapiszTeraz();
@@ -406,27 +542,16 @@ $('duplikuj').addEventListener('click', function () {
   S.saveProfile(Object.assign({}, kopia, {wartosci: aktywny.wartosci, uwagi: aktywny.uwagi}));
   wypelnij(); toast('Zduplikowano profil');
 });
-$('usun').addEventListener('click', function () {
+$('usun').addEventListener('click', async function () {
   if (!aktywny.id) return;
-  if (!confirm('Usunąć profil „' + aktywny.nazwa + '”? Tego nie da się cofnąć, chyba że masz kopię w pliku.')) return;
-  S.deleteProfile(aktywny.id); wypelnij(); toast('Usunięto profil');
+  var p = aktywny;
+  if (!await Arkusz.potwierdz(this, {pytanie: 'Usunąć profil „' + p.nazwa + '”? Tego nie da się cofnąć, chyba że masz kopię zapasową.', tak: 'Usuń profil'})) return;
+  if (!aktywny || aktywny.id !== p.id) return; // w międzyczasie wybrano inny profil
+  S.deleteProfile(p.id); wypelnij(); toast('Usunięto profil');
 });
 addEventListener('storage', function (e) { if (e.key === S.KEY && !timer) wypelnij(); }); // zmiana w innej karcie
 
-/* ---------- plik ---------- */
-function pobierz(blob, nazwa) {
-  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nazwa;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-}
-function bezPolskich(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase(); }
-$('eksport').addEventListener('click', function () {
-  zapiszTeraz();
-  var dane = {format: 'pracownia-pomiary', wersja: 1, jednostki: 'cm (shoulderSlope w stopniach)', zapisano: new Date().toISOString(), profile: S.getProfiles()};
-  var d = new Date().toISOString().slice(0, 10);
-  var blob = new Blob([JSON.stringify(dane, null, 2)], {type: 'application/json'}), nazwa = 'wymiary-' + d + '.json';
-  if (window.Aplikacje) Aplikacje.wyslijPlik(blob, nazwa, {opis: dane.profile.length + ' profil(e) wymiarów'}); else pobierz(blob, nazwa);
-  toast('Pobrano kopię: ' + dane.profile.length + ' ' + (dane.profile.length === 1 ? 'profil' : dane.profile.length % 10 >= 2 && dane.profile.length % 10 <= 4 && (dane.profile.length % 100 < 12 || dane.profile.length % 100 > 14) ? 'profile' : 'profili'));
-});
+/* ---------- plik: wczytanie profili (kopia sprzed zmiany, plik z FreeSewing) ---------- */
 $('import').addEventListener('click', function () { $('plik').click(); });
 $('plik').addEventListener('change', function () {
   var f = this.files[0]; this.value = ''; if (!f) return;
@@ -441,9 +566,10 @@ $('plik').addEventListener('change', function () {
     var ostatni = null;
     nowe.forEach(function (p) { if (p.id && istn[p.id]) nadp++; ostatni = S.saveProfile(p.id ? p : Object.assign({}, p, {id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)})); });
     if (ostatni) S.setActive(ostatni.id);
+    pokaz('wymiary', true);
     wypelnij();
     toast('Wczytano ' + nowe.length + (nowe.length === 1 ? ' profil' : nowe.length % 10 >= 2 && nowe.length % 10 <= 4 && (nowe.length % 100 < 12 || nowe.length % 100 > 14) ? ' profile' : ' profili') + (nadp ? ', ' + nadp + ' zaktualizowano' : ''));
-  }).catch(function () { toast('To nie jest plik z wymiarami'); });
+  }).catch(function () { toast('To nie jest plik z wymiarami. Wybierz plik JSON z Wymiarów albo z FreeSewing.'); });
 });
 $('kopiuj').addEventListener('click', function () {
   var t = $('fsdane').textContent;
@@ -466,16 +592,21 @@ function karta() {
   h += '<p class="stopka">Pracownia. Wymiary w centymetrach, spadek ramion w stopniach. Nazwy angielskie jak w FreeSewing.</p>';
   $('karta').innerHTML = h;
 }
-$('drukuj').addEventListener('click', function () { karta(); window.print(); });
+$('drukuj').addEventListener('click', function () { karta(); $('printArea').innerHTML = ''; window.print(); });
 var motyw = null; // druk zawsze w jasnych barwach systemu (biała kartka)
-addEventListener('beforeprint', function () { karta(); motyw = document.documentElement.getAttribute('data-theme'); document.documentElement.setAttribute('data-theme', 'light'); });
+// w zakładce „Tabela rozmiarów” drukuje się tabela (#printArea, NZ.printWith), w „Moich wymiarach” karta
+addEventListener('beforeprint', function () {
+  if (zakladka === 'tabela') $('karta').innerHTML = ''; else { karta(); $('printArea').innerHTML = ''; }
+  motyw = document.documentElement.getAttribute('data-theme'); document.documentElement.setAttribute('data-theme', 'light');
+});
 addEventListener('afterprint', function () { if (motyw) document.documentElement.setAttribute('data-theme', motyw); else document.documentElement.removeAttribute('data-theme'); });
 // przy wyjściu zapis tylko wtedy, gdy czeka niezapisana zmiana (inaczej nadpisałby nowszy stan z innej karty)
 addEventListener('pagehide', function () { if (timer) zapiszTeraz(); });
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && timer) zapiszTeraz(); });
 })();
-if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 </script>
+<script src="arkusz.js"></script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>
 </html>

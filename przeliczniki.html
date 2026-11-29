@@ -39,12 +39,11 @@ tr.on>td,tr.on>th{background:var(--tiul)}
 .tabela-szer td,.tabela-szer th{text-align:right;white-space:nowrap;padding:8px 6px}
 .tabela-szer td:first-child,.tabela-szer th:first-child{text-align:left}
 .tabela-szer td.kol-on,.tabela-szer th.kol-on{background:var(--tiul)}
-.tabela-szer thead small{display:block;font-weight:400;color:var(--atrament-2)}
+.tabela-szer thead small{display:block;font-weight:400;font-size:var(--t-xs);color:var(--atrament-2)}
 .zrodla{margin-top:var(--o-6);padding-top:var(--o-3);border-top:var(--linia) solid var(--nitka)}
 .praca .zrodla h3{margin:0 0 var(--o-2)}
-.zrodla ol{margin:0;padding-left:1.4em;font-size:var(--t-s);color:var(--atrament-2)}
-.zrodla li{margin:0 0 var(--o-1)}
-.zrodla a{color:var(--atrament-2)}
+.zrodla .lista-linkow{font-size:var(--t-s);color:var(--atrament-2)}
+.zrodla .lista-linkow a{padding:var(--o-1) 0;color:var(--atrament-2);line-height:1.3}
 .praca>h3:first-child{margin-top:0}
 .praca h3{margin-top:var(--o-6)}
 .wzor{font-size:var(--t-s);color:var(--atrament-2)}
@@ -52,6 +51,10 @@ tr.on>td,tr.on>th{background:var(--tiul)}
 .przelacznik{display:flex;align-items:center;gap:var(--o-3);min-height:var(--dotyk);font-size:var(--t-s);cursor:pointer;margin-top:var(--o-3)}
 .blad-pola{color:var(--blad);font-size:var(--t-xs);min-height:1em}
 .seg.igly button{min-width:64px}
+/* zakładka „Płótno i dpi” (gość: narzedzia-kalk.js, stan nzp.kalk, nzp.kalkWarstwy) */
+.sekcja [hidden]{display:none!important}
+#plotno .praca>h3:first-child{margin-top:0}
+#plotno .przyciski{margin:var(--o-2) 0 0}
 @media (max-width:620px){.pola.trzy{grid-template-columns:1fr}}
 </style>
 </head>
@@ -61,7 +64,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
   <a class="wroc" href="./">Pracownia</a>
   <h1>Przeliczniki</h1>
 </header>
-<p class="wstep" data-wstep="przeliczniki">Centymetry i cale z wykrojów, rozmiary ubrań i butów, gramatura, szerokość belki, igły, nici, guziki i zamki. Wpisz liczbę, wynik skopiujesz jednym dotknięciem.</p>
+<p class="wstep" data-wstep="przeliczniki">Centymetry i cale, rozmiary ubrań i butów, tkaniny, igły, nici, guziki, zamki i piksele płótna do druku. Wpisz liczbę, wynik skopiujesz jednym dotknięciem.</p>
 
 <div class="tabs" role="tablist" aria-label="Przeliczniki">
   <button role="tab" id="tab-dlugosc" data-t="dlugosc" aria-controls="dlugosc" aria-selected="true">Długość</button>
@@ -71,6 +74,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
   <button role="tab" id="tab-igly" data-t="igly" aria-controls="igly" aria-selected="false">Igły i nici</button>
   <button role="tab" id="tab-guziki" data-t="guziki" aria-controls="guziki" aria-selected="false">Guziki</button>
   <button role="tab" id="tab-zamki" data-t="zamki" aria-controls="zamki" aria-selected="false">Zamki</button>
+  <button role="tab" id="tab-plotno" data-t="plotno" aria-controls="plotno" aria-selected="false">Płótno i dpi</button>
 </div>
 
 <!-- ============ 1. Długość ============ -->
@@ -347,11 +351,78 @@ tr.on>td,tr.on>th{background:var(--tiul)}
   </div>
 </section>
 
+<!-- ============ 8. Płótno i dpi (gość: narzedzia-kalk.js, dawny „Kalkulator płótna” z Narzędzi) ============ -->
+<section class="sekcja" id="plotno" role="tabpanel" aria-labelledby="tab-plotno" hidden>
+  <div class="uklad" id="kalk">
+    <div>
+      <div class="card">
+        <h3>Wymiar wydruku</h3>
+        <div class="pola dwa">
+          <label class="pole"><span>Szerokość</span><input type="number" id="cW" step="any" min="0" inputmode="decimal"></label>
+          <label class="pole"><span>Wysokość</span><input type="number" id="cH" step="any" min="0" inputmode="decimal"></label>
+          <label class="pole"><span>Jednostka</span><select id="cU"><option value="cm">cm</option><option value="mm">mm</option><option value="in">cale</option></select></label>
+          <label class="pole"><span>Rozdzielczość (dpi)</span><select id="cD"><option>72</option><option>150</option><option>264</option><option selected>300</option><option>600</option></select></label>
+        </div>
+        <div class="grupa">
+          <span id="orientL">Orientacja</span>
+          <div class="seg" id="orient" role="group" aria-labelledby="orientL">
+            <button type="button" data-o="p" aria-pressed="true">Pionowo</button><button type="button" data-o="l" aria-pressed="false">Poziomo</button>
+          </div>
+        </div>
+        <div class="wyniki">
+          <div class="wiersz-wyniku"><span class="wynik" id="cOut" aria-live="polite">–</span><button class="btn cichy mala" id="cCopy" type="button">Kopiuj</button><span class="opis" id="cOut2"></span></div>
+        </div>
+        <div class="przyciski">
+          <button class="btn cichy mala" id="cCopyW" type="button">Kopiuj szerokość</button>
+          <button class="btn cichy mala" id="cCopyH" type="button">Kopiuj wysokość</button>
+        </div>
+        <p class="male" id="cDpiRow"></p>
+        <div class="uwaga" id="cWarn" hidden></div>
+      </div>
+    </div>
+    <div class="praca">
+      <h3>Gotowe formaty</h3>
+      <div class="grupa">
+        <span id="prDrukL">Druk, 300 dpi</span>
+        <div class="seg" id="prDruk" role="group" aria-labelledby="prDrukL"></div>
+      </div>
+      <div class="grupa">
+        <span id="prProL">Procreate</span>
+        <div class="seg wiele" id="prPro" role="group" aria-labelledby="prProL"></div>
+      </div>
+      <div class="grupa">
+        <span id="prSocL">Media społecznościowe i prezentacje</span>
+        <div class="seg wiele" id="prSoc" role="group" aria-labelledby="prSocL"></div>
+        <p class="male">Tu ważne są piksele, dpi nie ma znaczenia.</p>
+      </div>
+      <h3>Warstwy w Procreate</h3>
+      <p class="male" id="cLayers"></p>
+      <div class="pola">
+        <label class="pole"><span>Ile warstw Procreate pokazuje dla A4 300 dpi na twoim iPadzie?</span><input type="number" id="cKal" min="1" max="999" step="1" inputmode="numeric" placeholder="np. 60">Procreate, plus, Nowe płótno, A4: liczba przy „Maks. warstw”.</label>
+      </div>
+      <h3>Odwrotnie: piksele na centymetry i cale</h3>
+      <div class="pola trzy">
+        <label class="pole"><span>Szerokość (px)</span><input type="number" id="pW" value="2480" min="0" inputmode="numeric"></label>
+        <label class="pole"><span>Wysokość (px)</span><input type="number" id="pH" value="3508" min="0" inputmode="numeric"></label>
+        <label class="pole"><span>dpi</span><input type="number" id="pD" value="300" min="1" inputmode="numeric"></label>
+      </div>
+      <div class="wyniki">
+        <div class="wiersz-wyniku"><span class="maly-wynik" id="pOut">–</span><span></span><span class="opis" id="pOut2"></span></div>
+      </div>
+      <div class="uwaga"><b>Piksele i druk.</b> Wydruk ma tyle centymetrów, ile wynika z pikseli i dpi: 2480 px przy 300 dpi to 21 cm. Do druku wystarcza 300 dpi, do podglądu na ekranie 150 dpi.</div>
+    </div>
+  </div>
+</section>
+
 <footer><span>Wszystko liczy się na tym iPadzie, także bez internetu.</span><span>Ściąga PDF: pakiet, folder 25-przeliczniki.</span></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="aplikacje.js"></script>
 <script src="przeliczniki-dane.js"></script>
+<script src="narzedzia-wspolne.js"></script>
+<script src="narzedzia-kalk.js"></script>
+<script>if (window.NZ) NZ.start({tylko: 'kalk', narzedzie: 'przeliczniki', wznow: 'przeliczniki.html#plotno'});</script>
 <script>
 (function () {
   'use strict';
@@ -404,7 +475,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
   function zrodla() {
     $$('[data-zrodla]').forEach(el => {
       const lista = P.ZRODLA[el.dataset.zrodla] || [];
-      el.innerHTML = '<h3>Źródła</h3><ol>' + lista.map(([n, u]) => `<li><a href="${esc(u)}" rel="noopener" target="_blank">${esc(n)}</a></li>`).join('') + '</ol>';
+      el.innerHTML = '<h3>Źródła</h3><ul class="lista-linkow">' + lista.map(([n, u]) => `<li><a href="${esc(u)}" rel="noopener" target="_blank">${esc(n)}</a></li>`).join('') + '</ul>';
     });
   }
 
@@ -702,6 +773,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
     $$('.sekcja').forEach(s => { s.hidden = s.id !== t; });
     store.set('tab', t);
     if (zapisz && location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
+    if (t === 'plotno' && window.NZ) NZ.pokazany();
     return true;
   }
   $$('.tabs [role=tab]').forEach(b => b.addEventListener('click', () => pokaz(b.dataset.t, true)));
