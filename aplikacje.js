@@ -462,7 +462,9 @@
   // drugie dotknięcie od razu woła wyslijPlik. Bez arkusza (komputer) jedno dotknięcie przygotowuje i pobiera.
   // Każda inna zmiana na stronie (input, change, dotknięcie poza przyciskiem) unieważnia przygotowany plik.
   //   przygotuj() → Promise<{blob, nazwa, meta?} | null>   (null: strona sama powiedziała, co poszło nie tak)
-  //   opcje: {wyslij: 'Wyślij PNG', przygotowuje: 'Przygotowuję…', wynik(wynik, plik), blad(e)}
+  //   opcje: {wyslij: 'Wyślij PNG', przygotowuje: 'Przygotowuję…', wynik(wynik, plik), blad(e), zawczasu()}
+  //   zawczasu() → {blob, nazwa, meta?} | null: plik już pobrany (np. przy pokazaniu pozycji). Gdy jest, jedno dotknięcie wysyła od razu;
+  //   gdy null (jeszcze się pobiera), działa zwykłe przygotowanie w dwóch krokach.
   //   → {uniewaznij()}
   function mozeWyslac() { try { return !!(navigator.share && navigator.canShare); } catch (e) { return false; } }
   // „Wyślij …” ↔ „Pobierz …” w pierwszym kawałku tekstu przycisku (dzieci, np. <span class="dl">, zostają nietknięte)
@@ -497,6 +499,8 @@
     btn.addEventListener("click", () => {
       if (gotowy) { const g = gotowy; zeruj(); wyslijTeraz(g); return; } // synchronicznie w dotknięciu
       if (trwa) return;
+      // plik pobrany zawczasu (opcje.zawczasu): jedno dotknięcie, share() jeszcze w tym samym dotknięciu
+      if (o.zawczasu) { let z = null; try { z = o.zawczasu(); } catch (e) {} if (z && z.blob) { wyslijTeraz(z); return; } }
       trwa = true; etykieta = btn.textContent;
       btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = o.przygotowuje || "Przygotowuję…";
       Promise.resolve().then(przygotuj).then((g) => {
