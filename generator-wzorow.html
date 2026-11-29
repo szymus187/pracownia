@@ -164,7 +164,8 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
         <button type="button" id="svg" data-wyslij data-bib>Wyślij SVG</button>
         <button type="button" id="plachta" data-wyslij data-bib>Wyślij płachtę 4096 px</button>
         <button type="button" id="swatches" data-wyslij data-bib>Wyślij paletę do Procreate</button>
-        <button type="button" id="ziarno" data-wyslij data-bib>Wyślij ziarno pędzla</button>
+        <button type="button" id="pedzel" data-wyslij>Wyślij pędzel do Procreate</button>
+        <p id="pedzelInstr">Pędzel zaimportujesz tylko z biblioteki pędzli. Zachowaj plik w Plikach. W Procreate dotknij pędzla, w bibliotece dotknij + w prawym górnym rogu, potem Importuj z Plików i wybierz plik. Dotknięcie pliku w Plikach go nie importuje.</p>
         <button type="button" id="link" data-bib>Kopiuj link do wzoru</button>
       </div>
     </details>
@@ -244,7 +245,7 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
       <button type="button" aria-pressed="false" data-v="2">2</button><button type="button" aria-pressed="true" data-v="4">4</button><button type="button" aria-pressed="false" data-v="8">8</button><button type="button" aria-pressed="false" data-v="16">16</button>
     </div>
     <p class="male" id="plachtaTxt"></p>
-    <p class="male">Ziarno pędzla: motyw jest biały, tło czarne. W Procreate otwórz pędzel, wybierz Ziarno, potem Edytuj i Importuj. Przy pepitce i jodełce zmniejsz skalę ziarna. Paleta do Procreate to plik .swatches z kolorami tego wzoru i twoimi paletami.</p>
+    <p class="male">Pędzel .brush maluje tym wzorem jak tkaniną: wzór stoi w miejscu na płótnie i łączy się bez szwów. Motyw jest farbą, tło zostaje puste. Skalę wzoru zmienisz w ustawieniach pędzla. Paleta do Procreate to plik .swatches z kolorami tego wzoru i twoimi paletami.</p>
   </details>
   </div>
 
@@ -302,6 +303,8 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
 
 <script src="aplikacje.js"></script>
 <script src="swatches.js"></script>
+<script src="pedzel-szablon.js"></script>
+<script src="pedzel.js"></script>
 <script>
 // ===================== Wzory =====================
 // Każdy wzór rysuje kafelek W x H jednostek (W = 240 albo 480 przy half-drop, H = 240) i zwraca znaczniki SVG.
@@ -985,9 +988,9 @@ function nazwaPliku(pre, ext, rozm) {
 // napis przycisku z data-wyslij: „Wyślij …” albo „Pobierz …”, gdy nie ma arkusza udostępniania
 function napis(b, t) { b.textContent = t; if (window.Aplikacje && Aplikacje.etykiety) Aplikacje.etykiety(b); }
 // plik jest gotowy przed dotknięciem: wyslijPlik woła share() synchronicznie, przed swoim pierwszym await
-function wyslijGotowy(blob, name, co) {
+function wyslijGotowy(blob, name, co, meta) {
   if (!window.Aplikacje || !Aplikacje.wyslijPlik) return;
-  Aplikacje.wyslijPlik(blob, name, teczkaMeta()).then(w => { const t = Aplikacje.komunikat(w, co); if (t) toast(t); });
+  Aplikacje.wyslijPlik(blob, name, meta || teczkaMeta()).then(w => { const t = Aplikacje.komunikat(w, co); if (t) toast(t); });
 }
 function opisEksportu() {
   const n = st.rozmiar, [w, h] = W.wymiar(st.k, par());
@@ -1053,7 +1056,7 @@ $('svg').onclick = () => {
   wyslijGotowy(svgB, nazwaPliku('wzor', 'svg'), 'SVG');
 };
 
-// płachta i ziarno: duże pliki, liczone dopiero po otwarciu menu „Więcej formatów” (pozycja czeka z napisem „Przygotowuję…”)
+// płachta i pędzel: duże pliki, liczone dopiero po otwarciu menu „Więcej formatów” (pozycja czeka z napisem „Przygotowuję…”)
 async function budujPlachte() {
   const n = st.plachta, [w, h] = W.wymiar(st.k, par());
   const tw = 4096 / n, th = tw * h / w;
@@ -1065,34 +1068,45 @@ async function budujPlachte() {
   const b = await doBloba(c);
   return b ? { blob: b, name: nazwaPliku('plachta', 'png', '4096') } : null;
 }
-// ziarno pędzla: czerń tło, biel motyw, szarość kolor 3; tony sprowadzone do trzech poziomów
-async function budujZiarno() {
+// pędzel .brush: ziarno z jednego raportu wzoru (czerń tło, biel motyw, szarość kolor 3), reszta z szablonu sprawdzonego na iPadzie (pedzel.js)
+async function budujPedzel() {
+  if (!window.Pedzel) return null;
+  if (zrodlo === 'wlasny') {
+    const j = window.NZ && NZ.wzor && NZ.wzor.jednostka(1024);
+    if (!j) return null;
+    const blob = await Pedzel.zbuduj({ nazwa: 'Pracownia: własny kafelek', zrodlo: j });
+    j.width = j.height = 0;
+    return { blob, name: 'pedzel-wlasny.brush', meta: { wznow: 'generator-wzorow.html#wlasny', opis: 'Własny kafelek, pędzel do Procreate' } };
+  }
   const k = st.k, q = par(), szare = ['#000000', '#ffffff', '#808080'].slice(0, W.P[k].liczba);
-  const [w, h] = W.wymiar(k, q);
-  const b = await rasteruj(W.svg(k, szare, 2048, q), 2048 * w / T, 2048 * h / T, (ctx, cw, ch) => {
-    const d = ctx.getImageData(0, 0, cw, ch), a = d.data;
-    for (let i = 0; i < a.length; i += 4) {
-      const L = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2], v = L < 64 ? 0 : L < 192 ? 128 : 255;
-      a[i] = a[i + 1] = a[i + 2] = v; a[i + 3] = 255;
-    }
-    ctx.putImageData(d, 0, 0);
-  });
-  return b ? { blob: b, name: `ziarno-${k}-2048.png` } : null;
+  const [w, h] = W.wymiar(k, q), pw = 1024 * w / T, ph = 1024 * h / T;
+  const img = await ladujObraz(W.svg(k, szare, 1024, q));
+  const c = document.createElement('canvas'); c.width = pw; c.height = ph;
+  const ctx = c.getContext('2d'); if (!ctx) return null;
+  ctx.drawImage(img, 0, 0, pw, ph);
+  const blob = await Pedzel.zbuduj({ nazwa: 'Pracownia: ' + W.P[k].nazwa, zrodlo: c });
+  c.width = c.height = 0;
+  return { blob, name: `pedzel-${k}.brush`, meta: teczkaMeta() };
 }
 const PLIKI_MENU = [
   { id: 'plachta', syg: () => JSON.stringify([st.k, kolory(), par(), st.plachta]), buduj: budujPlachte, napis: 'Wyślij płachtę 4096 px', czeka: 'Przygotowuję płachtę…', co: 'płachtę 4096 px' },
-  { id: 'ziarno', syg: () => JSON.stringify([st.k, par()]), buduj: budujZiarno, napis: 'Wyślij ziarno pędzla', czeka: 'Przygotowuję ziarno…', co: 'ziarno pędzla' },
+  { id: 'pedzel', wlasny: true, buduj: budujPedzel, napis: 'Wyślij pędzel do Procreate', czeka: 'Przygotowuję pędzel…', co: 'pędzel do Procreate',
+    syg: () => zrodlo === 'wlasny' ? JSON.stringify(['wlasny', window.NZ && NZ.wzor ? NZ.wzor.klucz() : null]) : JSON.stringify([st.k, par()]),
+    brak: () => zrodlo === 'wlasny' && !(window.NZ && NZ.wzor && NZ.wzor.klucz()) ? 'Najpierw wybierz kafelek.' : '' },
 ];
 const plikMenu = {};
 let menuTrwa = null;
 function przygotujMenu() {
-  if (zrodlo !== 'biblioteka') return;
   if (menuTrwa) { menuTrwa.then(() => { if ($('menu').open) przygotujMenu(); }); return; }
+  // w bibliotece liczą się wszystkie pozycje, przy własnym kafelku tylko pędzel
+  const lista = PLIKI_MENU.filter(p => zrodlo === 'biblioteka' || p.wlasny);
+  lista.forEach(p => { const brak = p.brak ? p.brak() : ''; if (brak) { const b = $(p.id); b.disabled = true; b.textContent = brak; } });
+  const robic = lista.filter(p => !(p.brak && p.brak()));
   // najpierw wszystkie nieaktualne pozycje czekają (żadna nie wyśle pliku sprzed zmiany), potem liczą się po kolei
-  const doZrobienia = PLIKI_MENU.map(p => ({ p, sig: p.syg() })).filter(({ p, sig }) => !(plikMenu[p.id] && plikMenu[p.id].sig === sig));
+  const doZrobienia = robic.map(p => ({ p, sig: p.syg() })).filter(({ p, sig }) => !(plikMenu[p.id] && plikMenu[p.id].sig === sig));
   doZrobienia.forEach(({ p }) => { const b = $(p.id); b.disabled = true; b.textContent = p.czeka; });
   menuTrwa = (async () => {
-    for (const p of PLIKI_MENU) {
+    for (const p of robic) {
       const sig = p.syg(), b = $(p.id);
       if (!(plikMenu[p.id] && plikMenu[p.id].sig === sig)) {
         let g = null; try { g = await p.buduj(); } catch (e) {}
@@ -1105,7 +1119,7 @@ function przygotujMenu() {
 $('menu').addEventListener('toggle', () => { if ($('menu').open) przygotujMenu(); });
 PLIKI_MENU.forEach(p => { $(p.id).onclick = () => {
   const g = plikMenu[p.id];
-  if (g && g.blob && g.sig === p.syg()) wyslijGotowy(g.blob, g.name, p.co); else zaDuzy();
+  if (g && g.blob && g.sig === p.syg()) wyslijGotowy(g.blob, g.name, p.co, g.meta); else zaDuzy();
 }; });
 
 // paleta Procreate .swatches: ZIP bez kompresji z plikiem Swatches.json

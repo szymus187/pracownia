@@ -16,7 +16,7 @@
      urzadzenie()        → Promise<{grupy:[{nazwa, pary:[[klucz, wartość]]}], skrot}> sama część „Urządzenie i aplikacja”
      raport()            → string, pełny raport tekstowy (to samo, co „Kopiuj raport”)
      odpowiedz(id, stan, szczegol)  zapis odpowiedzi z próby ręcznej ('tak' | 'nie' | null)
-     pedzel(lit, stan)   zapis odpowiedzi o pędzlu testowym ('A'|'B'|'C', 'tak'|'nie'|'nie-sprawdzalam')
+     pedzel(lit, stan)   zapis odpowiedzi o pędzlu testowym ('A'|'B'|'C', 'tak'|'nie'|'nie-zaimportowal'|'nie-sprawdzalam')
      stan()              → zapisany stan (kopia)
      strona()            uruchamia stronę diagnostyka.html
      TESTY, RECZNE       definicje testów automatycznych i prób ręcznych
@@ -715,7 +715,7 @@
     { id: 'pakiet', skrot: 'Pakiet', tytul: 'Plik z Pakietu', opis: 'Mały PDF z Pakietu (Przeliczniki). W oknie wybierz Zapisz w Plikach.', przycisk: 'Wyślij plik z Pakietu', pytanie: 'Czy plik zapisał się w Plikach?' },
   ];
   const PEDZLE = ['A', 'B', 'C'];
-  const OPIS_PEDZLA = { tak: 'tak', nie: 'nie', 'nie-sprawdzalam': 'nie sprawdzałam' };
+  const OPIS_PEDZLA = { tak: 'tak', nie: 'nie', 'nie-zaimportowal': 'nie zaimportował się', 'nie-sprawdzalam': 'nie sprawdzałam' };
   function odpowiedz(id, wartosc, szczegol) {
     return zmien((s) => {
       const o = s.odpowiedzi[id] || {};
@@ -776,7 +776,7 @@
       L.push('  ' + r.tytul + ': ' + st + (sz ? ' (' + sz + ')' : ''));
     });
     L.push(''); L.push('Pędzle');
-    PEDZLE.forEach((p) => L.push('  Test ' + p + ' rysuje? ' + (OPIS_PEDZLA[(s.pedzle || {})[p]] || 'brak odpowiedzi')));
+    PEDZLE.forEach((p) => L.push('  Test ' + p + ' rysuje po imporcie? ' + (OPIS_PEDZLA[(s.pedzle || {})[p]] || 'brak odpowiedzi')));
     L.push('  Pobrane z Pakietu: ' + pedzlePakietu());
     L.push(''); L.push('Co nie działa');
     L.push(s.uwagi && s.uwagi.trim() ? s.uwagi.trim().split('\n').map((x) => '  ' + x).join('\n') : '  (nic nie wpisano)');
@@ -997,8 +997,8 @@
 
     /* ---- pędzle ---- */
     const pedzleEl = $('pedzle');
-    pedzleEl.innerHTML = PEDZLE.map((p) => '<div class="pedzel" data-p="' + p + '"><span class="pedzel-nazwa">Test ' + p + ' rysuje?</span>' +
-      '<div class="seg" role="group" aria-label="Test ' + p + ' rysuje?">' + Object.keys(OPIS_PEDZLA).map((k) => '<button type="button" aria-pressed="false" data-v="' + k + '">' + OPIS_PEDZLA[k].charAt(0).toUpperCase() + OPIS_PEDZLA[k].slice(1) + '</button>').join('') + '</div></div>').join('');
+    pedzleEl.innerHTML = PEDZLE.map((p) => '<div class="pedzel" data-p="' + p + '"><span class="pedzel-nazwa">Test ' + p + ' rysuje po imporcie?</span>' +
+      '<div class="seg" role="group" aria-label="Test ' + p + ' rysuje po imporcie?">' + Object.keys(OPIS_PEDZLA).map((k) => '<button type="button" aria-pressed="false" data-v="' + k + '">' + OPIS_PEDZLA[k].charAt(0).toUpperCase() + OPIS_PEDZLA[k].slice(1) + '</button>').join('') + '</div></div>').join('');
     function odswiezPedzle() {
       const s = stan();
       pedzleEl.querySelectorAll('.pedzel').forEach((el) => el.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String((s.pedzle || {})[el.dataset.p] === b.dataset.v))));

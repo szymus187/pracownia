@@ -35,7 +35,7 @@ Wygląd opisuje `DESIGN.md`, zasady pracy w repozytorium `CLAUDE.md`.
 |---|---|
 | Strona startowa | `index.html` |
 | Strony (31) | `generator-sylwetki`, `generator-wzorow`, `rysunek-techniczny`, `formy`, `pakiet`, `teczka`, `moodboard`, `kolekcja`, `kalendarz`, `portfolio`, `narzedzia` (od Zamknięcia tylko przekierowanie), `kolory`, `pomiary`, `wykroje-a4`, `uklad`, `przeliczniki`, `tkaniny`, `szwy`, `wycena`, `ilustracja`, `skan`, `plan-30-dni`, `wyzwanie`, `inspiracje`, `slownik`, `gry`, `marka`, `kopia`, `instalacja`, `nowosci`, `diagnostyka` (`.html`) |
-| Moduły wspólne | `kolor.js` (w `<head>` każdej strony, 4.1b), `aplikacje.js`, `arkusz.js`, `postepy.js`, `pomiary-store.js`, `swatches.js`, `psd.js`, `wklej.js`, `kopia.js`, `pakiet.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `inspiracje-dnia.js`, `kalendarz.js` |
+| Moduły wspólne | `kolor.js` (w `<head>` każdej strony, 4.1b), `aplikacje.js`, `arkusz.js`, `postepy.js`, `pomiary-store.js`, `swatches.js`, `pedzel.js` (+ dane `pedzel-szablon.js`), `psd.js`, `wklej.js`, `kopia.js`, `pakiet.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `inspiracje-dnia.js`, `kalendarz.js` |
 | Moduły jednej strony | `ostatnie.js` (tylko start, 4.16a), `nowosci.js`, `diagnostyka.js`, `formy-fs.js` (Formy, Układ), `uklad.js`, `przeliczniki-dane.js`, `narzedzia-*.js` (6, goście u gospodarzy), `skan.js` (też Web Worker), `rysunek-techniczny-czesci.js`, `ilustracja-rysunki.js` (plik generowany, patrz 4.17) |
 | Dane | `inspiracje.json`, `tkaniny.json`, `szwy.json`, `pakiet/pakiet.json` |
 | Styl i PWA | `pracownia.css`, `manifest.webmanifest`, `sw.js`, `ikony/`, `fonty/`, `tekstury/` (10 próbek tkanin), `instalacja/` (9 zrzutów do instrukcji) |
@@ -327,6 +327,15 @@ Kto używa: `kolory.html`, `narzedzia.html` (`narzedzia-paleta.js`), `teczka.htm
 - `zipStore([{nazwa, dane:Uint8Array}]) → Uint8Array`: ZIP STORE, stała data DOS (plik powtarzalny), flaga UTF-8 dla nazw spoza ASCII.
 - `swatchesBajty`, `swatchesJson`, `aseBajty`, `crc32(Uint8Array)`, `hexNaRgb`, `hexNaHsb`, `SLOTY = 30`.
 
+### 4.4a `pedzel.js` — `window.Pedzel` (pędzel `.brush` do Procreate, tekstura jak tkanina)
+
+Zależy od `swatches.js` (CRC-32, ZIP STORE) i `pedzel-szablon.js` (dane: `Brush.archive` i `Shape.png` działającego pędzla wypełniającego z zestawu tkanin, sprawdzonego na iPadzie).
+- `Pedzel.zbuduj({nazwa, zrodlo, sw?, sh?, bok?})` → `Promise<Blob>`; `zbudujBajty` → `Uint8Array`. `zrodlo`: obraz albo canvas z jednym raportem (biel = farba).
+- `Pedzel.archiwum(nazwa, skala)`: szablon z podmienioną nazwą i `textureScale`, reszta bajt w bajt; `Pedzel.bplist.czytaj/pisz`: czytnik i zapis binarnego plistu (niezmieniony plik zapisuje się identycznie).
+- Ziarno: kwadrat do 1024 px z `a × b` powtórzeń raportu (gdy `a·szer ≈ b·wys`, do 8), szary PNG 8 bit, biel = farba; `textureScale = p·√2`, `p` = px płótna na px ziarna (raport ok. 400 px, `p ≤ 0,7`). Miniatura: pas pociągnięcia wzorem 654 × 200.
+- Plik: ZIP STORE `Grain.png`, `Brush.archive`, `Shape.png`, `QuickLook/Thumbnail.png`, bez komentarzy i ścieżek. Import tylko z biblioteki pędzli w Procreate (+, Importuj z Plików); stuknięcie pliku w Plikach go nie importuje.
+- Własny kafelek: `NZ.wzor.jednostka(maxBok)` (`narzedzia-wzor.js`) składa raport z trybem, lustrem i obrotem 90°; 45° tylko dla raportu kwadratowego prostego.
+
 ### 4.5 `psd.js` — `window.PSD` (PSD z warstwami do Procreate)
 
 Kto używa: `generator-sylwetki.html`, `skan.html`.
@@ -525,7 +534,7 @@ Wszystkie strony narzędzi mają pasek `header.pasek` z `h1` równym nazwie wier
 | Strona | Cel | Skrypty i moduły | Pamięć | Teczka / Postępy | Pliki |
 |---|---|---|---|---|---|
 | `generator-sylwetki.html` — Sylwetka | croquis 8–10 głów (przód, tył, bok; 1, 3, 5 sylwetek albo 3 widoki) na A4 300 dpi | inline `window.Croquis`, `pomiary-store.js`, `aplikacje.js`, `psd.js`, `arkusz.js` | `generator-sylwetki-v1`, `-ulubione-v1`, `-wymiary-v1`; czyta `pracownia-pomiary` | „Wyślij PNG” w pasku, w menu SVG i „Wyślij PSD do Procreate”: wszystko T+P | `sylwetka-…png/svg/psd`; PSD: Papier, Siatka, Sylwetka, Ubranie (pusta) |
-| `generator-wzorow.html` — Wzory | 17 bezszwowych raportów albo własny kafelek (gość `narzedzia-wzor.js`, `#wlasny`), płachta 4096, ziarno pędzla | inline `window.WZORY` i aplikacja, `aplikacje.js`, `swatches.js`, `kolory-nazwy.js`, `wklej.js`, `narzedzia-wspolne.js`, `narzedzia-wzor.js`, `arkusz.js` | `wzory-v2` (migracja z `wzory`), `nzp.wz`, `nzp.wzKafel`; adres `#k=`, `#wlasny` | „Wyślij PNG 2048” w pasku, w menu SVG, płachta, paleta do Procreate, ziarno, „Kopiuj link do wzoru”: wszystko T+P z `wznow` (dawna własna kopia JSON zniknęła, kopię robi Kopia zapasowa) | `wzor-…png/svg`, `plachta-…-4096.png`, `ziarno-…-2048.png`, `paleta-<k>.swatches`, `raport-<slug>-<cm>cm.png` |
+| `generator-wzorow.html` — Wzory | 17 bezszwowych raportów albo własny kafelek (gość `narzedzia-wzor.js`, `#wlasny`), płachta 4096, pędzel `.brush` (`pedzel.js`, także z własnego kafelka przez `NZ.wzor`) | inline `window.WZORY` i aplikacja, `aplikacje.js`, `swatches.js`, `kolory-nazwy.js`, `wklej.js`, `narzedzia-wspolne.js`, `narzedzia-wzor.js`, `arkusz.js` | `wzory-v2` (migracja z `wzory`), `nzp.wz`, `nzp.wzKafel`; adres `#k=`, `#wlasny` | „Wyślij PNG 2048” w pasku, w menu SVG, płachta, paleta do Procreate, ziarno, „Kopiuj link do wzoru”: wszystko T+P z `wznow` (dawna własna kopia JSON zniknęła, kopię robi Kopia zapasowa) | `wzor-…png/svg`, `plachta-…-4096.png`, `ziarno-…-2048.png`, `paleta-<k>.swatches`, `raport-<slug>-<cm>cm.png` |
 | `rysunek-techniczny.html` — Rysunek techniczny | flat przód i tył z części, karta techniczna A4; opcje w zwijanych `details.grupa` | `aplikacje.js`, `rysunek-techniczny-czesci.js`, `arkusz.js`; pdf-lib wstrzykiwany po ok. 450 ms | `rysunek-techniczny-v1`; adres `#o=` | „Wyślij PNG” w pasku, w menu SVG, karta PDF i karta PNG: T+P z `wznow`. Wystawia `window.KreatorRysunku` | `rysunek-techniczny-<slug>.png/svg`, `karta-techniczna-<slug>.pdf/png`; SVG z warstwami Inkscape; PDF bez autora w metadanych |
 | `formy.html` — Formy | 6 form w jednej liście (5 FreeSewing i Spódnica prosta) z wymiarów, PDF 1:1 na A4, SVG; „Policz materiał” i „Ułóż na tkaninie” pod podglądem (`.scena.pelna`) | `pomiary-store.js`, `aplikacje.js`, `arkusz.js`, skrypt klasyczny (spódnica, własny PDF), moduł z `formy-fs.js` | `pracownia-formy`, `pracownia-formy-fs`, pisze `pracownia-zuzycie`; adres `#wzory`/`#spodnica` (`#zuzycie` → `uklad.html#zuzycie`) | „Wyślij PDF na A4” w pasku, w menu PDF w jednym arkuszu, SVG, druk: przez `Aplikacje.wyslijPlik` (T+P), `wznow` `formy.html#spodnica` albo `formy.html` | `spodnica-prosta-1do1-A4.pdf`, `…-1do1.svg`, `<id>-A4.pdf`, `<id>-1do1.svg/pdf` |
 
