@@ -80,7 +80,7 @@ footer .male{margin:0;font-size:var(--t-xs)}
       <button class="btn mala" id="kolejka-btn" type="button" data-wyslij>Wyślij zestaw startowy</button>
     </div>
   </header>
-  <p class="wstep" data-wstep="pakiet">Pędzle, palety, szablony i ściągi prosto do Procreate i Goodnotes, bez kabla. Zacznij od zestawu startowego: pięć plików.</p>
+  <p class="wstep" data-wstep="pakiet">Pędzle, palety, szablony i ściągi prosto do Procreate, Goodnotes i Plików, bez kabla. Zacznij od zestawu startowego: pięć plików.</p>
 
   <div class="filtr ukryj" id="filtr">
     <div class="seg" id="seg" role="group" aria-label="Aplikacja"></div>
@@ -113,8 +113,8 @@ footer .male{margin:0;font-size:var(--t-xs)}
     ["procreate", "Szablony do Procreate", "Sylwetka 9 głów w trzech widokach i ściąga na start."],
     ["pozy", "Pozy i typy figury", "Szablony PSD z warstwami."],
     ["naklejki", "Naklejki", "Do Goodnotes i Procreate."],
-    ["planer", "Planer", "Planer studenta do Goodnotes."],
-    ["szablony", "Karta techniczna i plansze", "Szablony PDF do Goodnotes albo druku."],
+    ["planer", "Planer", "Planer studenta do Goodnotes. Darmowy Goodnotes mieści trzy notesy, więc trzymaj w nim tylko planer."],
+    ["szablony", "Karta techniczna i plansze", "Szablony PDF do druku albo do Plików."],
     ["trendy", "Tablica trendów", "Szablon sezonu A3."],
     ["portfolio", "Portfolio", "Szablon na praktyki."],
     ["tkaniny", "Tekstury tkanin", "Tekstury bez widocznych łączeń i ściąga rysowania tkanin."],
@@ -134,16 +134,16 @@ footer .male{margin:0;font-size:var(--t-xs)}
   const CELE = {
     Procreate: ["procreate", "do Procreate", "Procreate", "W oknie dotknij ikonę Procreate. Palety i szablony PSD instalują się same."],
     "Pędzle": ["pedzle", "do Plików", "Zachowaj w Plikach", "W oknie dotknij Zachowaj w Plikach. W Procreate dotknij pędzla, w bibliotece + w prawym górnym rogu, potem Importuj z Plików i wybierz plik."],
-    Goodnotes: ["goodnotes", "do Goodnotes", "Goodnotes", "W oknie dotknij Goodnotes i wybierz Import as New Document (nowy dokument)."],
+    Goodnotes: ["goodnotes", "do Goodnotes", "Goodnotes", "W oknie dotknij Goodnotes i wybierz import jako nowy notes (Import as New Document)."],
     Pliki: ["pliki", "do Plików", "Zachowaj w Plikach", "W oknie dotknij Zachowaj w Plikach. W Plikach dotknij ZIP, rozpakuje się do folderu."],
     "Zdjęcia": ["zdjecia", "do Zdjęć", "Zachowaj obraz", "W oknie dotknij Zachowaj obraz, potem Ustawienia, Tapeta, Dodaj nową tapetę."],
     Canva: ["canva", "do Canvy", "Canva", "W oknie dotknij Canva albo zachowaj w Plikach i w Canvie wybierz Importuj plik."],
     Affinity: ["affinity", "do Affinity", "Zachowaj w Plikach", "Zachowaj w Plikach i rozpakuj. W Affinity: panel Swatches, menu panelu, Import Palette."],
   };
   // bez pola „gdzie”: aplikacja z rozszerzenia
-  const Z_ROZSZERZENIA = { pdf: "Goodnotes", psd: "Procreate", swatches: "Procreate", brush: "Pędzle", brushset: "Pędzle", ase: "Affinity", zip: "Pliki", jpg: "Zdjęcia", jpeg: "Zdjęcia", png: "Zdjęcia" };
+  const Z_ROZSZERZENIA = { pdf: "Pliki", psd: "Procreate", swatches: "Procreate", brush: "Pędzle", brushset: "Pędzle", ase: "Affinity", zip: "Pliki", jpg: "Zdjęcia", jpeg: "Zdjęcia", png: "Zdjęcia" };
   const INSTRUKCJE = { palety: "Jak zainstalować palety", affinity: "Palety w Affinity", pedzle: "Jak zainstalować pędzle", psd: "Jak otworzyć PSD",
-    "pdf-goodnotes": "PDF w Goodnotes", naklejki: "Jak dodać naklejki", canva: "Szablon w Canvie", tapety: "Jak ustawić tapetę" };
+    "pdf-goodnotes": "Planer w Goodnotes", "pdf-czytanie": "PDF w Plikach i Książkach", naklejki: "Jak dodać naklejki", canva: "Szablon w Canvie", tapety: "Jak ustawić tapetę" };
 
   const $ = (s, el) => (el || document).querySelector(s);
   const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -493,7 +493,7 @@ footer .male{margin:0;font-size:var(--t-xs)}
       const sek = document.createElement("section");
       sek.className = "grupa"; sek.id = "g-" + id;
       sek.innerHTML = '<div class="etykieta"><h2>' + esc(nazwa) + "</h2>"
-        + (id === "pedzle-test" && opis ? '<div class="uwaga">' + esc(opis) + "</div>" : "")
+        + ((id === "pedzle-test" || id === "planer") && opis ? '<div class="uwaga">' + esc(opis) + "</div>" : "")
         + '<div class="linki"></div></div><div class="wiersze"></div>';
       const w = $(".wiersze", sek);
       poz.forEach((p) => { const el = wiersz(p, "grupa"); w.appendChild(el); wypelnij(el, p); });
