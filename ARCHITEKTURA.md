@@ -330,9 +330,9 @@ Kto używa: `kolory.html`, `narzedzia.html` (`narzedzia-paleta.js`), `teczka.htm
 ### 4.4a `pedzel.js` — `window.Pedzel` (pędzel `.brush` do Procreate, tekstura jak tkanina)
 
 Zależy od `swatches.js` (CRC-32, ZIP STORE) i `pedzel-szablon.js` (dane: `Brush.archive` i `Shape.png` działającego pędzla wypełniającego z zestawu tkanin, sprawdzonego na iPadzie).
-- `Pedzel.zbuduj({nazwa, zrodlo, sw?, sh?, bok?})` → `Promise<Blob>`; `zbudujBajty` → `Uint8Array`. `zrodlo`: obraz albo canvas z jednym raportem (biel = farba).
+- `Pedzel.zbuduj({nazwa, zrodlo, sw?, sh?, bok?})` → `Promise<Blob>`; `zbudujBajty` → `Uint8Array`. `zrodlo`: obraz albo canvas z jednym raportem w kolorach podglądu. Procreate bierze nazwę pędzla z nazwy pliku, więc plik nazywa się tak samo jak pędzel („Pracownia Paski równe.brush”, bez dwukropka).
 - `Pedzel.archiwum(nazwa, skala)`: szablon z podmienioną nazwą i `textureScale`, reszta bajt w bajt; `Pedzel.bplist.czytaj/pisz`: czytnik i zapis binarnego plistu (niezmieniony plik zapisuje się identycznie).
-- Ziarno: kwadrat do 1024 px z `a × b` powtórzeń raportu (gdy `a·szer ≈ b·wys`, do 8), szary PNG 8 bit, biel = farba; `textureScale = p·√2`, `p` = px płótna na px ziarna (raport ok. 400 px, `p ≤ 0,7`). Miniatura: pas pociągnięcia wzorem 654 × 200.
+- Ziarno: kwadrat do 1024 px z `a × b` powtórzeń raportu (gdy `a·szer ≈ b·wys`, do 8), szary PNG 8 bit, tylko 0 i 255 (półtony sumowałyby się na zakładce pociągnięć). Reguła: ciemne miejsca podglądu = farba (255), jasne i przezroczyste = pusto; próg z metody Otsu, więc przy kilku tonach farbą jest ciemniejsza część. `textureScale = p·√2`, `p` = px płótna na px ziarna (raport ok. 200 px, `p ≤ 0,6`). Miniatura: pas pociągnięcia wzorem 654 × 200.
 - Plik: ZIP STORE `Grain.png`, `Brush.archive`, `Shape.png`, `QuickLook/Thumbnail.png`, bez komentarzy i ścieżek. Import tylko z biblioteki pędzli w Procreate (+, Importuj z Plików); stuknięcie pliku w Plikach go nie importuje.
 - Własny kafelek: `NZ.wzor.jednostka(maxBok)` (`narzedzia-wzor.js`) składa raport z trybem, lustrem i obrotem 90°; 45° tylko dla raportu kwadratowego prostego.
 

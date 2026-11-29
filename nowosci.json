@@ -3,7 +3,7 @@
     "wersja": 31,
     "data": "2026-11-29",
     "tytul": "Wzory: pędzel do Procreate",
-    "opis": "W menu „Więcej formatów” we Wzorach jest przycisk „Wyślij pędzel do Procreate”. Plik .brush maluje wybranym wzorem albo twoim kafelkiem jak tkaniną: wzór stoi w miejscu na płótnie i łączy się bez szwów. Pędzel importujesz z biblioteki pędzli w Procreate: dotknij pędzla, + w prawym górnym rogu, Importuj z Plików. Stuknięcie pliku w aplikacji Pliki go nie importuje, dlatego instrukcje w Pakiecie i w „Jak zainstalować” opisują tę samą drogę.",
+    "opis": "W menu „Więcej formatów” we Wzorach jest przycisk „Wyślij pędzel do Procreate”. Plik .brush maluje wybranym wzorem albo twoim kafelkiem jak tkaniną: wzór stoi w miejscu na płótnie i łączy się bez szwów. Ciemne miejsca wzoru to farba w kolorze pędzla, jasne zostają przezroczyste. Pędzel importujesz z biblioteki pędzli w Procreate: dotknij pędzla, + w prawym górnym rogu, Importuj z Plików. Stuknięcie pliku w aplikacji Pliki go nie importuje, dlatego instrukcje w Pakiecie i w „Jak zainstalować” opisują tę samą drogę.",
     "link": "generator-wzorow.html",
     "linki": [{"tekst": "Wzory", "href": "generator-wzorow.html"}, {"tekst": "Jak zainstalować pędzle", "href": "instalacja.html#pedzle"}]
   },

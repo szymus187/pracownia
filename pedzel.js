@@ -1,19 +1,19 @@
 /* pedzel.js: pędzel .brush do Procreate, który maluje wzorem jak tkaniną (tekstura przypięta do płótna, bez szwów).
 
    Pedzel.zbuduj({ nazwa, zrodlo, sw, sh })  → Promise<Blob>  (.brush = ZIP STORE)
-     zrodlo: obraz albo canvas z jednym raportem wzoru (biel = farba, czerń = pusto), sw × sh w pikselach
+     zrodlo: obraz albo canvas z jednym raportem wzoru (ciemne miejsca = farba, jasne albo przezroczyste = pusto), sw × sh w pikselach
    Pedzel.zbudujBajty(...)  → Promise<Uint8Array>  to samo, jako bajty (testy)
    Pedzel.archiwum(nazwa, skala)  → Uint8Array  Brush.archive z szablonu: zmienia tylko nazwę i textureScale
    Pedzel.uklad(sw, sh)  → { a, b, szer, wys, p }  jak raport układa się w ziarnie (kwadrat z a × b powtórzeń)
    Pedzel.bplist = { czytaj, pisz }  czytnik i zapis binarnego plistu (dict, array, UID, int, real, bool, string, data, null)
 
-   Przepis jest 1:1 z działającego zestawu tkanin (patrz pedzel-szablon.js). Ziarno: szary PNG, biel = farba.
+   Przepis jest 1:1 z działającego zestawu tkanin (patrz pedzel-szablon.js). Ziarno: szary PNG tylko z bieli (farba) i czerni (pusto), bez pośrednich tonów, żeby zakładka dwóch pociągnięć nie ciemniała.
    Zależy od swatches.js (CRC-32 i ZIP STORE) i pedzel-szablon.js. Bez komentarzy i ścieżek w pliku. */
 (function (g) {
   'use strict';
 
   const SQRT2 = Math.SQRT2;
-  const DOMYSLNY_BOK = 400;   // dłuższy bok jednego raportu na płótnie, w pikselach płótna
+  const DOMYSLNY_BOK = 200;   // dłuższy bok jednego raportu na płótnie, w pikselach płótna
   const MAKS_P = 0.6;         // piksele płótna na piksel ziarna (textureScale ≤ ok. 0,85)
   const GRANICA = 1024;       // rozmiar ziarna jak w szablonie
 
@@ -205,16 +205,33 @@
   function skladZiarno(zrodlo, sw, sh, u) {
     const c = plotno(u.szer, u.wys), x = c.getContext('2d');
     if (!x) throw new Error('Brak canvas');
-    x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);   // przezroczystość = bez farby
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);   // przezroczystość = jasne = bez farby
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     for (let i = 0; i < u.a; i++) for (let j = 0; j < u.b; j++) x.drawImage(zrodlo, 0, 0, sw, sh, i * u.kom[0], j * u.kom[1], u.kom[0], u.kom[1]);
     return c;
   }
-  const szary = (d, n) => {
+  // Ziarno binarne. Jedna reguła: ciemne miejsca podglądu = farba (255), jasne = pusto (0).
+  // Próg z metody Otsu (najlepszy podział tonów na dwie grupy), więc przy kilku tonach farbą jest ciemniejsza część.
+  function binarne(d, n) {
+    const L = new Uint8Array(n), h = new Array(256).fill(0);
+    for (let i = 0, k = 0; i < n; i++, k += 4) { L[i] = Math.round(0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]); h[L[i]]++; }
+    let mn = 0, mx = 255; while (mn < 255 && !h[mn]) mn++; while (mx > 0 && !h[mx]) mx--;
+    let prog = 128;
+    if (mx - mn >= 16) {
+      let suma = 0; for (let t = 0; t < 256; t++) suma += t * h[t];
+      let w0 = 0, s0 = 0, naj = -1;
+      for (let t = 0; t < 255; t++) {
+        w0 += h[t]; s0 += t * h[t];
+        const w1 = n - w0; if (!w0 || !w1) continue;
+        const m0 = s0 / w0, m1 = (suma - s0) / w1, v = w0 * w1 * (m0 - m1) * (m0 - m1);
+        if (v > naj) { naj = v; prog = t; }
+      }
+      prog += 1;   // L <= t należy do ciemnej grupy
+    }
     const o = new Uint8Array(n);
-    for (let i = 0, k = 0; i < n; i++, k += 4) o[i] = Math.round(0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]);
+    for (let i = 0; i < n; i++) o[i] = L[i] < prog ? 255 : 0;
     return o;
-  };
+  }
 
   // miniatura: pas pociągnięcia wzorem (czerń z alfą), 654 × 200 jak w szablonie
   async function miniatura(ziarno, u) {
@@ -235,7 +252,7 @@
     const sw = o.sw || o.zrodlo.naturalWidth || o.zrodlo.width, sh = o.sh || o.zrodlo.naturalHeight || o.zrodlo.height;
     const u = uklad(sw, sh, o.bok), c = skladZiarno(o.zrodlo, sw, sh, u);
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-    const ziarno = await png(c.width, c.height, 1, szary(d, c.width * c.height));
+    const ziarno = await png(c.width, c.height, 1, binarne(d, c.width * c.height));
     const mini = await miniatura(c, u);
     c.width = c.height = 0;
     const S = Szablon();

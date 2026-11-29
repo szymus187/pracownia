@@ -165,7 +165,7 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
         <button type="button" id="plachta" data-wyslij data-bib>Wyślij płachtę 4096 px</button>
         <button type="button" id="swatches" data-wyslij data-bib>Wyślij paletę do Procreate</button>
         <button type="button" id="pedzel" data-wyslij>Wyślij pędzel do Procreate</button>
-        <p id="pedzelInstr">Pędzel zaimportujesz tylko z biblioteki pędzli. Zachowaj plik w Plikach. W Procreate dotknij pędzla, w bibliotece dotknij + w prawym górnym rogu, potem Importuj z Plików i wybierz plik. Dotknięcie pliku w Plikach go nie importuje.</p>
+        <p id="pedzelInstr">Pędzel zaimportujesz tylko z biblioteki pędzli. Zachowaj plik w Plikach. W Procreate dotknij pędzla, w bibliotece dotknij + w prawym górnym rogu, potem Importuj z Plików i wybierz plik. Dotknięcie pliku w Plikach go nie importuje. Ciemne miejsca wzoru to farba w kolorze pędzla, jasne zostają przezroczyste. Skalę wzoru zmienisz w Studiu pędzla: Ziarno, Skala.</p>
         <button type="button" id="link" data-bib>Kopiuj link do wzoru</button>
       </div>
     </details>
@@ -245,7 +245,7 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
       <button type="button" aria-pressed="false" data-v="2">2</button><button type="button" aria-pressed="true" data-v="4">4</button><button type="button" aria-pressed="false" data-v="8">8</button><button type="button" aria-pressed="false" data-v="16">16</button>
     </div>
     <p class="male" id="plachtaTxt"></p>
-    <p class="male">Pędzel .brush maluje tym wzorem jak tkaniną: wzór stoi w miejscu na płótnie i łączy się bez szwów. Motyw jest farbą, tło zostaje puste. Skalę wzoru zmienisz w ustawieniach pędzla. Paleta do Procreate to plik .swatches z kolorami tego wzoru i twoimi paletami.</p>
+    <p class="male">Pędzel .brush maluje tym wzorem jak tkaniną: wzór stoi w miejscu na płótnie i łączy się bez szwów. Ciemne miejsca podglądu to farba w kolorze pędzla, jasne zostają przezroczyste, bez półtonów. Skalę wzoru zmienisz w Studiu pędzla: Ziarno, Skala. Wzór w pełnych kolorach da płachta 4096 px jako maska przycinająca. Paleta do Procreate to plik .swatches z kolorami tego wzoru i twoimi paletami.</p>
   </details>
   </div>
 
@@ -1068,30 +1068,30 @@ async function budujPlachte() {
   const b = await doBloba(c);
   return b ? { blob: b, name: nazwaPliku('plachta', 'png', '4096') } : null;
 }
-// pędzel .brush: ziarno z jednego raportu wzoru (czerń tło, biel motyw, szarość kolor 3), reszta z szablonu sprawdzonego na iPadzie (pedzel.js)
+// pędzel .brush: ziarno z jednego raportu wzoru w kolorach podglądu (ciemne = farba, jasne = pusto), reszta z szablonu sprawdzonego na iPadzie (pedzel.js)
 async function budujPedzel() {
   if (!window.Pedzel) return null;
   if (zrodlo === 'wlasny') {
     const j = window.NZ && NZ.wzor && NZ.wzor.jednostka(1024);
     if (!j) return null;
-    const blob = await Pedzel.zbuduj({ nazwa: 'Pracownia: własny kafelek', zrodlo: j });
+    const blob = await Pedzel.zbuduj({ nazwa: 'Pracownia własny kafelek', zrodlo: j });
     j.width = j.height = 0;
-    return { blob, name: 'pedzel-wlasny.brush', meta: { wznow: 'generator-wzorow.html#wlasny', opis: 'Własny kafelek, pędzel do Procreate' } };
+    return { blob, name: 'Pracownia własny kafelek.brush', meta: { wznow: 'generator-wzorow.html#wlasny', opis: 'Własny kafelek, pędzel do Procreate' } };
   }
-  const k = st.k, q = par(), szare = ['#000000', '#ffffff', '#808080'].slice(0, W.P[k].liczba);
+  const k = st.k, q = par(), nazwa = 'Pracownia ' + W.P[k].nazwa.replace(/[:—–]/g, ' ').replace(/\s+/g, ' ').trim();
   const [w, h] = W.wymiar(k, q), pw = 1024 * w / T, ph = 1024 * h / T;
-  const img = await ladujObraz(W.svg(k, szare, 1024, q));
+  const img = await ladujObraz(W.svg(k, kolory(), 1024, q));
   const c = document.createElement('canvas'); c.width = pw; c.height = ph;
   const ctx = c.getContext('2d'); if (!ctx) return null;
   ctx.drawImage(img, 0, 0, pw, ph);
-  const blob = await Pedzel.zbuduj({ nazwa: 'Pracownia: ' + W.P[k].nazwa, zrodlo: c });
+  const blob = await Pedzel.zbuduj({ nazwa, zrodlo: c });
   c.width = c.height = 0;
-  return { blob, name: `pedzel-${k}.brush`, meta: teczkaMeta() };
+  return { blob, name: `${nazwa}.brush`, meta: teczkaMeta() };
 }
 const PLIKI_MENU = [
   { id: 'plachta', syg: () => JSON.stringify([st.k, kolory(), par(), st.plachta]), buduj: budujPlachte, napis: 'Wyślij płachtę 4096 px', czeka: 'Przygotowuję płachtę…', co: 'płachtę 4096 px' },
   { id: 'pedzel', wlasny: true, buduj: budujPedzel, napis: 'Wyślij pędzel do Procreate', czeka: 'Przygotowuję pędzel…', co: 'pędzel do Procreate',
-    syg: () => zrodlo === 'wlasny' ? JSON.stringify(['wlasny', window.NZ && NZ.wzor ? NZ.wzor.klucz() : null]) : JSON.stringify([st.k, par()]),
+    syg: () => zrodlo === 'wlasny' ? JSON.stringify(['wlasny', window.NZ && NZ.wzor ? NZ.wzor.klucz() : null]) : JSON.stringify([st.k, par(), kolory()]),
     brak: () => zrodlo === 'wlasny' && !(window.NZ && NZ.wzor && NZ.wzor.klucz()) ? 'Najpierw wybierz kafelek.' : '' },
 ];
 const plikMenu = {};
