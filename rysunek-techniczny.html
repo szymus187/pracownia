@@ -4,27 +4,36 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kreator rysunku technicznego</title>
+<title>Rysunek techniczny</title>
 <meta name="description" content="Rysunek techniczny (płaski) przodu i tyłu złożony z części: SVG z warstwami, PNG 300 dpi i karta techniczna A4.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
-<meta name="theme-color" content="#FBEEF2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1C0812" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <style>
-/* Tylko układ narzędzia. Kolory, kroje i przyciski pochodzą z pracownia.css. */
-.uklad{align-items:start}
+/* Tylko układ narzędzia. Kolory, kroje, przyciski, pasek, menu i .scena pochodzą z pracownia.css. */
 .panel{display:grid;gap:var(--o-2)}
 .blok{padding:var(--o-3) 0 0;border-top:1px solid var(--nitka)}
 .blok:first-child{border-top:0;padding-top:0}
-.blok h3{margin:0 0 var(--o-2);font-size:var(--t-s)}
+.blok h3{margin:0 0 var(--o-2)}
 .blok .seg{display:flex;width:100%}
 .blok .seg + .seg,.blok .seg + label,.blok label + .seg{margin-top:var(--o-2)}
 .blok select{width:100%;min-height:44px}
 .blok select + select{margin-top:var(--o-2)}
+.blok .podtytul{margin:var(--o-3) 0 var(--o-2)}
+/* grupy opcji zwijane: nagłówek grupy to cały wiersz 44 px z bieżącym wyborem po prawej */
+details.grupa > summary{display:flex;align-items:center;gap:var(--o-2);min-height:44px;margin:calc(-1 * var(--o-2)) 0 0;cursor:pointer;list-style:none;
+  font:700 var(--t-m)/1.3 var(--bezszeryf);color:var(--atrament);white-space:nowrap}
+details.grupa > summary::-webkit-details-marker{display:none}
+details.grupa > summary::before{content:"";flex:none;width:8px;height:8px;margin:0 6px 0 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform var(--ruch-szybki)}
+details.grupa[open] > summary::before{transform:rotate(45deg)}
+details.grupa[open] > summary{margin-bottom:var(--o-2)}
+details.grupa > summary .ile{flex:1 1 0;margin-left:var(--o-2);font:400 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament-2);text-align:right;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--t-s);line-height:1.25;cursor:pointer}
 .check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--fuksja)}
 .check.wyl{opacity:.45}
@@ -33,10 +42,6 @@
 .pola{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-2) var(--o-3)}
 .pola .pole input{width:100%;min-height:44px}
 .pola .szer{grid-column:1 / -1}
-.eksport{display:grid;gap:var(--o-2)}
-.eksport .btn{width:100%}
-.eksport .dwa{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-2)}
-.eksport .przyciski{justify-content:center}
 .lista{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .lista li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;font-size:var(--t-s)}
 .lista li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -45,14 +50,17 @@
 .mat li{margin:2px 0}
 .zapisz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--o-2)}
 .zapisz input{min-height:44px;width:100%}
-.podglad{position:sticky;top:var(--o-4)}
-.kartka{background:#fff;border:1px solid var(--nitka);border-radius:4px;box-shadow:var(--cien-1);aspect-ratio:210/297;
-  width:min(100%, calc((100dvh - 2 * var(--o-4)) * 0.7071));margin:0 auto}
+#projekty-pusto{min-height:0;padding:var(--o-4)}
+.pasek-akcje .btn[aria-busy="true"],.menu-lista>button[aria-busy="true"]{cursor:progress;opacity:.7}
+/* kartka A4 w scenie: cała widoczna pod paskiem */
+.scena{display:flex;justify-content:center}
+/* pod kolumną mały margines: przyklejona scena dochodzi do końca kolumny i nie ucieka w górę przy dnie strony */
+.wrap{padding-bottom:var(--o-5)}
+.kartka{aspect-ratio:210/297;width:min(100%, calc((100dvh - var(--pod-paskiem) - var(--o-3) - var(--o-5)) * 0.7071));margin:0 auto}
 .kartka svg{display:block;width:100%;height:100%}
-/* iPad pionowo i telefon: podgląd przypięty u góry, ustawienia przewijają się pod nim */
+/* iPad pionowo i telefon: kartka przypięta u góry (.scena), ustawienia przewijają się pod nią */
 @media (max-width:899px){
-  .uklad{display:flex;flex-direction:column;align-items:stretch}
-  .podglad{order:-1;position:sticky;top:0;z-index:2;background:var(--papier);padding:var(--o-2) 0;width:100%}
+  .scena{padding:var(--o-2) 0}
   .kartka{width:auto;height:min(42dvh, calc((100vw - 2 * var(--o-4)) * 1.4142))}
 }
 [hidden]{display:none !important}
@@ -62,9 +70,22 @@
 <div class="wrap">
   <header class="pasek">
     <a class="wroc" href="./">Pracownia</a>
-    <h1>Kreator rysunku technicznego</h1>
+    <h1>Rysunek techniczny</h1>
+    <p class="pasek-stan" id="pasekStan"></p>
+    <div class="pasek-akcje">
+      <button class="btn mala" id="png" type="button" data-wyslij>Wyślij PNG</button>
+      <details class="menu" id="menu-pliki">
+        <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
+        <div class="menu-lista" id="menu-lista">
+          <button type="button" id="svg" data-wyslij>Wyślij SVG</button>
+          <button type="button" id="karta" data-wyslij>Wyślij kartę techniczną PDF</button>
+          <button type="button" id="karta-png" data-wyslij>Wyślij kartę PNG</button>
+          <p id="menu-opis">PNG: A4, 300 dpi, przezroczyste tło. SVG: warstwy Kontur, Szwy, Stębnówka, Detale. Karta: A4 z przodem i tyłem, tabelą wymiarów i materiałami. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+        </div>
+      </details>
+    </div>
   </header>
-  <p class="wstep" data-wstep="rysunek-techniczny">Złóż rysunek techniczny (płaski) z części: krój, dekolt, rękaw, zapięcie i detale. Dostaniesz przód i tył w SVG z warstwami, PNG 300 dpi i kartę techniczną A4.</p>
+  <p class="wstep" data-wstep="rysunek-techniczny">Złóż rysunek płaski przodu i tyłu z gotowych części. Wyślesz go jako PNG 300 dpi, SVG z warstwami albo kartę techniczną PDF.</p>
 
   <div class="uklad">
     <aside class="card panel" aria-label="Części rysunku">
@@ -72,66 +93,47 @@
         <h3 id="l-baza">Ubranie</h3>
         <div class="seg" role="group" aria-labelledby="l-baza" id="baza"></div>
       </section>
-      <section class="blok" id="b-ksztalt">
-        <h3>Krój i długość</h3>
+      <details class="blok grupa" id="b-ksztalt" open>
+        <summary>Krój i długość<span class="ile" id="ile-ksztalt"></span></summary>
         <div class="seg" role="group" aria-label="Krój" id="kroj"></div>
         <div class="seg" role="group" aria-label="Kształt dołu" id="dol"></div>
         <div class="seg" role="group" aria-label="Nogawka" id="nogawka"></div>
         <div class="seg" role="group" aria-label="Długość" id="dlugosc"></div>
-      </section>
-      <section class="blok" id="b-gora">
-        <h3><label for="dekolt">Dekolt i kołnierz</label></h3>
-        <select id="dekolt"></select>
-        <h3 style="margin-top:var(--o-3)">Rękaw</h3>
+      </details>
+      <details class="blok grupa" id="b-gora" open>
+        <summary>Dekolt i rękaw<span class="ile" id="ile-gora"></span></summary>
+        <select id="dekolt" aria-label="Dekolt i kołnierz"></select>
+        <h3 class="podtytul">Rękaw</h3>
         <div class="seg" role="group" aria-label="Długość rękawa" id="rekawDl"></div>
         <div class="seg" role="group" aria-label="Rodzaj rękawa" id="rekawRodzaj"></div>
         <select id="mankiet" aria-label="Mankiet" style="margin-top:var(--o-2)"></select>
-      </section>
-      <section class="blok">
-        <h3>Kieszenie</h3>
+      </details>
+      <details class="blok grupa" id="b-kieszenie">
+        <summary>Kieszenie<span class="ile" id="ile-kieszenie"></span></summary>
         <div class="opcje" id="kieszenie"></div>
-      </section>
-      <section class="blok">
-        <h3><label for="zapiecie">Zapięcie</label></h3>
-        <select id="zapiecie"></select>
+      </details>
+      <details class="blok grupa" id="b-zapiecie" open>
+        <summary>Zapięcie<span class="ile" id="ile-zapiecie"></span></summary>
+        <select id="zapiecie" aria-label="Zapięcie"></select>
         <div class="rzad">
           <div class="seg" role="group" aria-label="Miejsce zapięcia" id="miejsce"></div>
           <label class="pole" id="p-guziki"><span>Liczba</span><input id="guziki" type="number" min="0" max="16" step="1" inputmode="numeric" placeholder="sama"></label>
         </div>
-      </section>
-      <section class="blok">
-        <h3>Detale</h3>
+      </details>
+      <details class="blok grupa" id="b-detale">
+        <summary>Detale<span class="ile" id="ile-detale"></span></summary>
         <div class="opcje" id="detale"></div>
-      </section>
-      <section class="blok">
-        <h3>Na kartce</h3>
+      </details>
+      <details class="blok grupa" id="b-kartka">
+        <summary>Na kartce<span class="ile" id="ile-kartka"></span></summary>
         <div class="seg" role="group" aria-label="Widoki na kartce" id="widok">
           <button type="button" data-v="oba">Przód i tył</button><button type="button" data-v="przod">Przód</button><button type="button" data-v="tyl">Tył</button>
         </div>
         <div class="opcje" id="warstwy" style="margin-top:var(--o-2)"></div>
-        <p class="male" style="margin:var(--o-1) 0 0">Sam przód albo sam tył leży w skali 1:1 na sylwetce z generatora sylwetki.</p>
-      </section>
-      <section class="blok">
-        <h3>Zapisane projekty</h3>
-        <form class="zapisz" id="f-zapisz">
-          <input type="text" id="nazwa-projektu" maxlength="40" placeholder="Nazwa, np. Sukienka na dyplom" aria-label="Nazwa projektu" autocomplete="off">
-          <button class="btn alt mala" type="submit">Zapisz projekt</button>
-        </form>
-        <ul class="lista" id="projekty" style="margin-top:var(--o-2)"></ul>
-        <div class="pusto" id="projekty-pusto" style="margin-top:var(--o-2)"><strong>Tu pojawią się projekty</strong>Wpisz nazwę i zapisz projekt.</div>
-      </section>
-      <section class="blok eksport">
-        <h3>Plik</h3>
-        <button class="btn" id="wyslij" type="button" hidden>Wyślij do Procreate lub Affinity</button>
-        <div class="dwa">
-          <button class="btn alt" id="pobierz-png" type="button">Pobierz PNG</button>
-          <button class="btn alt" id="pobierz-svg" type="button">Pobierz SVG</button>
-        </div>
-        <p class="male" style="margin:0">PNG: A4, 2480 × 3508 px, 300 dpi, przezroczyste tło. SVG: warstwy Kontur, Szwy, Stębnówka, Detale.</p>
-        <div class="przyciski" data-aplikacje="procreate,designer"></div>
-      </section>
-      <section class="blok eksport">
-        <h3>Karta techniczna</h3>
+        <p class="male" style="margin:var(--o-1) 0 0">Sam przód albo sam tył leży w skali 1:1 na sylwetce z Sylwetki.</p>
+      </details>
+      <details class="blok grupa" id="b-karta">
+        <summary>Karta techniczna<span class="ile" id="ile-karta"></span></summary>
         <div class="pola">
           <label class="pole szer"><span>Nazwa modelu</span><input type="text" id="k-model" maxlength="60" autocomplete="off"></label>
           <label class="pole"><span>Kolekcja lub sezon</span><input type="text" id="k-kolekcja" maxlength="40" autocomplete="off"></label>
@@ -141,14 +143,21 @@
         </div>
         <p class="male" style="margin:var(--o-2) 0 0">Materiały wpiszą się same:</p>
         <ul class="mat" id="materialy"></ul>
-        <button class="btn" id="karta" type="button">Wyślij kartę PDF</button>
-        <button class="btn alt" id="karta-png" type="button">Pobierz kartę PNG</button>
-        <p class="male" style="margin:0">PDF A4 z rysunkiem przodu i tyłu, pustą tabelą wymiarów i listą materiałów.</p>
-      </section>
+        <p class="male" style="margin:var(--o-2) 0 0">Kartę wyślesz z menu Więcej formatów: PDF A4 z rysunkiem przodu i tyłu, pustą tabelą wymiarów i listą materiałów.</p>
+      </details>
+      <details class="blok grupa" id="b-zapisane">
+        <summary>Zapisane rysunki<span class="ile" id="ile-zapisane"></span></summary>
+        <form class="zapisz" id="f-zapisz">
+          <input type="text" id="nazwa-projektu" maxlength="40" placeholder="Nazwa, np. Sukienka na dyplom" aria-label="Nazwa rysunku" autocomplete="off">
+          <button class="btn alt mala" type="submit">Zapisz rysunek</button>
+        </form>
+        <ul class="lista" id="projekty" style="margin-top:var(--o-2)"></ul>
+        <div class="pusto" id="projekty-pusto" style="margin-top:var(--o-2)"><strong>Tu pojawią się rysunki</strong>Wpisz nazwę i zapisz rysunek.</div>
+      </details>
     </aside>
 
-    <main class="podglad">
-      <div class="kartka" id="kartka" role="img" aria-label="Podgląd rysunku technicznego na kartce A4"></div>
+    <main class="scena">
+      <div class="kartka podglad" id="kartka" role="img" aria-label="Podgląd rysunku technicznego na kartce A4"></div>
     </main>
   </div>
 </div>
@@ -254,7 +263,7 @@
   // karta
   ['model', 'kolekcja', 'rozmiar', 'tkanina', 'autor'].forEach((k) => {
     const i = $('k-' + k); i.value = st.karta[k] || '';
-    i.addEventListener('input', () => { st.karta[k] = i.value; zapisz(); planuj(); });
+    i.addEventListener('input', () => { st.karta[k] = i.value; $('ile-karta').textContent = st.karta.model.trim(); zwykleNapisy(); zapisz(); planuj(); });
   });
 
   function odswiezKontrolki() {
@@ -278,6 +287,23 @@
     });
     const mat = R.materialy(o);
     $('materialy').innerHTML = mat.map((m) => '<li>' + esc(m.n) + (m.i ? ', ' + esc(m.i) : '') + '</li>').join('');
+    // bieżący wybór w nagłówkach zwiniętych grup i opis w pasku
+    const txt = (id) => {
+      const e = $(id); if (!e || e.hidden) return '';
+      if (e.tagName === 'SELECT') return e.selectedIndex >= 0 ? e.options[e.selectedIndex].text : '';
+      const b = e.querySelector('[aria-pressed="true"]'); return b ? b.textContent : '';
+    };
+    const lacz = (...ids) => ids.map(txt).filter(Boolean).join(', ');
+    const zazn = (id) => Array.from($(id).querySelectorAll('input:checked')).filter((i) => !i.parentNode.hidden)
+      .map((i) => i.parentNode.textContent.trim()).join(', ') || 'brak';
+    $('ile-ksztalt').textContent = lacz('kroj', 'dol', 'nogawka', 'dlugosc');
+    $('ile-gora').textContent = lacz('dekolt', 'rekawDl');
+    $('ile-kieszenie').textContent = zazn('kieszenie');
+    $('ile-zapiecie').textContent = txt('zapiecie');
+    $('ile-detale').textContent = zazn('detale');
+    $('ile-kartka').textContent = txt('widok');
+    $('ile-karta').textContent = st.karta.model.trim();
+    $('pasekStan').textContent = R.opis(o);
   }
   function esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
 
@@ -291,7 +317,7 @@
   function zmiana(bezKontrolek) {
     st.o = R.popraw(st.o);
     if (!bezKontrolek) odswiezKontrolki(); else { odswiezKontrolki(); }
-    rysuj(); zapisz(); planuj();
+    rysuj(); zapisz(); planuj(); zwykleNapisy();
   }
 
   /* ---------- pliki ---------- */
@@ -308,12 +334,6 @@
     const n = st.karta.model.trim() || ({top: 'top', koszula: 'koszula', sukienka: 'sukienka', spodnica: 'spodnica', spodnie: 'spodnie', zakiet: 'zakiet'})[st.o.baza];
     return (przed || 'rysunek-techniczny') + '-' + slug(n) + '.' + ext;
   }
-  function pobierz(blob, n) {
-    const url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = n; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-  }
-
   // PNG z pHYs = 300 dpi (jak w generatorze sylwetki)
   const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -522,47 +542,69 @@
     p.catch((e) => toast((e && e.message) || String(e), true)).then(() => btn.removeAttribute('aria-busy'));
   }
 
-  let moznaUdostepnic = false;
-  try { moznaUdostepnic = !!(navigator.canShare && navigator.canShare({files: [new File([''], 'a.png', {type: 'image/png'})]})); } catch (e) {}
-  if (moznaUdostepnic) $('wyslij').hidden = false;
-  else $('pobierz-png').classList.remove('alt');
-
-  $('wyslij').addEventListener('click', (e) => zajety(e.currentTarget, (async () => {
-    const gotowy = zGotowych('png');
-    if (!gotowy) toast('Przygotowuję PNG…');
-    const b = gotowy || await zrobPng(), n = nazwaPliku('png');
-    const ok = await Aplikacje.wyslij(b, n, teczkaMeta());
-    if (Aplikacje.ostatniWynik === 'anulowano') return;
-    toast(ok ? 'Wysłano PNG. A4, 300 dpi, przezroczyste tło.' : 'Safari nie pozwoliło udostępnić, więc plik się pobrał: ' + n);
-  })()));
-  $('pobierz-png').addEventListener('click', (e) => zajety(e.currentTarget, (async () => {
-    const b = await plik('png', zrobPng), n = nazwaPliku('png'); pobierz(b, n); Aplikacje.zapiszDoTeczki(b, n, teczkaMeta()); toast('Pobrano PNG: ' + n);
-  })()));
-  $('pobierz-svg').addEventListener('click', () => { const n = nazwaPliku('svg'), b = zrobSvg(); pobierz(b, n); Aplikacje.zapiszDoTeczki(b, n, teczkaMeta()); toast('Pobrano SVG: ' + n); });
-  $('karta').addEventListener('click', (e) => zajety(e.currentTarget, (async () => {
-    const gotowy = zGotowych('pdf');
-    if (!gotowy) toast('Przygotowuję kartę…');
-    const b = gotowy || await zrobPdf(), n = nazwaPliku('pdf', 'karta-techniczna');
-    const ok = await Aplikacje.wyslij(b, n, teczkaMeta());
-    if (Aplikacje.ostatniWynik === 'anulowano') return;
-    toast(ok ? 'Wysłano kartę PDF: ' + n : 'Pobrano kartę PDF: ' + n);
-  })()));
-  $('karta-png').addEventListener('click', (e) => zajety(e.currentTarget, (async () => {
-    const b = await zrobKartePng(), n = nazwaPliku('png', 'karta-techniczna'); pobierz(b, n); Aplikacje.zapiszDoTeczki(b, n, teczkaMeta()); toast('Pobrano kartę PNG: ' + n);
-  })()));
+  /* ---------- wysyłka (pasek i menu „Więcej formatów”) ---------- */
+  // Safari otwiera arkusz udostępniania tylko w tym samym dotknięciu co gotowy plik. PNG i PDF robią się zawczasu
+  // po każdej zmianie. Gdy pliku jeszcze nie ma, pierwsze dotknięcie go przygotowuje, a z arkuszem drugie
+  // („Wyślij gotowy …”) wysyła; bez arkusza (komputer) plik pobiera się od razu.
+  function napis(btn, t) { btn.textContent = t; Aplikacje.etykiety(btn); }
+  let czeka = [];                                              // przyciski w stanie „Wyślij gotowy …”
+  function zwykleNapisy() { czeka.forEach(([b, t]) => napis(b, t)); czeka = []; }
+  function przyciskPliku(btn, o) {
+    btn.addEventListener('click', () => {
+      if (btn.getAttribute('aria-busy')) return;
+      const hit = o.gotowy();
+      if (hit) { zwykleNapisy(); zajety(btn, o.wyslij(hit)); return; }   // synchronicznie w dotknięciu
+      toast(o.przygotowuje);
+      zajety(btn, o.zrob().then((b) => {
+        if (!Aplikacje.mozeWyslac()) return o.wyslij(b);
+        napis(btn, o.tGotowy); czeka.push([btn, o.t]);
+        if (o.menu) o.menu.open = true;
+        btn.focus();
+        toast('Plik gotowy. Dotknij „' + o.tGotowy + '”.');
+      }));
+    });
+  }
+  function wyslijTeraz(b, n, co) {
+    return Aplikacje.wyslijPlik(b, n, teczkaMeta()).then((w) => { const t = Aplikacje.komunikat(w, co); if (t) toast(t); });
+  }
+  // zrób plik i zachowaj go jako gotowy, jeśli w międzyczasie nic się nie zmieniło
+  function zrobIZachowaj(typ, zrob) {
+    return async () => { const k = klucz(), b = await zrob(); if (k === klucz()) gotowe[typ] = {k, b}; return b; };
+  }
+  const menuPliki = $('menu-pliki');
+  przyciskPliku($('png'), {gotowy: () => zGotowych('png'), zrob: zrobIZachowaj('png', zrobPng),
+    wyslij: (b) => wyslijTeraz(b, nazwaPliku('png'), 'PNG'),
+    t: 'Wyślij PNG', tGotowy: 'Wyślij gotowy PNG', przygotowuje: 'Przygotowuję PNG…'});
+  const svgBtn = $('svg');
+  svgBtn.addEventListener('click', () => zajety(svgBtn, wyslijTeraz(zrobSvg(), nazwaPliku('svg'), 'SVG')));
+  przyciskPliku($('karta'), {gotowy: () => zGotowych('pdf'), zrob: zrobIZachowaj('pdf', zrobPdf), menu: menuPliki,
+    wyslij: (b) => wyslijTeraz(b, nazwaPliku('pdf', 'karta-techniczna'), 'kartę techniczną PDF'),
+    t: 'Wyślij kartę techniczną PDF', tGotowy: 'Wyślij gotową kartę techniczną PDF', przygotowuje: 'Przygotowuję kartę…'});
+  przyciskPliku($('karta-png'), {gotowy: () => zGotowych('kartaPng'), zrob: zrobIZachowaj('kartaPng', zrobKartePng), menu: menuPliki,
+    wyslij: (b) => wyslijTeraz(b, nazwaPliku('png', 'karta-techniczna'), 'kartę PNG'),
+    t: 'Wyślij kartę PNG', tGotowy: 'Wyślij gotową kartę PNG', przygotowuje: 'Przygotowuję kartę PNG…'});
+  // „Otwórz Procreate” i „Otwórz Designer”: na urządzeniu dotykowym, w menu przed objaśnieniem
+  if (navigator.maxTouchPoints > 0 && Aplikacje.LISTA) {
+    ['procreate', 'designer'].forEach((id) => {
+      const a = Aplikacje.LISTA[id]; if (!a) return;
+      const l = document.createElement('a'); l.href = a.url; l.textContent = 'Otwórz ' + a.nazwa;
+      $('menu-opis').before(l);
+    });
+  }
 
   /* ---------- zapisane projekty ---------- */
   function rysujProjekty() {
     const ul = $('projekty'); ul.innerHTML = '';
     $('projekty-pusto').hidden = st.projekty.length > 0;
+    $('ile-zapisane').textContent = st.projekty.length ? String(st.projekty.length) : '';
     st.projekty.forEach((p) => {
       const li = document.createElement('li');
       li.innerHTML = '<span>' + esc(p.nazwa) + '<small>' + esc(R.opis(p.opcje)) + '</small></span>';
       const w = document.createElement('button'); w.type = 'button'; w.className = 'btn cichy mala'; w.textContent = 'Wczytaj';
-      w.addEventListener('click', () => { st.o = R.popraw(p.opcje); if (p.karta) Object.assign(st.karta, p.karta); ['model', 'kolekcja', 'rozmiar', 'tkanina', 'autor'].forEach((k) => { $('k-' + k).value = st.karta[k] || ''; }); zmiana(); toast('Wczytano projekt „' + p.nazwa + '”'); });
+      w.addEventListener('click', () => { st.o = R.popraw(p.opcje); if (p.karta) Object.assign(st.karta, p.karta); ['model', 'kolekcja', 'rozmiar', 'tkanina', 'autor'].forEach((k) => { $('k-' + k).value = st.karta[k] || ''; }); zmiana(); toast('Wczytano rysunek „' + p.nazwa + '”'); });
       const u = document.createElement('button'); u.type = 'button'; u.className = 'btn cichy mala'; u.textContent = 'Usuń';
-      u.setAttribute('aria-label', 'Usuń projekt ' + p.nazwa);
-      u.addEventListener('click', () => { st.projekty = st.projekty.filter((x) => x !== p); zapisz(); rysujProjekty(); toast('Usunięto projekt „' + p.nazwa + '”'); });
+      u.setAttribute('aria-label', 'Usuń rysunek ' + p.nazwa);
+      u.addEventListener('click', () => { st.projekty = st.projekty.filter((x) => x !== p); zapisz(); rysujProjekty(); toast('Usunięto rysunek „' + p.nazwa + '”'); });
       li.append(w, u); ul.appendChild(li);
     });
   }
@@ -574,7 +616,7 @@
     if (ist) Object.assign(ist, wpis); else st.projekty.unshift(wpis);
     st.projekty = st.projekty.slice(0, 40);
     zapisz(); rysujProjekty(); $('nazwa-projektu').value = '';
-    toast('Zapisano projekt „' + n + '”');
+    toast('Zapisano rysunek „' + n + '”');
   });
 
   // dla testów i dla innych stron

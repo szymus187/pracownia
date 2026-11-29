@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Generator sylwetki</title>
+<title>Sylwetka</title>
 <meta name="description" content="Sylwetka techniczna (croquis) do rysowania ubrań: A4, 300 dpi, przezroczyste tło, do Procreate i Affinity.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,56 +16,51 @@
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <style>
-/* Tylko układ narzędzia. Kolory, kroje i przyciski pochodzą z pracownia.css. */
+/* Tylko układ narzędzia. Kolory, kroje, przyciski, pasek i menu pochodzą z pracownia.css. */
 :root{
   --kartka:#ffffff; /* kartka A4 to podgląd wydruku: biała także w trybie ciemnym */
   --m:16px;         /* margines i odstęp */
-  --wys:calc(100dvh - 2 * var(--m) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --nad:77px;       /* górna krawędź .app w dokumencie (pasek + notka); skrypt mierzy ją na bieżąco */
+  --wys:calc(100dvh - var(--nad) - var(--m) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   --szer:calc(100vw - 2 * var(--m) - env(safe-area-inset-left) - env(safe-area-inset-right));
   /* szerokość pola kartki: pionowe A4 na pełną wysokość, ale zostaw miejsce na panel(e) */
   --papW:min(calc(var(--wys) * 0.7071), calc(var(--szer) - var(--m) - 340px));
 }
 body{min-height:100dvh}
-.app{display:grid;grid-template-columns:var(--papW) minmax(0,1fr);gap:var(--m);padding:var(--m);height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
-.app{grid-template-rows:auto minmax(0,1fr)}
+/* cały ekran: pasek u góry, pod nim kartka i panele bez przewijania strony */
+.ekran{padding:5px var(--m) 0}
+.ekran > header.pasek{margin-bottom:var(--m)}
+.app{display:grid;grid-template-columns:var(--papW) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:var(--m);
+  padding:0 0 var(--m);height:calc(100dvh - var(--nad) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 .lewa,.prawa{display:flex;flex-direction:column;gap:var(--m);min-height:0}
-.lewa{grid-column:1;grid-row:1 / 3}.ph{grid-column:2;grid-row:1}.prawa{grid-column:2;grid-row:2}
+.lewa{grid-column:1}.prawa{grid-column:2}
 
 /* pole kartki: stały rozmiar pionowego A4, więc zmiana zestawu nie przesuwa paneli */
 .stage{flex:none;width:var(--papW);height:calc(var(--papW) * 1.4142);display:flex;align-items:center;justify-content:center}
-.paper{background:var(--kartka);border:1px solid var(--nitka);border-radius:4px;box-shadow:var(--cien-1);width:100%;aspect-ratio:210/297}
+.stage.poziomo{align-items:flex-start}
+.paper{background:var(--kartka);border:var(--linia) solid var(--roz-linia);border-radius:0;width:100%;aspect-ratio:210/297}
 .paper.poziomo{aspect-ratio:297/210}
 .paper svg{width:100%;height:100%;display:block}
 
 /* karty z ustawieniami: nie wyższe niż ekran, przewijają się w środku */
-.panel{min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 0}
+.panel{min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 16px}
 .panel > :first-child{margin-top:0}
-.panel-a{padding-bottom:16px}
 .panel > .blok:first-child{padding-top:0}
-.ph{flex:none;padding:0 4px}
-.ph .top{margin:-8px 0 0}
-.ph h1{font:400 34px/1.05 var(--szeryf);margin:0 0 6px}
-.ph p{margin:0;font-size:var(--t-s)}
-
 
 .blok{padding:12px 0 0}
 .blok + .blok{margin-top:4px}
 .etyk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.etyk-t{font:600 var(--t-s)/1.25 var(--bezszeryf);color:var(--atrament-2)}
 
 /* zakładki trybu */
 .panel .tabs{margin:0 0 10px}
-.panel .tabs button{min-height:44px;font-size:var(--t-s)}
 
-/* presety i ulubione */
+/* presety i zapisane proporcje: wybrany ma tło tiulu, nie czerń (czarny w kadrze jest jeden: wysyłka) */
 .presety{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
-.presety .btn{min-height:40px;padding:0 14px}
-.presety .btn[aria-pressed="true"]{background:var(--atrament);color:var(--papier);border-color:var(--atrament)}
+.presety .btn{padding:0 14px}
+.presety .btn[aria-pressed="true"]{background:var(--tiul);box-shadow:inset 0 0 0 1px var(--atrament)}
 .ulub{display:inline-flex;align-items:center}
-.ulub .btn.alt{border-top-right-radius:0;border-bottom-right-radius:0;padding-right:10px}
-.ulub .usun{min-height:40px;min-width:44px;padding:0;border:1px solid var(--nitka-mocna);border-left:0;
-  border-radius:0 var(--r-pill) var(--r-pill) 0;background:var(--biel);color:var(--atrament-2);font:400 20px/1 var(--bezszeryf);cursor:pointer}
-.ulub .usun:hover{background:var(--tiul);color:var(--fuksja)}
-.ulub .btn[aria-pressed="true"] + .usun{background:var(--atrament);color:var(--papier);border-color:var(--atrament)}
+.ulub .usun{margin-left:calc(-1 * var(--linia))}
 .akcje{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px}
 .akcje .btn{padding:0 12px}
 .ulub-form{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin:4px 0 8px}
@@ -78,6 +73,7 @@ body{min-height:100dvh}
 .cecha output{white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:2px 0 2px 8px}
 .krokowy{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}
 .krok.btn{width:44px;min-width:44px;padding:0;font-size:24px;font-weight:400;touch-action:manipulation}
+.podpowiedz{margin:6px 0 0}
 
 /* wymiary */
 .panel .pola{grid-template-columns:1fr 1fr;gap:8px 12px}
@@ -95,100 +91,94 @@ body{min-height:100dvh}
 .opcje{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-top:4px}
 .opcje .check{gap:10px}
 
-/* instrukcja */
-details{border-top:1px solid var(--nitka);margin-top:8px}
-summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:500 var(--t-s)/1.2 var(--bezszeryf);color:var(--fuksja)}
-summary::-webkit-details-marker{display:none}
-summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin:0 4px 0 2px;transition:transform var(--ruch-szybki)}
-details[open] summary::before{transform:rotate(45deg)}
-summary:focus-visible{border-radius:var(--r-s)}
-details ol{margin:0 0 8px;padding-left:20px}
-details li{margin:2px 0}
-details p{margin:0 0 10px}
+/* instrukcja: rozwija się w panelu, który przewija się w środku (nic jej nie zasłania) */
+#jak{border-top:1px solid var(--nitka);margin-top:8px}
+#jak > summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:600 var(--t-s)/1.2 var(--bezszeryf);color:var(--fuksja)}
+#jak > summary::-webkit-details-marker{display:none}
+#jak > summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin:0 4px 0 2px;transition:transform var(--ruch-szybki)}
+#jak[open] > summary::before{transform:rotate(45deg)}
+#jak ol{margin:0 0 8px;padding-left:20px}
+#jak li{margin:2px 0}
+#jak p{margin:0 0 10px}
 
-/* eksport przyklejony do dołu panelu */
-.eksport{position:sticky;bottom:0;z-index:2;background:var(--biel);margin:10px -20px 0;padding:12px 20px 16px;border-top:1px solid var(--nitka);
-  display:grid;gap:8px}
-.eksport .btn{width:100%;padding:0 12px}
-#share{white-space:normal;line-height:1.15;text-align:center;padding:6px 16px}
-.eksport .rzad2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.eksport .rzad2 .btn{font-size:var(--t-s)}
 .wiersz{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;column-gap:8px}
-.wiersz .etyk{margin:0}.wiersz .eyebrow{line-height:1.25}
+.wiersz .etyk{margin:0}
 .panel-b .cecha.suwak{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;column-gap:8px}
 .panel-b .cecha.suwak>span{flex-direction:column;align-items:flex-start;gap:2px}
-.panel-b .cecha.suwak>span label{font:500 var(--t-s)/1.25 var(--bezszeryf);color:var(--atrament-2)}
+.panel-b .cecha.suwak>span label{font:600 var(--t-s)/1.25 var(--bezszeryf);color:var(--atrament-2)}
 .panel-b .cecha output{padding:0;font-size:var(--t-xs)}
-.eksport .btn[aria-busy="true"]{cursor:progress;opacity:.7}
-.inne{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 2px;margin:-2px 0 -6px}
-.inne:not(:has(> :not([hidden]))){display:none}
-.inne .male{margin:0 2px 0 10px}
-.eksport .aplikacje{display:contents}
-.eksport .inne .btn{width:auto;padding:0 8px}
-/* komunikat u góry: na dole zasłaniałby przyciski zapisu */
-.toast{top:calc(12px + env(safe-area-inset-top));bottom:auto;transform:translate(-50%,-16px)}
+.pasek-akcje .btn[aria-busy="true"],.menu-lista>button[aria-busy="true"]{cursor:progress;opacity:.7}
 .toast.blad{background:var(--blad);color:var(--biel)}
 
-/* iPad poziomo: kartka | proporcje | widok i plik; nagłówek nad panelami */
+/* iPad poziomo: kartka | proporcje | widok */
 @media (min-width:700px) and (orientation:landscape){
   :root{--papW:min(calc(var(--wys) * 0.7071), calc(var(--szer) - 3 * var(--m) - 2 * 270px))}
-  .app{grid-template-columns:var(--papW) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .app{grid-template-columns:var(--papW) minmax(0,1fr) minmax(0,1fr)}
   .lewa,.prawa{display:contents}
-  .stage{grid-column:1;grid-row:1 / 3;align-self:start}
-  .ph{grid-column:2 / 4;grid-row:1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-items:end}
-  .ph .top{grid-column:1 / -1}
-  .ph h1{white-space:nowrap;margin:0}
-  .ph p{font-size:var(--t-xs);line-height:1.4;padding-bottom:3px}
+  .stage{grid-column:1;grid-row:1;align-self:start}
   .panel{align-self:start}
-  .panel-a{grid-column:2;grid-row:2}
-  .panel-b{grid-column:3;grid-row:2}
+  .panel-a{grid-column:2;grid-row:1}
+  .panel-b{grid-column:3;grid-row:1}
   .panel{padding-left:18px;padding-right:18px}
   .wiersz{display:block}.wiersz .etyk{margin:0 0 6px}
   .panel-b .cecha.suwak{display:block}.panel-b .cecha.suwak>span{flex-direction:row;align-items:baseline}.panel-b .cecha output{font-size:var(--t-s)}
-  .eksport{margin-left:-18px !important;margin-right:-18px !important;padding-left:18px !important;padding-right:18px !important}
 }
 [hidden]{display:none !important}
 
-/* telefon (poza celem): jedna kolumna, nic nie wychodzi */
+/* telefon i Split View (poza celem): jedna kolumna, strona się przewija */
 @media (max-width:699px){
   .app{grid-template-columns:minmax(0,1fr);height:auto}
   .lewa,.prawa{display:contents}
-  .ph{order:1}.stage{order:2;width:100%;height:auto}.panel-a{order:3}.panel-b{order:4}
+  .stage{order:1;width:100%;height:auto}.panel-a{order:3}.panel-b{order:2}
   .panel{max-height:none;overflow:visible}
-  .eksport{position:static}
-}@media print{
-  .panel,.ph{display:none}
-  .app{display:block;padding:0}
-  .paper{border:0;box-shadow:none;width:100%}
+}
+@media print{
+  .panel,.ekran > header.pasek,.wstep{display:none}
+  .ekran,.app{display:block;padding:0;height:auto}
+  .paper{border:0;width:100%}
 }
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="ph">
-    <div class="top"><a class="wroc" href="./">Pracownia</a></div>
-    <h1>Generator sylwetki</h1>
-    <p class="male">Sylwetka techniczna do rysowania ubrań. A4, 300 dpi, przezroczyste tło.</p>
-  </header>
+<div class="ekran">
+<header class="pasek">
+  <a class="wroc" href="./">Pracownia</a>
+  <h1>Sylwetka</h1>
+  <p class="pasek-stan" id="pasekStan"></p>
+  <div class="pasek-akcje">
+    <button class="btn mala" id="png" type="button" data-wyslij>Wyślij PNG</button>
+    <details class="menu" id="menu-pliki">
+      <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
+      <div class="menu-lista" id="menu-lista">
+        <button type="button" id="svg" data-wyslij>Wyślij SVG</button>
+        <button type="button" id="psd" data-wyslij>Wyślij PSD do Procreate</button>
+        <button type="button" id="kopiuj" hidden>Kopiuj PNG</button>
+        <p id="menu-opis">W oknie wybierz aplikację albo Zachowaj w Plikach. PSD otwiera się w Procreate z warstwami Papier, Siatka, Sylwetka i Ubranie.</p>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="wstep" data-wstep="generator-sylwetki">Sylwetka techniczna do rysowania ubrań: A4, 300 dpi, przezroczyste tło. Ustaw proporcje i wyślij ją do Procreate.</p>
+<div class="app" id="app">
  <div class="lewa">
-  <main class="stage"><div class="paper" id="paper" role="img" aria-label="Podgląd sylwetki na kartce A4"></div></main>
-  <aside class="panel card panel-b" aria-label="Widok i plik">
+  <main class="stage" id="stage"><div class="paper podglad" id="paper" role="img" aria-label="Podgląd sylwetki na kartce A4"></div></main>
+  <aside class="panel card panel-b" aria-label="Widok i linia">
       <section class="blok wiersz">
-        <div class="etyk"><span class="eyebrow" id="l-widok">Widok</span></div>
+        <div class="etyk"><span class="etyk-t" id="l-widok">Widok</span></div>
         <div class="seg" role="group" aria-labelledby="l-widok" aria-label="Widok sylwetki">
           <button type="button" data-view="front">Przód</button><button type="button" data-view="back">Tył</button><button type="button" data-view="side">Bok</button>
         </div>
       </section>
 
       <section class="blok wiersz">
-        <div class="etyk"><span class="eyebrow" id="l-zestaw">Sylwetek na kartce</span></div>
+        <div class="etyk"><span class="etyk-t" id="l-zestaw">Sylwetek na kartce</span></div>
         <div class="seg" role="group" aria-labelledby="l-zestaw">
           <button type="button" data-set="1" aria-label="Jedna sylwetka">1</button><button type="button" data-set="3" aria-label="Trzy sylwetki obok siebie">3</button><button type="button" data-set="5" aria-label="Pięć sylwetek obok siebie">5</button><button type="button" data-set="3w" aria-label="Przód, bok i tył tej samej sylwetki">3 widoki</button>
         </div>
       </section>
 
       <section class="blok">
-        <div class="cecha suwak"><span><label for="stroke">Linia</label><output id="o-stroke" for="stroke" title="Stuknij dwa razy, aby przywrócić"></output></span>
+        <div class="cecha suwak"><span><label for="stroke">Linia</label><output id="o-stroke" for="stroke"></output></span>
           <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="stroke" data-step="-1" aria-label="Cieńsza linia">−</button>
           <input id="stroke" type="range" min="2" max="14" step="1"><button class="btn alt mala krok" type="button" data-k="stroke" data-step="1" aria-label="Grubsza linia">+</button></div></div>
         <div class="opcje">
@@ -201,29 +191,15 @@ details p{margin:0 0 10px}
         <details class="male" id="jak">
           <summary>Jak użyć w Procreate</summary>
           <ol>
-            <li>Zapisz PNG do Zdjęć.</li>
+            <li>Wyślij PNG i w oknie wybierz Zachowaj obraz.</li>
             <li>W Procreate: Czynności (klucz), Dodaj, Wstaw zdjęcie.</li>
             <li>Zmniejsz krycie warstwy do około 30% i zablokuj ją. Albo zaznacz „Jasna linia w pliku”, wtedy nie musisz zmieniać krycia.</li>
             <li>Rysuj ubranie na nowej warstwie powyżej.</li>
           </ol>
-          <p>„PSD z warstwami” otwiera się w Procreate (Galeria, Importuj) jako praca z warstwami Papier, Siatka, Sylwetka i Ubranie. Siatka i sylwetka są już przygaszone, rysuj na warstwie Ubranie.</p>
-          <p>Płótno A4 300 dpi (2480 × 3508 px) pasuje 1:1. Kilka sylwetek trafia na A4 poziomo (3508 × 2480 px). Stuknij dwa razy w wartość przy suwaku, żeby ją przywrócić. Strona działa bez internetu.</p>
+          <p>„Wyślij PSD do Procreate” (w menu Więcej formatów) daje pracę z warstwami Papier, Siatka, Sylwetka i Ubranie. Siatka i sylwetka są już przygaszone, rysuj na warstwie Ubranie.</p>
+          <p>Płótno A4 300 dpi (2480 × 3508 px) pasuje 1:1. Kilka sylwetek trafia na A4 poziomo (3508 × 2480 px). Strona działa bez internetu.</p>
         </details>
       </section>
-
-      <div class="eksport" id="eksport">
-        <button class="btn" id="share" type="button" hidden>Wyślij do Procreate lub Affinity</button>
-        <div class="rzad2" id="rzad-pobierz">
-          <button class="btn alt" id="png" type="button">Pobierz PNG</button>
-          <button class="btn alt" id="svg" type="button">Pobierz SVG</button>
-        </div>
-        <button class="btn alt" id="psd" type="button">Wyślij PSD z warstwami (Procreate)</button>
-        <div class="inne">
-          <button class="btn cichy mala" id="kopiuj" type="button" hidden>Kopiuj PNG</button>
-          <span class="male" id="apl-l" hidden>Otwórz:</span>
-          <div class="przyciski aplikacje" id="aplikacje" data-aplikacje="procreate,designer,photo" hidden></div>
-        </div>
-      </div>
   </aside>
  </div>
  <div class="prawa">
@@ -242,26 +218,27 @@ details p{margin:0 0 10px}
         </div>
         <form class="ulub-form" id="ulub-form" hidden>
           <input type="text" id="ulub-nazwa" maxlength="24" placeholder="Nazwa, np. Kolekcja zima" aria-label="Nazwa ulubionych proporcji" autocomplete="off">
-          <button class="btn mala" type="submit">Zapisz</button>
+          <button class="btn alt mala" type="submit">Zapisz</button>
           <button class="btn cichy mala" type="button" id="ulub-anuluj">Anuluj</button>
         </form>
 
         <div id="tryb-suwaki" role="tabpanel" aria-labelledby="tab-suwaki">
-          <div class="cecha suwak"><span><label for="heads">Wzrost w głowach</label><output id="o-heads" for="heads" title="Stuknij dwa razy, aby przywrócić"></output></span>
+          <div class="cecha suwak"><span><label for="heads">Wzrost w głowach</label><output id="o-heads" for="heads"></output></span>
             <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="heads" data-step="-1" aria-label="Mniej głów">−</button>
             <input id="heads" type="range" min="8" max="10" step="0.1"><button class="btn alt mala krok" type="button" data-k="heads" data-step="1" aria-label="Więcej głów">+</button></div></div>
-          <div class="cecha suwak"><span><label for="shoulders">Ramiona</label><output id="o-shoulders" for="shoulders" title="Stuknij dwa razy, aby przywrócić"></output></span>
+          <div class="cecha suwak"><span><label for="shoulders">Ramiona</label><output id="o-shoulders" for="shoulders"></output></span>
             <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="shoulders" data-step="-1" aria-label="Węższe ramiona">−</button>
             <input id="shoulders" type="range" min="0.8" max="1.25" step="0.01"><button class="btn alt mala krok" type="button" data-k="shoulders" data-step="1" aria-label="Szersze ramiona">+</button></div></div>
-          <div class="cecha suwak"><span><label for="waist">Talia</label><output id="o-waist" for="waist" title="Stuknij dwa razy, aby przywrócić"></output></span>
+          <div class="cecha suwak"><span><label for="waist">Talia</label><output id="o-waist" for="waist"></output></span>
             <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="waist" data-step="-1" aria-label="Węższa talia">−</button>
             <input id="waist" type="range" min="0.75" max="1.35" step="0.01"><button class="btn alt mala krok" type="button" data-k="waist" data-step="1" aria-label="Szersza talia">+</button></div></div>
-          <div class="cecha suwak"><span><label for="hips">Biodra</label><output id="o-hips" for="hips" title="Stuknij dwa razy, aby przywrócić"></output></span>
+          <div class="cecha suwak"><span><label for="hips">Biodra</label><output id="o-hips" for="hips"></output></span>
             <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="hips" data-step="-1" aria-label="Węższe biodra">−</button>
             <input id="hips" type="range" min="0.8" max="1.3" step="0.01"><button class="btn alt mala krok" type="button" data-k="hips" data-step="1" aria-label="Szersze biodra">+</button></div></div>
-          <div class="cecha suwak"><span><label for="legs">Długość nóg</label><output id="o-legs" for="legs" title="Stuknij dwa razy, aby przywrócić"></output></span>
+          <div class="cecha suwak"><span><label for="legs">Długość nóg</label><output id="o-legs" for="legs"></output></span>
             <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="legs" data-step="-1" aria-label="Krótsze nogi">−</button>
             <input id="legs" type="range" min="0.9" max="1.1" step="0.01"><button class="btn alt mala krok" type="button" data-k="legs" data-step="1" aria-label="Dłuższe nogi">+</button></div></div>
+          <p class="male podpowiedz">Dotknij dwa razy wartość, żeby ją przywrócić.</p>
         </div>
 
         <div id="tryb-wymiary" role="tabpanel" aria-labelledby="tab-wymiary" hidden>
@@ -275,6 +252,7 @@ details p{margin:0 0 10px}
       </section>
     </aside>
  </div>
+</div>
 </div>
 <div class="toast" id="status" role="status" aria-live="polite"></div>
 
@@ -625,6 +603,12 @@ details p{margin:0 0 10px}
 
   /* ---------- SVG ---------- */
   function isLineup() { return st.zestaw !== '1'; }
+  var VIEW_PL = { front: 'przód', back: 'tył', side: 'bok' };
+  function stanTekst() {
+    var co = st.zestaw === '3w' ? 'przód, bok i tył' : st.zestaw === '1' ? VIEW_PL[st.view]
+      : (st.zestaw === '3' ? '3 sylwetki, ' : '5 sylwetek, ') + VIEW_PL[st.view];
+    return fmt('heads', st.heads) + ', ' + co + ', A4 ' + (isLineup() ? 'poziomo' : 'pionowo');
+  }
   function opts(forExport) {
     return {
       view: st.view, heads: st.heads, shoulders: st.shoulders, waist: st.waist, hips: st.hips, legs: st.legs, stroke: st.stroke,
@@ -662,6 +646,9 @@ details p{margin:0 0 10px}
   function render() {
     paper.innerHTML = svgText(false).replace(/ width="(210|297)mm" height="(297|210)mm"/, '');
     paper.classList.toggle('poziomo', isLineup());
+    $('stage').classList.toggle('poziomo', isLineup());
+    $('pasekStan').textContent = stanTekst();
+    zwykleNapisy();
     SLIDERS.forEach(function (k) {
       var r = $(k); r.value = st[k]; fill(r);
       $('o-' + k).textContent = fmt(k, st[k]);
@@ -703,7 +690,7 @@ details p{margin:0 0 10px}
     favs.forEach(function (f, i) {
       var nm = f.name.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
       h += '<span class="ulub"><button class="btn alt mala" type="button" data-fav="' + i + '" aria-pressed="' + samePreset(f, true) + '">' + nm + '</button>' +
-        '<button class="usun" type="button" data-usun="' + i + '" aria-label="Usuń ulubione ' + nm + '">×</button></span>';
+        '<button class="btn alt mala kwadrat usun" type="button" data-usun="' + i + '" aria-label="Usuń ulubione ' + nm + '"></button></span>';
     });
     if (presetBox.innerHTML !== h) presetBox.innerHTML = h;
   }
@@ -943,78 +930,54 @@ details p{margin:0 0 10px}
     return makePng().then(function (b) { if (exportKey() === k) cache = { key: k, blob: b }; return b; });
   }
 
-  function download(blob, name) {
-    // pobranie też trafia do Teczki (jak wysłanie arkuszem), bez punktów
-    if (window.Aplikacje && Aplikacje.zapiszDoTeczki) Aplikacje.zapiszDoTeczki(blob, name);
-    var url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-  }
+  /* ---------- wysyłka (pasek i menu „Więcej formatów”) ---------- */
+  // Safari otwiera arkusz udostępniania tylko w tym samym dotknięciu co gotowy plik. PNG i PSD robią się zawczasu
+  // (PNG po każdej zmianie, PSD po otwarciu menu). Gdy pliku jeszcze nie ma, pierwsze dotknięcie go przygotowuje,
+  // a z arkuszem drugie („Wyślij gotowy …”) wysyła; bez arkusza (komputer) plik pobiera się od razu.
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  var canShare = false;
-  try { canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] })); } catch (e) {}
   function busy(btn, p) {
     btn.setAttribute('aria-busy', 'true');
     return p.catch(function (e) { toast((e && e.message) || String(e), true); })
       .then(function () { btn.removeAttribute('aria-busy'); });
   }
-  function warnStandalone() {
-    if (standalone && !canShare) toast('W Pracowni otwartej z ekranu głównego pobieranie może nie działać. Jeśli pliku nie ma, otwórz stronę w Safari.', true);
-  }
-  function tloOpis() { return st.white ? 'białe tło' : 'przezroczyste tło'; }
-
-  $('svg').addEventListener('click', function () {
-    var n = fileName('svg');
-    download(new Blob([svgText(true)], { type: 'image/svg+xml' }), n);
-    toast('Pobrano SVG: ' + n); warnStandalone();
-  });
-  var pngBtn = $('png');
-  pngBtn.addEventListener('click', function () {
-    if (pngBtn.getAttribute('aria-busy')) return;
-    var hit = cachedPng();
-    if (!hit) toast('Przygotowuję PNG…');
-    busy(pngBtn, (hit ? Promise.resolve(hit) : getPng()).then(function (b) {
-      var n = fileName('png'); download(b, n); toast('Pobrano PNG: ' + n); warnStandalone(); showApps();
-    }));
-  });
-
-  var shareBtn = $('share');
-  if (canShare) {
-    shareBtn.hidden = false;
-  } else {
-    pngBtn.classList.remove('alt'); // bez udostępniania „Pobierz PNG” jest przyciskiem głównym
-  }
-  var appsRow = $('aplikacje');
-  function showApps() {
-    if (!(navigator.maxTouchPoints > 0) || !appsRow.children.length) return;
-    appsRow.hidden = false; $('apl-l').hidden = false;
-    Array.prototype.forEach.call(appsRow.children, function (a) { a.classList.add('mala'); a.textContent = a.textContent.replace(/^Otwórz /, ''); a.setAttribute('aria-label', 'Otwórz ' + a.textContent); });
-  }
-  function doShare(b) {
-    var n = fileName('png');
-    showApps();
-    if (window.Aplikacje && Aplikacje.wyslij) {
-      // arkusz udostępniania iOS: Procreate, Designer, Photo, Zapisz obraz; bez niego zwykłe pobranie
-      return Aplikacje.wyslij(b, n).then(function (ok) {
-        if (Aplikacje.ostatniWynik === 'anulowano') return;   // zamknięte okno udostępniania: cisza
-        toast(ok ? 'Wysłano PNG: ' + tloOpis() + ', 300 dpi.' : 'Safari nie pozwoliło udostępnić, więc plik się pobrał: ' + n);
-      });
-    }
-    var file = new File([b], n, { type: 'image/png' });
-    return navigator.share({ files: [file] }).then(function () {
-      toast('Wysłano PNG: ' + tloOpis() + ', 300 dpi.');
-    }, function (e) {
-      if (e && e.name === 'AbortError') return;      // zamknięte okno udostępniania: cisza
-      download(b, n);
-      toast('Safari nie pozwoliło udostępnić, więc plik się pobrał: ' + n);
+  function napis(btn, t) { btn.textContent = t; Aplikacje.etykiety(btn); }
+  function wyslijTeraz(blob, n, meta, co, tekst) {
+    return Aplikacje.wyslijPlik(blob, n, meta).then(function (w) {
+      if (w === 'pobrano' && standalone && !Aplikacje.mozeWyslac()) {
+        toast('W Pracowni otwartej z ekranu głównego pobieranie może nie działać. Jeśli pliku nie ma, otwórz stronę w Safari.', true);
+        return;
+      }
+      var t = tekst ? tekst(w, n) : Aplikacje.komunikat(w, co);
+      if (t) toast(t);                                         // po anulowaniu arkusza: cisza
     });
   }
-  shareBtn.addEventListener('click', function () {
-    if (shareBtn.getAttribute('aria-busy')) return;
-    var hit = cachedPng();
-    if (hit) { busy(shareBtn, doShare(hit)); return; } // od razu w geście (Safari pilnuje aktywacji)
-    toast('Przygotowuję PNG…');
-    busy(shareBtn, getPng().then(doShare));
+  var czeka = [];                                              // przyciski w stanie „Wyślij gotowy …”
+  function zwykleNapisy() { czeka.forEach(function (x) { napis(x.btn, x.t); }); czeka = []; }
+  function przyciskPliku(btn, o) {
+    btn.addEventListener('click', function () {
+      if (btn.getAttribute('aria-busy')) return;
+      var hit = o.gotowy();
+      if (hit) { zwykleNapisy(); busy(btn, o.wyslij(hit)); return; }   // synchronicznie w dotknięciu
+      toast(o.przygotowuje);
+      busy(btn, o.zrob().then(function (b) {
+        if (!Aplikacje.mozeWyslac()) return o.wyslij(b);
+        napis(btn, o.tGotowy); czeka.push({ btn: btn, t: o.t });
+        if (o.menu) o.menu.open = true;
+        btn.focus();
+        toast('Plik gotowy. Dotknij „' + o.tGotowy + '”.');
+      }));
+    });
+  }
+  function meta(co) { return { opis: co + ', ' + stanTekst() }; }
+
+  var pngBtn = $('png');
+  function wyslijPng(b) { return wyslijTeraz(b, fileName('png'), meta('PNG'), 'PNG'); }
+  przyciskPliku(pngBtn, { gotowy: cachedPng, zrob: getPng, wyslij: wyslijPng,
+    t: 'Wyślij PNG', tGotowy: 'Wyślij gotowy PNG', przygotowuje: 'Przygotowuję PNG…' });
+
+  var svgBtn = $('svg');
+  svgBtn.addEventListener('click', function () {
+    busy(svgBtn, wyslijTeraz(new Blob([svgText(true)], { type: 'image/svg+xml' }), fileName('svg'), meta('SVG'), 'SVG'));
   });
 
   // Kopiuj do schowka (Procreate: Czynności, Dodaj, Wklej)
@@ -1028,7 +991,17 @@ details p{margin:0 0 10px}
       var p = item ? navigator.clipboard.write([item]) : getPng().then(function (b) { return navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); });
       busy(copyBtn, p.then(function () {
         toast('Skopiowano PNG. W Procreate: Czynności, Dodaj, Wklej.');
-      }, function () { throw new Error('Nie udało się skopiować. Użyj „Pobierz PNG”.'); }));
+      }, function () { throw new Error('Nie udało się skopiować. Użyj „Wyślij PNG”.'); }));
+    });
+  }
+
+  // „Otwórz Procreate” i inne aplikacje: na urządzeniu dotykowym, w menu przed objaśnieniem
+  if (navigator.maxTouchPoints > 0 && Aplikacje.LISTA) {
+    var menuOpis = $('menu-opis');
+    ['procreate', 'designer', 'photo'].forEach(function (id) {
+      var a = Aplikacje.LISTA[id]; if (!a) return;
+      var l = document.createElement('a'); l.href = a.url; l.textContent = 'Otwórz ' + a.nazwa;
+      menuOpis.parentNode.insertBefore(l, menuOpis);
     });
   }
 
@@ -1093,24 +1066,32 @@ details p{margin:0 0 10px}
       return blob;
     });
   }
-  var psdBtn = $('psd');
+  var psdBtn = $('psd'), menuPliki = $('menu-pliki'), psdTrwa = null;
+  function psdGotowy() { return psdCache && psdCache.key === psdKey() ? psdCache.blob : null; }
+  function getPsd() {
+    var k = psdKey();
+    if (psdTrwa && psdTrwa.k === k) return psdTrwa.p;
+    var p = new Promise(function (r) { setTimeout(r, 30); }).then(makePsd).then(function (b) {
+      if (psdKey() === k) psdCache = { key: k, blob: b };
+      return b;
+    });
+    psdTrwa = { k: k, p: p };
+    p.catch(function () {}).then(function () { if (psdTrwa && psdTrwa.p === p) psdTrwa = null; });
+    return p;
+  }
   function wyslijPsd(b) {
-    var n = psdNazwa();
-    var p = window.Aplikacje && Aplikacje.wyslij ? Aplikacje.wyslij(b, n, { opis: 'PSD do Procreate' }) : Promise.resolve((download(b, n), false));
-    return p.then(function (ok) {
-      toast(ok ? 'Wysłano PSD. W Procreate: Galeria, Importuj, ' + n + '. Rysuj na warstwie Ubranie.'
-        : 'Pobrano PSD: ' + n + '. W Procreate: Galeria, Importuj.');
+    return wyslijTeraz(b, psdNazwa(), { opis: 'PSD do Procreate, ' + stanTekst() }, 'PSD', function (w) {
+      if (w === 'udostepniono') return 'Wysłano PSD. W Procreate rysuj na warstwie Ubranie.';
+      if (w === 'pobrano') return Aplikacje.komunikat(w, 'PSD') + ' W Procreate: Galeria, Importuj.';
+      return '';
     });
   }
-  psdBtn.addEventListener('click', function () {
-    if (psdBtn.getAttribute('aria-busy')) return;
-    var k = psdKey();
-    if (psdCache && psdCache.key === k) { busy(psdBtn, wyslijPsd(psdCache.blob)); return; }
-    toast('Przygotowuję PSD z warstwami…');
-    busy(psdBtn, new Promise(function (r) { setTimeout(r, 30); }).then(makePsd).then(function (b) {
-      if (psdKey() === k) psdCache = { key: k, blob: b };
-      return wyslijPsd(b);
-    }));
+  przyciskPliku(psdBtn, { gotowy: psdGotowy, zrob: getPsd, wyslij: wyslijPsd, menu: menuPliki,
+    t: 'Wyślij PSD do Procreate', tGotowy: 'Wyślij gotowy PSD do Procreate', przygotowuje: 'Przygotowuję PSD z warstwami…' });
+  // PSD robi się dłużej: start po otwarciu menu, żeby dotknięcie „Wyślij PSD” trafiło na gotowy plik
+  menuPliki.addEventListener('toggle', function () {
+    if (!menuPliki.open || psdGotowy()) return;
+    setTimeout(function () { if (menuPliki.open) getPsd().catch(function () {}); }, 200);
   });
   window.__psdTest = { makePsd: makePsd, psdNazwa: psdNazwa };
 
@@ -1123,12 +1104,27 @@ details p{margin:0 0 10px}
     var views = { '1': 'front', '2': 'back', '3': 'side' };
     if (views[key] && st.zestaw !== '3w') { st.view = views[key]; render(); e.preventDefault(); }
     else if (key === 'g') { st.grid = !st.grid; render(); e.preventDefault(); }
-    else if (key === 's') { (canShare ? shareBtn : pngBtn).click(); e.preventDefault(); }
+    else if (key === 's') { pngBtn.click(); e.preventDefault(); }
   });
 
+  /* ---------- wysokość ekranu: kartka i panele kończą się nad dolną krawędzią (pasek i notka nad nimi) ---------- */
+  var appEl = $('app');
+  function zmierzGore() {
+    var t = appEl.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.body).paddingTop) || 0);
+    document.documentElement.style.setProperty('--nad', Math.round(t) + 'px');
+  }
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(zmierzGore);
+    ro.observe(document.querySelector('header.pasek'));
+    var nt = document.querySelector('.wstep[data-wstep]'); if (nt) ro.observe(nt);
+  }
+  window.addEventListener('resize', zmierzGore);
+
   render();
+  zmierzGore();
 })();
 </script>
+<script src="arkusz.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>
