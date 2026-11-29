@@ -389,13 +389,17 @@
   }
 
   /* ---------------- wysyłanie ---------------- */
+  // Link pobierania dostaje kopię pliku z typem application/octet-stream: Safari na iPadzie otwiera PDF
+  // z prawdziwym typem w tej samej karcie (strona narzędzia znika), a octet-stream pobiera pod nazwą z download.
+  // Adres bloba żyje 60 s: po 4 s karta wracająca z innej aplikacji pokazywała „WebKitBlobResource”.
+  // Arkusz udostępniania (navigator.share) nadal dostaje plik z oryginalnym typem.
   function pobierz(plikDoPobrania, nazwaPliku) {
-    const url = URL.createObjectURL(plikDoPobrania);
+    const url = URL.createObjectURL(new Blob([plikDoPobrania], { type: "application/octet-stream" }));
     const link = Object.assign(document.createElement("a"), { href: url, download: nazwaPliku });
     document.body.appendChild(link);
     link.click();
     link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   // Arkusz udostępniania musi ruszyć w tym samym dotknięciu (Safari), więc zapis w Teczce startuje dopiero
   // po wywołaniu share() albo kliknięciu linku pobierania i nikt na niego nie czeka.
