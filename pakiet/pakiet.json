@@ -220,9 +220,9 @@
   "sha256": "85189b5721f021f3290710fe0206d4a4698a7099968840e333c9112a57920c3e",
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "psd-figura-bazowa",
@@ -363,15 +363,15 @@
   "id": "planer",
   "grupa": "planer",
   "nazwa": "Planer pracowni",
-  "opis": "130 stron bez dat na cały rok: miesiące, tygodnie, kolekcja, zakupy, szkice. Z linkami.",
+  "opis": "130 stron bez dat na cały rok: miesiące, tygodnie, kolekcja, zakupy, szkice. Ze spisem, zakładkami i linkami.",
   "plik": "pakiet/planer/planer-pracowni.pdf",
-  "rozmiar": 1776795,
+  "rozmiar": 1802014,
   "typ": "application/pdf",
-  "sha256": "7749a3b827910d4d0f255012308a3417e37736a5db3819092b2e41c9d8d5246d",
-  "wersja": 1,
-  "zmiany": "Pierwsza wersja.",
+  "sha256": "13264345d721a1e438c04c75d7f3df87a2e3aa93a4e94b776318e38b1df30260",
+  "wersja": 2,
+  "zmiany": "Dodane zakładki (spis treści w Goodnotes): okładka, miesiące, tygodnie i każdy dział. Wygląd stron i linki bez zmian.",
   "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
+  "wskazowka": "W oknie dotknij Goodnotes i wybierz import jako nowy notes (Import as New Document). Zakładki są pod ikoną spisu treści (Outline).",
   "instrukcja": "pdf-goodnotes"
  },
  {
@@ -385,9 +385,9 @@
   "sha256": "c6f8da942cbf5cf32d8116939e9f7a7cc2ea985015300389a661e1e6dc82c8ca",
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "plansza-kolekcja",
@@ -400,9 +400,9 @@
   "sha256": "7675b707b5741deef6826a5138d11054b1b083078a14e6c82936b81215f701fb",
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "plansza-moodboard",
@@ -415,9 +415,9 @@
   "sha256": "9fb6228791b784ca1b23b446e243b6c4415789c69661e90833a06dd10f332cad",
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "plansza-projekt",
@@ -430,9 +430,9 @@
   "sha256": "94d01b8fd114d68aa841ea2e31aa6babc8c8b50af9bdf035e8bafd43c7a9592e",
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "trendy-pdf",
@@ -490,9 +490,9 @@
   "sha256": "152bb4a07a0497fe72b13bc5fcbc5c4a0d5a7884aa29a902af1bb0547179c58f",
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "tkaniny-tekstury",
@@ -535,9 +535,9 @@
   "sha256": "f780a7a81623a69586e76d22aff9454c4c703e38569dac80125c25546b30cb7c",
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "ilustracja-arkusze",
@@ -565,9 +565,9 @@
   "sha256": "b38450a3ed9b58639bd57cdf356b80e0e17d0deabc7bee036f24f37dbe089147",
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "slownik",
@@ -580,9 +580,9 @@
   "sha256": "47bf9c329d58d15c0180e4a3d8c8f5ea63c5e10370fb84893cd62c44e6c56dd7",
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "tkaniny-sciaga",
@@ -595,9 +595,9 @@
   "sha256": "96aca6e8e17513e2084180239c8bb20492a23134f822fd14ddbe4e9587429844",
   "wersja": 2,
   "zmiany": "Poprawione nazwy splotów i tkanin, zalecenia szycia i opisy rozciągliwości.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "szwy-sciaga",
@@ -610,9 +610,9 @@
   "sha256": "4645848ea959751d8550c7adbf9b9d592059811b238242ccfdeb19e39f886815",
   "wersja": 2,
   "zmiany": "Poprawione nazwy szwów, rada o transporcie różnicowym i kilka przekrojów.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "przeliczniki",
@@ -625,9 +625,9 @@
   "sha256": "142db7073366a6c2f18b99ef35da2b3550ee4c80792e01ca7b895caf24ddbabd",
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "historia-sylwetki",
@@ -640,9 +640,9 @@
   "sha256": "31e2818666582c33b4ed32b06102183e0ffa2cfceef8f02a69f030666ba06e11",
   "wersja": 2,
   "zmiany": "Poprawione nazwy strojów historycznych, podpisy zdjęć i zdjęcie do lat 80.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "projektanci",
@@ -655,9 +655,9 @@
   "sha256": "5c137fa2308d9ef8affaa2693e8c6f90d0800afafa3828ffde200c876b6e6be4",
   "wersja": 2,
   "zmiany": "Poprawione opisy Halstona, Prady, Fortuny'ego i Grabowskiej oraz zdanie o prawach autorskich.",
-  "gdzie": "Goodnotes",
-  "wskazowka": "W oknie stuknij Goodnotes i wybierz Import as New Document (nowy dokument).",
-  "instrukcja": "pdf-goodnotes"
+  "gdzie": "Pliki",
+  "wskazowka": "W oknie dotknij Zachowaj w Plikach albo Książki. PDF otworzysz potem w aplikacji Pliki albo Książki.",
+  "instrukcja": "pdf-czytanie"
  },
  {
   "id": "tapeta-projektowanie-blokada",
