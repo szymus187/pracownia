@@ -138,7 +138,7 @@
         </div>
         <p class="male" style="margin:var(--o-2) 0 0">Materiały wpiszą się same:</p>
         <ul class="mat" id="materialy"></ul>
-        <p class="male" style="margin:var(--o-2) 0 0">Kartę wyślesz z menu Więcej formatów: PDF A4 z rysunkiem przodu i tyłu, opisanymi detalami, punktami pomiaru oznaczonymi literami, tabelą do wpisania wymiarów i listą materiałów.</p>
+        <p class="male" style="margin:var(--o-2) 0 0">Kartę wyślesz z menu Więcej formatów: PDF A4 z rysunkiem przodu i tyłu, opisanymi detalami, punktami pomiaru oznaczonymi literami, tabelą wymiarów z tolerancją i rozmiarami XS–XL do wpisania i listą materiałów.</p>
       </details>
       <details class="blok grupa" id="b-zapisane">
         <summary>Zapisane rysunki<span class="ile" id="ile-zapisane"></span></summary>
@@ -372,25 +372,27 @@
     zawin(b, 'Opis: ' + R.opis(o) + '.', 8.5, SZ).slice(0, 2).forEach((l, i) => b.tekst(l, M, y + i * 11, 8.5, {kolor: CIEMNY}));
     const sc = R.scena(o, {widok: 'oba', warstwy: WARSTWY_KARTY});
     // dół karty: tabela punktów pomiaru i materiały; ich wysokość wyznacza, ile miejsca zostaje na rysunek
-    const pomy = sc.pomiary, rhR = 15, tw = Math.round(SZ * 0.58), mx = M + tw + 16, mw = SZ - tw - 16;
+    const pomy = sc.pomiary, rhR = 15, tw = Math.round(SZ * 0.66), mx = M + tw + 16, mw = SZ - tw - 16;
     const mat = R.materialy(o).map((m) => zawin(b, m.n + (m.i ? ', ' + m.i : '') + (m.n === 'Tkanina zasadnicza' && k.tkanina ? ': ' + k.tkanina : ''), 8, mw - 10));
     const matH = mat.reduce((a, ls) => a + ls.length * 10 + 4, 4);
     const ry = y + 2 * 11 + 2, ty = Math.max(ry + 330, PT_H - 46 - Math.max((pomy.length + 1) * rhR, matH));
     const rama = {x: M, y: ry, w: SZ, h: ty - 26 - ry};
     b.prost(rama.x, rama.y, rama.w, rama.h, {grubosc: 0.6, kolor: LINIA});
     rysujPlan(b, planRysunku(b, sc, rama), AKC);
-    // tabela punktów pomiaru: litera z rysunku, opis, wymiar do wpisania
-    const kx = [0, 34, tw - 70, tw], jasny = Kolor.rgb(Kolor.plotno().jasny).map((c) => 1 - (1 - c / 255) * 0.5);
-    b.tekst('Tabela wymiarów', M, ty - 6, 10, {gruby: true, kolor: CIEMNY});
+    // tabela wymiarów: litera punktu z rysunku, opis, tolerancja i rozmiary XS–XL do wpisania (puste komórki)
+    const kol = ['Punkt', 'Opis', 'Tol. ±', 'XS', 'S', 'M', 'L', 'XL'], kx = [0, 30, tw - 162];
+    for (let i = 0; i < 6; i++) kx.push(tw - 130 + i * 26);
+    const jasny = Kolor.rgb(Kolor.plotno().jasny).map((c) => 1 - (1 - c / 255) * 0.5);
+    b.tekst('Tabela wymiarów (cm)', M, ty - 6, 10, {gruby: true, kolor: CIEMNY});
     const wys = Math.min(pomy.length + 1, Math.floor((PT_H - 44 - ty) / rhR));
     b.prost(M, ty, tw, rhR, {grubosc: 0, wypelnienie: jasny});
     for (let r = 0; r <= wys; r++) b.linia(M, ty + r * rhR, M + tw, ty + r * rhR, r === 0 || r === 1 || r === wys ? 0.8 : 0.4, LINIA);
     kx.forEach((x) => b.linia(M + x, ty, M + x, ty + wys * rhR, 0.4, LINIA));
-    ['Punkt', 'Opis', 'Wymiar (cm)'].forEach((n, i) => b.tekst(n, M + (i === 1 ? kx[1] + 5 : (kx[i] + kx[i + 1]) / 2), ty + 10.5, 7.5, {gruby: true, wyrownaj: i === 1 ? 'lewo' : 'srodek', kolor: CIEMNY}));
+    kol.forEach((n, i) => b.tekst(n, M + (i === 1 ? kx[1] + 5 : (kx[i] + kx[i + 1]) / 2), ty + 10.5, 7.5, {gruby: true, wyrownaj: i === 1 ? 'lewo' : 'srodek', kolor: CIEMNY}));
     pomy.slice(0, wys - 1).forEach((p, i) => {
       const yy = ty + (i + 1) * rhR + 10.5;
       b.tekst(p.lit, M + kx[1] / 2, yy, 8, {gruby: true, wyrownaj: 'srodek', kolor: AKC});
-      b.tekst(przytnijTekst(b, p.n, 8, kx[2] - kx[1] - 10), M + kx[1] + 5, yy, 8, {kolor: CIEMNY});
+      b.tekst(przytnijTekst(b, p.n, 7.5, kx[2] - kx[1] - 9), M + kx[1] + 5, yy, 7.5, {kolor: CIEMNY});
     });
     // materiały
     b.tekst('Materiały i dodatki', mx, ty - 6, 10, {gruby: true, kolor: CIEMNY});
@@ -408,12 +410,12 @@
 
   // rysunek na karcie: przód i tył obok siebie w jednej skali, każdy na środku swojej połowy ramki. Sprawdza kilka skal
   // i bierze najlepszą: duży rysunek, wszystkie objaśnienia na miejscu, krótkie linie odniesienia, które mało biegną po rysunku
-  // (gdy objaśnienia się nie mieszczą, rysunek maleje najwyżej do 68%, a jeśli i to nie wystarczy, odpadają najmniej ważne).
+  // (gdy objaśnienia się nie mieszczą, rysunek maleje najwyżej do 88%, czyli nigdy poniżej dawnej karty, a jeśli i to nie wystarczy, odpadają najmniej ważne).
   function planRysunku(b, sc, rama) {
     let naj = null;
-    for (const f of [1, 0.93, 0.86, 0.8, 0.74, 0.68]) {
+    for (const f of [1, 0.94, 0.88]) {
       const p = rozmiesc(b, sc, rama, f);
-      p.wynik = p.obj.reduce((a, e) => a + 60 * e.waga - e.koszt, 0) - (1 - f) * 1000;
+      p.wynik = p.obj.reduce((a, e) => a + 60 * e.waga - e.koszt, 0) - (1 - f) * 1600;
       if (!naj || p.wynik > naj.wynik) naj = p;
     }
     return naj;

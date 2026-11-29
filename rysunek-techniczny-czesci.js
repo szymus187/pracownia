@@ -690,9 +690,11 @@
   // waga mówi, co zostaje, gdy na karcie brakuje miejsca (zapięcie 10 … zaszewki 3). Tylko cechy, które rysunek naprawdę ma.
   Widok.prototype.obj = function (t, kotwy, waga) { this.ob.push({t: t, kotwy: kotwy, waga: waga || 5}); };
   function obie(p) { return [p, lus(p)]; }
-  // długość z rysunku w cm: poniżej 1 cm co 0,1, wyżej co 0,5
-  function cmL(px) { var v = px * CM_NA_PX; return String(v < 1 ? Math.round(v * 10) / 10 : Math.round(v * 2) / 2).replace('.', ','); }
-  function cm(px) { return cmL(px) + '\u00a0cm'; } // twarda spacja: liczba nie odrywa się od jednostki przy zawijaniu
+  // liczby w objaśnieniach tylko z tego, co użytkowniczka ustawia: liczba guzików lub nap (pole Liczba, 0 = sama),
+  // długość zamka na całą długość przodu (wynika z wybranej długości i dekoltu). Stałe rysunku (odstęp stębnówki,
+  // wysokość mankietu, wymiary kieszeni) to nie specyfikacja, więc takie objaśnienie jest bez liczby.
+  function tekstZapiecia(zap, o) { return (zap.typ === 'napy' ? 'Napy' : 'Guziki') + (o.guziki ? ' ×' + (zap.typ === 'napy' ? zap.napy : zap.guziki) : ''); }
+  function dlZamka(zap) { return zap.zDlugosci ? ' ' + zap.zamek + '\u00a0cm' : ''; } // twarda spacja: liczba nie odrywa się od jednostki
   function guzikMm(g) { var o = g.o; return o.baza === 'zakiet' ? 'ok. 20 mm' : o.baza === 'koszula' ? 'ok. 11 mm' : g.gora ? 'ok. 12 mm' : 'ok. 15 mm'; }
   function rekawG(g) { if (g.rk === undefined) g.rk = rekaw(g); return g.rk; } // rękaw liczony raz na geometrię (rysunek i punkty pomiaru)
   // część z obrysem; linie: [{k, pk|sc}] w układzie bezwzględnym
@@ -739,7 +741,7 @@
         // zamek: z przodu w topie, koszuli i żakiecie na całej długości; w sukience i z tyłu do bioder
         var calosc = msc === 'przod' && o.baza !== 'sukienka';
         var koniecZ = calosc ? y1 - 12 : o.baza === 'sukienka' ? TALIA + 200 : Math.min(y1 - 40, y0 + 420);
-        r.zy0 = y0; r.zy1 = koniecZ; r.zamek = dlugoscZamka(koniecZ - y0); r.rozdzielczy = calosc;
+        r.zy0 = y0; r.zy1 = koniecZ; r.zamek = dlugoscZamka(koniecZ - y0); r.rozdzielczy = calosc; r.zDlugosci = calosc;
       }
     } else {
       r.y0 = PAS_G;
@@ -776,15 +778,14 @@
       if (przod && rk.szewPrzod) lr.push({k: 'szew', pk: rk.szewPrzod});
       if (!przod && rk.szewTyl) lr.push({k: 'szew', pk: rk.szewTyl});
       W.para(2, rk.sc, lr);
-      if (!przod && !rk.hC && o.rekawRodzaj !== 'biskupi') W.obj('Dół rękawa: stębnówka ' + cm(16), obie(od(rk.E, mn(rk.d, 16))), 5);
+      if (!przod && !rk.hC && o.rekawRodzaj !== 'biskupi') W.obj('Dół rękawa: stębnówka', obie(od(rk.E, mn(rk.d, 16))), 5);
       if (rk.mankiet) {
         var mm = W.para(3, rk.mankiet.sc, rk.mankiet.linie);
         if (przod) rk.mankiet.guziki.forEach(function (b) { mm[0].guziki.push(b); mm[1].guziki.push({c: lus(b.c), r: b.r}); });
-        if (przod) W.obj(({koszulowy: 'Mankiet ', sciagacz: 'Ściągacz ', podwiniecie: 'Podwinięcie ', falbanka: 'Falbanka '})[o.mankiet] + cm(rk.hC) +
-          (o.mankiet === 'koszulowy' ? ', guzik' : o.mankiet === 'podwiniecie' ? ', stębnówka' : ''), obie(dod(rk.E, mn(rk.d, rk.hC / 2))), 8);
+        if (przod) W.obj(({koszulowy: 'Mankiet, guzik', sciagacz: 'Ściągacz', podwiniecie: 'Podwinięcie, stębnówka', falbanka: 'Falbanka'})[o.mankiet], obie(dod(rk.E, mn(rk.d, rk.hC / 2))), 8);
       }
       if (!przod && rk.guziki.length) W.czesc(4, new Sc(), []).guziki = rk.guziki.concat(rk.guziki.map(function (b) { return {c: lus(b.c), r: b.r}; }));
-      if (!przod && rk.guziki.length) W.obj('Rozporek rękawa, guziki ×' + rk.guziki.length, obie(rk.guziki[1].c), 4);
+      if (!przod && rk.guziki.length) W.obj('Rozporek rękawa, guziki', obie(rk.guziki[1].c), 4);
     }
     // 3. korpus
     var szyja = przod ? dek.przod : dek.tyl;
@@ -801,15 +802,15 @@
       oba(L, {k: 'steb', pk: przytnijDoPrawej(przedluz(odsun(lin, 25, P(0, 1000)), 60, 14))});
       // szew łączenia lamówki w szpicu serka
       if (o.dekolt === 'serek' && przod && lamSz.length) L.push({k: 'szew', pk: [P(0, dek.cf + 1), P(0, lamSz[0][1])]});
-      if (przod && lamSz.length > 2) W.obj('Lamówka dekoltu ' + cm(18), obie(lamSz[Math.floor(lamSz.length * 0.6)]), 7);
+      if (przod && lamSz.length > 2) W.obj('Lamówka dekoltu', obie(lamSz[Math.floor(lamSz.length * 0.6)]), 7);
     }
     // pacha bez rękawa
     if (!rk) oba(L, {k: 'steb', pk: przedluz(odsun(splaszcz(new Sc(g.S).C(g.c1, g.c2, g.U), 4)[0], 13, P(0, 1000)), 14)});
-    if (!rk && przod) W.obj('Pacha: stębnówka ' + cm(13), obie(bez3(g.S, g.c1, g.c2, g.U, 0.6)), 4);
+    if (!rk && przod) W.obj('Pacha: stębnówka', obie(bez3(g.S, g.c1, g.c2, g.U, 0.6)), 4);
     // rąbek
     if (!g.hR && !(g.zak && przod)) oba(L, {k: 'steb', pk: przytnijDoPrawej(przedluz(odsun(hemPk, 16, P(0, 900)), 14, 0))});
     if (g.zak && przod && !g.hR) oba(L, {k: 'steb', pk: przedluz(odsun(hemPk.slice(0, Math.max(2, hemPk.length - 6)), 16, P(0, 900)), 14, 0)});
-    if (!g.hR && przod) W.obj('Rąbek: stębnówka ' + cm(16), obie(dod(probki(hemPk, 11)[4], [0, -16])), 6);
+    if (!g.hR && przod) W.obj('Rąbek: stębnówka', obie(dod(probki(hemPk, 11)[4], [0, -16])), 6);
     // odcięcie w talii
     var odc = o.baza === 'sukienka' && D('odciecie');
     if (odc) oba(L, {k: 'szew', pk: [P(wT + 14, TALIA), P(0, TALIA)]});
@@ -852,15 +853,15 @@
         karczY = Math.min(g.U[1] - 60, 820);
         oba(L, {k: 'szew', sc: new Sc(P(g.w(g.U[1]) + 60, karczY - 14)).Q(P(160, karczY + 2), P(0, karczY + 4))});
         oba(L, {k: 'steb', sc: new Sc(P(g.w(g.U[1]) + 60, karczY - 7)).Q(P(160, karczY + 9), P(0, karczY + 11))});
-        W.obj('Karczek, stębnówka ' + cm(7), obie(P(150, karczY + 3)), 4);
+        W.obj('Karczek, stębnówka', obie(P(150, karczY + 3)), 4);
       }
     }
     // plisy: w sukience na spódnicy, w topie i koszuli zakładki
     if (D('plisy')) {
-      if (o.baza === 'sukienka') { plisySpodnicy(L, g, TALIA); if (przod) W.obj('Fałdy przeszyte na ' + cm(150), obie(P(3 / 7 * g.w(TALIA + 90) + 6, TALIA + 90)), 5); }
+      if (o.baza === 'sukienka') { plisySpodnicy(L, g, TALIA); if (przod) W.obj('Fałdy przeszyte', obie(P(3 / 7 * g.w(TALIA + 90) + 6, TALIA + 90)), 5); }
       else if (przod && o.baza !== 'zakiet') {
         [34, 48, 62].forEach(function (x) { oba(L, {k: 'steb', pk: [P(x, dek.cf - 20), P(x, Math.min(dek.cf + 230, g.hemDol - 60))]}); });
-        W.obj('Zakładki ×3', obie(P(48, Math.min(dek.cf + 110, g.hemDol - 120))), 4);
+        W.obj('Zakładki', obie(P(48, Math.min(dek.cf + 110, g.hemDol - 120))), 4);
       } else if (!przod) {
         var yp = karczY ? karczY + 4 : 760;
         [-24, 24].forEach(function (x) { L.push({k: 'szew', pk: [P(x, yp - 6), P(x, Math.min(yp + 230, g.hemDol - 40))]}); });
@@ -924,7 +925,7 @@
       else oba(Ls, {k: 'falda', pk: [lerp(gp, dp, 0.42), lerp(gp, dp, 0.97)]});
     }
     W.czesc(12, sym(pol), Ls);
-    if (przod) W.obj('Falbana ' + cm(hR), obie(dod(rowne[Math.round(n * 0.4)], [0, hR * 0.55])), 6);
+    if (przod) W.obj('Falbana', obie(dod(rowne[Math.round(n * 0.4)], [0, hR * 0.55])), 6);
   }
 
   function kolnierz(W, g, przod) {
@@ -950,7 +951,7 @@
       oba(L2, {k: 'steb', pk: przytnijDoPrawej(przedluz(odsun(splaszcz(gor, 3)[0], 7, P(0, 760)), 0, 10))});
       if (przod && o.zapiecie !== 'brak' && o.miejsce === 'przod') L2.push({k: 'szew', pk: [P(0, 660), P(0, 730)]});
       W.czesc(20, sym(pol2), L2);
-      if (przod) { var gs = splaszcz(gor, 3)[0]; W.obj('Stójka, stębnówka ' + cm(7), obie(dod(gs[Math.floor(gs.length / 2)], [0, 12])), 7); }
+      if (przod) { var gs = splaszcz(gor, 3)[0]; W.obj('Stójka, stębnówka', obie(dod(gs[Math.floor(gs.length / 2)], [0, 12])), 7); }
     } else if (t === 'koszulowy') {
       if (przod) {
         var st = kopia(dek.przod).L(P(67, 654)).Q(P(34, 638), P(0, 638));
@@ -958,7 +959,7 @@
         var lisc = new Sc(P(12, 709)).L(P(82, 760)).L(P(98, 684)).Q(P(88, 662), P(68, 655)).Q(P(48, 692), P(12, 709)).Z();
         W.para(21, lisc, [{k: 'steb', pk: przedluz(odsun([P(12, 709), P(82, 760), P(98, 684)], 7, P(70, 700)), 12)}]);
         W.czesc(22, new Sc(), []).guziki = [{c: P(0, 684), r: 6}];
-        W.obj('Kołnierz ze stójką, stębnówka ' + cm(7), obie(P(64, 716)), 7);
+        W.obj('Kołnierz ze stójką, stębnówka', obie(P(64, 716)), 7);
       } else {
         var brzeg = new Sc(P(0, 724)).C(P(45, 724), P(88, 713), P(100, 690));
         var opad = kopia(brzeg).L(P(76, 650)).Q(P(40, 640), P(0, 640));
@@ -971,7 +972,7 @@
         : new Sc(P(67, 661)).L(P(112, 673)).C(P(150, 688), P(148, 754), P(102, 768)).C(P(55, 780), P(10, 776), P(3, 742));
       var lb = (przod ? new Sc(P(3, 720)).C(P(36, 718), P(64, 700), P(67, 661)) : new Sc(P(3, 742)).L(P(3, 686)).C(P(33, 684), P(62, 676), P(67, 661))).dolacz(zew).Z();
       W.para(21, lb, [{k: 'steb', pk: przedluz(odsun(splaszcz(zew, 3)[0], 7, P(60, 720)), 10)}]);
-      if (przod) W.obj('Kołnierz bebe, stębnówka ' + cm(7), obie(P(88, 735)), 7);
+      if (przod) W.obj('Kołnierz bebe, stębnówka', obie(P(88, 735)), 7);
     } else if (t === 'klapy') {
       if (przod) {
         var pas = new Sc(P(0, 684.5)).Q(P(26.7, 684.5), P(50.1, 674.5)).L(P(63.5, 654.5)).Q(P(33.4, 661.1), P(0, 661.1));
@@ -980,7 +981,7 @@
         W.para(21, kol, [{k: 'steb', pk: przedluz(odsun(splaszcz(new Sc(P(100.3, 804.9)).L(P(127, 778.1)).Q(P(118, 727), P(100.3, 677.9)), 3)[0], 8, P(80, 740)), 8)}]);
         var klapa = lamana([P(3.3, 1119), P(140.4, 824.9), P(100.3, 804.9), P(66.8, 764.8)]).Z();
         W.para(22, klapa, [{k: 'steb', pk: przedluz(odsun([P(3.3, 1119), P(140.4, 824.9), P(100.3, 804.9)], 9, P(90, 860)), 8)}]);
-        W.obj('Klapy, stębnówka ' + cm(9), obie(P(88, 870)), 7);
+        W.obj('Klapy, stębnówka', obie(P(88, 870)), 7);
       } else {
         // kołnierz z tyłu: ok. 4,5 cm od załamania do brzegu, brzeg schodzi do szwu ramienia
         var brzegK = new Sc(P(0, 704)).C(P(52, 704), P(92, 697), P(100.3, 677.9));
@@ -1010,7 +1011,7 @@
           {k: 'steb', pk: [P(x0 + 7, y0 + 18), P(x1 - 7, y0 + 18)]},
           {k: 'steb', pk: [P(x0 + 7, y0 + 18), P(x0 + 7, y0 + 93), P((x0 + x1) / 2, y0 + 107), P(x1 - 7, y0 + 93), P(x1 - 7, y0 + 18)]}
         ], 'detale');
-        W.obj('Kieszeń piersiowa ' + cmL(x1 - x0) + '\u00a0×\u00a0' + cm(114), [P((x0 + x1) / 2, y0 + 60)], 5);
+        W.obj('Kieszeń piersiowa nakładana', [P((x0 + x1) / 2, y0 + 60)], 5);
       }
     }
     var yK = Math.min(hem - 70, g.zak ? 1500 : 1470);
@@ -1022,7 +1023,7 @@
       var sc = new Sc(P(a, top)).L(P(b, top)).L(P(b, top + h - 16)).Q(P(b, top + h), P(b - 16, top + h)).L(P(a + 16, top + h)).Q(P(a, top + h), P(a, top + h - 16)).Z();
       W.para(61, sc, [{k: 'steb', pk: [P(a + 7, top + 18), P(b - 7, top + 18)]},
         {k: 'steb', pk: [P(a + 7, top + 18), P(a + 7, top + h - 14), P(a + 16, top + h - 7), P(b - 16, top + h - 7), P(b - 7, top + h - 14), P(b - 7, top + 18)]}], 'detale');
-      W.obj('Kieszenie nakładane ' + cmL(b - a) + '\u00a0×\u00a0' + cm(h), obie(P((a + b) / 2, top + h / 2)), 5);
+      W.obj('Kieszenie nakładane', obie(P((a + b) / 2, top + h / 2)), 5);
     }
     if (K('patki') && mozna) {
       // kieszeń z patką jak w żakiecie: wąska wypustka i pod nią patka z zaokrąglonymi dolnymi rogami, ok. 12 cm szerokości
@@ -1031,7 +1032,7 @@
       W.para(60, lamana([P(a2 - 3, yP - 9), P(b2 + 3, yP - 9), P(b2 + 3, yP + 2), P(a2 - 3, yP + 2)]).Z(), [], 'detale');
       W.para(61, new Sc(P(a2, yP)).L(P(b2, yP)).L(P(b2, yP + hP - rP)).Q(P(b2, yP + hP), P(b2 - rP, yP + hP)).L(P(a2 + rP, yP + hP)).Q(P(a2, yP + hP), P(a2, yP + hP - rP)).Z(),
         [{k: 'steb', pk: [P(a2 + 7, yP + 8), P(a2 + 7, yP + hP - rP), P(a2 + rP + 1, yP + hP - 7), P(b2 - rP - 1, yP + hP - 7), P(b2 - 7, yP + hP - rP), P(b2 - 7, yP + 8)]}], 'detale');
-      W.obj('Kieszenie z patką ' + cm(b2 - a2), obie(P((a2 + b2) / 2, yP + hP / 2)), 5);
+      W.obj('Kieszenie z patką', obie(P((a2 + b2) / 2, yP + hP / 2)), 5);
     }
     if (K('ciete') && mozna) {
       var yc = Math.min(hem - 150, 1320), wc = g.w(yc + 60);
@@ -1052,15 +1053,15 @@
     if (zap.typ === 'brak' || (zap.miejsce === 'przod') !== przod) return;
     if (zap.pozycje && (zap.typ === 'guziki' || zap.typ === 'napy')) {
       W.czesc(70, new Sc(), [], 'detale').guziki = zap.pozycje.map(function (y) { return {c: P(0, y), r: zap.typ === 'napy' ? 9 : g.zak ? 8.7 : 7.4, napa: zap.typ === 'napy'}; });
-      W.obj((zap.typ === 'napy' ? 'Napy ×' + zap.napy : 'Guziki ×' + zap.guziki + ', ' + guzikMm(g)) + (zap.listwa ? ', listwa ' + cm(36) : ''),
+      W.obj(tekstZapiecia(zap, g.o) + (zap.listwa ? ', listwa' : ''),
         [P(0, zap.pozycje[Math.min(1, zap.pozycje.length - 1)])], 10);
     }
     if (zap.typ === 'zamek-widoczny' && zap.zy1) {
       zamekWidoczny(W, zap.zy0, zap.zy1);
-      W.obj((zap.rozdzielczy ? 'Zamek rozdzielczy ' : 'Zamek widoczny ') + zap.zamek + '\u00a0cm', [P(0, (zap.zy0 + zap.zy1) / 2)], 10);
+      W.obj((zap.rozdzielczy ? 'Zamek rozdzielczy' : 'Zamek widoczny') + dlZamka(zap), [P(0, (zap.zy0 + zap.zy1) / 2)], 10);
     }
     if (zap.typ === 'zamek-kryty' && zap.zy1 && !zap.rozporek) {
-      W.obj('Zamek kryty ' + zap.zamek + '\u00a0cm', [P(0, (zap.zy0 + zap.zy1) / 2)], 10);
+      W.obj('Zamek kryty' + dlZamka(zap), [P(0, (zap.zy0 + zap.zy1) / 2)], 10);
       W.czesc(70, new Sc(P(-3, zap.zy0 + 3)).L(P(3, zap.zy0 + 3)).L(P(3, zap.zy0 + 22)).Q(P(0, zap.zy0 + 26), P(-3, zap.zy0 + 22)).Z(), [], 'detale');
     }
   }
@@ -1071,7 +1072,7 @@
     oba(L, {k: 'detalSteb', pk: [P(g.w(y0 + 7) + 8, y0 + 7), P(0, y0 + 7)]});
     oba(L, {k: 'detalSteb', pk: [P(g.w(y1 - 7) + 8, y1 - 7), P(0, y1 - 7)]});
     W.czesc(80, sym(pol), L, 'detale');
-    if (przod) { klamra(W, y0 - 7, y1 - y0 + 14); W.obj('Pasek ' + cm(y1 - y0) + ', klamra', obie(P(g.w(y0) * 0.62, (y0 + y1) / 2)), 5); }
+    if (przod) { klamra(W, y0 - 7, y1 - y0 + 14); W.obj('Pasek, klamra', obie(P(g.w(y0) * 0.62, (y0 + y1) / 2)), 5); }
   }
   function klamra(W, t, h) {
     var w = 54;
@@ -1088,12 +1089,12 @@
       korpus = sym(new Sc(P(0, PAS_D)).L(P(204, PAS_D)).dolacz(g.bok).dolacz(r));
       hemPk = splaszcz(r, 4)[0];
       if (!g.hR) oba(L, {k: 'steb', pk: przytnijDoPrawej(przedluz(odsun(hemPk, 16, P(0, 1600)), 14, 0))});
-      if (!g.hR && przod) W.obj('Rąbek: stębnówka ' + cm(16), obie(dod(probki(hemPk, 11)[4], [0, -16])), 6);
+      if (!g.hR && przod) W.obj('Rąbek: stębnówka', obie(dod(probki(hemPk, 11)[4], [0, -16])), 6);
       var rozc = o.dol === 'olowkowa' && !przod && g.hemDol > 1900 && !g.hR;
       if ((!przod || (zap.typ === 'zamek-kryty' && zap.miejsce === 'przod')) && !(zap.typ === 'zamek-widoczny' && !przod && zap.miejsce === 'tyl')) {
         L.push({k: 'szew', pk: [P(0, PAS_D - 4), P(0, rozc ? g.hemDol - 120 : g.hemDol + 20)]});
       }
-      if (D('plisy')) { plisySpodnicy(L, g, PAS_D); if (przod) W.obj('Fałdy przeszyte na ' + cm(150), obie(P(3 / 7 * g.w(PAS_D + 90) + 6, PAS_D + 90)), 5); }
+      if (D('plisy')) { plisySpodnicy(L, g, PAS_D); if (przod) W.obj('Fałdy przeszyte', obie(P(3 / 7 * g.w(PAS_D + 90) + 6, PAS_D + 90)), 5); }
       if (D('ksiezniczki')) {
         var pk = []; for (var y = PAS_D - 6; y < g.hemDol + 40; y += 24) pk.push(P(0.5 * g.w(Math.min(Math.max(y, PAS_D), g.hemBok)), y));
         pk.push(P(0.5 * g.w(g.hemBok), g.hemDol + 40)); oba(L, {k: 'szew', pk: pk});
@@ -1103,19 +1104,19 @@
       if (D('karczek')) {
         oba(L, {k: 'szew', sc: new Sc(P(g.w(1330) + 10, 1330)).Q(P(140, 1312), P(0, 1310))});
         oba(L, {k: 'steb', sc: new Sc(P(g.w(1337) + 10, 1337)).Q(P(140, 1319), P(0, 1317))});
-        if (przod) W.obj('Karczek, stębnówka ' + cm(7), obie(P(150, 1316)), 4);
+        if (przod) W.obj('Karczek, stębnówka', obie(P(150, 1316)), 4);
       }
     } else {
       korpus = sym(new Sc(P(0, PAS_D)).L(P(204, PAS_D)).dolacz(g.bok).L(g.nogaW).dolacz(g.wnetrze));
       hemPk = [g.nogaZ, g.nogaW];
       if (!g.hR) oba(L, {k: 'steb', pk: przedluz([od(g.nogaZ, [0, 18]), od(g.nogaW, [0, 18])], 12)});
-      if (!g.hR && przod) W.obj('Rąbek: stębnówka ' + cm(18), obie(od(lerp(g.nogaZ, g.nogaW, 0.5), [0, 18])), 6);
+      if (!g.hR && przod) W.obj('Rąbek: stębnówka', obie(od(lerp(g.nogaZ, g.nogaW, 0.5), [0, 18])), 6);
       L.push({k: 'szew', pk: [P(0, PAS_D - 4), P(0, KROK + 4)]});
       if (przod && zap.rozporek) L.push({k: 'steb', sc: new Sc(P(42, PAS_D - 4)).L(P(42, 1462)).Q(P(42, 1508), P(-4, 1530))});
-      if (D('plisy') && przod) { oba(L, {k: 'szew', pk: [P(96, PAS_D - 4), P(100, PAS_D + 120)]}); oba(L, {k: 'szew', pk: [P(128, PAS_D - 4), P(131, PAS_D + 95)]}); W.obj('Zakładki ×2', obie(P(113, PAS_D + 55)), 4); }
+      if (D('plisy') && przod) { oba(L, {k: 'szew', pk: [P(96, PAS_D - 4), P(100, PAS_D + 120)]}); oba(L, {k: 'szew', pk: [P(128, PAS_D - 4), P(131, PAS_D + 95)]}); W.obj('Zakładki', obie(P(113, PAS_D + 55)), 4); }
       if (D('zaszewki') && !przod) { oba(L, {k: 'szew', pk: [P(110, D('karczek') ? 1300 : PAS_D - 4), P(112, 1360)]}); W.obj('Zaszewki', obie(P(111, 1335)), 3); }
       if (D('zaszewki') && przod && !D('plisy')) oba(L, {k: 'szew', pk: [P(110, PAS_D - 4), P(111, 1310)]});
-      if (D('karczek') && !przod) { oba(L, {k: 'szew', pk: [P(g.w(1296) + 10, 1294), P(0, 1342)]}); oba(L, {k: 'steb', pk: [P(g.w(1303) + 10, 1301), P(0, 1349)]}); W.obj('Karczek, stębnówka ' + cm(7), obie(P((g.w(1296) + 10) / 2, 1319)), 4); }
+      if (D('karczek') && !przod) { oba(L, {k: 'szew', pk: [P(g.w(1296) + 10, 1294), P(0, 1342)]}); oba(L, {k: 'steb', pk: [P(g.w(1303) + 10, 1301), P(0, 1349)]}); W.obj('Karczek, stębnówka', obie(P((g.w(1296) + 10) / 2, 1319)), 4); }
       // kant nogawki
       // kant nogawki przez całą nogawkę: od zakładki, spod zaszewki albo spod kieszeni do środka dołu
       if (o.nogawka !== 'szerokie' && g.hemDol > 1900) {
@@ -1127,7 +1128,7 @@
     if (przod && K('ciete')) {
       oba(L, {k: 'szew', sc: new Sc(P(138, PAS_D - 4)).Q(P(168, 1300), P(g.w(1352) + 14, 1352))});
       oba(L, {k: 'steb', sc: new Sc(P(127, PAS_D - 4)).Q(P(158, 1312), P(g.w(1366) + 14, 1366))});
-      W.obj('Kieszenie cięte, stębnówka ' + cm(11), obie(P((138 + 2 * 168 + g.w(1352) + 14) / 4, (PAS_D - 4 + 2 * 1300 + 1352) / 4)), 5);
+      W.obj('Kieszenie cięte, stębnówka', obie(P((138 + 2 * 168 + g.w(1352) + 14) / 4, (PAS_D - 4 + 2 * 1300 + 1352) / 4)), 5);
     }
     W.czesc(10, korpus, L);
     // pasek (pas) spódnicy lub spodni
@@ -1137,11 +1138,11 @@
     oba(Lp, {k: 'steb', pk: [P(210, PAS_D - 7), P(0, PAS_D - 7)]});
     if ((zap.typ === 'zamek-kryty' && zap.miejsce === (przod ? 'przod' : 'tyl') && !zap.rozporek) || (przod && zap.rozporek)) Lp.push({k: 'szew', pk: [P(0, PAS_G - 6), P(0, PAS_D + 6)]});
     W.czesc(11, pas, Lp);
-    if (przod && !D('pasek')) W.obj('Pasek ' + cm(PAS_D - PAS_G) + ', stębnówka ' + cm(7), obie(P(130, (PAS_G + PAS_D) / 2)), 6);
+    if (przod && !D('pasek')) W.obj('Pasek, stębnówka', obie(P(130, (PAS_G + PAS_D) / 2)), 6);
     // rozcięcie z tyłu spódnicy ołówkowej
     if (o.baza === 'spodnica' && o.dol === 'olowkowa' && !przod && g.hemDol > 1900 && !g.hR) {
       var t = g.hemDol - 136;
-      W.obj('Rozcięcie ' + cm(136), [P(10, t + 75)], 6);
+      W.obj('Rozcięcie', [P(10, t + 75)], 6);
       W.czesc(13, lamana([P(0, t), P(20, t + 17), P(20, g.hemDol), P(0, g.hemDol)]).Z(), [{k: 'steb', pk: [P(20, t + 17), P(0, t + 34)]}, {k: 'steb', pk: [P(20, g.hemDol - 16), P(-14, g.hemDol - 16)]}]);
     }
     // falbana
@@ -1153,7 +1154,7 @@
         var fsc = new Sc(a); fal.forEach(function (p) { fsc.L(p); }); fsc.L(b).Z();
         var lf = []; for (var u = 1; u < nf; u++) { var gp = lerp(a, b, u / nf), dp = fal[u * 6]; lf.push({k: 'falda', pk: [od(gp, [0, 4]), lerp(gp, dp, 0.9)]}); }
         W.para(12, fsc, lf);
-        if (przod) W.obj('Falbana ' + cm(g.hR), obie(dod(lerp(a, b, 0.5), [0, g.hR / 2])), 6);
+        if (przod) W.obj('Falbana', obie(dod(lerp(a, b, 0.5), [0, g.hR / 2])), 6);
       } else falbana(W, g, hemPk, przod);
     }
     // kieszenie
@@ -1168,12 +1169,12 @@
         var t2 = 1300, h2 = 130, a2 = 70, b2 = Math.min(g.w(1360) - 34, 200);
         W.para(61, new Sc(P(a2, t2)).L(P(b2, t2)).L(P(b2, t2 + h2 - 16)).Q(P(b2, t2 + h2), P(b2 - 16, t2 + h2)).L(P(a2 + 16, t2 + h2)).Q(P(a2, t2 + h2), P(a2, t2 + h2 - 16)).Z(),
           [{k: 'steb', pk: [P(a2 + 7, t2 + 18), P(b2 - 7, t2 + 18)]}], 'detale');
-        W.obj('Kieszenie nakładane ' + cmL(b2 - a2) + '\u00a0×\u00a0' + cm(h2), obie(P((a2 + b2) / 2, t2 + h2 / 2)), 5);
+        W.obj('Kieszenie nakładane', obie(P((a2 + b2) / 2, t2 + h2 / 2)), 5);
       }
     }
     if (!przod && (K('tylne') || K('patki'))) {
       var yT = 1300, x0 = 62, x1 = 194;
-      W.obj(K('tylne') ? 'Kieszenie tylne ' + cmL(x1 - x0) + '\u00a0×\u00a0' + cm(172) + (K('patki') ? ', patka' : '') : 'Patki kieszeni, guzik', obie(P((x0 + x1) / 2, yT + (K('tylne') ? 90 : 28))), 5);
+      W.obj(K('tylne') ? 'Kieszenie tylne' + (K('patki') ? ' z patką' : '') : 'Patki kieszeni, guzik', obie(P((x0 + x1) / 2, yT + (K('tylne') ? 90 : 28))), 5);
       if (K('patki')) {
         W.para(61, lamana([P(x0, yT), P(x1, yT), P(x1, yT + 8), P(x0, yT + 8)]).Z(), [], 'detale');
         W.para(62, lamana([P(x0 + 2, yT + 8), P(x1 - 2, yT + 8), P(x1 - 2, yT + 44), P((x0 + x1) / 2, yT + 56), P(x0 + 2, yT + 44)]).Z(),
@@ -1190,7 +1191,7 @@
     if (przod && K('patki') && !(o.baza === 'spodnie' && K('ciete'))) {
       var yP = 1290, a3 = 80, b3 = 196;
       W.para(61, lamana([P(a3, yP), P(b3, yP), P(b3, yP + 50), P(a3, yP + 50)]).Z(), [{k: 'steb', pk: [P(a3 + 7, yP + 43), P(b3 - 7, yP + 43)]}], 'detale');
-      W.obj('Kieszenie z patką ' + cm(b3 - a3), obie(P((a3 + b3) / 2, yP + 25)), 5);
+      W.obj('Kieszenie z patką', obie(P((a3 + b3) / 2, yP + 25)), 5);
     }
     // pasek ze szlufkami
     if (D('pasek')) {
@@ -1204,24 +1205,24 @@
         if (x === 0) W.czesc(81, s, [], 'detale'); else W.para(81, s, [], 'detale');
       });
       if (przod) klamra(W, PAS_G - 7, PAS_D - PAS_G + 14);
-      if (przod) W.obj('Pasek ' + cm(PAS_D - PAS_G) + ' ze szlufkami, klamra', obie(P(130, (PAS_G + PAS_D) / 2)), 6);
+      if (przod) W.obj('Pasek ze szlufkami, klamra', obie(P(130, (PAS_G + PAS_D) / 2)), 6);
     }
     // zapięcie
     if (przod && zap.rozporek) {
-      W.obj('Rozporek, ' + (zap.zamek ? 'zamek ' + zap.zamek + '\u00a0cm' : 'guziki ×' + zap.guziki), [P(42, 1390)], 10);
+      W.obj('Rozporek, ' + (zap.zamek ? 'zamek' : 'guziki'), [P(42, 1390)], 10);
       if (!D('pasek')) W.czesc(70, new Sc(), [], 'detale').guziki = [{c: P(0, (PAS_G + PAS_D) / 2), r: 7}];
     } else if ((zap.miejsce === 'przod') === przod && zap.typ !== 'brak') {
       var dolL = o.baza === 'spodnie' ? 1560 : g.hemDol - 3;
       if (zap.listwa) {
-        W.obj((zap.typ === 'napy' ? 'Napy ×' + zap.napy : 'Guziki ×' + zap.guziki + ', ' + guzikMm(g)) + ', listwa ' + cm(30), [P(0, zap.pozycje[Math.min(1, zap.pozycje.length - 1)])], 10);
+        W.obj(tekstZapiecia(zap, g.o) + ', listwa', [P(0, zap.pozycje[Math.min(1, zap.pozycje.length - 1)])], 10);
         W.czesc(65, new Sc(), [{k: 'szew', pk: [P(16, PAS_D), P(16, dolL)]}, {k: 'steb', pk: [P(-14, PAS_D), P(-14, dolL)]}], 'detale');
         W.czesc(70, new Sc(), [], 'detale').guziki = zap.pozycje.filter(function (y) { return !(D('pasek') && y < PAS_D + 4); }).map(function (y) { return {c: P(0, y), r: zap.typ === 'napy' ? 9 : 7, napa: zap.typ === 'napy'}; });
       } else if (zap.typ === 'zamek-widoczny') {
         zamekWidoczny(W, PAS_G, zap.zy1 || PAS_G + 230);
-        W.obj('Zamek widoczny ' + zap.zamek + '\u00a0cm', [P(0, PAS_G + 120)], 10);
+        W.obj('Zamek widoczny' + dlZamka(zap), [P(0, PAS_G + 120)], 10);
       } else if (zap.typ === 'zamek-kryty') {
         W.czesc(70, new Sc(), [{k: 'detalLinia', pk: [P(-9, zap.zy1), P(9, zap.zy1)]}], 'detale');
-        W.obj('Zamek kryty ' + zap.zamek + '\u00a0cm', [P(0, (zap.zy0 + zap.zy1) / 2)], 10);
+        W.obj('Zamek kryty' + dlZamka(zap), [P(0, (zap.zy0 + zap.zy1) / 2)], 10);
       }
     }
     return W;
