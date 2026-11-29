@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Harmonie kolorów</title>
-<meta name="description" content="Wybierz kolor bazowy i zobacz harmonie, proporcje 60/30/10 na stroju i kontrast tekstu. Eksport do Procreate, Affinity i PNG.">
+<title>Kolory</title>
+<meta name="description" content="Harmonie od koloru bazowego, proporcje 60/30/10 na stroju, czytelność napisu i paleta ze zdjęcia. Wysyłka do Procreate, Affinity i PNG.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
@@ -15,169 +15,324 @@
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <style>
-.baza{display:grid;grid-template-columns:96px 1fr;gap:var(--o-4);align-items:center;margin-bottom:var(--o-4)}
-.baza-probka{width:96px;height:96px;border-radius:var(--r-m);border:1px solid var(--nitka);box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
-.baza-nazwa{font:500 var(--t-l)/1.2 var(--bezszeryf);margin:0 0 4px}
-.baza-dane{font-size:var(--t-xs);color:var(--atrament-2);font-variant-numeric:tabular-nums;line-height:1.5}
-.wybor{display:grid;grid-template-columns:56px 1fr auto;gap:var(--o-2);align-items:end}
-.wybor input[type=text]{font-variant-numeric:tabular-nums;text-transform:uppercase}
-.chipy{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:var(--o-3)}
-.chip{aspect-ratio:1;min-height:var(--dotyk);border-radius:var(--r-s);border:1px solid color-mix(in srgb,var(--atrament) 14%,transparent);cursor:pointer;padding:0;
-  transition:transform var(--ruch-szybki) var(--krzywa)}
-.chip:active{transform:scale(.92)}
-.chip[aria-pressed="true"]{box-shadow:0 0 0 2px var(--papier),0 0 0 4px var(--fuksja)}
-.seg.zawin{display:flex;border-radius:var(--r-m)}
-.seg.zawin button{flex:0 1 auto}
-.card+.card{margin-top:var(--o-5)}
-.prawa>.card+.card,.lewa>.card+.card{margin-top:var(--o-5)}
-.harm-opis{color:var(--atrament-2);font-size:var(--t-s);margin:var(--o-3) 0 var(--o-4);max-width:60ch}
+/* Tylko układ Kolorów. Kolory, kroje i komponenty: pracownia.css (DESIGN.md). */
+[hidden]{display:none!important}
+
+/* zakładki: w pasku od 1000 px (skrypt przenosi .tabs), niżej pod paskiem */
+header.pasek .tabs{flex:none;flex-wrap:nowrap;align-self:center;margin:0;border-bottom:0}
+header.pasek .tabs button{min-height:var(--dotyk)}
+#zakladki:not(header #zakladki){margin-bottom:var(--o-4)}
+@media (max-width:1179px){header.pasek .menu .dl{display:none}}
+.szczegoly{margin:var(--o-3) 0 0}
+.szczegoly>summary{display:inline-flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);cursor:pointer;list-style:none;
+  font:700 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament)}
+.szczegoly>summary::-webkit-details-marker{display:none}
+.szczegoly>summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.szczegoly[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
+.szczegoly>p{margin:0 0 var(--o-2);max-width:62ch}
+
+/* ---------- Harmonie: baza | praca, w pionie baza, praca, reszta ---------- */
+.harm-uklad{grid-template-areas:"baza" "praca" "reszta"}
+.k-baza{grid-area:baza}.k-praca{grid-area:praca}.k-reszta{grid-area:reszta}
+@media (min-width:900px){.harm-uklad{grid-template-areas:"baza praca" "reszta praca";grid-template-rows:auto 1fr}}
+.k-baza h3,.k-reszta h3{margin-top:0}
+.baza{display:grid;grid-template-columns:72px minmax(0,1fr);gap:var(--o-3) var(--o-4);align-items:center}
+.baza-probka{width:72px;height:72px;border:var(--linia) solid var(--nitka-mocna)}
+.baza-nazwa{font:700 var(--t-l)/1.2 var(--bezszeryf);margin:0}
+.baza-hex{margin:2px 0 0;font-size:var(--t-s);color:var(--atrament-2);font-variant-numeric:tabular-nums}
+.wybor{grid-column:1/-1;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:var(--o-2);align-items:center}
+.wybor input[type=text]{text-transform:uppercase}
+@media (max-width:899px){
+  .baza{grid-template-columns:56px minmax(0,1fr) auto}
+  .baza-probka{width:56px;height:56px}
+  .wybor{grid-column:auto;grid-template-columns:56px 132px auto}
+}
+@media (max-width:599px){.baza{grid-template-columns:56px minmax(0,1fr)}.wybor{grid-column:1/-1;grid-template-columns:56px minmax(0,1fr) auto}}
+.k-reszta>section+section{margin-top:var(--o-5)}
+.chipy{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--o-3)}
+.chipy+.male{margin:var(--o-3) 0 0}
+
+.harm-opis{color:var(--atrament-2);font-size:var(--t-s);margin:var(--o-3) 0 0;max-width:62ch}
+#harmSeg{display:flex;margin-bottom:var(--o-3)}
 .probki{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
-.probka{display:grid;grid-template-rows:96px auto;border-radius:var(--r-m);overflow:hidden;border:1px solid var(--nitka);background:var(--biel);
+.probka{display:grid;grid-template-rows:88px auto;overflow:hidden;border:1px solid var(--nitka-mocna);background:var(--biel);
   text-align:left;padding:0;cursor:pointer;color:inherit;font:inherit}
-.probka .p-kolor{position:relative}
 .probka .p-opis{padding:8px 10px 10px;display:grid;gap:2px}
-.probka b{font:500 var(--t-s)/1.2 var(--bezszeryf)}
+.probka b{font:600 var(--t-s)/1.2 var(--bezszeryf)}
 .probka i{font-style:normal;font-size:var(--t-xs);color:var(--fuksja)}
 .probka small{font-size:var(--t-xs);color:var(--atrament-2);font-variant-numeric:tabular-nums}
-.probka:active{transform:scale(.98)}
-.mono-wiersz{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-bottom:var(--o-2)}
-.mono-wiersz button{height:64px;border:1px solid color-mix(in srgb,var(--atrament) 10%,transparent);border-radius:var(--r-s);cursor:pointer;padding:0;position:relative}
-.mono-wiersz button.baz::after{content:"";position:absolute;left:50%;bottom:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
-.mono-podpis{display:flex;justify-content:space-between;font-size:var(--t-xs);color:var(--atrament-2);margin-bottom:var(--o-4)}
-.uwaga.cicha{background:color-mix(in srgb,var(--tiul) 60%,transparent)}
+.probka:active{background:var(--tiul)}
+.mono-wiersz{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-bottom:var(--o-2)}
+.mono-wiersz button{height:64px;border:1px solid var(--nitka-mocna);cursor:pointer;padding:0;position:relative}
+.mono-wiersz button.baz::after{content:"";position:absolute;left:50%;bottom:6px;width:8px;height:8px;margin-left:-4px;background:#fff;outline:1px solid #141414}
+.mono-podpis{display:flex;justify-content:space-between;gap:var(--o-2);font-size:var(--t-xs);color:var(--atrament-2);margin-bottom:var(--o-4)}
+.uwaga.cicha{margin-top:0}
+.k-praca>section{margin-top:var(--o-5)}
+.k-praca h3{margin-top:0}
 /* 60/30/10 */
-.proporcje{display:grid;gap:var(--o-4);grid-template-columns:1fr 1fr}
+.prop-ster{display:flex;flex-wrap:wrap;gap:var(--o-2) var(--o-3);align-items:center;margin:var(--o-2) 0 0}
+.prop-ster .pole{min-width:170px}
+.proporcje{display:grid;gap:var(--o-4);grid-template-columns:1fr 1fr;margin-top:var(--o-4)}
 .proporcje figure{margin:0;display:grid;justify-items:center;gap:var(--o-2)}
-.proporcje svg{width:100%;height:auto;max-height:460px;background:#fff;border:1px solid var(--nitka);border-radius:var(--r-m);padding:var(--o-3)} /* podgląd na bieli: prawdziwe kolory */
+.proporcje svg{width:100%;height:auto;max-height:440px;background:#fff;border:1px solid var(--nitka);padding:var(--o-3)} /* podgląd na bieli: prawdziwe kolory */
 .proporcje figcaption{font-size:var(--t-xs);color:var(--atrament-2)}
-.pasek{display:flex;height:22px;border-radius:var(--r-pill);overflow:hidden;border:1px solid var(--nitka);margin:var(--o-3) 0 var(--o-2)}
+.pasek-proporcji{display:flex;height:22px;overflow:hidden;border:1px solid var(--nitka-mocna);margin:var(--o-3) 0 var(--o-2)}
 .legenda{display:grid;gap:6px;grid-template-columns:repeat(3,1fr);font-size:var(--t-xs);color:var(--atrament-2)}
 .legenda>div{display:flex;gap:6px;align-items:flex-start;line-height:1.3}
 .legenda>div>span{display:block}
-.legenda i{flex:0 0 14px;height:14px;margin-top:2px;border-radius:4px;border:1px solid color-mix(in srgb,var(--atrament) 18%,transparent)}
-.legenda b{color:var(--atrament);font-weight:500}
-.kontur{fill:none;stroke:#2B0D1E;stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round;opacity:.7} /* rysunek na białym podglądzie */
-/* kontrast */
+.legenda i{flex:0 0 16px;height:16px;margin-top:1px;border:1px solid var(--nitka-mocna)}
+.legenda b{color:var(--atrament);font-weight:600}
+.kontur{fill:none;stroke:#141414;stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round;opacity:.7} /* rysunek na białym podglądzie */
+/* czytelność napisu */
 .kontrast{display:grid;gap:var(--o-4);grid-template-columns:1fr 1fr;align-items:start}
-.kontrast-probka{border-radius:var(--r-m);padding:var(--o-5);border:1px solid var(--nitka);min-height:150px}
-.kontrast-probka strong{display:block;font:400 var(--t-2xl)/1.05 var(--szeryf);margin-bottom:6px}
+.etyk{margin:0;font:700 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament)}
+.etyk+.chipy{margin-top:var(--o-2)}
+.chipy+.etyk{margin-top:var(--o-4)}
+.kontrast-probka{padding:var(--o-5);border:1px solid var(--nitka-mocna);min-height:150px}
+.kontrast-probka strong{display:block;font:800 var(--t-2xl)/1.05 var(--szeryf);margin-bottom:6px}
 .kontrast-probka p{margin:0;font-size:var(--t-s)}
+.kontrast .wynik{margin-top:var(--o-3)}
 .ocena{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--o-2)}
-.ocena span{font:500 var(--t-xs)/1 var(--bezszeryf);padding:6px 10px;border-radius:var(--r-pill);background:var(--tiul);color:var(--atrament)}
-.ocena span.ok{background:var(--zielen-tlo);color:var(--zielen)}
-.ocena span.nie{background:var(--tiul);color:var(--blad)}
-.chipy.male{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))}
-.chipy.male .chip{min-height:36px}
-/* zapisane */
-.zapisane{display:grid;gap:var(--o-2);margin-top:var(--o-3)}
-.zap{display:grid;grid-template-columns:1fr auto;gap:var(--o-2);align-items:center;padding:var(--o-2) var(--o-2) var(--o-2) var(--o-3);border:1px solid var(--nitka);border-radius:var(--r-m);background:var(--biel)}
-.zap-pas{display:flex;height:20px;border-radius:5px;overflow:hidden;margin-top:4px}
+@media (max-width:640px){.proporcje,.kontrast{grid-template-columns:1fr}}
+
+/* ---------- Ze zdjęcia (gość narzedzia-paleta.js): panel | wynik, w pionie wynik na górze ---------- */
+.zdj-uklad{grid-template-areas:"scena" "panel" "lista"}
+.zdj-panel{grid-area:panel}.zdj-uklad>.scena{grid-area:scena}.zdj-lista{grid-area:lista}
+@media (min-width:900px){
+  .zdj-uklad{grid-template-areas:"panel scena" "panel lista";grid-template-rows:auto 1fr}
+  .zdj-uklad>.scena{position:static;max-height:none}
+  .zdj-scena .foto{max-height:min(440px,52vh)}
+}
+@media (max-width:899px){
+  .zdj-uklad>.scena{overflow:hidden;padding-bottom:var(--o-3)}
+  .zdj-scena .foto{max-height:calc(46vh - 190px);max-height:calc(46dvh - 190px)}
+  /* bez zdjęcia w pionie pierwsza jest strefa pliku, nie drugi pusty prostokąt */
+  .zdj-scena:has(> #palImgBox > .pusto){display:none}
+}
+.zdj-panel .pola{margin-top:var(--o-4);grid-template-columns:repeat(2,minmax(0,1fr))}
+.grupa{display:grid;gap:var(--o-2);margin-top:var(--o-4)}
+.grupa>.etykieta{font:700 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament)}
+.grupa>.male{margin:0}
+.grupa>[role=group]{justify-self:start}
+.foto{display:block;width:100%;object-fit:contain;background:#fff;border:var(--linia) solid var(--roz-linia);cursor:crosshair}
+.pal-pasek{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:4px;margin-top:var(--o-3)}
+.pal-pasek button{display:grid;grid-template-rows:44px auto auto;gap:2px;padding:0 0 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pal-pasek .pp-k{border:1px solid var(--nitka-mocna)}
+.pal-pasek code{font:600 var(--t-xs)/1.2 var(--bezszeryf);font-variant-numeric:tabular-nums}
+.pal-pasek .pp-u{font-size:var(--t-xs);color:var(--atrament-2);line-height:1.2}
+.pal-pasek button:active .pp-k{outline:2px solid var(--atrament);outline-offset:1px}
+.zdj-scena .pod{margin:var(--o-2) 0 0}
+.zdj-lista h3{margin-top:0}
+.role{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:var(--o-3) 0 var(--o-5)}
+.rola{display:grid;gap:var(--o-2);align-content:start}
+.rola>button:first-child{display:grid;gap:6px;min-height:var(--dotyk);padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.rola .probka{display:block;height:64px;border:1px solid var(--nitka-mocna)}
+.rola b{font:600 var(--t-s)/1.2 var(--bezszeryf)}
+.rola code,.sw code{font:600 var(--t-s)/1.2 var(--bezszeryf);font-variant-numeric:tabular-nums}
+.lista-kolorow{display:grid;gap:0}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--o-2) var(--o-3);align-items:center;padding:var(--o-3) 0;border-bottom:1px solid var(--nitka)}
+.sw:last-child{border-bottom:0}
+.sw-glowny{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:var(--o-3);align-items:center;min-height:56px;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.sw-glowny .probka{width:56px;height:56px;border:1px solid var(--nitka-mocna)}
+.sw-glowny .nazwa{display:block;font-size:var(--t-s);line-height:1.3}
+.sw-glowny .obce{display:block;font-size:var(--t-xs);color:var(--atrament-2);line-height:1.35}
+.sw-glowny .udzial{font-size:var(--t-s);color:var(--atrament-2);font-variant-numeric:tabular-nums}
+.sw-akcje{display:flex;gap:var(--o-2);flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:620px){.sw{grid-template-columns:1fr}.sw-akcje{justify-content:flex-start}}
+.dodaj-kolor{position:relative}
+.dodaj-kolor input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+/* ---------- Zapisane ---------- */
+.zapisane{display:grid;gap:0;max-width:980px;border-top:2px solid var(--atrament)}
+.zap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--o-2) var(--o-4);align-items:center;padding:var(--o-3) 0;border-bottom:1px solid var(--nitka)}
+.zap button.wczytaj{display:grid;gap:4px;min-height:var(--dotyk);padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.zap b{font:700 var(--t-m)/1.2 var(--bezszeryf)}
+.zap small{font-size:var(--t-xs);color:var(--atrament-2)}
+.zap-pas{display:flex;height:32px;margin-top:4px;border:1px solid var(--nitka-mocna)}
 .zap-pas i{flex:1}
-.zap b{font:500 var(--t-s)/1.2 var(--bezszeryf)}
-.zap button.wczytaj{all:unset;cursor:pointer;display:block;min-height:var(--dotyk);border-radius:var(--r-s)}
-.zap button.wczytaj:focus-visible{box-shadow:var(--fokus)}
-.eksport{display:grid;gap:var(--o-2);grid-template-columns:repeat(3,1fr)}
-.eksport .btn{white-space:normal;text-align:center;line-height:1.15;padding:6px var(--o-3)}
-@media (max-width:899px){.proporcje,.kontrast{grid-template-columns:1fr 1fr}}
-@media (max-width:640px){.proporcje,.kontrast{grid-template-columns:1fr}.eksport{grid-template-columns:1fr}}
+.zap .zap-akcje{display:flex;gap:var(--o-2);flex-wrap:wrap;justify-content:flex-end;margin:0}
+.zap>.potwierdz{grid-column:1/-1;margin:0}
+@media (max-width:640px){.zap{grid-template-columns:1fr}.zap .zap-akcje{justify-content:flex-start}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="pasek">
   <a class="wroc" href="./">Pracownia</a>
-  <h1>Harmonie kolorów</h1>
+  <h1>Kolory</h1>
+  <div class="pasek-akcje" id="pasekAkcje">
+    <button class="btn mala" type="button" id="doProcreate" data-wyslij data-dla="harmonie">Wyślij paletę do Procreate</button>
+    <button class="btn mala" type="button" id="palSw" data-wyslij data-dla="ze-zdjecia" disabled hidden>Wyślij paletę do Procreate</button>
+    <details class="menu">
+      <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
+      <div class="menu-lista">
+        <button type="button" id="doAse" data-wyslij data-dla="harmonie">Wyślij paletę ASE</button>
+        <button type="button" id="doPng" data-wyslij data-dla="harmonie" disabled>Wyślij kartę PNG</button>
+        <button type="button" id="palAse" data-wyslij data-dla="ze-zdjecia" disabled hidden>Wyślij paletę ASE</button>
+        <button type="button" id="palPng" data-wyslij data-dla="ze-zdjecia" disabled hidden>Wyślij planszę PNG</button>
+        <button type="button" data-otworz="procreate">Otwórz Procreate</button>
+        <button type="button" data-otworz="designer">Otwórz Affinity Designer</button>
+        <p data-dla="harmonie">Wysyłasz kolory bieżącej harmonii. W oknie wybierz aplikację albo Zachowaj w Plikach. Plik ASE wczytasz w Affinity: panel Swatches, polecenie Import Palette…</p>
+        <p data-dla="ze-zdjecia" hidden>Wysyłasz kolory ze zdjęcia. W oknie wybierz aplikację albo Zachowaj w Plikach. Plik ASE wczytasz w Affinity: panel Swatches, polecenie Import Palette…</p>
+      </div>
+    </details>
+  </div>
 </header>
-<p class="wstep" data-wstep="kolory">Wybierz kolor bazowy, a zobaczysz pasujące zestawienia, proporcje 60/30/10 na stroju i czytelność napisów. Gotową paletę wyślesz do Procreate albo Affinity.</p>
+<p class="wstep" data-wstep="kolory">Wybierz kolor bazowy i zobacz harmonie, proporcje na stroju i czytelność napisu albo wyciągnij paletę ze zdjęcia.</p>
 
-<div class="uklad">
-<div class="lewa">
-  <section class="card" aria-labelledby="h-baza">
+<div class="tabs" id="zakladki" role="tablist" aria-label="Kolory">
+  <button type="button" role="tab" id="tab-harmonie" data-tab="harmonie" aria-controls="p-harmonie" aria-selected="true">Harmonie</button>
+  <button type="button" role="tab" id="tab-ze-zdjecia" data-tab="ze-zdjecia" aria-controls="paleta" aria-selected="false" tabindex="-1">Ze zdjęcia</button>
+  <button type="button" role="tab" id="tab-zapisane" data-tab="zapisane" aria-controls="p-zapisane" aria-selected="false" tabindex="-1">Zapisane</button>
+</div>
+
+<!-- ============ Harmonie ============ -->
+<section id="p-harmonie" role="tabpanel" aria-labelledby="tab-harmonie">
+<div class="uklad harm-uklad">
+  <section class="k-baza" aria-labelledby="h-baza">
     <h3 id="h-baza">Kolor bazowy</h3>
     <div class="baza">
       <div class="baza-probka" id="bazaProbka"></div>
       <div>
         <p class="baza-nazwa" id="bazaNazwa">fuksja</p>
-        <div class="baza-dane" id="bazaDane"></div>
+        <p class="baza-hex" id="bazaHex">#D01F7A</p>
+      </div>
+      <div class="wybor">
+        <input type="color" id="picker" value="#d01f7a" aria-label="Wybierz kolor z próbnika">
+        <label class="pole"><span class="sr">Kod HEX</span><input type="text" id="hex" value="#D01F7A" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"></label>
+        <button class="btn alt mala" id="losuj" type="button">Losuj</button>
       </div>
     </div>
-    <div class="wybor">
-      <label class="pole"><span class="sr">Próbnik</span><input type="color" id="picker" value="#d01f7a" aria-label="Wybierz kolor z próbnika"></label>
-      <label class="pole"><span>HEX</span><input type="text" id="hex" value="#D01F7A" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"></label>
-      <button class="btn alt mala" id="losuj" type="button">Losuj</button>
-    </div>
-    <h3>Z twoich palet</h3>
-    <div class="seg zawin" id="paletySeg" role="group" aria-label="Palety"></div>
-    <div class="chipy" id="paletaChipy"></div>
-    <p class="male" id="paletaOpis" style="margin-top:var(--o-3)"></p>
+    <details class="szczegoly"><summary>Szczegóły</summary><p class="male" id="bazaDane"></p></details>
   </section>
 
-  <section class="card" aria-labelledby="h-zapis">
-    <h3 id="h-zapis">Zapisz i wyślij</h3>
-    <label class="pole"><span>Nazwa palety</span><input type="text" id="nazwaPalety" maxlength="40" placeholder="np. Kolekcja jesień"></label>
-    <div class="przyciski"><button class="btn mala" id="zapisz" type="button">Zapisz paletę</button></div>
-    <div class="eksport">
-      <button class="btn alt mala" id="doProcreate" type="button">Wyślij do Procreate</button>
-      <button class="btn alt mala" id="doAse" type="button">Wyślij do Affinity</button>
-      <button class="btn alt mala" id="doPng" type="button">Pobierz kartę PNG</button>
-    </div>
-    <div class="przyciski ukryj" id="aplikacjePo" data-aplikacje="procreate,designer"></div>
-    <p class="male" style="margin-top:var(--o-3)">Wysyłasz kolory z bieżącej harmonii. W arkuszu udostępniania wybierz Procreate: paleta od razu trafi do panelu kolorów. Plik .ase wybierz w Affinity Designer albo zapisz w Plikach i wczytaj przez menu panelu <b>Swatches</b> (próbki), polecenie <b>Import Palette…</b>.</p>
-    <h3>Zapisane palety</h3>
-    <div class="zapisane" id="zapisane"></div>
-  </section>
-</div>
-
-<div class="prawa">
-  <section class="card" aria-labelledby="h-harm">
-    <h3 id="h-harm" style="margin-top:0">Harmonia</h3>
-    <div class="seg zawin" id="harmSeg" role="group" aria-label="Rodzaj harmonii"></div>
-    <p class="harm-opis" id="harmOpis"></p>
+  <div class="k-praca">
+    <h2 class="sr">Harmonia</h2>
+    <div class="seg" id="harmSeg" role="group" aria-label="Rodzaj harmonii"></div>
     <div id="harmWynik"></div>
-    <p class="male" style="margin:var(--o-3) 0 0">Stuknij próbkę, żeby skopiować HEX. Kąty liczone w OKLCH, więc kolory w harmonii mają podobną jasność odbieraną przez oko, a nie tylko podobne liczby. Koło OKLCH różni się od malarskiego koła Ittena: dopełnieniem czerwieni jest tu morska zieleń, a nie zieleń. Jeśli na zajęciach obowiązuje koło Ittena, sprawdź pary na nim.</p>
-  </section>
+    <p class="harm-opis" id="harmOpis"></p>
+    <details class="szczegoly"><summary>Szczegóły</summary>
+      <p class="male">Dotknij próbki, żeby skopiować kod. Kąty liczone są w OKLCH, więc kolory w harmonii mają podobną jasność odbieraną przez oko, a nie tylko podobne liczby. Koło OKLCH różni się od malarskiego koła Ittena: dopełnieniem czerwieni jest tu morska zieleń, a nie zieleń. Jeśli na zajęciach obowiązuje koło Ittena, sprawdź pary na nim.</p></details>
 
-  <section class="card" aria-labelledby="h-prop">
-    <h3 id="h-prop" style="margin-top:0">Proporcje 60 / 30 / 10</h3>
-    <p class="harm-opis" style="margin-bottom:var(--o-3)">Jeden kolor dominuje, drugi go wspiera, trzeci jest akcentem. Tak samo działa to w stroju: dół, góra i dodatki.</p>
-    <div class="przyciski" style="margin-top:0">
-      <div class="seg" id="dolSeg" role="radiogroup" aria-label="Dół stroju">
-        <button type="button" role="radio" aria-checked="true" data-dol="spodnica">spódnica</button>
-        <button type="button" role="radio" aria-checked="false" data-dol="spodnie">spodnie</button>
+    <section aria-labelledby="h-prop" id="proporcje">
+      <h3 id="h-prop">Proporcje 60 / 30 / 10</h3>
+      <div class="prop-ster">
+        <div class="seg" id="dolSeg" role="radiogroup" aria-label="Dół stroju">
+          <button type="button" role="radio" aria-checked="true" data-dol="spodnica">spódnica</button>
+          <button type="button" role="radio" aria-checked="false" data-dol="spodnie">spodnie</button>
+        </div>
+        <button class="btn alt mala" id="zamienRole" type="button">Zamień role</button>
+        <label class="pole"><span class="sr">Karnacja na sylwetce</span><select id="skora" aria-label="Karnacja na sylwetce"></select></label>
       </div>
-      <button class="btn alt mala" id="zamienRole" type="button">Zamień role</button>
-      <label class="pole" style="min-width:170px"><span class="sr">Karnacja na sylwetce</span>
-        <select id="skora" aria-label="Karnacja na sylwetce"></select></label>
-    </div>
-    <div class="pasek" id="pasek" aria-hidden="true"></div>
-    <div class="legenda" id="legenda"></div>
-    <div class="proporcje" style="margin-top:var(--o-4)">
-      <figure><svg id="flat" viewBox="0 0 300 380" role="img" aria-label="Strój: góra, dół i dodatki"></svg><figcaption>Rysunek techniczny</figcaption></figure>
-      <figure><svg id="croquis" viewBox="0 0 200 600" role="img" aria-label="Sylwetka w stroju"></svg><figcaption>Na sylwetce</figcaption></figure>
-    </div>
-  </section>
+      <div class="pasek-proporcji" id="pasekProporcji" aria-hidden="true"></div>
+      <div class="legenda" id="legenda"></div>
+      <div class="proporcje">
+        <figure><svg id="flat" viewBox="0 0 300 380" role="img" aria-label="Strój: góra, dół i dodatki"></svg><figcaption>Rysunek techniczny</figcaption></figure>
+        <figure><svg id="croquis" viewBox="0 0 200 600" role="img" aria-label="Sylwetka w stroju"></svg><figcaption>Na sylwetce</figcaption></figure>
+      </div>
+      <p class="harm-opis">Jeden kolor dominuje, drugi go wspiera, trzeci jest akcentem. W stroju to dół, góra i dodatki.</p>
+    </section>
 
-  <section class="card" aria-labelledby="h-kontr">
-    <h3 id="h-kontr" style="margin-top:0">Kontrast napisu</h3>
-    <p class="harm-opis" style="margin-bottom:var(--o-3)">Na metce, plakacie czy w portfolio napis musi być czytelny. Wybierz tło i kolor tekstu z bieżącej harmonii.</p>
-    <div class="kontrast">
-      <div>
-        <div class="eyebrow">Tło</div>
-        <div class="chipy male" id="kTlo"></div>
-        <div class="eyebrow" style="margin-top:var(--o-4)">Tekst</div>
-        <div class="chipy male" id="kTekst"></div>
+    <section aria-labelledby="h-kontr">
+      <h3 id="h-kontr">Czytelność napisu</h3>
+      <div class="kontrast">
+        <div>
+          <p class="etyk" id="kTloL">Tło</p>
+          <div class="chipy" id="kTlo" role="group" aria-labelledby="kTloL"></div>
+          <p class="etyk" id="kTekstL">Tekst</p>
+          <div class="chipy" id="kTekst" role="group" aria-labelledby="kTekstL"></div>
+        </div>
+        <div>
+          <div class="kontrast-probka" id="kProbka"><strong>Kolekcja dyplomowa</strong><p>Jedwab, wełna i len, szyte ręcznie w pracowni.</p></div>
+          <div class="wynik" id="kWynik">4,5 do 1</div>
+          <div class="ocena" id="kOcena"></div>
+          <p class="male" id="kRada" style="margin:var(--o-2) 0 0"></p>
+          <details class="szczegoly"><summary>Szczegóły</summary><p class="male" id="kProgi"></p></details>
+        </div>
       </div>
-      <div>
-        <div class="kontrast-probka" id="kProbka"><strong>Kolekcja dyplomowa</strong><p>Jedwab, wełna i len — szyte ręcznie w pracowni.</p></div>
-        <div class="wynik" id="kWynik" style="margin-top:var(--o-3)">4,5 : 1</div>
-        <div class="ocena" id="kOcena"></div>
-        <p class="male" id="kRada" style="margin-top:var(--o-2)"></p>
+    </section>
+  </div>
+
+  <div class="k-reszta">
+    <section aria-labelledby="h-pakiet" id="zPakietu">
+      <h3 id="h-pakiet">Z pakietu</h3>
+      <label class="pole"><span class="sr">Paleta</span><select id="paletySel" aria-labelledby="h-pakiet"></select></label>
+      <div class="chipy" id="paletaChipy"></div>
+      <p class="male" id="paletaOpis"></p>
+    </section>
+    <section aria-labelledby="h-zapis">
+      <h3 id="h-zapis">Zapisz paletę</h3>
+      <label class="pole"><span>Nazwa palety</span><input type="text" id="nazwaPalety" maxlength="40" placeholder="np. Kolekcja jesień"></label>
+      <div class="przyciski"><button class="btn alt" id="zapisz" type="button">Zapisz paletę</button></div>
+      <p class="male">Zapisane palety są w zakładce Zapisane i w Planie kolekcji. Nazwa trafia też do wysyłanych plików.</p>
+    </section>
+  </div>
+</div>
+</section>
+
+<!-- ============ Ze zdjęcia: gość narzedzia-paleta.js (te same id co w narzedzia.html) ============ -->
+<section id="paleta" role="tabpanel" aria-labelledby="tab-ze-zdjecia" hidden>
+<div class="uklad zdj-uklad">
+  <div class="zdj-panel">
+    <label class="drop" id="palDrop"><span data-napis>Dotknij, żeby wybrać zdjęcie</span><small>albo przeciągnij je tu z Plików lub Zdjęć. PNG lub JPG, zostaje na iPadzie.</small>
+      <input type="file" id="palFile" accept="image/*"></label>
+    <div class="pola">
+      <label class="pole"><span>Liczba kolorów</span>
+        <select id="palK"><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>10</option><option>12</option></select></label>
+      <label class="pole"><span>Nazwa palety</span><input type="text" id="palName" maxlength="40" placeholder="np. Jesień"></label>
+    </div>
+    <div class="grupa" id="palModeBox" hidden>
+      <span class="etykieta" id="palModeL">Sposób</span>
+      <div class="seg" id="palMode" role="group" aria-labelledby="palModeL">
+        <button type="button" data-m="ct" aria-pressed="true">Najważniejsze</button><button type="button" data-m="km" aria-pressed="false">Dokładne udziały</button>
+      </div>
+      <p class="male">Najważniejsze: kolory równo rozłożone dla oka, bez bieli tła. Dokładne udziały: ile miejsca zajmuje każdy kolor.</p>
+    </div>
+    <div class="grupa">
+      <span class="etykieta" id="palSortL">Kolejność</span>
+      <div class="seg" id="palSort" role="group" aria-labelledby="palSortL">
+        <button type="button" data-s="pct" aria-pressed="true">Udział</button><button type="button" data-s="L" aria-pressed="false">Jasność</button><button type="button" data-s="h" aria-pressed="false">Odcień</button>
       </div>
     </div>
-  </section>
+    <div class="grupa">
+      <span class="etykieta" id="palBgL">Tło planszy PNG</span>
+      <div class="seg" id="palBg" role="group" aria-labelledby="palBgL"></div>
+      <input type="color" id="palBgOwn" value="#FFFFFF" aria-label="Własny kolor tła planszy" hidden>
+    </div>
+    <div class="przyciski">
+      <button class="btn alt mala" id="palZapisz" type="button" disabled>Zapisz paletę</button>
+      <button class="btn alt mala" id="palCopyAll" type="button" disabled>Kopiuj kody</button>
+      <button class="btn cichy mala" id="palCss" type="button" disabled>Kopiuj jako CSS</button>
+    </div>
+  </div>
+  <div class="scena zdj-scena">
+    <div id="palImgBox"><div class="pusto"><strong>Tu pojawi się paleta</strong>Najpierw wybierz zdjęcie.</div></div>
+    <div class="pal-pasek" id="palPasek" hidden></div>
+    <p class="male pod" id="palImgInfo" hidden>Dotknij zdjęcia, żeby dodać kolor spod palca. Dotknij próbki, żeby skopiować kod.</p>
+  </div>
+  <div class="zdj-lista">
+    <div id="palRoleBox" hidden>
+      <h3>Role kolorów</h3>
+      <div class="role" id="palRoles"></div>
+    </div>
+    <div id="palListBox" hidden>
+      <h3 id="palListH">Kolory</h3>
+      <p class="male" id="palInfo"></p>
+      <div class="lista-kolorow" id="palList"></div>
+      <div class="przyciski">
+        <label class="btn alt mala dodaj-kolor">Dodaj własny kolor<input type="color" id="palAdd" value="#E8B4BC"></label>
+      </div>
+    </div>
+  </div>
 </div>
-</div>
-<footer><span>Pracownia, harmonie kolorów</span><span>Nazwy kolorów pochodzą z własnej listy około 150 polskich nazw.</span></footer>
+</section>
+
+<!-- ============ Zapisane ============ -->
+<section id="p-zapisane" role="tabpanel" aria-labelledby="tab-zapisane" hidden>
+  <div class="zapisane" id="zapisaneLista"></div>
+</section>
+
+<footer><span>Pracownia, kolory</span><span>Nazwy kolorów pochodzą z własnej listy około 150 polskich nazw.</span></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -185,7 +340,11 @@
 <script src="swatches.js"></script>
 <script src="stan.js"></script>
 <script src="aplikacje.js"></script>
-<script src="arkusz.js"></script>
+<script src="vendor/color-thief-3.5.0/color-thief.global.js"></script>
+<script src="wklej.js"></script>
+<script src="narzedzia-wspolne.js"></script>
+<script src="narzedzia-paleta.js"></script>
+<script>if (window.NZ) NZ.start({tylko: 'paleta', narzedzie: 'kolory', wznow: 'kolory.html#ze-zdjecia'});</script>
 <script>
 'use strict';
 const K = window.KoloryNazwy;
@@ -203,12 +362,12 @@ const PALETY = [
 const SKORA = PALETY.find(p => p.id === 'kolory-skory').kolory.slice(0, 16);
 
 const HARMONIE = [
-  {id:'dop', nazwa:'Dopełniające', katy:[0,180], opis:'Kolor i jego przeciwieństwo na kole barw. Najmocniejszy kontrast — dopełniający kolor najlepiej działa jako akcent 10%.'},
-  {id:'roz', nazwa:'Rozszczepione', pelna:'Rozszczepione dopełniające', katy:[0,150,210], opis:'Zamiast przeciwieństwa — jego dwaj sąsiedzi. Kontrast jest wyraźny, ale łagodniejszy niż przy kolorach dopełniających.'},
+  {id:'dop', nazwa:'Dopełniające', katy:[0,180], opis:'Kolor i jego przeciwieństwo na kole barw. Najmocniejszy kontrast: dopełniający kolor najlepiej działa jako akcent 10%.'},
+  {id:'roz', nazwa:'Rozszczepione', pelna:'Rozszczepione dopełniające', katy:[0,150,210], opis:'Zamiast przeciwieństwa jego dwaj sąsiedzi. Kontrast jest wyraźny, ale łagodniejszy niż przy kolorach dopełniających.'},
   {id:'ana', nazwa:'Analogiczne', katy:[-30,0,30], opis:'Sąsiedzi na kole barw. Spokojne, naturalne zestawienia, jak jesienne liście albo odcienie morza.'},
-  {id:'tri', nazwa:'Triada', katy:[0,120,240], opis:'Trzy kolory co 120°. Żywe i zrównoważone — niech jeden dominuje, a dwa pozostałe go wspierają.'},
+  {id:'tri', nazwa:'Triada', katy:[0,120,240], opis:'Trzy kolory co 120°. Żywe i zrównoważone: niech jeden dominuje, a dwa pozostałe go wspierają.'},
   {id:'tet', nazwa:'Tetrada', katy:[0,90,180,270], opis:'Cztery kolory co 90°. Najwięcej możliwości i najtrudniej o porządek: wybierz jeden kolor główny, resztę daj w małych ilościach.'},
-  {id:'mono', nazwa:'Monochromatyczna', katy:[0], opis:'Jeden kolor w różnej jasności: rozbielenia (ang. tints) i przyciemnienia. Elegancko i bezpiecznie — zróżnicuj za to faktury tkanin.'}
+  {id:'mono', nazwa:'Monochromatyczna', krotka:'Mono', katy:[0], opis:'Monochromatyczna: jeden kolor w różnej jasności, rozbielenia (ang. tints) i przyciemnienia. Elegancko i bezpiecznie, zróżnicuj za to faktury tkanin.'}
 ];
 
 /* ---------- stan ---------- */
@@ -230,11 +389,12 @@ if (zParam && K.hexNaRgb(zParam)) stan.baza = norm(zParam);
 
 function norm(h){ const r = K.hexNaRgb(h); return r ? K.rgbNaHex(r) : null; }
 const zapiszStan = () => pisz(LS_STAN, stan);
+const harmoniaZ = id => HARMONIE.find(h => h.id === id);
 
 /* ---------- matematyka koloru ---------- */
 function harmonia(hex, id){
   const [L, C, H] = K.hexNaOklch(hex);
-  const h = HARMONIE.find(x => x.id === id);
+  const h = harmoniaZ(id);
   if (id === 'mono') return mono(hex).kolory;
   return h.katy.map(d => d === 0 ? hex : K.oklchNaHex(L, C, (H + d + 360) % 360));
 }
@@ -256,7 +416,6 @@ function kontrast(a, b){
   const x = luminancja(a), y = luminancja(b);
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
-const naTle = hex => kontrast(hex, '#FFFFFF') >= kontrast(hex, '#1A0A12') ? '#FFFFFF' : '#1A0A12';
 const fmt = (n, d = 1) => n.toFixed(d).replace('.', ',');
 
 /* ---------- toast ---------- */
@@ -266,6 +425,44 @@ async function kopiuj(hex){
   try { await navigator.clipboard.writeText(hex); toast('Skopiowano ' + hex); }
   catch (e) { toast(hex); }
 }
+
+/* ---------- zakładki: #harmonie, #ze-zdjecia (dawne narzedzia.html#paleta), #zapisane ---------- */
+const ZAKLADKI = {harmonie: 'p-harmonie', 'ze-zdjecia': 'paleta', zapisane: 'p-zapisane'};
+let zakladka = 'harmonie';
+function pokazZakladke(t, zapisz){
+  if (!ZAKLADKI[t]) return false;
+  zakladka = t;
+  document.querySelectorAll('#zakladki [role=tab]').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+  Object.entries(ZAKLADKI).forEach(([k, id]) => { $(id).hidden = k !== t; });
+  // eksport w pasku należy do zakładki; Zapisane mają wysyłkę przy każdej palecie
+  document.querySelectorAll('header.pasek [data-dla]').forEach(e => { e.hidden = e.dataset.dla !== t; });
+  $('pasekAkcje').hidden = t === 'zapisane';
+  if (zapisz && location.hash !== '#' + t) history.replaceState(null, '', location.pathname + location.search + '#' + t);
+  if (t === 'ze-zdjecia' && window.NZ && NZ.pokazany) NZ.pokazany();
+  return true;
+}
+function zakladkaZAdresu(){
+  if (zParam) return 'harmonie';
+  const h = location.hash.slice(1);
+  return h === 'paleta' ? 'ze-zdjecia' : (ZAKLADKI[h] ? h : 'harmonie');
+}
+document.querySelectorAll('#zakladki [role=tab]').forEach(b => b.addEventListener('click', () => pokazZakladke(b.dataset.tab, true)));
+$('zakladki').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const lista = [...document.querySelectorAll('#zakladki [role=tab]')], i = lista.findIndex(b => b.dataset.tab === zakladka);
+  const n = lista[(i + (e.key === 'ArrowRight' ? 1 : lista.length - 1)) % lista.length];
+  e.preventDefault(); pokazZakladke(n.dataset.tab, true); n.focus();
+});
+addEventListener('hashchange', () => { const h = location.hash.slice(1); pokazZakladke(h === 'paleta' ? 'ze-zdjecia' : h, false); });
+// od 1000 px zakładki stoją w pasku, niżej pod nim (ten sam element)
+const szerokie = matchMedia('(min-width:1000px)');
+function miejsceZakladek(){
+  const tabs = $('zakladki'), pasek = document.querySelector('header.pasek');
+  if (szerokie.matches){ if (tabs.parentElement !== pasek) pasek.querySelector('h1').after(tabs); }
+  else { const w = pasek.nextElementSibling && pasek.nextElementSibling.matches('.wstep[data-wstep]') ? pasek.nextElementSibling : pasek; if (w.nextElementSibling !== tabs) w.after(tabs); }
+}
+if (szerokie.addEventListener) szerokie.addEventListener('change', miejsceZakladek); else szerokie.addListener(miejsceZakladek);
+miejsceZakladek();
 
 /* ---------- kolor bazowy ---------- */
 function ustawBaze(hex, zrodlo){
@@ -278,31 +475,28 @@ function ustawBaze(hex, zrodlo){
 function rysujBaze(){
   const hex = stan.baza, n = K.najblizszy(hex), [L, C, H] = K.hexNaOklch(hex);
   $('bazaProbka').style.background = hex;
-  $('bazaNazwa').textContent = n.nazwa;
   $('bazaNazwa').textContent = (n.dE < 0.03 ? '' : '≈ ') + n.nazwa;
-  $('bazaDane').innerHTML = `${hex}, OKLCH ${fmt(L * 100, 0)}% ${fmt(C, 3)} ${fmt(H, 0)}°<br>po angielsku ${n.en}, po francusku ${n.fr}`;
-  document.querySelectorAll('#paletaChipy .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.hex === hex));
+  $('bazaHex').textContent = hex;
+  $('bazaDane').textContent = `OKLCH ${fmt(L * 100, 0)}% ${fmt(C, 3)} ${fmt(H, 0)}°. Po angielsku ${n.en}, po francusku ${n.fr}.`;
+  document.querySelectorAll('#paletaChipy .kolor').forEach(c => c.setAttribute('aria-pressed', c.dataset.hex === hex));
 }
 
-/* ---------- palety ---------- */
-function rysujPaletySeg(){
-  const seg = $('paletySeg'); seg.innerHTML = '';
+/* ---------- palety z pakietu ---------- */
+function rysujPaletySel(){
+  const sel = $('paletySel'); sel.innerHTML = '';
   const zrodla = [...PALETY.map(p => ({id:p.id, nazwa:p.nazwa})), ...(zapisane.length ? [{id:'zapisane', nazwa:'Zapisane'}] : [])];
   if (!zrodla.some(z => z.id === stan.paleta)) stan.paleta = 'pastele';
-  zrodla.forEach(z => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = z.nazwa;
-    b.setAttribute('aria-pressed', z.id === stan.paleta);
-    b.onclick = () => { stan.paleta = z.id; zapiszStan(); rysujPaletySeg(); rysujPalete(); };
-    seg.appendChild(b);
-  });
+  zrodla.forEach(z => { const o = document.createElement('option'); o.value = z.id; o.textContent = z.nazwa; sel.appendChild(o); });
+  sel.value = stan.paleta;
 }
+$('paletySel').addEventListener('change', e => { stan.paleta = e.target.value; zapiszStan(); rysujPalete(); });
 function rysujPalete(){
   const box = $('paletaChipy'); box.innerHTML = '';
   let kolory, opis;
-  if (stan.paleta === 'zapisane'){ kolory = [...new Set(zapisane.flatMap(z => z.kolory))]; opis = 'Kolory ze wszystkich zapisanych palet.'; }
-  else { const p = PALETY.find(x => x.id === stan.paleta); kolory = p.kolory; opis = `Paleta „${p.nazwa}” z twojego pakietu (${p.kolory.length} kolorów). Stuknij kolor, żeby zrobić z niego bazowy.`; }
+  if (stan.paleta === 'zapisane'){ kolory = [...new Set(zapisane.flatMap(z => z.kolory))]; opis = 'Kolory ze wszystkich zapisanych palet. Dotknij koloru, żeby zrobić z niego bazowy.'; }
+  else { const p = PALETY.find(x => x.id === stan.paleta); kolory = p.kolory; opis = `Paleta „${p.nazwa}” z twojego pakietu (${p.kolory.length} kolorów). Dotknij koloru, żeby zrobić z niego bazowy.`; }
   kolory.forEach(hex => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.style.background = hex; b.dataset.hex = hex;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'kolor'; b.style.background = hex; b.dataset.hex = hex;
     const n = K.najblizszy(hex); b.title = n.nazwa + ' ' + hex; b.setAttribute('aria-label', `${n.nazwa}, ${hex}`);
     b.setAttribute('aria-pressed', hex === stan.baza);
     b.onclick = () => ustawBaze(hex);
@@ -315,7 +509,8 @@ function rysujPalete(){
 function rysujHarmSeg(){
   const seg = $('harmSeg'); seg.innerHTML = '';
   HARMONIE.forEach(h => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = h.nazwa;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = h.krotka || h.nazwa;
+    if (h.krotka) b.title = h.nazwa;
     b.setAttribute('aria-pressed', h.id === stan.harm);
     b.onclick = () => { stan.harm = h.id; stan.role = 0; zapiszStan(); rysujHarmSeg(); rysujWszystko(); };
     seg.appendChild(b);
@@ -324,13 +519,14 @@ function rysujHarmSeg(){
 function probka(hex, etykieta){
   const n = K.najblizszy(hex);
   const b = document.createElement('button'); b.type = 'button'; b.className = 'probka';
-  b.innerHTML = `<span class="p-kolor" style="background:${hex}"></span><span class="p-opis">${etykieta ? `<i>${etykieta}</i>` : ''}<b>${n.dE < 0.07 ? '' : '≈ '}${n.nazwa}</b><small>${hex}</small></span>`;
+  b.innerHTML = `<span style="background:${hex}"></span><span class="p-opis">${etykieta ? `<i>${etykieta}</i>` : ''}<b></b><small>${hex}</small></span>`;
+  b.querySelector('b').textContent = (n.dE < 0.07 ? '' : '≈ ') + n.nazwa;
   b.setAttribute('aria-label', `${n.nazwa}, ${hex}. Kopiuj`);
   b.onclick = () => kopiuj(hex);
   return b;
 }
 function rysujHarmonie(){
-  const h = HARMONIE.find(x => x.id === stan.harm), box = $('harmWynik');
+  const h = harmoniaZ(stan.harm), box = $('harmWynik');
   $('harmOpis').textContent = h.opis; box.innerHTML = '';
   const [, C] = K.hexNaOklch(stan.baza);
   if (C < 0.03 && h.id !== 'mono'){
@@ -420,18 +616,18 @@ function svgCroquis(r){
 function rysujProporcje(){
   const r = role();
   $('flat').innerHTML = svgFlat(r); $('croquis').innerHTML = svgCroquis(r);
-  $('pasek').innerHTML = `<i style="flex:60;background:${r.d60}"></i><i style="flex:30;background:${r.d30}"></i><i style="flex:10;background:${r.d10}"></i>`;
+  $('pasekProporcji').innerHTML = `<i style="flex:60;background:${r.d60}"></i><i style="flex:30;background:${r.d30}"></i><i style="flex:10;background:${r.d10}"></i>`;
   const n = h => K.najblizszy(h).nazwa;
   $('legenda').innerHTML = [['60%', stan.dol === 'spodnica' ? 'spódnica' : 'spodnie', r.d60], ['30%', 'góra', r.d30], ['10%', 'torebka i buty', r.d10]]
     .map(([p, co, h]) => `<div><i style="background:${h}"></i><span><b>${p}, ${co}</b><br>${n(h)}</span></div>`).join('');
   document.querySelectorAll('#dolSeg button').forEach(b => b.setAttribute('aria-checked', b.dataset.dol === stan.dol));
 }
 
-/* ---------- kontrast ---------- */
+/* ---------- czytelność napisu ---------- */
 function kandydaci(){ return [...new Set([...biezacaPaleta(), '#FFFFFF', '#111111'])]; }
 function rysujKontrast(){
   const k = kandydaci();
-  if (stan.tlo >= k.length) stan.tlo = 0;
+  if (stan.tlo >= k.length || stan.tlo < 0) stan.tlo = 0;
   const tlo = k[stan.tlo];
   let tekst = stan.tekst >= 0 && stan.tekst < k.length && stan.tekst !== stan.tlo ? k[stan.tekst] : null;
   if (!tekst){ // automatycznie: najlepiej czytelny kolor z palety
@@ -440,7 +636,7 @@ function rysujKontrast(){
   const rysujChipy = (box, wybrany, klik) => {
     box.innerHTML = '';
     k.forEach((hex, i) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.style.background = hex;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'kolor'; b.style.background = hex;
       b.setAttribute('aria-pressed', hex === wybrany); b.setAttribute('aria-label', K.najblizszy(hex).nazwa + ' ' + hex); b.title = hex;
       b.onclick = () => klik(i); box.appendChild(b);
     });
@@ -449,23 +645,29 @@ function rysujKontrast(){
   rysujChipy($('kTekst'), tekst, i => { stan.tekst = i; zapiszStan(); rysujKontrast(); });
   const pr = $('kProbka'); pr.style.background = tlo; pr.style.color = tekst;
   const c = kontrast(tlo, tekst);
-  $('kWynik').textContent = fmt(c, 2) + ' : 1';
-  const t = [[c >= 4.5, 'tekst AA'], [c >= 7, 'tekst AAA'], [c >= 3, 'duży napis AA']];
-  $('kOcena').innerHTML = t.map(([ok, s]) => `<span class="${ok ? 'ok' : 'nie'}">${ok ? '✓' : '✗'} ${s}</span>`).join('');
+  $('kWynik').textContent = fmt(c, 2) + ' do 1';
+  const ocena = [['zwykły tekst', c >= 4.5], ['duży napis', c >= 3]];
+  $('kOcena').innerHTML = '';
+  ocena.forEach(([co, ok]) => { const s = document.createElement('span'); s.className = 'znaczek' + (ok ? ' ok' : ''); s.textContent = co + ': ' + (ok ? 'czytelne' : 'za słabe'); $('kOcena').appendChild(s); });
   $('kRada').textContent = c >= 7 ? 'Świetnie czytelne, nawet drobnym drukiem na metce.'
     : c >= 4.5 ? 'Czytelne dla zwykłego tekstu.'
     : c >= 3 ? 'Wystarczy na duże nagłówki i logo, za słabe na drobny tekst.'
-    : 'Za mały kontrast — napis zginie. Wybierz jaśniejszy albo ciemniejszy kolor tekstu.';
+    : 'Za mały kontrast, napis zginie. Wybierz jaśniejszy albo ciemniejszy kolor tekstu.';
+  const spelnia = [[c >= 4.5, 'tekst AA (4,5 do 1)'], [c >= 7, 'tekst AAA (7 do 1)'], [c >= 3, 'duży napis AA (3 do 1)']];
+  const tak = spelnia.filter(x => x[0]).map(x => x[1]), nie = spelnia.filter(x => !x[0]).map(x => x[1]);
+  $('kProgi').textContent = 'Progi WCAG. ' + (tak.length ? 'Spełnia: ' + tak.join(', ') + '. ' : '') + (nie.length ? 'Nie spełnia: ' + nie.join(', ') + '.' : '');
 }
 
-/* ---------- eksport: wspólny swatches.js (zip STORE + CRC32, .ase) i aplikacje.js (arkusz udostępniania) ---------- */
+/* ---------- wysyłka: swatches.js (zip STORE + CRC32, .ase) i Aplikacje.wyslijPlik (arkusz udostępniania) ----------
+   .swatches i .ase powstają od ręki w dotknięciu; karta PNG jest przygotowana zawczasu (fonty, toBlob). */
 const plikSwatches = (nazwa, kolory) => Swatches.swatchesBlob(nazwa, kolory);
 const plikAse = kolory => Swatches.aseBlob(kolory.map(hex => ({hex, nazwa: hex + ' ' + K.najblizszy(hex).nazwa})));
-async function wyslij(blob, plik, ok){
-  const arkusz = await Aplikacje.wyslij(blob, plik);
-  $('aplikacjePo').classList.remove('ukryj');
-  if (Aplikacje.ostatniWynik === 'anulowano') return;
-  toast(arkusz ? ok : 'Pobrano ' + plik);
+function wyslij(blob, plik, co, meta){
+  Aplikacje.wyslijPlik(blob, plik, meta || metaHarmonii()).then(w => { const t = Aplikacje.komunikat(w, co); if (t) toast(t); });
+}
+function metaHarmonii(){
+  const h = harmoniaZ(stan.harm), k = biezacaPaleta();
+  return {wznow: 'kolory.html?kolor=' + encodeURIComponent(stan.baza) + '#harmonie', opis: (h.pelna || h.nazwa) + ', ' + k.length + ' kolor' + (k.length < 5 ? 'y' : 'ów')};
 }
 // Sofia Sans na płótno: FontFace ładuje pliki przed rysowaniem, inaczej Safari bierze krój zastępczy
 let fontyPng = null;
@@ -480,7 +682,7 @@ function papier(x, W, H, krok){
   x.fillStyle = 'rgba(255,46,147,.35)';
   for (let yy = krok / 2; yy < H; yy += krok) for (let xx = krok / 2; xx < W; xx += krok) x.fillRect(xx - 1.5, yy - 1.5, 3, 3);
 }
-async function kartaPng(nazwa, kolory){
+async function kartaPng(nazwa, kolory, harm){
   await zaladujFonty();
   const EC = '"Sofia Sans Extra Condensed", "Sofia Sans", system-ui, sans-serif', CO = '"Sofia Sans Condensed", "Sofia Sans", system-ui, sans-serif', SS = '"Sofia Sans", system-ui, sans-serif';
   const n = kolory.length, kol = n <= 4 ? n : Math.ceil(n / 2), rz = n <= 4 ? 1 : 2;
@@ -491,7 +693,7 @@ async function kartaPng(nazwa, kolory){
   x.fillStyle = '#FF2E93'; x.font = `800 96px ${EC}`; x.textBaseline = 'alphabetic';
   x.fillText(nazwa, pad, 150, W - pad * 2);
   x.fillStyle = '#5B5B5B'; x.font = `500 28px ${SS}`;
-  x.fillText(HARMONIE.find(h => h.id === stan.harm).pelna || HARMONIE.find(h => h.id === stan.harm).nazwa, pad, 200);
+  x.fillText(harm.pelna || harm.nazwa, pad, 200);
   x.fillStyle = '#FF2E93'; x.fillRect(pad, 222, W - pad * 2, 2);
   kolory.forEach((hex, i) => {
     const cx = pad + (i % kol) * (cw + gap), cy = top + Math.floor(i / kol) * (chh + 130 + gap);
@@ -506,44 +708,87 @@ async function kartaPng(nazwa, kolory){
     x.fillText(hex, cx + 4, cy + chh + 86, cw - 8);
   });
   x.textAlign = 'right'; x.fillStyle = '#FF2E93'; x.font = `800 44px ${EC}`; x.fillText('Pracownia', W - pad, H - 36);
-  return new Promise(res => c.toBlob(res, 'image/png'));
-}
-function pobierz(blob, plik){
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = plik;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+  c.width = c.height = 0;
+  return blob;
 }
 const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'paleta';
 function domyslnaNazwa(){
-  const h = HARMONIE.find(x => x.id === stan.harm);
+  const h = harmoniaZ(stan.harm);
   const n = K.najblizszy(stan.baza).nazwa; return n[0].toUpperCase() + n.slice(1) + ', ' + h.nazwa.toLowerCase();
 }
 const nazwaWpisana = () => $('nazwaPalety').value.trim() || domyslnaNazwa();
+// karta PNG gotowa przed dotknięciem: przeliczana po każdej zmianie (z opóźnieniem), przycisk czeka wyłączony
+let karta = null, kartaT = 0, kartaGen = 0;
+function przygotujKarte(){
+  karta = null; $('doPng').disabled = true;
+  clearTimeout(kartaT); const moj = ++kartaGen;
+  kartaT = setTimeout(async () => {
+    const n = nazwaWpisana();
+    let b = null;
+    try { b = await kartaPng(n, biezacaPaleta(), harmoniaZ(stan.harm)); } catch (e) { b = null; }
+    if (moj !== kartaGen || !b) return;
+    karta = {blob: b, nazwa: slug(n) + '.png'}; $('doPng').disabled = false;
+  }, 300);
+}
+$('doProcreate').onclick = () => { const n = nazwaWpisana(); wyslij(plikSwatches(n, biezacaPaleta()), slug(n) + '.swatches', 'paletę do Procreate'); };
+$('doAse').onclick = () => { const n = nazwaWpisana(); wyslij(plikAse(biezacaPaleta()), slug(n) + '.ase', 'paletę ASE'); };
+$('doPng').onclick = () => { if (karta) wyslij(karta.blob, karta.nazwa, 'kartę PNG'); };
+document.querySelectorAll('[data-otworz]').forEach(b => b.addEventListener('click', () => Aplikacje.otworz(b.dataset.otworz)));
+$('nazwaPalety').addEventListener('input', przygotujKarte);
 
-/* ---------- zapisane palety ---------- */
+/* ---------- zapisane palety (pracownia-kolory-palety: {nazwa, baza, harm, kolory, data}; ze zdjęcia harm:'zdjecie') ---------- */
+function dopiszPalete(wpis){
+  const j = zapisane.findIndex(z => z.nazwa === wpis.nazwa);
+  if (j >= 0) zapisane[j] = wpis; else zapisane.unshift(wpis);
+  pisz(LS_PALETY, zapisane); rysujZapisane(); rysujPaletySel(); rysujPalete();
+  toast('Zapisano paletę „' + wpis.nazwa + '”');
+}
+function opisZapisanej(z){
+  const n = z.kolory.length, h = harmoniaZ(z.harm);
+  return n + ' kolor' + (n === 1 ? '' : n < 5 ? 'y' : 'ów') + ', ' + (z.harm === 'zdjecie' ? 'ze zdjęcia' : h ? (h.pelna || h.nazwa).toLowerCase() : 'paleta') + (z.data ? ', ' + z.data : '');
+}
 function rysujZapisane(){
-  const box = $('zapisane'); box.innerHTML = '';
-  if (!zapisane.length){ box.innerHTML = '<p class="male" style="margin:0">Zapisz pierwszą paletę przyciskiem wyżej. Palety zostają na tym iPadzie.</p>'; return; }
-  zapisane.forEach((z, i) => {
+  const box = $('zapisaneLista'); box.innerHTML = '';
+  if (!zapisane.length){
+    box.innerHTML = '<div class="pusto"><strong>Nie masz jeszcze zapisanych palet</strong>Zapisz harmonię albo paletę ze zdjęcia. Palety zostają na tym iPadzie.<button class="btn alt mala" type="button" id="doHarmonii">Przejdź do harmonii</button></div>';
+    $('doHarmonii').onclick = () => pokazZakladke('harmonie', true);
+    return;
+  }
+  zapisane.forEach(z => {
     const w = document.createElement('div'); w.className = 'zap';
-    w.innerHTML = `<button class="wczytaj" type="button"><b></b><div class="zap-pas">${z.kolory.map(h => `<i style="background:${h}"></i>`).join('')}</div></button>
-      <span style="display:flex;gap:2px"><button class="btn cichy mala" type="button" data-a="sw">Wyślij do Procreate</button><button class="btn cichy mala" type="button" data-a="usun">Usuń</button></span>`;
+    w.innerHTML = `<button class="wczytaj" type="button"><b></b><small></small><span class="zap-pas">${z.kolory.map(h => `<i style="background:${h}"></i>`).join('')}</span></button>
+      <span class="przyciski zap-akcje"><button class="btn cichy mala" type="button" data-a="sw" data-wyslij>Wyślij paletę do Procreate</button><button class="btn cichy mala" type="button" data-a="usun">Usuń</button></span>`;
     w.querySelector('b').textContent = z.nazwa;
-    w.querySelector('.wczytaj').onclick = () => { stan.harm = z.harm || stan.harm; zapiszStan(); rysujHarmSeg(); $('nazwaPalety').value = z.nazwa; ustawBaze(z.baza || z.kolory[0]); toast('Wczytano „' + z.nazwa + '”'); };
-    w.querySelector('[data-a=sw]').onclick = () => wyslij(plikSwatches(z.nazwa, z.kolory), slug(z.nazwa) + '.swatches', 'Wysłano do Procreate');
-    w.querySelector('[data-a=usun]').onclick = () => { if (confirm('Usunąć paletę „' + z.nazwa + '”?')){ zapisane.splice(i, 1); pisz(LS_PALETY, zapisane); rysujZapisane(); rysujPaletySeg(); rysujPalete(); } };
+    w.querySelector('small').textContent = opisZapisanej(z);
+    w.querySelector('.wczytaj').setAttribute('aria-label', 'Otwórz paletę „' + z.nazwa + '” w harmoniach');
+    w.querySelector('.wczytaj').onclick = () => {
+      if (harmoniaZ(z.harm)){ stan.harm = z.harm; zapiszStan(); rysujHarmSeg(); }
+      $('nazwaPalety').value = z.nazwa; ustawBaze(z.baza || z.kolory[0]);
+      pokazZakladke('harmonie', true); scrollTo(0, 0); toast('Wczytano „' + z.nazwa + '”');
+    };
+    w.querySelector('[data-a=sw]').onclick = () => wyslij(plikSwatches(z.nazwa, z.kolory), slug(z.nazwa) + '.swatches', 'paletę do Procreate', {opis: z.nazwa});
+    w.querySelector('[data-a=usun]').onclick = async e => {
+      if (!await Arkusz.potwierdz(e.currentTarget, {pytanie: 'Usunąć paletę „' + z.nazwa + '”?', tak: 'Usuń paletę'})) return;
+      const i = zapisane.indexOf(z); if (i < 0) return;
+      zapisane.splice(i, 1); pisz(LS_PALETY, zapisane); rysujZapisane(); rysujPaletySel(); rysujPalete();
+      toast('Usunięto paletę „' + z.nazwa + '”');
+    };
     box.appendChild(w);
   });
+  if (Aplikacje.etykiety) Aplikacje.etykiety(box);
 }
 $('zapisz').onclick = () => {
-  const nazwa = nazwaWpisana();
-  const wpis = {nazwa, baza:stan.baza, harm:stan.harm, kolory:biezacaPaleta(), data:new Date().toISOString().slice(0, 10)};
-  const j = zapisane.findIndex(z => z.nazwa === nazwa);
-  if (j >= 0) zapisane[j] = wpis; else zapisane.unshift(wpis);
-  pisz(LS_PALETY, zapisane); rysujZapisane(); rysujPaletySeg(); toast('Zapisano paletę „' + nazwa + '”');
+  dopiszPalete({nazwa: nazwaWpisana(), baza: stan.baza, harm: stan.harm, kolory: biezacaPaleta(), data: new Date().toISOString().slice(0, 10)});
 };
-$('doProcreate').onclick = () => { const n = nazwaWpisana(); wyslij(plikSwatches(n, biezacaPaleta()), slug(n) + '.swatches', 'Wysłano do Procreate'); };
-$('doAse').onclick = () => { const n = nazwaWpisana(); wyslij(plikAse(biezacaPaleta()), slug(n) + '.ase', 'Wysłano do Affinity'); };
-$('doPng').onclick = async () => { const n = nazwaWpisana(), b = await kartaPng(n, biezacaPaleta()); pobierz(b, slug(n) + '.png'); Aplikacje.zapiszDoTeczki(b, slug(n) + '.png'); toast('Pobrano kartę PNG'); };
+// paleta ze zdjęcia: ten sam magazyn i kształt rekordu, harm:'zdjecie'
+const PZ = window.NZ && NZ.paletaZdjecia;
+document.addEventListener('nz-paleta', () => { $('palZapisz').disabled = !(PZ && PZ.kolory().length); });
+$('palZapisz').onclick = () => {
+  const kolory = PZ ? PZ.kolory().map(norm).filter(Boolean) : [];
+  if (!kolory.length){ toast('Najpierw wybierz zdjęcie.'); return; }
+  dopiszPalete({nazwa: PZ.nazwa() || 'Paleta ze zdjęcia', baza: kolory[0], harm: 'zdjecie', kolory, data: new Date().toISOString().slice(0, 10)});
+};
 
 /* ---------- zdarzenia ---------- */
 $('picker').addEventListener('input', e => ustawBaze(e.target.value, 'picker'));
@@ -560,11 +805,13 @@ document.querySelectorAll('#dolSeg button').forEach(b => b.onclick = () => { sta
   s.onchange = () => { stan.skora = s.value; zapiszStan(); rysujProporcje(); };
 })();
 
-function rysujWszystko(){ rysujBaze(); rysujHarmonie(); rysujProporcje(); rysujKontrast(); }
+function rysujWszystko(){ rysujBaze(); rysujHarmonie(); rysujProporcje(); rysujKontrast(); przygotujKarte(); }
 $('picker').value = stan.baza.toLowerCase(); $('hex').value = stan.baza;
-rysujPaletySeg(); rysujPalete(); rysujHarmSeg(); rysujZapisane(); rysujWszystko();
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+rysujPaletySel(); rysujPalete(); rysujHarmSeg(); rysujZapisane(); rysujWszystko();
+pokazZakladke(zakladkaZAdresu(), false);
 </script>
+<script src="arkusz.js"></script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>
 </html>

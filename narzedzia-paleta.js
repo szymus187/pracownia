@@ -1,5 +1,6 @@
 /* =====================================================================
-   Narzędzia — 2. Paleta ze zdjęcia
+   Paleta ze zdjęcia: zakładka „Ze zdjęcia” w kolory.html (gość, NZ.start({tylko:'paleta'}))
+   i dawna zakładka #paleta w narzedzia.html. Oba miejsca mają te same id (#pal…), stan w nzp.pal, nzp.palName.
    Tryby: color-thief 3.5.0 (OKLCH, „Najważniejsze”) albo własny k-means
    („Dokładne udziały”). Nazwy z KoloryNazwy, zapis przez Swatches (.swatches, .ase).
    Każda biblioteka za strażnikiem — bez niej działa k-means i paleta bez nazw.
@@ -156,8 +157,15 @@
         <span class="sw-akcje">
           <button type="button" class="btn alt mala" data-a="kod">Kopiuj kod</button>
           ${K ? '<button type="button" class="btn alt mala" data-a="opis">Kopiuj opis</button>' : ''}
-          <button type="button" class="btn cichy mala x" data-a="usun" aria-label="Usuń kolor ${c.hex}">×</button></span></div>`;
+          <button type="button" class="btn alt kwadrat" data-a="usun" aria-label="Usuń kolor ${c.hex}"></button></span></div>`;
     }).join('');
+    // pasek próbek w podglądzie (tylko u gospodarza, który ma #palPasek): kod i udział, dotknięcie kopiuje kod
+    const pas = document.getElementById('palPasek');
+    if (pas) {
+      pas.hidden = !lista.length;
+      pas.innerHTML = lista.map(c => `<button type="button" data-hex="${c.hex}" data-a="hex" aria-label="Kopiuj kod ${c.hex}">
+        <span class="pp-k" style="background:${c.hex}"></span><code>${c.hex}</code><span class="pp-u">${liczba(c.pct || 0, 0)}%</span></button>`).join('');
+    }
     $('#palListH').textContent = 'Kolory (' + lista.length + ')';
     $('#palInfo').textContent = pal.info; $('#palInfo').hidden = !pal.info;
     $('#palRoleBox').hidden = !pal.roles.length;
@@ -167,6 +175,7 @@
     const brak = !pal.colors.length;
     ['#palCopyAll', '#palCss'].forEach(s => { $(s).disabled = brak; });
     przygotuj();
+    document.dispatchEvent(new CustomEvent('nz-paleta', { detail: { kolory: lista.length } }));
   }
   function akcja(e) {
     const b = e.target.closest('button[data-a]'); if (!b) return;
@@ -183,15 +192,23 @@
   }
   $('#palList').addEventListener('click', akcja);
   $('#palRoles').addEventListener('click', akcja);
+  if (document.getElementById('palPasek')) $('#palPasek').addEventListener('click', akcja);
   $('#palAdd').addEventListener('change', e => { if (pal.img) dodajKolor(e.target.value); });
 
   /* ---------- eksporty: bloby przygotowane z wyprzedzeniem ---------- */
-  const PRZYC = { sw: ['#palSw', 'Pobierz paletę do Procreate'], png: ['#palPng', 'Pobierz planszę PNG'], ase: ['#palAse', 'Pobierz paletę ASE'] };
+  // Napisy według słownika (DESIGN.md, „Teksty”): „Wyślij …”, na komputerze bez arkusza Aplikacje.etykiety zmienia je na „Pobierz …”.
+  // Plik powstaje zawczasu, przycisk czeka wyłączony (napis się nie zmienia, więc pasek u gospodarza nie skacze).
+  const PRZYC = { sw: ['#palSw', 'Wyślij paletę do Procreate'], png: ['#palPng', 'Wyślij planszę PNG'], ase: ['#palAse', 'Wyślij paletę ASE'] };
+  function napis(b, t) {
+    b.textContent = t; b.setAttribute('data-wyslij', '');
+    if (window.Aplikacje && Aplikacje.etykiety) Aplikacje.etykiety(b);
+  }
+  Object.values(PRZYC).forEach(([s, t]) => napis($(s), t));
   let tPrz = 0, gen = 0;
   function przygotuj() {
     pal.blobs = {}; gen++;
-    Object.values(PRZYC).forEach(([s]) => { const b = $(s); b.disabled = true; if (pal.colors.length) b.textContent = 'Przygotowuję…'; });
-    if (!pal.colors.length) { Object.values(PRZYC).forEach(([s, t]) => { $(s).textContent = t; }); return; }
+    Object.values(PRZYC).forEach(([s]) => { $(s).disabled = true; });
+    if (!pal.colors.length) return;
     clearTimeout(tPrz); const moj = gen;
     tPrz = setTimeout(async () => {
       const nazwaP = ($('#palName').value.trim() || 'Paleta'), hexy = wszystkieHex();
@@ -199,17 +216,17 @@
         pal.blobs.swatches = SW.swatchesBlob(nazwaP, hexy);
         pal.blobs.ase = SW.aseBlob(posortowane().map(c => { const n = K && K.najblizszy(c.hex); return { hex: c.hex, nazwa: c.hex + (n ? ' ' + n.nazwa : '') }; }));
         gotowy('sw'); gotowy('ase');
-      } else ['sw', 'ase'].forEach(k => { const b = $(PRZYC[k][0]); b.textContent = PRZYC[k][1]; b.disabled = true; b.title = 'Brak pliku swatches.js'; });
+      } else ['sw', 'ase'].forEach(k => { const b = $(PRZYC[k][0]); b.disabled = true; b.title = 'Brak pliku swatches.js'; });
       const png = await plansza(2400, 1600);
       if (moj !== gen) return;
       pal.blobs.png = png; gotowy('png');
     }, 300);
   }
-  function gotowy(k) { const b = $(PRZYC[k][0]); b.textContent = PRZYC[k][1]; b.disabled = false; }
+  function gotowy(k) { $(PRZYC[k][0]).disabled = false; }
   const plikNazwa = ext => 'paleta-' + slug($('#palName').value, 'kolory') + '.' + ext;
-  $('#palSw').addEventListener('click', () => pal.blobs.swatches && saveFile(pal.blobs.swatches, plikNazwa('swatches'), 'Pobrano paletę do Procreate'));
-  $('#palAse').addEventListener('click', () => pal.blobs.ase && saveFile(pal.blobs.ase, plikNazwa('ase'), 'Pobrano paletę ASE'));
-  $('#palPng').addEventListener('click', () => pal.blobs.png && saveFile(pal.blobs.png, plikNazwa('png'), 'Pobrano planszę PNG'));
+  $('#palSw').addEventListener('click', () => pal.blobs.swatches && saveFile(pal.blobs.swatches, plikNazwa('swatches'), 'paletę do Procreate'));
+  $('#palAse').addEventListener('click', () => pal.blobs.ase && saveFile(pal.blobs.ase, plikNazwa('ase'), 'paletę ASE'));
+  $('#palPng').addEventListener('click', () => pal.blobs.png && saveFile(pal.blobs.png, plikNazwa('png'), 'planszę PNG'));
   $('#palCopyAll').addEventListener('click', () => copy(posortowane().map(c => { const n = K && K.najblizszy(c.hex); return c.hex + (n ? ' ' + n.nazwa : ''); }).join('\n'), 'Skopiowano kody'));
   $('#palCss').addEventListener('click', () => copy(':root{\n' + posortowane().map((c, i) => '  --kolor-' + (i + 1) + ': ' + c.hex + ';').join('\n') + '\n}', 'Skopiowano jako CSS'));
   $('#palName').addEventListener('input', () => { store.set('palName', $('#palName').value); if (pal.colors.length) przygotuj(); });
@@ -235,8 +252,8 @@
     const cw = (sw - gap * (kol - 1)) / kol, ch = (bh - gap * (rz - 1)) / rz;
     lista.forEach((c, k) => {
       const cx = sx + (k % kol) * (cw + gap), cy = top + Math.floor(k / kol) * (ch + gap), hh = Math.max(40, ch - tekstH);
-      x.fillStyle = c.hex; x.beginPath(); if (x.roundRect) x.roundRect(cx, cy, cw, hh, 14); else x.rect(cx, cy, cw, hh); x.fill();
-      x.strokeStyle = 'rgba(43,13,30,.14)'; x.lineWidth = 2; x.stroke();
+      x.fillStyle = c.hex; x.beginPath(); x.rect(cx, cy, cw, hh); x.fill();
+      x.strokeStyle = 'rgba(20,20,20,.14)'; x.lineWidth = 2; x.stroke();
       const nm = K && K.najblizszy(c.hex);
       x.fillStyle = m.tekst; x.font = '500 36px ' + BEZSZERYF; x.fillText(c.hex, cx, cy + hh + 46);
       x.textAlign = 'right'; x.fillStyle = m.tekst2; x.font = '400 32px ' + BEZSZERYF; x.fillText(liczba(c.pct || 0, 0) + '%', cx + cw, cy + hh + 46); x.textAlign = 'left';
@@ -244,7 +261,7 @@
     });
     x.fillStyle = m.tekst2; x.font = '400 26px ' + BEZSZERYF;
     x.fillText(new Date().toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }), pad, H - pad + 10);
-    x.textAlign = 'right'; x.font = 'italic 400 34px ' + SZERYF; x.fillText('Pracownia', W - pad, H - pad + 10); x.textAlign = 'left';
+    x.textAlign = 'right'; x.font = '400 34px ' + SZERYF; x.fillText('Pracownia', W - pad, H - pad + 10); x.textAlign = 'left';
     return new Promise(r => cv.toBlob(r, 'image/png'));
   }
 
@@ -264,9 +281,9 @@
     if (dane.px.length < 3) { toast('Zdjęcie jest puste albo przezroczyste. Wybierz inne.'); return; }
     pal.img = img; pal.data = dane;
     const box = $('#palImgBox'); box.innerHTML = '';
-    const im = img.cloneNode(); im.className = 'foto'; im.alt = 'Wybrane zdjęcie, stuknij, żeby dodać kolor spod palca'; box.appendChild(im);
+    const im = img.cloneNode(); im.className = 'foto'; im.alt = 'Wybrane zdjęcie, dotknij, żeby dodać kolor spod palca'; box.appendChild(im);
     $('#palImgInfo').hidden = false;
-    napisStrefy($('#palDrop'), 'Zmień zdjęcie: ' + f.name);
+    napisStrefy($('#palDrop'), 'Zmień zdjęcie'); $('#palDrop').title = f.name;
     analizuj();
   };
   // „Wklej obraz” (np. warstwa skopiowana w Procreate); ⌘V obsługuje narzedzia-wspolne.js
@@ -296,4 +313,6 @@
   motywySeg($('#palBg'), $('#palBgOwn'), ust.motyw, id => { ust.motyw = id; ust.wlasny = $('#palBgOwn').value; zapisz(); if (pal.colors.length) przygotuj(); });
 
   NZ.paleta = pal;   // dla testów
+  // dla gospodarza („Zapisz paletę” w kolory.html): kolory w bieżącej kolejności i wpisana nazwa
+  NZ.paletaZdjecia = { kolory: () => posortowane().map(c => c.hex), nazwa: () => $('#palName').value.trim() };
 })();
