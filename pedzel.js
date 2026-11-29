@@ -213,8 +213,10 @@
   // Ziarno binarne (tylko 0 i 255). Reguła: ciemne miejsca podglądu = farba (255), jasne i przezroczyste = pusto.
   // Dwa tony: próg z metody Otsu. Trzy i więcej tonów (np. vichy): ton pośredni to regularne ukośne paski z czystej bieli i czerni,
   // o gęstości równej ciemności tonu (najciemniejszy 100%, najjaśniejszy 0%), jak nitki w tkaninie. Okres pasków dzieli rozmiar ziarna,
-  // żeby wzór nadal łączył się bez szwów, i po skalowaniu przez Procreate ma ok. 6 pikseli płótna (inaczej zlałby się w szarość).
-  const PASKI_PLOTNO = 8;
+  // żeby wzór nadal łączył się bez szwów, i po skalowaniu przez Procreate ma ok. 12 pikseli płótna.
+  // Cienkie kreski mają wygładzone krawędzie, które po skalowaniu dają szare piksele i sumują się na zakładce pociągnięć, więc kreski są grube.
+  // Wzór o małej różnicy jasności tonów skrajnych (poniżej 90 poziomów, np. blade stokrotki) zostaje binarny.
+  const PASKI_PLOTNO = 16, ROZNICA_TONOW = 90;
   function tonyWzoru(L, h) {   // jasności dominujących tonów (od ciemnego), szczyty histogramu ≥ 1,5% pikseli, bliższe niż 20 łączone
     const n = L.length, wyj = [];
     for (let i = 0; i < 256; i++) {
@@ -225,16 +227,16 @@
     }
     return wyj;
   }
-  function okresPaskow(u) {   // dzielnik obu boków ziarna najbliższy PASKI_PLOTNO / p, co najmniej 4 piksele płótna; 0 = brak
+  function okresPaskow(u) {   // dzielnik obu boków ziarna najbliższy PASKI_PLOTNO / p, co najmniej 8 pikseli płótna; 0 = brak
     const nwd = (x, y) => y ? nwd(y, x % y) : x, g = nwd(u.szer, u.wys), cel = PASKI_PLOTNO / u.p;
     let naj = 0;
-    for (let d = 1; d <= g; d++) if (g % d === 0 && d * u.p >= 4 && d * u.p <= 3 * PASKI_PLOTNO && (!naj || Math.abs(d - cel) < Math.abs(naj - cel))) naj = d;
+    for (let d = 1; d <= g; d++) if (g % d === 0 && d * u.p >= 8 && d * u.p <= 3 * PASKI_PLOTNO && (!naj || Math.abs(d - cel) < Math.abs(naj - cel))) naj = d;
     return naj;
   }
   function binarne(d, u) {
     const n = u.szer * u.wys, L = new Uint8Array(n), h = new Array(256).fill(0);
     for (let i = 0, k = 0; i < n; i++, k += 4) { L[i] = Math.round(0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]); h[L[i]]++; }
-    const tony = tonyWzoru(L, h), okres = tony.length >= 3 ? okresPaskow(u) : 0, o = new Uint8Array(n);
+    const tony = tonyWzoru(L, h), okres = tony.length >= 3 && tony[tony.length - 1] - tony[0] >= ROZNICA_TONOW ? okresPaskow(u) : 0, o = new Uint8Array(n);
     if (okres) {
       const gest = tony.map(t => (tony[tony.length - 1] - t) / (tony[tony.length - 1] - tony[0]));   // 1 = najciemniejszy
       for (let y = 0, i = 0; y < u.wys; y++) for (let x = 0; x < u.szer; x++, i++) {
