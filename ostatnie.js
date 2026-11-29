@@ -123,8 +123,19 @@
       return { nazwa: String(p.nazwa), narzedzie: 'Rysunek techniczny', klucz: 'rysunek-techniczny', stan: 'zapisany rysunek', kiedy: liczba(p.data), href, miniatura: null };
     });
   }
+  // Metki: bieżący zestaw marki z pracownia-marka. Wpis Teczki niesie stan z chwili wysyłki (#m=), więc „Wróć do pracy”
+  // prowadzi do zapisu, a nie do starszego linku.
+  const TYPY_METEK = { glowna: 'metka główna', rozmiar: 'metka rozmiarowa', sklad: 'skład i pranie', flaga: 'metka flagowa', hangtag: 'hangtag',
+    naszywka: 'naszywka', handmade: 'metka handmade', naklejka: 'naklejka', arkusz: 'arkusz A4' };
+  function zMarki() {
+    const m = czytaj('pracownia-marka', null);
+    if (!m || typeof m !== 'object' || !liczba(m.zmiana)) return [];
+    const n = String(m.nazwa || '').trim().slice(0, 60);
+    return [{ nazwa: n && n !== 'NAZWA MARKI' ? n : 'Zestaw marki', narzedzie: 'Metki', klucz: 'marka', stan: TYPY_METEK[m.typ] || '',
+      kiedy: liczba(m.zmiana), href: 'marka.html', miniatura: null }];
+  }
   // Teczka: tylko narzędzia, których obiektów nie widać wyżej
-  const Z_OBIEKTAMI = ['kolekcja', 'moodboard', 'portfolio', 'wycena', 'rysunek-techniczny', 'index', 'teczka', 'kopia', 'pakiet', 'diagnostyka'];
+  const Z_OBIEKTAMI = ['kolekcja', 'moodboard', 'portfolio', 'wycena', 'rysunek-techniczny', 'marka', 'index', 'teczka', 'kopia', 'pakiet', 'diagnostyka'];
   async function zTeczki() {
     const A = g.Aplikacje;
     if (!A || !A.teczka || !A.teczka.lista) return [];
@@ -151,7 +162,7 @@
     return out;
   }
 
-  const zrodla = () => [zKolekcji(), zMoodboardu(), zPortfolio(), Promise.resolve().then(zWyceny), Promise.resolve().then(zRysunku), zTeczki()]
+  const zrodla = () => [zKolekcji(), zMoodboardu(), zPortfolio(), Promise.resolve().then(zWyceny), Promise.resolve().then(zRysunku), Promise.resolve().then(zMarki), zTeczki()]
     .map((p) => p.catch(() => []));
 
   async function lista(n) {
