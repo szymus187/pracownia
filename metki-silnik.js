@@ -250,11 +250,14 @@ window.Metki = (() => {
       i = j;
     }
     el.push({t: 'p', d, fill: kolor});
-    // cyfry mieszczą się między kreskami strażniczymi (42 moduły na grupę sześciu cyfr)
-    const em = capDoEm('sofia', modul * 7), yb = y + wys + modul * 8.5;
-    el.push(napis(kod[0], {kroj: 'sofia', em, x: x + 7 * modul, y: yb, wyr: 's', kolor}));
-    el.push(napis(kod.slice(1, 7), {kroj: 'sofia', em, od: 4, x: x0 + 24 * modul, y: yb, wyr: 's', kolor}));
-    el.push(napis(kod.slice(7), {kroj: 'sofia', em, od: 4, x: x0 + 71 * modul, y: yb, wyr: 's', kolor}));
+    // cyfry jak w GS1: pierwsza w lewej cichej strefie, przed kodem; potem każda pod swoim znakiem (7 modułów),
+    // sześć między lewym a środkowym strażnikiem i sześć między środkowym a prawym; strażniki schodzą tylko w przerwy
+    const em = capDoEm('sofia', modul * 6.6), yb = y + wys + modul * 8.2;
+    el.push(napis(kod[0], {kroj: 'sofia', em, x: x0 - 4.5 * modul, y: yb, wyr: 's', kolor}));
+    for (let i = 0; i < 6; i++) {
+      el.push(napis(kod[1 + i], {kroj: 'sofia', em, x: x0 + (3 + 7 * i + 3.5) * modul, y: yb, wyr: 's', kolor}));
+      el.push(napis(kod[7 + i], {kroj: 'sofia', em, x: x0 + (50 + 7 * i + 3.5) * modul, y: yb, wyr: 's', kolor}));
+    }
     return {el, w: 113 * modul, h: wys + modul * 9};
   }
 
@@ -361,6 +364,12 @@ window.Metki = (() => {
   const MIN_TKANA = 'W metce tkanej litery poniżej 1,5 mm się nie utkają: powiększ metkę albo zmniejsz odstęp liter.';
   const MIN_DRUK = 'Poniżej 1 mm napis na tkaninie się rozleje.';
   const pomoc = (d, dash, o) => Object.assign({t: 'p', d, stroke: POMOC, sw: 0.2, dash}, o || {});
+  // linia cięcia: jedna cienka kreska w kolorze, który odcina się od tła pod nią (bez obwódki, żeby nie wyglądała jak ramka).
+  // Prostokąt (prosty) w PDF zastępują znaczniki w rogach poza spadem; kształty (zaokrąglone, koło, ścięte rogi, otwór) zostają.
+  const naTle = (tlo) => (kontrast(tlo || '#ffffff', '#000000') >= kontrast(tlo || '#ffffff', '#ffffff') ? '#000000' : '#ffffff');
+  const RX_PROST = /^M(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)Z$/;
+  const czyProstokat = (d) => { const m = RX_PROST.exec(d); if (!m) return false; const v = m.slice(1).map(Number); return v[1] === v[3] && v[2] === v[4] && v[5] === v[7] && v[6] === v[0]; };
+  const liniaCiecia = (d, tlo, prosty) => pomoc(d, null, {sw: 0.15, ciecie: true, kolor: naTle(tlo), prosty: prosty == null ? czyProstokat(d) : prosty});
   const PRZERYW = [1.2, 0.8], KROPKI = [0.25, 0.6];
   function sprawdzKontrast(b, uwagi) { if (kontrast(b.tlo, b.ink) < 2.2) uwagi.push('Napis słabo odcina się od tła: wybierz ciemniejszy napis albo jaśniejsze tło.'); }
 
@@ -538,7 +547,7 @@ window.Metki = (() => {
       el.push(...tylHangtagu(M, t, w, h, dolOtworu, b, uwagi, spad, skladany ? 0 : spad));
     }
     if (widok === 'druk') {
-      pom.push(pomoc(ksz + otwor, null, {sw: 0.15, ciecie: true}), pomoc(ksztaltHangtagu(t, w, h, -bez), KROPKI));
+      pom.push(liniaCiecia(ksz, b.tlo), liniaCiecia(otwor, b.tlo, false), pomoc(ksztaltHangtagu(t, w, h, -bez), KROPKI));
       return {x0: -spad, y0: -spad, x1: w + spad, y1: h + spad, el, pomoc: pom, uwagi, spad, ciecie: ksz + otwor, wymiar: mmTxt(w) + ' × ' + mmTxt(h) + ' mm', opis: 'spad ' + spad + ' mm, otwór ø ' + mmTxt(t.otwor || 5) + ' mm'};
     }
     el.push({t: 'fakt', d: ksz + otwor, mat: t.mat, ziarno: strona === 'tyl' ? 21 : 19});
@@ -583,7 +592,8 @@ window.Metki = (() => {
       y += krok - capE;
     });
     if (kod.kod) {
-      const mod = Math.min(0.264, (x1 - x0) / 113), k = kodKreskowy(kod.kod, w / 2 - 113 * mod / 2, dol + 2, mod, 11, ink);
+      // kreski zawsze czarne na białym polu: czytnik nie widzi jasnych ani czerwonych kresek
+      const mod = Math.min(0.264, (x1 - x0) / 113), k = kodKreskowy(kod.kod, w / 2 - 113 * mod / 2, dol + 2, mod, 11, '#000000');
       const tloK = {t: 'p', d: prost(w / 2 - 113 * mod / 2, dol + 1, 113 * mod, k.h + 2.5), fill: '#ffffff'};
       el.push(tloK, ...k.el);
     }
@@ -620,7 +630,7 @@ window.Metki = (() => {
       const r = blokMarki(M, pole, {ink, uklad: t.uklad, wyr: 's', skala: t.skala || 80, haslo: t.haslo, minCap: 1.6, minOpis: 'Tłoczone litery poniżej 1,6 mm się zleją.'});
       uwagi.push(...r.uwagi);
       const el = druk ? [{t: 'p', d: ksz, fill: skora}, ...r.el] : r.el;
-      const pom = [pomoc(ksz, null, {sw: 0.15, ciecie: true})];
+      const pom = [liniaCiecia(ksz, druk ? skora : '#ffffff')];
       if (t.przeszycie) pom.push(pomoc(przeszycie(), [1.6, 1]));
       return {x0: 0, y0: 0, x1: w, y1: h, el, pomoc: pom, uwagi, ciecie: ksz, wymiar: mmTxt(w) + ' × ' + mmTxt(h) + ' mm', opis: druk ? 'nadruk na skórze' : 'matryca: czarne pola tłoczy drukarnia', matryca: !druk};
     }
@@ -673,7 +683,7 @@ window.Metki = (() => {
       ins.forEach((o) => el.push({t: 'p', d: ksztaltNaklejki(t, w, h, -o), stroke: b.ink, sw: 0.25, dash: t.ramka === 'przerywana' ? [1, 0.7] : null}));
     }
     el.push(...r.el);
-    if (widok === 'druk') return {x0: -spad, y0: -spad, x1: w + spad, y1: h + spad, el, pomoc: [pomoc(ksz, null, {sw: 0.15, ciecie: true}), pomoc(ksztaltNaklejki(t, w, h, -2.5), KROPKI)], uwagi, spad, ciecie: ksz, wymiar: mmTxt(w) + ' × ' + mmTxt(h) + ' mm', opis: 'spad ' + spad + ' mm'};
+    if (widok === 'druk') return {x0: -spad, y0: -spad, x1: w + spad, y1: h + spad, el, pomoc: [liniaCiecia(ksz, b.tlo), pomoc(ksztaltNaklejki(t, w, h, -2.5), KROPKI)], uwagi, spad, ciecie: ksz, wymiar: mmTxt(w) + ' × ' + mmTxt(h) + ' mm', opis: 'spad ' + spad + ' mm'};
     el.push({t: 'fakt', d: ksz, mat: t.mat, ziarno: 23}, {t: 'p', d: ksz, stroke: ciemniej(b.tlo, 0.1), sw: 0.2});
     return {x0: 0, y0: 0, x1: w, y1: h, el, pomoc: [], uwagi, wymiar: mmTxt(w) + ' × ' + mmTxt(h) + ' mm'};
   }
@@ -785,12 +795,16 @@ window.Metki = (() => {
     // tła ze spadem tylko na zewnątrz: przód nie zachodzi na tył i odwrotnie
     const el = [{t: 'p', d: prost(-s, -s, w + s, h + 2 * s), fill: p.el[0].fill}, {t: 'p', d: prost(w, -s, w + s, h + 2 * s), fill: ty.el[0].fill},
       ...p.el.slice(1), ...przeksztalcEl(ty.el.slice(1), przesun(w, 0))];
-    const c = t.ksztalt === 'sciete' ? Math.min(w, h) * 0.17 : 0;
-    const zarys = c ? wielokat([[c, 0], [w - c, 0], [w, c], [w + c, 0], [2 * w - c, 0], [2 * w, c], [2 * w, h], [0, h], [0, c]]) : prost(0, 0, 2 * w, h);
+    const c = t.ksztalt === 'sciete' ? Math.min(w, h) * 0.17 : 0, tP = p.el[0].fill, tT = ty.el[0].fill;
+    // obrys osobno dla przodu i tyłu: każda połowa w kolorze, który widać na jej tle; prostokąt w PDF to tylko znaczniki w rogach
+    const lewa = c ? [[w, c], [w - c, 0], [c, 0], [0, c], [0, h], [w, h]] : [[w, 0], [0, 0], [0, h], [w, h]];
+    const prawa = c ? [[w, c], [w + c, 0], [2 * w - c, 0], [2 * w, c], [2 * w, h], [w, h]] : [[w, 0], [2 * w, 0], [2 * w, h], [w, h]];
     const ro = (t.otwor || 5) / 2, oy = Math.max(6, ro + 3.4);
-    const otw = elipsa(w / 2, oy, ro, ro, true) + elipsa(w + w / 2, oy, ro, ro, true);
-    const pom = [pomoc(zarys + otw, null, {sw: 0.15, ciecie: true}), pomoc(linia([[w, c], [w, h]]), PRZERYW)];
-    return {x0: -s, y0: -s, x1: 2 * w + s, y1: h + s, el, pomoc: pom, uwagi: [...p.uwagi, ...ty.uwagi], spad: s, ciecie: zarys + otw, skladany: true};
+    const pom = [liniaCiecia(linia(lewa), tP, !c), liniaCiecia(linia(prawa), tT, !c),
+      liniaCiecia(elipsa(w / 2, oy, ro, ro, true), tP, false), liniaCiecia(elipsa(w + w / 2, oy, ro, ro, true), tT, false)];
+    // zgięcie zaznaczone kreskami nad i pod spadem, nie przez rysunek (po złożeniu nic nie zostaje na krawędzi)
+    el.push({t: 'p', d: linia([[w, -s - 1], [w, -s - 3.6]]) + linia([[w, h + s + 1], [w, h + s + 3.6]]), stroke: '#000000', sw: 0.15, dash: [0.8, 0.6], znacznik: true});
+    return {x0: -s, y0: -s, x1: 2 * w + s, y1: h + s, el, pomoc: pom, uwagi: [...p.uwagi, ...ty.uwagi], spad: s, ciecie: c ? wielokat([[c, 0], [w - c, 0], [w, c], [w + c, 0], [2 * w - c, 0], [2 * w, c], [2 * w, h], [0, h], [0, c]]) : prost(0, 0, 2 * w, h), skladany: true};
   }
   function znacznikiCiecia(x, y, w, h, spad) {
     const o = spad + 1, l = 2.6, d = [];
@@ -859,7 +873,7 @@ window.Metki = (() => {
     const xr = 210 - mg - 50, yr = mg + 5.6;
     el.push({t: 'p', d: linia([[xr, yr], [xr + 50, yr]]) + linia([[xr, yr - 1.6], [xr, yr + 1.6]]) + linia([[xr + 50, yr - 1.6], [xr + 50, yr + 1.6]]) + linia([[xr + 25, yr - 0.9], [xr + 25, yr + 0.9]]), stroke: ink, sw: 0.2});
     el.push(napis('50 mm', {kroj: 'sofia', em, x: xr + 25, y: yr - 2, wyr: 's', kolor: ink}));
-    const leg = 'Ciągła: cięcie. Kreski: zgięcie. Kropki: szew i strefa bezpieczna.';
+    const leg = 'Narożniki i cienka linia: cięcie. Kreski: zgięcie. Kropki: szew i strefa bezpieczna.';
     el.push(napis(leg, {kroj: 'sofia', em, x: mg, y: mg + 11, wyr: 'l', kolor: '#555555'}));
     return el;
   }
@@ -932,6 +946,7 @@ window.Metki = (() => {
     ctx.save(); ctx.scale(o.px, o.px); ctx.translate(-sc.x0 + (o.dx || 0), -sc.y0 + (o.dy || 0));
     const lista = o.pomoc ? sc.el.concat(sc.pomoc || []) : sc.el;
     for (const e of lista) {
+      if (o.jakPdf && e.ciecie && e.prosty) continue; // podgląd arkusza jak PDF: prostokąty tną znaczniki w rogach
       if (e.t === 'fakt') {
         if (!o.faktura) continue;
         const p = wzor(ctx, e.mat, o.px, e.ziarno || 1); if (!p) continue;
@@ -952,7 +967,7 @@ window.Metki = (() => {
       if (e.fill) { ctx.fillStyle = e.fill; ctx.fill(p, e.eo ? 'evenodd' : 'nonzero'); }
       if (e.tlo && o.obrys && e.fill && lum(e.fill) > 0.6) { ctx.strokeStyle = o.obrys; ctx.lineWidth = (o.minLinia || 1) / o.px; ctx.setLineDash([]); ctx.stroke(p); }
       if (e.stroke) {
-        ctx.strokeStyle = e.stroke === POMOC ? (e.ciecie ? o.kolorCiecia || o.kolorPomocy : o.kolorPomocy) : e.stroke;
+        ctx.strokeStyle = e.stroke === POMOC ? (e.ciecie ? o.kolorCiecia || e.kolor || o.kolorPomocy : o.kolorPomocy) : e.stroke;
         ctx.lineWidth = e.stroke === POMOC ? Math.max(e.sw, (o.minLinia || 1) / o.px) : e.sw;
         ctx.setLineDash(e.dash || []); ctx.lineCap = e.cap || 'butt'; ctx.lineJoin = e.lj || 'miter'; ctx.stroke(p); ctx.setLineDash([]);
       }
@@ -961,22 +976,34 @@ window.Metki = (() => {
   }
 
   /* ---------- SVG (do Affinity): wymiary w mm, tekst jako ścieżki, linie pomocnicze w osobnej grupie ---------- */
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  // do SVG idą tylko kolory #rrggbb, none i currentColor; reszta (np. uszkodzony zapis) dostaje kolor domyślny
+  const kolorSvg = (v, dom) => (typeof v === 'string' && (/^#[0-9a-fA-F]{6}$/.test(v) || v === 'none' || v === 'currentColor') ? v : dom);
+  const liczba = (v, dom) => (Number.isFinite(+v) ? N(+v) : dom);
+  const ZAKONCZENIA = ['butt', 'round', 'square'], LACZENIA = ['miter', 'round', 'bevel'];
   function svgEl(e, logo) {
     if (e.t === 'fakt') return '';
     if (e.t === 'img') {
       if (!logo) return '';
-      const tr = e.rot ? ` transform="rotate(${e.rot} ${N(e.x + e.w / 2)} ${N(e.y + e.h / 2)})"` : '';
-      if (logo.svgWew && !logo.tint && !logo.bezTla && !e.rot) return `<svg x="${N(e.x)}" y="${N(e.y)}" width="${N(e.w)}" height="${N(e.h)}" viewBox="${logo.svgViewBox}" preserveAspectRatio="xMidYMid meet">${logo.svgWew}</svg>`;
-      const u = logo.dataUrl(e.kolor); if (!u) return '';
-      const sw = e.rot % 180 ? e.h : e.w, sh = e.rot % 180 ? e.w : e.h;
+      const rot = Number.isFinite(+e.rot) ? +e.rot : 0;
+      const tr = rot ? ` transform="rotate(${N(rot)} ${N(e.x + e.w / 2)} ${N(e.y + e.h / 2)})"` : '';
+      // logo SVG jest wyczyszczone przy wczytaniu (marka.html, czyszczenieSvg), viewBox to same liczby
+      const vb = String(logo.svgViewBox || '').trim().split(/[\s,]+/).map(Number);
+      if (logo.svgWew && !logo.tint && !logo.bezTla && !rot && vb.length === 4 && vb.every(Number.isFinite)) return `<svg x="${N(e.x)}" y="${N(e.y)}" width="${N(e.w)}" height="${N(e.h)}" viewBox="${vb.map(N).join(' ')}" preserveAspectRatio="xMidYMid meet">${logo.svgWew}</svg>`;
+      const u = logo.dataUrl(e.kolor); if (!u || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u)) return '';
+      const sw = rot % 180 ? e.h : e.w, sh = rot % 180 ? e.w : e.h;
       return `<image x="${N(e.x + (e.w - sw) / 2)}" y="${N(e.y + (e.h - sh) / 2)}" width="${N(sw)}" height="${N(sh)}" preserveAspectRatio="none" href="${u}" xlink:href="${u}"${tr}/>`;
     }
     if (!e.d) return '';
-    const st = e.stroke === POMOC ? (e.ciecie ? '#000000' : '#8C8C8C') : e.stroke;
-    let a = `<path d="${e.d}" fill="${e.fill || 'none'}"`;
-    if (st) a += ` stroke="${st}" stroke-width="${N(e.sw || 0.2)}"` + (e.dash ? ` stroke-dasharray="${e.dash.map(N).join(' ')}"` : '') + (e.cap ? ` stroke-linecap="${e.cap}"` : '') + (e.lj ? ` stroke-linejoin="${e.lj}"` : '');
-    if (e.op != null && e.op < 1) a += ` opacity="${N(e.op)}"`;
+    const st = e.stroke === POMOC ? (e.ciecie ? kolorSvg(e.kolor, '#000000') : '#8C8C8C') : e.stroke ? kolorSvg(e.stroke, '#000000') : '';
+    let a = `<path d="${esc(e.d)}" fill="${e.fill ? kolorSvg(e.fill, '#000000') : 'none'}"` + (e.eo ? ' fill-rule="evenodd"' : '');
+    if (st) {
+      a += ` stroke="${st}" stroke-width="${liczba(e.sw || 0.2, '0.2')}"`;
+      if (Array.isArray(e.dash) && e.dash.length && e.dash.every((v) => Number.isFinite(+v))) a += ` stroke-dasharray="${e.dash.map((v) => N(+v)).join(' ')}"`;
+      if (ZAKONCZENIA.includes(e.cap)) a += ` stroke-linecap="${e.cap}"`;
+      if (LACZENIA.includes(e.lj)) a += ` stroke-linejoin="${e.lj}"`;
+    }
+    if (e.op != null && Number.isFinite(+e.op) && +e.op < 1) a += ` opacity="${N(Math.max(0, +e.op))}"`;
     return a + '/>';
   }
   function svg(sc, o = {}) {
@@ -1005,15 +1032,15 @@ window.Metki = (() => {
       const opcje = {x, y, scale: s};
       if (e.fill) opcje.color = kol(e.fill);
       if (e.stroke) {
-        opcje.borderColor = kol(e.stroke === POMOC ? (e.ciecie ? '#000000' : '#8C8C8C') : e.stroke);
+        opcje.borderColor = kol(e.stroke === POMOC ? (e.ciecie ? e.kolor || '#000000' : '#8C8C8C') : e.stroke);
         opcje.borderWidth = e.sw || 0.2;
         if (e.dash) opcje.borderDashArray = e.dash;
         if (e.cap === 'round') opcje.borderLineCap = L.LineCapStyle.Round;
       }
       if (e.op != null && e.op < 1) { opcje.opacity = e.op; opcje.borderOpacity = e.op; }
       if (!e.fill && !e.stroke) continue;
-      // linia cięcia z białą obwódką: widać ją na ciemnym spadzie przy cięciu w domu
-      if (e.ciecie) page.drawSvgPath(e.d, {x, y, scale: s, borderColor: kol('#ffffff'), borderWidth: 0.45});
+      // prostokątny obrys: na stronie są już znaczniki cięcia w rogach, linia przez rysunek byłaby widoczną ramką
+      if (e.ciecie && e.prosty) continue;
       page.drawSvgPath(e.d, opcje);
     }
   }
@@ -1041,7 +1068,7 @@ window.Metki = (() => {
   return {
     MM_PT, N, rgb, hex, mieszaj, ciemniej, jasniej, kontrast, mmTxt, brakujace,
     szer, sciezka, napis, zawin, capDoEm, kroje: () => Object.keys(K).map((id) => ({id, nazwa: K[id].nazwa})),
-    symbol, symbolSvg, kodySymboli, opisPrania, ean, eanSuma, skladTekst, sumaSkladu,
+    symbol, symbolSvg, kodySymboli, opisPrania, ean, eanSuma, kodKreskowy, skladTekst, sumaSkladu,
     scena, obok, makieta, MAKIETY, arkusz, stronaDrukarni, inicjaly,
     naPlotnie, svg, pdfRysuj, koloryLogo, plotnoNaPng, pngZDpi, POMOC, A4
   };

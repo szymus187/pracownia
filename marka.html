@@ -217,6 +217,20 @@ const DOMYSLNE = {
 };
 const kopia = (o) => JSON.parse(JSON.stringify(o));
 const HEX = /^#[0-9a-f]{6}$/i;
+// dozwolone wartości pól każdego typu: lista, zakres liczb (jak suwaki i pola), kolor albo długość tekstu.
+// Zapis w localStorage i link #m= przychodzą z zewnątrz: wszystko spoza tych reguł wraca do wartości domyślnej.
+const ZL = D.ZLOZENIA.map(([v]) => v), KT = ['marka', 'odwrocone', 'biale'], UK = ['napis', 'znak-napis', 'znak'], RAM = ['brak', 'linia', 'podwojna', 'przerywana'];
+const SKALA = {min: 40, max: 100, calk: true};
+const POLA = {
+  glowna: {zl: ['plaska', 'konce', 'petelka', 'mitra'], mat: ['tkana', 'satyna', 'bawelna'], uklad: UK, wyr: ['l', 's', 'p'], skala: SKALA, ramka: RAM, kolory: KT},
+  rozmiar: {szereg: Object.keys(D.SZEREGI), wlasne: {tekst: 120}, zl: ['plaska', 'konce', 'petelka'], mat: ['tkana', 'satyna', 'bawelna'], kolory: KT},
+  sklad: {w: {min: 25, max: 40}, dl: {min: 0, max: 100}, zl: ZL, mat: ['satyna', 'bawelna', 'tkana'], kolory: KT, pt: {min: 5, max: 8}, kraj: [''].concat(D.KRAJE.map((k) => k.id)), model: {tekst: 60}, uwagi: {tekst: 200}, czesci: null, jezyki: null, s: null},
+  flaga: {mat: ['tkana', 'satyna', 'bawelna'], uklad: UK, kolory: KT, skala: SKALA},
+  hangtag: {ksztalt: ['prostokat', 'sciete', 'zaokr', 'kolo'], otwor: {min: 3, max: 7}, sznurek: 'hex?', mat: ['karton', 'kraft', 'czerpany'], kolory: KT, uklad: UK, skala: SKALA, tyl: ['reka', 'wpisane'], ean: {tekst: 16}},
+  naszywka: {ksztalt: ['prostokat', 'zaokr', 'owal', 'kolo'], mat: ['skora', 'ekoskora', 'jacron'], kolorSkory: 'hex', technika: ['tloczenie', 'wytloczenie', 'grawer', 'nadruk'], nic: ['ton', 'kontrast'], uklad: UK, skala: SKALA},
+  handmade: {zl: ['plaska', 'konce', 'petelka'], mat: ['bawelna', 'satyna', 'tkana'], kolory: KT, tekst: D.HANDMADE.concat(['wlasny']), wlasny: {tekst: 40}, ile: {min: 1, max: 200, calk: true}, ramka: RAM, skala: SKALA},
+  naklejka: {ksztalt: ['kolo', 'prostokat', 'zaokr', 'owal'], mat: ['papier', 'kraft'], kolory: KT, uklad: UK, dodatek: {tekst: 40}, ramka: RAM, skala: SKALA}
+};
 // stary zapis {nazwa, haslo, kroj, k1, k2, od} i nowe pola: wszystko sprawdzane, brakujące z domyślnych
 function scal(z) {
   const S = kopia(DOMYSLNE);
@@ -233,26 +247,44 @@ function scal(z) {
   if (Number.isFinite(+z.skala) && +z.skala > 2 && +z.skala < 12) S.skala = +z.skala;
   if (z.t && typeof z.t === 'object') for (const id of Object.keys(S.t)) {
     const zt = z.t[id]; if (!zt || typeof zt !== 'object') continue;
+    const reg = POLA[id] || {};
     for (const k of Object.keys(S.t[id])) {
-      const d = S.t[id][k], v = zt[k];
+      if (!Object.hasOwn(zt, k)) continue;
+      const d = S.t[id][k], v = zt[k], r = reg[k];
       if (v == null) continue;
-      if (Array.isArray(d)) { if (Array.isArray(v)) S.t[id][k] = v.slice(0, 40); }
-      else if (typeof d === 'object') { if (typeof v === 'object') Object.keys(d).forEach((kk) => { if (typeof v[kk] === typeof d[kk]) d[kk] = v[kk]; }); }
-      else if (typeof v === typeof d) S.t[id][k] = typeof v === 'number' ? (Number.isFinite(v) ? v : d) : typeof v === 'string' ? v.slice(0, 200) : v;
+      if (Array.isArray(r)) { if (typeof v === typeof d && r.includes(v)) S.t[id][k] = v; }
+      else if (r === 'hex') { if (typeof v === 'string' && HEX.test(v)) S.t[id][k] = v; }
+      else if (r === 'hex?') { if (v === '' || (typeof v === 'string' && HEX.test(v))) S.t[id][k] = v; }
+      else if (r && typeof r === 'object' && 'min' in r) { if (Number.isFinite(+v) && typeof v !== 'boolean' && v !== '') S.t[id][k] = Math.max(r.min, Math.min(r.max, r.calk ? Math.round(+v) : +v)); }
+      else if (r && typeof r === 'object' && 'tekst' in r) { if (typeof v === 'string') S.t[id][k] = v.slice(0, r.tekst); }
+      else if (typeof d === 'boolean') { if (typeof v === 'boolean') S.t[id][k] = v; }
+      else if (typeof d === 'number') { if (Number.isFinite(+v) && typeof v !== 'boolean' && v !== '') S.t[id][k] = +v; }
+      else if (!Array.isArray(d) && typeof d === 'object') {
+        if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(d).forEach((kk) => { if (Object.hasOwn(v, kk) && typeof v[kk] === typeof d[kk]) d[kk] = typeof d[kk] === 'string' ? v[kk].slice(0, 60) : v[kk]; });
+      } else if (Array.isArray(d) && Array.isArray(v)) S.t[id][k] = v.slice(0, 40);
     }
   }
+  // listy i słowniki, których nie da się opisać jedną regułą
+  const rz = S.t.rozmiar, lista = D.SZEREGI[rz.szereg].lista;
+  rz.wybrane = rz.wybrane.filter((x, i, a) => typeof x === 'string' && lista.includes(x) && a.indexOf(x) === i);
+  const sk = S.t.sklad;
+  sk.jezyki = ['pl', 'en', 'de'].filter((j) => sk.jezyki.includes(j));
+  if (!sk.jezyki.length) sk.jezyki = DOMYSLNE.t.sklad.jezyki.slice();
+  const s0 = z.t && z.t.sklad && z.t.sklad.s && typeof z.t.sklad.s === 'object' ? z.t.sklad.s : null;
+  sk.s = Object.assign({}, DOMYSLNE.t.sklad.s);
+  if (s0) for (const g of Object.keys(D.SYMBOLE)) { const v = s0[g]; if (typeof v === 'string' && (v === 'brak' || Object.hasOwn(D.SYMBOLE[g].opcje, v))) sk.s[g] = v; }
   if (z.arkusz && typeof z.arkusz === 'object') {
     if (typeof z.arkusz.linie === 'boolean') S.arkusz.linie = z.arkusz.linie;
     for (const id of Object.keys(S.arkusz)) { const a = z.arkusz[id]; if (a && typeof a === 'object') { if (typeof a.on === 'boolean') S.arkusz[id].on = a.on; if (Number.isFinite(+a.ile)) S.arkusz[id].ile = Math.max(0, Math.min(200, Math.round(+a.ile))); } }
   }
   // granice wymiarów
   for (const t of Object.values(S.t)) { if ('w' in t) t.w = Math.max(8, Math.min(180, +t.w || 20)); if ('h' in t) t.h = Math.max(8, Math.min(250, +t.h || 20)); }
-  S.t.sklad.dl = Math.max(0, Math.min(250, +S.t.sklad.dl || 0)); S.t.sklad.pt = Math.max(4, Math.min(9, +S.t.sklad.pt || 6));
   S.t.sklad.czesci = (S.t.sklad.czesci || []).filter((c) => c && D.CZESCI.some((x) => x.id === c.id)).slice(0, 5).map((c) => ({id: c.id, wl: (Array.isArray(c.wl) ? c.wl : []).filter((w) => Array.isArray(w) && D.WLOKNA.some((x) => x.id === w[0])).slice(0, 8).map((w) => [w[0], Math.max(0, Math.min(100, Math.round(+w[1] || 0)))])}));
   return S;
 }
 let S;
 try { S = scal(JSON.parse(localStorage.getItem(KLUCZ) || 'null')); } catch (e) { S = scal(null); }
+const ZAPISANY = kopia(S); // zapas na wypadek linku, z którym strona się nie narysuje
 let zapisTimer = 0;
 function zapisz() {
   S.zmiana = Date.now();
@@ -415,18 +447,18 @@ function rysujTeraz() {
     P.ctx.setLineDash([2, 1.4]); P.ctx.strokeRect(pm + 0.5, (th - KARTA[1]) / 2 + 0.5, KARTA[0] - 1, KARTA[1] - 1); P.ctx.restore();
   }
   if (ark) { P.ctx.save(); P.ctx.scale(P.px, P.px); P.ctx.strokeStyle = '#C9C9C9'; P.ctx.lineWidth = 1 / P.px; P.ctx.strokeRect(0, 0, sw, sh); P.ctx.restore(); }
-  Mt.naPlotnie(P.ctx, sc, {px: P.px, faktura: wid !== 'druk', pomoc: wid === 'druk', kolorPomocy: tusz.linia, kolorCiecia: '#141414', minLinia: 1.2 * (window.devicePixelRatio || 1), logo: LOGO, dx: ox, dy: (th - sh) / 2, obrys: wid === 'ubranie' ? null : '#C9C9C9'});
+  Mt.naPlotnie(P.ctx, sc, {px: P.px, faktura: wid !== 'druk', pomoc: wid === 'druk', kolorPomocy: tusz.linia, kolorCiecia: tusz.linia, jakPdf: ark, minLinia: 1.2 * (window.devicePixelRatio || 1), logo: LOGO, dx: ox, dy: (th - sh) / 2, obrys: wid === 'ubranie' ? null : '#C9C9C9'});
   // podpis pod podglądem
   const t = T();
-  let podpis = '';
+  let podpis;
   if (ark) {
     const n = stronyArkusza.reduce((a, s) => a + s.elementy, 0);
-    podpis = stronyArkusza.puste ? 'Zaznacz w ustawieniach, co ma się znaleźć na arkuszu.' : `<b>Arkusz A4, ${S.strona + 1} z ${stronyArkusza.length}.</b> Razem ${n} ${odmiana(n, 'element', 'elementy', 'elementów')} w skali 1:1.`;
+    podpis = stronyArkusza.puste ? ['', 'Zaznacz w ustawieniach, co ma się znaleźć na arkuszu.'] : [`Arkusz A4, ${S.strona + 1} z ${stronyArkusza.length}.`, ` Razem ${n} ${odmiana(n, 'element', 'elementy', 'elementów')} w skali 1:1.`];
   } else {
     const prz = Mt.scena(M, typ(), 'druk', {strona: 'przod', rozmiar: rozmiaryWybrane()[0], numer: 1});
-    podpis = `<b>${nazwaTypu(typ())}</b> ${prz.wymiar || ''}${prz.opis ? ', ' + prz.opis : ''}.` + (skala11 ? ' Skala 1:1.' : '');
+    podpis = [nazwaTypu(typ()), ` ${prz.wymiar || ''}${prz.opis ? ', ' + prz.opis : ''}.` + (skala11 ? ' Skala 1:1.' : '')];
   }
-  $('podpis').innerHTML = podpis;
+  $('podpis').replaceChildren(...(podpis[0] ? [el('b', null, podpis[0])] : []), podpis[1]);
   // uwagi
   const uw = Array.from(new Set(ark ? stronyArkusza.uwagi : sc.uwagi || []));
   // znaki, których kroje nie mają (np. ő w kroju bez tego akcentu): uprzedzić, zanim pójdzie do druku
@@ -724,7 +756,7 @@ function budujPanelTypu() {
 
 /* ---------- komplet (wybór rodzaju) i widoki ---------- */
 function budujKomplet() {
-  const k = $('komplet');
+  const k = $('komplet'); k.replaceChildren();
   D.TYPY.concat([{id: 'arkusz', nazwa: 'Arkusz A4'}]).forEach((t) => {
     const b = el('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.typ = t.id; b.id = 'tab-' + t.id;
     b.setAttribute('aria-label', t.id === 'arkusz' ? 'Arkusz A4 do druku' : t.pelna);
@@ -860,7 +892,7 @@ $('png').addEventListener('click', () => {
   let k = 1; if (sw * px * sh * px > 16e6) k = Math.sqrt(16e6 / (sw * px * sh * px)) * 0.98;
   const cv = document.createElement('canvas'); cv.width = Math.round(sw * px * k); cv.height = Math.round(sh * px * k);
   const ctx = cv.getContext('2d');
-  Mt.naPlotnie(ctx, sc, {px: px * k, faktura: w !== 'druk', pomoc: w === 'druk', kolorPomocy: '#8C8C8C', kolorCiecia: '#000000', logo: LOGO});
+  Mt.naPlotnie(ctx, sc, {px: px * k, faktura: w !== 'druk', pomoc: w === 'druk', kolorPomocy: '#8C8C8C', logo: LOGO});
   let blob; try { blob = Mt.plotnoNaPng(cv, Math.round(300 * k)); } catch (e) { toast('Nie udało się utworzyć PNG. Spróbuj jeszcze raz.'); return; }
   cv.width = cv.height = 0;
   Aplikacje.wyslijPlik(blob, nazwaPliku(typ(), 'png', w === 'ubranie' ? '-na-ubraniu' : w === 'druk' ? '-do-druku' : ''), meta(nazwaTypu(typ()) + ', PNG 300 dpi')).then((r) => wyslany(r, 'PNG'));
@@ -910,7 +942,7 @@ async function zrobPdfDrukarni() {
   const {L, doc} = await nowyPdf(nazwaTypu(id) + ' dla drukarni');
   const kolory = (sc) => Array.from(new Set(sc.el.flatMap((e) => [e.fill, e.stroke]).filter((c) => c && c !== Mt.POMOC && /^#/.test(c)).map((c) => c.toUpperCase()))).slice(0, 8).join(', ');
   const strony = sceny.map(([sc, dop]) => {
-    const opis = [nazwaTypu(id) + (dop ? ', ' + dop : '') + ': ' + sc.wymiar + (sc.opis ? ', ' + sc.opis : '') + '.', MATERIAL_OPIS(t) ? 'Materiał: ' + MATERIAL_OPIS(t) + '.' : '', 'Kolory (HEX): ' + kolory(sc) + '.', 'Ciągła cienka linia: cięcie, kreski: zgięcie, kropki: szew i strefa bezpieczna. Litery zamienione na krzywe.'].filter(Boolean).join(' ');
+    const opis = [nazwaTypu(id) + (dop ? ', ' + dop : '') + ': ' + sc.wymiar + (sc.opis ? ', ' + sc.opis : '') + '.', MATERIAL_OPIS(t) ? 'Materiał: ' + MATERIAL_OPIS(t) + '.' : '', 'Kolory (HEX): ' + kolory(sc) + '.', 'Znaczniki w rogach i cienka ciągła linia: cięcie, kreski: zgięcie, kropki: szew i strefa bezpieczna. Litery zamienione na krzywe.'].filter(Boolean).join(' ');
     return Mt.stronaDrukarni(M, sc, opis);
   });
   const obraz = await obrazyLogo(doc, strony);
@@ -923,7 +955,15 @@ Aplikacje.przyciskWysylki($('pdfA4'), zrobPdfA4, {wyslij: 'Wyślij gotowy PDF', 
 Aplikacje.przyciskWysylki($('pdfDrukarnia'), zrobPdfDrukarni, {wyslij: 'Wyślij gotowy PDF dla drukarni', wynik: (w) => wyslany(w, 'PDF'), blad});
 
 /* ---------- start ---------- */
-polaMarki(); budujKroje(); budujKomplet(); budujPanelTypu(); budujWidoki(); pokazLogo(); rysuj();
+// pierwszy rysunek od razu i w całości (podgląd i komplet): gdy stan z linku albo zapisu go wywraca,
+// strona wraca do ostatniego zapisu, a potem do ustawień domyślnych, zamiast zostać pusta
+function start() {
+  polaMarki(); budujKroje(); budujKomplet(); budujPanelTypu(); budujWidoki(); pokazLogo();
+  cancelAnimationFrame(klatka); klatka = 0; rysujTeraz(); clearTimeout(kompletTimer); rysujKomplet(kontekst());
+}
+for (const zapas of [null, ZAPISANY, DOMYSLNE]) {
+  try { if (zapas) { const skala = S.skala; S = scal(kopia(zapas)); S.skala = skala; zapisz(); } start(); break; } catch (e) { if (zapas === DOMYSLNE) throw e; }
+}
 bazaRob('readonly', (st) => st.get('logo')).then((rec) => rec ? przygotujLogo(rec) : null).then((L) => { if (L) { LOGO = L; pokazLogo(); rysuj(); } }).catch(() => {});
 let rozTimer = 0;
 addEventListener('resize', () => { clearTimeout(rozTimer); rozTimer = setTimeout(rysuj, 80); });
