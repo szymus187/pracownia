@@ -892,10 +892,13 @@ $('png').onclick = async () => {
   const n = st.rozmiar, b = await pngKafelek(n);
   if (!b) return zaDuzy();
   pobierz(b, nazwaPliku('wzor', 'png', rozmiarTxt(n).replace(' × ', 'x')));
+  if (window.Aplikacje && Aplikacje.zapiszDoTeczki) Aplikacje.zapiszDoTeczki(b, nazwaPliku('wzor', 'png', rozmiarTxt(n).replace(' × ', 'x')), teczkaMeta());
   toast(`Pobrano PNG ${rozmiarTxt(n)} px. Znajdziesz go w aplikacji Pliki, w folderze Pobrane.`);
 };
 $('svg').onclick = () => {
-  pobierz(new Blob([W.svg(st.k, kolory(), 2048, par())], { type: 'image/svg+xml' }), nazwaPliku('wzor', 'svg'));
+  const svgB = new Blob([W.svg(st.k, kolory(), 2048, par())], { type: 'image/svg+xml' });
+  pobierz(svgB, nazwaPliku('wzor', 'svg'));
+  if (window.Aplikacje && Aplikacje.zapiszDoTeczki) Aplikacje.zapiszDoTeczki(svgB, nazwaPliku('wzor', 'svg'), teczkaMeta());
   toast('Pobrano SVG. Znajdziesz go w aplikacji Pliki, w folderze Pobrane.');
 };
 
@@ -988,8 +991,11 @@ function hsb(hex) {
 }
 $('swatches').onclick = () => {
   const cols = [...new Set(kolory().concat(...st.palety))].slice(0, 30);
-  const json = JSON.stringify([{ name: 'Pracownia: ' + W.P[st.k].nazwa, swatches: cols.map(hsb) }]);
-  pobierz(zip('Swatches.json', new TextEncoder().encode(json)), `paleta-${st.k}.swatches`);
+  // swatches.js: ten sam format co w Harmoniach (dokładnie 30 pól, inaczej Procreate pliku nie przyjmie)
+  const plikSw = window.Swatches ? Swatches.swatchesBlob('Pracownia: ' + W.P[st.k].nazwa, cols)
+    : zip('Swatches.json', new TextEncoder().encode(JSON.stringify([{ name: 'Pracownia: ' + W.P[st.k].nazwa, swatches: cols.map(hsb).concat(Array(30).fill(null)).slice(0, 30) }])));
+  pobierz(plikSw, `paleta-${st.k}.swatches`);
+  if (window.Aplikacje && Aplikacje.zapiszDoTeczki) Aplikacje.zapiszDoTeczki(plikSw, `paleta-${st.k}.swatches`, teczkaMeta());
   toast('Pobrano paletę Procreate. Otwórz plik w aplikacji Pliki, Procreate doda paletę.');
 };
 
@@ -1030,6 +1036,7 @@ ustawSeg($('rozmiar'), st.rozmiar); ustawSeg($('plachtaN'), st.plachta); ustawSe
 lista(); ulubione(); palety(); opisSkali(); budujSylwetke(); render();
 </script>
 <script src="aplikacje.js"></script>
+<script src="swatches.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>

@@ -261,7 +261,13 @@ async function wczytaj(plik) {
   $('plikInfo').classList.remove('ukryj'); $('drop').classList.add('ukryj');
   rysujListeStron();
   odswiez();
-  podglad().catch(e => { console.warn('pdf.js', e); brakPodgladu(); });
+  const moj = ++sprawdzanie; sprawdzam(true);
+  podglad().catch(e => { console.warn('pdf.js', e); brakPodgladu(); }).finally(() => { if (moj === sprawdzanie) sprawdzam(false); });
+}
+let sprawdzanie = 0, czySprawdzam = false;
+function sprawdzam(tak) {
+  czySprawdzam = tak; if (!tak) { odswiez(); }
+  const b = $('przygotuj'); if (tak) b.disabled = true; b.textContent = tak ? 'Sprawdzam puste kartki…' : 'Przygotuj PDF';
 }
 function brakPodgladu() {
   $('oPuste').disabled = true; $('oPusteL').classList.add('wyl');
@@ -339,7 +345,7 @@ function odswiez() {
     if (pominiete) czesci.push('pominięte ręcznie: ' + pominiete);
   }
   $('ileSzczegoly').textContent = wybrane.length ? czesci.join(', ') + '.' : 'Zaznacz co najmniej jedną stronę z pliku.';
-  $('przygotuj').disabled = !!problem || !wybrane.length || razem === 0;
+  $('przygotuj').disabled = !!problem || !wybrane.length || razem === 0 || czySprawdzam;
 }
 
 function mapaUI(s, g, u, wiele) {
@@ -647,6 +653,7 @@ function pobierz() {
   const url = URL.createObjectURL(stan.wynikPdf), a = document.createElement('a');
   a.href = url; a.download = stan.wynikNazwa; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+  if (window.Aplikacje && Aplikacje.zapiszDoTeczki) Aplikacje.zapiszDoTeczki(stan.wynikPdf, stan.wynikNazwa);
   toast('Pobrano PDF');
 }
 $('pobierz').addEventListener('click', pobierz);

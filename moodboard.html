@@ -1042,6 +1042,21 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
     try { const e = await navigator.storage.estimate(); $('miejsce').textContent = 'Zajęte na iPadzie: ' + (e.usage / 1048576).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + ' MB.'; } catch (x) {}
   }
 
+
+  // szybkie wyjście (dotknięcie „Pracownia” zaraz po wpisaniu): zapis od razu po zmianie pola i przed przejściem linkiem,
+  // bo zapis w pagehide do IndexedDB przeglądarka nie zawsze dokończy
+  let zapisWToku = null;
+  const zapiszZaraz = () => { const z = Promise.resolve(zapiszTeraz()).catch(() => {}); zapisWToku = z; z.then(() => { if (zapisWToku === z) zapisWToku = null; }); return z; };
+  document.addEventListener('change', () => { if (zapisT) zapiszZaraz(); }, true);
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || !(zapisT || zapisWToku) || e.defaultPrevented || a.target || a.hasAttribute('download') || e.metaKey || e.ctrlKey) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
+    e.preventDefault();
+    (zapisT ? zapiszZaraz() : zapisWToku).then(() => { location.href = u.href; });
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && zapisT) zapiszZaraz(); });
   /* ---------- start ---------- */
   let ukladT = 0;
   addEventListener('resize', () => { clearTimeout(ukladT); ukladT = setTimeout(ulozPlotno, 80); });

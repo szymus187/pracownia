@@ -163,6 +163,7 @@
       <div><span class="wynik" id="ileMb">–</span><span class="male" id="mbOpis">MB, limit 25 MB</span></div>
     </div>
     <label class="opcja"><input type="checkbox" id="pominPuste" checked> Pomijaj strony bez obrazów</label>
+    <label class="opcja"><input type="checkbox" id="wpiszAutora"> Wpisz imię i nazwisko jako autora w danych pliku PDF</label>
     <div id="ostrzezenia"></div>
     <div class="przyciski">
       <button class="btn" type="button" id="przygotujPdf">Przygotuj PDF</button>
@@ -982,6 +983,8 @@
   }
   $('dodajZKolekcji').onclick = async () => {
     const kid = $('zKolekcji').value; if (!kid) return;
+    const jest = P.projekty.find(p => p.z === kid);
+    if (jest && !confirm('Ta kolekcja jest już w portfolio jako „' + (jest.tytul || 'projekt bez nazwy') + '”. Dodać ją drugi raz?')) return;
     const b = $('dodajZKolekcji'); b.disabled = true;
     try {
       const w = await dodajZKolekcji(kid); if (!w) return;
@@ -1082,8 +1085,11 @@
   async function budujPdf(lista, jak, postep) {
     const L = await pdfLib(), F = FORMATY[P.format], k = F.w / BW, Wp = F.w * MMPT, Hp = F.h * MMPT, A = P.autor;
     const doc = await L.PDFDocument.create();
-    doc.setTitle([[A.tytul || 'Portfolio', A.rok].filter(Boolean).join(' '), A.imie].filter(Boolean).join(', '));
-    if (A.imie) doc.setAuthor(A.imie);
+    // imię trafia do danych pliku (Title, Author) tylko wtedy, gdy zaznaczy „Wpisz imię i nazwisko jako autora”;
+    // na stronach portfolio jest zawsze, bo to ona je tam wpisała
+    const zAutorem = !!P.wpiszAutora && !!A.imie;
+    doc.setTitle([[A.tytul || 'Portfolio', A.rok].filter(Boolean).join(' '), zAutorem ? A.imie : ''].filter(Boolean).join(', '));
+    doc.setAuthor(zAutorem ? A.imie : '');
     doc.setCreator('Pracownia'); doc.setProducer('Pracownia, pdf-lib'); doc.setLanguage('pl-PL');
     const miary = { s: await doc.embedFont(L.StandardFonts.Helvetica), b: await doc.embedFont(L.StandardFonts.HelveticaBold) };
     const zrob = b => doc.context.register(doc.context.obj({ Type: 'Font', Subtype: 'Type1', BaseFont: b, Encoding: doc.context.obj({ Type: 'Encoding', BaseEncoding: 'WinAnsiEncoding', Differences: ROZNICE }) }));
@@ -1189,7 +1195,7 @@
     if (!P) return;
     const l = stronyDoEksportu(), F = FORMATY[P.format];
     $('ileStron').textContent = l.length; $('ileOpis').textContent = odm(l.length, 'strona', 'strony', 'stron') + ' ' + F.nazwa + ' w PDF';
-    $('pominPuste').checked = !!P.pominPuste;
+    $('pominPuste').checked = !!P.pominPuste; $('wpiszAutora').checked = !!P.wpiszAutora;
     const pominiete = P.strony.filter(s => !s.pomin && P.pominPuste && pustaDoPominiecia(s));
     const puste = l.filter(s => wymagaObrazu(s) && s.sloty.some(x => !x.obraz));
     const opis = s => { const pr = projektStrony(s); return TYPY[s.typ].nazwa + (pr && pr.tytul ? ' (' + pr.tytul + ')' : ''); };
@@ -1201,6 +1207,7 @@
     $('przygotujPdf').disabled = pracuje || !l.length; $('przygotujPng').disabled = pracuje || !l.length;
   }
   $('pominPuste').onchange = () => { P.pominPuste = $('pominPuste').checked; zmiana('tekst'); rysujMiniatury(); };
+  $('wpiszAutora').onchange = () => { P.wpiszAutora = $('wpiszAutora').checked; zmiana('tekst'); };
   function pokazPostep(a, b, tekst) {
     const t = $('postep'); t.classList.remove('ukryj'); const w = b ? a / b : 0;
     t.style.setProperty('--wartosc', w.toFixed(3)); t.setAttribute('aria-valuenow', Math.round(w * 100));
@@ -1266,6 +1273,21 @@
     return { blob: b, nazwa: nazwaPliku() + '-strona-' + String(nr).padStart(2, '0') + '.png' };
   }, { wyslij: 'Wyślij gotowy PNG strony', wynik: w => { if (w !== 'anulowano') toast(w === 'udostepniono' ? 'Zapisano PNG strony' : 'Pobrano PNG strony'); } });
 
+
+  // szybkie wyjście (dotknięcie „Pracownia” zaraz po wpisaniu): zapis od razu po zmianie pola i przed przejściem linkiem,
+  // bo zapis w pagehide do IndexedDB przeglądarka nie zawsze dokończy
+  let zapisWToku = null;
+  const zapiszZaraz = () => { const z = Promise.resolve(zapiszTeraz()).catch(() => {}); zapisWToku = z; z.then(() => { if (zapisWToku === z) zapisWToku = null; }); return z; };
+  document.addEventListener('change', () => { if (zapisT) zapiszZaraz(); }, true);
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || !(zapisT || zapisWToku) || e.defaultPrevented || a.target || a.hasAttribute('download') || e.metaKey || e.ctrlKey) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
+    e.preventDefault();
+    (zapisT ? zapiszZaraz() : zapisWToku).then(() => { location.href = u.href; });
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && zapisT) zapiszZaraz(); });
   /* ---------- portfolio: wybór, format ---------- */
   function rysujWybor() {
     $('wyborPortfolio').innerHTML = [...wszystkie].sort((a, b) => (b.utw || 0) - (a.utw || 0)).map(p => `<option value="${esc(p.id)}">${esc(p.nazwa || 'Bez nazwy')}</option>`).join('');

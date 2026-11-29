@@ -222,6 +222,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="stan.js"></script>
+<script src="aplikacje.js"></script>
 <script>
 (function(){
 'use strict';
@@ -435,6 +436,7 @@ $('zForm').addEventListener('click', function () {
 
 /* ---------- CSV ---------- */
 function pobierz(blob, nazwa) {
+  if (window.Aplikacje) { Aplikacje.wyslijPlik(blob, nazwa, {opis: 'Wycena'}); return; } // Teczka i punkty
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nazwa;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
 }

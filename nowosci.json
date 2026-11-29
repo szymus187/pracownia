@@ -1,5 +1,13 @@
 [
   {
+    "wersja": 28,
+    "data": "2026-11-29",
+    "tytul": "Kopia, praca bez internetu i wysyłanie plików",
+    "opis": "Kopia zapasowa przy „Scal” łączy dane z kopii i z iPada i przed przywróceniem pokazuje, co przyjdzie, a co zostanie. Pracownia otwiera się bez internetu także przy słabej sieci i po błędzie serwera, a o nowej wersji mówi sama. Pliki robione dłużej (arkusz ilustracji, karta wyzwania, lineup, moodboard, układ na tkaninie) wysyłasz dwoma dotknięciami: najpierw przygotuj, potem wyślij. Formy i Układ na tkaninie liczą tyle samo tkaniny, a Wycena pokazuje, skąd jest liczba. Gdy brakuje miejsca, zobaczysz komunikat zamiast cicho utraconych zmian.",
+    "link": "kopia.html",
+    "linki": [{"tekst": "Kopia zapasowa", "href": "kopia.html"}, {"tekst": "Układ na tkaninie", "href": "uklad.html"}, {"tekst": "Wycena", "href": "wycena.html"}]
+  },
+  {
     "wersja": 22,
     "data": "2026-11-29",
     "tytul": "Poprawki w treściach",

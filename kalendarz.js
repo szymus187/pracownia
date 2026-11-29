@@ -158,7 +158,8 @@
       .then(t => {
         const i = t.indexOf('const T'), j = t.indexOf('const $', i);
         const kod = i >= 0 ? t.slice(i, j > i ? j : undefined) : '';
-        const l = []; const re = /\[\s*'([^']{2,80})',\s*'/g; let m;
+        // każdy dzień to wiersz zaczynający się od ['Tytuł', 'opis', …]; listy folderów stoją w środku wiersza, więc ich nie łapiemy
+        const l = []; const re = /^[ \t]*\[\s*'([^']{2,80})',\s*'/gm; let m;
         while ((m = re.exec(kod))) l.push(m[1]);
         return l.length === 30 ? l : [];
       }).catch(() => []);

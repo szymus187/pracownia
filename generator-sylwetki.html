@@ -944,6 +944,8 @@ details p{margin:0 0 10px}
   }
 
   function download(blob, name) {
+    // pobranie też trafia do Teczki (jak wysłanie arkuszem), bez punktów
+    if (window.Aplikacje && Aplikacje.zapiszDoTeczki) Aplikacje.zapiszDoTeczki(blob, name);
     var url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);

@@ -177,6 +177,7 @@ details.fs pre{margin:var(--o-2) 0 0;padding:var(--o-4);border-radius:var(--r-m)
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="stan.js"></script>
+<script src="aplikacje.js"></script>
 <script src="pomiary-store.js"></script>
 <script>
 (function(){
@@ -421,7 +422,8 @@ $('eksport').addEventListener('click', function () {
   zapiszTeraz();
   var dane = {format: 'pracownia-pomiary', wersja: 1, jednostki: 'cm (shoulderSlope w stopniach)', zapisano: new Date().toISOString(), profile: S.getProfiles()};
   var d = new Date().toISOString().slice(0, 10);
-  pobierz(new Blob([JSON.stringify(dane, null, 2)], {type: 'application/json'}), 'wymiary-' + d + '.json');
+  var blob = new Blob([JSON.stringify(dane, null, 2)], {type: 'application/json'}), nazwa = 'wymiary-' + d + '.json';
+  if (window.Aplikacje) Aplikacje.wyslijPlik(blob, nazwa, {opis: dane.profile.length + ' profil(e) wymiarów'}); else pobierz(blob, nazwa);
   toast('Pobrano kopię: ' + dane.profile.length + ' ' + (dane.profile.length === 1 ? 'profil' : dane.profile.length % 10 >= 2 && dane.profile.length % 10 <= 4 && (dane.profile.length % 100 < 12 || dane.profile.length % 100 > 14) ? 'profile' : 'profili'));
 });
 $('import').addEventListener('click', function () { $('plik').click(); });

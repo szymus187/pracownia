@@ -66,6 +66,7 @@
 </div>
 <footer><span>Metka 5 × 2 cm i hangtag 5 × 9 cm, pliki PNG w 300 dpi.</span></footer>
 </div>
+<script src="aplikacje.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -140,10 +141,12 @@ try {
 } catch (e) {}
 document.querySelectorAll('[data-pobierz]').forEach(b => b.onclick = () => {
   const id = b.dataset.pobierz, plik = {metka: 'metka-5x2cm', przod: 'hangtag-przod-5x9cm', tyl: 'hangtag-tyl-5x9cm'}[id];
-  $(id).toBlob(bl => {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = plik + '.png';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  }, 'image/png');
+  // toDataURL jest synchroniczne: plik gotowy w tym samym dotknięciu, więc arkusz udostępniania otworzy się na iPadzie
+  const d = atob($(id).toDataURL('image/png').split(',')[1]), u8 = new Uint8Array(d.length);
+  for (let i = 0; i < d.length; i++) u8[i] = d.charCodeAt(i);
+  const bl = new Blob([u8], {type: 'image/png'});
+  if (window.Aplikacje) Aplikacje.wyslijPlik(bl, plik + '.png', {opis: $('nazwa').value || 'Metka'});
+  else { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = plik + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 });
 function wypelnij(){ const r = $('odstep'); r.style.setProperty('--wypelnienie', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
 $('odstep').addEventListener('input', wypelnij);

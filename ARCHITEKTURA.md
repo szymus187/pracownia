@@ -165,7 +165,7 @@ Dane wpisuje się raz i inne narzędzia je czytają. Każdy przepływ poniżej i
 5. **Moodboard, Plan kolekcji, Wyzwanie dnia → Harmonie.** Link `kolory.html?kolor=%23HEX`.
 6. **Plan kolekcji → Portfolio.** `portfolio.html` otwiera bazę `pracownia-kolekcja` bez wersji (tylko odczyt), kopiuje szkice do `pracownia-portfolio/obrazy` i bierze nazwę, sezon, temat i paletę. Wstępny wybór z `pracownia-kolekcja-biezaca`.
 7. **Plan kolekcji → Kalendarz → start.** `kalendarz.js` (`kolekcjeZBazy`) czyta terminy kolekcji i looków z `pracownia-kolekcja` (tylko odczyt), łączy je z własnymi wpisami z `pracownia-kalendarz` i pokazuje na `index.html` (`Kalendarz.najblizsze(el, 3)`) i w `kalendarz.html`.
-8. **Plan na 30 dni → start, Postępy, Kalendarz.** `pracownia-plan30` czytają `index.html` (miarka, „Dzień N”), `postepy.js` (20 pkt za dzień) i `kalendarz.js` (`stanPlanu`). Tytuły dni Kalendarz wycina z **kodu źródłowego** `plan-30-dni.html` (to dziś nie działa, rozdział 8).
+8. **Plan na 30 dni → start, Postępy, Kalendarz.** `pracownia-plan30` czytają `index.html` (miarka, „Dzień N”), `postepy.js` (20 pkt za dzień) i `kalendarz.js` (`stanPlanu`). Tytuły dni Kalendarz wycina z **kodu źródłowego** `plan-30-dni.html`: pierwszy element każdego wiersza `['Tytuł', 'opis', …]` tablicy `T` (regex z `^` w trybie `m`, 30 trafień). Zmiana układu tej tablicy psuje tytuły bez błędu na stronie Planu.
 9. **Wyzwanie dnia → start, Postępy, Kalendarz.** Historia `pracownia-wyzwania` (pisze `wyzwanie-dnia.js`): `postepy.js` (15 pkt za wpis, daty do serii), `kalendarz.js` (`stanWyzwania`), `index.html` (`WyzwanieDnia.wstaw`, `seria()`).
 10. **Liczniki nauki → Postępy.** `postepy.js` liczy punkty na żywo z czterech cudzych kluczy: `pracownia-plan30`, `pracownia-slownik-umiem`, `pracownia-wyzwania`, `pracownia-ilustracja-v1`. Te strony nie wołają `Postepy.dodaj()` (byłoby podwójnie).
 11. **Każdy wysłany plik → Teczka → powrót do narzędzia.** `Aplikacje.wyslijPlik` zapisuje plik w `pracownia-teczka`. Gdy strona poda `meta.wznow`, „Otwórz ponownie” w Teczce wraca do narzędzia w tym samym stanie (Wzory `#k=`, Rysunek `#o=`, Formy, Układ, Kalendarz).
@@ -233,9 +233,9 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
 | `kolory` | `paleta` | 10 |
 | `narzedzia` | `narzedzia` | 10 |
 | `skan` | `skan` | 15 |
-| `pomiary`, `wycena`, `marka` | `pomiary`, `wycena`, `marka` | 10 (**martwe**: te strony nie ładują `aplikacje.js`) |
+| `pomiary`, `wycena`, `marka` | `pomiary`, `wycena`, `marka` | 10 (kopia JSON, CSV, metka PNG) |
 
-Plan, Słownik, Wyzwanie i Ilustracja liczą się z własnych kluczy (4.2). Gry dopisują same. Układ, Kalendarz, Teczka, Pakiet i Kopia nie mają wpisu, więc nie dają punktów.
+Plan kolekcji daje punkty za lineup; CSV i kopia JSON idą z `punkty: false` (kopia JSON także z `teczka: false`). Plan, Słownik, Wyzwanie i Ilustracja liczą się z własnych kluczy (4.2). Gry dopisują same. Układ, Kalendarz, Teczka, Pakiet i Kopia nie mają wpisu, więc nie dają punktów.
 
 ### 4.2 `postepy.js` — `window.Postepy` (punkty, seria, poziomy, odznaki)
 
@@ -321,7 +321,7 @@ Kto używa: `kopia.html`, `index.html` (`przypomnienie`, `ostatnia`, `kiedyTekst
   - Każda wartość z kopii jest sprawdzana (`poprawnyKsztalt`: JSON oczekiwanego typu, rekordy list z `id` tekstowym). Zła wartość jest pomijana w obu trybach i zgłaszana w `uszkodzone`.
   - Zastąp: stan identyczny z kopią (poza kluczami `urzadzenie` i wartościami w złym formacie).
   - Wersja bazy nigdy nie jest podbijana: istniejąca baza jest otwierana w swojej wersji, nowa w wersji z `WERSJE_BAZ`. `Aplikacje` otwiera Teczkę w wyższej wersji taką, jaka jest (naprawa urządzeń po starej, błędnej kopii).
-- `ostatnia()`, `przypomnienie(el, {adres?}) → bool`, `kiedyTekst(ms)`, `trwalosc(prosic)`, `miejsce()`, `zapamietaj`, `czyKluczAplikacji`, `narzedzieKlucza`, `nazwaBazy`, `opisMagazynu`, `FORMAT`, `WERSJA`.
+- `ostatnia()`, `przypomnienie(el, {adres?}) → bool` (liczą się tylko klucze z pracą, nie stan urządzenia; `postepy.js` nie zapisuje pustego stanu przy starcie), `kiedyTekst(ms)`, `trwalosc(prosic)`, `miejsce()`, `zapamietaj`, `czyKluczAplikacji`, `narzedzieKlucza`, `nazwaBazy`, `opisMagazynu`, `FORMAT`, `WERSJA`.
 - Stałe, które trzeba uzupełniać przy nowym narzędziu: `PRZEDROSTKI`, `KLUCZE_DOKLADNE`, `BAZY_ZNANE` (zapas, gdy brak `indexedDB.databases()`), `NAZWY_KLUCZY`, `NAZWY_BAZ`, `WERSJE_BAZ`, `STRATEGIE` (klucz bez wpisu jest traktowany jak nieznany), `PUSTE_REKORDY`.
 - Format pliku: ZIP z `manifest.json`, `localStorage.json` i folderem na bazę (`<baza>/<magazyn>.json`, dane binarne jako osobne pliki `.bin`). Typy spoza JSON mają znacznik `{"$typ": …}` (ArrayBuffer, widoki, Blob, File, Date, Map, Set, NaN…).
 - Pułapka: `input[type=file]` na stronie nie ma `accept`, bo iOS wyszarza pliki o nieznanym rozszerzeniu `.pracownia`. Plik jest sprawdzany po treści.
@@ -507,7 +507,7 @@ Pakiet pobiera zawczasu pliki ≤20 MB (widoczne na ekranie i aktualizacje). Wi�
 | `kalendarz.html` — Kalendarz | zajęcia, oddania, przeglądy i terminy z Planu kolekcji; eksport `.ics` | `aplikacje.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `kalendarz.js` | `pracownia-kalendarz`, `-widok`; czyta `pracownia-plan30`, `pracownia-wyzwania`, bazę `pracownia-kolekcja` | `.ics`: T (z `wznow:'kalendarz.html'`, `tagi:['kalendarz']`), bez punktów | `pracownia-terminy.ics`, `pracownia-<slug>.ics` |
 | `portfolio.html` — Portfolio | wersje portfolio ze stron (okładka, o mnie, projekty, zakończenie), PDF A4 albo A3 poziomo, PNG stron | `kolory-nazwy.js`, `aplikacje.js`, `wklej.js`; pdf-lib przy eksporcie | baza `pracownia-portfolio`, `-biezace`, `-ust`; czyta bazę `pracownia-kolekcja` i `pracownia-kolekcja-biezaca` | PDF: T+P (dwa kroki: „Przygotuj PDF”, „Zapisz PDF”); PNG stron: wiele plików przez własne `navigator.share` + `zapiszDoTeczki`, czyli T | `<slug>-a4.pdf`, `…-strona-NN.png`; PDF ≤24,5 MB (do 4 prób z niższym dpi) |
 
-PDF Portfolio ma polskie litery w Helvetice przez `/Differences`, a tytuły w krojach wystawowych są osadzone jako PNG 300 dpi z niewidocznym tekstem. `setAuthor` dostaje imię wpisane przez użytkowniczkę w Portfolio (z założenia jej plik). Wzorcowe przycinanie wycinka `drawImage`: `rysujWycinek`.
+PDF Portfolio ma polskie litery w Helvetice przez `/Differences`, a tytuły w krojach wystawowych są osadzone jako PNG 300 dpi z niewidocznym tekstem. `Author` i imię w `Title` są puste, chyba że zaznaczy „Wpisz imię i nazwisko jako autora w danych pliku PDF” (`P.wpiszAutora`); na stronach portfolio imię jest zawsze. Projekt z kolekcji, która już jest w portfolio, dodaje się drugi raz dopiero po potwierdzeniu. Wzorcowe przycinanie wycinka `drawImage`: `rysujWycinek`.
 
 ### 5.4 Kolor i wzór
 
@@ -522,13 +522,13 @@ Podgląd wzoru, Paleta ze zdjęcia, Kalkulator płótna, Tabela rozmiarów i Zes
 
 | Strona | Cel | Skrypty i moduły | Pamięć | Teczka / Postępy | Pliki |
 |---|---|---|---|---|---|
-| `pomiary.html` — Wymiary | profile wymiarów (33 pola FreeSewing) z rysunkiem, gdzie mierzyć; kopia JSON, karta do druku | `pomiary-store.js` (bez `aplikacje.js`) | `pracownia-pomiary` | — (własne pobranie JSON, druk) | `wymiary-RRRR-MM-DD.json` (`format:'pracownia-pomiary'`); import przyjmuje też eksport FreeSewing w mm |
+| `pomiary.html` — Wymiary | profile wymiarów (33 pola FreeSewing) z rysunkiem, gdzie mierzyć; kopia JSON, karta do druku | `pomiary-store.js`, `stan.js`, `aplikacje.js` (kopia JSON przez `wyslijPlik`) | `pracownia-pomiary` | — (własne pobranie JSON, druk) | `wymiary-RRRR-MM-DD.json` (`format:'pracownia-pomiary'`); import przyjmuje też eksport FreeSewing w mm |
 | `wykroje-a4.html` — Wykrój na A4 | duży PDF z wykrojem (A0) na kartki A4 albo Letter 1:1, kwadrat kontrolny, mapa, pomijanie pustych kartek | inline, `aplikacje.js`; pdf-lib (wstrzykiwany), pdf.js (`import()`) | brak (wszystko w pamięci) | „Udostępnij PDF”: T+P (dwa kroki); „Pobierz PDF”: — | `<nazwa>-A4.pdf` / `-Letter.pdf` |
 | `uklad.html` + `uklad.js` — Układ na tkaninie | elementy formy i prostokąty na belce, metry do kupienia, wykorzystanie, przeniesienie do Wyceny | `pomiary-store.js`, `aplikacje.js`, moduł `uklad.js` (importuje `formy-fs.js`); Sofia Sans przez `FontFace` | `pracownia-uklad`; czyta `pracownia-formy-fs`, profil; pisze `pracownia-zuzycie` | PNG i PDF: T (z `wznow`), bez punktów | `uklad-<forma>-<szer>-<warstwa>.png/pdf` (PNG ≤2400 px) |
 | `przeliczniki.html` — Przeliczniki | 7 zakładek: długość, rozmiary, buty, tkaniny, igły i nici, guziki, zamki | `przeliczniki-dane.js` | `przeliczniki-*` (tekst); adres `#<zakładka>` | brak plików (kopiowanie do schowka) | — |
 | `tkaniny.html` — Tkaniny | atlas 65 tkanin i dzianin z filtrami i kartą | inline, `fetch('tkaniny.json')`, `tekstury/*` | brak; adres `#<id>`, `?druk` | brak plików | — |
 | `szwy.html` — Szwy i wykończenia | 31 technik w 5 grupach z przekrojem i widokiem z góry | inline, `fetch('szwy.json')` | brak; adres `#<id>`, `?druk` | brak plików | — |
-| `wycena.html` — Wycena modelu | koszt uszycia, marża albo narzut, VAT, cena hurtowa i detaliczna | tylko inline (bez `aplikacje.js`); `window.Wycena` dla testów | `pracownia-wycena`; czyta `pracownia-zuzycie` | — (własne pobranie CSV, druk) | `wycena-<nazwa>.csv`, `wyceny-RRRR-MM-DD.csv` (BOM, średnik), wydruk A4 |
+| `wycena.html` — Wycena modelu | koszt uszycia, marża albo narzut, VAT, cena hurtowa i detaliczna | `stan.js`, `aplikacje.js` (CSV przez `wyslijPlik`); `window.Wycena` dla testów | `pracownia-wycena`; czyta `pracownia-zuzycie` | — (własne pobranie CSV, druk) | `wycena-<nazwa>.csv`, `wyceny-RRRR-MM-DD.csv` (BOM, średnik), wydruk A4 |
 
 Struktura danych: `tkaniny.json` = `{wersja, tkaniny:[65 × {id, pl, en, fr, grupa, wlokno, sklad, rodzaj, splot, gramatura:[min,max], drape:1–5, polysk:1–5, rozciagliwosc:0–3, zastosowania, zast_tagi, trudnosc:1–3, igla, scieg, pielegnacja, szerokosc, tekstura, kolor, rozpoznasz…}]}`. `szwy.json` = `{wersja, grupy:{id:nazwa}, szwy:[31 × {id, grupa, pl, en, fr, trudnosc, kiedy, tkaniny, kroki, wskazowka, przekroj:[prymitywy], gora:[prymitywy]}]}`.
 
@@ -543,7 +543,7 @@ Struktura danych: `tkaniny.json` = `{wersja, tkaniny:[65 × {id, pl, en, fr, gru
 | `inspiracje.html` — Inspiracje | 201 obrazów muzealnych w domenie publicznej: filtry, szukanie, podgląd z przybliżaniem, linki do Pinteresta, źródła i licencje | moduł `inspiracje-dnia.js` | brak; adres `#obraz=<id>`; cache obrazów | zapis obrazu: własne `navigator.share` albo pobranie: — | oryginalny JPEG |
 | `slownik.html` — Słownik mody | 179 haseł PL, EN, FR w 5 kategoriach, lista i fiszki | tylko inline | `pracownia-slownik-umiem` (indeksy); adres `#lista`/`#fiszki` | licznik | — |
 | `gry.html` — Gry | 5 gier (tkaniny, epoki, słówka, kolory, szwy), seria, poziomy, odznaki | `kolory-nazwy.js`, `aplikacje.js`, `postepy.js`; `fetch` JSON i kodu stron (przepływ 13) | `pracownia-gry`, `pracownia-postepy`; adres `#<gra>` | karta: `Aplikacje.wyslij` T; punkty: `Postepy.dodaj('gra-<id>', …, {gry:1, 'gry-bez-bledu', 'trafienia-…'})` | `gra-<id>-RRRR-MM-DD.png` (1080 × 1350) |
-| `marka.html` — Metki i hangtagi | metka 5 × 2 cm i hangtag 5 × 9 cm z nazwą marki, PNG 300 dpi | tylko inline (bez `aplikacje.js`) | `pracownia-marka` | — (własne pobranie) | `metka-5x2cm.png`, `hangtag-przod-5x9cm.png`, `hangtag-tyl-5x9cm.png` |
+| `marka.html` — Metki i hangtagi | metka 5 × 2 cm i hangtag 5 × 9 cm z nazwą marki, PNG 300 dpi | `aplikacje.js` (PNG z `toDataURL`, `wyslijPlik` w tym samym dotknięciu) | `pracownia-marka` | T, 10 pkt | `metka-5x2cm.png`, `hangtag-przod-5x9cm.png`, `hangtag-tyl-5x9cm.png` |
 
 Inspiracje mają źródło i licencję przy każdym obrazie w `inspiracje.json`: `{id, motyw, epoka, tytul, tytul_oryg, data, rok, tworca, muzeum, muzeum_krotko, url, licencja, licencja_url, plik, miniatura, w, h, mw, mh}`. Obrazy leżą w `inspiracje/<motyw>/` (do 1600 px), miniatury w `inspiracje/min/` (480 px).
 
@@ -561,7 +561,7 @@ Inspiracje mają źródło i licencję przy każdym obrazie w `inspiracje.json`:
 `sw.js`, zarejestrowany z każdej strony (`navigator.serviceWorker.register("sw.js")`). Zakres: katalog aplikacji.
 
 - **Wersja.** `WERSJA = 'pracownia-vNN'` to nazwa pamięci z plikami aplikacji. Każda zmiana pliku z `PLIKI` wymaga podbicia, inaczej iPad dalej podaje stare pliki z pamięci. Gdy jest `dev/zbuduj_sw.py`, lista i wersja powstają z niego (`--pisz`), nie ręcznie.
-- **Instalacja.** `caches.open(WERSJA).addAll(PLIKI)` z `new Request(url, {cache:'reload'})` (omija pamięć HTTP przeglądarki, GitHub Pages ma `max-age=600`, więc nowa wersja nie dostaje starych plików), potem `skipWaiting()`. `addAll` jest atomowe: przy błędzie zostaje stara wersja w całości. **Jeden brakujący plik z listy (404) przerywa instalację całej pamięci offline.** Dlatego w `PLIKI` mogą być tylko pliki śledzone w git i obecne na serwerze. Licencje z `vendor/` celowo nie są na liście.
+- **Instalacja.** `caches.open(WERSJA).addAll(PLIKI)` z `new Request(url, {cache:'reload'})` (omija pamięć HTTP przeglądarki, GitHub Pages ma `max-age=600`, więc nowa wersja nie dostaje starych plików), potem `skipWaiting()`. `addAll` obejmuje pliki konieczne i jest atomowe: przy błędzie pusta nowa pamięć jest usuwana, a stara wersja zostaje w całości. Duże pliki potrzebne tylko w eksportach (`vendor/pdf*`, kroje Bodoni i Jost, zrzuty `instalacja/`) idą osobno: ich błąd nie blokuje nowej wersji, dociągną się przy pierwszym użyciu. **Jeden brakujący plik z listy (404) przerywa instalację całej pamięci offline.** Dlatego w `PLIKI` mogą być tylko pliki śledzone w git i obecne na serwerze. Licencje z `vendor/` celowo nie są na liście.
 - **Aktywacja.** Usuwa wszystkie pamięci poza `WERSJA`, `pracownia-inspiracje-obrazy` i `pracownia-pakiet`, potem `clients.claim()`. Otwarta strona, którą przejął nowy worker (`controllerchange`, gdy już miała kontroler), pokazuje „Jest nowa wersja Pracowni. Odśwież” (druga linia skryptu w szablonie strony, `DESIGN.md`), bo jej HTML jest stary, a leniwie ładowane moduły przyszłyby już z nowej pamięci.
 - **Do pamięci trafia tylko dobra odpowiedź:** `ok`, `type === 'basic'`, bez `redirected` (`dobra()` w `sw.js`). Strona błędu (404, 500) ani przekierowanie hotspotu nigdy nie zastępują kopii.
 - **Strategie w `fetch`** (tylko GET z tego samego originu):
@@ -618,10 +618,8 @@ Testy na komputerze (Chromium, WebKit z Playwright) nie odtwarzają tych zachowa
 
 Pełna lista z dowodami (plik:linia) jest w notatkach audytu poza repozytorium. Najważniejsze dla każdego, kto zmienia kod:
 
-- **Strony bez Teczki i bez punktów:** Wymiary, Wycena i Metki nie ładują `aplikacje.js` (ich wpisy w `PUNKTY` są martwe). Inspiracje zapisują obraz poza Teczką. „Pobierz …” w Sylwetce, Wzorach i Wykroju na A4 omija Teczkę. Druk (`window.print()`) nigdzie nie trafia do Teczki.
-- **Bez punktów, choć z Teczką:** Układ na tkaninie, Kalendarz, wszystkie `zapiszDoTeczki` (pobrania w Rysunku, płachta i ziarno we Wzorach, karta PNG w Harmoniach, PNG stron w Portfolio). Plan kolekcji daje 25 pkt także za CSV i kopię JSON.
-- **Kalendarz nie pokazuje tytułów dni Planu:** regex w `kalendarz.js` (`wczytajTytulyPlanu`) trafia 36 razy zamiast 30 (łapie też listy folderów), więc warunek `length === 30` zawsze zwraca `[]`.
-- **Przypomnienie o kopii pokaże się też w pustej Pracowni:** `postepy.js` zapisuje `pracownia-postepy` przy każdym starcie, więc warunek „są jakieś dane” w `Kopia.przypomnienie` jest zawsze spełniony.
+- **Pobrania bez punktów:** „Pobierz …” w Sylwetce, Wzorach (PNG, SVG, `.swatches` ze `swatches.js`) i Wykroju na A4 trafia do Teczki przez `zapiszDoTeczki`, ale bez punktów (punkty daje wysłanie). Druk (`window.print()`) nigdzie nie trafia do Teczki.
+- **Bez punktów, choć z Teczką:** Układ na tkaninie, Kalendarz, wszystkie `zapiszDoTeczki` (pobrania w Rysunku, płachta i ziarno we Wzorach, karta PNG w Harmoniach, PNG stron w Portfolio).
 - **Kruche powiązania przez tekst źródła:** Gry (`tkaniny.html`, `szwy.html`, `slownik.html`) i Kalendarz (`plan-30-dni.html`).
 - **Trzy kodowania polskich liter w PDF** (`formy.html`, `formy-fs.js`, `wykroje-a4.html`; kopie w `rysunek-techniczny.html`, `portfolio.html`, `uklad.js`) i **cztery pisarki ZIP** (`swatches.js`, `teczka.html`, `kopia.js`, `generator-wzorow.html`).
 - **`wznow` raz bezwzględny** (z `location.origin`: Wzory, Rysunek, Formy, Układ), **raz względny** (Kalendarz). Po przywróceniu kopii pod innym adresem bezwzględne linki znikają.

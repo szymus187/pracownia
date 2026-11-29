@@ -294,7 +294,15 @@ function laduj(co) {
       catch (e) { console.warn('Gry: schematy splotów niedostępne, zostają same kolory', e); }
       DANE.tkaniny = j.tkaniny; DANE.splot = spl;
     },
-    epoki: async () => { const j = await (await fetch('inspiracje.json')).json(); DANE.epoki = j.epoki; DANE.obrazy = j.obrazy; },
+    epoki: async () => {
+      const j = await (await fetch('inspiracje.json')).json(); DANE.epoki = j.epoki; DANE.obrazy = j.obrazy;
+      // bez internetu losujemy tylko z miniatur, które już są w pamięci (inaczej pusta ramka zamiast obrazu)
+      if (navigator.onLine === false && window.caches) {
+        const jest = await Promise.all(j.obrazy.map(o => o.miniatura ? caches.match(new URL(o.miniatura, location.href).href).then(Boolean, () => false) : false));
+        DANE.obrazy = j.obrazy.filter((o, i) => jest[i]);
+        if (DANE.obrazy.length < 10) throw Object.assign(new Error('za mało obrazów offline'), {kod: 'offline-obrazy'});
+      }
+    },
     slowka: async () => { DANE.slowka = await wytnij('slownik.html', 'const S = [', '\n];', 'S', '', '\n];'); },
     szwy: async () => {
       const j = await (await fetch('szwy.json')).json();
@@ -427,7 +435,7 @@ const GRY = {
       const wybierz = id => { const w = tasuj(wEpoce(id).filter(o => !uzyte.has(o.id))); const o = w[0]; if (o) uzyte.add(o.id); return o; };
       const kolej = [];
       while (kolej.length < N) for (const id of tasuj(ide)) if (kolej.length < N) kolej.push(id);
-      return kolej.map(idEpoki => {
+      return kolej.filter(idEpoki => wEpoce(idEpoki).length).map(idEpoki => {
         const q = {
           pytanie: 'Z jakiej epoki to pochodzi?', epoka: idEpoki, obraz: wybierz(idEpoki), img: null,
           async przygotuj() {
@@ -641,7 +649,9 @@ async function start(id) {
   try { await Promise.all(g.dane.map(laduj)); }
   catch (e) {
     console.warn(e);
-    $('scena').innerHTML = '<div class="pusto"><strong>Nie udało się wczytać danych gry</strong>Otwórz Pracownię raz przy włączonym internecie. Potem gra działa bez sieci.</div>';
+    $('scena').innerHTML = e && e.kod === 'offline-obrazy'
+      ? '<div class="pusto"><strong>Ta gra potrzebuje internetu</strong>Bez sieci w pamięci jest za mało obrazów z muzeów. Zagraj z internetem albo obejrzyj więcej obrazów w Inspiracjach.</div>'
+      : '<div class="pusto"><strong>Nie udało się wczytać danych gry</strong>Otwórz Pracownię raz przy włączonym internecie. Potem gra działa bez sieci.</div>';
     return;
   }
   S = {id, op, punkty: 0, trafienia: 0, bledy: 0, combo: 0, maxCombo: 0, przebieg: [], start: performance.now()};

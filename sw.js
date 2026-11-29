@@ -1,5 +1,5 @@
 // Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
-const WERSJA = 'pracownia-v27';
+const WERSJA = 'pracownia-v28';
 const OBRAZY = 'pracownia-inspiracje-obrazy'; // bez wersji: przeżywa podbicie WERSJA
 const OBRAZY_LIMIT = 450;
 const PAKIET = 'pracownia-pakiet'; // pliki z pakiet/ (ok. 100 MB): bez wersji, tylko to, co pobrano, jedna kopia na ścieżkę
@@ -54,7 +54,14 @@ const odczekaj = ms => new Promise(r => setTimeout(() => r(null), ms));
 self.addEventListener('install', e => {
   // cache:'reload' omija pamięć HTTP przeglądarki (GitHub Pages: max-age=600), więc nowa wersja nie dostaje starych plików.
   // addAll jest atomowe: jeden zły plik = brak nowej pamięci, a stara wersja działa dalej bez zmian.
-  e.waitUntil(caches.open(WERSJA).then(c => c.addAll(PLIKI.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  // Duże pliki potrzebne tylko w eksportach (biblioteki PDF, kroje do PNG, zrzuty instrukcji) są osobno: ich błąd
+  // (np. 503 na pdf.worker) nie blokuje nowej wersji, dociągną się przy pierwszym użyciu. Nieudana instalacja sprząta pustą pamięć.
+  const opcjonalny = u => /^(vendor\/pdf|fonty\/(bodoni|jost)|instalacja\/)/.test(u);
+  const zadanie = u => new Request(u, { cache: 'reload' });
+  e.waitUntil(caches.open(WERSJA).then(c => c.addAll(PLIKI.filter(u => !opcjonalny(u)).map(zadanie))
+    .then(() => Promise.all(PLIKI.filter(opcjonalny).map(u => fetch(zadanie(u)).then(r => (dobra(r) ? c.put(u, r) : null)).catch(() => null)))))
+    .catch(err => caches.delete(WERSJA).then(() => { throw err; }))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== WERSJA && k !== OBRAZY && k !== PAKIET).map(k => caches.delete(k))))
