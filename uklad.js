@@ -919,7 +919,7 @@ function start(){
   const nazwaPliku = () => 'uklad-' + ((forma && forma.id) || 'prostokaty') + '-' + ust().szer + (ust().zlozona ? '-zlozona' : '-pojedyncza');
   // zapas na wypadek braku aplikacje.js (strona zawsze go ładuje): zwykłe pobranie
   function wyslij(blob, nazwa, co){
-    FS.pobierz(blob, nazwa); toast(`Pobrano ${co}. Jest w Plikach, w folderze Pobrane.`);
+    FS.pobierz(blob, nazwa); toast(`Pobieram ${co}. Plik trafi do folderu Pobrane w Plikach.`);
     return Promise.resolve();
   }
   function wszystkiePrym(u, P, f){

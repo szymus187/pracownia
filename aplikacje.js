@@ -22,7 +22,7 @@
 //                                        nie ma (komputer). Woła się samo po DOMContentLoaded; strona woła je znowu
 //                                        po dorysowaniu przycisków. Słownik czasowników: DESIGN.md, „Teksty”.
 //   komunikat(wynik, co)               → tekst toastu po wysyłce: 'udostepniono' → „Wysłano {co}”,
-//                                        'pobrano' → „Pobrano {co}. Jest w Plikach, w folderze Pobrane.”, 'anulowano' → ''
+//                                        'pobrano' → „Pobieram {co}. Plik trafi do folderu Pobrane w Plikach.”, 'anulowano' → ''
 //   zapiszDoTeczki(blob, nazwa, meta?) → Promise<id|null>  tylko zapis w Teczce, bez arkusza i bez pobrania
 //                                        (np. dla plików, które narzędzie pobiera samo). Nigdy nie rzuca.
 //   meta (wszystko opcjonalne):
@@ -485,7 +485,8 @@
   function komunikat(wynik, co) {
     const c = co ? " " + co : "";
     if (wynik === "udostepniono") return "Wysłano" + c;
-    if (wynik === "pobrano") return "Pobrano" + c + ". Jest w Plikach, w folderze Pobrane.";
+    // Safari pyta jeszcze „Pobrać?”, więc toast nie twierdzi, że plik już jest
+    if (wynik === "pobrano") return "Pobieram" + (c || " plik") + ". Plik trafi do folderu Pobrane w Plikach.";
     return "";
   }
   function przyciskWysylki(btn, przygotuj, opcje) {

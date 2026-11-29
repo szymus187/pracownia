@@ -58,7 +58,7 @@
         catch (e) { if (e && e.name === 'AbortError') return; saveBlob(blob, name); }
       } else saveBlob(blob, name);
     }
-    toast((komunikat || 'Pobrano plik') + (arkusz ? '' : ', znajdziesz go w Plikach, w folderze Pobrane'));
+    toast(arkusz ? 'Wysłano ' + co : 'Pobieram ' + co + '. Plik trafi do folderu Pobrane w Plikach.');
   }
   async function copy(t, komunikat) {
     let ok = false;

@@ -314,8 +314,8 @@ footer .male{margin:0;font-size:var(--t-xs)}
     obietnica.then((wynik) => {
       if (wynik === "anulowano") return;
       Pakiet.zapiszPobranie(p.id, p.wersja);
-      if (cel(p) === "Pędzle") toast((wynik === "pobrano" ? "Pobrano: " : "Zachowano: ") + p.nazwa + ". Teraz zaimportuj go w Procreate: pędzel, +, Importuj z Plików.");
-      else toast(wynik === "pobrano" ? "Pobrano: " + p.nazwa + ". Jest w Plikach, w folderze Pobrane." : "Wysłano: " + p.nazwa + ", wersja " + p.wersja);
+      if (cel(p) === "Pędzle") toast((wynik === "pobrano" ? "Pobieram: " : "Zachowano: ") + p.nazwa + ". Teraz zaimportuj go w Procreate: pędzel, +, Importuj z Plików.");
+      else toast(wynik === "pobrano" ? "Pobieram: " + p.nazwa + ". Plik trafi do folderu Pobrane w Plikach." : "Wysłano: " + p.nazwa + ", wersja " + p.wersja);
       odswiezWszystko();
     }).catch((e) => { try { console.warn(e); } catch (_) {} });
   }

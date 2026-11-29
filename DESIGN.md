@@ -316,7 +316,7 @@ Przerywana różowa ramka. Pusty stan mówi, co zrobić, a nie że czegoś braku
 ```html
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 ```
-Czarny prostokąt. Pokaż klasą `.on`, schowaj po ok. 2 s. Po wysyłce tekst daje `Aplikacje.komunikat(wynik, 'PNG')`: „Wysłano PNG”, „Pobrano PNG. Jest w Plikach, w folderze Pobrane.”, a po anulowaniu arkusza nic.
+Czarny prostokąt. Pokaż klasą `.on`, schowaj po ok. 2 s. Po wysyłce tekst daje `Aplikacje.komunikat(wynik, 'PNG')`: „Wysłano PNG”, „Pobieram PNG. Plik trafi do folderu Pobrane w Plikach.” (Safari jeszcze pyta o pobranie, więc toast nie twierdzi, że plik już jest), a po anulowaniu arkusza nic.
 
 ### Tabele, drobne
 `table` ostylowane globalnie: nagłówek 700 z czarną linią 2 px, wiersze rozdzielone różową linią 1 px, liczby tabelaryczne (`td.liczba` wyrównuje do prawej). Tabela nie stoi w karcie. `.male`: drobny tekst drugorzędny. `.wynik`: duża liczba Extra Condensed. `.ukryj`: ukrycie. `.sr`: tylko dla czytnika ekranu.
@@ -438,7 +438,7 @@ Nie:
 | Czynność | Czasownik | Mechanizm | Komunikat |
 |---|---|---|---|
 | plik wychodzi z Pracowni (arkusz udostępniania; w nim także „Zachowaj w Plikach”) | **Wyślij** | `Aplikacje.wyslijPlik` (albo `przyciskWysylki`, gdy plik powstaje po `await`) | „Wysłano PNG”; po anulowaniu cisza |
-| to samo na komputerze bez arkusza | **Pobierz** (podmienia `Aplikacje.etykiety()`, nigdy na stałe) | ten sam przycisk | „Pobrano PNG. Jest w Plikach, w folderze Pobrane.” |
+| to samo na komputerze bez arkusza | **Pobierz** (podmienia `Aplikacje.etykiety()`, nigdy na stałe) | ten sam przycisk | „Pobieram PNG. Plik trafi do folderu Pobrane w Plikach.” (Safari jeszcze pyta o pobranie, więc toast nie twierdzi, że plik już jest) |
 | zapis wewnątrz Pracowni (paleta, rysunek, profil, tablica) | **Zapisz** | localStorage, IndexedDB | „Zapisano paletę” |
 | schowek | **Kopiuj** | `navigator.clipboard` | „Skopiowano kod” |
 | druk | **Drukuj** | `window.print()` | bez komunikatu |

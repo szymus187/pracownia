@@ -898,7 +898,7 @@
       if (!window.Aplikacje || !Aplikacje.wyslijPlik) { toast('Brak aplikacje.js. Odśwież stronę.'); return; }
       // bez await przed wywołaniem: Safari otwiera okno udostępniania tylko w czasie stuknięcia
       Aplikacje.wyslijPlik(blob, nazwa, { teczka: false, punkty: false })
-        .then((w) => { odpowiedz(id, undefined, OPIS_WYSYLKI[w] || w); odswiezKarte(id); rysujRaport(); if (w === 'pobrano') toast('Pobrano: ' + nazwa); })
+        .then((w) => { odpowiedz(id, undefined, OPIS_WYSYLKI[w] || w); odswiezKarte(id); rysujRaport(); if (w === 'pobrano') toast('Pobieram: ' + nazwa); })
         .catch((e) => { odpowiedz(id, undefined, 'błąd: ' + komunikat(e)); odswiezKarte(id); rysujRaport(); });
     }
     // PNG do próby: gotowy przed stuknięciem
@@ -1047,7 +1047,7 @@
       if (!window.Aplikacje) { toast('Brak aplikacje.js. Skopiuj raport.'); return; }
       Aplikacje.wyslijPlik(new Blob([t], { type: 'text/plain' }), nazwa, { teczka: false, punkty: false }).then((w) => {
         if (w === 'anulowano') return;
-        toast(w === 'pobrano' ? 'Pobrano raport: ' + nazwa : 'Wysłano raport');
+        toast(w === 'pobrano' ? 'Pobieram raport: ' + nazwa : 'Wysłano raport');
         if (id) oznaczWyslany(id);
       }).catch(() => {});
     });
