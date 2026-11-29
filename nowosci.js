@@ -15,7 +15,8 @@
      oznaczWidziane(l) zapamiętuje najwyższą wersję z listy jako obejrzaną (robi to nowosci.html przy otwarciu)
      strona()          rysuje nowosci.html
    „Nowszy” znaczy: wersja wpisu > ostatnia obejrzana wersja. Kilka wpisów może mieć tę samą wersję
-   (jedno wydanie, kilka narzędzi). Przed pierwszym otwarciem strony nowe są wszystkie wpisy.
+   (jedno wydanie, kilka narzędzi). Przy pierwszym uruchomieniu (brak klucza) wstaw() milczy i zapisuje najnowszą
+   wersję jako obejrzaną; nowosci.html przed pierwszym otwarciem pokazuje wszystkie wpisy jako nowe.
    localStorage 'pracownia-nowosci': {widziane: liczba (wersja), kiedy: ms}
    ===================================================================== */
 (function () {
@@ -57,7 +58,11 @@
   async function wstaw(el) {
     if (!el) return 0;
     let n = [];
-    try { n = nowe(await lista()); } catch (e) { n = []; }
+    try {
+      const l = await lista();
+      // pierwsze uruchomienie (brak klucza): nic nie jest „nowe” dla nowej osoby, zapamiętujemy najnowszą wersję po cichu
+      if (!(Number(stan().widziane) > 0)) { oznaczWidziane(l); n = []; } else n = nowe(l);
+    } catch (e) { n = []; }
     el.textContent = '';
     if (!n.length) { el.hidden = true; return 0; }
     const a = document.createElement('a');
