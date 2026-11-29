@@ -15,11 +15,12 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
 <style>
 /* Rysunki są na białym tle (#fff), jak każdy podgląd w Pracowni (DESIGN.md: „Tak”),
    więc w środku rysunku i w legendzie (też biała) używamy wartości tokenów z jasnego motywu także nocą.
    Jedna paleta dla rysunku i legendy: zmienne niżej. */
-.rys,.legenda{--w-prawa:#FF2E93;--w-lewa:#FFB0D3;--l-prawa:#5B5B5B;--l-lewa:#C8C8C8;--nic:#141414;--opis:#5B5B5B;--pole-p:#FFE1EF;--pole-l:#FFFFFF;--brzeg:#FFB0D3}
+.rys,.legenda{--w-prawa:var(--plotno-linia);--w-lewa:var(--plotno-jasny);--l-prawa:#5B5B5B;--l-lewa:#C8C8C8;--nic:#141414;--opis:#5B5B5B;--pole-p:var(--plotno-tiul);--pole-l:#FFFFFF;--brzeg:var(--plotno-jasny)}
 .rys{background:#fff;border:1px solid var(--nitka);display:block;max-width:100%;height:auto;margin:0 auto}
 .rys text{font:400 9.5px/1 var(--bezszeryf);fill:var(--opis)}
 .filtry{display:flex;gap:var(--o-3);flex-wrap:wrap;align-items:center;margin:0 0 var(--o-5)}
@@ -65,11 +66,11 @@ body.druk .wrap{max-width:none;padding:0}
 .d-hasla{break-after:page}
 .d-hasla h2{font-size:20pt;margin:0 0 4mm}
 .d-hasla ol{columns:2;column-gap:10mm;font-size:10pt;padding-left:9mm}
-.d-wpis{break-inside:avoid;page-break-inside:avoid;padding:0 0 4mm;margin:0 0 4mm;border-bottom:1px solid #FFB0D3;display:block}
+.d-wpis{break-inside:avoid;page-break-inside:avoid;padding:0 0 4mm;margin:0 0 4mm;border-bottom:1px solid var(--plotno-jasny);display:block}
 .d-kol{display:flex;gap:6mm}.d-kol>div:first-child{flex:0 0 86mm}.d-kol>div:last-child{flex:1}
 .d-wpis h3{font:800 15pt/1.15 var(--szeryf);margin:0 0 1mm}
 .d-wpis .nazwy{grid-column:1/-1;margin:0 0 2mm;font-size:9pt;color:#5B5B5B}
-.d-wpis .rys{border-color:#FFB0D3}
+.d-wpis .rys{border-color:var(--plotno-jasny)}
 .d-wpis figure{margin:0 0 2mm}
 .d-wpis figcaption{font-size:8pt;color:#5B5B5B}
 .d-wpis p,.d-wpis li{font-size:9.6pt;line-height:1.38;margin:0 0 1.5mm}

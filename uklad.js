@@ -486,7 +486,8 @@ export function zapiszZuzycie({m, opis, belka, zrodlo, kompletne = true}){
 /* ------------------------------------------------------------------ */
 
 // Kolory podglądu: podgląd zostaje biały także w trybie ciemnym (DESIGN.md), więc bierzemy jasne wartości tokenów.
-const KOL = {tusz: '#FF2E93', fuksja: '#D6006E', tiul: '#FFE1EF', atrament: '#141414', atrament2: '#5B5B5B', blad: '#C4001A', papier: '#FFFFFF', szary: '#F2F2F2'};
+// Tusz, fuksja i tiul idą za kolorem Pracowni (Kolor.plotno() z kolor.js), czytane w chwili rysowania.
+const KOL = {get tusz() { return Kolor.plotno().linia; }, get fuksja() { return Kolor.plotno().fuksja; }, get tiul() { return Kolor.plotno().tiul; }, atrament: '#141414', atrament2: '#5B5B5B', blad: '#C4001A', papier: '#FFFFFF', szary: '#F2F2F2'};
 const fmt = (v, d = 1) => { const m = 10 ** d; return (Math.round(v * m) / m).toString().replace('.', ','); };
 // odmiana liczebnika: [1, 2–4 i 22–24, 5–21]
 const odmU = (n, j, d, w) => n === 1 ? j : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? d : w;

@@ -22,6 +22,7 @@ Pierwowzór to **arkusz wykrojów**: biały papier z siatką kropek, wszystkie l
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -41,6 +42,8 @@ Pierwowzór to **arkusz wykrojów**: biały papier z siatką kropek, wszystkie l
 ```
 
 Meta `Content-Security-Policy` zaraz po `charset` jest obowiązkowa: nie pozwala wysłać danych ani wczytać niczego spoza Pracowni (`connect-src 'self'`), także gdy ktoś przemyci skrypt w pliku kopii. Wyjątek `'unsafe-eval'` ma tylko `gry.html`.
+
+`kolor.js` stoi w `<head>` zaraz po `pracownia.css`, zwykłym (blokującym) skryptem: ustawia kolor Pracowni na tym iPadzie, zanim strona się narysuje (patrz „Kolor aplikacji”). Nie przenoś go na koniec `<body>`.
 
 Druga linia skryptu pokazuje „Jest nowa wersja Pracowni. Odśwież”, gdy nowy service worker przejmie otwartą stronę (wtedy strona ma stary HTML, a pamięć nowe pliki). Kopiuj obie.
 
@@ -74,6 +77,26 @@ Używaj zmiennych, nie wpisuj kolorów na sztywno. Tryb ciemny („kalka nocą�
 | `--satyna` | płaski róż | płaski róż | tylko 5-pikselowy pasek u góry strony (robi go `body`) |
 | `--kreda` | `#FFFFFF` | `#FFFFFF` | biały tekst na kolorze |
 | `--cien-1`, `--cien-2` | `none` | `none` | cieni nie ma; tokeny zostają dla zgodności |
+
+Tusz na płótnie: `--plotno-linia` (`#FF2E93`), `--plotno-fuksja` (`#D6006E`), `--plotno-tiul` (`#FFE1EF`), `--plotno-jasny` (`#FFB0D3`, jasny akcent: wątek w splotach, lewa strona tkaniny w szwach) oraz `--plotno-noc-linia` (`#FF5CA8`) i `--plotno-noc-tiul` (`#3A1B2B`) dla eksportu na ciemnym tle. Są takie same w trybie jasnym i ciemnym, bo płótna i podglądy zostają białe. Rysunek na płótnie bierze je przez `Kolor.plotno()` w chwili rysowania (`ARCHITEKTURA.md` 4.1b); CSS rysunku na białym podglądzie pisze `var(--plotno-…)`.
+
+### Kolor aplikacji: róż albo tiffany
+
+Każdy iPad ma swój kolor Pracowni: róż (domyślny) albo tiffany. Wybór jest ustawieniem urządzenia (`pracownia-kolor`, poza kopią), przełącznik „Kolor Pracowni” stoi w stopce spisu na ekranie startowym, a `…/pracownia/?kolor=tiffany` (albo `?kolor=roz`) ustawia go z adresu. `kolor.js` wpisuje `data-kolor="tiffany"` na `<html>` (róż = brak atrybutu), a `pracownia.css` podmienia wtedy tylko akcent:
+
+| Token | Tiffany jasny | Tiffany ciemny |
+|---|---|---|
+| `--nitka`, `--roz-linia` | `#0E9A94` (3,46:1 na bieli, jak `#FF2E93`) | `#81D8D0` |
+| `--fuksja` | `#007A75` (5,2:1, jak `#D6006E`) | `#81D8D0` |
+| `--fuksja-mocna` | `#005F5B` | `#B4E9E3` |
+| `--na-fuksji` | `#FFFFFF` | `#15161B` |
+| `--tiul`, `--satyna-jasna` | `#D5F3EF` | `#123B39` |
+| `--plotno-linia`, `--plotno-fuksja`, `--plotno-tiul`, `--plotno-jasny` | `#0E9A94`, `#007A75`, `#D5F3EF`, `#9FE0D9` | jak jasny |
+| `--plotno-noc-linia`, `--plotno-noc-tiul` | `#81D8D0`, `#123B39` | jak jasny |
+
+Żółć (`--kreda-zolta`), zieleń, czerwień błędu, papier i atrament są wspólne. Zasada „mały tekst w akcencie tylko `--fuksja`” obowiązuje tak samo: tekst tiffany poniżej 24 px to `--fuksja`, nigdy `#0E9A94`. Prawdziwy Tiffany `#81D8D0` jest tłem ikony (`ikony/*-tiffany.png`: czarne P, białe linie spódnicy) i akcentem w trybie ciemnym; na bieli ma 1,7:1, więc nie stoi tam jako linia ani tekst.
+
+Akcent nigdy nie jest wpisany na sztywno: CSS bierze tokeny, płótno `Kolor.plotno()`. Róż zostaje różem tylko tam, gdzie jest treścią, a nie barwą aplikacji: nazwane kolory i palety (słownik kolorów, „Pastele”, wzory i motywy we Wzorach, kolory tekstu, szpilek i tkanin na moodboardzie, „pudrowy róż” jako pierwszy kolor w polach wyboru, domyślne kolory metki w Metkach), kolory gry „Kolory”, motyw planszy „Różowy papier”, kolor linii „Róż” w Skanie, kolory wyzwań, próby i testowa paleta w Diagnostyce, czerwona poświata błędu w Układzie. Pliki w `pakiet/` i zrzuty w `instalacja/` są gotowymi plikami w różu.
 
 Stare nazwy (`--bg`, `--ink`, `--rose`, `--line`, `--card`, `--muted`, `--accent`, `--panel`, `--accent-ink`, `--cien-*`, `--r-*` …) zniknęły w Zamknięciu przejścia „układ”: pisz tylko nazwy z tej tabeli.
 
@@ -353,7 +376,7 @@ Aliasy (`.naglowek`, `.top`, `.lead`, `.eyebrow`, `.btn.ghost/.secondary/.quiet/
 | Nauka | Ilustracja modowa, Plan na 30 dni, Słownik mody, Gry |
 | Pliki i iPad | Teczka, Pakiet na iPada, Kopia zapasowa, Jak zainstalować |
 
-5. **Stopka spisu**: ciche linki „Nowości” i „Coś nie działa” (Diagnostyka), 44 px.
+5. **Stopka spisu**: ciche linki „Nowości” i „Coś nie działa” (Diagnostyka), 44 px, a przy prawej krawędzi „Kolor Pracowni” z `.seg` „Róż” / „Tiffany” (próbka koloru w przycisku). W trakcie szukania stopka znika.
 
 **Wiersz** ma co najmniej 48 px: nazwa, opis w jednym zdaniu (do ok. 60 znaków), formaty (tylko PNG, PDF, PSD, SVG; w pionie i na iPadzie 1024 px tylko w przypiętych), próbka. **Próbka to prawdziwa wartość z prawdziwego źródła albo rysunek**, nigdy przykład ani zero udające wynik: Plan kolekcji „3 looki” i paleta bieżącej kolekcji, miniatura bieżącej tablicy, „9 stron”, „2 wyceny”, „biust 90, talia 70, biodra 98” (tylko gdy są wszystkie trzy), próbki ostatniej palety, „0,8 m”, nazwa marki na metce, „12 z 179”, liczba plików w Teczce, stan Pakietu („50 plików”, „pobrane 12 z 50”, „2 do zaktualizowania” tylko dla pobranych), data kopii, najbliższy termin. Liczniki postępu („0 z 30”, „0 z 10 lekcji”) i stałe wyniki narzędzia („5/8" = 1,59 cm”, „179 haseł”) są prawdziwe także przy zerze. Wartości liczy `ostatnie.js` (`Ostatnie.liczniki()`) i moduły z ich własnych kluczy; wiersze rysują się od razu, wartości dopisują się po odczycie. Po powrocie gestem cofania (`pageshow` z `persisted`) wszystko liczy się od nowa.
 ```html
@@ -382,7 +405,7 @@ Drugi, cichy motyw to **miarka** jako pasek postępu (`.tasma`) i główka suwak
 
 Tak:
 - Róż jako tusz: linie, znak, rysunki, podkreślenia linków, duże nazwy. Nigdy jako tło strony ani wypełnienie przycisku w spoczynku.
-- `#FF2E93` (`--roz-linia`) tylko na liniach i tekście od 24 px. Mniejszy różowy tekst zawsze w `--fuksja` (`#D6006E`).
+- `#FF2E93` (`--roz-linia`) tylko na liniach i tekście od 24 px. Mniejszy różowy tekst zawsze w `--fuksja` (`#D6006E`). To samo w kolorze tiffany: `#0E9A94` od 24 px, mniejszy tekst `#007A75`.
 - Przycisk główny jest czarny. Jeden na grupę, reszta `.alt` albo `.cichy`.
 - Żółta kreda raz na ekran: wyzwanie dnia na starcie, aktywna zakładka na stronie narzędzia.
 - Prawdziwy wynik narzędzia zamiast ikony.

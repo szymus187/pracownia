@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
 <style>
 /* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
 /* arkusz „Ustawienia”: rozwija się pod paskiem na całą jego szerokość */
@@ -282,11 +283,13 @@ header.pasek #pasekStan{flex:0 1 auto}
   const SANS = '{w} {s}px Helvetica, Arial, sans-serif';
   const SOFIA = '800 {s}px "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif';
   const BODONI = '400 {s}px "Bodoni Moda", Didot, "Bodoni 72", serif', BODONI_I = 'italic 400 {s}px "Bodoni Moda", Didot, "Bodoni 72", serif';
-  // Trzy układy. Kolory to kolory PDF, nie interfejsu: arkusz i kalka nocą biorą wartości tokenów z pracownia.css.
+  // Trzy układy. Kolory to kolory PDF, nie interfejsu: arkusz i kalka nocą biorą wartości tokenów z pracownia.css,
+  // akcent w kolorze Pracowni na tym iPadzie (Kolor.plotno() z kolor.js), czytany w chwili rysowania.
   const MOTYWY = {
-    arkusz: { nazwa: 'Arkusz', opis: 'Biel, różowe linie, wąskie tytuły jak w Pracowni.', tlo: '#FFFFFF', tusz: '#141414', tusz2: '#5B5B5B', akcent: '#FF2E93', linia: '#FF2E93', d: SOFIA, dI: SOFIA, dLh: 0.86, srodek: false, karta: null },
+    arkusz: { nazwa: 'Arkusz', get opis() { return 'Biel, ' + (Kolor.nazwa() === 'tiffany' ? 'linie w kolorze tiffany' : 'różowe linie') + ', wąskie tytuły jak w Pracowni.'; },
+      tlo: '#FFFFFF', tusz: '#141414', tusz2: '#5B5B5B', get akcent() { return Kolor.plotno().linia; }, get linia() { return Kolor.plotno().linia; }, d: SOFIA, dI: SOFIA, dLh: 0.86, srodek: false, karta: null },
     galeria: { nazwa: 'Galeria', opis: 'Dużo bieli, tytuły w Bodoni, wszystko na środku.', tlo: '#FFFFFF', tusz: '#141414', tusz2: '#6A6A6A', akcent: '#141414', linia: '#141414', d: BODONI, dI: BODONI_I, dLh: 1.04, srodek: true, karta: null },
-    noc: { nazwa: 'Kalka nocą', opis: 'Ciemne strony, jasny tekst, rysunki na białych kartach.', tlo: '#15161B', tusz: '#F4F4F4', tusz2: '#A9AAB3', akcent: '#FF5CA8', linia: '#FF5CA8', d: SOFIA, dI: SOFIA, dLh: 0.86, srodek: false, karta: '#FFFFFF' },
+    noc: { nazwa: 'Kalka nocą', opis: 'Ciemne strony, jasny tekst, rysunki na białych kartach.', tlo: '#15161B', tusz: '#F4F4F4', tusz2: '#A9AAB3', get akcent() { return Kolor.plotno().nocLinia; }, get linia() { return Kolor.plotno().nocLinia; }, d: SOFIA, dI: SOFIA, dLh: 0.86, srodek: false, karta: '#FFFFFF' },
   };
   const TYPY = {
     okladka: { nazwa: 'Okładka', sloty: 1, fit: 'wypelnij' },
@@ -772,19 +775,19 @@ header.pasek #pasekStan{flex:0 1 auto}
           if (o.tlo !== T.tlo) { ctx.fillStyle = o.tlo; ctx.fillRect(o.x * S, o.y * S, o.w * S, o.h * S); }
           rysujWycinek(ctx, src, rec, k, (o.x + k.dx) * S, (o.y + k.dy) * S, k.dw * S, k.dh * S);
         } else if (opt.podglad) {
-          const x = o.x * S, y = o.y * S, ww = o.w * S, hh = o.h * S;
-          // puste miejsce: blady róż (--tiul) i przerywana linia cięcia, tylko w podglądzie
-          ctx.fillStyle = id ? 'rgba(128,128,128,.12)' : (o.tlo === '#FFFFFF' ? '#FFE1EF' : '#3A1B2B');
+          const x = o.x * S, y = o.y * S, ww = o.w * S, hh = o.h * S, p = Kolor.plotno();
+          // puste miejsce: blady akcent (--tiul) i przerywana linia cięcia, tylko w podglądzie
+          ctx.fillStyle = id ? 'rgba(128,128,128,.12)' : (o.tlo === '#FFFFFF' ? p.tiul : p.nocTiul);
           ctx.globalAlpha = id ? 1 : 0.6; ctx.fillRect(x, y, ww, hh); ctx.globalAlpha = 1;
-          ctx.strokeStyle = T.linia === '#141414' ? '#D6006E' : T.linia; ctx.lineWidth = Math.max(1, 0.6 * PT * S); ctx.setLineDash([Math.max(3, 2 * S), Math.max(2, 1.4 * S)]);
+          ctx.strokeStyle = T.linia === '#141414' ? p.fuksja : T.linia; ctx.lineWidth = Math.max(1, 0.6 * PT * S); ctx.setLineDash([Math.max(3, 2 * S), Math.max(2, 1.4 * S)]);
           ctx.strokeRect(x + ctx.lineWidth / 2, y + ctx.lineWidth / 2, ww - ctx.lineWidth, hh - ctx.lineWidth); ctx.setLineDash([]);
-          if (!id && ww > 40) { ctx.fillStyle = o.tlo === '#FFFFFF' ? '#D6006E' : T.akcent; ctx.textAlign = 'center'; ctx.font = fontCss('s', T, Math.min(9, o.w / 6) * PT * S); ctx.fillText('Wybierz obraz', x + ww / 2, y + hh / 2); }
+          if (!id && ww > 40) { ctx.fillStyle = o.tlo === '#FFFFFF' ? p.fuksja : T.akcent; ctx.textAlign = 'center'; ctx.font = fontCss('s', T, Math.min(9, o.w / 6) * PT * S); ctx.fillText('Wybierz obraz', x + ww / 2, y + hh / 2); }
         }
       }
     }
     if (opt.zaznacz != null) {
       const b = w.sloty.find(x => x.i === opt.zaznacz);
-      if (b) { ctx.strokeStyle = '#D6006E'; ctx.lineWidth = Math.max(2, 0.8 * S); ctx.setLineDash([]); ctx.strokeRect(b.x * S + 1, b.y * S + 1, b.w * S - 2, b.h * S - 2); }
+      if (b) { ctx.strokeStyle = Kolor.plotno().fuksja; ctx.lineWidth = Math.max(2, 0.8 * S); ctx.setLineDash([]); ctx.strokeRect(b.x * S + 1, b.y * S + 1, b.w * S - 2, b.h * S - 2); }
     }
     ctx.restore();
   }

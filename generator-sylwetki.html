@@ -16,6 +16,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
 <style>
 /* Tylko układ narzędzia. Kolory, kroje, przyciski, pasek i menu pochodzą z pracownia.css. */
 :root{
@@ -352,8 +353,15 @@ body{min-height:100dvh}
 
   var RANGES = { heads: [8, 10], shoulders: [0.8, 1.25], waist: [0.75, 1.35], hips: [0.8, 1.3], legs: [0.9, 1.1], stroke: [2, 14] };
 
+  // prowadnice sylwetki w kolorze Pracowni (kolor.js): przygaszony róż albo ta sama jasność i odcień tiffany (OKLCH)
+  var PROWADNICE = {
+    roz: { guideSoft: '#EFC9D8', guide: '#D9789E', label: '#B9798F', labelStrong: '#B0125B' },
+    tiffany: { guideSoft: '#C1DBD9', guide: '#5FABA6', label: '#6A9996', labelStrong: '#04716D' }
+  };
+
   function normalize(o) {
     o = o || {};
+    var P = PROWADNICE[window.Kolor && Kolor.nazwa() === 'tiffany' ? 'tiffany' : 'roz'];
     function num(v, d, lo, hi) { v = +v; if (!isFinite(v)) v = d; return Math.min(hi, Math.max(lo, v)); }
     function col(v, d) { return typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v) ? v : d; }
     return {
@@ -372,10 +380,10 @@ body{min-height:100dvh}
       background: col(o.background, null),             // np. '#ffffff' do druku
       idSuffix: typeof o.idSuffix === 'string' ? o.idSuffix.replace(/[^\w-]/g, '') : '',
       labelScale: num(o.labelScale, 1, 0.5, 3),        // większe etykiety tylko w podglądzie
-      guideSoft: col(o.guideSoft, '#EFC9D8'),          // linie głów
-      guide: col(o.guide, '#D9789E'),                  // oś i punkty orientacyjne
-      label: col(o.label, '#B9798F'),                  // numery głów, podpis
-      labelStrong: col(o.labelStrong, '#B0125B')       // nazwy punktów
+      guideSoft: col(o.guideSoft, P.guideSoft),        // linie głów
+      guide: col(o.guide, P.guide),                    // oś i punkty orientacyjne
+      label: col(o.label, P.label),                    // numery głów, podpis
+      labelStrong: col(o.labelStrong, P.labelStrong)   // nazwy punktów
     };
   }
 

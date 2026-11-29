@@ -55,6 +55,10 @@
   --zielen:#2F6B4C; --zielen-tlo:#DDEFE4; /* tylko „zrobione”, „opanowane” */
   --blad:#C4001A;
   --fokus:0 0 0 2px var(--papier),0 0 0 4px var(--fuksja);
+  /* tusz na białym płótnie i w eksportach (PNG, lineup, karty): ten sam w trybie ciemnym, bo płótna zostają białe.
+     Płótno czyta je przez Kolor.plotno() (kolor.js) w chwili rysowania. --plotno-noc-*: eksport na ciemnym tle */
+  --plotno-linia:#FF2E93; --plotno-fuksja:#D6006E; --plotno-tiul:#FFE1EF; --plotno-jasny:#FFB0D3;
+  --plotno-noc-linia:#FF5CA8; --plotno-noc-tiul:#3A1B2B;
 
   /* typografia: jedna rodzina, trzy szerokości */
   --szeryf:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif; /* nazwa historyczna: to już nie szeryf */
@@ -87,6 +91,24 @@
   --papier:#15161B; --biel:#1D1F26; --tiul:#3A1B2B; --tasma-kolor:#15161B; --nitka:#FF5CA8; --nitka-mocna:#F4F4F4;
   --atrament:#F4F4F4; --atrament-2:#A9AAB3; --fuksja:#FF5CA8; --fuksja-mocna:#FF8CC2; --na-fuksji:#15161B;
   --roz-linia:#FF5CA8; --satyna-jasna:#3A1B2B; --zielen:#8FD1A9; --zielen-tlo:#1C3327; --blad:#FF8FA3;
+}
+/* Kolor aplikacji „Tiffany” (data-kolor="tiffany" na <html>, ustawia kolor.js; DESIGN.md, „Kolor aplikacji”).
+   Podmienia tylko akcent: żółć, zieleń, czerwień błędu, papier i atrament zostają. Kontrasty jak przy różu. */
+:root[data-kolor="tiffany"]{
+  --nitka:#0E9A94; --roz-linia:#0E9A94; --fuksja:#007A75; --fuksja-mocna:#005F5B; --na-fuksji:#FFFFFF;
+  --tiul:#D5F3EF; --satyna-jasna:#D5F3EF;
+  --plotno-linia:#0E9A94; --plotno-fuksja:#007A75; --plotno-tiul:#D5F3EF; --plotno-jasny:#9FE0D9;
+  --plotno-noc-linia:#81D8D0; --plotno-noc-tiul:#123B39;
+}
+@media (prefers-color-scheme: dark){
+  :root[data-kolor="tiffany"]:not([data-theme="light"]){
+    --nitka:#81D8D0; --roz-linia:#81D8D0; --fuksja:#81D8D0; --fuksja-mocna:#B4E9E3; --na-fuksji:#15161B;
+    --tiul:#123B39; --satyna-jasna:#123B39;
+  }
+}
+:root[data-kolor="tiffany"][data-theme="dark"]{
+  --nitka:#81D8D0; --roz-linia:#81D8D0; --fuksja:#81D8D0; --fuksja-mocna:#B4E9E3; --na-fuksji:#15161B;
+  --tiul:#123B39; --satyna-jasna:#123B39;
 }
 
 /* ---------- 3. Podstawy ---------- */
@@ -208,7 +230,7 @@ header.pasek+.card,.wstep[data-wstep]+.card,.wstep[data-wstep][hidden]+.card{bor
 .btn.kwadrat[data-krok="1"]:empty::after,.btn.kwadrat[data-krok="+1"]:empty::after{display:block;transform:rotate(90deg)}
 /* przycisk leżący na białym podglądzie: te same kolory w obu trybach */
 .btn.na-podgladzie{background:#fff;color:#141414;border-color:#141414}
-.btn.na-podgladzie:active{background:#FFE1EF;color:#141414;border-color:#141414}
+.btn.na-podgladzie:active{background:var(--plotno-tiul);color:#141414;border-color:#141414}
 .przyciski{display:flex;gap:var(--o-3);flex-wrap:wrap;align-items:center;margin:var(--o-4) 0}
 
 /* ---------- 6. Pola formularza ---------- */
@@ -471,7 +493,7 @@ td.liczba,th.liczba{text-align:right}
   .btn:hover{background:var(--roz-linia);border-color:var(--roz-linia);color:#141414}
   .btn.alt:hover{background:var(--tiul);color:var(--atrament);border-color:var(--atrament)}
   .btn.cichy:hover{background:var(--tiul);color:var(--atrament);border-color:transparent}
-  .btn.na-podgladzie:hover{background:#FFE1EF;color:#141414;border-color:#141414}
+  .btn.na-podgladzie:hover{background:var(--plotno-tiul);color:#141414;border-color:#141414}
   .btn:disabled:hover,.btn[aria-disabled="true"]:hover{background:var(--atrament);border-color:var(--atrament);color:var(--papier)}
   .btn.alt:disabled:hover,.btn.cichy:disabled:hover,
   .btn.alt[aria-disabled="true"]:hover,.btn.cichy[aria-disabled="true"]:hover{background:transparent;color:var(--atrament)}

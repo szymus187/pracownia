@@ -53,7 +53,7 @@
   };
   // nazwy jak wiersze ekranu startowego; klucze nzp.* (dawne Narzędzia projektantki) pod stronami-gospodarzami
   const NAZWY_KLUCZY = [
-    [/^pracownia-zuzycie/, 'Układ na tkaninie'], [/^pracownia-formy/, 'Formy'], [/^pracownia-start/, 'Ekran startowy'],
+    [/^pracownia-zuzycie/, 'Układ na tkaninie'], [/^pracownia-formy/, 'Formy'], [/^pracownia-start/, 'Ekran startowy'], [/^pracownia-kolor$/, 'Ekran startowy'],
     [/^pracownia-pakiet/, 'Pakiet na iPada'], [/^pracownia-diagnostyka/, 'Diagnostyka'], [/^pracownia-nowosci/, 'Nowości'], [/^generator-sylwetki-/, 'Sylwetka'], [/^wzory/, 'Wzory'],
     [/^pracownia-gry/, 'Gry'], [/^pracownia-ilustracja/, 'Ilustracja modowa'], [/^pracownia-kolekcja/, 'Plan kolekcji'],
     [/^pracownia-kolory/, 'Kolory'], [/^pracownia-marka/, 'Metki'], [/^pracownia-moodboard/, 'Moodboard'],
@@ -476,7 +476,7 @@
      ilustracja  zrobione lekcje: suma; reszta z kopii
      nowszy      cała wartość: nowsza według pola czasu
      ustawienie  ustawienia narzędzia: z kopii, chyba że na iPadzie są nowsze (pole czasu); wskazane listy w środku: suma
-     urzadzenie  stan tego urządzenia (pobrane pliki Pakietu, raporty Diagnostyki, przeczytane Nowości): nigdy z kopii
+     urzadzenie  stan tego urządzenia (pobrane pliki Pakietu, raporty Diagnostyki, przeczytane Nowości, kolor Pracowni): nigdy z kopii
      (brak)      nieznany klucz: z kopii, gdy na iPadzie go nie ma albo jest pusty; inaczej zostaje z iPada i trafia na listę różnic */
   const tekstPusty = (s) => s == null || ['', 'null', '{}', '[]', '""', '0'].includes(String(s).trim());
   const parsuj = (s) => { try { return JSON.parse(s); } catch (e) { return undefined; } };
@@ -502,7 +502,7 @@
     [/^pracownia-gry$/, { rodzaj: 'gry' }],
     [/^pracownia-ilustracja-v1$/, { rodzaj: 'ilustracja' }],
     [/^pracownia-zuzycie$/, { rodzaj: 'nowszy' }],
-    [/^pracownia-(pakiet|diagnostyka|nowosci)$/, { rodzaj: 'urzadzenie' }],
+    [/^pracownia-(pakiet|diagnostyka|nowosci|kolor)$/, { rodzaj: 'urzadzenie' }],
     [/^rysunek-techniczny-v1$/, { rodzaj: 'ustawienie', listy: { projekty: 40 } }],
     [/^wzory-v2$/, { rodzaj: 'ustawienie', listy: { ulub: 24, palety: 12 } }],
     [/^(przeliczniki-|pracownia-teczka-widok$)/, { rodzaj: 'ustawienie', tekst: true }],
@@ -899,7 +899,7 @@
       let dodano = 0, zastapiono = 0, pominieto = 0, usunieto = 0, scalono = 0;
       const zostaje = [], konflikty = [], uszkodzone = [];
       if (tryb === 'zastap') {
-        // stan tego urządzenia (Pakiet, Diagnostyka, Nowości) i wartości w złym formacie zostają z iPada
+        // stan tego urządzenia (Pakiet, Diagnostyka, Nowości, kolor Pracowni) i wartości w złym formacie zostają z iPada
         const zostawic = (k) => strategia(k).rodzaj === 'urzadzenie' || ((k in lsKopii) && !poprawnyKsztalt(k, lsKopii[k]));
         for (const k of Object.keys(lsPrzed)) if (!(k in lsKopii) && !zostawic(k)) { localStorage.removeItem(k); usunieto++; }
         for (const k of Object.keys(lsKopii)) {

@@ -15,6 +15,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
 <style>
 /* Tylko układ Wymiarów i zakładki „Tabela rozmiarów”. Kolory, kroje i komponenty: pracownia.css (DESIGN.md). */
 .tabs{margin-top:0}
@@ -38,14 +39,14 @@
 .wym-scena .podglad{display:grid;place-items:center;padding:var(--o-2)}
 #cialo{display:block;width:100%;height:auto;max-height:max(200px,calc(100vh - 560px));max-height:max(200px,calc(100dvh - 560px));touch-action:manipulation}
 /* rysunek leży na białym podglądzie: jasne wartości także w trybie ciemnym */
-#cialo .fig{fill:#FFF0F7;stroke:#5B5B5B;stroke-width:1.1;stroke-linejoin:round}
+#cialo .fig{fill:color-mix(in srgb,var(--plotno-tiul) 50%,#fff);stroke:#5B5B5B;stroke-width:1.1;stroke-linejoin:round}
 #cialo .det{fill:none;stroke:#141414;stroke-width:.8;stroke-dasharray:3 3}
 #cialo .pkt{fill:#5B5B5B}
 #cialo .podpis{font:600 11px var(--bezszeryf);fill:#5B5B5B;text-anchor:middle}
-#cialo .m{fill:none;stroke:#D6006E;stroke-width:1.1;opacity:.28;stroke-linecap:round;stroke-linejoin:round}
+#cialo .m{fill:none;stroke:var(--plotno-fuksja);stroke-width:1.1;opacity:.28;stroke-linecap:round;stroke-linejoin:round}
 #cialo .m.tyl{stroke-dasharray:2.5 2.5}
 #cialo .halo{fill:none;stroke:#fff;stroke-width:6;opacity:0;stroke-linecap:round;stroke-linejoin:round}
-#cialo .kon{fill:#D6006E;opacity:0}
+#cialo .kon{fill:var(--plotno-fuksja);opacity:0}
 #cialo .hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer;pointer-events:stroke}
 #cialo g.mi.wpis .m{opacity:.5}
 #cialo g.mi.on .m{opacity:1;stroke-width:2.6}
@@ -130,19 +131,19 @@ details.fs pre{margin:var(--o-2) 0 0;padding:var(--o-3) var(--o-4);background:va
   #karta h2::after,#karta h2::before{display:none}
   #karta table{font-size:9.5pt;break-inside:avoid;table-layout:fixed}
   #karta td:first-child{width:48%}#karta td.e{width:34%}
-  #karta th,#karta td{padding:.7mm 1.5mm;border-bottom:.3mm solid #FF2E93;color:#141414}
+  #karta th,#karta td{padding:.7mm 1.5mm;border-bottom:.3mm solid var(--plotno-linia);color:#141414}
   #karta td.w{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
   #karta td.e{color:#5B5B5B;font-size:8.5pt}
   #karta .puste{color:#5B5B5B}
   #karta svg{width:100%;height:auto}
-  #karta svg .fig{fill:#FFE1EF;stroke:#5B5B5B;stroke-width:1}
+  #karta svg .fig{fill:var(--plotno-tiul);stroke:#5B5B5B;stroke-width:1}
   #karta svg .det{fill:none;stroke:#141414;stroke-width:.7;stroke-dasharray:3 3}
   #karta svg .pkt{fill:#5B5B5B}
   #karta svg .podpis{font:600 11px var(--bezszeryf);fill:#5B5B5B;text-anchor:middle}
-  #karta svg .m{fill:none;stroke:#D6006E;stroke-width:1;opacity:.75}
+  #karta svg .m{fill:none;stroke:var(--plotno-fuksja);stroke-width:1;opacity:.75}
   #karta svg .m.tyl{stroke-dasharray:2.5 2.5}
   #karta svg .halo,#karta svg .hit,#karta svg .kon{display:none}
-  #karta .uw{margin-top:4mm;padding:3mm 4mm;border:.3mm solid #FF2E93;white-space:pre-wrap}
+  #karta .uw{margin-top:4mm;padding:3mm 4mm;border:.3mm solid var(--plotno-linia);white-space:pre-wrap}
   #karta .stopka{margin-top:6mm;color:#5B5B5B;font-size:8.5pt}
   #printArea h1{font:800 22pt/1.1 var(--szeryf);margin:0 0 4pt;color:#141414}
   #printArea p{font-size:10pt;margin:0 0 8pt}

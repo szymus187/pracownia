@@ -1,6 +1,7 @@
 // Pracownia: ilustracja modowa. Rysunki lekcji (SVG) i arkusze ćwiczeń (PNG A4).
 // Plik generowany: pracownia-plany/ilustracja-dowody/build.py skleja dane sylwetek z tym źródłem.
-// Rysunki są w kresce: stare linie czarne, linie nowego kroku różowe (#FF2E93), linie pomocnicze przerywane.
+// Rysunki są w kresce: stare linie czarne, linie nowego kroku w kolorze Pracowni (róż #FF2E93 albo tiffany, kolor.js),
+// linie pomocnicze przerywane.
 (function () {
 'use strict';
 // Sylwetki z pakietu (1-sylwetka/svg/sylwetka-przod-czysta.svg, 7-pozy/svg/poza-biodro-czysta.svg), układ 2480 × 3508.
@@ -477,7 +478,11 @@ const L10 = {
 const LEKCJE = [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10];
 
 // ---------- rysowanie SVG ----------
-const KOL = { stary: '#141414', nowy: '#FF2E93' };
+// tusz bieżącego rysunku: kolor Pracowni na białym płótnie (Kolor.plotno() z kolor.js), czytany na początku rysunku
+let TUSZ = { linia: '#FF2E93', fuksja: '#D6006E' };
+function tusz() { if (window.Kolor) TUSZ = Kolor.plotno(); return TUSZ; }
+const kolA = (hex, a) => (window.Kolor ? Kolor.rgba(hex, a) : hex);
+const KOL = { stary: '#141414', get nowy() { return TUSZ.linia; } };
 const KOLEJNOSC = { w: 0.8, t: 1, t2: 1, h: 1, b: 2, c: 0, g: 3, d: 4, s: 4, l: 5, o: 6, x: 7 };
 let licznik = 0;
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
@@ -499,7 +504,7 @@ function elementSVG(e, nowy, skala, tryb) {
     case 'o': return `<path d="${e.d}" fill="${kol}" stroke="none"/>`;
     case 'w': return `<path d="${e.d}" fill="#fff" stroke="none"/>`;
     case 'h': { const id = 'ilc' + (++licznik); return `<clipPath id="${id}"><path d="${e.clip}"/></clipPath><path clip-path="url(#${id})" d="${e.d}" fill="none" stroke="${kol}" stroke-opacity="${nowy ? 0.7 : 0.35}" stroke-width="0.8"${ns}/>`; }
-    case 'x': { if (mini) return ''; const [x, y, s, size, a] = e.d; return `<text x="${x}" y="${y}" font-family="Sofia Sans, sans-serif" font-weight="600" font-size="${size}" text-anchor="${a}" fill="${nowy ? '#D6006E' : '#5B5B5B'}">${esc(s)}</text>`; }
+    case 'x': { if (mini) return ''; const [x, y, s, size, a] = e.d; return `<text x="${x}" y="${y}" font-family="Sofia Sans, sans-serif" font-weight="600" font-size="${size}" text-anchor="${a}" fill="${nowy ? TUSZ.fuksja : '#5B5B5B'}">${esc(s)}</text>`; }
   }
   return '';
 }
@@ -510,6 +515,7 @@ function scenaKroku(L, i) {
 }
 // zwraca znacznik <svg> dla kroku i (od 0). tryb: 'krok' (domyślnie) albo 'mini' (wszystko różowe, bez pomocniczych)
 function svg(L, i, tryb) {
+  tusz();
   const s0 = scenaKroku(L, i), sc = L.kroki[s0].scena;
   const warstwy = [];
   (sc.baza || []).forEach((e) => warstwy.push({ e, nowy: false, baza: true }));
@@ -534,6 +540,7 @@ function svg(L, i, tryb) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${sc.vb}" preserveAspectRatio="xMidYMid meet">${wnetrze}</svg>`;
 }
 function svgAtlas(a) {
+  tusz();
   const w = [];
   a.baza.forEach((e) => w.push({ e, nowy: false }));
   a.el.forEach((e) => w.push({ e, nowy: e.k === 'l' || e.k === 't' || e.k === 't2' }));
@@ -555,14 +562,14 @@ function wstaw(ctx, elementy, vb, r, o) {
   if (o.obrot) ctx.rotate(o.obrot * Math.PI / 180);
   ctx.scale(o.lustro ? -sk : sk, sk);
   ctx.translate(-(vx + vw / 2), -(vy + vh / 2));
-  const kol = (a) => `rgba(255,46,147,${a})`;
+  const kol = (a) => kolA(TUSZ.linia, a);
   elementy.forEach((e) => {
     if (e.k === 'w' || e.k === 'b' || e.k === 'h') return;
     if (e.k === 'x') {
       const [x, y, s, size, a] = e.d;
       ctx.save(); ctx.translate(x, y); ctx.scale(o.lustro ? -1 : 1, 1);
       ctx.font = `600 ${size}px "Sofia Sans", sans-serif`; ctx.textAlign = a === 'end' ? 'right' : a === 'start' ? 'left' : 'center';
-      ctx.fillStyle = 'rgba(214,0,110,0.7)'; ctx.fillText(s, 0, 0); ctx.restore();
+      ctx.fillStyle = kolA(TUSZ.fuksja, 0.7); ctx.fillText(s, 0, 0); ctx.restore();
       return;
     }
     const p = new Path2D(e.d);
@@ -577,7 +584,7 @@ function wstaw(ctx, elementy, vb, r, o) {
 }
 function napis(ctx, s, x, y, size, a, alfa) {
   ctx.save(); ctx.font = `600 ${size}px "Sofia Sans", sans-serif`; ctx.textAlign = a || 'left';
-  ctx.fillStyle = `rgba(214,0,110,${alfa || 0.75})`; ctx.fillText(s, x, y); ctx.restore();
+  ctx.fillStyle = kolA(TUSZ.fuksja, alfa || 0.75); ctx.fillText(s, x, y); ctx.restore();
 }
 function siatka(kol, wier, top, dol) {
   const m = A4.m, t = top || 240, d = dol || 3300;
@@ -670,12 +677,13 @@ const ARKUSZE = [
     napis(ctx, 'Warstwy od góry', x, 330, 44);
     warstwy.forEach((s, i) => {
       const y = 380 + i * 150;
-      ctx.save(); ctx.strokeStyle = 'rgba(255,46,147,0.45)'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, 110); ctx.restore();
+      ctx.save(); ctx.strokeStyle = kolA(TUSZ.linia, 0.45); ctx.lineWidth = 3; ctx.strokeRect(x, y, w, 110); ctx.restore();
       napis(ctx, s, x + 30, y + 70, 40, 'left', 0.7);
     });
   },
 ];
 function arkusz(ctx, n, o) {
+  tusz();
   o = o || {};
   ctx.save();
   if (o.skala) ctx.scale(o.skala, o.skala);
