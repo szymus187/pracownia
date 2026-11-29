@@ -769,23 +769,26 @@ window.Metki = (() => {
   function elementyArkusza(M, A) {
     const it = [], ile = (id, d) => Math.max(0, Math.min(200, Math.round(+((A[id] || {}).ile ?? d)) || 0));
     const wl = (id) => (A[id] || {}).on !== false && M.t[id];
-    if (wl('glowna')) for (let i = 0; i < ile('glowna', 6); i++) it.push({typ: 'glowna', sc: () => scena(M, 'glowna', 'druk')});
-    if (wl('rozmiar')) (M.t.rozmiar.wybrane || []).forEach((r) => { for (let i = 0; i < ile('rozmiar', 2); i++) it.push({typ: 'rozmiar', sc: () => scena(M, 'rozmiar', 'druk', {rozmiar: r})}); });
-    if (wl('sklad')) for (let i = 0; i < ile('sklad', 4); i++) it.push({typ: 'sklad', sc: () => scena(M, 'sklad', 'druk')});
-    if (wl('flaga')) for (let i = 0; i < ile('flaga', 4); i++) it.push({typ: 'flaga', sc: () => scena(M, 'flaga', 'druk')});
+    // jednakowe sztuki dzielą jedną scenę (arkusz jej nie zmienia, przeksztalcEl robi kopie): 30 metek to jedna scena, nie 30
+    const raz = (f) => { let c = null; return () => c || (c = f()); };
+    if (wl('glowna')) { const sc = raz(() => scena(M, 'glowna', 'druk')); for (let i = 0; i < ile('glowna', 6); i++) it.push({typ: 'glowna', sc}); }
+    if (wl('rozmiar')) (M.t.rozmiar.wybrane || []).forEach((r) => { const sc = raz(() => scena(M, 'rozmiar', 'druk', {rozmiar: r})); for (let i = 0; i < ile('rozmiar', 2); i++) it.push({typ: 'rozmiar', sc}); });
+    if (wl('sklad')) { const sc = raz(() => scena(M, 'sklad', 'druk')); for (let i = 0; i < ile('sklad', 4); i++) it.push({typ: 'sklad', sc}); }
+    if (wl('flaga')) { const sc = raz(() => scena(M, 'flaga', 'druk')); for (let i = 0; i < ile('flaga', 4); i++) it.push({typ: 'flaga', sc}); }
     if (wl('handmade')) {
       const t = M.t.handmade, n = t.numeracja ? Math.max(1, Math.min(200, +t.ile || 30)) : ile('handmade', 6);
       for (let i = 0; i < n; i++) it.push({typ: 'handmade', sc: () => scena(M, 'handmade', 'druk', {numer: i + 1})});
     }
     if (wl('hangtag')) {
       const t = M.t.hangtag, skl = t.ksztalt === 'prostokat' || t.ksztalt === 'sciete';
+      const zl = raz(() => hangtagSkladany(M)), prz = raz(() => scena(M, 'hangtag', 'druk', {strona: 'przod'})), tyl = raz(() => scena(M, 'hangtag', 'druk', {strona: 'tyl'}));
       for (let i = 0; i < ile('hangtag', 4); i++) {
-        if (skl) it.push({typ: 'hangtag', sc: () => hangtagSkladany(M)});
-        else { it.push({typ: 'hangtag', sc: () => scena(M, 'hangtag', 'druk', {strona: 'przod'})}); it.push({typ: 'hangtag', sc: () => scena(M, 'hangtag', 'druk', {strona: 'tyl'})}); }
+        if (skl) it.push({typ: 'hangtag', sc: zl});
+        else { it.push({typ: 'hangtag', sc: prz}); it.push({typ: 'hangtag', sc: tyl}); }
       }
     }
-    if (wl('naszywka')) for (let i = 0; i < ile('naszywka', 2); i++) it.push({typ: 'naszywka', sc: () => scena(M, 'naszywka', 'druk')});
-    if (wl('naklejka')) for (let i = 0; i < ile('naklejka', 6); i++) it.push({typ: 'naklejka', sc: () => scena(M, 'naklejka', 'druk')});
+    if (wl('naszywka')) { const sc = raz(() => scena(M, 'naszywka', 'druk')); for (let i = 0; i < ile('naszywka', 2); i++) it.push({typ: 'naszywka', sc}); }
+    if (wl('naklejka')) { const sc = raz(() => scena(M, 'naklejka', 'druk')); for (let i = 0; i < ile('naklejka', 6); i++) it.push({typ: 'naklejka', sc}); }
     return it;
   }
   // przód i tył obok siebie, zgięcie na wspólnym boku: po wycięciu składa się na pół
@@ -813,7 +816,10 @@ window.Metki = (() => {
     });
     return {t: 'p', d: d.join(''), stroke: '#000000', sw: 0.15, znacznik: true};
   }
-  function arkusz(M, A) {
+  // o.strona: rysunek (elementy i nagłówek) tylko dla tej strony, reszta jest tylko rozkładana (podgląd jednej strony,
+  // miniatura); o.rysuj === false: sam układ (liczba stron, elementy, uwagi). Układ stron jest zawsze ten sam co przy pełnym.
+  function arkusz(M, A, o) {
+    const tylko = o && o.rysuj === false ? -2 : o && Number.isInteger(o.strona) && o.strona >= 0 ? o.strona : -1;
     const margines = 9, gora = 25, odstep = 7.5, W = A4[0], H = A4[1];
     // obszar w „śladach” elementów (element + odstęp), skyline: lista odcinków {x, y, w} z najniższym zajętym brzegiem
     const SZ = W - 2 * margines + odstep, WY = H - gora - margines + odstep, E = 0.01;
@@ -849,19 +855,24 @@ window.Metki = (() => {
       grupy.get(it.typ).push({sc, sw, sh});
     }
     const lista = Array.from(grupy.values()).sort((a, b) => Math.max(...b.map((e) => e.sh)) - Math.max(...a.map((e) => e.sh))).flat();
+    // strony tylko się zapełniają: jeśli element danego wymiaru nie zmieścił się na stronie k, następny taki sam też się
+    // tam nie zmieści, więc szukanie zaczyna się od strony, na której stanął poprzedni (bez przeglądania 100 pełnych stron)
+    const odStrony = new Map();
     for (const {sc, sw, sh} of lista) {
       let st = null, m = null;
-      for (const s of strony) { m = miejsce(s, sw + odstep, sh + odstep); if (m) { st = s; break; } }
-      if (!st) { st = nowa(); m = miejsce(st, sw + odstep, sh + odstep); }
+      const kl = sw.toFixed(4) + 'x' + sh.toFixed(4);
+      for (let k = odStrony.get(kl) || 0; k < strony.length; k++) { m = miejsce(strony[k], sw + odstep, sh + odstep); if (m) { st = strony[k]; odStrony.set(kl, k); break; } }
+      if (!st) { st = nowa(); m = miejsce(st, sw + odstep, sh + odstep); odStrony.set(kl, strony.length - 1); }
       zajmij(st, m.x, m.y, sw + odstep, sh + odstep);
+      st.elementy++;
+      if (tylko !== -1 && st !== strony[tylko]) continue;
       const x = margines + m.x, y = gora + m.y, sp = sc.spad || 0, mt = przesun(x - sc.x0, y - sc.y0);
       st.el.push(...przeksztalcEl(sc.el, mt));
       st.pomoc.push(...przeksztalcEl((sc.pomoc || []).filter((p) => A.linie !== false || p.ciecie), mt));
       st.el.push(znacznikiCiecia(x + sp, y + sp, sw - 2 * sp, sh - 2 * sp, sp));
-      st.elementy++;
     }
     if (!strony.length) nowa();
-    strony.forEach((st, i) => { delete st.linia; st.el.push(...naglowekArkusza(M, i + 1, strony.length, margines)); });
+    strony.forEach((st, i) => { delete st.linia; if (tylko === -1 || i === tylko) st.el.push(...naglowekArkusza(M, i + 1, strony.length, margines)); });
     strony.uwagi = Array.from(uwagi);
     strony.puste = !lista.length;
     return strony;

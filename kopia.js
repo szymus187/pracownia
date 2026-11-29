@@ -454,7 +454,7 @@
 
   // Wersje baz, które znają narzędzia (otwierają je z tym numerem na sztywno). Kopia z wyższą wersją jest odrzucana,
   // a przywracanie nigdy nie podbija wersji bazy, która już jest na iPadzie.
-  const WERSJE_BAZ = { 'pracownia-teczka': 1, 'pracownia-moodboard': 1, 'pracownia-kolekcja': 1, 'pracownia-portfolio': 1 };
+  const WERSJE_BAZ = { 'pracownia-teczka': 1, 'pracownia-moodboard': 1, 'pracownia-kolekcja': 1, 'pracownia-portfolio': 1, 'pracownia-metki': 1 };
 
   // Puste dokumenty, które narzędzie zakłada samym otwarciem („Moja kolekcja”, „Moodboard 1”, „Portfolio”).
   // Przy „scal” znikają, gdy kopia przynosi do tego magazynu własne rekordy (inaczej po scaleniu byłyby dwa).

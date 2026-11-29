@@ -210,15 +210,15 @@ const DOMYSLNE = {
   monogram: '', obwodka: 'kolo', znak: 'logo', logoTint: false, logoBezTla: false,
   typ: 'glowna', widok: 'wszyta', skala11: false, skala: naIpadzie ? SKALA_IPAD : 96 / 25.4, skalaV: 2, ubranie: '#2f3238', strona: 0,
   t: {
-    glowna: {w: 50, h: 20, zl: 'konce', mat: 'tkana', uklad: 'napis', wyr: 's', skala: 82, haslo: true, ramka: 'brak', kolory: 'marka'},
-    rozmiar: {szereg: 'litery', wybrane: ['XS', 'S', 'M', 'L', 'XL'], wlasne: '', w: 20, h: 15, zl: 'petelka', mat: 'tkana', marka: false, kolory: 'marka'},
+    glowna: {w: 50, h: 20, wymWlasny: false, zl: 'konce', mat: 'tkana', uklad: 'napis', wyr: 's', skala: 82, haslo: true, ramka: 'brak', kolory: 'marka'},
+    rozmiar: {szereg: 'litery', wybrane: ['XS', 'S', 'M', 'L', 'XL'], wlasne: '', w: 20, h: 15, wymWlasny: false, zl: 'petelka', mat: 'tkana', marka: false, kolory: 'marka'},
     sklad: {w: 30, dl: 0, zl: 'plaska', mat: 'satyna', kolory: 'biale', pt: 6, marka: true, czesci: [{id: 'wierzch', wl: [['bawelna', 95], ['elastan', 5]]}], zwierzece: false, jezyki: ['pl', 'en', 'de'], kraj: 'pl', s: Object.assign({}, D.GOTOWCE.bawelna.s), cien: false, slowa: true, model: '', uwagi: ''},
-    flaga: {w: 15, h: 15, mat: 'tkana', uklad: 'znak', kolory: 'odwrocone', skala: 86},
-    hangtag: {w: 50, h: 90, ksztalt: 'prostokat', otwor: 5, oczko: false, sznurek: '#C9B89A', mat: 'karton', kolory: 'marka', uklad: 'napis', haslo: true, skala: 80, tyl: 'reka', tylBialy: true,
+    flaga: {w: 15, h: 15, wymWlasny: false, mat: 'tkana', uklad: 'znak', kolory: 'odwrocone', skala: 86},
+    hangtag: {w: 50, h: 90, wymWlasny: false, ksztalt: 'prostokat', otwor: 5, oczko: false, sznurek: '#C9B89A', mat: 'karton', kolory: 'marka', uklad: 'napis', haslo: true, skala: 80, tyl: 'reka', tylBialy: true,
       pola: {model: true, rozmiar: true, kolor: true, sklad: true, cena: true, modelT: '', rozmiarT: '', kolorT: '', cenaT: ''}, ean: ''},
-    naszywka: {w: 50, h: 30, ksztalt: 'zaokr', mat: 'skora', kolorSkory: '#8A5530', technika: 'tloczenie', przeszycie: true, nic: 'ton', uklad: 'napis', haslo: false, skala: 80},
-    handmade: {w: 50, h: 15, zl: 'konce', mat: 'bawelna', kolory: 'biale', tekst: 'Handmade', wlasny: '', marka: true, numeracja: false, ile: 30, ramka: 'brak', skala: 84},
-    naklejka: {w: 50, h: 50, ksztalt: 'kolo', mat: 'papier', kolory: 'marka', uklad: 'napis', haslo: true, dodatek: '', ramka: 'linia', skala: 80}
+    naszywka: {w: 50, h: 30, wymWlasny: false, ksztalt: 'zaokr', mat: 'skora', kolorSkory: '#8A5530', technika: 'tloczenie', przeszycie: true, nic: 'ton', uklad: 'napis', haslo: false, skala: 80},
+    handmade: {w: 50, h: 15, wymWlasny: false, zl: 'konce', mat: 'bawelna', kolory: 'biale', tekst: 'Handmade', wlasny: '', marka: true, numeracja: false, ile: 30, ramka: 'brak', skala: 84},
+    naklejka: {w: 50, h: 50, wymWlasny: false, ksztalt: 'kolo', mat: 'papier', kolory: 'marka', uklad: 'napis', haslo: true, dodatek: '', ramka: 'linia', skala: 80}
   },
   arkusz: {linie: true, glowna: {on: true, ile: 6}, rozmiar: {on: true, ile: 2}, sklad: {on: true, ile: 4}, flaga: {on: false, ile: 4}, hangtag: {on: true, ile: 2}, naszywka: {on: false, ile: 2}, handmade: {on: false, ile: 6}, naklejka: {on: false, ile: 6}}
 };
@@ -231,7 +231,7 @@ const SKALA = {min: 40, max: 100, calk: true};
 const POLA = {
   glowna: {zl: ['plaska', 'konce', 'petelka', 'mitra'], mat: ['tkana', 'satyna', 'bawelna'], uklad: UK, wyr: ['l', 's', 'p'], skala: SKALA, ramka: RAM, kolory: KT},
   rozmiar: {szereg: Object.keys(D.SZEREGI), wlasne: {tekst: 120}, zl: ['plaska', 'konce', 'petelka'], mat: ['tkana', 'satyna', 'bawelna'], kolory: KT},
-  sklad: {w: {min: 25, max: 40}, dl: {min: 0, max: 100}, zl: ZL, mat: ['satyna', 'bawelna', 'tkana'], kolory: KT, pt: {min: 5, max: 8}, kraj: [''].concat(D.KRAJE.map((k) => k.id)), model: {tekst: 60}, uwagi: {tekst: 200}, czesci: null, jezyki: null, s: null},
+  sklad: {w: {min: 25, max: 40}, dl: {min: 0, max: 100}, zl: ZL.concat(['brak']), mat: ['satyna', 'bawelna', 'tkana'], kolory: KT, pt: {min: 5, max: 8}, kraj: [''].concat(D.KRAJE.map((k) => k.id)), model: {tekst: 60}, uwagi: {tekst: 200}, czesci: null, jezyki: null, s: null},
   flaga: {mat: ['tkana', 'satyna', 'bawelna'], uklad: UK, kolory: KT, skala: SKALA},
   hangtag: {ksztalt: ['prostokat', 'sciete', 'zaokr', 'kolo'], otwor: {min: 3, max: 7}, sznurek: 'hex?', mat: ['karton', 'kraft', 'czerpany'], kolory: KT, uklad: UK, skala: SKALA, tyl: ['reka', 'wpisane'], ean: {tekst: 16}},
   naszywka: {ksztalt: ['prostokat', 'zaokr', 'owal', 'kolo'], mat: ['skora', 'ekoskora', 'jacron'], kolorSkory: 'hex', technika: ['tloczenie', 'wytloczenie', 'grawer', 'nadruk'], nic: ['ton', 'kontrast'], uklad: UK, skala: SKALA},
@@ -247,6 +247,7 @@ function scal(z) {
   ['k1', 'k2', 'ubranie'].forEach((k) => { if (HEX.test(z[k] || '')) S[k] = z[k].toLowerCase(); });
   if (Number.isFinite(+z.od) && z.od !== '' && z.od != null) S.od = Math.max(0, Math.min(60, Math.round(+z.od)));
   ['wielkie', 'logoTint', 'logoBezTla', 'skala11'].forEach((k) => { if (typeof z[k] === 'boolean') S[k] = z[k]; });
+  if (Number.isFinite(+z.zmiana) && +z.zmiana > 0 && typeof z.zmiana !== 'boolean') S.zmiana = Math.round(+z.zmiana);
   if (['kolo', 'kwadrat', 'romb', 'brak'].includes(z.obwodka)) S.obwodka = z.obwodka;
   if (['logo', 'monogram'].includes(z.znak)) S.znak = z.znak;
   if (['wszyta', 'druk', 'ubranie'].includes(z.widok)) S.widok = z.widok;
@@ -257,8 +258,12 @@ function scal(z) {
     const zt = z.t[id]; if (!zt || typeof zt !== 'object') continue;
     const reg = POLA[id] || {};
     for (const k of Object.keys(S.t[id])) {
-      if (!Object.hasOwn(zt, k)) continue;
-      const d = S.t[id][k], v = zt[k], r = reg[k];
+      if (!Object.hasOwn(zt, k) && !(k === 'wymWlasny' && typeof zt.wlasny === 'boolean')) continue;
+      const d = S.t[id][k], r = reg[k];
+      let v = zt[k];
+      // „wlasny” do tej pory znaczyło też „własny wymiar” (true/false): to idzie do wymWlasny, a tekst handmade zostaje tekstem
+      if (k === 'wlasny' && typeof v === 'boolean') continue;
+      if (k === 'wymWlasny' && v == null && typeof zt.wlasny === 'boolean') v = zt.wlasny;
       if (v == null) continue;
       if (Array.isArray(r)) { if (typeof v === typeof d && r.includes(v)) S.t[id][k] = v; }
       else if (r === 'hex') { if (typeof v === 'string' && HEX.test(v)) S.t[id][k] = v; }
@@ -290,8 +295,8 @@ function scal(z) {
   S.t.sklad.czesci = (S.t.sklad.czesci || []).filter((c) => c && D.CZESCI.some((x) => x.id === c.id)).slice(0, 5).map((c) => ({id: c.id, wl: (Array.isArray(c.wl) ? c.wl : []).filter((w) => Array.isArray(w) && D.WLOKNA.some((x) => x.id === w[0])).slice(0, 8).map((w) => [w[0], Math.max(0, Math.min(100, Math.round(+w[1] || 0)))])}));
   return S;
 }
-let S;
-try { S = scal(JSON.parse(localStorage.getItem(KLUCZ) || 'null')); } catch (e) { S = scal(null); }
+let S, MA_ZAPIS = false;
+try { const z = JSON.parse(localStorage.getItem(KLUCZ) || 'null'); MA_ZAPIS = !!z && typeof z === 'object'; S = scal(z); } catch (e) { S = scal(null); }
 const ZAPISANY = kopia(S); // zapas na wypadek linku, z którym strona się nie narysuje
 let zapisTimer = 0;
 function zapisz() {
@@ -299,13 +304,37 @@ function zapisz() {
   clearTimeout(zapisTimer);
   zapisTimer = setTimeout(() => { try { localStorage.setItem(KLUCZ, JSON.stringify(S)); } catch (e) {} }, 120);
 }
-// link z Teczki (wznow): #m=<JSON>; stan z linku zastępuje zapis, potem adres się czyści
+// link z Teczki (wznow): #m=<JSON z czasem zmiany>; potem adres się czyści. Link nie starszy od zapisu (albo brak
+// zapisu): stan z linku od razu. Link starszy albo bez czasu (sprzed tej poprawki), a zapis jest: pytanie po starcie,
+// bo Teczka trzyma stan z chwili wysyłki, a praca mogła iść dalej.
+function zastosujLink(z) { const skala = S.skala; S = scal(z); S.skala = skala; zapisz(); }
+let LINK_DO_PYTANIA = null;
 (function zLinku() {
   const m = /[#&]m=([^&]+)/.exec(location.hash);
   if (!m) return;
-  try { const z = JSON.parse(decodeURIComponent(m[1])); const skala = S.skala; S = scal(z); S.skala = skala; zapisz(); } catch (e) {}
+  try {
+    const z = JSON.parse(decodeURIComponent(m[1]));
+    if (z && typeof z === 'object') {
+      const kiedy = Number.isFinite(+z.zmiana) && typeof z.zmiana === 'number' ? z.zmiana : 0;
+      if (!MA_ZAPIS || (kiedy && kiedy >= (+S.zmiana || 0))) zastosujLink(z); else LINK_DO_PYTANIA = {z, kiedy};
+    }
+  } catch (e) {}
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 })();
+function dataPelna(t) {
+  const d = new Date(t), o = {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'};
+  if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+  return d.toLocaleString('pl-PL', o);
+}
+async function zapytajOLink(l) {
+  const tak = await Arkusz.potwierdz(document.querySelector('.pasek'), {
+    pytanie: l.kiedy ? `Otworzyć wersję z ${dataPelna(l.kiedy)}? Twoja nowsza praca zostanie zastąpiona.` : 'Otworzyć wersję zapisaną przy wysyłce pliku? Twoja obecna praca zostanie zastąpiona.',
+    tak: 'Otwórz tę wersję', nie: 'Zostaw obecną'});
+  if (!tak) return;
+  const przed = kopia(S);
+  try { zastosujLink(l.z); start(); }
+  catch (e) { S = scal(przed); zapisz(); start(); toast('Tej wersji nie da się otworzyć. Zostaje obecna praca.'); }
+}
 addEventListener('pagehide', () => { try { localStorage.setItem(KLUCZ, JSON.stringify(S)); } catch (e) {} });
 const typ = () => S.typ, T = () => S.t[S.typ];
 const nazwaTypu = (id) => id === 'arkusz' ? 'Arkusz A4' : D.TYPY.find((t) => t.id === id).pelna;
@@ -316,7 +345,9 @@ function baza() {
   return new Promise((ok, zle) => {
     let r; try { r = indexedDB.open(BAZA, 1); } catch (e) { return zle(e); }
     r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('pliki')) r.result.createObjectStore('pliki', {keyPath: 'id'}); };
-    r.onsuccess = () => ok(r.result); r.onerror = () => zle(r.error); r.onblocked = () => zle(new Error('Baza zajęta.'));
+    r.onsuccess = () => ok(r.result); r.onblocked = () => zle(new Error('Baza zajęta.'));
+    // VersionError: bazę ma już nowsza wersja Pracowni (np. po kopii z innego iPada), ta jej nie otworzy
+    r.onerror = () => { const e = r.error; zle(e && e.name === 'VersionError' ? Object.assign(new Error('Logo zapisała nowsza wersja Pracowni. Zamknij Pracownię i otwórz ją ponownie, żeby pobrała aktualizację.'), {name: 'VersionError'}) : e); };
   });
 }
 async function bazaRob(tryb, fn) {
@@ -324,22 +355,120 @@ async function bazaRob(tryb, fn) {
   return new Promise((ok, zle) => { const tx = db.transaction('pliki', tryb), q = fn(tx.objectStore('pliki')); tx.oncomplete = () => { db.close(); ok(q && q.result); }; tx.onerror = () => { db.close(); zle(tx.error); }; tx.onabort = () => { db.close(); zle(tx.error); }; });
 }
 let LOGO = null;
+// Logo SVG to plik z zewnątrz (Illustrator, Inkscape, Figma). Zostają tylko elementy i atrybuty rysunku z białej listy,
+// odnośniki tylko wewnętrzne (#id) albo osadzony PNG lub JPEG, a reguły z <style> trafiają do atrybutu style elementów
+// (kolory z klas Illustratora), więc plik dla drukarni nie niesie arkusza stylów, który działałby na całą metkę.
+// Bez komentarzy, <metadata>, <title> i przestrzeni nazw edytorów: często niosą nazwę pliku i ścieżkę na dysku autora.
+const SVG_NS = 'http://www.w3.org/2000/svg', XLINK_NS = 'http://www.w3.org/1999/xlink', XML_NS = 'http://www.w3.org/XML/1998/namespace';
+const SVG_EL = new Set(('svg g defs symbol use path rect circle ellipse line polyline polygon text tspan textPath linearGradient radialGradient stop ' +
+  'clipPath mask pattern image marker style switch filter feBlend feColorMatrix feComponentTransfer feComposite feConvolveMatrix feDiffuseLighting ' +
+  'feDisplacementMap feDistantLight feDropShadow feFlood feFuncA feFuncB feFuncG feFuncR feGaussianBlur feMerge feMergeNode feMorphology feOffset ' +
+  'fePointLight feSpecularLighting feSpotLight feTile feTurbulence').split(' '));
+const SVG_ATR = new Set(('id class style transform d x y x1 y1 x2 y2 cx cy r rx ry fx fy fr width height points viewBox preserveAspectRatio offset ' +
+  'gradientUnits gradientTransform spreadMethod patternUnits patternContentUnits patternTransform clipPathUnits maskUnits maskContentUnits filterUnits ' +
+  'primitiveUnits markerUnits markerWidth markerHeight refX refY orient href fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-linecap ' +
+  'stroke-linejoin stroke-miterlimit stroke-dasharray stroke-dashoffset opacity clip-path clip-rule mask display visibility color stop-color stop-opacity ' +
+  'font-family font-size font-weight font-style font-stretch font-variant text-anchor text-decoration letter-spacing word-spacing dominant-baseline ' +
+  'alignment-baseline baseline-shift writing-mode dx dy rotate textLength lengthAdjust startOffset method spacing side filter flood-color flood-opacity ' +
+  'lighting-color color-interpolation color-interpolation-filters in in2 result stdDeviation mode operator k1 k2 k3 k4 values type tableValues slope ' +
+  'intercept amplitude exponent radius scale xChannelSelector yChannelSelector baseFrequency numOctaves seed stitchTiles kernelMatrix order divisor bias ' +
+  'targetX targetY edgeMode preserveAlpha surfaceScale diffuseConstant specularConstant specularExponent kernelUnitLength azimuth elevation z pointsAtX ' +
+  'pointsAtY pointsAtZ limitingConeAngle overflow vector-effect paint-order mix-blend-mode isolation shape-rendering text-rendering image-rendering ' +
+  'marker-start marker-mid marker-end enable-background version space requiredFeatures requiredExtensions systemLanguage').split(' '));
+// wartość atrybutu albo deklaracji CSS: url() tylko do #id, bez skryptów, bez znaków ucieczki CSS (u\72l( to też url()
+const bezpiecznaWartosc = (v) => !/\\|javascript:|vbscript:|expression\s*\(|@import|-moz-binding|behavior\s*:/i.test(v) &&
+  String(v).replace(/url\(\s*(["']?)#[\w.:-]+\1\s*\)/gi, '').search(/url\s*\(/i) < 0;
+function deklaracjeCss(tekst) {
+  const out = [];
+  for (const kawalek of String(tekst || '').split(';')) {
+    const i = kawalek.indexOf(':'); if (i < 0) continue;
+    const p = kawalek.slice(0, i).trim().toLowerCase(); let v = kawalek.slice(i + 1).trim();
+    const wazne = /!\s*important\s*$/i.test(v); v = v.replace(/!\s*important\s*$/i, '').trim();
+    if (/^-?[a-z][a-z-]*$/.test(p) && v && bezpiecznaWartosc(v)) out.push([p, v, wazne]);
+  }
+  return out;
+}
+function regulyCss(tekst) {
+  const t = String(tekst).replace(/\/\*[\s\S]*?\*\//g, '').replace(/@(import|charset|namespace)[^;{}]*;?/gi, ''), out = [];
+  let i = 0;
+  while (i < t.length) {
+    const o = t.indexOf('{', i); if (o < 0) break;
+    let g = 1, j = o + 1; while (j < t.length && g) { if (t[j] === '{') g++; else if (t[j] === '}') g--; j++; }
+    const sel = t.slice(i, o).replace(/[{}]/g, '').trim(), cialo = t.slice(o + 1, j - 1);
+    if (sel && sel[0] !== '@' && !cialo.includes('{')) out.push({sel, decl: deklaracjeCss(cialo)});
+    i = j;
+  }
+  return out;
+}
+function selektory(lista) { const out = []; let g = 0, b = ''; for (const c of lista) { if (c === '(' || c === '[') g++; if (c === ')' || c === ']') g--; if (c === ',' && !g) { out.push(b.trim()); b = ''; } else b += c; } if (b.trim()) out.push(b.trim()); return out; }
+function wagaSelektora(s) {
+  const bez = s.replace(/\[[^\]]*\]/g, ' [a] ').replace(/\([^)]*\)/g, '');
+  return (bez.match(/#[\w-]+/g) || []).length * 1e4 + (bez.match(/\.[\w-]+|\[a\]|:(?!:)[\w-]+/g) || []).length * 100 + (bez.match(/(^|[\s>+~])[a-zA-Z][\w-]*/g) || []).length;
+}
+// reguły arkusza stylów do atrybutu style: kolejność i waga selektorów jak w CSS, styl wpisany w element wygrywa
+function styleDoAtrybutow(svg) {
+  const reguly = [];
+  svg.querySelectorAll('style').forEach((st) => { reguly.push(...regulyCss(st.textContent)); st.remove(); });
+  const el = new Map(); let nr = 0;
+  for (const {sel, decl} of reguly) for (const s1 of selektory(sel)) {
+    let lista; try { lista = Array.from(svg.querySelectorAll(s1)); if (svg.matches(s1)) lista.unshift(svg); } catch (e) { continue; }
+    const w = wagaSelektora(s1), n = nr++;
+    lista.forEach((e) => { if (!el.has(e)) el.set(e, []); el.get(e).push({w, n, decl}); });
+  }
+  for (const [e, lista] of el) {
+    lista.sort((a, b) => a.w - b.w || a.n - b.n);
+    const zwykle = new Map(), wazne = new Map();
+    for (const r of lista) for (const [p, v, imp] of r.decl) (imp ? wazne : zwykle).set(p, v);
+    for (const [p, v, imp] of deklaracjeCss(e.getAttribute('style'))) (imp ? wazne : zwykle).set(p, v);
+    for (const [p, v] of wazne) zwykle.set(p, v);
+    e.setAttribute('style', Array.from(zwykle, ([p, v]) => p + ':' + v).join(';'));
+  }
+}
 const czyszczenieSvg = (tekst) => {
   const doc = new DOMParser().parseFromString(tekst, 'image/svg+xml'), svg = doc.documentElement;
-  if (!svg || svg.nodeName.toLowerCase() !== 'svg' || doc.getElementsByTagName('parsererror').length) throw new Error('To nie jest poprawny plik SVG. Wybierz inny albo PNG.');
-  svg.querySelectorAll('script,foreignObject,iframe,object,embed,audio,video,style').forEach((n) => n.remove());
-  svg.querySelectorAll('*').forEach((n) => { for (const a of Array.from(n.attributes)) { const v = a.value.trim().toLowerCase(); if (/^on/i.test(a.name) || ((a.name === 'href' || a.name === 'xlink:href') && !(v.startsWith('#') || v.startsWith('data:image/png') || v.startsWith('data:image/jpeg')))) n.removeAttribute(a.name); } });
+  if (!svg || svg.namespaceURI !== SVG_NS || svg.localName !== 'svg' || doc.getElementsByTagName('parsererror').length) throw new Error('To nie jest poprawny plik SVG. Wybierz inny albo PNG.');
+  // komentarze i instrukcje przetwarzania (np. „Generator: …”) out
+  const tw = doc.createTreeWalker(doc, NodeFilter.SHOW_COMMENT | NodeFilter.SHOW_PROCESSING_INSTRUCTION), zbedne = [];
+  while (tw.nextNode()) zbedne.push(tw.currentNode);
+  zbedne.forEach((n) => n.remove());
+  // elementy: tylko SVG z białej listy; <a> zostaje rozpakowane (jego rysunek zostaje, odnośnik nie)
+  for (const n of Array.from(svg.querySelectorAll('*'))) {
+    if (!n.isConnected) continue;
+    if (n.namespaceURI === SVG_NS && n.localName === 'a') { n.replaceWith(...Array.from(n.childNodes)); continue; }
+    if (n.namespaceURI !== SVG_NS || !SVG_EL.has(n.localName)) n.remove();
+  }
+  styleDoAtrybutow(svg);
+  for (const n of [svg, ...svg.querySelectorAll('*')]) {
+    for (const a of Array.from(n.attributes)) {
+      const nazwa = a.localName, v = a.value.trim();
+      let ok;
+      if (nazwa === 'href') ok = v.startsWith('#') ? /^#[\w.:-]+$/.test(v) : n.localName === 'image' && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=\s]+$/.test(v);
+      else if (nazwa === 'style') ok = a.namespaceURI === null; // deklaracje sprawdzane niżej pojedynczo
+      else ok = SVG_ATR.has(nazwa) && (a.namespaceURI === null || (nazwa === 'space' && a.namespaceURI === XML_NS)) && bezpiecznaWartosc(v);
+      if (!ok) n.removeAttributeNS(a.namespaceURI, nazwa);
+      else if (nazwa === 'style') { const d = deklaracjeCss(v); if (d.length) n.setAttribute('style', d.map(([p, w, i]) => p + ':' + w + (i ? '!important' : '')).join(';')); else n.removeAttribute('style'); }
+    }
+    if (n.localName === 'image' && !n.getAttributeNS(null, 'href') && !n.getAttributeNS(XLINK_NS, 'href')) n.remove();
+  }
   let vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
   if (vb.length !== 4 || vb.some((v) => !Number.isFinite(v)) || vb[2] <= 0 || vb[3] <= 0) vb = [0, 0, parseFloat(svg.getAttribute('width')) || 100, parseFloat(svg.getAttribute('height')) || 100];
   return {svg, vb};
 };
+// SVG dla drukarni bierze środek logo: atrybuty wyglądu korzenia (fill, stroke, style…) przechodzą na otaczające <g>
+const KORZEN_BEZ = new Set(['id', 'class', 'x', 'y', 'width', 'height', 'viewBox', 'preserveAspectRatio', 'version', 'space', 'requiredFeatures', 'requiredExtensions', 'systemLanguage']);
+function srodekLogo(svg) {
+  const g = svg.ownerDocument.createElementNS(SVG_NS, 'g');
+  for (const a of Array.from(svg.attributes)) if (a.namespaceURI === null && !KORZEN_BEZ.has(a.localName)) g.setAttribute(a.localName, a.value);
+  svg.childNodes.forEach((n) => g.appendChild(n.cloneNode(true)));
+  return new XMLSerializer().serializeToString(g);
+}
 async function przygotujLogo(rec) {
   if (!rec || !rec.buf) return null;
   const blob = new Blob([rec.buf], {type: rec.typ || 'image/png'});
   let zrodlo, svgWew = '', svgViewBox = '', w, h;
   if (/svg/.test(rec.typ)) {
     const {svg, vb} = czyszczenieSvg(new TextDecoder().decode(rec.buf));
-    svgWew = Array.from(svg.childNodes).map((n) => new XMLSerializer().serializeToString(n)).join('');
+    svgWew = srodekLogo(svg);
     svgViewBox = vb.join(' ');
     const sk = 1600 / Math.max(vb[2], vb[3]);
     svg.setAttribute('width', Math.round(vb[2] * sk)); svg.setAttribute('height', Math.round(vb[3] * sk)); svg.setAttribute('viewBox', svgViewBox);
@@ -381,11 +510,19 @@ async function wczytajLogo(plik) {
   try {
     const buf = await plik.arrayBuffer(), rec = {id: 'logo', buf, typ: typPliku, nazwa: String(plik.name || 'logo').slice(0, 80), zmiana: Date.now()};
     const L = await przygotujLogo(rec);
-    try { await bazaRob('readwrite', (st) => st.put(rec)); } catch (e) { toast('Logo jest na metce, ale nie zapisało się na iPadzie: brakuje miejsca.'); }
+    let zapisane = true;
+    try { await bazaRob('readwrite', (st) => st.put(rec)); }
+    catch (e) {
+      zapisane = false;
+      const n = e && e.name;
+      toast(n === 'QuotaExceededError' ? 'Logo jest na metce, ale nie zapisało się na iPadzie: brakuje miejsca.'
+        : n === 'VersionError' ? 'Logo jest na metce, ale nie zapisało się. ' + e.message
+        : 'Logo jest na metce, ale nie zapisało się na iPadzie. Dodaj je jeszcze raz, a jeśli to nie pomoże, zrób kopię zapasową i zwolnij miejsce.');
+    }
     if (LOGO && LOGO.url) URL.revokeObjectURL(LOGO.url);
     LOGO = L; S.znak = 'logo';
     const t = S.t[S.typ]; if (t && t.uklad === 'napis' && S.typ !== 'handmade') t.uklad = 'znak-napis';
-    zapisz(); pokazLogo(); budujPanelTypu(); rysuj(); toast('Dodano logo');
+    zapisz(); pokazLogo(); budujPanelTypu(); rysuj(); if (zapisane) toast('Dodano logo'); // komunikat o niezapisanym logo zostaje
   } catch (e) { toast(e.message || 'Nie udało się wczytać logo.'); }
 }
 function pokazLogo() {
@@ -428,7 +565,13 @@ function plotnoDla(cv, sw, sh, cssW, cssH) {
   return {ctx: cv.getContext('2d'), px: pw / sw};
 }
 function scenaPodgladu(M) {
-  if (typ() === 'arkusz') { stronyArkusza = Mt.arkusz(kontekstArkusza(), S.arkusz); S.strona = Math.min(S.strona, stronyArkusza.length - 1); return stronyArkusza[S.strona]; }
+  if (typ() === 'arkusz') {
+    // rysunek tylko oglądanej strony; liczba stron, elementy i uwagi są z pełnego układu
+    const M = kontekstArkusza();
+    stronyArkusza = Mt.arkusz(M, S.arkusz, {strona: S.strona});
+    if (S.strona > stronyArkusza.length - 1) { S.strona = stronyArkusza.length - 1; stronyArkusza = Mt.arkusz(M, S.arkusz, {strona: S.strona}); }
+    return stronyArkusza[S.strona];
+  }
   const w = widokTypu();
   if (w === 'ubranie') return Mt.makieta(M, typ(), S.ubranie);
   return scenaTypu(M, typ(), w);
@@ -485,22 +628,56 @@ function rysujTeraz() {
   clearTimeout(kompletTimer); kompletTimer = setTimeout(() => rysujKomplet(kontekst()), 160);
 }
 const odmiana = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? b : c;
+// miniatury rodzajów w pasku nad podglądem; arkusz A4 osobno (planujMiniatureArkusza), bo jego układ jest drogi
 function rysujKomplet(M) {
   document.querySelectorAll('#komplet button').forEach((b) => {
-    const id = b.dataset.typ, cv = b.querySelector('canvas'), r = cv.getBoundingClientRect();
-    if (!r.width) return;
+    const id = b.dataset.typ;
+    if (id === 'arkusz') { planujMiniatureArkusza(); return; }
     let sc;
-    if (id === 'arkusz') sc = (stronyArkusza && typ() === 'arkusz' ? stronyArkusza : Mt.arkusz(kontekstArkusza(), S.arkusz))[0];
-    else if (id === 'hangtag') sc = Mt.scena(M, 'hangtag', 'wszyta', {strona: 'przod'});
+    if (id === 'hangtag') sc = Mt.scena(M, 'hangtag', 'wszyta', {strona: 'przod'});
     else if (id === 'rozmiar') sc = Mt.scena(M, 'rozmiar', 'wszyta', {rozmiar: rozmiaryWybrane()[Math.floor((rozmiaryWybrane().length - 1) / 2)] || 'M'});
     else sc = Mt.scena(M, id, 'wszyta', {numer: 1});
-    const sw = sc.x1 - sc.x0, sh = sc.y1 - sc.y0, pad = 4;
-    const px = Math.min((r.width - 2 * pad) / sw, (r.height - 2 * pad) / sh);
-    const P = plotnoDla(cv, sw, sh, r.width, r.height); cv.style.width = ''; cv.style.height = '';
-    P.ctx.fillStyle = '#fff'; P.ctx.fillRect(0, 0, cv.width, cv.height);
-    const k = cv.width / r.width;
-    Mt.naPlotnie(P.ctx, sc, {px: px * k, faktura: id !== 'arkusz', logo: LOGO, dx: (r.width / px - sw) / 2, dy: (r.height / px - sh) / 2, obrys: '#C9C9C9'});
+    miniatura(b, sc, id);
   });
+}
+function miniatura(b, sc, id) {
+  const cv = b.querySelector('canvas'), r = cv.getBoundingClientRect();
+  if (!r.width) return false;
+  const sw = sc.x1 - sc.x0, sh = sc.y1 - sc.y0, pad = 4;
+  const px = Math.min((r.width - 2 * pad) / sw, (r.height - 2 * pad) / sh);
+  const P = plotnoDla(cv, sw, sh, r.width, r.height); cv.style.width = ''; cv.style.height = '';
+  P.ctx.fillStyle = '#fff'; P.ctx.fillRect(0, 0, cv.width, cv.height);
+  const k = cv.width / r.width;
+  Mt.naPlotnie(P.ctx, sc, {px: px * k, faktura: id !== 'arkusz', logo: LOGO, dx: (r.width / px - sw) / 2, dy: (r.height / px - sh) / 2, obrys: '#C9C9C9'});
+  return true;
+}
+// Miniatura arkusza A4: pełny układ to przy setkach sztuk nawet sekundy, więc liczy się 300 ms po ostatniej zmianie,
+// w wolnej chwili przeglądarki, tylko gdy kafel jest widoczny i tylko gdy zmieniło się coś, co zmienia arkusz
+// (sama zmiana rodzaju albo widoku nic nie liczy). Pisanie w polach nie czeka na arkusz.
+let arkTimer = 0, arkKlucz = '', arkWidoczny = true, arkObserwator = null, arkPlotno = null;
+function kluczArkusza(r) {
+  const M = Object.assign({}, kontekstArkusza(), {logo: LOGO ? LOGO.url + (S.logoTint ? '|t' : '') + (S.logoBezTla ? '|b' : '') : ''});
+  return JSON.stringify([M, S.arkusz, Math.round(r.width), Math.round(r.height), window.devicePixelRatio || 1]);
+}
+function planujMiniatureArkusza() {
+  clearTimeout(arkTimer);
+  arkTimer = setTimeout(() => { arkTimer = 0; if (window.requestIdleCallback) requestIdleCallback(rysujMiniatureArkusza, {timeout: 1500}); else rysujMiniatureArkusza(); }, 300);
+}
+function rysujMiniatureArkusza() {
+  const b = $('tab-arkusz'); if (!b) return;
+  const cv = b.querySelector('canvas');
+  if (cv !== arkPlotno) { // nowy pasek rodzajów (start, link): nowe płótno do pilnowania
+    arkPlotno = cv; arkKlucz = ''; arkWidoczny = true;
+    if (arkObserwator) arkObserwator.disconnect();
+    arkObserwator = window.IntersectionObserver ? new IntersectionObserver((w) => { arkWidoczny = w[w.length - 1].isIntersecting; if (arkWidoczny) planujMiniatureArkusza(); }) : null;
+    if (arkObserwator) arkObserwator.observe(cv);
+  }
+  const r = cv.getBoundingClientRect();
+  if (!r.width || !arkWidoczny) return; // zostaje do policzenia, gdy kafel wróci na ekran
+  const k = kluczArkusza(r);
+  if (k === arkKlucz) return;
+  const strony = stronyArkusza && typ() === 'arkusz' && S.strona === 0 ? stronyArkusza : Mt.arkusz(kontekstArkusza(), S.arkusz, {strona: 0});
+  if (miniatura(b, strony[0], 'arkusz')) arkKlucz = k;
 }
 
 /* ---------- panel: małe klocki ---------- */
@@ -560,10 +737,10 @@ const OPIS_ZLOZEN = {
 // wymiar: presety drukarni i własny
 function grupaWymiaru(id, tytul, o = {}) {
   const t = T(), pres = D.WYMIARY[id], klucz = (w, h) => w + 'x' + h;
-  const akt = pres.some(([w, h]) => w === t.w && h === t.h) && !t.wlasny ? klucz(t.w, t.h) : 'wlasny';
+  const akt = pres.some(([w, h]) => w === t.w && h === t.h) && !t.wymWlasny ? klucz(t.w, t.h) : 'wlasny';
   const opcje = pres.map(([w, h]) => [klucz(w, h), o.kolo ? 'ø ' + w : Mt.mmTxt(w) + ' × ' + Mt.mmTxt(h)]).concat([['wlasny', 'Własny']]);
   const s = seg('Wymiar w mm', opcje, akt, (v) => {
-    if (v === 'wlasny') { t.wlasny = true; } else { const [w, h] = v.split('x').map(Number); t.w = w; t.h = h; t.wlasny = false; }
+    if (v === 'wlasny') { t.wymWlasny = true; } else { const [w, h] = v.split('x').map(Number); t.w = w; t.h = h; t.wymWlasny = false; }
     zapisz(); rysuj(); budujPanelTypu();
   });
   const czesci = [s];
@@ -675,7 +852,7 @@ const PANELE = {
     grupy.push(grupa('g-jezyki', 'Języki i dodatki', t.jezyki.map((j) => j.toUpperCase()).join(', '), [
       jz, el('div'), lp, check('Opis prania słowami', t.slowa, (v) => zmienT('slowa', v)), check('Nazwa marki u góry', t.marka, (v) => zmienT('marka', v)),
       pole('Numer modelu albo partii', t.model, (v) => { t.model = v; zapisz(); rysuj(); }, {max: 40, placeholder: 'np. Model 07, partia 2026'}),
-      pole('Dodatkowy tekst', t.uwagi, (v) => { t.uwagi = v; zapisz(); rysuj(); }, {textarea: true, max: 240, placeholder: 'np. Prać na lewej stronie'})
+      pole('Dodatkowy tekst', t.uwagi, (v) => { t.uwagi = v; zapisz(); rysuj(); }, {textarea: true, max: 200, placeholder: 'np. Prać na lewej stronie'})
     ], false));
     // rozmiar metki
     const dl = [[0, 'Sama'], [60, '60'], [80, '80'], [100, '100']];
@@ -785,7 +962,7 @@ function ustawKomplet() { document.querySelectorAll('#komplet button').forEach((
 function budujWidoki() {
   const w = $('widoki'); w.replaceChildren();
   if (typ() === 'arkusz') {
-    const n = (stronyArkusza = Mt.arkusz(kontekstArkusza(), S.arkusz)).length;
+    const n = Mt.arkusz(kontekstArkusza(), S.arkusz, {rysuj: false}).length;
     S.strona = Math.min(S.strona, n - 1);
     if (n > 1) w.append(seg('Strona arkusza', Array.from({length: n}, (_, i) => [String(i), 'Strona ' + (i + 1)]), String(S.strona), (v) => { S.strona = +v; rysuj(); }));
     return;
@@ -896,7 +1073,7 @@ function nazwaPliku(id, ext, dopisek) {
   const t = S.t[id], wym = t && t.w ? '-' + Math.round(t.w) + 'x' + Math.round(id === 'sklad' ? (t.dl || Mt.scena(kontekst(), 'sklad', 'druk').y1) : t.h) + 'mm' : '';
   return PLIKI_TYPOW[id] + '-' + slug(S.nazwa) + (dopisek || '') + wym + '.' + ext;
 }
-function linkWznow() { const z = kopia(S); delete z.skala; delete z.zmiana; return 'marka.html#m=' + encodeURIComponent(JSON.stringify(z)); }
+function linkWznow() { const z = kopia(S); delete z.skala; return 'marka.html#m=' + encodeURIComponent(JSON.stringify(z)); }
 function meta(opis) { return {opis, tagi: ['metki', nazwaTypu(typ())], wznow: linkWznow()}; }
 const wyslany = (w, co) => toast(Aplikacje.komunikat(w, co));
 // PNG i SVG powstają synchronicznie w dotknięciu (kontury liter są gotowe), więc arkusz udostępniania otworzy się od razu
@@ -979,7 +1156,11 @@ function start() {
 for (const zapas of [null, ZAPISANY, DOMYSLNE]) {
   try { if (zapas) { const skala = S.skala; S = scal(kopia(zapas)); S.skala = skala; zapisz(); } start(); break; } catch (e) { if (zapas === DOMYSLNE) throw e; }
 }
-bazaRob('readonly', (st) => st.get('logo')).then((rec) => rec ? przygotujLogo(rec) : null).then((L) => { if (L) { LOGO = L; pokazLogo(); rysuj(); } }).catch(() => {});
+if (LINK_DO_PYTANIA) zapytajOLink(LINK_DO_PYTANIA);
+bazaRob('readonly', (st) => st.get('logo'))
+  .then((rec) => rec ? przygotujLogo(rec).catch(() => { toast('Zapisanego logo nie da się odczytać. Dodaj je jeszcze raz.'); return null; }) : null)
+  .then((L) => { if (L) { LOGO = L; pokazLogo(); rysuj(); } })
+  .catch((e) => { if (e && e.name === 'VersionError') toast(e.message); });
 let rozTimer = 0;
 addEventListener('resize', () => { clearTimeout(rozTimer); rozTimer = setTimeout(rysuj, 80); });
 addEventListener('pracownia-kolor', rysuj);
@@ -988,19 +1169,25 @@ addEventListener('pracownia-kolor', rysuj);
 function polaZeStanu() { polaMarki(); budujPanelTypu(); budujWidoki(); rysuj(); }
 addEventListener('pageshow', (e) => { polaZeStanu(); if (e.persisted) setTimeout(polaZeStanu, 0); });
 
-// Klawiatura iPada zasłania dół okna, a układ (dvh) o niej nie wie. Gdy na iPadzie poziomo (panel obok podglądu)
-// piszesz w polu, nad podglądem chowa się pasek rodzajów i widoków, a płótno dostaje wysokość widocznej części okna,
-// więc metka w „Dopasuj” mieści się nad klawiaturą. Zmiana zachodzi tylko przy zmianie rozmiaru widocznej części
-// (nie przy przewijaniu), a kolumna panelu i dokument stoją w miejscu, więc pole, w którym piszesz, nie ucieka.
-// Klawiatura sprzętowa zostawia tylko pasek skrótów (poniżej 120 px), więc wtedy nic się nie zmienia.
+// Klawiatura iPada zasłania dół okna, a układ (dvh, innerHeight) o niej nie wie: widać ją tylko w visualViewport.
+// 1) Aktywne pole zawsze stoi nad klawiaturą i pod przyklejonym paskiem (pionowo także pod przyklejonym podglądem):
+//    po fokusie, po zmianie widocznej części i po wpisaniu znaku strona przewija się o tyle, ile trzeba. Na czas klawiatury
+//    panel dostaje od dołu zapas jej wysokości, żeby dało się przewinąć także pola z samego dołu formularza.
+// 2) iPad poziomo (panel obok podglądu): nad podglądem chowa się pasek rodzajów i widoków, a płótno dostaje wysokość
+//    widocznej części okna, więc metka w „Dopasuj” mieści się nad klawiaturą.
+// Klawiatura sprzętowa zostawia tylko pasek skrótów (poniżej 120 px), więc wtedy zmienia się najwyżej przewinięcie.
 const VV = window.visualViewport, POZIOMO = matchMedia('(min-width:900px)');
 let klawiaturaKlatka = 0, klawiaturaByla = false;
+const doPisania = (f) => !!f && $('panel').contains(f) && (f.tagName === 'TEXTAREA' || (f.tagName === 'INPUT' && !/^(checkbox|radio|range|color|file|button|submit)$/.test(f.type)));
+// wysokość klawiatury ekranowej (układ strony ma pełną wysokość okna, widoczna część jest niższa o klawiaturę)
+function zaslona() { return VV && Math.abs((VV.scale || 1) - 1) < 0.01 ? Math.max(0, document.documentElement.clientHeight - VV.height) : 0; }
 function nadKlawiatura() {
   klawiaturaKlatka = 0;
-  const box = $('plotno'), sc = $('scena'), f = document.activeElement, przed = box.style.height;
-  const pisze = !!f && $('panel').contains(f) && (f.tagName === 'TEXTAREA' || (f.tagName === 'INPUT' && !/^(checkbox|radio|range|color|file|button)$/.test(f.type)));
+  const box = $('plotno'), sc = $('scena'), panel = $('panel'), f = document.activeElement, przed = box.style.height;
+  const pisze = doPisania(f), kl = pisze && zaslona() > 120;
+  panel.style.marginBottom = kl ? zaslona() + 'px' : '';
   let h = '';
-  const klaw = !!VV && pisze && POZIOMO.matches && Math.abs((VV.scale || 1) - 1) < 0.01 && document.documentElement.clientHeight - VV.height > 120;
+  const klaw = kl && POZIOMO.matches;
   sc.classList.toggle('klawiatura', klaw);
   if (klaw) {
     box.style.height = ''; // wysokość z CSS jest górną granicą
@@ -1010,10 +1197,26 @@ function nadKlawiatura() {
   }
   box.style.height = h;
   if (przed !== h || klaw !== klawiaturaByla) { klawiaturaByla = klaw; rysuj(); }
+  if (pisze) poleNaWidoku(f);
+}
+function poleNaWidoku(f) {
+  const vTop = VV ? VV.offsetTop : 0, vDol = vTop + (VV ? VV.height : innerHeight) - 12, fr = f.getBoundingClientRect();
+  let gora = vTop + 8;
+  for (const e of [document.querySelector('header.pasek'), $('scena')]) {
+    if (!e) continue;
+    const poz = getComputedStyle(e).position, r = e.getBoundingClientRect();
+    if ((poz === 'sticky' || poz === 'fixed') && r.right > fr.left && r.left < fr.right && r.bottom > gora && r.top < fr.top) gora = r.bottom + 8;
+  }
+  let dy = 0;
+  if (fr.bottom > vDol) dy = fr.bottom - vDol;
+  if (fr.top - dy < gora) dy = fr.top - gora;
+  if (Math.abs(dy) >= 1) window.scrollBy(0, Math.round(dy));
 }
 function zaplanujKlawiature() { if (!klawiaturaKlatka) klawiaturaKlatka = requestAnimationFrame(nadKlawiatura); }
 if (VV) VV.addEventListener('resize', zaplanujKlawiature);
+addEventListener('resize', zaplanujKlawiature);
 addEventListener('focusin', zaplanujKlawiature); addEventListener('focusout', zaplanujKlawiature);
+$('panel').addEventListener('input', (e) => { if (doPisania(e.target)) zaplanujKlawiature(); });
 POZIOMO.addEventListener('change', zaplanujKlawiature);
 // pdf-lib wczytany zawczasu, żeby pierwsze dotknięcie PDF nie czekało
 setTimeout(() => { pdfLib().catch(() => {}); }, 1500);
