@@ -1,0 +1,19 @@
+#!/bin/sh
+# Pracownia: przed wypchnięciem na main (= wdrożenie na iPad) WERSJA w sw.js musi być podbita,
+# inaczej iPad nie pobierze nowej wersji. Gałęzie robocze przechodzą bez sprawdzania.
+# Włączenie haków: git config core.hooksPath dev/hooks
+PY=${PYTHON:-python3}
+cd "$(git rev-parse --show-toplevel)" || exit 1
+while read -r lokalny lokalny_sha zdalny zdalny_sha; do
+  [ "$zdalny" = "refs/heads/main" ] || continue
+  [ "$lokalny_sha" = "0000000000000000000000000000000000000000" ] && continue
+  if [ "$(git rev-parse HEAD)" != "$lokalny_sha" ]; then
+    echo "pre-push: wypychasz na main commit $lokalny_sha, a sprawdzam drzewo z HEAD; przełącz się na niego (git switch) i spróbuj jeszcze raz"
+    exit 1
+  fi
+  "$PY" -B dev/zbuduj_sw.py --wymagaj-wersji || {
+    echo "pre-push: uruchom python3 dev/zbuduj_sw.py --wydanie, zrób commit sw.js i wypchnij jeszcze raz"
+    exit 1
+  }
+done
+exit 0

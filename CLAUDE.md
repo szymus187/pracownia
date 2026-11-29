@@ -54,7 +54,8 @@ Also:
 4. **Shared modules before new code.** Use `swatches.js` (palettes, ZIP STORE, CRC-32), `psd.js`, `wklej.js`, `pomiary-store.js`, `kolory-nazwy.js` and `postepy.js` instead of writing another ZIP, PDF-encoding or colour helper. API reference is in `ARCHITEKTURA.md` §4.
 5. **Offline.**
    - Track the new file in git first, so `git ls-files` sees it.
-   - Then run `python dev/zbuduj_sw.py --pisz`. It rewrites `PLIKI` and bumps `WERSJA` in `sw.js`, or `python dev/zbuduj_sw.py` only checks.
+   - Then run `python dev/zbuduj_sw.py --pisz`. It rewrites `PLIKI` in `sw.js` (one file per line) and leaves `WERSJA` alone; `python dev/zbuduj_sw.py` only checks.
+   - Never bump `WERSJA` on a feature branch. The integrator runs `python dev/zbuduj_sw.py --wydanie` once, right before pushing to main; the `dev/hooks/pre-push` hook refuses a push to main without it. If `sw.js` conflicts in a merge, take either side and rerun `--pisz`.
    - A file listed in `PLIKI` but missing on the server breaks the whole offline install.
    - Pages that are not part of the app (demos, test pages) must not be precached or linked.
 6. **Links.** Run `python dev/sprawdz_linki.py`. Every local `href`, `src`, `fetch`, `import` and cross-page anchor must point at a tracked file.

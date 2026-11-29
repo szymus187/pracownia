@@ -4,9 +4,9 @@
    Użycie:
      <script src="png-dpi.js"></script>
      PngDpi.pngZDpi(blob, 300).then(b => …)   → Promise<Blob image/png>
-   Chunk pHYs wchodzi zaraz po IHDR, istniejący jest usuwany. Bez innych zmian w pliku.
+   Chunk pHYs wchodzi zaraz po IHDR, istniejący jest usuwany. Znikają też metadane (eXIf, tEXt, iTXt, zTXt, tIME):
+   WebKit dopisuje eXIf do PNG z płótna, a PNG z Pracowni ma być bez EXIF i tekstów (prywatność). Reszta pliku bez zmian.
    Czy Procreate czyta pHYs przy imporcie, sprawdza się na iPadzie (plik testowy dpi-png-300.png).
-   Są jeszcze trzy własne kopie tej funkcji (Sylwetka, Rysunek techniczny, Skan): do scalenia z tą.
    ===================================================================== */
 (function (g) {
   'use strict';
@@ -16,6 +16,8 @@
     return t;
   })();
   const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+
+  const USUN = ['pHYs', 'eXIf', 'tEXt', 'iTXt', 'zTXt', 'tIME'];
 
   // bajty PNG → bajty PNG z pHYs (piksele na metr = dpi / 0,0254)
   function czesciZDpi(src, dpi) {
@@ -29,7 +31,7 @@
     let pos = 33;
     while (pos + 8 <= src.length) {
       const len = dv.getUint32(pos), typ = String.fromCharCode(src[pos + 4], src[pos + 5], src[pos + 6], src[pos + 7]);
-      if (typ !== 'pHYs') czesci.push(src.subarray(pos, pos + 12 + len));
+      if (!USUN.includes(typ)) czesci.push(src.subarray(pos, pos + 12 + len));
       pos += 12 + len;
       if (typ === 'IEND') break;
     }

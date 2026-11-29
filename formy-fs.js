@@ -915,10 +915,11 @@ export function konturyCzesci(wynik, krok = 4){
 }
 
 export function pobierz(blob, nazwa){
+  // kopia z typem octet-stream: Safari na iPadzie otwiera PDF z prawdziwym typem w tej samej karcie (jak Aplikacje.pobierz); adres żyje 60 s
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = nazwa;
+  a.href = URL.createObjectURL(new Blob([blob], {type: 'application/octet-stream'})); a.download = nazwa;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 
 /** Lista plików do cache w sw.js */

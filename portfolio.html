@@ -1429,7 +1429,7 @@ header.pasek #pasekStan{flex:0 1 auto}
     pobierzWszystkie(pliki); po('pobrano');
   }
   function pobierzWszystkie(pliki) {
-    for (const f of pliki) { const u = URL.createObjectURL(f), a = Object.assign(document.createElement('a'), { href: u, download: f.name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); Aplikacje.zapiszDoTeczki(f, f.name, meta()); }
+    for (const f of pliki) { const u = URL.createObjectURL(new Blob([f], { type: 'application/octet-stream' })), a = Object.assign(document.createElement('a'), { href: u, download: f.name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); Aplikacje.zapiszDoTeczki(f, f.name, meta()); }
   }
   $('glowny').onclick = () => {
     if (gotowy) { wyslijGotowy(); return; }

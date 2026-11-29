@@ -243,10 +243,11 @@ const fmt = v => r1(v).toString().replace('.', ',');
 const odm = (n, j, d, w) => n + ' ' + (n === 1 ? j : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? d : w);
 function toast(t){ if (!t) return; const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
 function pobierz(blob, nazwa){
+  // kopia z typem octet-stream: Safari na iPadzie otwiera PDF z prawdziwym typem w tej samej karcie (jak Aplikacje.pobierz); adres żyje 60 s
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = nazwa;
+  a.href = URL.createObjectURL(new Blob([blob], {type: 'application/octet-stream'})); a.download = nazwa;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 /* Plik wychodzi przez arkusz udostępniania (wołane synchronicznie w dotknięciu, z gotowym plikiem).
    Teczka: „Otwórz ponownie” wraca do tej samej formy (#spodnica albo forma zapisana w pracownia-formy-fs). */

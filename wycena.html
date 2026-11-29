@@ -147,8 +147,8 @@
     </div>
   </div>
   <div class="model-dane">
-    <label class="pole"><span>Nazwa modelu</span><input type="text" id="nazwa" maxlength="80" autocomplete="off" placeholder="np. Płaszcz Wrzos, rozmiar 38"></label>
-    <label class="pole"><span>Uwagi</span><input type="text" id="uwagi" maxlength="300" autocomplete="off" placeholder="np. kolekcja dyplomowa, wersja z podszewką"></label>
+    <label class="pole"><span>Nazwa modelu</span><input type="text" id="nazwa" maxlength="80" placeholder="np. Płaszcz Wrzos, rozmiar 38"></label>
+    <label class="pole"><span>Uwagi</span><input type="text" id="uwagi" maxlength="300" placeholder="np. kolekcja dyplomowa, wersja z podszewką"></label>
   </div>
 </section>
 
@@ -311,7 +311,7 @@ function rysujWiersze(sek) {
   var d = SEK[sek];
   $(d.el).innerHTML = m[sek].map(function (r, i) {
     return '<div class="w ' + d.kl + '">' + d.pola.map(function (p) {
-      return '<input type="text"' + (p[1] === 'dec' ? ' inputmode="decimal" class="liczba"' : '') + ' data-s="' + sek + '" data-i="' + i + '" data-f="' + p[0] + '" value="' + esc(r[p[0]]) + '" aria-label="' + p[2] + '" placeholder="' + (p[1] === 'dec' ? '0' : '') + '" autocomplete="off">';
+      return '<input type="text"' + (p[1] === 'dec' ? ' inputmode="decimal" class="liczba"' : '') + ' data-s="' + sek + '" data-i="' + i + '" data-f="' + p[0] + '" value="' + esc(r[p[0]]) + '" aria-label="' + p[2] + '" placeholder="' + (p[1] === 'dec' ? '0' : '') + '">';
     }).join('') + '<span class="kw" data-kw="' + sek + i + '"></span><button class="btn alt kwadrat" type="button" data-usun="' + sek + '" data-i="' + i + '" aria-label="' + d.usun + '"></button></div>';
   }).join('');
 }
@@ -451,8 +451,9 @@ $('zForm').addEventListener('click', function () {
 function pobierz(blob, nazwa) {
   // wyslijPlik w tym samym dotknięciu (plik gotowy synchronicznie): arkusz udostępniania, Teczka i punkty
   if (window.Aplikacje) { Aplikacje.wyslijPlik(blob, nazwa, {opis: 'Wycena'}).then(function (w) { var t = Aplikacje.komunikat(w, 'CSV'); if (t) toast(t); }); return; }
-  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nazwa;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  // kopia z typem octet-stream: Safari na iPadzie otwiera PDF z prawdziwym typem w tej samej karcie (jak Aplikacje.pobierz); adres żyje 60 s
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([blob], {type: 'application/octet-stream'})); a.download = nazwa;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
 }
 function bezPolskich(s) { return String(s).replace(/ł/g, 'l').replace(/Ł/g, 'L').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'model'; }
 var kc = function (n) { return isFinite(n) ? gr(n).toFixed(2).replace('.', ',') : ''; };

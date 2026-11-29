@@ -458,7 +458,8 @@ Napis według celu: „Wyślij” + co + format albo „Wyślij do” + aplikacj
 | Affinity, Photoshop, paleta | „Wyślij paletę do Affinity” | `.ase` |
 | druk w domu | „Wyślij PDF na A4” | `.pdf` |
 | drukarnia, ploter | „Wyślij PDF w jednym arkuszu” | `.pdf` |
-| Goodnotes (Pakiet) | „Wyślij do Goodnotes” | `.pdf` |
+| Goodnotes (Pakiet, tylko planer) | „Wyślij do Goodnotes” | `.pdf` |
+| PDF do czytania (Pakiet: ściągi, katalogi) | „Wyślij do Plików”: w oknie „Zachowaj w Plikach” albo „Książki” | `.pdf` |
 | Kalendarz iPada | „Wyślij do Kalendarza” | `.ics` |
 | arkusz kalkulacyjny | „Wyślij CSV” | `.csv` |
 | wiele plików | „Wyślij ZIP” | `.zip` |
