@@ -7,7 +7,7 @@ python dev/sprawdz.py
 ```
 
 Na końcu jest podsumowanie i `WYNIK: można publikować` albo `WYNIK: NIE publikować`. Kod wyjścia 0 albo 1.
-Skrypty tylko czytają: nie zmieniają plików, git ani ustawień. Wyjątek to `zbuduj_sw.py --pisz`, które trzeba wywołać świadomie.
+Skrypty tylko czytają: nie zmieniają plików, git ani ustawień. Wyjątek to `zbuduj_sw.py --pisz` i `--wydanie`, które trzeba wywołać świadomie.
 
 Biorą pod uwagę tylko pliki śledzone przez git (`git ls-files`). Plik, który leży na dysku, ale nie jest dodany do git, na serwerze nie istnieje.
 
@@ -35,8 +35,8 @@ Biorą pod uwagę tylko pliki śledzone przez git (`git ls-files`). Plik, który
 1. Utwórz `nazwa.html` w korzeniu. Nagłówek skopiuj z istniejącej podstrony (szablon w `DESIGN.md`): ikona, manifest, `apple-touch-icon`, oba `theme-color`, `pracownia.css`, `header.pasek` z `a.wroc` i `h1`, notka `p.wstep[data-wstep]`, `<script src="arkusz.js">`, rejestracja `sw.js`.
 2. Skrypty strony to `nazwa.js` w korzeniu albo biblioteka w `vendor/`. Dodaj do git każdy plik, który strona ładuje: `git add nazwa.html nazwa.js`.
 3. Strona pokazowa albo testowa ma w nazwie `-demo` lub `-test`: wtedy nie idzie do `PLIKI` i nic do niej nie linkuje.
-4. `python dev/zbuduj_sw.py` pokaże, czego brakuje w `PLIKI`. Popraw ręcznie albo uruchom `python dev/zbuduj_sw.py --pisz` (przepisze listę i podbije `WERSJA`). Nowy plik z `vendor/` dopisz ręcznie: lista vendor jest ręczna.
-5. Każda zmiana pliku z `PLIKI` wymaga podbicia `WERSJA`, inaczej iPad zostanie przy starej wersji.
+4. `python dev/zbuduj_sw.py` pokaże, czego brakuje w `PLIKI`. Popraw ręcznie albo uruchom `python dev/zbuduj_sw.py --pisz` (przepisze tylko listę, jeden plik w wierszu). Nowy plik z `vendor/` dopisz ręcznie: lista vendor jest ręczna.
+5. Każda zmiana pliku z `PLIKI` wymaga podbicia `WERSJA`, inaczej iPad zostanie przy starej wersji. Podbija integrator, raz, przed wypchnięciem na main: `python dev/zbuduj_sw.py --wydanie`. Gałęzie robocze `WERSJA` nie ruszają, więc nie kłócą się o `sw.js`. Hak `dev/hooks/pre-push` (`git config core.hooksPath dev/hooks`) blokuje wypchnięcie na main bez podbicia.
 6. Kafel na stronie startowej (`<a class="kafel" href="nazwa.html">`) dodaje integrator według notatki integracyjnej.
 7. Linkujesz `strona.html#cos`? Strona docelowa musi mieć `id="cos"` (albo zakładkę `data-tab="cos"`).
 8. Pliki wygenerowane (PDF, PSD, ZIP, PNG) sprawdź przed dodaniem: `python dev/prywatnosc.py --pliki pakiet/nowy.zip`.

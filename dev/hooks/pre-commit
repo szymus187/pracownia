@@ -1,7 +1,7 @@
 #!/bin/sh
 # Pracownia: sprawdzenia przed commitem. Nie omijać przez --no-verify (CLAUDE.md).
 # Prywatna lista słów: zmienna PRACOWNIA_ZAKAZANE albo `git config pracownia.zakazane <ścieżka>`.
-PY=${PYTHON:-python}
+PY=${PYTHON:-python3}
 cd "$(git rev-parse --show-toplevel)" || exit 1
 if [ -z "$PRACOWNIA_ZAKAZANE" ]; then
   PRACOWNIA_ZAKAZANE=$(git config --get pracownia.zakazane)

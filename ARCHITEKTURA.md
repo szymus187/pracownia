@@ -124,7 +124,7 @@ Wszystkie bazy mają wersję 1 i `keyPath: 'id'`. **Dane binarne zawsze jako `Ar
 
 | Nazwa | Rodzaj | Co | Kto |
 |---|---|---|---|
-| `pracownia-vNN` (`WERSJA`, dziś `pracownia-v30`) | Cache | pliki aplikacji z `PLIKI` + to, co dopisze się w działaniu | `sw.js` |
+| `pracownia-vNN` (`WERSJA` w `sw.js`) | Cache | pliki aplikacji z `PLIKI` + to, co dopisze się w działaniu | `sw.js` |
 | `pracownia-inspiracje-obrazy` | Cache, bez wersji | obrazy `inspiracje/**/*.jpg`, limit 450 wpisów | `sw.js` |
 | `pracownia-pakiet` | Cache, bez wersji | `pakiet/pakiet.json` (klucz bez `?t=`) i pliki `pakiet/**?v=N`, jedna wersja na ścieżkę, ≤25 MB | `sw.js`. Ta sama nazwa co klucz localStorage `pracownia-pakiet`, ale to inny magazyn |
 | `BroadcastChannel('pracownia-teczka')` | kanał | `{nowy:id}`, `{zmiana:id}`, `{usunieto:id}`, `{przycieto:n}`, `{przywrocono:true}` | wysyła `aplikacje.js` i `kopia.js`, słucha `teczka.html` |
@@ -627,7 +627,7 @@ Inspiracje mają źródło i licencję przy każdym obrazie w `inspiracje.json`:
 
 `sw.js`, zarejestrowany z każdej strony (`navigator.serviceWorker.register("sw.js")`). Zakres: katalog aplikacji.
 
-- **Wersja.** `WERSJA = 'pracownia-vNN'` to nazwa pamięci z plikami aplikacji. Każda zmiana pliku z `PLIKI` wymaga podbicia, inaczej iPad dalej podaje stare pliki z pamięci. Gdy jest `dev/zbuduj_sw.py`, lista i wersja powstają z niego (`--pisz`), nie ręcznie.
+- **Wersja.** `WERSJA = 'pracownia-vNN'` to nazwa pamięci z plikami aplikacji. Każda zmiana pliku z `PLIKI` wymaga podbicia, inaczej iPad dalej podaje stare pliki z pamięci. Lista i wersja powstają z `dev/zbuduj_sw.py`, nie ręcznie: gałęzie i agenci uruchamiają `--pisz` (tylko `PLIKI`, jeden plik w wierszu, `WERSJA` bez zmian), a integrator raz, tuż przed wypchnięciem na main, `--wydanie` (podbija `WERSJA`). Dzięki temu równoległe gałęzie nie mają konfliktu w `sw.js`. Hak `dev/hooks/pre-push` (włączany `git config core.hooksPath dev/hooks`) nie wypuści na main zmienionych plików bez podbitej wersji.
 - **Instalacja.** `caches.open(WERSJA).addAll(PLIKI)` z `new Request(url, {cache:'reload'})` (omija pamięć HTTP przeglądarki, GitHub Pages ma `max-age=600`, więc nowa wersja nie dostaje starych plików), potem `skipWaiting()`. `addAll` obejmuje pliki konieczne i jest atomowe: przy błędzie pusta nowa pamięć jest usuwana, a stara wersja zostaje w całości. Duże pliki potrzebne tylko w eksportach (`vendor/pdf*`, kroje Bodoni i Jost, zrzuty `instalacja/`) idą osobno: ich błąd nie blokuje nowej wersji, dociągną się przy pierwszym użyciu. **Jeden brakujący plik z listy (404) przerywa instalację całej pamięci offline.** Dlatego w `PLIKI` mogą być tylko pliki śledzone w git i obecne na serwerze. Licencje z `vendor/` celowo nie są na liście.
 - **Aktywacja.** Usuwa wszystkie pamięci poza `WERSJA`, `pracownia-inspiracje-obrazy` i `pracownia-pakiet`, potem `clients.claim()`. Otwarta strona, którą przejął nowy worker (`controllerchange`, gdy już miała kontroler), pokazuje „Jest nowa wersja Pracowni. Odśwież” (druga linia skryptu w szablonie strony, `DESIGN.md`), bo jej HTML jest stary, a leniwie ładowane moduły przyszłyby już z nowej pamięci.
 - **Do pamięci trafia tylko dobra odpowiedź:** `ok`, `type === 'basic'`, bez `redirected` (`dobra()` w `sw.js`). Strona błędu (404, 500) ani przekierowanie hotspotu nigdy nie zastępują kopii.
