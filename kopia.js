@@ -18,7 +18,9 @@
 //   wyslij(kopia)                  → Promise<'udostepniono'|'anulowano'|'pobrano'> przez Aplikacje.wyslijPlik (bez Teczki i punktów);
 //                                    wołaj w dotknięciu, nie po długim await (Safari)
 //   wczytaj(file)                  → Promise<{manifest, podglad, plik}> sprawdza plik, nic nie zapisuje; rzuca Error z .kod
-//   przywroc(wczytana, {tryb:'scal'|'zastap', postep})
+//   planScalania(wczytana, wezZKopii?) → Promise<{ls:[{klucz, narzedzie, wynik, opis}], bazy:[{baza, magazyn, zKopii, zastapi, zostaje, puste, tylkoIpad}]}>
+//                                  co zrobi „Scal” (wczytaj() liczy to od razu w podglad.plan); szczegóły strategii przy STRATEGIE
+//   przywroc(wczytana, {tryb:'scal'|'zastap', postep, wezZKopii:[klucze z różnicą, które mają przyjść z kopii]})
 //                                  → Promise<{tryb, bazy, localStorage}>. Przy błędzie wszystko wraca do stanu sprzed
 //                                    przywracania i leci Error (z .kod)
 //   ostatnia()                     → {kiedy, rozmiar, nazwa, bezOryginalow} | null
@@ -50,7 +52,8 @@
     'pracownia-portfolio': ['Portfolio', { portfolia: ['portfolio', 'portfolia', 'portfoliów'], obrazy: ['obraz', 'obrazy', 'obrazów'], miniatury: ['miniatura', 'miniatury', 'miniatur'] }],
   };
   const NAZWY_KLUCZY = [
-    [/^pracownia-(formy|zuzycie)/, 'Formy'], [/^generator-sylwetki-/, 'Generator sylwetki'], [/^wzory/, 'Generator wzorów'],
+    [/^pracownia-zuzycie/, 'Zużycie tkaniny'], [/^pracownia-formy/, 'Formy'],
+    [/^pracownia-pakiet/, 'Pakiet'], [/^pracownia-diagnostyka/, 'Diagnostyka'], [/^pracownia-nowosci/, 'Nowości'], [/^generator-sylwetki-/, 'Generator sylwetki'], [/^wzory/, 'Generator wzorów'],
     [/^pracownia-gry/, 'Gry'], [/^pracownia-ilustracja/, 'Ilustracja modowa'], [/^pracownia-kolekcja/, 'Plan kolekcji'],
     [/^pracownia-kolory/, 'Harmonie kolorów'], [/^pracownia-marka/, 'Metki i hangtagi'], [/^pracownia-moodboard/, 'Moodboard'],
     [/^nzp\./, 'Narzędzia projektantki'], [/^pracownia-plan30/, 'Plan na 30 dni'], [/^pracownia-pomiary/, 'Wymiary'],
@@ -192,7 +195,7 @@
   function dekoduj(v, pliki) {
     if (v === null || typeof v !== 'object') return v;
     if (Array.isArray(v)) return v.map((x) => dekoduj(x, pliki));
-    const zObiektu = (o) => { const r = {}; for (const k of Object.keys(o)) r[k] = dekoduj(o[k], pliki); return r; };
+    const zObiektu = (o) => { const r = {}; for (const k of Object.keys(o)) if (k !== '__proto__') r[k] = dekoduj(o[k], pliki); return r; };
     if (!Object.prototype.hasOwnProperty.call(v, '$typ')) return zObiektu(v);
     // ten sam plik użyty drugi raz dostaje własną kopię bufora
     const bufor = () => {
@@ -391,7 +394,9 @@
     if (!(manifest.wersja >= 1) || manifest.wersja > WERSJA) throw blad('nowsza', 'Ta kopia pochodzi z nowszej Pracowni. Zaktualizuj aplikację i spróbuj jeszcze raz.');
     if (!spis.has('localStorage.json')) throw blad('uszkodzona', 'W kopii brakuje pliku localStorage.json. Wybierz inną kopię.');
     for (const b of manifest.bazy) {
-      if (!czyBazaAplikacji(b.nazwa) || !Array.isArray(b.magazyny) || !(b.wersja >= 1)) throw blad('uszkodzona', 'Plik kopii jest uszkodzony (spis baz). Wybierz inną kopię.');
+      if (!czyBazaAplikacji(b.nazwa) || !Array.isArray(b.magazyny) || !Number.isInteger(b.wersja) || !(b.wersja >= 1) || b.wersja > 1000) throw blad('uszkodzona', 'Plik kopii jest uszkodzony (spis baz). Wybierz inną kopię.');
+      // baza w wersji, której narzędzia nie znają: po przywróceniu nie dałoby się jej otworzyć (VersionError), więc nic nie zapisujemy
+      if (WERSJE_BAZ[b.nazwa] && b.wersja > WERSJE_BAZ[b.nazwa]) throw blad('nowsza', 'Ta kopia pochodzi z nowszej Pracowni (' + nazwaBazy(b.nazwa) + '). Zaktualizuj aplikację i spróbuj jeszcze raz. Nic nie zostało zmienione.');
       for (const m of b.magazyny) {
         if (m.pominiety) continue;
         const f = (b.folder || folderBazy(b.nazwa)) + '/' + folderMagazynu(m.nazwa);
@@ -401,7 +406,18 @@
     }
     const ls = JSON.parse(dec.decode(await czytajWpis(plik, spis, 'localStorage.json')));
     if (!ls || typeof ls !== 'object' || Array.isArray(ls)) throw blad('uszkodzona', 'Plik kopii jest uszkodzony (localStorage.json). Wybierz inną kopię.');
-    return { plik, spis, manifest, ls, podglad: await podglad(manifest, ls) };
+    const w = { plik, spis, manifest, ls };
+    w.podglad = await podglad(manifest, ls);
+    w.podglad.plan = await planScalania(w);
+    return w;
+  }
+  // co zrobi „Scal”: [{narzedzie, klucz?, baza?, magazyn?, wynik, opis}]; ten sam rachunek, którego używa przywroc()
+  async function planScalania(w, wezZKopii) {
+    const czasKopii = Date.parse(w.manifest.utworzono) || null;
+    const ls = planLS(lsZKopii(w.ls), stanLS(), czasKopii, wezZKopii).filter((x) => x.wynik !== 'bez-zmian');
+    let bazy = [];
+    try { bazy = await planBaz(w); } catch (e) { console.warn('Kopia: plan baz', e); }
+    return { ls, bazy };
   }
   // porównanie kopii z tym, co jest teraz na urządzeniu
   async function podglad(manifest, ls) {
@@ -430,24 +446,271 @@
     for (const f of POLA_CZASU) { const x = v[f]; if (typeof x === 'number' && isFinite(x)) return x; if (x instanceof Date) return x.getTime(); }
     return null;
   }
-  // „scal”: wpis z kopii wygrywa, gdy go nie ma albo jest nowszy (pole czasu); bez pól czasu zostaje to, co jest na iPadzie
+  // „scal” w bazach: rekord z kopii wygrywa, gdy go nie ma albo jest nowszy (pole czasu); bez pól czasu zostaje to, co jest na iPadzie
   const kopiaWygrywa = (zKopii, obecny) => obecny === undefined || (znacznik(zKopii) != null && znacznik(obecny) != null && znacznik(zKopii) > znacznik(obecny));
+
+  // Wersje baz, które znają narzędzia (otwierają je z tym numerem na sztywno). Kopia z wyższą wersją jest odrzucana,
+  // a przywracanie nigdy nie podbija wersji bazy, która już jest na iPadzie.
+  const WERSJE_BAZ = { 'pracownia-teczka': 1, 'pracownia-moodboard': 1, 'pracownia-kolekcja': 1, 'pracownia-portfolio': 1 };
+
+  // Puste dokumenty, które narzędzie zakłada samym otwarciem („Moja kolekcja”, „Moodboard 1”, „Portfolio”).
+  // Przy „scal” znikają, gdy kopia przynosi do tego magazynu własne rekordy (inaczej po scaleniu byłyby dwa).
+  const pustyTekst = (x) => x == null || String(x).trim() === '';
+  const pustyLook = (l) => !l || (pustyTekst(l.nazwa) && !l.szkic && !(l.ubrania || []).length && !(l.tkaniny || []).length && !l.etap && pustyTekst(l.termin) && pustyTekst(l.notatka));
+  const PUSTE_REKORDY = {
+    'pracownia-kolekcja/kolekcje': (k) => k && pustyTekst(k.temat) && pustyTekst(k.sezon) && pustyTekst(k.termin) && !(k.paleta || []).length && (k.looki || []).every(pustyLook),
+    'pracownia-moodboard/tablice': (t) => t && !(t.el || []).length,
+    'pracownia-portfolio/portfolia': (p) => p && !(p.projekty || []).length && p.autor && ['imie', 'podtytul', 'omnie', 'umiejetnosci', 'kontakt'].every((f) => pustyTekst(p.autor[f]))
+      && (p.strony || []).every((s) => pustyTekst(s.tytul) && pustyTekst(s.opis) && (s.sloty || []).every((x) => !x.obraz && pustyTekst(x.podpis))),
+  };
+
+  /* ---------------- scalanie localStorage: strategia dla każdego klucza ----------------
+     lista       dokument z listą rekordów po id ({profile:[…]}, {modele:[…]}, {wpisy:[…]}): łączone po id, przy tym samym id
+                 wygrywa nowszy według pola czasu rekordu; pusty rekord domyślny z iPada znika, gdy kopia przynosi własne
+     postepy     punkty, liczniki i najdłuższa seria: większa wartość; dni, wpisy i odznaki: suma
+     zbior       {klucz:1} albo [wartości]: suma
+     tablica     lista bez id: suma po kluczu rekordu (najnowsze pierwsze, z limitem)
+     gry         rekordy i najlepsze wyniki: lepszy; reszta z kopii
+     ilustracja  zrobione lekcje: suma; reszta z kopii
+     nowszy      cała wartość: nowsza według pola czasu
+     ustawienie  ustawienia narzędzia: z kopii, chyba że na iPadzie są nowsze (pole czasu); wskazane listy w środku: suma
+     urzadzenie  stan tego urządzenia (pobrane pliki Pakietu, raporty Diagnostyki, przeczytane Nowości): nigdy z kopii
+     (brak)      nieznany klucz: z kopii, gdy na iPadzie go nie ma albo jest pusty; inaczej zostaje z iPada i trafia na listę różnic */
+  const tekstPusty = (s) => s == null || ['', 'null', '{}', '[]', '""', '0'].includes(String(s).trim());
+  const parsuj = (s) => { try { return JSON.parse(s); } catch (e) { return undefined; } };
+  const czyObiekt = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const zId = (x) => czyObiekt(x) && typeof x.id === 'string' && x.id.length > 0 && x.id.length <= 64;
+  const liczbaWartosc = (v) => (typeof v === 'number' && isFinite(v) ? v : (isFinite(+v) ? +v : 0));
+  const pustyModelWyceny = (m) => {
+    if (!m || (m.uwagi && String(m.uwagi).trim())) return false;
+    const puste = (lista, pola) => (lista || []).every((x) => pola.every((f) => pustyTekst(x && x[f])));
+    return puste(m.materialy, ['cena', 'zuz']) && puste(m.dodatki, ['il', 'cena']) && puste(m.robocizna, ['h']);
+  };
+  const STRATEGIE = [
+    [/^pracownia-pomiary$/, { rodzaj: 'lista', pole: 'profile', czas: 'zmieniono', aktywny: 'aktywny', rekord: ['profil', 'profile', 'profili'],
+      pusty: (p) => !czyObiekt(p.wartosci) || !Object.keys(p.wartosci).length }],
+    [/^pracownia-wycena$/, { rodzaj: 'lista', pole: 'modele', czas: 'zmieniono', aktywny: 'aktywny', rekord: ['model', 'modele', 'modeli'], pusty: pustyModelWyceny }],
+    [/^pracownia-kalendarz$/, { rodzaj: 'lista', pole: 'wpisy', czas: 'zmiana', rekord: ['wpis', 'wpisy', 'wpisów'] }],
+    [/^pracownia-postepy$/, { rodzaj: 'postepy' }],
+    [/^pracownia-plan30$/, { rodzaj: 'zbior', typ: 'obiekt' }],
+    [/^pracownia-slownik-umiem$/, { rodzaj: 'zbior', typ: 'tablica' }],
+    [/^pracownia-wyzwania$/, { rodzaj: 'tablica', klucz: (x) => x.data + '|' + x.seed + '|' + (x.dzienne ? 1 : 0), czas: 'kiedy', max: 400 }],
+    [/^pracownia-kolory-palety$/, { rodzaj: 'tablica', klucz: (x) => (x.nazwa || '') + '|' + (Array.isArray(x.kolory) ? x.kolory.join(',') : '') }],
+    [/^generator-sylwetki-ulubione-v1$/, { rodzaj: 'tablica', klucz: (x) => JSON.stringify(x), max: 12 }],
+    [/^pracownia-gry$/, { rodzaj: 'gry' }],
+    [/^pracownia-ilustracja-v1$/, { rodzaj: 'ilustracja' }],
+    [/^pracownia-zuzycie$/, { rodzaj: 'nowszy' }],
+    [/^pracownia-(pakiet|diagnostyka|nowosci)$/, { rodzaj: 'urzadzenie' }],
+    [/^rysunek-techniczny-v1$/, { rodzaj: 'ustawienie', listy: { projekty: 40 } }],
+    [/^wzory-v2$/, { rodzaj: 'ustawienie', listy: { ulub: 24, palety: 12 } }],
+    [/^(przeliczniki-|pracownia-teczka-widok$)/, { rodzaj: 'ustawienie', tekst: true }],
+    [/^(nzp\.|generator-sylwetki-(v1|wymiary-v1)$|wzory$|pracownia-(formy|formy-fs|uklad|marka|skan-v1|kolory-stan|kalendarz-widok|wyzwanie-losowe|moodboard-(biezaca|ust)|kolekcja-(biezaca|ust|paleta-z-tablicy)|portfolio-(biezace|ust))$)/, { rodzaj: 'ustawienie' }],
+  ];
+  const strategia = (k) => { for (const [r, s] of STRATEGIE) if (r.test(k)) return s; return { rodzaj: 'nieznany' }; };
+  // czy wartość z kopii ma kształt, którego oczekuje narzędzie (A3: uszkodzona albo obca wartość nie trafia do pamięci)
+  function poprawnyKsztalt(k, tekst) {
+    const s = strategia(k);
+    if (s.tekst || s.rodzaj === 'nieznany') return typeof tekst === 'string';
+    const v = parsuj(tekst);
+    if (v === undefined) return false;
+    switch (s.rodzaj) {
+      case 'lista': return czyObiekt(v) && Array.isArray(v[s.pole]) && v[s.pole].every(zId);
+      case 'postepy': case 'gry': case 'ilustracja': case 'nowszy': return czyObiekt(v);
+      case 'zbior': return s.typ === 'tablica' ? Array.isArray(v) : czyObiekt(v);
+      case 'tablica': return Array.isArray(v) && v.every(czyObiekt);
+      default: return true;
+    }
+  }
+  const czasWartosci = (tekst) => znacznik(parsuj(tekst));
+
+  function scalListe(lok, kop, s) {
+    const L = (Array.isArray(lok[s.pole]) ? lok[s.pole] : []).filter(zId), K = kop[s.pole].filter(zId);
+    const idK = new Set(K.map((x) => x.id)), mapa = new Map(L.map((x) => [x.id, x]));
+    const st = { zKopii: 0, zastapiono: 0, zostaje: 0, puste: 0 };
+    for (const x of K) {
+      const y = mapa.get(x.id);
+      if (!y) { mapa.set(x.id, x); st.zKopii++; }
+      else if (JSON.stringify(x) === JSON.stringify(y)) continue;
+      else if (liczbaWartosc(x[s.czas]) > liczbaWartosc(y[s.czas])) { mapa.set(x.id, x); st.zastapiono++; }
+      else st.zostaje++;
+    }
+    const usuniete = new Set();
+    if (K.length && s.pusty) for (const x of L) if (!idK.has(x.id) && s.pusty(x)) { mapa.delete(x.id); usuniete.add(x.id); st.puste++; }
+    st.tylkoIpad = L.filter((x) => !idK.has(x.id) && !usuniete.has(x.id)).length;
+    const wynik = Object.assign({}, kop, lok, { [s.pole]: [...mapa.values()] });
+    if (s.aktywny) {
+      const jest = (id) => mapa.has(id);
+      wynik[s.aktywny] = jest(lok[s.aktywny]) ? lok[s.aktywny] : jest(kop[s.aktywny]) ? kop[s.aktywny] : (wynik[s.pole][0] ? wynik[s.pole][0].id : null);
+    }
+    const n = (x) => x + ' ' + odm(x, s.rekord ? s.rekord[0] : 'wpis', s.rekord ? s.rekord[1] : 'wpisy', s.rekord ? s.rekord[2] : 'wpisów');
+    const opis = [];
+    if (st.zKopii) opis.push(n(st.zKopii) + ' z kopii');
+    if (st.zastapiono) opis.push(n(st.zastapiono) + ' zastąpione nowszymi z kopii');
+    if (st.zostaje) opis.push(n(st.zostaje) + ' zostaje w nowszej wersji z iPada');
+    if (st.tylkoIpad) opis.push(n(st.tylkoIpad) + ' tylko z iPada zostaje');
+    if (st.puste) opis.push(n(st.puste) + ' bez treści z iPada znika');
+    return { wartosc: wynik, opis: opis.join(', '), zmiana: !!(st.zKopii || st.zastapiono || st.puste) };
+  }
+  function scalTablice(L, K, s) {
+    const kl = (x) => { try { return s.klucz(x); } catch (e) { return JSON.stringify(x); } };
+    const mapa = new Map(); let nowe = 0;
+    for (const x of L) if (czyObiekt(x)) mapa.set(kl(x), x);
+    for (const x of K) if (!mapa.has(kl(x))) { mapa.set(kl(x), x); nowe++; }
+    let w = [...mapa.values()];
+    if (s.czas) w.sort((a, b) => liczbaWartosc(b[s.czas]) - liczbaWartosc(a[s.czas]));
+    if (s.max) w = w.slice(0, s.max);
+    return { wartosc: w, nowe };
+  }
+  function scalPostepy(L, K) {
+    const ob = (v) => (czyObiekt(v) ? v : {});
+    const w = { v: 1, punkty: Math.max(liczbaWartosc(L.punkty), liczbaWartosc(K.punkty)), dni: {}, liczniki: {}, wpisy: [], odznaki: {}, zew: null,
+      najdluzsza: Math.max(liczbaWartosc(L.najdluzsza), liczbaWartosc(K.najdluzsza)) };
+    for (const src of [ob(L.dni), ob(K.dni)]) for (const d of Object.keys(src)) if (/^\d{4}-\d{2}-\d{2}$/.test(d)) w.dni[d] = Math.max(w.dni[d] || 0, liczbaWartosc(src[d]));
+    for (const src of [ob(L.liczniki), ob(K.liczniki)]) for (const k of Object.keys(src)) w.liczniki[k] = Math.max(w.liczniki[k] || 0, liczbaWartosc(src[k]));
+    for (const src of [ob(L.odznaki), ob(K.odznaki)]) for (const k of Object.keys(src)) { const t = liczbaWartosc(src[k]); if (t) w.odznaki[k] = w.odznaki[k] ? Math.min(w.odznaki[k], t) : t; }
+    w.wpisy = scalTablice(Array.isArray(L.wpisy) ? L.wpisy : [], Array.isArray(K.wpisy) ? K.wpisy : [], { klucz: (x) => x.t + '|' + x.zrodlo, czas: 't', max: 300 }).wartosc;
+    return w;
+  }
+  // decyzja dla jednego klucza: {wynik, wartosc?, opis}
+  //   wynik: 'dodano' (nie było na iPadzie) | 'z-kopii' | 'scalono' | 'zostaje' (na iPadzie nowsze) | 'konflikt' | 'urzadzenie' | 'uszkodzony' | 'bez-zmian'
+  function decyzjaKlucza(k, lokalny, zKopii, czasKopii, wezZKopii) {
+    const s = strategia(k);
+    if (s.rodzaj === 'urzadzenie') return { wynik: 'urzadzenie', opis: 'zostaje z iPada (dotyczy tylko tego urządzenia)' };
+    if (!poprawnyKsztalt(k, zKopii)) return { wynik: 'uszkodzony', opis: 'w kopii jest w złym formacie, zostaje z iPada' };
+    if (lokalny === zKopii) return { wynik: 'bez-zmian' };
+    if (lokalny == null) return { wynik: 'dodano', wartosc: zKopii, opis: 'z kopii' };
+    const L = s.tekst || s.rodzaj === 'nieznany' ? undefined : parsuj(lokalny), K = s.tekst || s.rodzaj === 'nieznany' ? undefined : parsuj(zKopii);
+    const lokalnyZly = !s.tekst && s.rodzaj !== 'nieznany' && !poprawnyKsztalt(k, lokalny);
+    if (lokalnyZly) return { wynik: 'z-kopii', wartosc: zKopii, opis: 'z kopii (na iPadzie był uszkodzony zapis)' };
+    const jakoTekst = (v) => JSON.stringify(v);
+    switch (s.rodzaj) {
+      case 'lista': {
+        const r = scalListe(L, K, s);
+        return r.zmiana ? { wynik: 'scalono', wartosc: jakoTekst(r.wartosc), opis: r.opis } : { wynik: 'zostaje', opis: r.opis || 'zostaje z iPada' };
+      }
+      case 'postepy': {
+        const w = scalPostepy(L, K);
+        return { wynik: 'scalono', wartosc: jakoTekst(w), opis: 'punkty, dni, wpisy i odznaki z obu miejsc (przy punktach większa z dwóch wartości)' };
+      }
+      case 'zbior': {
+        if (s.typ === 'tablica') { const a = Array.isArray(L) ? L : [], u = [...new Set([...a, ...K])]; return u.length > a.length ? { wynik: 'scalono', wartosc: jakoTekst(u), opis: 'z kopii i z iPada razem' } : { wynik: 'bez-zmian' }; }
+        const a = czyObiekt(L) ? L : {}, u = Object.assign({}, a, K);
+        return Object.keys(u).length > Object.keys(a).length ? { wynik: 'scalono', wartosc: jakoTekst(u), opis: 'z kopii i z iPada razem' } : { wynik: 'bez-zmian' };
+      }
+      case 'tablica': {
+        const r = scalTablice(Array.isArray(L) ? L : [], K, s);
+        return r.nowe ? { wynik: 'scalono', wartosc: jakoTekst(r.wartosc), opis: r.nowe + ' z kopii dopisane do tych z iPada' } : { wynik: 'bez-zmian' };
+      }
+      case 'gry': {
+        const w = Object.assign({}, L, K), rek = Object.assign({}, czyObiekt(L.rekordy) ? L.rekordy : {}), naj = Object.assign({}, czyObiekt(L.najlepsze) ? L.najlepsze : {});
+        if (czyObiekt(K.rekordy)) for (const g of Object.keys(K.rekordy)) { const x = K.rekordy[g]; if (czyObiekt(x) && (!czyObiekt(rek[g]) || liczbaWartosc(x.punkty) > liczbaWartosc(rek[g].punkty))) rek[g] = x; }
+        if (czyObiekt(K.najlepsze)) for (const g of Object.keys(K.najlepsze)) naj[g] = Math.max(liczbaWartosc(naj[g]), liczbaWartosc(K.najlepsze[g]));
+        w.rekordy = rek; w.najlepsze = naj;
+        return { wynik: 'scalono', wartosc: jakoTekst(w), opis: 'lepsze rekordy z obu, ustawienia z kopii' };
+      }
+      case 'ilustracja': {
+        const w = Object.assign({}, L, K); w.zrobione = Object.assign({}, czyObiekt(L.zrobione) ? L.zrobione : {}, czyObiekt(K.zrobione) ? K.zrobione : {});
+        return { wynik: 'scalono', wartosc: jakoTekst(w), opis: 'zrobione lekcje z obu' };
+      }
+      case 'nowszy': {
+        const tl = znacznik(L), tk = znacznik(K);
+        if (tk != null && (tl == null || tk > tl)) return { wynik: 'z-kopii', wartosc: zKopii, opis: 'z kopii (nowsze)' };
+        return { wynik: 'zostaje', opis: 'zostaje z iPada (nowsze)' };
+      }
+      case 'ustawienie': {
+        const tl = s.tekst ? null : znacznik(L), tk = (s.tekst ? null : znacznik(K)) || czasKopii;
+        if (tl != null && tk != null && tl > tk) return { wynik: 'zostaje', opis: 'zostaje z iPada (zmienione po zrobieniu kopii)' };
+        if (s.listy && czyObiekt(L) && czyObiekt(K)) {
+          const w = Object.assign({}, K);
+          for (const f of Object.keys(s.listy)) if (Array.isArray(L[f]) || Array.isArray(K[f])) w[f] = scalTablice(Array.isArray(L[f]) ? L[f] : [], Array.isArray(K[f]) ? K[f] : [], { klucz: (x) => JSON.stringify(x), max: s.listy[f] }).wartosc;
+          return { wynik: 'z-kopii', wartosc: jakoTekst(w), opis: 'ustawienia z kopii, zapisane pozycje z obu' };
+        }
+        return { wynik: 'z-kopii', wartosc: zKopii, opis: 'ustawienia z kopii' };
+      }
+      default: {
+        if (tekstPusty(lokalny) || wezZKopii) return { wynik: 'z-kopii', wartosc: zKopii, opis: 'z kopii' };
+        const tl = czasWartosci(lokalny), tk = czasWartosci(zKopii);
+        if (tl != null && tk != null) return tk > tl ? { wynik: 'z-kopii', wartosc: zKopii, opis: 'z kopii (nowsze)' } : { wynik: 'zostaje', opis: 'zostaje z iPada (nowsze)' };
+        return { wynik: 'konflikt', opis: 'różne wersje w kopii i na iPadzie, zostaje z iPada' };
+      }
+    }
+  }
+  // plan dla całego localStorage (ten sam rachunek w podglądzie i przy przywracaniu)
+  function planLS(lsKopii, lsTeraz, czasKopii, wezZKopii) {
+    const wez = new Set(wezZKopii || []), plan = [];
+    for (const k of Object.keys(lsKopii).sort()) {
+      const d = decyzjaKlucza(k, k in lsTeraz ? lsTeraz[k] : null, lsKopii[k], czasKopii, wez.has(k));
+      plan.push(Object.assign({ klucz: k, narzedzie: narzedzieKlucza(k) }, d));
+    }
+    return plan;
+  }
+  const lsZKopii = (ls) => { const o = {}; for (const k of Object.keys(ls)) if (czyKluczAplikacji(k) && typeof ls[k] === 'string') o[k] = ls[k]; return o; };
+
+  // plan dla baz: ile rekordów przyjdzie z kopii, ile zastąpi starsze, ile zostanie z iPada, ile pustych domyślnych zniknie.
+  // Czyta z kopii tylko pliki .json (bez danych binarnych), z iPada klucze i pola czasu.
+  async function planBaz(w) {
+    const wynik = [];
+    for (const b of w.manifest.bazy) {
+      const d = await otworzIstniejaca(b.nazwa);
+      try {
+        for (const m of b.magazyny) {
+          if (m.pominiety) continue;
+          const f = (b.folder || folderBazy(b.nazwa)) + '/' + folderMagazynu(m.nazwa);
+          let surowe = [];
+          try { surowe = JSON.parse(dec.decode(await czytajWpis(w.plik, w.spis, f + '.json'))); } catch (e) { surowe = []; }
+          if (!Array.isArray(surowe)) surowe = [];
+          const st = { baza: b.nazwa, magazyn: m.nazwa, narzedzie: nazwaBazy(b.nazwa), zKopii: 0, zastapi: 0, zostaje: 0, puste: 0, tylkoIpad: 0 };
+          const mamy = d && d.objectStoreNames.contains(m.nazwa);
+          if (!mamy) { st.zKopii = surowe.length; wynik.push(st); continue; }
+          const pusty = PUSTE_REKORDY[b.nazwa + '/' + m.nazwa];
+          await new Promise((res) => {
+            const t = d.transaction(m.nazwa, 'readonly'), s = t.objectStore(m.nazwa), kluczeKopii = new Set();
+            const kp = s.keyPath, qk = s.getAllKeys();
+            qk.onsuccess = () => {
+              const lokalne = new Set(qk.result);
+              for (const r of surowe) {
+                const k = kp === null ? r.k : kluczZWartosci(r.v, kp);
+                if (k === undefined || k === null || typeof k === 'object') { st.zKopii++; continue; }
+                kluczeKopii.add(k);
+                if (!lokalne.has(k)) { st.zKopii++; continue; }
+                if (znacznik(r.v) == null) { st.zostaje++; continue; } // bez pola czasu zostaje rekord z iPada (np. ten sam obraz)
+                const q = s.get(k); // tylko rekordy z polem czasu: małe dokumenty, nie oryginały plików
+                q.onsuccess = () => { if (kopiaWygrywa(r.v, q.result)) st.zastapi++; else st.zostaje++; };
+              }
+              const tylko = qk.result.filter((k) => !kluczeKopii.has(k));
+              if (!pusty || !surowe.length) { st.tylkoIpad = tylko.length; return; }
+              for (const k of tylko) { const q = s.get(k); q.onsuccess = () => { if (pusty(q.result)) st.puste++; else st.tylkoIpad++; }; }
+            };
+            t.oncomplete = res; t.onerror = res; t.onabort = res;
+          });
+          wynik.push(st);
+          await czekaj();
+        }
+      } finally { if (d) d.close(); }
+    }
+    return wynik;
+  }
 
   // otwiera (albo zakłada) bazę do przywracania. Brakujące magazyny i indeksy zakłada w tej samej wersji, którą znają
   // narzędzia; nigdy nie podbija wersji ponad tę z kopii, bo narzędzia otwierają bazy z numerem wersji na sztywno.
   // Pusta baza bez magazynów (np. założona przez przypadkowe open() bez wersji) jest usuwana i zakładana od nowa.
+  // Wersja: ta, w której baza już jest na iPadzie (bez podbijania), a dla nowej bazy ta, którą znają narzędzia.
   async function otworzDoPrzywrocenia(b) {
-    const x = await otworzDoPrzywroceniaRaz(b);
+    const znana = WERSJE_BAZ[b.nazwa] || b.wersja;
+    const ist = await otworzIstniejaca(b.nazwa);
+    const wersja = ist ? ist.version : Math.min(b.wersja, znana);
+    if (ist) ist.close();
+    const x = await otworzDoPrzywroceniaRaz(b, wersja);
     if (x.d.objectStoreNames.length === 0 && b.magazyny.length) {
       x.d.close(); await usunBaze(b.nazwa);
-      const y = await otworzDoPrzywroceniaRaz(b); y.utworzona = true; return y;
+      const y = await otworzDoPrzywroceniaRaz(b, Math.min(b.wersja, znana)); y.utworzona = true; return y;
     }
     return x;
   }
-  function otworzDoPrzywroceniaRaz(b) {
+  function otworzDoPrzywroceniaRaz(b, wersja) {
     return new Promise((res, rej) => {
       let utworzona = false, r;
-      try { r = indexedDB.open(b.nazwa, b.wersja); } catch (e) { return rej(e); }
+      try { r = indexedDB.open(b.nazwa, wersja); } catch (e) { return rej(e); }
       r.onupgradeneeded = (ev) => {
         const d = r.result, t = r.transaction; utworzona = ev.oldVersion === 0;
         for (const m of b.magazyny) {
@@ -507,6 +770,20 @@
           } else {
             const stare = [];
             cofnij.push({ magazyn: x.magazyn, caly: false, stare });
+            // puste dokumenty domyślne z iPada (np. „Moja kolekcja” założona samym otwarciem) znikają, gdy kopia przynosi własne
+            const pusty = PUSTE_REKORDY[nazwa + '/' + x.magazyn];
+            if (pusty && x.rekordy.length && s.keyPath !== null) {
+              const wKopii = new Set(x.rekordy.map((r) => kluczZWartosci(r.v, s.keyPath)));
+              bezpiecznie(() => {
+                const qa = s.getAll();
+                qa.onsuccess = () => {
+                  for (const o of qa.result) {
+                    const k = kluczZWartosci(o, s.keyPath);
+                    if (!wKopii.has(k) && pusty(o)) bezpiecznie(() => { stare.push({ k, v: o }); s.delete(k); st.puste = (st.puste || 0) + 1; });
+                  }
+                };
+              });
+            }
             for (const r of x.rekordy) {
               const k = s.keyPath === null ? r.k : kluczZWartosci(r.v, s.keyPath);
               if (k === undefined) { put(s, r, (nowy) => stare.push({ k: nowy, v: undefined })); st.dodano++; continue; } // autoIncrement bez klucza
@@ -616,20 +893,30 @@
       }
       // localStorage na końcu; zapamiętany stan pozwala cofnąć także jego
       lsPrzed = stanLS();
-      const lsKopii = {}; for (const k of Object.keys(w.ls)) if (czyKluczAplikacji(k) && typeof w.ls[k] === 'string') lsKopii[k] = w.ls[k];
-      let dodano = 0, zastapiono = 0, pominieto = 0, usunieto = 0;
+      const lsKopii = lsZKopii(w.ls);
+      let dodano = 0, zastapiono = 0, pominieto = 0, usunieto = 0, scalono = 0;
+      const zostaje = [], konflikty = [], uszkodzone = [];
       if (tryb === 'zastap') {
-        for (const k of Object.keys(lsPrzed)) if (!(k in lsKopii)) { localStorage.removeItem(k); usunieto++; }
-        for (const k of Object.keys(lsKopii)) { if (k in lsPrzed) zastapiono++; else dodano++; localStorage.setItem(k, lsKopii[k]); }
-      } else {
-        const czas = (s) => { try { return znacznik(JSON.parse(s)); } catch (e) { return null; } };
+        // stan tego urządzenia (Pakiet, Diagnostyka, Nowości) i wartości w złym formacie zostają z iPada
+        const zostawic = (k) => strategia(k).rodzaj === 'urzadzenie' || ((k in lsKopii) && !poprawnyKsztalt(k, lsKopii[k]));
+        for (const k of Object.keys(lsPrzed)) if (!(k in lsKopii) && !zostawic(k)) { localStorage.removeItem(k); usunieto++; }
         for (const k of Object.keys(lsKopii)) {
-          if (!(k in lsPrzed)) { localStorage.setItem(k, lsKopii[k]); dodano++; }
-          else if (lsPrzed[k] !== lsKopii[k] && czas(lsKopii[k]) != null && czas(lsPrzed[k]) != null && czas(lsKopii[k]) > czas(lsPrzed[k])) { localStorage.setItem(k, lsKopii[k]); zastapiono++; }
-          else pominieto++;
+          if (zostawic(k)) { if (strategia(k).rodzaj !== 'urzadzenie') uszkodzone.push(k); pominieto++; continue; }
+          if (k in lsPrzed) zastapiono++; else dodano++; localStorage.setItem(k, lsKopii[k]);
+        }
+      } else {
+        const plan = planLS(lsKopii, lsPrzed, Date.parse(w.manifest.utworzono) || null, o.wezZKopii);
+        for (const x of plan) {
+          if (x.wartosc !== undefined) {
+            localStorage.setItem(x.klucz, x.wartosc);
+            if (x.wynik === 'dodano') dodano++; else if (x.wynik === 'scalono') scalono++; else zastapiono++;
+          } else if (x.wynik !== 'bez-zmian') {
+            pominieto++;
+            (x.wynik === 'konflikt' ? konflikty : x.wynik === 'uszkodzony' ? uszkodzone : zostaje).push(x.klucz);
+          }
         }
       }
-      wynik.localStorage = { dodano, zastapiono, pominieto, usunieto };
+      wynik.localStorage = { dodano, zastapiono, scalono, pominieto, usunieto, zostaje, konflikty, uszkodzone };
       // po udanym „zastąp” bez oryginałów: oryginały Teczki, do których nie prowadzi już żaden wpis, są sprzątane
       if (tryb === 'zastap' && w.manifest.bezOryginalowTeczki) await sprzatnijTeczke().catch(() => {});
       postepFn(1);
@@ -684,7 +971,7 @@
     else {
       let pierwsze = 0;
       try { pierwsze = +localStorage.getItem(LS_PIERWSZE) || 0; if (!pierwsze) { pierwsze = Date.now(); localStorage.setItem(LS_PIERWSZE, String(pierwsze)); } } catch (e) {}
-      if (pierwsze && dniOd(pierwsze) > DNI_PRZYPOMNIENIA && kluczeLS().length) tekst = 'Nie masz jeszcze kopii zapasowej — ';
+      if (pierwsze && dniOd(pierwsze) > DNI_PRZYPOMNIENIA && kluczeLS().some((k) => strategia(k).rodzaj !== 'urzadzenie')) tekst = 'Nie masz jeszcze kopii zapasowej — ';
     }
     el.textContent = '';
     if (!tekst) { el.hidden = true; return false; }
@@ -708,7 +995,7 @@
 
   window.Kopia = {
     FORMAT, WERSJA, przeglad, zrob, wyslij, wczytaj, przywroc, ostatnia, przypomnienie, trwalosc, miejsce, kiedyTekst,
-    czyKluczAplikacji, narzedzieKlucza, nazwaBazy, opisMagazynu, odm, zapamietaj,
-    _wew: { koduj, dekoduj, czytajSpis, crc32: (b) => crcKoniec(crc32(b)), listaBaz },
+    czyKluczAplikacji, narzedzieKlucza, nazwaBazy, opisMagazynu, odm, zapamietaj, planScalania, WERSJE_BAZ,
+    _wew: { koduj, dekoduj, czytajSpis, crc32: (b) => crcKoniec(crc32(b)), listaBaz, decyzjaKlucza, strategia },
   };
 })();

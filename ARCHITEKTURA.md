@@ -59,7 +59,7 @@ Kolumna „Kopia” podaje nazwę, pod którą klucz pokazuje się na stronie Ko
 | `pracownia-formy` | `formy.html` (zakładka Spódnica) | — | `{ot, ob, dl, wb, lt, lb}` w cm (talia, biodra, długość, wysokość bioder, luzy) | Formy |
 | `pracownia-formy-fs` | `formy.html` (moduł, zakładka Wzory) | `uklad.js` (`stanForm`, nasłuch `storage`) | `{id:'penelope'\|'sandy'\|'bella'\|'waralee'\|'breanna', zrodlo:'profil'\|'przyklad', zapas:0\|1\|1.5, opcje:{[id]:{[opcja]:liczba(procent jako 10)\|bool\|string}}, reczne:{profil:{k:cm}, przyklad:{k:cm}}}` | Formy |
 | `pracownia-zuzycie` | `formy.html` (`licz()`, gdy otwarta zakładka Zużycie) **i** `uklad.js` (przycisk „Przenieś do wyceny”) | `wycena.html` (tylko `m`, `opis`, raz przy starcie) | `{m: metry (w górę do 0,1), opis, belka: cm, kiedy: ms}`. Ten sam kształt u obu piszących, wygrywa ostatni zapis | Formy |
-| `pracownia-uklad` | `uklad.js` | — | `{v:1, wzor, szer:140\|150, szerInna, inna, warstwa:'zlozona'\|'pojedyncza', kierunek, obrot90, raport, brzeg, zapas, prost:[{n,w,l,q,f}], wyl:[id], widok, przyciagaj, uklad:{podpis, poz:[{k, rot, flip, x, y, poza?}]}\|null}` (cm, pozycje w mm) | „Układ wykroju” |
+| `pracownia-uklad` | `uklad.js` | — | `{v:1, wzor, szer:140\|150, szerInna, inna, warstwa:'zlozona'\|'pojedyncza', kierunek, obrot90, raport, brzeg, zapas, prost:[{n,w,l,q,f}], wyl:[id], widok, przyciagaj, uklad:{podpis, poz:[{k, rot, flip, x, y, poza?}]}\|null}` (cm, pozycje w mm) | Układ na tkaninie |
 | `pracownia-wycena` | `wycena.html` | — | `{v:1, aktywny, modele:[{id, nazwa, uwagi, materialy:[{n,cena,zuz}], dodatki:[{n,il,j,cena}], robocizna:[{n,h}], stawka, ks, metoda:'marza'\|'narzut'\|'mnoznik', zysk, vat:'23'\|'zw', mnDet, zmieniono}]}`. Liczby bywają **tekstem z pola** (`'1,6'`): czytaj przez `num()` | Wycena modelu |
 | `generator-sylwetki-v1` | `generator-sylwetki.html` | — | `{view, grid, gridExport, heads:8–10, shoulders, waist, hips, legs, stroke, zestaw:'1'\|'3'\|'5'\|'3w', flip, trace, white, mode:'suwaki'\|'wymiary'}` | Generator sylwetki |
 | `generator-sylwetki-ulubione-v1` | jw. | — | `[{name≤24, heads, shoulders, waist, hips, legs, stroke}]`, ≤12 | Generator sylwetki |
@@ -93,8 +93,8 @@ Kolumna „Kopia” podaje nazwę, pod którą klucz pokazuje się na stronie Ko
 | `pracownia-gry` | `gry.html` | — | `{dzwiek, rekordy:{[gra]:{data, punkty}}, najlepsze:{[gra]:n}, opcje:{[gra]:{para?, tryb?, trudnosc?}}}` | Gry |
 | `pracownia-postepy` | `postepy.js` | `index.html`, `gry.html` (przez `Postepy`) | `{v:1, punkty, dni:{'RRRR-MM-DD':pkt}, liczniki:{zrodlo:n}, wpisy:[{t,d,zrodlo,punkty,opis}]≤300, odznaki:{id:ms}, zew:{plan30,slownik,wyzwania,ilustracja}, najdluzsza}` | Postępy |
 | `pracownia-marka` | `marka.html` | — | `{nazwa, haslo, kroj, k1, k2, od}` | Metki i hangtagi |
-| `pracownia-skan-v1` | `skan.html` | — | `{format, orient, szer, wys, tryb, sila, grubosc, drobinki, kolor}` | „Skan” |
-| `pracownia-pakiet` | `pakiet.js` | `index.html` (przez `Pakiet`) | `{pobrane:{id:wersja}, kiedy:{id:ms}, znane:[id], manifest:[…cała lista z pakiet.json…], manifestKiedy}` | **brak wpisu** („Pracownia”) |
+| `pracownia-skan-v1` | `skan.html` | — | `{format, orient, szer, wys, tryb, sila, grubosc, drobinki, kolor}` | Skan szkicu |
+| `pracownia-pakiet` | `pakiet.js` | `index.html` (przez `Pakiet`) | `{pobrane:{id:wersja}, kiedy:{id:ms}, znane:[id], manifest:[…cała lista z pakiet.json…], manifestKiedy}` | Pakiet (stan urządzenia: przy przywracaniu zostaje z iPada) |
 | `pracownia-kopia-ostatnia` | `kopia.js` | `index.html` (przez `Kopia`) | `{kiedy, rozmiar, nazwa, bezOryginalow}` | **celowo poza kopią** |
 | `pracownia-kopia-pierwsze` | `kopia.js` | — | ms jako tekst (pierwsze wywołanie przypomnienia) | **celowo poza kopią** |
 
@@ -300,13 +300,16 @@ Kto używa: `kopia.html`, `index.html` (`przypomnienie`, `ostatnia`, `kiedyTekst
 - `przeglad() → Promise<{bazy, localStorage, szacunek:{pelna, bezOryginalow}}>`: co jest i ile zajmie kopia.
 - `zrob({bezOryginalow, postep}) → Promise<{blob, nazwa:'pracownia-kopia-RRRR-MM-DD.pracownia', manifest, kiedy}>`. ZIP STORE, limit 4 GB i 65535 plików (błąd `kod:'za-duza'`). Prosi o trwałą pamięć.
 - `wyslij(kopia) → wynik`: `Aplikacje.wyslijPlik(blob, nazwa, {teczka:false, punkty:false})` bez `await` przed wywołaniem. Datę kopii zapamiętuje przy wyniku innym niż `anulowano`.
-- `wczytaj(file) → Promise<{plik, spis, manifest, ls, podglad}>`: tylko czyta i sprawdza. Błędy z `.kod`: `nie-kopia`, `uszkodzona`, `nowsza`.
-- `przywroc(w, {tryb:'scal'|'zastap', postep}) → raport`. Jedna transakcja na bazę. Przy błędzie wszystko wraca do stanu sprzed zmian (błąd z `kod: 'miejsce'|'zapis'|'zablokowana'|'trwa'`). Na koniec `{przywrocono:true}` na kanale Teczki.
-  - Scal: rekord z kopii wygrywa, gdy go nie ma albo gdy jest nowszy według pierwszego pola czasu `zmiana`, `zmieniono`, `kiedy`, `dodano`, `utw`. Rekord bez pola czasu zostaje z iPada.
-  - Zastąp: stan identyczny z kopią.
-  - Wersja bazy nie jest podbijana ponad wersję z kopii (narzędzia otwierają bazy z `1` na sztywno).
+- `wczytaj(file) → Promise<{plik, spis, manifest, ls, podglad}>`: tylko czyta i sprawdza. Błędy z `.kod`: `nie-kopia`, `uszkodzona`, `nowsza`. Baza w wersji wyższej niż w `WERSJE_BAZ` (dziś wszystkie `1`) daje `nowsza` i nic nie jest zapisywane. `podglad.plan` to wynik `planScalania`.
+- `planScalania(w, wezZKopii?) → Promise<{ls:[{klucz, narzedzie, wynik, opis}], bazy:[{baza, magazyn, zKopii, zastapi, zostaje, puste, tylkoIpad}]}>`: co zrobi „Scal”. Ten sam rachunek co `przywroc`, więc tabela na stronie Kopii mówi prawdę także o tym, co zostanie z iPada.
+- `przywroc(w, {tryb:'scal'|'zastap', postep, wezZKopii}) → raport`. Jedna transakcja na bazę. Przy błędzie wszystko wraca do stanu sprzed zmian (błąd z `kod: 'miejsce'|'zapis'|'zablokowana'|'trwa'`). Na koniec `{przywrocono:true}` na kanale Teczki. Raport `localStorage`: `{dodano, zastapiono, scalono, pominieto, usunieto, zostaje:[klucze], konflikty:[klucze], uszkodzone:[klucze]}`.
+  - Scal w bazach: rekord z kopii wygrywa, gdy go nie ma albo gdy jest nowszy według pierwszego pola czasu `zmiana`, `zmieniono`, `kiedy`, `dodano`, `utw`. Rekord bez pola czasu zostaje z iPada. Pusty dokument domyślny z iPada („Moja kolekcja”, „Moodboard 1”, „Portfolio” bez treści, `PUSTE_REKORDY`) znika, gdy kopia przynosi do tego magazynu własne rekordy.
+  - Scal w localStorage: strategia na klucz (`STRATEGIE` w `kopia.js`). `lista` (Wymiary `profile`, Wycena `modele`, Kalendarz `wpisy`): łączenie po `id`, nowszy według `zmieniono`/`zmiana`, pusty profil albo model z iPada znika. `postepy`: większa liczba punktów i liczników, suma dni, wpisów i odznak. `zbior` / `tablica` (Plan 30, Słownik, Wyzwania, palety, ulubione sylwetki): suma. `gry`, `ilustracja`: lepsze rekordy, suma lekcji. `nowszy` (`pracownia-zuzycie`). `ustawienie` (stan narzędzi, wskaźniki „bieżąca”): z kopii, chyba że na iPadzie jest nowsze pole czasu; listy projektów w Rysunku i ulubione we Wzorach są sumowane. `urzadzenie` (`pracownia-pakiet`, `-diagnostyka`, `-nowosci`): nigdy z kopii, także w „Zastąp”. Klucz nieznany: z kopii, gdy na iPadzie go nie ma albo jest pusty; inaczej zostaje z iPada i trafia na listę różnic z polem „weź z kopii” (`wezZKopii`).
+  - Każda wartość z kopii jest sprawdzana (`poprawnyKsztalt`: JSON oczekiwanego typu, rekordy list z `id` tekstowym). Zła wartość jest pomijana w obu trybach i zgłaszana w `uszkodzone`.
+  - Zastąp: stan identyczny z kopią (poza kluczami `urzadzenie` i wartościami w złym formacie).
+  - Wersja bazy nigdy nie jest podbijana: istniejąca baza jest otwierana w swojej wersji, nowa w wersji z `WERSJE_BAZ`. `Aplikacje` otwiera Teczkę w wyższej wersji taką, jaka jest (naprawa urządzeń po starej, błędnej kopii).
 - `ostatnia()`, `przypomnienie(el, {adres?}) → bool`, `kiedyTekst(ms)`, `trwalosc(prosic)`, `miejsce()`, `zapamietaj`, `czyKluczAplikacji`, `narzedzieKlucza`, `nazwaBazy`, `opisMagazynu`, `FORMAT`, `WERSJA`.
-- Stałe, które trzeba uzupełniać przy nowym narzędziu: `PRZEDROSTKI`, `KLUCZE_DOKLADNE`, `BAZY_ZNANE` (zapas, gdy brak `indexedDB.databases()`), `NAZWY_KLUCZY`, `NAZWY_BAZ`.
+- Stałe, które trzeba uzupełniać przy nowym narzędziu: `PRZEDROSTKI`, `KLUCZE_DOKLADNE`, `BAZY_ZNANE` (zapas, gdy brak `indexedDB.databases()`), `NAZWY_KLUCZY`, `NAZWY_BAZ`, `WERSJE_BAZ`, `STRATEGIE` (klucz bez wpisu jest traktowany jak nieznany), `PUSTE_REKORDY`.
 - Format pliku: ZIP z `manifest.json`, `localStorage.json` i folderem na bazę (`<baza>/<magazyn>.json`, dane binarne jako osobne pliki `.bin`). Typy spoza JSON mają znacznik `{"$typ": …}` (ArrayBuffer, widoki, Blob, File, Date, Map, Set, NaN…).
 - Pułapka: `input[type=file]` na stronie nie ma `accept`, bo iOS wyszarza pliki o nieznanym rozszerzeniu `.pracownia`. Plik jest sprawdzany po treści.
 
@@ -602,7 +605,6 @@ Pełna lista z dowodami (plik:linia) jest w notatkach audytu poza repozytorium. 
 - **Przypomnienie o kopii pokaże się też w pustej Pracowni:** `postepy.js` zapisuje `pracownia-postepy` przy każdym starcie, więc warunek „są jakieś dane” w `Kopia.przypomnienie` jest zawsze spełniony.
 - **Kruche powiązania przez tekst źródła:** Gry (`tkaniny.html`, `szwy.html`, `slownik.html`) i Kalendarz (`plan-30-dni.html`).
 - **`pracownia-zuzycie`:** dwóch piszących bez znacznika źródła; Wycena nie patrzy na `kiedy`. Otwarcie `formy.html#zuzycie` nadpisuje wartość przykładową spódnicą.
-- **Kopia:** `pracownia-pakiet` bez nazwy w `NAZWY_KLUCZY`; „Układ wykroju” i „Skan” zamiast nazw narzędzi; `pracownia-wycena` i `pracownia-uklad` bez pola czasu (przy „scal” zawsze wygrywa iPad).
 - **Trzy kodowania polskich liter w PDF** (`formy.html`, `formy-fs.js`, `wykroje-a4.html`; kopie w `rysunek-techniczny.html`, `portfolio.html`, `uklad.js`) i **cztery pisarki ZIP** (`swatches.js`, `teczka.html`, `kopia.js`, `generator-wzorow.html`).
 - **`wznow` raz bezwzględny** (z `location.origin`: Wzory, Rysunek, Formy, Układ), **raz względny** (Kalendarz). Po przywróceniu kopii pod innym adresem bezwzględne linki znikają.
 - **`gry` nie ma w `NARZEDZIA`**, a pliki Gier trafiają do Teczki z nazwą z `<title>`.

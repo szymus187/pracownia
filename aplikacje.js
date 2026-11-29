@@ -80,7 +80,21 @@
           if (!d.objectStoreNames.contains("pliki")) d.createObjectStore("pliki", { keyPath: "id" });
         };
         r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); dbObietnica = null; }; res(d); };
-        r.onerror = () => rej(r.error);
+        r.onerror = (ev) => {
+          // baza w wyższej wersji (np. po przywróceniu starej, błędnej kopii): otwórz ją taką, jaka jest, jeśli ma oba magazyny
+          if (r.error && r.error.name === "VersionError") {
+            if (ev && ev.preventDefault) ev.preventDefault();
+            const r2 = indexedDB.open(T.DB);
+            r2.onsuccess = () => {
+              const d = r2.result;
+              if (!d.objectStoreNames.contains("wpisy") || !d.objectStoreNames.contains("pliki")) { d.close(); return rej(r.error); }
+              d.onversionchange = () => { d.close(); dbObietnica = null; }; res(d);
+            };
+            r2.onerror = () => rej(r2.error);
+            return;
+          }
+          rej(r.error);
+        };
         r.onblocked = () => rej(new Error("baza zablokowana"));
       });
       dbObietnica.catch(() => { dbObietnica = null; });

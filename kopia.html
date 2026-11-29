@@ -77,6 +77,13 @@
           <button type="button" id="trybScal" aria-pressed="true">Scal</button><button type="button" id="trybZastap" aria-pressed="false">Zastąp</button>
         </div>
         <p class="male" id="trybOpis"></p>
+        <div id="planScal" class="ukryj">
+          <table class="zawartosc" aria-label="Co zrobi Scal">
+            <thead><tr><th>Narzędzie</th><th>Co się stanie przy Scal</th></tr></thead>
+            <tbody id="planTabela"></tbody>
+          </table>
+          <div id="konflikty"></div>
+        </div>
         <div class="przyciski" id="przyciskiPrzywroc"><button class="btn" id="przywroc" type="button">Przywróć z kopii</button><button class="btn cichy" id="inny" type="button">Wybierz inny plik</button></div>
         <div class="uwaga potwierdz ukryj" id="potwierdz" role="alertdialog" aria-labelledby="potwierdzTekst">
           <p id="potwierdzTekst"></p>
@@ -182,9 +189,10 @@
     $('trybScal').setAttribute('aria-pressed', String(t === 'scal'));
     $('trybZastap').setAttribute('aria-pressed', String(t === 'zastap'));
     $('trybOpis').textContent = t === 'scal'
-      ? 'Scal dodaje z kopii to, czego nie ma na iPadzie. Gdy coś jest w obu miejscach, zostaje nowsza wersja. Nic nie znika.'
+      ? 'Scal łączy kopię z tym, co jest na iPadzie. Profile, kolekcje, tablice, wpisy i punkty z obu miejsc zostają, a gdy ten sam element jest w obu, wygrywa nowsza wersja. Ustawienia narzędzi przychodzą z kopii. Tabela niżej pokazuje, co się zmieni.'
       : 'Zastąp ustawia Pracownię dokładnie tak, jak w kopii. To, czego nie ma w kopii, zniknie z iPada.';
     pokaz('potwierdz', false); pokaz('przyciskiPrzywroc', true);
+    pokaz('planScal', t === 'scal' && !!(st.wczytana && st.wczytana.podglad.plan));
   }
   $('trybScal').addEventListener('click', () => ustawTryb('scal'));
   $('trybZastap').addEventListener('click', () => ustawTryb('zastap'));
@@ -205,7 +213,29 @@
     wiersze.push(['Ustawienia narzędzi', lsK ? lsK + ' ' + K.odm(lsK, 'wpis', 'wpisy', 'wpisów') : 'nic', lsT ? lsT + ' ' + K.odm(lsT, 'wpis', 'wpisy', 'wpisów') : 'nic']);
     $('podgladTabela').innerHTML = wiersze.map((r) => '<tr>' + r.map((x) => '<td>' + esc(x) + '</td>').join('') + '</tr>').join('');
     $('podgladOpis').textContent = 'Kopia z ' + data(p.utworzono) + ', ' + rozmiar(w.plik.size) + (p.bezOryginalowTeczki ? '. Bez oryginałów z Teczki: te, które są na iPadzie, zostaną.' : '.');
+    pokazPlan(p.plan);
     pokaz('podglad', true); pokaz('potwierdz', false); pokaz('przyciskiPrzywroc', true); pokaz('gotowe', false);
+  }
+  // co zrobi „Scal”: ten sam rachunek co Kopia.przywroc, więc lista mówi prawdę także o tym, co zostanie z iPada
+  function pokazPlan(plan) {
+    if (!plan) { pokaz('planScal', false); return; }
+    const grupy = new Map(), dodaj = (n, t) => { if (!t) return; if (!grupy.has(n)) grupy.set(n, []); grupy.get(n).push(t); };
+    for (const b of plan.bazy) {
+      const o = (n) => K.opisMagazynu(b.baza, b.magazyn, n);
+      if (b.zKopii) dodaj(b.narzedzie, o(b.zKopii) + ' z kopii');
+      if (b.zastapi) dodaj(b.narzedzie, o(b.zastapi) + ' zastąpi starsze na iPadzie');
+      if (b.zostaje) dodaj(b.narzedzie, o(b.zostaje) + ' zostaje w wersji z iPada');
+      if (b.puste) dodaj(b.narzedzie, o(b.puste) + ' bez treści z iPada zniknie');
+      if (b.tylkoIpad) dodaj(b.narzedzie, o(b.tylkoIpad) + ' tylko z iPada zostaje');
+    }
+    const konflikty = [];
+    for (const x of plan.ls) { if (x.wynik === 'konflikt') konflikty.push(x); dodaj(x.narzedzie, x.opis); }
+    const w = [...grupy].sort((a, b) => a[0].localeCompare(b[0], 'pl'));
+    $('planTabela').innerHTML = w.length ? w.map(([n, t]) => '<tr><td>' + esc(n) + '</td><td>' + esc(t.join('; ')) + '</td></tr>').join('')
+      : '<tr><td colspan="2">Na iPadzie jest już to samo, co w kopii. Scal niczego nie zmieni.</td></tr>';
+    $('konflikty').innerHTML = konflikty.length ? '<p class="male">Te ustawienia są inne w kopii i na iPadzie. Zostaną z iPada, chyba że zaznaczysz:</p>'
+      + konflikty.map((x) => '<label class="check"><input type="checkbox" data-klucz="' + esc(x.klucz) + '"><span>' + esc(x.narzedzie) + ': weź z kopii<small>' + esc(x.klucz) + '</small></span></label>').join('') : '';
+    pokaz('planScal', st.tryb === 'scal');
   }
   $('plik').addEventListener('change', async (ev) => {
     const f = ev.target.files && ev.target.files[0];
@@ -236,7 +266,7 @@
     const p = st.wczytana && st.wczytana.podglad; if (!p) return;
     $('potwierdzTekst').textContent = st.tryb === 'zastap'
       ? 'Zastąpić Pracownię na iPadzie kopią z ' + data(p.utworzono) + '? Wszystko, czego nie ma w kopii, zniknie z iPada.'
-      : 'Scalić kopię z ' + data(p.utworzono) + ' z tym, co jest na iPadzie? Nowsze wersje zostaną, nic nie zniknie.';
+      : 'Scalić kopię z ' + data(p.utworzono) + ' z tym, co jest na iPadzie? Zmieni się to, co pokazuje tabela wyżej.';
     pokaz('potwierdz', true); pokaz('przyciskiPrzywroc', false); $('przywrocTeraz').focus();
   });
   $('wroc').addEventListener('click', () => { pokaz('potwierdz', false); pokaz('przyciskiPrzywroc', true); $('przywroc').focus(); });
@@ -246,10 +276,15 @@
     przyciski.forEach((id) => { $(id).disabled = true; });
     pokaz('potwierdz', false); pokaz('postepPrzywroc', true); postep('postepPrzywroc', 0);
     try {
-      const r = await K.przywroc(w, { tryb: st.tryb, postep: (v) => postep('postepPrzywroc', v) });
-      let zm = 0; for (const b of Object.values(r.bazy)) for (const m of Object.values(b)) zm += (m.dodano || 0) + (m.zastapiono || 0);
-      zm += r.localStorage.dodano + r.localStorage.zastapiono;
-      $('gotowe').innerHTML = '<b>Przywrócono kopię.</b> ' + (st.tryb === 'zastap' ? 'Pracownia jest teraz taka jak w kopii. ' : 'Dodano albo odświeżono ' + zm + ' ' + K.odm(zm, 'element', 'elementy', 'elementów') + '. ') + 'Otwórz narzędzia, żeby zobaczyć swoją pracę.';
+      const wez = [...$('konflikty').querySelectorAll('input[data-klucz]:checked')].map((x) => x.dataset.klucz);
+      const r = await K.przywroc(w, { tryb: st.tryb, postep: (v) => postep('postepPrzywroc', v), wezZKopii: wez });
+      let zm = 0, zost = 0;
+      for (const b of Object.values(r.bazy)) for (const m of Object.values(b)) { zm += (m.dodano || 0) + (m.zastapiono || 0); zost += m.pominieto || 0; }
+      const L = r.localStorage; zm += L.dodano + L.zastapiono + (L.scalono || 0); zost += (L.zostaje || []).length + (L.konflikty || []).length;
+      const el = (n) => n + ' ' + K.odm(n, 'element', 'elementy', 'elementów');
+      const zle = (L.uszkodzone || []).length ? ' Pominięto ' + el(L.uszkodzone.length) + ' z kopii w złym formacie.' : '';
+      $('gotowe').innerHTML = '<b>Przywrócono kopię.</b> ' + esc(st.tryb === 'zastap' ? 'Pracownia jest teraz taka jak w kopii.' + zle + ' '
+        : 'Z kopii przyszło albo zostało połączonych ' + el(zm) + (zost ? ', ' + el(zost) + ' zostało w wersji z iPada' : '') + '.' + zle + ' ') + 'Otwórz narzędzia, żeby zobaczyć swoją pracę.';
       pokaz('gotowe', true); pokaz('podglad', false); st.wczytana = null;
       const o = K.ostatnia(), kiedy = Date.parse(w.manifest.utworzono);
       if (!o || o.kiedy < kiedy) K.zapamietaj({ kiedy, nazwa: w.plik.name, blob: w.plik, manifest: w.manifest });
