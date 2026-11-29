@@ -15,22 +15,27 @@
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <style>
-.filtry{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filtry{display:flex;gap:var(--o-3);flex-wrap:wrap;align-items:center;margin-bottom:var(--o-4)}
 .filtry input[type=search]{flex:1 1 260px}
-.filtry select{flex:0 1 220px}
+.filtry select{flex:0 1 240px}
+.lista{width:100%}
 .lista td:first-child{font-weight:600}
 .lista td.fr{color:var(--fuksja);font:700 var(--t-m)/1.3 var(--waski)}
-.lista .kat{font-size:12px;color:var(--muted)}
+.lista .kat{font-size:var(--t-xs);font-weight:400;color:var(--atrament-2)}
+.lista .znaczek{margin-left:var(--o-1)}
 .fiszka{position:relative;min-height:300px;display:grid;place-items:center;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;padding:var(--o-7) var(--o-5)}
-/* fiszka jak metka: oczko na sznurek */
-.fiszka::before{content:"";position:absolute;top:18px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--papier);box-shadow:inset 0 0 0 1.5px var(--nitka-mocna)}
+/* fiszka jak metka: kwadratowe oczko na sznurek */
+.fiszka::before{content:"";position:absolute;top:18px;left:50%;width:14px;height:14px;margin-left:-7px;background:var(--papier);border:1.5px solid var(--nitka-mocna)}
 .fiszka .pl{font:800 clamp(40px,7vw,60px)/1 var(--szeryf)}
-.fiszka .odp{margin-top:18px;display:grid;gap:6px;font-size:19px}
+.fiszka .odp{margin-top:18px;display:grid;gap:6px;font-size:var(--t-l)}
 .fiszka .odp .fr{color:var(--fuksja);font:700 var(--t-xl)/1.2 var(--waski)}
-.fiszka .podp{margin-top:16px;font-size:13px;color:var(--muted)}
-.pasek{height:4px;border-radius:999px;background:var(--nitka);overflow:hidden;margin:8px 0 var(--o-4)}
-.pasek i{display:block;height:100%;background:var(--fuksja);width:0;transition:width var(--ruch) var(--krzywa)}
-.znam{color:var(--ok);font-weight:700}
+.fiszka .podp{margin-top:16px;font-size:var(--t-xs);color:var(--atrament-2)}
+/* postęp fiszek: miarka (.tasma) jak w Planie na 30 dni */
+.miarka-fiszek{margin:var(--o-3) 0 var(--o-5)}
+/* przy otwartym potwierdzeniu pod rzędem czarny jest tylko przycisk czynności w potwierdzeniu */
+.przyciski:has(+ .potwierdz)>.btn:not(.alt):not(.cichy){background:transparent;color:var(--atrament)}
+/* „O tym narzędziu” (arkusz.js) przy widocznej notce ma [hidden], ale .btn go nadpisuje; do usunięcia, gdy pracownia.css dostanie .btn[hidden] */
+[data-pokaz-wstep][hidden]{display:none}
 </style>
 </head>
 <body>
@@ -39,7 +44,7 @@
   <a class="wroc" href="./">Pracownia</a>
   <h1>Słownik mody</h1>
 </header>
-<p class="wstep" data-wstep="slownik">Tkaniny, kroje, detale, szycie i zwroty z kart technicznych po polsku, angielsku i francusku. Przy francuskich rzeczownikach jest rodzajnik, bo od niego zależy reszta zdania.</p>
+<p class="wstep" data-wstep="slownik">Tkaniny, kroje, detale, szycie i karta techniczna po polsku, angielsku i francusku. Francuskie rzeczowniki mają rodzajnik.</p>
 
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-tab="lista">Lista</button>
@@ -52,15 +57,17 @@
 </div>
 
 <section id="tab-lista">
-  <div class="card" style="padding:6px 12px">
-    <table class="lista"><thead><tr><th>Polski</th><th>English</th><th>Français</th></tr></thead><tbody id="wiersze"></tbody></table>
-  </div>
+  <table class="lista" id="tabela"><thead><tr><th>Polski</th><th>English</th><th>Français</th></tr></thead><tbody id="wiersze"></tbody></table>
+  <div class="pusto ukryj" id="pusto"><strong>Nic nie pasuje</strong>Zmień słowo albo pokaż całą listę.<button class="btn alt mala" type="button" id="wszystko">Pokaż wszystko</button></div>
   <p class="male" id="ile"></p>
 </section>
 
 <section id="tab-fiszki" class="ukryj">
   <div class="male" id="postep"></div>
-  <div class="pasek"><i id="pasek"></i></div>
+  <div class="tasma miarka-fiszek" id="miarka" style="--wartosc:0" role="progressbar" aria-label="Opanowane hasła" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+    <span class="tasma-liczby" aria-hidden="true"><i>0</i><i id="miarka-max">0</i></span>
+    <span class="tasma-szpilka" aria-hidden="true"></span>
+  </div>
   <div class="card fiszka" id="fiszka" role="button" tabindex="0" aria-live="polite"></div>
   <div class="przyciski">
     <button class="btn alt" id="jeszcze">Jeszcze raz</button>
@@ -68,7 +75,7 @@
     <button class="btn alt mala" id="tylkoNowe" aria-pressed="true">Tylko nieopanowane</button>
     <button class="btn cichy mala" id="reset">Zacznij od nowa</button>
   </div>
-  <p class="male">Stuknij kartę, żeby zobaczyć tłumaczenie. „Umiem” zapisuje hasło na tym iPadzie; w trybie „Tylko nieopanowane” już nie wraca.</p>
+  <p class="male">Dotknij kartę, żeby zobaczyć tłumaczenie. „Umiem” zapisuje hasło na tym iPadzie; w trybie „Tylko nieopanowane” już nie wraca.</p>
 </section>
 
 <footer><span>(m) rodzaj męski, (f) rodzaj żeński, (pl) liczba mnoga, adj. przymiotnik</span></footer>
@@ -278,7 +285,9 @@ function wybrane(){
 }
 function lista(){
   const w = wybrane();
-  $('wiersze').innerHTML = w.map(o => `<tr><td>${o.s[0]}${umiem.has(o.i) ? ' <span class="znam" title="opanowane">✓</span>' : ''}<div class="kat">${o.s[3]}</div></td><td>${o.s[1]}</td><td class="fr">${o.s[2]}</td></tr>`).join('');
+  $('wiersze').innerHTML = w.map(o => `<tr><td>${o.s[0]}${umiem.has(o.i) ? ' <span class="znaczek ok">opanowane</span>' : ''}<div class="kat">${o.s[3]}</div></td><td>${o.s[1]}</td><td class="fr">${o.s[2]}</td></tr>`).join('');
+  $('tabela').classList.toggle('ukryj', !w.length);
+  $('pusto').classList.toggle('ukryj', w.length > 0);
   $('ile').textContent = `${w.length} z ${S.length} haseł. Opanowane: ${umiem.size}.`;
 }
 let tylkoNowe = true, talia = [], poz = 0, odkryta = false;
@@ -291,21 +300,29 @@ function karta(){
   const zakres = wybrane().length;
   const opan = wybrane().filter(o => umiem.has(o.i)).length;
   $('postep').textContent = `Opanowane w tym zakresie: ${opan} z ${zakres}`;
-  $('pasek').style.width = (zakres ? opan / zakres * 100 : 0) + '%';
+  const m = $('miarka');
+  m.style.setProperty('--wartosc', zakres ? opan / zakres : 0);
+  m.style.setProperty('--dzialki', Math.max(1, Math.min(zakres, 60)));
+  m.setAttribute('aria-valuemax', zakres); m.setAttribute('aria-valuenow', opan);
+  $('miarka-max').textContent = zakres;
   const f = $('fiszka');
   if (!talia.length || poz >= talia.length){
-    f.innerHTML = `<div><div class="pl">Brawo</div><div class="podp">${talia.length ? 'Koniec talii.' : 'Wszystko w tym zakresie opanowane.'} Stuknij, żeby przetasować.</div></div>`;
+    f.innerHTML = `<div><div class="pl">${talia.length ? 'Koniec talii.' : 'Wszystkie opanowane.'}</div><div class="podp">Dotknij, żeby przetasować.</div></div>`;
     return;
   }
   const s = S[talia[poz]];
-  f.innerHTML = `<div><div class="pl">${s[0]}</div>${odkryta ? `<div class="odp"><div>${s[1]}</div><div class="fr">${s[2]}</div></div>` : '<div class="podp">stuknij, żeby odkryć</div>'}<div class="podp">${s[3]}, ${poz + 1} z ${talia.length}</div></div>`;
+  f.innerHTML = `<div><div class="pl">${s[0]}</div>${odkryta ? `<div class="odp"><div>${s[1]}</div><div class="fr">${s[2]}</div></div>` : '<div class="podp">dotknij, żeby odkryć</div>'}<div class="podp">${s[3]}, ${poz + 1} z ${talia.length}</div></div>`;
 }
 $('fiszka').onclick = () => { if (!talia.length || poz >= talia.length) return tasuj(); odkryta = !odkryta; karta(); };
 $('fiszka').onkeydown = e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); $('fiszka').click(); } };
 $('umiem').onclick = () => { if (poz < talia.length){ umiem.add(talia[poz]); zapisz(); poz++; odkryta = false; karta(); lista(); } };
 $('jeszcze').onclick = () => { if (poz < talia.length){ talia.push(talia[poz]); poz++; odkryta = false; karta(); } };
 $('tylkoNowe').onclick = e => { tylkoNowe = !tylkoNowe; e.currentTarget.setAttribute('aria-pressed', tylkoNowe); e.currentTarget.textContent = tylkoNowe ? 'Tylko nieopanowane' : 'Wszystkie hasła'; tasuj(); };
-$('reset').onclick = () => { umiem.clear(); zapisz(); lista(); tasuj(); };
+$('reset').onclick = async e => {
+  if (umiem.size && window.Arkusz && !await Arkusz.potwierdz(e.currentTarget, {pytanie: `Zacząć od nowa? Opanowane hasła (${umiem.size}) wrócą do talii.`, tak: 'Zacznij od nowa'})) return;
+  umiem.clear(); zapisz(); lista(); tasuj();
+};
+$('wszystko').onclick = () => { $('szukaj').value = ''; $('kat').value = ''; lista(); tasuj(); $('szukaj').focus(); };
 ['szukaj', 'kat'].forEach(id => $(id).addEventListener('input', () => { lista(); tasuj(); }));
 function pokaz(t){
   document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));

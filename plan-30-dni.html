@@ -18,20 +18,30 @@
 .postep{display:grid;gap:var(--o-4)}
 .postep .tasma{margin-top:14px}
 .postep .przyciski{margin:0}
-.dni{display:grid;gap:var(--o-3)}
-.dzien{display:grid;grid-template-columns:52px 1fr;gap:var(--o-4);align-items:start;padding:var(--o-4) var(--o-5) var(--o-4) var(--o-4);background:var(--biel);
-  border:1px solid var(--nitka);border-radius:var(--r-m);scroll-margin-top:24px;transition:opacity var(--ruch) var(--krzywa),border-color var(--ruch)}
-.dzien.dzis{border-color:var(--fuksja);box-shadow:var(--cien-2)}
-.dzien.zrobione{opacity:.6}
-.dzien label{display:grid;place-items:center;width:52px;height:52px;border-radius:var(--r-s);background:var(--tiul);cursor:pointer}
+/* skoki do tygodni pod miarką */
+.skoki{display:flex;flex-wrap:wrap;gap:var(--o-2);margin:0}
+.tydz{scroll-margin-top:var(--o-3)}
+/* dni jako wiersze rozdzielone różową linią, bez ramek */
+.dni{display:grid;border-bottom:1px solid var(--nitka)}
+.dzien{display:grid;grid-template-columns:52px 1fr;gap:var(--o-4);align-items:start;padding:var(--o-4) var(--o-4) var(--o-4) var(--o-3);
+  border-top:1px solid var(--nitka);border-left:3px solid transparent}
+.dzien.dzis{background:var(--tiul);border-left-color:var(--fuksja)}
+/* zrobione dni bledną do szarości (#5B5B5B na bieli to 6,9:1, nie mniej niż 4,5:1) */
+.dzien.zrobione,.dzien.zrobione .nr,.dzien.zrobione .czas,.dzien.zrobione .pliki span{color:var(--atrament-2)}
+.dzien.zrobione h3{color:var(--atrament-2)}
+.dzien label{display:grid;place-items:center;width:52px;height:52px;cursor:pointer}
 .dzien label:has(:checked){background:var(--zielen-tlo)}
-.dzien input[type=checkbox]{width:26px;height:26px;accent-color:var(--zielen)}
+.dzien input[type=checkbox]{width:26px;height:26px;margin:0;accent-color:var(--zielen)}
 .czas{font-size:var(--t-s);color:var(--atrament-2)}
-.nr{font:italic 400 var(--t-l)/1 var(--szeryf);color:var(--fuksja)}
-.dzien h3{margin:2px 0 4px;font-size:var(--t-l);font-weight:500}
+.nr{font:700 var(--t-l)/1 var(--waski);color:var(--fuksja)}
+.dzien h3{margin:2px 0 4px;font-size:var(--t-l);font-weight:700}
 .dzien p{margin:0;max-width:68ch}
 .pliki{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--o-3)}
-.pliki span{font:500 var(--t-xs)/1 var(--bezszeryf);padding:7px 10px;border-radius:var(--r-s);background:var(--papier);border:1px solid var(--nitka)}
+.pliki span{font:600 var(--t-xs)/1 var(--bezszeryf);padding:7px 10px;background:var(--papier);border:1px solid var(--nitka)}
+/* przy otwartym potwierdzeniu pod rzędem czarny jest tylko przycisk czynności w potwierdzeniu */
+.przyciski:has(+ .potwierdz)>.btn:not(.alt):not(.cichy){background:transparent;color:var(--atrament)}
+/* „O tym narzędziu” (arkusz.js) przy widocznej notce ma [hidden], ale .btn go nadpisuje; do usunięcia, gdy pracownia.css dostanie .btn[hidden] */
+[data-pokaz-wstep][hidden]{display:none}
 </style>
 </head>
 <body>
@@ -40,7 +50,7 @@
   <a class="wroc" href="./">Pracownia</a>
   <h1>Plan na 30 dni</h1>
 </header>
-<p class="wstep" data-wstep="plan-30-dni">Od sylwetki, przez ubrania i tkaniny, do małej kolekcji z 6 looków. Pliki z zadań są w aplikacji Pliki: Na moim iPadzie › Procreate › Pakiet. Odhaczone dni zapisują się na tym iPadzie.</p>
+<p class="wstep" data-wstep="plan-30-dni">Od sylwetki przez ubrania i tkaniny do małej kolekcji z 6 looków. Pliki do zadań są w aplikacji Pliki, w folderze Procreate, Pakiet.</p>
 <div class="card postep">
   <div>
     <div class="male" id="stan"></div>
@@ -49,10 +59,11 @@
       <span class="tasma-szpilka" aria-hidden="true"></span>
     </div>
   </div>
+  <nav class="skoki" aria-label="Tygodnie planu"><a class="btn alt mala" href="#t1">Tydzień 1</a><a class="btn alt mala" href="#t2">Tydzień 2</a><a class="btn alt mala" href="#t3">Tydzień 3</a><a class="btn alt mala" href="#t4">Tydzień 4</a><a class="btn alt mala" href="#t5">Finał</a></nav>
   <div class="przyciski"><a class="btn" href="#" id="idz">Przejdź do dzisiejszego zadania</a><button class="btn cichy" id="reset">Wyczyść postęp</button></div>
 </div>
 <div id="plan"></div>
-<footer><span>Rób dni we własnym tempie. Kolejność jest ważniejsza niż kalendarz.</span></footer>
+<footer><span>Rób dni we własnym tempie. Kolejność jest ważniejsza niż kalendarz. Odhaczone dni zapisują się na tym iPadzie.</span></footer>
 </div>
 <script src="stan.js"></script>
 <script src="arkusz.js"></script>
@@ -108,8 +119,8 @@ if (!zrob || typeof zrob !== 'object' || Array.isArray(zrob)) zrob = {};
 const zapisz = () => { if (window.Stan) return Stan.zapisz(KLUCZ, zrob); try { localStorage.setItem(KLUCZ, JSON.stringify(zrob)); } catch (e) {} }; // Stan: komunikat, gdy brak miejsca
 function rysuj(){
   let n = 0, html = '';
-  T.forEach(w => {
-    html += `<h2 class="tydz">${w.t}</h2><div class="dni">`;
+  T.forEach((w, i) => {
+    html += `<h2 class="tydz" id="t${i + 1}">${w.t}</h2><div class="dni">`;
     w.d.forEach(d => {
       n++;
       html += `<article class="dzien" id="d${n}" data-n="${n}"><label><input type="checkbox" data-n="${n}" aria-label="Dzień ${n} zrobiony"></label>` +
@@ -139,7 +150,11 @@ function stan(){
   const t = $('tasma'); t.style.setProperty('--wartosc', ile / 30); t.setAttribute('aria-valuenow', ile);
   $('idz').href = '#d' + (dzis || 30);
 }
-$('reset').onclick = () => { zrob = {}; zapisz(); rysuj(); };
+$('reset').onclick = async e => {
+  const ile = Object.keys(zrob).length;
+  if (ile && window.Arkusz && !await Arkusz.potwierdz(e.currentTarget, {pytanie: `Wyczyścić postęp? Odhaczone dni (${ile}) znikną z tego iPada.`, tak: 'Wyczyść postęp'})) return;
+  zrob = {}; zapisz(); rysuj();
+};
 rysuj();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>

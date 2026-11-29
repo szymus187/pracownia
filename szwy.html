@@ -16,29 +16,28 @@
 <link rel="stylesheet" href="pracownia.css">
 <style>
 /* Rysunki są na białym tle (#fff), jak każdy podgląd w Pracowni (DESIGN.md: „Tak”),
-   więc w środku rysunku używamy wartości tokenów z jasnego motywu także nocą. */
-.rys{background:#fff;border:1px solid var(--nitka);border-radius:var(--r-s);display:block;max-width:100%;height:auto;margin:0 auto;
-  --w-prawa:#FF2E93;--w-lewa:#FFB0D3;--l-prawa:#5B5B5B;--l-lewa:#C8C8C8;--nic:#141414;--opis:#5B5B5B;--pole-p:#FFE1EF;--pole-l:#FFFFFF;--brzeg:#FFB0D3}
+   więc w środku rysunku i w legendzie (też biała) używamy wartości tokenów z jasnego motywu także nocą.
+   Jedna paleta dla rysunku i legendy: zmienne niżej. */
+.rys,.legenda{--w-prawa:#FF2E93;--w-lewa:#FFB0D3;--l-prawa:#5B5B5B;--l-lewa:#C8C8C8;--nic:#141414;--opis:#5B5B5B;--pole-p:#FFE1EF;--pole-l:#FFFFFF;--brzeg:#FFB0D3}
+.rys{background:#fff;border:1px solid var(--nitka);display:block;max-width:100%;height:auto;margin:0 auto}
 .rys text{font:400 9.5px/1 var(--bezszeryf);fill:var(--opis)}
 .filtry{display:flex;gap:var(--o-3);flex-wrap:wrap;align-items:center;margin:0 0 var(--o-5)}
 .filtry input[type=search]{flex:1 1 260px;max-width:420px}
 .lista{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-.szew{display:grid;gap:var(--o-3);align-content:start;padding:var(--o-4);background:var(--biel);border:1px solid var(--nitka);border-radius:var(--r-m);
-  color:inherit;text-decoration:none;min-height:var(--dotyk);
-  transition:border-color var(--ruch-szybki) var(--krzywa),box-shadow var(--ruch) var(--krzywa),transform var(--ruch-szybki) var(--krzywa)}
-.szew:hover{border-color:var(--nitka-mocna);box-shadow:var(--cien-2)}
-.szew:active{transform:scale(.985)}
-.szew:focus-visible{border-radius:var(--r-m)}
+.szew{display:grid;gap:var(--o-3);align-content:start;padding:var(--o-4);background:var(--biel);border:1px solid var(--nitka);
+  color:inherit;text-decoration:none;min-height:var(--dotyk)}
+.szew:active{background:var(--tiul)}
 .szew b{font:700 var(--t-m)/1.25 var(--bezszeryf)}
 .miniatura svg{height:96px!important;width:100%!important}
 .szew small{color:var(--atrament-2);font-size:var(--t-s);line-height:1.35}
 .grupa-tytul{margin-top:var(--o-6)}
+/* trudność: trzy kwadratowe znaczniki */
 .trud{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}
-.trud i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--atrament-2)}
+.trud i{width:10px;height:10px;border:1.5px solid var(--atrament-2)}
 .trud i.on{background:var(--atrament-2)}
 .legenda{display:flex;flex-wrap:wrap;gap:var(--o-2) var(--o-5);margin:var(--o-3) 0 0;font-size:var(--t-xs);color:var(--atrament-2)}
 .legenda span{display:inline-flex;align-items:center;gap:6px}
-.legenda svg{width:34px;height:12px;background:#fff;border-radius:3px}
+.legenda svg{width:34px;height:12px;background:#fff;outline:1px solid var(--nitka)}
 .szczegol{display:grid;gap:var(--o-5)}
 @media (min-width:900px){.szczegol{grid-template-columns:1.25fr 1fr;align-items:start}}
 .szczegol h2{margin-top:0}
@@ -53,30 +52,36 @@ dl.fakty{display:grid;grid-template-columns:max-content 1fr;gap:var(--o-2) var(-
 dl.fakty dt{color:var(--atrament-2);font-size:var(--t-s)}
 dl.fakty dd{margin:0}
 #miara{position:absolute;width:0;height:0;overflow:hidden}
+@media (hover:hover){
+  .szew:hover{border-color:var(--nitka-mocna)}
+}
 
-/* ---- wersja do druku (?druk) — PDF A4 ---- */
+/* ---- wersja do druku (?druk) — PDF A4; kolory z jasnego motywu, bo to papier ---- */
 @page{size:A4;margin:12mm 12mm 14mm}
-body.druk{background:#fff;background-image:none;color:#2B0D1E;font-size:10.5pt}
+body.druk{background:#fff;background-image:none;color:#141414;font-size:10.5pt}
 body.druk .wrap{max-width:none;padding:0}
 .d-okladka{height:268mm;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:20mm;break-after:page}
 .d-okladka h1{font-size:46pt;margin:0 0 6mm}
-.d-okladka p{max-width:120mm;color:#74495E;font-size:12pt}
+.d-okladka p{max-width:120mm;color:#5B5B5B;font-size:12pt}
 .d-hasla{break-after:page}
 .d-hasla h2{font-size:20pt;margin:0 0 4mm}
 .d-hasla ol{columns:2;column-gap:10mm;font-size:10pt;padding-left:9mm}
-.d-wpis{break-inside:avoid;page-break-inside:avoid;padding:0 0 4mm;margin:0 0 4mm;border-bottom:1px solid #ECC9D6;display:block}
+.d-wpis{break-inside:avoid;page-break-inside:avoid;padding:0 0 4mm;margin:0 0 4mm;border-bottom:1px solid #FFB0D3;display:block}
 .d-kol{display:flex;gap:6mm}.d-kol>div:first-child{flex:0 0 86mm}.d-kol>div:last-child{flex:1}
-.d-wpis h3{font:400 15pt/1.15 var(--szeryf);margin:0 0 1mm}
-.d-wpis .nazwy{grid-column:1/-1;margin:0 0 2mm;font-size:9pt;color:#74495E}
-.d-wpis .rys{border-color:#ECC9D6}
+.d-wpis h3{font:800 15pt/1.15 var(--szeryf);margin:0 0 1mm}
+.d-wpis .nazwy{grid-column:1/-1;margin:0 0 2mm;font-size:9pt;color:#5B5B5B}
+.d-wpis .rys{border-color:#FFB0D3}
 .d-wpis figure{margin:0 0 2mm}
-.d-wpis figcaption{font-size:8pt;color:#74495E}
+.d-wpis figcaption{font-size:8pt;color:#5B5B5B}
 .d-wpis p,.d-wpis li{font-size:9.6pt;line-height:1.38;margin:0 0 1.5mm}
 .d-wpis .kroki{gap:0}
-.d-wpis b{font-weight:500}
-.d-grupa{font:italic 400 11pt var(--szeryf);color:#74495E;grid-column:1/-1;margin:0}
-.d-stopka{font-size:8pt;color:#74495E;margin-top:4mm}
+.d-wpis b{font-weight:700}
+.d-grupa{font:700 11pt var(--waski);color:#5B5B5B;grid-column:1/-1;margin:0}
+.d-stopka{font-size:8pt;color:#5B5B5B;margin-top:4mm}
+body.druk .legenda{color:#5B5B5B}
 @media print{.d-okladka{height:auto;min-height:260mm}}
+/* „O tym narzędziu” (arkusz.js) przy widocznej notce ma [hidden], ale .btn go nadpisuje; do usunięcia, gdy pracownia.css dostanie .btn[hidden] */
+[data-pokaz-wstep][hidden]{display:none}
 </style>
 </head>
 <body>
@@ -85,7 +90,7 @@ body.druk .wrap{max-width:none;padding:0}
   <a class="wroc" href="./">Pracownia</a>
   <h1>Szwy i wykończenia</h1>
 </header>
-<p class="wstep" data-wstep="szwy">Przekroje warstw, widok z góry i kolejność szycia dla szwów, podwinięć, brzegów, fałd i zapięć. Stuknij kartę, żeby zobaczyć szczegóły.</p>
+<p class="wstep" data-wstep="szwy">Przekroje warstw, widok z góry i kolejność szycia dla szwów, podwinięć, brzegów, fałd i zapięć.</p>
 
 <main id="widok"><div class="pusto"><strong>Wczytuję szwy</strong>Jeśli nic się nie pojawi, otwórz stronę raz przy włączonym internecie.</div></main>
 
@@ -230,18 +235,19 @@ function wstaw(cel, svg, opis, min) { cel.appendChild(svg); dopasuj(svg, min, mi
 
 const trud = n => `<span class="trud" aria-label="Trudność ${n} z 3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 const TRUD = ['', 'łatwa', 'średnia', 'trudna'];
+// Legenda rysuje tymi samymi zmiennymi co rysunek (.rys, .legenda w <style>), więc kolory zawsze się zgadzają.
 const LEGENDA = `<div class="legenda">
- <span><svg viewBox="0 0 34 12"><path d="M2 4.3H32" stroke="#B0125B" stroke-width="1.7"/><path d="M2 7.7H32" stroke="#D9A3B8" stroke-width="1.7"/></svg>tkanina: fuksja to prawa strona, jasny róż lewa</span>
- <span><svg viewBox="0 0 34 12"><path d="M2 4.3H32" stroke="#74495E" stroke-width="1.7"/><path d="M2 7.7H32" stroke="#ECC9D6" stroke-width="1.7"/></svg>lamówka, pasek skośny</span>
- <span><svg viewBox="0 0 34 12"><path d="M2 6H32" stroke="#2B0D1E" stroke-width="1.25" stroke-dasharray="2.6 1.6"/></svg>ścieg</span>
- <span><svg viewBox="0 0 34 12"><path d="M2 6H32" stroke="#74495E" stroke-width="1.1" stroke-dasharray="1.4 1.4"/></svg>flizelina</span>
- <span><svg viewBox="0 0 34 12"><path d="M22 3H11V9H22M18 3L11 9" fill="none" stroke="#2B0D1E" stroke-width=".9"/><path d="M2 6H14" stroke="#B0125B" stroke-width="1.7"/></svg>brzeg obrzucony</span>
+ <span><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M2 4.3H32" stroke="var(--w-prawa)" stroke-width="1.7"/><path d="M2 7.7H32" stroke="var(--w-lewa)" stroke-width="1.7"/></svg>tkanina: fuksja to prawa strona, jasny róż lewa</span>
+ <span><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M2 4.3H32" stroke="var(--l-prawa)" stroke-width="1.7"/><path d="M2 7.7H32" stroke="var(--l-lewa)" stroke-width="1.7"/></svg>lamówka, pasek skośny</span>
+ <span><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M2 6H32" stroke="var(--nic)" stroke-width="1.25" stroke-dasharray="2.6 1.6"/></svg>ścieg</span>
+ <span><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M2 6H32" stroke="var(--opis)" stroke-width="1.1" stroke-dasharray="1.4 1.4"/></svg>flizelina</span>
+ <span><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M22 3H11V9H22M18 3L11 9" fill="none" stroke="var(--nic)" stroke-width=".9"/><path d="M2 6H14" stroke="var(--w-prawa)" stroke-width="1.7"/></svg>brzeg obrzucony</span>
 </div>`;
 const LEGENDA_GORA = `<div class="legenda">
- <span><svg viewBox="0 0 34 12"><path d="M2 6H32" stroke="#2B0D1E" stroke-width="1.4"/></svg>linia szwu</span>
- <span><svg viewBox="0 0 34 12"><path d="M2 6H32" stroke="#2B0D1E" stroke-width="1.3" stroke-dasharray="4.5 2.5"/></svg>widoczny ścieg</span>
- <span><svg viewBox="0 0 34 12"><path d="M2 6H32" stroke="#B0125B" stroke-width="1.6"/></svg>zgięcie</span>
- <span><svg viewBox="0 0 34 12"><path d="M2 6H32" stroke="#74495E" stroke-width="1.3" stroke-dasharray=".1 3.2" stroke-linecap="round"/></svg>pod spodem, niewidoczne</span>
+ <span><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M2 6H32" stroke="var(--nic)" stroke-width="1.4"/></svg>linia szwu</span>
+ <span><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M2 6H32" stroke="var(--nic)" stroke-width="1.3" stroke-dasharray="4.5 2.5"/></svg>widoczny ścieg</span>
+ <span><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M2 6H32" stroke="var(--w-prawa)" stroke-width="1.6"/></svg>zgięcie</span>
+ <span><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M2 6H32" stroke="var(--opis)" stroke-width="1.3" stroke-dasharray=".1 3.2" stroke-linecap="round"/></svg>pod spodem, niewidoczne</span>
 </div>`;
 
 function lista(q = '', gr = '') {
@@ -255,12 +261,14 @@ function lista(q = '', gr = '') {
     const el2 = DANE.szwy.filter(s => s.grupa === k && f(s)); if (!el2.length) continue; ile += el2.length;
     html += `<h2 class="grupa-tytul">${v}</h2><div class="lista">` + el2.map(s => `<a class="szew" href="#${s.id}" data-id="${s.id}"><span class="miniatura" data-id="${s.id}"></span><b>${esc(s.pl)}</b><small>${esc(s.en)}</small><small>${trud(s.trudnosc)} ${TRUD[s.trudnosc]}</small></a>`).join('') + '</div>';
   }
-  if (!ile) html += `<div class="pusto"><strong>Nic nie pasuje</strong>Zmień słowo albo wybierz „Wszystkie”.</div>`;
+  if (!ile) html += `<div class="pusto"><strong>Nic nie pasuje</strong>Zmień słowo albo pokaż całą listę.<button class="btn alt mala" type="button" id="wszystko">Pokaż wszystko</button></div>`;
   w.innerHTML = html;
   w.querySelectorAll('.miniatura').forEach(m => { const s = DANE.szwy.find(x => x.id === m.dataset.id); const v = przekroj(s.przekroj.filter(e => !e.t && !e.g)); m.appendChild(v); dopasuj(v, null, 'mini'); v.setAttribute('aria-hidden', 'true'); });
   const sz = document.getElementById('szukaj');
   sz.addEventListener('input', () => { const p = sz.selectionStart; lista(sz.value, gr); const n = document.getElementById('szukaj'); n.focus(); n.setSelectionRange(p, p); });
   w.querySelectorAll('[data-gr]').forEach(b => b.addEventListener('click', () => lista(sz.value, b.dataset.gr)));
+  const wsz = document.getElementById('wszystko');
+  if (wsz) wsz.addEventListener('click', () => { lista('', ''); document.getElementById('szukaj').focus(); });
   stan = {q, gr};
 }
 let stan = {q: '', gr: ''};

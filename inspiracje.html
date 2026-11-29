@@ -16,65 +16,75 @@
 <link rel="stylesheet" href="pracownia.css">
 <style>
 /* układ specyficzny dla galerii; kolory i kroje tylko z tokenów pracownia.css */
-.dzien{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--o-5);align-items:center;margin-bottom:var(--o-6)}
-@media (min-width:700px){.dzien{grid-template-columns:minmax(200px,300px) 1fr}}
-.dzien-obraz{display:block;padding:0;border:0;background:#fff;border-radius:var(--r-m);overflow:hidden;cursor:zoom-in;aspect-ratio:4/5;box-shadow:var(--cien-1)}
-.dzien-obraz img{width:100%;height:100%;object-fit:contain;display:block}
-.dzien h2{margin-top:0}
-.dzien .male{margin-bottom:var(--o-4)}
-
-.filtry{display:grid;gap:var(--o-3);margin-bottom:var(--o-4)}
-.filtry-wiersz{display:flex;gap:var(--o-3);flex-wrap:wrap;align-items:center}
-.filtry-wiersz input[type=search]{flex:1 1 280px}
-.etykieta{font:500 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament-2);margin:var(--o-2) 0 calc(-1 * var(--o-1))}
-.seg.chipy{display:flex;width:100%;gap:var(--o-2);padding:0;background:transparent;border:0;border-radius:0}
-.seg.chipy button{flex:0 1 auto;border:1px solid var(--nitka)}
-.seg.chipy button[aria-pressed="true"]{border-color:var(--atrament)}
-.stan{display:flex;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap;align-items:baseline;margin:var(--o-3) 0 var(--o-4)}
-.stan a{font-size:var(--t-s)}
+/* poziomo: filtry w lewej kolumnie (przyklejone), siatka od razu pod paskiem; pionowo: jeden wiersz
+   (szukaj, „Motyw i epoka”, „Losuj”), filtry rozwijane, siatka zaraz pod nim */
+.galeria{display:grid;gap:var(--o-2) var(--o-5);grid-template-columns:minmax(0,1fr);align-items:start}
+@media (min-width:900px){.galeria{grid-template-columns:272px minmax(0,1fr)}}
+.filtry{display:grid;gap:var(--o-3);align-content:start;min-width:0}
+@media (min-width:900px){.filtry{position:sticky;top:calc(var(--pod-paskiem) + var(--o-3));max-height:calc(100dvh - var(--pod-paskiem) - var(--o-5));overflow:auto;overscroll-behavior:contain}}
+.filtry-wiersz{display:flex;gap:var(--o-2);flex-wrap:nowrap;align-items:center}
+.filtry-wiersz input[type=search]{flex:1 1 auto;min-width:0}
+.filtry-wiersz .btn{flex:none}
+@media (min-width:900px){.filtry-wiersz{flex-wrap:wrap}.filtry-wiersz input[type=search]{flex-basis:100%}#pokaz-filtry{display:none}#losuj{flex:1 1 auto}}
+@media (max-width:899px){.filtry-panel:not(.otwarte){display:none}}
+.etykieta{font:700 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament-2);margin:var(--o-2) 0 0}
+.filtry .seg{display:flex;width:100%}
+.stan{display:flex;justify-content:space-between;gap:var(--o-1) var(--o-3);flex-wrap:wrap;align-items:center;margin:0 0 var(--o-2)}
+.stan .male{margin:0}
+.stan a{display:inline-flex;align-items:center;min-height:var(--dotyk);font-size:var(--t-s)}
 
 .siatka{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
-@media (min-width:1000px){.siatka{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))}}
-.obraz{display:grid;grid-template-rows:auto 1fr;padding:0;border:1px solid var(--nitka);border-radius:var(--r-m);background:var(--biel);
-  color:inherit;text-align:left;font:inherit;cursor:zoom-in;overflow:hidden;
-  transition:border-color var(--ruch-szybki) var(--krzywa),box-shadow var(--ruch) var(--krzywa),transform var(--ruch-szybki) var(--krzywa)}
-.obraz:hover{border-color:var(--nitka-mocna);box-shadow:var(--cien-2)}
-.obraz:active{transform:scale(.985)}
-.obraz:focus-visible{border-radius:var(--r-m)}
+@media (min-width:1000px){.siatka{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+.obraz{display:grid;grid-template-rows:auto 1fr;padding:0;border:1px solid var(--nitka);background:var(--biel);
+  color:inherit;text-align:left;font:inherit;cursor:zoom-in;overflow:hidden}
+.obraz:active{background:var(--tiul)}
 .obraz .ramka{aspect-ratio:4/5;background:#fff;display:block}
 .obraz img{width:100%;height:100%;object-fit:contain;display:block}
 .obraz .opis{padding:var(--o-2) var(--o-3) var(--o-3);display:grid;gap:2px}
-.obraz .opis b{font:500 var(--t-s)/1.3 var(--bezszeryf);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.obraz .opis b{font:600 var(--t-s)/1.3 var(--bezszeryf);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .obraz .opis small{font-size:var(--t-xs);color:var(--atrament-2);line-height:1.35}
+/* inspiracja dnia: pierwszy, podwójny kafel siatki */
+.obraz.dnia{grid-column:span 2;grid-row:span 2;grid-template-rows:minmax(0,1fr) auto;border-color:var(--atrament)}
+.obraz.dnia .ramka{aspect-ratio:auto;min-height:0}
+.obraz.dnia .etykieta-dnia{font:700 var(--t-xl)/1.1 var(--waski);color:var(--atrament)}
+.obraz.dnia .opis b{font-size:var(--t-m)}
 .wiecej{display:flex;justify-content:center;margin-top:var(--o-5)}
 
 .pinterest{display:grid;gap:var(--o-2) var(--o-5);grid-template-columns:repeat(auto-fill,minmax(230px,1fr));padding:0;margin:0;list-style:none}
 .pinterest li{border-bottom:1px solid var(--nitka);padding:var(--o-2) 0}
 .pinterest a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
-.zrodla dt{font-weight:500;margin-top:var(--o-3)}
+.zrodla dt{font-weight:700;margin-top:var(--o-3)}
 .zrodla dd{margin:var(--o-1) 0 0;color:var(--atrament-2);font-size:var(--t-s)}
+.zrodla dd a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
 
 /* podgląd na cały ekran */
 .lightbox{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:auto 1fr auto;background:var(--papier);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .lightbox[hidden]{display:none}
-.lb-gora{display:flex;justify-content:space-between;align-items:center;gap:var(--o-2);padding:var(--o-2) var(--o-4)}
+.lb-gora{display:flex;justify-content:space-between;align-items:center;gap:var(--o-2);padding:var(--o-2) var(--o-4);border-bottom:var(--linia) solid var(--roz-linia)}
 .lb-licznik{font-size:var(--t-s);color:var(--atrament-2);font-variant-numeric:tabular-nums}
 .lb-scena{position:relative;overflow:hidden;touch-action:none;background:#fff;cursor:grab;user-select:none;-webkit-user-select:none}
 .lb-scena.ciagnie{cursor:grabbing}
 .lb-scena img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:0 0;will-change:transform;-webkit-user-drag:none;pointer-events:none}
-.lb-nawigacja{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid var(--nitka-mocna);
-  background:color-mix(in srgb,var(--biel) 88%,transparent);color:var(--atrament);cursor:pointer;display:grid;place-items:center}
-.lb-nawigacja:hover{background:var(--tiul)}
-.lb-nawigacja::before{content:"";width:11px;height:11px;border:solid currentColor;border-width:0 0 1.5px 1.5px}
+/* strzałki leżą na białym podglądzie: biel i czerń w obu trybach (jak .na-podgladzie) */
+.lb-nawigacja{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;padding:0;border:var(--linia) solid #141414;
+  background:#fff;color:#141414;cursor:pointer;display:grid;place-items:center}
+.lb-nawigacja:active{background:#FFE1EF}
+.lb-nawigacja::before{content:"";width:11px;height:11px;border:solid currentColor;border-width:0 0 2px 2px}
 .lb-poprz{left:var(--o-3)} .lb-poprz::before{transform:translateX(2px) rotate(45deg)}
 .lb-nast{right:var(--o-3)} .lb-nast::before{transform:translateX(-2px) rotate(-135deg)}
 .lb-dol{padding:var(--o-3) var(--o-4) var(--o-4);border-top:1px solid var(--nitka);display:grid;gap:var(--o-2);max-height:42vh;overflow:auto}
 @media (min-width:900px){.lb-dol{grid-template-columns:1fr auto;align-items:center;gap:var(--o-2) var(--o-5)}}
-.lb-dol h2{font:italic 400 var(--t-xl)/1.15 var(--szeryf);margin:0}
+.lb-dol h2{font:700 var(--t-xl)/1.15 var(--waski);margin:0;padding:0;border:0}
 .lb-dol p{margin:0}
 .lb-dol .przyciski{margin:0}
 .lb-podpowiedz{font-size:var(--t-xs);color:var(--atrament-2)}
+@media (hover:hover){
+  .obraz:hover{border-color:var(--nitka-mocna)}
+  .lb-nawigacja:hover{background:#FFE1EF}
+}
+/* „O tym narzędziu” (arkusz.js) przy widocznej notce ma [hidden], ale .btn go nadpisuje; do usunięcia, gdy pracownia.css dostanie .btn[hidden] */
+[data-pokaz-wstep][hidden]{display:none}
 </style>
 </head>
 <body>
@@ -83,38 +93,31 @@
     <a class="wroc" href="./">Pracownia</a>
     <h1>Inspiracje</h1>
   </header>
-  <p class="wstep" data-wstep="inspiracje">Suknie, detale, akcesoria i ryciny modowe z otwartych zbiorów muzeów (domena publiczna i CC0). Powiększ, zapisz do Zdjęć albo prosto do Procreate i szkicuj.</p>
+  <p class="wstep" data-wstep="inspiracje">Suknie, detale i ryciny z otwartych zbiorów muzeów (domena publiczna i CC0). Powiększ obraz i wyślij go do Zdjęć albo Procreate.</p>
 
-  <section class="dzien" id="dzien" aria-labelledby="dzien-tytul">
-    <button class="dzien-obraz" id="dzien-obraz" type="button" aria-label="Powiększ inspirację dnia"><img alt="" id="dzien-img"></button>
-    <div>
-      <h2 id="dzien-tytul">Inspiracja dnia</h2>
-      <p id="dzien-nazwa"></p>
-      <p class="male" id="dzien-meta"></p>
-      <div class="przyciski">
-        <button class="btn" id="losuj" type="button">Losuj inspirację</button>
-        <button class="btn alt" id="dzien-otworz" type="button">Powiększ</button>
-      </div>
-    </div>
-  </section>
-
-  <section aria-label="Galeria">
-    <div class="filtry">
+  <section class="galeria" aria-label="Galeria">
+    <div class="filtry" id="filtry">
       <div class="filtry-wiersz">
         <input type="search" id="szukaj" placeholder="Szukaj: rękaw, haft, kapelusz, 1890, Worth" aria-label="Szukaj w inspiracjach" autocomplete="off">
+        <button class="btn alt" id="pokaz-filtry" type="button" aria-expanded="false" aria-controls="filtry-panel">Motyw i epoka</button>
+        <button class="btn alt" id="losuj" type="button">Losuj</button>
       </div>
-      <p class="etykieta" id="etykieta-motyw">Motyw</p>
-      <div class="seg chipy" id="motywy" role="group" aria-labelledby="etykieta-motyw"></div>
-      <p class="etykieta" id="etykieta-epoka">Epoka</p>
-      <div class="seg chipy" id="epoki" role="group" aria-labelledby="etykieta-epoka"></div>
+      <div class="filtry-panel" id="filtry-panel">
+        <p class="etykieta" id="etykieta-motyw">Motyw</p>
+        <div class="seg" id="motywy" role="group" aria-labelledby="etykieta-motyw"></div>
+        <p class="etykieta" id="etykieta-epoka">Epoka</p>
+        <div class="seg" id="epoki" role="group" aria-labelledby="etykieta-epoka"></div>
+      </div>
     </div>
-    <div class="stan">
-      <p class="male" id="ile" aria-live="polite"></p>
-      <a id="pin-link" href="https://pl.pinterest.com/" target="_blank" rel="noopener" hidden></a>
+    <div>
+      <div class="stan">
+        <p class="male" id="ile" aria-live="polite"></p>
+        <a id="pin-link" href="https://pl.pinterest.com/" target="_blank" rel="noopener" hidden></a>
+      </div>
+      <div class="siatka" id="siatka"></div>
+      <div class="pusto ukryj" id="pusto"><strong>Nic nie pasuje</strong>Zmień motyw lub epokę albo wyczyść wyszukiwanie.<button class="btn alt mala" id="wyczysc" type="button">Pokaż wszystko</button></div>
+      <div class="wiecej"><button class="btn alt ukryj" id="wiecej" type="button">Pokaż więcej</button></div>
     </div>
-    <div class="siatka" id="siatka"></div>
-    <div class="pusto ukryj" id="pusto"><strong>Nic tu nie pasuje</strong>Zmień motyw lub epokę albo wyczyść wyszukiwanie.<button class="btn alt mala" id="wyczysc" type="button">Pokaż wszystko</button></div>
-    <div class="wiecej"><button class="btn alt ukryj" id="wiecej" type="button">Pokaż więcej</button></div>
   </section>
 
   <section aria-labelledby="pin-tytul">
@@ -157,10 +160,10 @@
       <h2 id="lb-tytul"></h2>
       <p class="male" id="lb-meta"></p>
       <p class="male" id="lb-licencja"></p>
-      <p class="lb-podpowiedz">Rozsuń dwa palce albo stuknij dwa razy, żeby powiększyć. Przesuń w bok, żeby przejść dalej.</p>
+      <p class="lb-podpowiedz">Rozsuń dwa palce albo dotknij dwa razy, żeby powiększyć. Przesuń w bok, żeby przejść dalej.</p>
     </div>
     <div class="przyciski">
-      <button class="btn" id="lb-zapisz" type="button">Zapisz do Zdjęć lub Procreate</button>
+      <button class="btn" id="lb-zapisz" type="button" data-wyslij>Wyślij obraz</button>
       <a class="btn alt" id="lb-zrodlo" href="#" target="_blank" rel="noopener">Strona w muzeum</a>
     </div>
   </div>
@@ -204,10 +207,15 @@ function filtruj() {
     (!filtr.motyw || o.motyw === filtr.motyw) &&
     (!filtr.epoka || o.epoka === filtr.epoka) &&
     slowa.every(s => o._szukaj.includes(s)));
-  $('siatka').innerHTML = ''; pokazane = 0; dorysuj();
+  $('siatka').innerHTML = ''; pokazane = 0;
+  // inspiracja dnia stoi jako pierwszy kafel, gdy nic nie jest odfiltrowane
+  if (dzien && !filtr.motyw && !filtr.epoka && !slowa.length) $('siatka').append(kafelDnia());
+  dorysuj();
   const n = widoczne.length;
   $('ile').textContent = n === DANE.obrazy.length ? `${n} obrazów` : `${n} z ${DANE.obrazy.length} obrazów`;
   $('pusto').classList.toggle('ukryj', n > 0);
+  const ileF = (filtr.motyw ? 1 : 0) + (filtr.epoka ? 1 : 0);
+  $('pokaz-filtry').textContent = ileF ? `Motyw i epoka (${ileF})` : 'Motyw i epoka';
   const m = DANE.motywy.find(x => x.id === filtr.motyw);
   const pin = $('pin-link');
   if (m) { pin.hidden = false; pin.href = m.pinterest; pin.textContent = `Szukaj „${m.nazwa.toLowerCase()}” na Pintereście`; }
@@ -223,6 +231,19 @@ function kafel(o, i) {
   b.querySelector('b').textContent = o.tytul;
   b.querySelector('small').textContent = `${o.data}, ${o.muzeum_krotko}`;
   b.addEventListener('click', () => otworz(widoczne, i));
+  return b;
+}
+function kafelDnia() {
+  const o = dzien.o;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'obraz dnia'; b.id = 'dzien';
+  b.setAttribute('aria-label', `${dzien.etykieta}: ${o.tytul}. Powiększ`);
+  b.innerHTML = '<span class="ramka"><img decoding="async" alt=""></span><span class="opis"><span class="etykieta-dnia"></span><b></b><small></small></span>';
+  b.querySelector('img').src = o.miniatura_duza || o.miniatura;
+  b.querySelector('.etykieta-dnia').textContent = dzien.etykieta;
+  b.querySelector('b').textContent = o.tytul;
+  b.querySelector('small').textContent = meta(o);
+  b.addEventListener('click', () => otworz([o], 0));
   return b;
 }
 function dorysuj() {
@@ -320,19 +341,27 @@ function pokaz() {
   lbImg.onload = dopasuj;
   lbImg.src = o.plik;
   $('lb-poprz').hidden = $('lb-nast').hidden = lista.length < 2;
-  history.replaceState(null, '', '#obraz=' + encodeURIComponent(o.id));
+  history.replaceState(history.state, '', '#obraz=' + encodeURIComponent(o.id));
 }
 function idz(k) { poz = (poz + k + lista.length) % lista.length; pokaz(); }
-function otworz(l, i) {
+// Otwarcie dopisuje wpis do historii, więc gest „wstecz” (i przycisk przeglądarki) zamyka powiększenie, a nie stronę.
+function otworz(l, i, bezHistorii) {
   lista = l; poz = i; ostatniFokus = document.activeElement;
+  if (!bezHistorii && lb.hidden) history.pushState({ lb: 1 }, '', location.pathname + location.search + '#obraz=' + encodeURIComponent(l[i].id));
   lb.hidden = false; document.documentElement.style.overflow = 'hidden';
   pokaz(); $('lb-zamknij').focus();
 }
-function zamknij() {
+function schowaj() {
+  if (lb.hidden) return;
   lb.hidden = true; document.documentElement.style.overflow = '';
-  history.replaceState(null, '', location.pathname + location.search);
   ostatniFokus?.focus?.();
 }
+function zamknij() {
+  if (history.state && history.state.lb) { history.back(); return; } // popstate schowa podgląd
+  schowaj();
+  history.replaceState(null, '', location.pathname + location.search);
+}
+addEventListener('popstate', () => { if (!/obraz=/.test(location.hash)) schowaj(); });
 $('lb-zamknij').addEventListener('click', zamknij);
 $('lb-reset').addEventListener('click', dopasuj);
 $('lb-poprz').addEventListener('click', () => idz(-1));
@@ -360,20 +389,21 @@ Aplikacje.przyciskWysylki($('lb-zapisz'), async () => {
   return { blob: new Blob([blob], { type: blob.type || 'image/jpeg' }), nazwa, meta: { tytul: o.tytul, opis: o.tytul } };
 }, {
   wyslij: 'Wyślij gotowy obraz',
-  wynik: (w) => { if (w === 'pobrano') toast('Pobrano obraz'); },
+  wynik: (w) => { const t = Aplikacje.komunikat(w, 'obraz'); if (t) toast(t); },
   blad: () => toast('Nie udało się wczytać obrazu. Bez internetu zapiszesz tylko obrazy, które już oglądałaś.'),
 });
 
 /* ---------- start ---------- */
+let dzien = null; // {o, etykieta}: kafel inspiracji dnia (albo wylosowanej)
 function ustawDzien(o, etykieta) {
-  $('dzien-img').src = o.miniatura_duza || o.miniatura;
-  $('dzien-img').alt = o.tytul;
-  $('dzien-tytul').textContent = etykieta;
-  $('dzien-nazwa').textContent = o.tytul;
-  $('dzien-meta').textContent = meta(o);
-  const otw = () => otworz([o], 0);
-  $('dzien-obraz').onclick = otw; $('dzien-otworz').onclick = otw;
+  dzien = { o, etykieta };
+  const stary = $('dzien');
+  if (stary) stary.replaceWith(kafelDnia());
 }
+$('pokaz-filtry').addEventListener('click', e => {
+  const p = $('filtry-panel'), ot = !p.classList.contains('otwarte');
+  p.classList.toggle('otwarte', ot); e.currentTarget.setAttribute('aria-expanded', String(ot));
+});
 
 try {
   DANE = await wczytajInspiracje('inspiracje.json');
@@ -406,7 +436,7 @@ try {
     const h = decodeURIComponent((location.hash.match(/obraz=([^&]+)/) || [])[1] || '');
     if (!h || (!lb.hidden && lista[poz]?.id === h)) return;
     const i = DANE.obrazy.findIndex(o => o.id === h);
-    if (i >= 0) otworz(DANE.obrazy, i);
+    if (i >= 0) otworz(DANE.obrazy, i, true);
   };
   zHasha();
   addEventListener('hashchange', zHasha);

@@ -15,16 +15,25 @@
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <style>
-/* układ tej strony; kolory i kroje wyłącznie z pracownia.css */
+/* układ tej strony; kolory i kroje wyłącznie z pracownia.css.
+   Dwa widoki na jednej stronie: lista lekcji (bez hasha) i lekcja (#lekcja-N) z własnym paskiem „‹ Lekcje”. */
+.pasek-akcje[hidden]{display:none}
+#tytul:focus{outline:none} /* fokus po otwarciu lekcji: dla czytnika ekranu, bez ramki */
 .postep{display:grid;gap:var(--o-4)}
 .postep .tasma{margin-top:14px}
 .postep .przyciski{margin:0}
 .lekcje{margin-top:var(--o-5)}
 .lekcje .kafel{grid-template-columns:56px 1fr;cursor:pointer;font:inherit;text-align:left;width:100%}
 .lekcje .kafel svg{max-height:84px}
-.lekcje .kafel .stan-lekcji{display:block;margin-top:var(--o-1);font-size:var(--t-xs);font-weight:700;color:var(--zielen)}
-.wstep{max-width:66ch}
-.kroki{display:grid;gap:var(--o-6) var(--o-5);grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:var(--o-5) 0 0;padding:0;list-style:none}
+.lekcje .kafel .znaczek{margin-top:var(--o-2)}
+.lekcja-gora{display:grid;gap:var(--o-5);align-items:start}
+@media (min-width:900px){.lekcja-gora{grid-template-columns:minmax(0,1fr) 300px}}
+.lekcja-nr{margin:0 0 var(--o-2)}
+@media (min-width:1000px){.lekcja-nr{display:none}} /* w szerokim pasku numer stoi obok tytułu */
+.lekcja-wstep{max-width:62ch;margin:0 0 var(--o-4);font-size:var(--t-l);line-height:1.45}
+.lekcja-gora h3{margin:var(--o-4) 0 var(--o-2)}
+.cwiczenie{font-size:var(--t-m);margin-top:0}
+.kroki{display:grid;gap:var(--o-6) var(--o-5);grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:var(--o-4) 0 0;padding:0;list-style:none}
 .krok{margin:0}
 .rys{background:#fff;border:1px solid var(--nitka);aspect-ratio:var(--ar,3/4);display:block}
 .rys svg{display:block;width:100%;height:100%}
@@ -34,65 +43,79 @@
 .atlas .rys{aspect-ratio:1/1}
 .atlas h3{margin:var(--o-3) 0 var(--o-1)}
 .atlas p{margin:0 0 var(--o-1);font-size:var(--t-s)}
-.cwiczenie{font-size:var(--t-m)}
-.arkusz{display:grid;gap:var(--o-5);align-items:start}
-@media (min-width:700px){.arkusz{grid-template-columns:200px minmax(0,1fr)}}
-.arkusz canvas{display:block;width:100%;max-width:200px;height:auto;background:#fff;border:1px solid var(--nitka)}
-.arkusz .przyciski{margin:var(--o-3) 0}
+.dodatek-opis{max-width:66ch}
+/* arkusz ćwiczeń: podgląd tego, co wysyła przycisk w pasku */
+.arkusz{display:grid;gap:var(--o-3);align-items:start}
+@media (min-width:600px) and (max-width:899px){.arkusz{grid-template-columns:180px minmax(0,1fr)}}
+.arkusz canvas{display:block;width:100%;max-width:220px;height:auto;background:#fff;border:1px solid var(--nitka)}
+.arkusz h3{margin:0 0 var(--o-2)}
+.arkusz .male{margin:var(--o-2) 0}
+.arkusz .przyciski{margin:var(--o-2) 0 0}
 .nawigacja{display:flex;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap;margin-top:var(--o-6)}
 .tabela-warstw td:first-child{width:3ch}
+/* przy otwartym potwierdzeniu pod rzędem czarny jest tylko przycisk czynności w potwierdzeniu */
+.przyciski:has(+ .potwierdz)>.btn:not(.alt):not(.cichy){background:transparent;color:var(--atrament)}
+/* „O tym narzędziu” (arkusz.js) przy widocznej notce ma [hidden], ale .btn go nadpisuje; do usunięcia, gdy pracownia.css dostanie .btn[hidden] */
+[data-pokaz-wstep][hidden]{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="pasek">
-    <a class="wroc" href="./">Pracownia</a>
-    <h1>Ilustracja modowa</h1>
-  </header>
-  <p class="wstep" data-wstep="ilustracja">Dziesięć lekcji krok po kroku: od proporcji sylwetki do gotowej ilustracji w Procreate. Do każdej lekcji jest ćwiczenie i arkusz PNG, na którym rysujesz.</p>
-
-  <div class="card postep">
-    <div>
-      <div class="male" id="stan">Zrobione 0 z 10.</div>
-      <div class="tasma" id="tasma" style="--wartosc:0;--dzialki:10" role="progressbar" aria-label="Zrobione lekcje" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
-        <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i></span>
-        <span class="tasma-szpilka" aria-hidden="true"></span>
-      </div>
+    <a class="wroc" id="wroc" href="./">Pracownia</a>
+    <h1 id="tytul" tabindex="-1">Ilustracja modowa</h1>
+    <p class="pasek-stan" id="pasek-stan"></p>
+    <div class="pasek-akcje" id="akcje" hidden>
+      <button class="btn mala" id="pobierz" type="button" data-wyslij>Wyślij arkusz PNG</button>
     </div>
-    <div class="przyciski"><button class="btn" id="dalej">Przejdź do następnej lekcji</button><button class="btn cichy" id="reset">Wyczyść postęp</button></div>
+  </header>
+  <p class="wstep" data-wstep="ilustracja" id="wstep">Dziesięć lekcji od proporcji sylwetki do gotowej ilustracji w Procreate. Każda ma ćwiczenie i arkusz PNG do rysowania.</p>
+
+  <div id="widok-lista">
+    <div class="card postep">
+      <div>
+        <div class="male" id="stan">Zrobione 0 z 10.</div>
+        <div class="tasma" id="tasma" style="--wartosc:0;--dzialki:10" role="progressbar" aria-label="Zrobione lekcje" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+          <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i></span>
+          <span class="tasma-szpilka" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="przyciski"><button class="btn" id="dalej" type="button">Przejdź do następnej lekcji</button><button class="btn cichy" id="reset" type="button">Wyczyść postęp</button></div>
+    </div>
+
+    <div class="kafle lekcje" id="lista" role="list"></div>
   </div>
 
-  <div class="kafle lekcje" id="lista" role="list"></div>
+  <section id="lekcja" aria-labelledby="tytul" hidden>
+    <div class="lekcja-gora">
+      <div>
+        <p class="male lekcja-nr" id="l-nr"></p>
+        <p class="lekcja-wstep" id="l-wstep"></p>
+        <h3>Ćwiczenie</h3>
+        <div class="uwaga cwiczenie" id="l-cwiczenie"></div>
+        <div class="przyciski"><button class="btn alt" id="zrobione" type="button" aria-pressed="false">Oznacz jako zrobioną</button></div>
+      </div>
+      <div class="card arkusz">
+        <canvas id="podglad" width="248" height="351" aria-label="Podgląd arkusza ćwiczeń"></canvas>
+        <div>
+          <h3>Arkusz ćwiczeń</h3>
+          <div class="seg" role="group" aria-label="Tło arkusza">
+            <button type="button" aria-pressed="true" data-tlo="biale">Białe tło</button><button type="button" aria-pressed="false" data-tlo="przezroczyste">Przezroczyste</button>
+          </div>
+          <p class="male" id="l-arkusz-opis">PNG A4, 2480 × 3508 px (300 dpi), z bladymi liniami pomocniczymi. Wyślesz go przyciskiem u góry. W Procreate wstaw go jako warstwę (Czynności, Dodaj, Wstaw plik) i rysuj na nowej warstwie nad nim.</p>
+          <div class="przyciski" data-aplikacje="procreate"></div>
+          <div class="przyciski ukryj" id="l-pliki" data-aplikacje="pliki"></div>
+        </div>
+      </div>
+    </div>
 
-  <section id="lekcja" aria-live="polite">
-    <h2 id="l-tytul" tabindex="-1">Lekcja</h2>
-    <p class="wstep" id="l-wstep"></p>
+    <h2>Krok po kroku</h2>
     <ol class="kroki" id="l-kroki"></ol>
     <div id="l-dodatki"></div>
 
-    <h3>Ćwiczenie</h3>
-    <div class="uwaga cwiczenie" id="l-cwiczenie"></div>
-
-    <div class="card arkusz">
-      <canvas id="podglad" width="248" height="351" aria-label="Podgląd arkusza ćwiczeń"></canvas>
-      <div>
-        <h3>Arkusz ćwiczeń</h3>
-        <p class="male" id="l-arkusz-opis">PNG A4, 2480 × 3508 px (300 dpi), z bladymi liniami pomocniczymi. W Procreate wstaw go jako warstwę: klucz (Czynności) › Dodaj › Wstaw plik, potem rysuj na nowej warstwie nad nim.</p>
-        <div class="seg" role="group" aria-label="Tło arkusza">
-          <button aria-pressed="true" data-tlo="biale">Białe tło</button><button aria-pressed="false" data-tlo="przezroczyste">Przezroczyste</button>
-        </div>
-        <div class="przyciski">
-          <button class="btn" id="pobierz">Pobierz arkusz PNG</button>
-          <button class="btn alt" id="zrobione" aria-pressed="false">Oznacz jako zrobioną</button>
-        </div>
-        <div class="przyciski" data-aplikacje="procreate"></div>
-        <div class="przyciski ukryj" id="l-pliki" data-aplikacje="pliki"></div>
-      </div>
-    </div>
-
     <div class="nawigacja">
-      <button class="btn cichy" id="poprzednia">Poprzednia lekcja</button>
-      <button class="btn cichy" id="nastepna">Następna lekcja</button>
+      <button class="btn alt" id="poprzednia" type="button">Poprzednia lekcja</button>
+      <button class="btn alt" id="nastepna" type="button">Następna lekcja</button>
     </div>
   </section>
 
@@ -115,8 +138,7 @@ let stan = { zrobione: {}, ostatnia: 0, tlo: 'biale' };
 try { stan = Object.assign(stan, JSON.parse(localStorage.getItem(KLUCZ) || '{}')); } catch (e) { /* pusto */ }
 const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(stan)); } catch (e) { /* tryb prywatny */ } };
 let biezaca = Math.min(Math.max(+stan.ostatnia || 0, 0), LEK.length - 1);
-const zHash = /^#lekcja-(\d+)$/.exec(location.hash);
-if (zHash) biezaca = Math.min(Math.max(+zHash[1] - 1, 0), LEK.length - 1);
+let zListy = false; // lekcję otwarto z listy na tej stronie: „‹ Lekcje” cofa historię zamiast dopisywać nowy wpis
 
 function toast(t) {
   const el = $('toast'); el.textContent = t; el.classList.add('on');
@@ -127,15 +149,15 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&
 function rysujListe() {
   $('lista').innerHTML = LEK.map((L, i) => {
     const z = !!stan.zrobione[L.id];
-    return `<button class="kafel" role="listitem" data-n="${i}" aria-pressed="${i === biezaca}">${R.svg(L, MINI[i], i === 8 ? 'mini-c' : 'mini')}` +
-      `<span><b>${i + 1}. ${esc(L.tytul)}</b><small>${esc(L.krotko)}</small>${z ? '<span class="stan-lekcji">Zrobiona</span>' : ''}</span></button>`;
+    return `<button class="kafel" type="button" role="listitem" data-n="${i}" aria-pressed="${i === biezaca}">${R.svg(L, MINI[i], i === 8 ? 'mini-c' : 'mini')}` +
+      `<span><b>${i + 1}. ${esc(L.tytul)}</b><small>${esc(L.krotko)}</small>${z ? '<span class="znaczek ok">zrobiona</span>' : ''}</span></button>`;
   }).join('');
-  $('lista').querySelectorAll('.kafel').forEach((b) => b.addEventListener('click', () => pokaz(+b.dataset.n, true)));
+  $('lista').querySelectorAll('.kafel').forEach((b) => b.addEventListener('click', () => otworzLekcje(+b.dataset.n)));
 }
 
 function dodatki(L) {
   if (L.id === 'faldy') {
-    return `<h3>Atlas: 7 typów fałd</h3><p class="male wstep">Podział za George'em B. Bridgmanem (siedem praw fałd, „The Seven Laws of Folds”). Polskie nazwy są robocze; po angielsku, w tej samej kolejności: pipe, zigzag, spiral, half-lock, diaper, drop, inert.</p>` +
+    return `<h3>Atlas: 7 typów fałd</h3><p class="male dodatek-opis">Podział za George'em B. Bridgmanem (siedem praw fałd, „The Seven Laws of Folds”). Polskie nazwy są robocze; po angielsku, w tej samej kolejności: pipe, zigzag, spiral, half-lock, diaper, drop, inert.</p>` +
       `<div class="atlas">${R.ATLAS.map((a) => `<div><div class="rys" role="img" aria-label="Fałdy ${esc(a.nazwa.toLowerCase())}">${R.svgAtlas(a)}</div><h3>${esc(a.nazwa)}</h3><p>${esc(a.skad)}</p><p class="male">Gdzie: ${esc(a.gdzie)}.</p></div>`).join('')}</div>`;
   }
   if (L.id === 'renderowanie') {
@@ -146,7 +168,7 @@ function dodatki(L) {
       `<tr><td>Tiul</td><td>słaby</td><td>brak</td><td>tiul.png, krycie warstwy 30–50%, pod spodem widać nogi</td></tr>` +
       `<tr><td>Skóra</td><td>mocny, ostre krawędzie</td><td>ostry, w kilku miejscach</td><td>skora.png, Mnożenie</td></tr>` +
       `<tr><td>Len</td><td>średni, łamane fałdy</td><td>brak</td><td>len.png, Mnożenie</td></tr></tbody></table>` +
-      `<div class="uwaga"><b>Ściąga z pakietu.</b> W aplikacji Pliki: Na moim iPadzie › Procreate › Pakiet › 10-tkaniny, plik sciaga-renderowanie-tkanin.pdf (5 kroków i wskazówki do każdej z 12 tkanin) oraz tekstury PNG. Opisy splotów i dzianin są w <a href="tkaniny.html">atlasie tkanin</a>.</div>`;
+      `<div class="uwaga"><b>Ściąga z pakietu.</b> W aplikacji Pliki, w folderze Procreate, Pakiet, 10-tkaniny: plik sciaga-renderowanie-tkanin.pdf (5 kroków i wskazówki do każdej z 12 tkanin) oraz tekstury PNG. Opisy splotów i dzianin są w <a href="tkaniny.html">atlasie tkanin</a>.</div>`;
   }
   if (L.id === 'warstwy') {
     return `<h3>Panel Warstwy od góry</h3><table class="tabela-warstw"><thead><tr><th></th><th>Warstwa</th><th>Tryb i ustawienia</th></tr></thead><tbody>` +
@@ -158,15 +180,15 @@ function dodatki(L) {
       `<tr><td>6</td><td>Szkic</td><td>krycie ok. 30%, potem ukryty</td></tr>` +
       `<tr><td>7</td><td>Sylwetka</td><td>krycie ok. 30%, zablokowana, potem ukryta</td></tr>` +
       `<tr><td>8</td><td>Tło</td><td>Normalny, na samym dole</td></tr></tbody></table>` +
-      `<p class="male wstep">Maska przycinająca działa tylko wtedy, gdy warstwy z maską leżą bezpośrednio nad warstwą Kolor.</p>`;
+      `<p class="male dodatek-opis">Maska przycinająca działa tylko wtedy, gdy warstwy z maską leżą bezpośrednio nad warstwą Kolor.</p>`;
   }
   return '';
 }
 
-function pokaz(n, przewin) {
+function pokaz(n) {
   biezaca = n; stan.ostatnia = n; zapisz();
   const L = LEK[n];
-  $('l-tytul').textContent = `Lekcja ${n + 1}. ${L.tytul}`;
+  $('l-nr').textContent = `Lekcja ${n + 1} z ${LEK.length}`;
   $('l-wstep').textContent = L.wstep;
   $('l-kroki').innerHTML = L.kroki.map((k, i) =>
     `<li class="krok"><div class="rys" style="--ar:${L.ar}" role="img" aria-label="Krok ${i + 1}: ${esc(k.t)}">${R.svg(L, i)}</div>` +
@@ -175,11 +197,45 @@ function pokaz(n, przewin) {
   $('l-cwiczenie').innerHTML = `<b>${esc(L.czas)}.</b> ${esc(L.cwiczenie)}`;
   $('l-pliki').classList.toggle('ukryj', L.id !== 'renderowanie');
   $('poprzednia').disabled = n === 0; $('nastepna').disabled = n === LEK.length - 1;
-  history.replaceState(null, '', '#lekcja-' + (n + 1));
   odswiezStan(); podglad();
   $('lista').querySelectorAll('.kafel').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.n === n)));
-  if (przewin) { $('lekcja').scrollIntoView({ block: 'start' }); $('l-tytul').focus({ preventScroll: true }); }
 }
+
+/* ---------- dwa widoki: lista i lekcja (adres #lekcja-N) ---------- */
+function widokListy() {
+  document.title = 'Ilustracja modowa';
+  $('wroc').textContent = 'Pracownia'; $('wroc').href = './';
+  $('tytul').textContent = 'Ilustracja modowa';
+  $('pasek-stan').textContent = '';
+  $('akcje').hidden = true; $('lekcja').hidden = true; $('widok-lista').hidden = false;
+  $('wstep').classList.remove('ukryj');
+  $('lista').querySelectorAll('.kafel').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.n === biezaca)));
+}
+function widokLekcji(n) {
+  pokaz(n);
+  const L = LEK[n];
+  document.title = L.tytul + ' — Ilustracja modowa';
+  $('wroc').textContent = 'Lekcje'; $('wroc').href = 'ilustracja.html';
+  $('tytul').textContent = L.tytul;
+  $('pasek-stan').textContent = `${n + 1} z ${LEK.length}`;
+  $('akcje').hidden = false; $('lekcja').hidden = false; $('widok-lista').hidden = true;
+  $('wstep').classList.add('ukryj');
+  scrollTo(0, 0);
+  $('tytul').focus({ preventScroll: true });
+}
+function trasa() {
+  const m = /^#lekcja-(\d+)$/.exec(location.hash);
+  if (m) widokLekcji(Math.min(Math.max(+m[1] - 1, 0), LEK.length - 1));
+  else widokListy();
+}
+function otworzLekcje(n) { zListy = true; location.hash = 'lekcja-' + (n + 1); }
+$('wroc').addEventListener('click', (e) => {
+  if ($('lekcja').hidden) return; // na liście to zwykły powrót do Pracowni
+  e.preventDefault();
+  if (zListy) history.back();
+  else { history.replaceState(null, '', location.pathname + location.search); trasa(); }
+});
+addEventListener('hashchange', trasa);
 
 function odswiezStan() {
   const ile = LEK.filter((L) => stan.zrobione[L.id]).length;
@@ -203,13 +259,14 @@ document.querySelectorAll('.seg [data-tlo]').forEach((b) => b.addEventListener('
 }));
 document.querySelectorAll('.seg [data-tlo]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.tlo === stan.tlo)));
 
-// arkusz udostępniania w tym samym dotknięciu co gotowy plik: najpierw „Przygotowuję…”, potem „Wyślij arkusz PNG”
+// arkusz udostępniania w tym samym dotknięciu co gotowy plik: najpierw „Przygotowuję…”, potem „Wyślij gotowy PNG”
 Aplikacje.przyciskWysylki($('pobierz'), async () => {
   const przezr = stan.tlo === 'przezroczyste';
-  return { blob: await R.arkuszPNG(biezaca, przezr), nazwa: R.nazwaArkusza(biezaca, przezr) };
+  return { blob: await R.arkuszPNG(biezaca, przezr), nazwa: R.nazwaArkusza(biezaca, przezr),
+    meta: { opis: LEK[biezaca].tytul, wznow: 'ilustracja.html#lekcja-' + (biezaca + 1) } };
 }, {
-  wyslij: 'Wyślij gotowy arkusz',
-  wynik: (w) => { if (w !== 'anulowano') toast(w === 'udostepniono' ? 'Wysłano arkusz PNG' : 'Pobrano arkusz PNG'); },
+  wyslij: 'Wyślij gotowy PNG',
+  wynik: (w) => { const t = Aplikacje.komunikat(w, 'arkusz PNG'); if (t) toast(t); },
   blad: () => toast('Nie udało się zrobić arkusza. Spróbuj jeszcze raz.'),
 });
 $('zrobione').addEventListener('click', () => {
@@ -218,13 +275,18 @@ $('zrobione').addEventListener('click', () => {
   zapisz(); rysujListe(); odswiezStan();
   toast(stan.zrobione[id] ? 'Lekcja zrobiona' : 'Cofnięto oznaczenie');
 });
-$('reset').addEventListener('click', () => { stan.zrobione = {}; zapisz(); rysujListe(); odswiezStan(); toast('Wyczyszczono postęp'); });
-$('dalej').addEventListener('click', () => { const n = LEK.findIndex((L) => !stan.zrobione[L.id]); if (n >= 0) pokaz(n, true); });
-$('poprzednia').addEventListener('click', () => { if (biezaca > 0) pokaz(biezaca - 1, true); });
-$('nastepna').addEventListener('click', () => { if (biezaca < LEK.length - 1) pokaz(biezaca + 1, true); });
+$('reset').addEventListener('click', async (e) => {
+  const ile = Object.keys(stan.zrobione).length;
+  if (ile && !await Arkusz.potwierdz(e.currentTarget, { pytanie: `Wyczyścić postęp? Zrobione lekcje (${ile}) znikną z tego iPada.`, tak: 'Wyczyść postęp' })) return;
+  stan.zrobione = {}; zapisz(); rysujListe(); odswiezStan(); toast('Wyczyszczono postęp');
+});
+$('dalej').addEventListener('click', () => { const n = LEK.findIndex((L) => !stan.zrobione[L.id]); if (n >= 0) otworzLekcje(n); });
+$('poprzednia').addEventListener('click', () => { if (biezaca > 0) location.replace('#lekcja-' + biezaca); });
+$('nastepna').addEventListener('click', () => { if (biezaca < LEK.length - 1) location.replace('#lekcja-' + (biezaca + 2)); });
 
 rysujListe();
-pokaz(biezaca, false);
+odswiezStan();
+trasa();
 if (document.fonts) document.fonts.ready.then(podglad);
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>

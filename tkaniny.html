@@ -15,82 +15,92 @@
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <style>
-/* Próbki tkanin i schematy splotów to podglądy, więc leżą na białym tle (DESIGN.md). */
+/* Próbki tkanin i schematy splotów to podglądy, więc leżą na białym tle (DESIGN.md).
+   Wewnątrz białych ramek kolory z jasnego motywu także nocą: --opis (#5B5B5B), --nic (#141414). */
 .filtry{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin:0 0 var(--o-3)}
 .filtry .szukaj{grid-column:1/-1}
 .wiersz{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:center;justify-content:space-between;margin:0 0 var(--o-5)}
 .siatka{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.tk{display:grid;grid-template-rows:auto 1fr;background:var(--biel);border:1px solid var(--nitka);border-radius:var(--r-m);overflow:hidden;color:inherit;text-decoration:none;
-  transition:border-color var(--ruch-szybki) var(--krzywa),box-shadow var(--ruch) var(--krzywa),transform var(--ruch-szybki) var(--krzywa)}
-.tk:hover{border-color:var(--nitka-mocna);box-shadow:var(--cien-2)}
-.tk:active{transform:scale(.985)}
-.tk:focus-visible{border-radius:var(--r-m)}
+.tk{display:grid;grid-template-rows:auto 1fr;background:var(--biel);border:1px solid var(--nitka);overflow:hidden;color:inherit;text-decoration:none}
+.tk:active{background:var(--tiul)}
 .tk .gora{display:grid;grid-template-columns:1fr 64px;height:96px;border-bottom:1px solid var(--nitka)}
 .tk .gora .schemat{background:#fff;display:grid;place-items:center;border-left:1px solid var(--nitka)}
 .tk .gora .schemat svg{width:52px;height:52px}
 .tk .opis{padding:var(--o-3) var(--o-4) var(--o-4);display:grid;gap:4px;align-content:start}
-.tk b{font:500 var(--t-m)/1.2 var(--bezszeryf)}
+.tk b{font:700 var(--t-m)/1.2 var(--bezszeryf)}
 .tk small{color:var(--atrament-2);font-size:var(--t-xs);line-height:1.35}
 .probka{background-color:#ddd;background-size:160px 160px;background-repeat:repeat}
 .probka.mnoz{background-blend-mode:multiply}
 .probka.ekran{background-blend-mode:screen}
+/* trudność: trzy kwadratowe znaczniki */
 .trud{display:inline-flex;gap:3px;align-items:center;vertical-align:-1px}
-.trud i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--atrament-2)}
+.trud i{width:10px;height:10px;border:1.5px solid var(--atrament-2)}
 .trud i.on{background:var(--atrament-2)}
 .skala{display:inline-flex;gap:3px;vertical-align:middle;margin-right:var(--o-2)}
-.skala i{width:16px;height:7px;border-radius:2px;background:var(--nitka)}
+.skala i{width:16px;height:8px;border:1px solid var(--atrament-2)}
 .skala i.on{background:var(--atrament-2)}
 .karta{display:grid;gap:var(--o-5)}
 @media (min-width:900px){.karta{grid-template-columns:330px 1fr;align-items:start}}
 .karta h2{margin-top:0}
 .nazwy{color:var(--atrament-2);font-size:var(--t-s);margin:calc(-1 * var(--o-2)) 0 var(--o-4)}
-.duza{height:200px;border-radius:var(--r-m);border:1px solid var(--nitka)}
-.rys{background:#fff;border:1px solid var(--nitka);border-radius:var(--r-m);padding:var(--o-4);margin:var(--o-4) 0 0}
+.duza{height:200px;border:1px solid var(--nitka)}
+.rys{--opis:#5B5B5B;--nic:#141414;background:#fff;color:var(--nic);border:1px solid var(--nitka);padding:var(--o-4);margin:var(--o-4) 0 0}
 .rys svg{display:block;width:100%;max-width:220px;height:auto;margin:0 auto}
-.rys p{margin:var(--o-3) 0 0;font-size:var(--t-xs);color:#74495E}
-.legenda{display:flex;flex-wrap:wrap;gap:var(--o-2) var(--o-4);margin-top:var(--o-2);font-size:var(--t-xs);color:#74495E}
+.rys p{margin:var(--o-3) 0 0;font-size:var(--t-xs);color:var(--opis)}
+.rys p b{font-weight:700;color:var(--nic)}
+.legenda{display:flex;flex-wrap:wrap;gap:var(--o-2) var(--o-4);margin-top:var(--o-2);font-size:var(--t-xs);color:var(--opis)}
 .legenda span{display:inline-flex;align-items:center;gap:6px}
-.legenda i{width:18px;height:8px;border-radius:2px;display:inline-block}
+.legenda i{width:18px;height:8px;display:inline-block}
 dl.fakty{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:var(--o-2) var(--o-4);margin:0}
 dl.fakty dt{color:var(--atrament-2);font-size:var(--t-s);padding-top:2px}
 dl.fakty dd{margin:0}
 .sekcja{margin-top:var(--o-5)}
 .sekcja h3{margin-top:0}
 .pasek-nawig{display:flex;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap;margin-top:var(--o-6)}
+.opis-zakladki{max-width:66ch;font-size:var(--t-m);line-height:1.45;margin:0 0 var(--o-5)}
 .sploty{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .splot{display:grid;grid-template-columns:96px 1fr;gap:var(--o-4);align-items:start}
-.splot .s{background:#fff;border:1px solid var(--nitka);border-radius:var(--r-s);padding:6px}
+.splot .s{background:#fff;border:1px solid var(--nitka);padding:6px}
 .splot .s svg{display:block;width:100%;height:auto}
-.splot b{display:block;font:500 var(--t-m)/1.25 var(--bezszeryf);margin-bottom:4px}
+.splot b{display:block;font:700 var(--t-m)/1.25 var(--bezszeryf);margin-bottom:4px}
 .splot p{font-size:var(--t-s);color:var(--atrament-2);margin:0}
+/* przykłady tkanin przy splocie: osobne cele 44 px zamiast linków w zdaniu */
+.splot .lista-linkow{display:flex;flex-wrap:wrap;column-gap:var(--o-3);margin-top:var(--o-1);font-size:var(--t-s)}
+.splot .lista-linkow a{min-width:var(--dotyk)}
+@media (hover:hover){
+  .tk:hover{border-color:var(--nitka-mocna)}
+}
 
-/* ---- wersja do druku (?druk) — PDF A4 ---- */
+/* ---- wersja do druku (?druk) — PDF A4; kolory z jasnego motywu, bo to papier ---- */
 @page{size:A4;margin:11mm 11mm 12mm}
-body.druk{background:#fff;background-image:none;color:#2B0D1E}
+body.druk{background:#fff;background-image:none;color:#141414}
 body.druk .wrap{max-width:none;padding:0}
 .d-okladka{min-height:265mm;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:16mm;break-after:page}
 .d-okladka h1{font-size:46pt;margin:0 0 6mm}
-.d-okladka p{max-width:125mm;color:#74495E;font-size:12pt}
+.d-okladka p{max-width:125mm;color:#5B5B5B;font-size:12pt}
 .d-sploty{break-after:page}
 .d-sploty h2{font-size:20pt;margin:0 0 5mm}
 .d-sploty .sploty{grid-template-columns:1fr 1fr 1fr;gap:3.5mm 6mm}
 .d-sploty .splot{grid-template-columns:17mm 1fr;gap:3mm;break-inside:avoid}
 .d-sploty .splot b{font-size:10pt;margin-bottom:1mm}
 .d-sploty .splot p{font-size:7.8pt;line-height:1.3}
-.d-grupa{font:italic 400 18pt/1.1 var(--szeryf);margin:0 0 3mm;break-after:avoid}
-.d-wpis{display:flex;gap:4mm;padding:2.6mm 0;border-top:1px solid #ECC9D6;break-inside:avoid;page-break-inside:avoid}
+.d-sploty .d-objasnienie{font-size:8.6pt;color:#5B5B5B;margin-top:5mm}
+.d-grupa{font:800 18pt/1.1 var(--szeryf);margin:0 0 3mm;break-after:avoid}
+.d-wpis{display:flex;gap:4mm;padding:2.6mm 0;border-top:1px solid #FFB0D3;break-inside:avoid;page-break-inside:avoid}
 .d-wpis>div:first-child{flex:0 0 27mm}.d-wpis>div:last-child{flex:1;min-width:0}
-.d-wpis .probka{height:15mm;border-radius:2mm;border:1px solid #ECC9D6;background-size:80px 80px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.d-wpis .s{margin-top:1.5mm;border:1px solid #ECC9D6;border-radius:2mm;background:#fff;padding:1mm}
+.d-wpis .probka{height:15mm;border:1px solid #FFB0D3;background-size:80px 80px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.d-wpis .s{margin-top:1.5mm;border:1px solid #FFB0D3;background:#fff;padding:1mm}
 .d-wpis .s svg{display:block;width:100%;height:auto}
-.d-wpis h3{font:400 13pt/1.1 var(--szeryf);margin:0}
-.d-wpis .nazwy{font-size:8pt;margin:.6mm 0 1.4mm;color:#74495E}
+.d-wpis h3{font:800 13pt/1.1 var(--szeryf);margin:0}
+.d-wpis .nazwy{font-size:8pt;margin:.6mm 0 1.4mm;color:#5B5B5B}
 .d-wpis dl{display:grid;grid-template-columns:23mm 1fr 23mm 1fr;gap:.6mm 2.5mm;margin:0;font-size:8pt;line-height:1.3}
-.d-wpis dt{color:#74495E}
+.d-wpis dt{color:#5B5B5B}
 .d-wpis dd{margin:0}
 .d-wpis dd.szer{grid-column:span 3}
 .d-sekcja{break-before:page}
 .d-sekcja:first-of-type{break-before:auto}
+/* „O tym narzędziu” (arkusz.js) przy widocznej notce ma [hidden], ale .btn go nadpisuje; do usunięcia, gdy pracownia.css dostanie .btn[hidden] */
+[data-pokaz-wstep][hidden]{display:none}
 </style>
 </head>
 <body>
@@ -99,7 +109,7 @@ body.druk .wrap{max-width:none;padding:0}
   <a class="wroc" href="./">Pracownia</a>
   <h1>Tkaniny</h1>
 </header>
-<p class="wstep" data-wstep="tkaniny">Atlas tkanin i dzianin do projektowania i szycia: skład, splot, gramatura, jak się układa, czym szyć i jak prać. Filtruj po włóknie, splocie, zastosowaniu i trudności.</p>
+<p class="wstep" data-wstep="tkaniny">Atlas tkanin i dzianin: skład, splot, gramatura, jak się układa, czym szyć i jak prać. Filtruj po włóknie, splocie i trudności.</p>
 
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-tab="tkaniny">Tkaniny</button>
@@ -161,7 +171,8 @@ const SPLOTY = {
 const SPLOT_GR = {plocienne: 'Płócienne', skosne: 'Skośne', atlasowe: 'Atłasowe i satynowe', wlosowe: 'Runowe (sztruks, welwet, aksamit)', zakard: 'Żakardowe', dzianiny: 'Dzianiny', inne: 'Inne (siatka, skóra, włóknina)'};
 
 /* ---------- schematy splotów (SVG, 96×96) ---------- */
-const KO = {o: '#B0125B', w: '#D9A3B8', c: '#2B0D1E', d: '#74495E', t: '#F6D9E3'};
+// rysunek na białym: kolory tokenów z jasnego motywu (--fuksja = osnowa, jasny róż = wątek, --atrament, --atrament-2, --tiul)
+const KO = {o: '#D6006E', w: '#FFB0D3', c: '#141414', d: '#5B5B5B', t: '#FFE1EF'};
 const KS = {o: '#8c8c8c', w: '#c4c4c4', c: '#888', d: '#aaa', t: '#e6e6e6'};
 function los(z) { let s = z; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 function macierz(k) {
@@ -281,7 +292,11 @@ function wyniki() {
   const L = filtruj(), box = document.getElementById('wyniki');
   const ileEl = document.getElementById('ile'); if (!ileEl || !box) return; // widok listy zastąpiony szczegółem tkaniny
   ileEl.textContent = L.length === DANE.length ? `${L.length} tkanin i dzianin` : `${L.length} z ${DANE.length}`;
-  if (!L.length) { box.innerHTML = '<div class="pusto"><strong>Nic nie pasuje</strong>Zmień słowo albo wyczyść jeden z filtrów.</div>'; return; }
+  if (!L.length) {
+    box.innerHTML = '<div class="pusto"><strong>Nic nie pasuje</strong>Zmień słowo albo pokaż całą listę.<button class="btn alt mala" type="button" id="wszystko">Pokaż wszystko</button></div>';
+    document.getElementById('wszystko').addEventListener('click', () => { F = {q: '', wl: '', sp: '', za: '', tr: ''}; lista(); document.getElementById('q').focus(); });
+    return;
+  }
   let h = '';
   for (const [g, n] of Object.entries(GRUPY)) { const G = L.filter(t => t.grupa === g); if (G.length) h += `<h2>${n}</h2><div class="siatka">${G.map(karta).join('')}</div>`; }
   box.innerHTML = h;
@@ -293,7 +308,7 @@ function szczegol(t) {
   document.getElementById('widok').innerHTML = `<p><a class="wroc" href="#">Wszystkie tkaniny</a></p>
   <div class="karta">
    <div>${probka(t, 'duza')}
-    <div class="rys">${splotSVG(t.splot)}<p><b style="font-weight:500;color:#2B0D1E">${esc(splotNazwa(t.splot))}.</b> ${esc((SPLOTY[t.splot] || [, , ''])[2])}</p>${legendaSplotu(t.splot)}</div>
+    <div class="rys">${splotSVG(t.splot)}<p><b>${esc(splotNazwa(t.splot))}.</b> ${esc((SPLOTY[t.splot] || [, , ''])[2])}</p>${legendaSplotu(t.splot)}</div>
    </div>
    <div>
     <h2>${esc(t.pl)}</h2>
@@ -323,11 +338,11 @@ function szczegol(t) {
 
 function sploty() {
   const uzyte = new Set(DANE.map(t => t.splot));
-  let h = '<p class="lead" style="font-size:var(--t-m)">Schematy powiększonej struktury. W tkaninie osnowa biegnie wzdłuż belki (równolegle do krajki, czyli brzegu fabrycznego), a wątek w poprzek. Dzianina jest zbudowana z oczek, dlatego się rozciąga.</p>';
+  let h = '<p class="opis-zakladki">Schematy powiększonej struktury. W tkaninie osnowa biegnie wzdłuż belki (równolegle do krajki, czyli brzegu fabrycznego), a wątek w poprzek. Dzianina jest zbudowana z oczek, dlatego się rozciąga.</p>';
   for (const [g, n] of Object.entries(SPLOT_GR)) {
     const K = Object.keys(SPLOTY).filter(k => SPLOTY[k][1] === g && (uzyte.has(k) || ['rips', 'jodelka'].includes(k)));
     if (!K.length) continue;
-    h += `<h2>${n}</h2><div class="sploty">` + K.map(k => `<div class="splot"><div class="s">${splotSVG(k)}</div><div><b>${esc(SPLOTY[k][0])}</b><p>${esc(SPLOTY[k][2])}</p>${uzyte.has(k) ? `<p>Np. ${DANE.filter(t => t.splot === k).slice(0, 4).map(t => `<a href="#${t.id}">${esc(t.pl.toLowerCase())}</a>`).join(', ')}.</p>` : ''}</div></div>`).join('') + '</div>';
+    h += `<h2>${n}</h2><div class="sploty">` + K.map(k => `<div class="splot"><div class="s">${splotSVG(k)}</div><div><b>${esc(SPLOTY[k][0])}</b><p>${esc(SPLOTY[k][2])}</p>${uzyte.has(k) ? `<ul class="lista-linkow" aria-label="Przykłady">${DANE.filter(t => t.splot === k).slice(0, 4).map(t => `<li><a href="#${t.id}">${esc(t.pl.toLowerCase())}</a></li>`).join('')}</ul>` : ''}</div></div>`).join('') + '</div>';
   }
   document.getElementById('widok').innerHTML = h;
 }
@@ -349,7 +364,7 @@ function druk() {
   const uzyte = Object.keys(SPLOTY).filter(k => DANE.some(t => t.splot === k));
   let h = `<section class="d-okladka"><h1>Tkaniny — ściąga</h1><p>${DANE.length} tkanin i dzianin: nazwy po polsku, angielsku i francusku, skład, splot, gramatura, układanie się, igła, ścieg i pielęgnacja. Gramatura i szerokość belki to typowe zakresy; zawsze sprawdź metkę. Igła, ścieg i pielęgnacja to wskazówki: zrób próbę na ścinku.</p></section>
    <section class="d-sploty"><h2>Sploty i dzianiny</h2><div class="sploty">${uzyte.map(k => `<div class="splot"><div class="s">${splotSVG(k)}</div><div><b>${esc(SPLOTY[k][0])}</b><p>${esc(SPLOTY[k][2])}</p></div></div>`).join('')}</div>
-   <p style="font-size:8.6pt;color:#74495E;margin-top:5mm">Na schematach tkanin fuksja to osnowa (wzdłuż belki), jasny róż to wątek (w poprzek). Skale: układanie się od 1 (sztywna) do 5 (bardzo lejąca); połysk od 1 (mat) do 5 (lustrzany); rozciągliwość od 0 (brak) do 3 (duża).</p></section>`;
+   <p class="d-objasnienie">Na schematach tkanin fuksja to osnowa (wzdłuż belki), jasny róż to wątek (w poprzek). Skale: układanie się od 1 (sztywna) do 5 (bardzo lejąca); połysk od 1 (mat) do 5 (lustrzany); rozciągliwość od 0 (brak) do 3 (duża).</p></section>`;
   for (const [g, n] of Object.entries(GRUPY)) {
     const G = DANE.filter(t => t.grupa === g); if (!G.length) continue;
     h += `<section class="d-sekcja"><h2 class="d-grupa">${n}</h2>` + G.map(t => `<article class="d-wpis"><div>${probka(t)}<div class="s">${splotSVG(t.splot)}</div></div><div>

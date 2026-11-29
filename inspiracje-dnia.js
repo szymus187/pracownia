@@ -48,18 +48,16 @@ export async function inspiracjaDnia(data = new Date(), adres = ADRES_DANYCH) {
   return wybierzNaDzien(dane.obrazy, data);
 }
 
-// Styl karty w duchu paska „Plan na 30 dni” ze strony startowej (.plan):
-// Bodoni kursywa w tytule, drobny podpis w --atrament-2, obraz na białym tle. Tylko tokeny z pracownia.css.
+// Styl karty: etykieta Condensed 700, drobny podpis w --atrament-2, obraz na białym tle w różowej ramce.
+// Tylko tokeny z pracownia.css; hover wyłącznie tam, gdzie jest mysz.
 const STYL = `
 .insp-dnia{display:grid;grid-template-columns:auto 1fr;gap:var(--o-4) var(--o-5);align-items:center;margin:var(--o-4) 0 0;padding:var(--o-3) 0;
-  color:inherit;text-decoration:none;border-radius:var(--r-m)}
-.insp-dnia img{display:block;width:88px;height:110px;object-fit:contain;background:#fff;border:1px solid var(--nitka);border-radius:var(--r-s);
-  transition:border-color var(--ruch-szybki) var(--krzywa)}
-.insp-dnia:hover img{border-color:var(--fuksja)}
-.insp-dnia b{display:block;font:italic 400 var(--t-xl)/1.1 var(--szeryf)}
+  color:inherit;text-decoration:none}
+.insp-dnia img{display:block;width:88px;height:110px;object-fit:contain;background:#fff;border:1px solid var(--nitka)}
+.insp-dnia b{display:block;font:700 var(--t-xl)/1.1 var(--waski)}
 .insp-dnia span span{display:block;margin-top:4px;font-size:var(--t-s);line-height:1.4}
 .insp-dnia small{display:block;font-size:var(--t-s);color:var(--atrament-2);margin-top:2px}
-.insp-dnia:focus-visible{border-radius:var(--r-m)}`;
+@media (hover:hover){.insp-dnia:hover img{border-color:var(--fuksja)}}`;
 function dodajStyl() {
   if (document.getElementById('insp-dnia-styl')) return;
   const st = document.createElement('style'); st.id = 'insp-dnia-styl'; st.textContent = STYL;
