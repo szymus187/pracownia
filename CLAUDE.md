@@ -34,11 +34,12 @@ Also:
 - Touch targets are at least 44 px (buttons 48 px).
 - Canvases and previews stay white (`#fff`) in dark mode.
 - Pink text under 24 px uses `--fuksja`, never `#FF2E93`.
+- The accent is per device: pink or tiffany (`DESIGN.md`, „Kolor aplikacji”). Never hard-code `#FF2E93`, `#D6006E`, `#FFE1EF` and friends: CSS uses the tokens (`var(--plotno-…)` on white previews), canvases call `Kolor.plotno()` at draw time.
 - The start screen rules are in `DESIGN.md` („Ekran startowy”): without scrolling, in both orientations and at 1024 × 768, the daily challenge, search, „Wróć do pracy”, the four pinned rows and at least four list rows are visible; every row value comes from real data or is a drawing, never an example number. Check with `../pracownia-plany/uklad-dowody/B8/test_b8.py` after any change.
 
 ## Adding a page or a tool
 
-1. **Template.** Copy the page template from `DESIGN.md`: charset, CSP, viewport, title, icon, manifest, apple-touch-icon, both `theme-color` metas, `pracownia.css`, the 56 px tool bar `header.pasek` (`a.wroc`, `h1` equal to the start-screen row name, optional `.pasek-stan` and `.pasek-akcje` with the export), the first-run note `p.wstep[data-wstep="<file name>"]`, `<script src="arkusz.js">` and the two SW lines. Confirmations go through `Arkusz.potwierdz` / `Arkusz.zapytaj`, never `confirm()`, `prompt()` or `alert()`. Every `:hover` rule sits inside `@media (hover:hover)`; no text under 14 px.
+1. **Template.** Copy the page template from `DESIGN.md`: charset, CSP, viewport, title, icon, manifest, apple-touch-icon, both `theme-color` metas, `pracownia.css` followed by `<script src="kolor.js">` in `<head>`, the 56 px tool bar `header.pasek` (`a.wroc`, `h1` equal to the start-screen row name, optional `.pasek-stan` and `.pasek-akcje` with the export), the first-run note `p.wstep[data-wstep="<file name>"]`, `<script src="arkusz.js">` and the two SW lines. Confirmations go through `Arkusz.potwierdz` / `Arkusz.zapytaj`, never `confirm()`, `prompt()` or `alert()`. Every `:hover` rule sits inside `@media (hover:hover)`; no text under 14 px.
 2. **Exports.** Send every file through `Aplikacje.wyslijPlik(blob, name, {wznow, opis, tagi})`. That gives Teczka (history) and points for free.
    - Build the blob before the tap: either prepare it in advance or use `Aplikacje.przyciskWysylki` („Przygotowuję…”, then „Wyślij gotowy …”). Rules are in `ARCHITEKTURA.md` §7.
    - Label: „Wyślij <what>” with `data-wyslij` (`Aplikacje.etykiety()` turns it into „Pobierz …” where there is no share sheet); toast `Aplikacje.komunikat(wynik, 'PNG')`. „Zapisz” only for saving inside Pracownia. Verb table in `DESIGN.md`, „Teksty”.

@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
 <style>
 /* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
 #kolRamka:has(> canvas[hidden]){display:none!important}
@@ -623,9 +624,9 @@
   }
   // rysuje planszę W × H; obrazy: id → źródło do drawImage
   function rysujPlansze(ctx, W, H, obrazy) {
-    const u = W / 1400, m = 56 * u;
+    const u = W / 1400, m = 56 * u, tusz = Kolor.plotno().linia;   // tusz: kolor Pracowni na białej planszy (kolor.js)
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
-    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = '#FF2E93';
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = tusz;
     ctx.font = `800 ${60 * u}px ${SZ}`; ctx.fillText(przytnij(ctx, C.nazwa || 'Kolekcja', W * 0.6), m, m + 40 * u);
     ctx.font = `400 ${17 * u}px ${BZ}`; ctx.fillStyle = '#5B5B5B';
     const pod = [C.sezon, C.temat].filter(Boolean).join('. ');
@@ -641,7 +642,7 @@
     if (!n) { ctx.font = `800 ${36 * u}px ${SZ}`; ctx.fillStyle = '#5B5B5B'; ctx.textAlign = 'center'; ctx.fillText('Dodaj looki, żeby zobaczyć lineup', W / 2, H / 2); return; }
     const kol = (W - 2 * m) / n, bw = kol * 0.88, bh = podloga - gora;
     // wybieg: linia podłogi
-    ctx.strokeStyle = '#FF2E93'; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.moveTo(m, podloga + 8 * u); ctx.lineTo(W - m, podloga + 8 * u); ctx.stroke();
+    ctx.strokeStyle = tusz; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.moveTo(m, podloga + 8 * u); ctx.lineTo(W - m, podloga + 8 * u); ctx.stroke();
     C.looki.forEach((l, i) => {
       const cx = m + kol * (i + 0.5);
       const o = l.szkic && obrazy.get(l.szkic);
@@ -649,7 +650,7 @@
         const sw = o.width || o.naturalWidth, sh = o.height || o.naturalHeight, s = Math.min(bw / sw, bh / sh);
         ctx.drawImage(o, cx - sw * s / 2, podloga - sh * s, sw * s, sh * s);
       } else {
-        ctx.setLineDash([6 * u, 5 * u]); ctx.strokeStyle = '#FF2E93'; ctx.lineWidth = 1.2 * u;
+        ctx.setLineDash([6 * u, 5 * u]); ctx.strokeStyle = tusz; ctx.lineWidth = 1.2 * u;
         const pw = Math.min(bw, bh * 0.34); ctx.strokeRect(cx - pw / 2, gora + bh * 0.1, pw, bh * 0.9); ctx.setLineDash([]);
         ctx.font = `400 ${13 * u}px ${BZ}`; ctx.fillStyle = '#5B5B5B'; ctx.textAlign = 'center'; ctx.fillText('bez szkicu', cx, gora + bh * 0.55);
       }

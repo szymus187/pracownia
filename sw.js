@@ -1,5 +1,5 @@
 // Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
-const WERSJA = 'pracownia-v33';
+const WERSJA = 'pracownia-v34';
 const OBRAZY = 'pracownia-inspiracje-obrazy'; // bez wersji: przeżywa podbicie WERSJA
 const OBRAZY_LIMIT = 450;
 const PAKIET = 'pracownia-pakiet'; // pliki z pakiet/ (ok. 100 MB): bez wersji, tylko to, co pobrano, jedna kopia na ścieżkę
@@ -13,18 +13,19 @@ const PLIKI = [
   "pomiary.html", "portfolio.html", "przeliczniki.html", "rysunek-techniczny.html", "skan.html", "slownik.html",
   "szwy.html", "teczka.html", "tkaniny.html", "uklad.html", "wycena.html", "wykroje-a4.html", "wyzwanie.html",
   // styl i manifest
-  "manifest.webmanifest", "pracownia.css",
+  "manifest-tiffany.webmanifest", "manifest.webmanifest", "pracownia.css",
   // skrypty
   "aplikacje.js", "arkusz.js", "diagnostyka.js", "formy-fs.js", "ilustracja-rysunki.js", "inspiracje-dnia.js",
-  "kalendarz.js", "kolory-nazwy.js", "kopia.js", "narzedzia-kalk.js", "narzedzia-kol.js", "narzedzia-paleta.js",
-  "narzedzia-rozm.js", "narzedzia-wspolne.js", "narzedzia-wzor.js", "nowosci.js", "ostatnie.js", "pakiet.js",
-  "pomiary-store.js", "postepy.js", "przeliczniki-dane.js", "psd.js", "rysunek-techniczny-czesci.js", "skan.js",
-  "stan.js", "swatches.js", "uklad.js", "wklej.js", "wyzwanie-dnia.js",
+  "kalendarz.js", "kolor.js", "kolory-nazwy.js", "kopia.js", "narzedzia-kalk.js", "narzedzia-kol.js",
+  "narzedzia-paleta.js", "narzedzia-rozm.js", "narzedzia-wspolne.js", "narzedzia-wzor.js", "nowosci.js", "ostatnie.js",
+  "pakiet.js", "pomiary-store.js", "postepy.js", "przeliczniki-dane.js", "psd.js", "rysunek-techniczny-czesci.js",
+  "skan.js", "stan.js", "swatches.js", "uklad.js", "wklej.js", "wyzwanie-dnia.js",
   // dane
   "inspiracje.json", "nowosci.json", "szwy.json", "tkaniny.json",
   // ikony
-  "ikony/favicon-32.png", "ikony/ikona-180.png", "ikony/ikona-192.png", "ikony/ikona-512.png",
-  "ikony/ikona-maska-512.png",
+  "ikony/favicon-32-tiffany.png", "ikony/favicon-32.png", "ikony/ikona-180-tiffany.png", "ikony/ikona-180.png",
+  "ikony/ikona-192-tiffany.png", "ikony/ikona-192.png", "ikony/ikona-512-tiffany.png", "ikony/ikona-512.png",
+  "ikony/ikona-maska-512-tiffany.png", "ikony/ikona-maska-512.png",
   // fonty (Bodoni Moda i Jost: tylko do eksportu PNG na canvas, nie do interfejsu)
   "fonty/bodoni-moda-latin-ext-opsz-italic.woff2", "fonty/bodoni-moda-latin-ext-opsz-normal.woff2",
   "fonty/bodoni-moda-latin-opsz-italic.woff2", "fonty/bodoni-moda-latin-opsz-normal.woff2",

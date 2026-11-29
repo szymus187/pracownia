@@ -15,6 +15,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
 <style>
 /* Tylko układ Kolorów. Kolory, kroje i komponenty: pracownia.css (DESIGN.md). */
 
@@ -367,7 +368,8 @@ const HARMONIE = [
 const LS_PALETY = 'pracownia-kolory-palety', LS_STAN = 'pracownia-kolory-stan';
 const czytaj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 const pisz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const STAN_DOM = {baza:'#D01F7A', harm:'tri', paleta:'pastele', dol:'spodnica', role:0, skora:'#E0A37F', tlo:0, tekst:-1};
+// pierwszy kolor bazowy to kolor Pracowni na tym iPadzie: fuksja albo akwamaryna (tiffany)
+const STAN_DOM = {baza: window.Kolor && Kolor.nazwa() === 'tiffany' ? '#81D8D0' : '#D01F7A', harm:'tri', paleta:'pastele', dol:'spodnica', role:0, skora:'#E0A37F', tlo:0, tekst:-1};
 // zły kolor albo nieznana harmonia w zapisie nie wywraca strony: pola sprawdzone, zły zapis zostaje pod „…-uszkodzone”
 const stan = Stan.czytaj(LS_STAN, STAN_DOM, (v, d) => {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
@@ -669,10 +671,10 @@ function zaladujFonty(){
     .map(([r, p]) => { const f = new FontFace(r, `url(fonty/${p}.woff2)`, {weight: '100 900'}); document.fonts.add(f); return f.load().catch(() => {}); })) : Promise.resolve();
   return fontyPng;
 }
-// arkusz: biały papier z siatką różowych kropek
+// arkusz: biały papier z siatką kropek w kolorze Pracowni (Kolor.plotno(), kolor.js)
 function papier(x, W, H, krok){
   x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
-  x.fillStyle = 'rgba(255,46,147,.35)';
+  x.fillStyle = Kolor.rgba(Kolor.plotno().linia, .35);
   for (let yy = krok / 2; yy < H; yy += krok) for (let xx = krok / 2; xx < W; xx += krok) x.fillRect(xx - 1.5, yy - 1.5, 3, 3);
 }
 async function kartaPng(nazwa, kolory, harm){
@@ -682,25 +684,26 @@ async function kartaPng(nazwa, kolory, harm){
   const W = 1600, pad = 90, gap = 24, top = 250, cw = (W - pad * 2 - gap * (kol - 1)) / kol, chh = 360, H = top + rz * (chh + 130) + (rz - 1) * gap + 90;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   papier(x, W, H, 30);
-  x.fillStyle = '#FF2E93'; x.fillRect(0, 0, W, 8);
-  x.fillStyle = '#FF2E93'; x.font = `800 96px ${EC}`; x.textBaseline = 'alphabetic';
+  const tusz = Kolor.plotno().linia;
+  x.fillStyle = tusz; x.fillRect(0, 0, W, 8);
+  x.fillStyle = tusz; x.font = `800 96px ${EC}`; x.textBaseline = 'alphabetic';
   x.fillText(nazwa, pad, 150, W - pad * 2);
   x.fillStyle = '#5B5B5B'; x.font = `500 28px ${SS}`;
   x.fillText(harm.pelna || harm.nazwa, pad, 200);
-  x.fillStyle = '#FF2E93'; x.fillRect(pad, 222, W - pad * 2, 2);
+  x.fillStyle = tusz; x.fillRect(pad, 222, W - pad * 2, 2);
   kolory.forEach((hex, i) => {
     const cx = pad + (i % kol) * (cw + gap), cy = top + Math.floor(i / kol) * (chh + 130 + gap);
     x.fillStyle = hex; x.fillRect(cx, cy, cw, chh);
     x.strokeStyle = '#141414'; x.lineWidth = 2; x.strokeRect(cx + 1, cy + 1, cw - 2, chh - 2);
     const nm = K.najblizszy(hex);
     x.fillStyle = '#FFFFFF'; x.fillRect(cx, cy + chh, cw, 110);
-    x.fillStyle = '#FF2E93'; x.fillRect(cx, cy + chh + 108, cw, 1.5);
+    x.fillStyle = tusz; x.fillRect(cx, cy + chh + 108, cw, 1.5);
     x.fillStyle = '#141414'; x.font = `700 ${cw < 200 ? 26 : 34}px ${CO}`;
     x.fillText(nm.nazwa, cx + 4, cy + chh + 48, cw - 8);
     x.fillStyle = '#5B5B5B'; x.font = `400 ${cw < 200 ? 20 : 24}px ${SS}`;
     x.fillText(hex, cx + 4, cy + chh + 86, cw - 8);
   });
-  x.textAlign = 'right'; x.fillStyle = '#FF2E93'; x.font = `800 44px ${EC}`; x.fillText('Pracownia', W - pad, H - 36);
+  x.textAlign = 'right'; x.fillStyle = tusz; x.font = `800 44px ${EC}`; x.fillText('Pracownia', W - pad, H - 36);
   const blob = await new Promise(res => c.toBlob(res, 'image/png'));
   c.width = c.height = 0;
   return blob;

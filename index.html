@@ -19,6 +19,7 @@
 <link rel="preload" href="fonty/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonty/sofia-sans-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
 <style>
 /* Ekran startowy (DESIGN.md, „Ekran startowy”). Lewa kolumna to dzień: znak, wyzwanie, plan, postępy, terminy,
    inspiracja, aplikacje i rysunek wykroju; stoi w miejscu na wysokość ekranu. Prawa to spis: szukanie,
@@ -191,6 +192,12 @@
 
 .stopka-spisu{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--o-4);margin:0 0 0 112px;padding:4px 0 0 2px;border-top:1px solid var(--nitka)}
 .stopka-spisu a{display:inline-flex;align-items:center;min-height:var(--dotyk);font-size:15px;font-weight:600}
+/* kolor tego iPada (kolor.js): skromnie na końcu stopki; próbka to prawdziwy kolor, nie token, bo pokazuje wybór */
+.kolor-pracowni{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-left:auto;font-size:15px;color:var(--atrament-2)}
+.kolor-pracowni .seg button{display:inline-flex;align-items:center;gap:8px}
+.kolor-probka{display:inline-block;width:12px;height:12px;border:1px solid currentColor}
+.kolor-probka.roz{background:#FF2E93}
+.kolor-probka.tiffany{background:#81D8D0}
 #pod-spisem:empty{display:none}
 
 @media (hover:hover){
@@ -357,7 +364,7 @@
         <a class="kafel" href="rysunek-techniczny.html" data-id="rysunek-techniczny" data-szukaj="flat płaski karta techniczna specyfikacja" data-dluga><span><b>Rysunek techniczny</b><small>Rysunek płaski ubrania, przód i tył, do karty technicznej.</small></span><span class="pliki"><i>PNG</i><i>SVG</i><i>PDF</i></span><span class="probka" data-probka="rysunek-techniczny"><svg width="116" height="60" viewBox="0 0 116 60" aria-hidden="true" focusable="false"><g transform="translate(2 4) scale(1.5)"><path class="m" d="M20 3l-12 6 4 8 5-2v18h22V15l5 2 4-8-12-6c-2 3-5 4-8 4s-6-1-8-4z"/><path class="k" d="M28 7v26" stroke-dasharray="2 2"/><path class="k" d="M24 11h2M24 17h2M24 23h2"/></g><g transform="translate(46 4) scale(1.5)"><path class="m" d="M20 3l-12 6 4 8 5-2v18h22V15l5 2 4-8-12-6c-2 2-5 3-8 3s-6-1-8-3z"/><path class="k" d="M17 9c4 2 18 2 22 0"/></g></svg></span><span class="przypnij" aria-hidden="true"></span></a>
         <a class="kafel" href="skan.html" data-id="skan" data-szukaj="zdjęcie kartki linia szkic aparat ołówek"><span><b>Skan szkicu</b><small>Zdjęcie kartki na czystą linię: PNG 300 dpi i PSD.</small></span><span class="pliki"><i>PNG</i><i>PSD</i></span><span class="probka" data-probka="skan"><svg width="40" height="40" viewBox="0 0 40 52" aria-hidden="true" focusable="false"><path class="m" d="M6 8 34 4 36 48 4 46Z"/><path class="k" d="M20 12c-3 0-4 3-4 5s1 5 4 5 4-3 4-5-1-5-4-5M16 24l-5 18h18l-5-18"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
         <a class="kafel" href="generator-wzorow.html" data-id="generator-wzorow" data-szukaj="pepitka kratka paski jodełka grochy print deseń raport kafelek"><span><b>Wzory</b><small>Pepitka, kratki, paski, jodełka albo własny kafelek.</small></span><span class="pliki"><i>PNG</i><i>SVG</i></span><span class="probka" data-probka="generator-wzorow"><svg width="124" height="62" aria-hidden="true" focusable="false"><defs><pattern id="pepitka" width="44" height="44" patternTransform="scale(.42)" patternUnits="userSpaceOnUse"><path fill="var(--roz-linia)" d="M0 0h22v22H0zM22 11L33 0h11L22 22zM11 22L0 33v11l22-22zM33 44l11-11v11z"/></pattern></defs><rect width="124" height="62" fill="url(#pepitka)"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="kolory.html" data-id="kolory" data-szukaj="paleta harmonie zdjęcie kolor procreate ase próbki"><span><b>Kolory</b><small>Harmonie, paleta ze zdjęcia i zapisane palety.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="kolory"><svg width="100" height="24" viewBox="0 0 100 24" aria-hidden="true" focusable="false"><rect width="60" height="24" fill="#1F2A44"/><rect x="60" width="30" height="24" fill="#F1E4D3"/><rect x="90" width="10" height="24" fill="#FF2E93"/><rect class="k" x=".5" y=".5" width="99" height="23"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
+        <a class="kafel" href="kolory.html" data-id="kolory" data-szukaj="paleta harmonie zdjęcie kolor procreate ase próbki"><span><b>Kolory</b><small>Harmonie, paleta ze zdjęcia i zapisane palety.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="kolory"><svg width="100" height="24" viewBox="0 0 100 24" aria-hidden="true" focusable="false"><rect width="60" height="24" fill="#1F2A44"/><rect x="60" width="30" height="24" fill="#F1E4D3"/><rect x="90" width="10" height="24" style="fill:var(--plotno-linia)"/><rect class="k" x=".5" y=".5" width="99" height="23"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
       </div>
     </section>
     <section class="sekcja grupa-spisu" id="g-kroj" aria-label="Krój i szyj">
@@ -415,7 +422,8 @@
       </div>
     </section>
     <div class="pusto" id="nic" hidden><strong>Nic nie pasuje</strong>Spróbuj innego słowa albo wróć do całego spisu.<button class="btn alt" type="button" id="wszystko">Pokaż wszystko</button></div>
-    <p class="stopka-spisu"><a href="nowosci.html">Nowości</a><a href="diagnostyka.html">Coś nie działa</a></p>
+    <div class="stopka-spisu"><a href="nowosci.html">Nowości</a><a href="diagnostyka.html">Coś nie działa</a>
+      <span class="kolor-pracowni"><span id="kolor-etykieta">Kolor Pracowni</span><span class="seg" role="group" aria-labelledby="kolor-etykieta"><button type="button" data-kolor-wybor="roz" aria-pressed="true"><i class="kolor-probka roz" aria-hidden="true"></i>Róż</button><button type="button" data-kolor-wybor="tiffany" aria-pressed="false"><i class="kolor-probka tiffany" aria-hidden="true"></i>Tiffany</button></span></span></div>
   </main>
   <div id="pod-spisem"></div>
 </div>
@@ -536,6 +544,18 @@ pokazInspiracjeDnia(document.getElementById('inspiracja-dnia'));
   $('szukaj').addEventListener('search', szukaj);
   $('szukaj').addEventListener('keydown', function (ev) { if (ev.key === 'Escape') wyczyscSzukanie(); });
   $('wszystko').addEventListener('click', function () { wyczyscSzukanie(); $('szukaj').focus(); });
+
+  // kolor tego iPada (kolor.js, DESIGN.md „Kolor aplikacji”): przełącznik w stopce spisu
+  var wyboryKoloru = document.querySelectorAll('[data-kolor-wybor]');
+  function pokazKolor() {
+    var k = window.Kolor ? Kolor.nazwa() : 'roz';
+    wyboryKoloru.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.kolorWybor === k)); });
+  }
+  wyboryKoloru.forEach(function (b) {
+    b.addEventListener('click', function () { if (window.Kolor) Kolor.ustaw(b.dataset.kolorWybor); pokazKolor(); });
+  });
+  addEventListener('pracownia-kolor', pokazKolor);
+  pokazKolor();
 
   /* ---------------- pionowo: inspiracja dnia i zdanie o instalacji schodzą pod spis ---------------- */
   var pion = matchMedia('(orientation:portrait),(max-width:1000px)');

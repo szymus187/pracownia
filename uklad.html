@@ -15,6 +15,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
 <style>
 /* tylko układ tego narzędzia; kolory z tokenów, płótno na białym (DESIGN.md) */
 .tk-panel h3{margin:var(--o-5) 0 var(--o-2)}
@@ -61,7 +62,7 @@
 .tk-el{cursor:grab;touch-action:none}
 .tk-el.ciagnie{cursor:grabbing}
 .tk-el:focus{outline:none}
-.tk-el:focus-visible .kontur{stroke:#D6006E;stroke-width:3}
+.tk-el:focus-visible .kontur{stroke:var(--plotno-fuksja);stroke-width:3}
 .tk-jak p{margin:0 0 var(--o-2)}
 @media (min-width:900px){
   .uklad>.scena.tk-scena{height:calc(100vh - var(--pasek-h) - var(--o-6));height:var(--tk-h,calc(100dvh - var(--pasek-h) - var(--o-6)))}

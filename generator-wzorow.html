@@ -16,6 +16,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
 <style>
 /* Układ narzędzia. Kolory, kroje i komponenty pochodzą z pracownia.css (DESIGN.md).
    Pasek u góry, pod nim panel 360 px i podgląd przyklejony pod paskiem; w pionie podgląd pierwszy (46% ekranu).
@@ -106,7 +107,7 @@ header.pasek{margin:0;padding:0 max(var(--o-4),env(safe-area-inset-right)) 0 max
 .nad-podgladem>*{pointer-events:auto}
 #pelny{margin-left:auto;flex:none}
 .seg.na-podgladzie button{background:#fff;color:#141414;border-color:#141414}
-.seg.na-podgladzie button:active{background:#FFE1EF;color:#141414}
+.seg.na-podgladzie button:active{background:var(--plotno-tiul);color:#141414}
 .seg.na-podgladzie button[aria-pressed="true"]{background:#141414;color:#fff}
 
 /* własny kafelek: raport albo jedno ubranie naraz, pusty stan w ramce podglądu */
@@ -123,9 +124,9 @@ header.pasek{margin:0;padding:0 max(var(--o-4),env(safe-area-inset-right)) 0 max
 .figury figcaption small{display:block;font-weight:400;font-size:var(--t-xs);color:#5B5B5B}
 .figury .cien{mix-blend-mode:multiply;pointer-events:none}
 .wl-pusto{position:absolute;z-index:2;inset:72px var(--o-5) var(--o-5);display:grid;place-items:center;align-content:center;gap:var(--o-2);
-  padding:var(--o-5);border:var(--linia) dashed #D6006E;background:#fff;color:#5B5B5B;font:400 var(--t-s)/1.4 var(--bezszeryf);text-align:center;cursor:pointer}
+  padding:var(--o-5);border:var(--linia) dashed var(--plotno-fuksja);background:#fff;color:#5B5B5B;font:400 var(--t-s)/1.4 var(--bezszeryf);text-align:center;cursor:pointer}
 .wl-pusto strong{display:block;font:700 var(--t-xl)/1.1 var(--waski);color:#141414}
-.wl-pusto:active{background:#FFE1EF}
+.wl-pusto:active{background:var(--plotno-tiul)}
 #wzor[data-kafel] .wl-pusto{display:none}
 #wzor:not([data-kafel]) .wl-podpis{visibility:hidden}
 .wz-defs{position:absolute;width:0;height:0;overflow:hidden}
@@ -142,9 +143,9 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
   .usun:hover{color:var(--blad);background:var(--tiul)}
   .ikona:hover{background:var(--tiul)}
   .wzory button:hover{border-color:var(--fuksja)}
-  .seg.na-podgladzie button:hover{background:#FFE1EF;color:#141414}
+  .seg.na-podgladzie button:hover{background:var(--plotno-tiul);color:#141414}
   .seg.na-podgladzie button[aria-pressed="true"]:hover{background:#141414;color:#fff}
-  .wl-pusto:hover{background:#FFE1EF}
+  .wl-pusto:hover{background:var(--plotno-tiul)}
 }
 </style>
 </head>

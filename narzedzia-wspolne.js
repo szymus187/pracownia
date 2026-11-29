@@ -94,7 +94,9 @@
   function wypelnij(r) { r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
 
   /* ---------- motywy plansz (wspólne dla palety i kolekcji) ----------
-     Wartości na sztywno, bo plansza ma wyglądać tak samo w trybie jasnym i ciemnym. */
+     Wartości na sztywno, bo plansza ma wyglądać tak samo w trybie jasnym i ciemnym. Akcent i tiul idą za kolorem
+     Pracowni na tym iPadzie (Kolor.plotno() z kolor.js, czytany w chwili rysowania przez motyw()).
+     „Różowy papier” zostaje różowy: to nazwa koloru papieru, nie barwa aplikacji. */
   const MOTYWY = [
     { id: 'biel', nazwa: 'Białe', tlo: '#FFFFFF', tekst: '#141414', tekst2: '#5B5B5B', akcent: '#D6006E' },   // --atrament, --atrament-2, --fuksja (jasne)
     { id: 'papier', nazwa: 'Różowy papier', tlo: '#FBEEF2', tekst: '#141414', tekst2: '#5B5B5B', akcent: '#D6006E' }, // blady róż papieru
@@ -102,12 +104,19 @@
     { id: 'aksamit', nazwa: 'Aksamit', tlo: '#15161B', tekst: '#F4F4F4', tekst2: '#A9AAB3', akcent: '#FF5CA8' }, // ciemne --papier, --atrament, --atrament-2, --fuksja
     { id: 'wlasne', nazwa: 'Własne', tlo: null }
   ];
+  function wKolorze(m) {
+    if (!window.Kolor || m.id === 'papier') return m;
+    const p = Kolor.plotno(), o = Object.assign({}, m);
+    if (m.id === 'aksamit') o.akcent = p.nocLinia; else o.akcent = p.fuksja;
+    if (m.id === 'tiul') o.tlo = p.tiul;
+    return o;
+  }
   function motyw(id, wlasny) {
     const m = MOTYWY.find(x => x.id === id) || MOTYWY[0];
-    if (m.tlo) return m;
+    if (m.tlo) return wKolorze(m);
     const h = (wlasny || '#FFFFFF').replace('#', ''), r = parseInt(h.slice(0, 2), 16), gg = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
     const jasne = (0.299 * r + 0.587 * gg + 0.114 * b) > 140;
-    return Object.assign({}, jasne ? MOTYWY[0] : MOTYWY[3], { id: 'wlasne', tlo: '#' + h.toUpperCase() });
+    return Object.assign(wKolorze(jasne ? MOTYWY[0] : MOTYWY[3]), { id: 'wlasne', tlo: '#' + h.toUpperCase() });
   }
   function motywySeg(segEl, colorEl, wybrany, fn) {
     segEl.innerHTML = MOTYWY.map(m => `<button type="button" data-m="${m.id}" aria-pressed="${m.id === wybrany}">${m.nazwa}</button>`).join('');

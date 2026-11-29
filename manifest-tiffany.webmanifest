@@ -1,0 +1,16 @@
+{
+  "name": "Pracownia",
+  "short_name": "Pracownia",
+  "description": "Szkicownik, krojownia i ściągi do projektowania ubrań na iPadzie. Działa bez internetu.",
+  "lang": "pl",
+  "start_url": "./?kolor-domyslny=tiffany",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    {"src": "ikony/ikona-192-tiffany.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "ikony/ikona-512-tiffany.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "ikony/ikona-maska-512-tiffany.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

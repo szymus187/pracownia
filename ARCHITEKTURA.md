@@ -24,7 +24,7 @@ Wygląd opisuje `DESIGN.md`, zasady pracy w repozytorium `CLAUDE.md`.
 - Brak serwera i kont. Cała praca zostaje w przeglądarce na iPadzie (localStorage, IndexedDB). Pliki wychodzą przez arkusz udostępniania iOS (Procreate, Goodnotes, Pliki) albo zwykłe pobranie.
 - Offline: `sw.js` trzyma wszystkie pliki aplikacji w Cache Storage (rozdział 6).
 - Dwa rodzaje modułów:
-  - **klasyczne skrypty** (IIFE), które wystawiają obiekt na `window`: `Aplikacje`, `Arkusz`, `Postepy`, `PomiaryStore`, `Swatches`, `PSD`, `Wklej`, `Kopia`, `Pakiet`, `KoloryNazwy`, `WyzwanieDnia`, `Kalendarz`, `Przeliczniki`, `RysunekCzesci`, `IlustracjaRysunki`, `Skan`, `NZ`;
+  - **klasyczne skrypty** (IIFE), które wystawiają obiekt na `window`: `Kolor`, `Aplikacje`, `Arkusz`, `Postepy`, `PomiaryStore`, `Swatches`, `PSD`, `Wklej`, `Kopia`, `Pakiet`, `KoloryNazwy`, `WyzwanieDnia`, `Kalendarz`, `Przeliczniki`, `RysunekCzesci`, `IlustracjaRysunki`, `Skan`, `NZ`;
   - **moduły ES** (`import`): `formy-fs.js`, `uklad.js`, `inspiracje-dnia.js`, `vendor/freesewing/*.mjs`, `vendor/pdfjs-6.5.438/*.mjs`.
 - Biblioteki w `vendor/` (lokalnie, bez CDN): pdf-lib 2.11.1, pdf.js 6.5.438, FreeSewing 4.10.2 (zbudowany esbuildem do ESM), Color Thief 3.5.0. Fonty w `fonty/` (Sofia Sans, Bodoni Moda, Jost; woff2).
 - Duże zasoby poza pamięcią instalacji: `inspiracje/` (201 obrazów + 201 miniatur, ok. 47 MB) i `pakiet/` (50 plików, ok. 95 MB). Mają własne pamięci w `sw.js` i pobierają się dopiero przy użyciu.
@@ -35,7 +35,7 @@ Wygląd opisuje `DESIGN.md`, zasady pracy w repozytorium `CLAUDE.md`.
 |---|---|
 | Strona startowa | `index.html` |
 | Strony (31) | `generator-sylwetki`, `generator-wzorow`, `rysunek-techniczny`, `formy`, `pakiet`, `teczka`, `moodboard`, `kolekcja`, `kalendarz`, `portfolio`, `narzedzia` (od Zamknięcia tylko przekierowanie), `kolory`, `pomiary`, `wykroje-a4`, `uklad`, `przeliczniki`, `tkaniny`, `szwy`, `wycena`, `ilustracja`, `skan`, `plan-30-dni`, `wyzwanie`, `inspiracje`, `slownik`, `gry`, `marka`, `kopia`, `instalacja`, `nowosci`, `diagnostyka` (`.html`) |
-| Moduły wspólne | `aplikacje.js`, `arkusz.js`, `postepy.js`, `pomiary-store.js`, `swatches.js`, `psd.js`, `wklej.js`, `kopia.js`, `pakiet.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `inspiracje-dnia.js`, `kalendarz.js` |
+| Moduły wspólne | `kolor.js` (w `<head>` każdej strony, 4.1b), `aplikacje.js`, `arkusz.js`, `postepy.js`, `pomiary-store.js`, `swatches.js`, `psd.js`, `wklej.js`, `kopia.js`, `pakiet.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `inspiracje-dnia.js`, `kalendarz.js` |
 | Moduły jednej strony | `ostatnie.js` (tylko start, 4.16a), `nowosci.js`, `diagnostyka.js`, `formy-fs.js` (Formy, Układ), `uklad.js`, `przeliczniki-dane.js`, `narzedzia-*.js` (6, goście u gospodarzy), `skan.js` (też Web Worker), `rysunek-techniczny-czesci.js`, `ilustracja-rysunki.js` (plik generowany, patrz 4.17) |
 | Dane | `inspiracje.json`, `tkaniny.json`, `szwy.json`, `pakiet/pakiet.json` |
 | Styl i PWA | `pracownia.css`, `manifest.webmanifest`, `sw.js`, `ikony/`, `fonty/`, `tekstury/` (10 próbek tkanin), `instalacja/` (9 zrzutów do instrukcji) |
@@ -83,6 +83,7 @@ Kolumna „Kopia” podaje nazwę, pod którą klucz pokazuje się na stronie Ko
 | `pracownia-kolory-stan` | `kolory.html` | — | `{baza, harm, paleta, dol, role, skora, tlo, tekst}` | Kolory |
 | `pracownia-portfolio-biezace`, `pracownia-portfolio-ust` | `portfolio.html` | — | id (JSON); `{zakladka, filtr}` | Portfolio |
 | `pracownia-start` | `index.html` („Ułóż spis”) | — | `{v:1, przypiete:[id strony bez .html]}`, najwyżej 4; brak klucza = Sylwetka, Wzory, Rysunek techniczny, Formy | Ekran startowy |
+| `pracownia-kolor` | `kolor.js` (przełącznik „Kolor Pracowni” w stopce spisu na `index.html`, parametry `?kolor=` i `?kolor-domyslny=`, 2.4) | każda strona (`kolor.js` w `<head>`) | **zwykły tekst** `'tiffany'` \| `'roz'` (wybrany wprost); brak klucza = róż. Inna wartość = róż | Ekran startowy (stan urządzenia: przy przywracaniu zostaje z iPada, kopia z jednego iPada nie przemalowuje drugiego) |
 | sessionStorage `pracownia-start-przewin` | `index.html` (`pagehide`) | `index.html` po powrocie z innej strony Pracowni | `scrollY` jako tekst | **poza kopią** (sessionStorage) |
 | `pracownia-wstepy` | `arkusz.js` (każda strona narzędzia) | — | `{<id notki = nazwa pliku strony bez .html>: ms}`: notki pierwszego uruchomienia schowane przyciskiem „Rozumiem”; brak id = notka widoczna | Pracownia |
 | `pracownia-teczka-widok` | `teczka.html` | — | **zwykły tekst** `'os'\|'siatka'` | Teczka |
@@ -150,7 +151,9 @@ Kopia zapasowa nie obejmuje Cache Storage (to pliki aplikacji, nie praca).
 | `wycena.html#otworz=<id modelu>` | start („Wróć do pracy”) | Wycena, potem czyści hash |
 | `pakiet.html#procreate` / `#goodnotes` / `#pliki` / `#zdjecia` / `#canva` / `#affinity`, `#g-<grupa>` | Diagnostyka (`#g-pedzle-test`) | Pakiet: filtr po aplikacji, przewinięcie do grupy |
 | `plan-30-dni.html#t1`…`#t5` | sama strona (skoki do tygodni) | kotwice tworzone skryptem |
-| `kolory.html?kolor=%23RRGGBB` | Moodboard, Plan kolekcji, Wyzwanie | Kolory (zawsze zakładka Harmonie) |
+| `kolory.html?kolor=%23RRGGBB` | Moodboard, Plan kolekcji, Wyzwanie | Kolory (zawsze zakładka Harmonie). Wartość z `#` to kolor bazowy, nie kolor Pracowni: `kolor.js` reaguje tylko na `tiffany`, `roz` i `róż` |
+| `<dowolna strona>?kolor=tiffany` / `?kolor=roz` | ręcznie (instalacja drugiego iPada: `…/pracownia/?kolor=tiffany`, potem Do ekranu początkowego) | `kolor.js`: zapisuje `pracownia-kolor`, potem usuwa parametr z paska (`history.replaceState`) |
+| `./?kolor-domyslny=tiffany` | `start_url` w `manifest-tiffany.webmanifest` | `kolor.js`: ustawia tiffany tylko, gdy na urządzeniu nic jeszcze nie wybrano (aplikacja z ekranu początkowego może mieć pamięć osobną od Safari; wybór w aplikacji ma potem pierwszeństwo), potem usuwa parametr |
 | `inspiracje.html#obraz=<id>` | `inspiracje-dnia.js` (karta dnia na starcie), sama galeria (powiększenie dopisuje wpis historii, gest wstecz je zamyka) | Inspiracje |
 | `plan-30-dni.html#d<N>` | `index.html`, `kalendarz.html` | zwykłe kotwice |
 | `ilustracja.html#lekcja-<N>` | Ilustracja (wejście z listy dopisuje wpis historii, „Poprzednia/Następna lekcja” go podmieniają), Teczka (`wznow` arkusza) | Ilustracja: widok lekcji z paskiem „‹ Lekcje”, tytułem lekcji w `h1` i „N z 10”; bez hasha lista lekcji |
@@ -266,6 +269,16 @@ Kto używa: każda strona, także `index.html` (menu i spójność), zwykłym `<
 - `menu(el?)`: `details.menu` zamyka się po wyborze pozycji, po dotknięciu poza nim (`pointerdown`) i po Escape; otwarcie jednego zamyka inne. Wyjątek: pozycja w dwóch krokach (`aria-busy="true"` po dotknięciu, potem `data-gotowy`) trzyma menu otwarte do drugiego dotknięcia, a zamyka je wysyłka albo błąd (obserwator atrybutów na przycisku). Przy starcie robi się samo; menu dorysowane później podpina strona.
 - `kroki(el?)`: przyciski `[data-krok="-1"|"1"]` w `.suwak-krok` zmieniają `input[type=range]` z tej samej ramki o `step` (z granicami `min`/`max`) i wysyłają `input` oraz `change`.
 - `zamknij()`: zamyka otwarte pytanie (odpowiedź „nie”) i menu.
+
+### 4.1b `kolor.js` — `window.Kolor` (kolor Pracowni na tym urządzeniu: róż albo tiffany)
+
+Kto ładuje: każda strona, synchronicznie w `<head>` zaraz po `pracownia.css` (szablon w `DESIGN.md`), więc kolor jest ustawiony przed pierwszym malowaniem. Bez zależności. Wygląd: `DESIGN.md`, „Kolor aplikacji”.
+
+- Przy wczytaniu: czyta `pracownia-kolor` (2.1) i parametry `?kolor=` / `?kolor-domyslny=` (2.4), dla tiffany ustawia `data-kolor="tiffany"` na `<html>` (róż = brak atrybutu) i podmienia `link[rel=icon]`, `link[rel=apple-touch-icon]` i `link[rel=manifest]` na pliki `-tiffany` (`ikony/*-tiffany.png`, `manifest-tiffany.webmanifest`). Po `storage` (inna karta) i `pageshow` z `persisted` przelicza kolor jeszcze raz.
+- `nazwa() → 'roz'|'tiffany'`; `ustaw(nazwa)`: zapis, przemalowanie, podmiana linków i zdarzenie `pracownia-kolor` (`detail` = nazwa) na `window`.
+- `plotno() → {linia, fuksja, tiul, jasny, nocLinia, nocTiul}`: tusz do rysowania na białym płótnie i w eksportach, z tokenów `--plotno-*` w `pracownia.css` (te same w trybie jasnym i ciemnym, bo płótna zostają białe; `noc*` dla eksportu na ciemnym tle). Czytaj w chwili rysowania, nigdy nie wpisuj `#FF2E93` na sztywno.
+- `rgb(hex) → [r,g,b]`, `rgba(hex, a) → 'rgba(r,g,b,a)'` (kropki papieru, przezroczysty tusz).
+- Kto rysuje kolorem Pracowni: plansza Kolorów (i pierwszy kolor bazowy Kolorów: fuksja `#D01F7A` albo akwamaryna `#81D8D0`, dopóki nie ma `pracownia-kolory-stan`), karta wyzwania, karta gry, lineup, plansze gości (`narzedzia-wspolne.js`, `motyw()`), Portfolio (style „Arkusz” i „Kalka nocą”), Układ, Skan (ramka kadru), Ilustracja (rysunki lekcji i arkusze), Tkaniny i Szwy (schematy), Wymiary (sylwetka), Sylwetka (prowadnice: przygaszony róż albo tiffany o tej samej jasności), Wzory i Inspiracje (przyciski na podglądzie). Wyjątki z różem jako treścią: `DESIGN.md`, „Kolor aplikacji”.
 
 ### 4.2 `postepy.js` — `window.Postepy` (punkty, seria, poziomy, odznaki)
 
@@ -501,9 +514,9 @@ Wszystkie strony narzędzi mają pasek `header.pasek` z `h1` równym nazwie wier
 **`index.html` — Pracownia** (Start v3; zasady wyglądu i pierwszego ekranu: `DESIGN.md`, „Ekran startowy”; wiersze składa `pracownia-plany\uklad-dowody\B8\buduj_index.py`).
 
 - Lewa kolumna (pionowo pas u góry): znak, wyzwanie dnia (`WyzwanieDnia.wstaw`), plan na 30 dni (`pracownia-plan30`), postępy (`Postepy.wstaw`), zdanie o kopii (`Kopia.przypomnienie`) i o nowościach (`Nowosci.wstaw`, przy pierwszym uruchomieniu milczy), najbliższe terminy (`Kalendarz.najblizsze(el, 3)`, pionowo 2), inspiracja dnia (`inspiracje-dnia.js`), „Otwórz w” (`data-aplikacje`), link do instalacji, rysunek wykroju. Pionowo inspiracja i zdanie o instalacji są przenoszone pod spis (`#pod-spisem`).
-- Spis: szukanie (`input#szukaj`, `data-szukaj` na wierszach, osiem wierszy `[data-tylko-szukanie]` z adresami gospodarzy), „Wróć do pracy” (`Ostatnie.lista(3)`, bez danych zaproszenie „Zacznij od sylwetki.”), „Przypięte” (do 4, `pracownia-start`, tryb „Ułóż spis”), 27 wierszy w pięciu grupach (`.grupa-spisu`), stopka „Nowości”, „Coś nie działa”.
+- Spis: szukanie (`input#szukaj`, `data-szukaj` na wierszach, osiem wierszy `[data-tylko-szukanie]` z adresami gospodarzy), „Wróć do pracy” (`Ostatnie.lista(3)`, bez danych zaproszenie „Zacznij od sylwetki.”), „Przypięte” (do 4, `pracownia-start`, tryb „Ułóż spis”), 27 wierszy w pięciu grupach (`.grupa-spisu`), stopka „Nowości”, „Coś nie działa” i „Kolor Pracowni” (`.seg` „Róż” / „Tiffany”, `Kolor.ustaw`, 4.1b).
 - Wartości w wierszach (`[data-probka]`): `Ostatnie.liczniki()` (Plan kolekcji, Moodboard, Portfolio, Wycena, Wymiary, Kolory, Układ, Słownik, Metki), `Aplikacje.teczka.liczba()`, `Pakiet.podsumowanie()` (z manifestu przez `Pakiet.manifest()`), `Kopia.ostatnia()`, `Kalendarz.najblizsze`, `pracownia-plan30`, `pracownia-ilustracja-v1`, `Postepy.stan().punkty` (Gry). Bez danych zostaje rysunek z HTML.
-- Skrypty: `aplikacje.js`, `postepy.js`, `pakiet.js`, `kopia.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `kalendarz.js` (po wyzwaniu), `nowosci.js`, `ostatnie.js`, `arkusz.js`, moduł `inspiracje-dnia.js`, potem jeden skrypt strony i rejestracja SW.
+- Skrypty: w `<head>` `kolor.js`; na końcu `aplikacje.js`, `postepy.js`, `pakiet.js`, `kopia.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `kalendarz.js` (po wyzwaniu), `nowosci.js`, `ostatnie.js`, `arkusz.js`, moduł `inspiracje-dnia.js`, potem jeden skrypt strony i rejestracja SW.
 - Powrót: `pagehide` zapisuje `scrollY` w `sessionStorage['pracownia-start-przewin']`, start przywraca ją po wejściu z innej strony Pracowni; `pageshow` z `persisted` liczy wszystko od nowa.
 - Dotykać może tylko integrator (`CLAUDE.md`).
 
@@ -605,7 +618,7 @@ Inspiracje mają źródło i licencję przy każdym obrazie w `inspiracje.json`:
 | reszta | najpierw pamięć, potem sieć z dopisaniem do `WERSJA` (tylko dobra odpowiedź) |
 
 - `fetch('plan-30-dni.html')`, `fetch('slownik.html')` i podobne z `kalendarz.js` i `gry.html` mają `Accept: */*`, więc idą gałęzią „najpierw pamięć”.
-- `PLIKI` (104 pozycje przy v20): `./`, wszystkie strony z korzenia, `pracownia.css`, manifest, ikony, 9 fontów woff2, wszystkie moduły `.js`, `inspiracje.json`, `tkaniny.json`, `szwy.json`, 10 tekstur, 9 obrazów `instalacja/`, 7 plików `vendor/freesewing/*.mjs`, Color Thief, pdf-lib, pdf.js z workerem. Nigdy `pakiet/**` ani obrazy `inspiracje/**`. `formy-fs-demo.html` nie jest na liście.
+- `PLIKI` (119 pozycji przy v33): `./`, wszystkie strony z korzenia, `pracownia.css`, oba manifesty (`manifest.webmanifest`, `manifest-tiffany.webmanifest`), ikony w różu i tiffany, 9 fontów woff2, wszystkie moduły `.js`, `inspiracje.json`, `tkaniny.json`, `szwy.json`, 10 tekstur, 9 obrazów `instalacja/`, 7 plików `vendor/freesewing/*.mjs`, Color Thief, pdf-lib, pdf.js z workerem. Nigdy `pakiet/**` ani obrazy `inspiracje/**`. `formy-fs-demo.html` nie jest na liście.
 
 ---
 

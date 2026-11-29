@@ -15,6 +15,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
 <style>
 /* układ tej strony; kolory i kroje wyłącznie z pracownia.css */
 .praca{min-width:0}
@@ -389,13 +390,14 @@ function rysujScene() {
   x.save(); x.beginPath(); x.rect(0, 0, plotno.width, plotno.height);
   x.moveTo(rogi[0][0] * k, rogi[0][1] * k); for (let i = 3; i >= 1; i--) x.lineTo(rogi[i][0] * k, rogi[i][1] * k); x.closePath();
   x.fillStyle = 'rgba(255,255,255,.55)'; x.fill('evenodd'); x.restore();
-  x.lineWidth = 2 * dpr; x.strokeStyle = '#FF2E93';
+  const tusz = Kolor.plotno().linia;   // ramka kadru w kolorze Pracowni (kolor.js)
+  x.lineWidth = 2 * dpr; x.strokeStyle = tusz;
   x.beginPath(); rogi.forEach((p, i) => i ? x.lineTo(p[0] * k, p[1] * k) : x.moveTo(p[0] * k, p[1] * k)); x.closePath(); x.stroke();
   // górny bok grubszy: tak będzie leżała góra skanu
   x.lineWidth = 5 * dpr; x.beginPath(); x.moveTo(rogi[0][0] * k, rogi[0][1] * k); x.lineTo(rogi[1][0] * k, rogi[1][1] * k); x.stroke();
   rogi.forEach((p, i) => {
     const px = p[0] * k, py = p[1] * k, r = 11 * dpr;
-    x.fillStyle = chwyt && chwyt.i === i ? '#FF2E93' : '#fff'; x.strokeStyle = '#141414'; x.lineWidth = 2 * dpr;
+    x.fillStyle = chwyt && chwyt.i === i ? tusz : '#fff'; x.strokeStyle = '#141414'; x.lineWidth = 2 * dpr;
     x.fillRect(px - r, py - r, 2 * r, 2 * r); x.strokeRect(px - r, py - r, 2 * r, 2 * r);
     x.beginPath(); x.moveTo(px - r * 0.55, py); x.lineTo(px + r * 0.55, py); x.moveTo(px, py - r * 0.55); x.lineTo(px, py + r * 0.55); x.stroke();
   });
@@ -444,7 +446,7 @@ function rysujLupe(e) {
   const sk = D / (2 * pol);
   if (cx1 > cx0 && cy1 > cy0) x.drawImage(zdj.canvas, cx0, cy0, cx1 - cx0, cy1 - cy0, (cx0 - sx0) * sk, (cy0 - sy0) * sk, (cx1 - cx0) * sk, (cy1 - cy0) * sk);
   // boki czworokąta
-  x.strokeStyle = '#FF2E93'; x.lineWidth = 2 * k;
+  x.strokeStyle = Kolor.plotno().linia; x.lineWidth = 2 * k;
   x.beginPath(); rogi.forEach((q, i) => { const X = (q[0] - sx0) * sk, Y = (q[1] - sy0) * sk; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.closePath(); x.stroke();
   x.strokeStyle = '#141414'; x.lineWidth = 1.5 * k;
   x.beginPath(); x.moveTo(D / 2, D / 2 - 18 * k); x.lineTo(D / 2, D / 2 - 5 * k); x.moveTo(D / 2, D / 2 + 5 * k); x.lineTo(D / 2, D / 2 + 18 * k);

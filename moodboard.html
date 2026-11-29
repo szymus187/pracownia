@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
 <style>
 /* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
 .wrap.szeroko{max-width:1400px}
@@ -540,7 +541,7 @@ header.pasek details.tablice{position:static;flex:none}
     const pu = $('pusto'); pu.classList.toggle('ukryj', T.el.length > 0);
     // podpowiedź leży na tablicy (zawsze w kolorze tła tablicy), więc jej kolor zależy od tła, nie od motywu strony
     const c = [1, 3, 5].map(i => parseInt(T.tlo.slice(i, i + 2), 16)), jasne = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 140;
-    pu.style.color = jasne ? '#5B5B5B' : '#FFE1EF';
+    pu.style.color = jasne ? '#5B5B5B' : Kolor.plotno().tiul;
   }
 
   /* ---------- trafienia ---------- */

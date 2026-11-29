@@ -16,6 +16,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
 <style>
 /* ---------- spis gier ---------- */
 .stan-gora{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--o-3) var(--o-6);align-items:end;margin:0 0 var(--o-5)}
@@ -129,7 +130,7 @@ header.pasek .licznik+.pasek-akcje{margin-left:0}
 .rysunki figure{margin:0;background:#fff;border:1px solid var(--nitka);padding:var(--o-2)}
 .rysunki figcaption{font-size:var(--t-xs);color:#5B5B5B;padding:var(--o-1) var(--o-2) 0}
 .rys{display:block;width:100%;height:auto;background:#fff;
-  --w-prawa:#FF2E93;--w-lewa:#FFB0D3;--l-prawa:#5B5B5B;--l-lewa:#C8C8C8;--nic:#141414;--opis:#5B5B5B;--pole-p:#FFE1EF;--pole-l:#FFFFFF;--brzeg:#FFB0D3}
+  --w-prawa:var(--plotno-linia);--w-lewa:var(--plotno-jasny);--l-prawa:#5B5B5B;--l-lewa:#C8C8C8;--nic:#141414;--opis:#5B5B5B;--pole-p:var(--plotno-tiul);--pole-l:#FFFFFF;--brzeg:var(--plotno-jasny)}
 .rys text{font:400 9.5px/1 var(--bezszeryf);fill:var(--opis)}
 .rysunki .przekroj .rys{max-height:min(30vh,260px)}
 .rysunki .gora-widok .rys{max-height:min(18vh,160px)}
@@ -888,10 +889,10 @@ async function rysujKarte(st) {
   await zaladujFonty();
   const g = GRY[st.id], w = st.wynik, W = 1080, H = 1350;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const ROZ = '#FF2E93', ATR = '#141414', ATR2 = '#5B5B5B', FUK = '#D6006E';
+  const ROZ = Kolor.plotno().linia, ATR = '#141414', ATR2 = '#5B5B5B';
   const EC = '"Sofia Sans Extra Condensed", "Sofia Sans", sans-serif', CO = '"Sofia Sans Condensed", "Sofia Sans", sans-serif', BS = '"Sofia Sans", sans-serif';
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-  x.fillStyle = 'rgba(255,46,147,.35)'; for (let yy = 30; yy < H; yy += 30) for (let xx = 30; xx < W; xx += 30) { x.beginPath(); x.arc(xx, yy, 1.6, 0, 7); x.fill(); }
+  x.fillStyle = Kolor.rgba(ROZ, .35); for (let yy = 30; yy < H; yy += 30) for (let xx = 30; xx < W; xx += 30) { x.beginPath(); x.arc(xx, yy, 1.6, 0, 7); x.fill(); }
   x.fillStyle = ROZ; x.fillRect(0, 0, W, 10);
   x.fillStyle = ROZ; x.font = `800 120px ${EC}`; x.textBaseline = 'alphabetic'; x.fillText('Pracownia', 64, 170);
   x.fillRect(64, 205, W - 128, 3);
