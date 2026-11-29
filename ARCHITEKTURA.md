@@ -95,6 +95,7 @@ Kolumna „Kopia” podaje nazwę, pod którą klucz pokazuje się na stronie Ko
 | `pracownia-marka` | `marka.html` | — | `{nazwa, haslo, kroj, k1, k2, od}` | Metki i hangtagi |
 | `pracownia-skan-v1` | `skan.html` | — | `{format, orient, szer, wys, tryb, sila, grubosc, drobinki, kolor}` | Skan szkicu |
 | `pracownia-pakiet` | `pakiet.js` | `index.html` (przez `Pakiet`) | `{pobrane:{id:wersja}, kiedy:{id:ms}, znane:[id], manifest:[…cała lista z pakiet.json…], manifestKiedy}` | Pakiet (stan urządzenia: przy przywracaniu zostaje z iPada) |
+| `<klucz>-uszkodzone` | `stan.js` (`Stan.czytaj`) | — | surowy tekst zapisu, którego narzędzie nie umiało odczytać (jedna kopia na klucz) | jak narzędzie klucza |
 | `pracownia-kopia-ostatnia` | `kopia.js` | `index.html` (przez `Kopia`) | `{kiedy, rozmiar, nazwa, bezOryginalow}` | **celowo poza kopią** |
 | `pracownia-kopia-pierwsze` | `kopia.js` | — | ms jako tekst (pierwsze wywołanie przypomnienia) | **celowo poza kopią** |
 
@@ -194,6 +195,7 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
   - `AbortError` z `share` daje `'anulowano'`. Każdy inny błąd (np. `NotAllowedError`, gdy minął gest) kończy się zwykłym pobraniem i wynikiem `'pobrano'`.
   - Przy wyniku innym niż `'anulowano'` dolicza punkty (`nalicz(meta)`, dociąga `postepy.js`, jeśli strona go nie ma).
   - Wynik zostaje też w `Aplikacje.ostatniWynik`.
+- `przyciskWysylki(btn, przygotuj, {wyslij, przygotowuje, wynik(w, plik), blad(e)}) → {uniewaznij}`: przycisk w dwóch krokach dla plików, które powstają po `await`. Pierwsze dotknięcie woła `przygotuj() → {blob, nazwa, meta}` („Przygotowuję…”), przycisk dostaje napis `wyslij` („Wyślij gotowy PNG”), drugie dotknięcie woła `wyslijPlik` synchronicznie. Bez `navigator.share` (komputer) jedno dotknięcie przygotowuje i pobiera. Każde `input`, `change` albo dotknięcie poza przyciskiem unieważnia przygotowany plik. Używają: Ilustracja, Wyzwanie, Inspiracje, Gry (karta), Układ (PNG, PDF), Moodboard, Plan kolekcji (lineup, kopia JSON), Portfolio (PNG strony).
 - `wyslij(blob, nazwa, meta?) → Promise<boolean>`: zgodne wstecz. `true` = arkusz się otworzył (**także po anulowaniu**), `false` = pobrano. Strona, która ma milczeć po anulowaniu, sprawdza `Aplikacje.ostatniWynik === 'anulowano'`.
 - `zapiszDoTeczki(blob, nazwa, meta?) → Promise<id|null>`: tylko Teczka, bez arkusza, bez pobrania i **bez punktów**. Nigdy nie rzuca. Zapisy idą w kolejce, jeden po drugim.
 - `meta`:
@@ -203,17 +205,18 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
   - `narzedzie`: id narzędzia, domyślnie nazwa pliku strony bez `.html`.
   - `teczka: false`: nie zapisuj w Teczce.
   - `punkty: false`: nie doliczaj punktów.
+  - `tytul`, `tekst`: tytuł i tekst arkusza udostępniania (Wyzwanie: zadanie dnia, Inspiracje: tytuł obrazu).
 - `otworz(id)`, `LISTA`: skróty do aplikacji (`procreate`, `designer`, `photo`, `canva`, `goodnotes`, `pinterest`, `photoshop`, `pliki`) przez schematy URL. Element `<div data-aplikacje="procreate,goodnotes">` dostaje przyciski „Otwórz …” sam przy starcie.
 
 **Teczka (`Aplikacje.teczka`, dla `teczka.html`)**
 
 - `lista() → Promise<wpis[]>` od najnowszych, `miniatura` jako Blob; `liczba()`; `wpis(id)`; `plik(id) → Blob|null`.
-- `zmien(id, zmiany) → wpis|null`; `usun(id)`.
+- `zmien(id, zmiany) → wpis|null`: odczyt i zapis w jednej transakcji (równoległe zmiany jednego wpisu się nie gubią); `usun(id)`.
 - `zajete() → {bajty, limit, wpisy, oryginaly}`; `limit()` = min(300 MB, połowa `storage.estimate().quota`).
 - `przytnij(limitBajtow?, oszczedz?)`: zdejmuje najstarsze oryginały, ponad 2000 wpisów usuwa całe wpisy. `wyczyscStare(dni=30)`: zdejmuje oryginały starsze niż `dni`.
 - `miniatura(blob, nazwa, {max=400, pdf, typ}) → {blob, w, h}|null`: obraz, SVG (dopisuje width/height z viewBox, inaczej Safari nie narysuje), PDF przez pdf.js (ładowany leniwie, tylko w Teczce).
 - `rodzaj(typ, nazwa) → 'obraz'|'svg'|'pdf'|'inny'`, `rozszerzenie(nazwa)`, `pdfjs()`, `NARZEDZIA` (id → nazwa wyświetlana), `LIMIT_PLIKU` (25 MB), `LIMIT_RAZEM` (300 MB).
-- Zasady zapisu: oryginał ≤25 MB, większy zostaje samą miniaturą (`zaDuzy`). Ten sam plik (narzędzie, nazwa, rozmiar) w ciągu 10 minut odświeża istniejący wpis zamiast dodawać nowy. Przy braku miejsca przycina do połowy limitu i próbuje jeszcze raz, w ostateczności zapisuje sam wpis. Przy pierwszym zapisie prosi o `navigator.storage.persist()`.
+- Zasady zapisu: oryginał ≤25 MB, większy zostaje samą miniaturą (`zaDuzy`). Ten sam plik (narzędzie, nazwa, rozmiar) w ciągu 10 minut odświeża istniejący wpis zamiast dodawać nowy (szukany przez indeks `kiedy`, bez czytania całej Teczki). Przycinanie czyta całą Teczkę tylko wtedy, gdy `storage.estimate().usage` z nowym plikiem przekracza limit albo wpisów jest 2000 (500 wpisów: zapis 27 ms zamiast 728 ms). Przy braku miejsca przycina do połowy limitu i próbuje jeszcze raz, w ostateczności zapisuje sam wpis. Przy pierwszym zapisie prosi o `navigator.storage.persist()`.
 
 **Punkty (`PUNKTY`)**
 
@@ -247,6 +250,15 @@ Kto używa: `index.html`, `gry.html`; inne strony dostają go przez `aplikacje.j
 - `wyczysc()`, `klucz(data?) → 'RRRR-MM-DD'`, `POZIOMY` (7, od Praktykantki do Dyrektorki kreatywnej), `ODZNAKI` (14), `ZEWNETRZNE`, `KLUCZ`.
 - Cudze liczniki (tylko odczyt): `pracownia-plan30` 20 pkt/dzień, `pracownia-slownik-umiem` 2 pkt/słowo, `pracownia-wyzwania` 15 pkt/wpis, `pracownia-ilustracja-v1` 20 pkt/lekcja.
 - Pułapka: strony Planu, Słownika, Wyzwania i Ilustracji same nie ładują `postepy.js`, więc dzień pracy zalicza się do serii dopiero przy następnym otwarciu strony z modułem (zwykle startu), i to z datą tego otwarcia.
+
+### 4.2a `stan.js` — `window.Stan` (bezpieczny zapis i odczyt ustawień)
+
+Kto używa: Skan, Harmonie, Wycena, Wymiary (przez `PomiaryStore`), Plan na 30 dni.
+
+- `czytaj(klucz, domyslne, popraw?, {tekst}?) → wartość`. `popraw(v, domyslne)` sprawdza pola i zwraca poprawioną wartość albo `undefined`. Zapis nie do odczytania trafia raz pod `<klucz>-uszkodzone` (jest w Kopii zapasowej, nic nie ginie), a strona dostaje kopię `domyslne`.
+- `zapisz(klucz, wartosc, {tekst}?) → bool`. Przy `false` (brak miejsca, tryb prywatny) pod nagłówkiem strony pojawia się stały komunikat „Nie zapisano ostatnich zmian…” z linkiem do Kopii zapasowej; znika po pierwszym udanym zapisie.
+- Pomocnicze: `jeden(v, lista, dom)`, `liczba(v, min, max, dom)`, `kolor(v, dom)`, `obiekt(v)`.
+- Inne strony sprawdzają swój stan bez `Stan` (to samo zachowanie bez kopii zapasowej złego zapisu): `uklad.js` (`ustawieniaUkladu`), Formy (`pracownia-formy-fs`, `pracownia-formy`), Rysunek techniczny (`popraw` z nieznaną bazą), Moodboard (szablon i typy elementów tablicy), Portfolio (typy stron, projekty), Plan kolekcji (kolory, looki), Gry i `postepy.js`.
 
 ### 4.3 `pomiary-store.js` — `window.PomiaryStore`
 
@@ -582,10 +594,12 @@ Testy na komputerze (Chromium, WebKit z Playwright) nie odtwarzają tych zachowa
    - dwa przyciski: „Przygotuj …”, potem „Zapisz/Wyślij …” (Skan, Wykrój na A4, Portfolio PDF, Teczka ZIP, Kopia);
    - prosty blob zbudowany synchronicznie w obsłudze (Kalendarz `.ics`, `.swatches` i `.ase` w Harmoniach, CSV w Planie kolekcji).
 
-   Po `await` Safari odrzuca `share` (`NotAllowedError`), a `wyslijPlik` po cichu pobiera plik. Lista stron, które dziś to łamią: rozdział 8.
+   - `Aplikacje.przyciskWysylki` robi wariant „dwa przyciski” jednym przyciskiem (pierwsze dotknięcie przygotowuje, drugie wysyła); używaj go dla każdego pliku, który powstaje po `await`.
+
+   Po `await` Safari odrzuca `share` (`NotAllowedError`), a `wyslijPlik` po cichu pobiera plik.
 2. **Anulowanie arkusza.** `Aplikacje.wyslij` zwraca `true` także po anulowaniu. Toast „Wysłano…” pokazuj tylko, gdy `Aplikacje.ostatniWynik !== 'anulowano'` (albo użyj wyniku `wyslijPlik`). Po anulowaniu nie ma punktów, a Teczka i tak ma plik (zapis rusza przed wynikiem; ponowna próba w ciągu 10 minut nie robi duplikatu).
 3. **IndexedDB: ArrayBuffer zamiast Bloba.** Bloby w IndexedDB bywały zawodne w starszym Safari, a WebKit z Playwright na Windows ich nie zapisuje. Zapisuj `{buf: ArrayBuffer, typ}` i składaj Blob przy odczycie.
-4. **Limit płótna 16 777 216 px (4096 × 4096) na jedno płótno**, plus limit łącznej pamięci płócien. Przekroczenie nie rzuca błędu: `getContext` albo `toBlob` daje `null`, a płótno jest puste. Licz rozmiar przed utworzeniem (`Skan.rozmiar`, `LIMIT_PX` w Moodboardzie, próby co 75% w Planie kolekcji). Po użyciu zwalniaj płótno (`canvas.width = canvas.height = 0`). A4 300 dpi to 8,7 MP i się mieści, A3 300 dpi (17,4 MP) już nie.
+4. **Limit płótna 16 777 216 px (4096 × 4096) na jedno płótno**, plus limit łącznej pamięci płócien. Przekroczenie nie rzuca błędu: `getContext` albo `toBlob` daje `null`, a płótno jest puste. Licz rozmiar przed utworzeniem (`Skan.rozmiar`, `LIMIT_PX` w Moodboardzie i w Zestawieniu kolekcji, próby co 75% w Planie kolekcji). Po użyciu zwalniaj płótno (`canvas.width = canvas.height = 0`). A4 300 dpi to 8,7 MP i się mieści, A3 300 dpi (17,4 MP) już nie.
 5. **`drawImage` z wycinkiem (9 argumentów).** Przytnij wycinek źródła do `[0, szerokość] × [0, wysokość]` obrazu i tak samo przytnij cel. WebKit nie rysuje nic, gdy wycinek choć o ułamek piksela wychodzi poza obraz (Chromium przycina sam). Wzory: `rysujWycinek` w `portfolio.html`, `rysujPokryj` w `gry.html`, `rysujLupe` w `skan.html`.
 6. **Fonty na płótnie.** Przed rysowaniem tekstu załaduj krój przez `new FontFace(…).load()` + `document.fonts.add()` albo `document.fonts.load('600 40px "Sofia Sans"')`. Inaczej Safari narysuje krój zastępczy. Wzorzec: `zaladujFonty` w `kolory.html`. SVG wczytany jako `<img>` nie widzi fontów strony: używaj w nim krojów systemowych albo rysuj na płótnie.
 7. **SVG jako obraz** potrzebuje `width` i `height` w pikselach, inaczej Safari go nie narysuje (`miniSvg` w `aplikacje.js`).
@@ -606,8 +620,6 @@ Pełna lista z dowodami (plik:linia) jest w notatkach audytu poza repozytorium. 
 
 - **Strony bez Teczki i bez punktów:** Wymiary, Wycena i Metki nie ładują `aplikacje.js` (ich wpisy w `PUNKTY` są martwe). Inspiracje zapisują obraz poza Teczką. „Pobierz …” w Sylwetce, Wzorach i Wykroju na A4 omija Teczkę. Druk (`window.print()`) nigdzie nie trafia do Teczki.
 - **Bez punktów, choć z Teczką:** Układ na tkaninie, Kalendarz, wszystkie `zapiszDoTeczki` (pobrania w Rysunku, płachta i ziarno we Wzorach, karta PNG w Harmoniach, PNG stron w Portfolio). Plan kolekcji daje 25 pkt także za CSV i kopię JSON.
-- **Arkusz udostępniania po `await`** (na iPadzie skończy się pobraniem): Ilustracja (arkusz PNG), Wyzwanie (karta), Inspiracje (zapis obrazu), Gry (karta), Układ (PNG i PDF), Moodboard (PNG), Plan kolekcji (lineup i kopia JSON), Portfolio (PNG stron).
-- **Limit płótna:** Zestawienie kolekcji A3 (4961 × 3508 = 17,4 MP) w `narzedzia-kol.js`.
 - **Kalendarz nie pokazuje tytułów dni Planu:** regex w `kalendarz.js` (`wczytajTytulyPlanu`) trafia 36 razy zamiast 30 (łapie też listy folderów), więc warunek `length === 30` zawsze zwraca `[]`.
 - **Przypomnienie o kopii pokaże się też w pustej Pracowni:** `postepy.js` zapisuje `pracownia-postepy` przy każdym starcie, więc warunek „są jakieś dane” w `Kopia.przypomnienie` jest zawsze spełniony.
 - **Kruche powiązania przez tekst źródła:** Gry (`tkaniny.html`, `szwy.html`, `slownik.html`) i Kalendarz (`plan-30-dni.html`).

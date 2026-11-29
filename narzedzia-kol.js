@@ -12,6 +12,7 @@
     '169': { W: 3840, H: 2160, pw: 1280, ph: 720, page: '297mm 167mm' }
   };
   const MAX = 15;
+  const LIMIT_PX = 16777216 - 4096; // limit płótna w Safari na iPadzie, z zapasem
   const zap = Object.assign({ title: '', author: '', season: '', motyw: 'biel', wlasny: '#FFFFFF', format: 'a3', podpisy: {} }, store.get('kol', {}));
   const kol = [];   // {img, url, key, name, mat, col}
   let blobPng = null, gen = 0;
@@ -73,8 +74,11 @@
     clearTimeout(tExp); const moj = gen;
     tExp = setTimeout(async () => {
       await fonty();
-      const F = FORMATY[zap.format], cv = document.createElement('canvas'); cv.width = F.W; cv.height = F.H;
+      // Safari na iPadzie nie zrobi płótna ponad 16 777 216 px (A3 przy 300 dpi to 17,4 MP): wtedy plik jest odrobinę mniejszy
+      const F = FORMATY[zap.format], sk = Math.min(1, Math.sqrt(LIMIT_PX / (F.W * F.H)));
+      const cv = document.createElement('canvas'); cv.width = Math.floor(F.W * sk); cv.height = Math.floor(F.H * sk);
       rysuj(cv);
+      const info = $('#kolRozmiar'); if (info) info.textContent = 'Plansza ' + cv.width + ' × ' + cv.height + ' px' + (sk < 1 ? ', ok. ' + Math.floor(300 * sk) + ' dpi: tyle Safari mieści na jednym płótnie.' : ', 300 dpi.');
       const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
       cv.width = cv.height = 1;   // zwolnij pamięć dużego płótna
       if (moj !== gen || !blob) return;

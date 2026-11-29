@@ -1026,20 +1026,17 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
     c.width = c.height = 0;
     return blob;
   }
-  $('eksport').onclick = async () => {
-    const b = $('eksport'); b.disabled = true; const tekst = b.textContent; b.textContent = 'Zapisuję…';
-    try {
+  // PNG powstaje po await (zapis, fonty, toBlob), więc arkusz udostępniania otwiera drugie dotknięcie (ARCHITEKTURA.md, rozdział 7)
+  Aplikacje.przyciskWysylki($('eksport'), async () => {
+    {
       await zapiszTeraz(); await fontyGotowe();
       let { w, h } = rozmiarEksportu(); let blob = await renderuj(w, h);
       // gdy iPadowi zabraknie pamięci, toBlob zwraca null; wtedy mniejszy plik
       for (let i = 0; !blob && i < 3; i++) { w = Math.round(w * 0.75); h = Math.round(h * 0.75); blob = await renderuj(w, h); }
-      if (!blob) { toast('Brak pamięci na PNG. Zamknij inne karty albo wybierz „Lżejszy plik”.'); return; }
-      const nazwa = slug(T.nazwa) + '-' + T.szablon + '-' + w + 'x' + h + '.png';
-      const arkusz = await Aplikacje.wyslij(blob, nazwa);
-      if (Aplikacje.ostatniWynik === 'anulowano') return;
-      toast(arkusz ? 'Zapisano PNG' : 'Pobrano PNG');
-    } finally { b.disabled = false; b.textContent = tekst; }
-  };
+      if (!blob) { toast('Brak pamięci na PNG. Zamknij inne karty albo wybierz „Lżejszy plik”.'); return null; }
+      return { blob, nazwa: slug(T.nazwa) + '-' + T.szablon + '-' + w + 'x' + h + '.png' };
+    }
+  }, { wyslij: 'Wyślij gotowy PNG', wynik: w => { if (w !== 'anulowano') toast(w === 'udostepniono' ? 'Zapisano PNG' : 'Pobrano PNG'); }, blad: e => { console.warn(e); toast('Nie udało się zrobić PNG. Spróbuj jeszcze raz.'); } });
   async function pokazMiejsce() {
     if (!navigator.storage || !navigator.storage.estimate) return;
     try { const e = await navigator.storage.estimate(); $('miejsce').textContent = 'Zajęte na iPadzie: ' + (e.usage / 1048576).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + ' MB.'; } catch (x) {}
@@ -1052,6 +1049,13 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
   async function start() {
     try { db = await otworzBaze(); } catch (e) { db = null; toast('Tablice nie zapiszą się w tym trybie przeglądania. Wyłącz tryb prywatny.'); }
     tablice = (await dbAll('tablice').catch(() => [])) || [];
+    // tablica z kopii albo z nowszej wersji: nieznany szablon i zły element nie wywracają strony
+    tablice = tablice.filter(t => t && typeof t === 'object' && typeof t.id === 'string').map(t => Object.assign(t, {
+      szablon: Object.prototype.hasOwnProperty.call(SZABLONY, t.szablon) ? t.szablon : 'a3', nazwa: String(t.nazwa || 'Moodboard'),
+      tlo: /^#[0-9a-f]{6}$/i.test(t.tlo || '') ? t.tlo : '#FFFFFF', zmiana: +t.zmiana || 0,
+      el: (Array.isArray(t.el) ? t.el : []).filter(e => e && typeof e === 'object' && ['obraz', 'tekst', 'kolor', 'tkanina', 'szpilka'].includes(e.typ)),
+    }));
+    if (!Object.prototype.hasOwnProperty.call(SZABLONY, ust.format)) ust.format = 'a3';
     if (!tablice.length) { const t = nowaTablica(ust.format, 'Moodboard 1'); tablice.push(t); await dbPut('tablice', t).catch(() => {}); }
     const zap = czytaj(LS_BIEZACA, null);
     const id = tablice.some(t => t.id === zap) ? zap : [...tablice].sort((a, b) => b.zmiana - a.zmiana)[0].id;

@@ -160,6 +160,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="stan.js"></script>
 <script src="aplikacje.js"></script>
 <script src="wklej.js"></script>
 <script src="psd.js"></script>
@@ -173,8 +174,15 @@ const KOLORY = { czarny: [20, 20, 20], sliwka: [75, 28, 63], roz: [255, 46, 147]
 const PODGLAD = 1100;   // dłuższy bok podglądu w px
 
 let ust = { format: 'A4', orient: 'pion', szer: 20, wys: 25, tryb: 'olowek', sila: 50, grubosc: 0, drobinki: 3, kolor: 'czarny' };
-try { ust = Object.assign(ust, JSON.parse(localStorage.getItem(KLUCZ) || '{}')); } catch (e) { /* pusto */ }
-const zapiszUst = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(ust)); } catch (e) { /* tryb prywatny */ } };
+// zapis z nowszej wersji albo uszkodzony: każde pole sprawdzone, zły zapis zostaje pod „…-uszkodzone”
+ust = Stan.czytaj(KLUCZ, ust, (v, d) => {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+  return { format: Stan.jeden(v.format, [...Object.keys(FORMATY), 'wlasny'], d.format), orient: Stan.jeden(v.orient, ['pion', 'poziom'], d.orient),
+    szer: Stan.liczba(v.szer, 5, 60, d.szer), wys: Stan.liczba(v.wys, 5, 60, d.wys), tryb: Stan.jeden(v.tryb, ['olowek', 'kreska'], d.tryb),
+    sila: Stan.liczba(v.sila, 0, 100, d.sila), grubosc: Stan.liczba(v.grubosc, -1, 3, d.grubosc), drobinki: Stan.liczba(v.drobinki, 0, 10, d.drobinki),
+    kolor: Object.prototype.hasOwnProperty.call(KOLORY, v.kolor) ? v.kolor : d.kolor };
+});
+const zapiszUst = () => Stan.zapisz(KLUCZ, ust);
 
 let zdj = null;       // { w, h, canvas }
 let rogi = null;      // [[x,y]×4] w pikselach zdjęcia: LG, PG, PD, LD

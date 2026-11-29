@@ -544,10 +544,11 @@
   }
   $('lPaleta').onchange = () => { ust.paleta = $('lPaleta').checked; pisz(LS_UST, ust); rysujLineup(); };
   $('lTkaniny').onchange = () => { ust.tkaniny = $('lTkaniny').checked; pisz(LS_UST, ust); rysujLineup(); };
-  async function wyslij(blob, nazwa, gotowe) { const ark = await Aplikacje.wyslij(blob, nazwa); if (Aplikacje.ostatniWynik === 'anulowano') return; toast(ark ? gotowe : gotowe.replace(/^Zapisano/, 'Pobrano')); }
-  $('lineupPng').onclick = async () => {
-    const b = $('lineupPng'); b.disabled = true; const t = b.textContent; b.textContent = 'Zapisuję…';
-    try {
+  async function wyslij(blob, nazwa, gotowe, meta) { const ark = await Aplikacje.wyslij(blob, nazwa, meta); if (Aplikacje.ostatniWynik === 'anulowano') return; toast(ark ? gotowe : gotowe.replace(/^Zapisano/, 'Pobrano')); }
+  const poWysylce = gotowe => w => { if (w !== 'anulowano') toast(w === 'udostepniono' ? gotowe : gotowe.replace(/^Zapisano/, 'Pobrano')); };
+  // lineup i kopia JSON powstają po await, więc arkusz udostępniania otwiera drugie dotknięcie (ARCHITEKTURA.md, rozdział 7)
+  Aplikacje.przyciskWysylki($('lineupPng'), async () => {
+    {
       await zapiszTeraz(); await fontyGotowe();
       let { w, h } = rozmiarA3(), blob = null;
       for (let p = 0; p < 4 && !blob; p++) {
@@ -558,10 +559,10 @@
         c.width = c.height = 0; ob.forEach(o => o.close && o.close());
         if (!blob) { w = Math.round(w * 0.75); h = Math.round(h * 0.75); }
       }
-      if (!blob) { toast('Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.'); return; }
-      await wyslij(blob, slug(C.nazwa) + '-lineup-a3.png', 'Zapisano lineup PNG');
-    } finally { b.disabled = false; b.textContent = t; }
-  };
+      if (!blob) { toast('Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.'); return null; }
+      return { blob, nazwa: slug(C.nazwa) + '-lineup-a3.png' };
+    }
+  }, { wyslij: 'Wyślij gotowy lineup', wynik: poWysylce('Zapisano lineup PNG'), blad: e => { console.warn(e); toast('Nie udało się zrobić lineupu. Spróbuj jeszcze raz.'); } });
 
   /* ---------- CSV ---------- */
   $('csv').onclick = () => {
@@ -570,19 +571,21 @@
     C.looki.forEach((l, i) => w.push([i + 1, l.nazwa, l.ubrania.join(', '), l.tkaniny.join(', '), l.etap + ' z 6', l.etap === 6 ? 'uszyty' : etapNazwa(l.etap).toLowerCase(), l.termin, l.termin ? dniDo(l.termin) : '', l.notatka]));
     // średnik i BOM: Numbers i Excel po polsku otwierają to od razu w kolumnach
     const csv = '﻿' + w.map(r => r.map(pole).join(';')).join('\r\n');
-    wyslij(new Blob([csv], { type: 'text/csv;charset=utf-8' }), slug(C.nazwa) + '-plan.csv', 'Zapisano CSV');
+    wyslij(new Blob([csv], { type: 'text/csv;charset=utf-8' }), slug(C.nazwa) + '-plan.csv', 'Zapisano CSV', { punkty: false });
   };
 
   /* ---------- kopia JSON ---------- */
   const doBase64 = buf => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
   const zBase64 = s => { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
-  $('kopiaZapisz').onclick = async () => {
+  // kopia JSON (szkice w base64, nawet kilka MB): bez wpisu w Teczce i bez punktów, jak Kopia zapasowa
+  Aplikacje.przyciskWysylki($('kopiaZapisz'), async () => {
     await zapiszTeraz();
     const obrazy = {};
     for (const l of C.looki) if (l.szkic && !obrazy[l.szkic]) { const r = await dbGet('obrazy', l.szkic).catch(() => null); if (r) obrazy[l.szkic] = { typ: r.typ, w: r.w, h: r.h, dane: doBase64(r.buf) }; }
     const kopia = { format: 'pracownia-plan-kolekcji', wersja: 1, zapisano: new Date().toISOString(), kolekcja: C, obrazy };
-    await wyslij(new Blob([JSON.stringify(kopia)], { type: 'application/json' }), slug(C.nazwa) + '-kopia-' + new Date().toISOString().slice(0, 10) + '.json', 'Zapisano kopię JSON');
-  };
+    return { blob: new Blob([JSON.stringify(kopia)], { type: 'application/json' }), nazwa: slug(C.nazwa) + '-kopia-' + dataDzis() + '.json', meta: { teczka: false, punkty: false } };
+  }, { wyslij: 'Wyślij gotową kopię', wynik: poWysylce('Zapisano kopię JSON') });
+  function dataDzis() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   async function wczytajKopie(f) {
     let d; try { d = JSON.parse(await f.text()); } catch (e) { toast('To nie jest plik JSON. Wybierz kopię zapisaną w Planie kolekcji.'); return; }
     if (!d || d.format !== 'pracownia-plan-kolekcji' || !d.kolekcja || !Array.isArray(d.kolekcja.looki)) { toast('Ten plik to nie kopia Planu kolekcji. Wybierz inny plik JSON.'); return; }

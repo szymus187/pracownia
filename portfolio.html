@@ -1254,20 +1254,17 @@
       // jeden arkusz omija Aplikacje.wyslij, więc do Teczki zapisujemy osobno
       try { await navigator.share({ files: gotowePng }); gotowePng.forEach(f => Aplikacje.zapiszDoTeczki(f, f.name)); toast('Zapisano PNG'); return; } catch (e) { if (e && e.name === 'AbortError') return; }
     }
-    let ark = false; for (const f of gotowePng) ark = (await Aplikacje.wyslij(f, f.name)) || ark;
-    if (ark && Aplikacje.ostatniWynik === 'anulowano') return;
-    toast(ark ? 'Zapisano PNG' : 'Pobrano PNG');
+    if (gotowePng.length === 1) { const w = await Aplikacje.wyslijPlik(gotowePng[0], gotowePng[0].name); if (w !== 'anulowano') toast(w === 'udostepniono' ? 'Zapisano PNG' : 'Pobrano PNG'); return; }
+    // bez wspólnego arkusza: pobieranie plik po pliku (share po await Safari i tak by odrzuciło)
+    for (const f of gotowePng) { const u = URL.createObjectURL(f), a = Object.assign(document.createElement('a'), { href: u, download: f.name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); Aplikacje.zapiszDoTeczki(f, f.name); }
+    toast('Pobrano PNG');
   };
-  $('pngStrony').onclick = async () => {
-    const b0 = $('pngStrony'); b0.disabled = true;
-    try {
-      await fontyGotowe(); const s = wybrana, nr = numerStrony(s) || P.strony.indexOf(s) + 1;
-      const b = await pngStrony(s, nr); if (!b) { toast('Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.'); return; }
-      const ark = await Aplikacje.wyslij(b, nazwaPliku() + '-strona-' + String(nr).padStart(2, '0') + '.png');
-      if (Aplikacje.ostatniWynik === 'anulowano') return;
-      toast(ark ? 'Zapisano PNG strony' : 'Pobrano PNG strony');
-    } finally { b0.disabled = false; }
-  };
+  // PNG strony powstaje po await (fonty, render), więc arkusz udostępniania otwiera drugie dotknięcie (ARCHITEKTURA.md, rozdział 7)
+  Aplikacje.przyciskWysylki($('pngStrony'), async () => {
+    await fontyGotowe(); const s = wybrana, nr = numerStrony(s) || P.strony.indexOf(s) + 1;
+    const b = await pngStrony(s, nr); if (!b) { toast('Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.'); return null; }
+    return { blob: b, nazwa: nazwaPliku() + '-strona-' + String(nr).padStart(2, '0') + '.png' };
+  }, { wyslij: 'Wyślij gotowy PNG strony', wynik: w => { if (w !== 'anulowano') toast(w === 'udostepniono' ? 'Zapisano PNG strony' : 'Pobrano PNG strony'); } });
 
   /* ---------- portfolio: wybór, format ---------- */
   function rysujWybor() {
@@ -1297,6 +1294,12 @@
     // starsze wersje stanu: uzupełnij brakujące pola
     P.autor = Object.assign({ imie: '', tytul: 'Portfolio', rok, podtytul: '', omnie: '', umiejetnosci: '', kontakt: '' }, P.autor || {});
     if (!MOTYWY[P.motyw]) P.motyw = 'arkusz'; if (!FORMATY[P.format]) P.format = 'a4';
+    // portfolio z kopii albo z nowszej wersji: nieznany typ strony i zły slot nie wywracają strony
+    P.projekty = (Array.isArray(P.projekty) ? P.projekty : []).filter(x => x && typeof x === 'object' && typeof x.id === 'string')
+      .map(x => Object.assign(x, { tytul: String(x.tytul || ''), sezon: String(x.sezon || ''), koncepcja: String(x.koncepcja || ''), paleta: (Array.isArray(x.paleta) ? x.paleta : []).map(norm).filter(Boolean) }));
+    P.strony = (Array.isArray(P.strony) ? P.strony : []).filter(s => s && typeof s === 'object' && Object.prototype.hasOwnProperty.call(TYPY, s.typ))
+      .map(s => Object.assign(s, { id: typeof s.id === 'string' ? s.id : noweId(), sloty: (Array.isArray(s.sloty) ? s.sloty : []).filter(x => x && typeof x === 'object') }));
+    if (!P.strony.length) P.strony = [nowaStrona('okladka'), nowaStrona('omnie'), nowaStrona('zakonczenie')];
     wybrana = P.strony[0]; slotNr = 0; uniewaznij();
     rysujWszystko();
   }

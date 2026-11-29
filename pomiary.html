@@ -176,6 +176,7 @@ details.fs pre{margin:var(--o-2) 0 0;padding:var(--o-4);border-radius:var(--r-m)
 <section id="karta" aria-hidden="true"></section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="stan.js"></script>
 <script src="pomiary-store.js"></script>
 <script>
 (function(){
@@ -466,8 +467,9 @@ $('drukuj').addEventListener('click', function () { karta(); window.print(); });
 var motyw = null; // druk zawsze w jasnych barwach systemu (biała kartka)
 addEventListener('beforeprint', function () { karta(); motyw = document.documentElement.getAttribute('data-theme'); document.documentElement.setAttribute('data-theme', 'light'); });
 addEventListener('afterprint', function () { if (motyw) document.documentElement.setAttribute('data-theme', motyw); else document.documentElement.removeAttribute('data-theme'); });
-addEventListener('pagehide', zapiszTeraz);
-document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') zapiszTeraz(); });
+// przy wyjściu zapis tylko wtedy, gdy czeka niezapisana zmiana (inaczej nadpisałby nowszy stan z innej karty)
+addEventListener('pagehide', function () { if (timer) zapiszTeraz(); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && timer) zapiszTeraz(); });
 })();
 if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 </script>

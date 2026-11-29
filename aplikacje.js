@@ -137,14 +137,32 @@
   const wpis = (id) => tx(["wpisy"], "readonly", (s) => s.wynik(s.wpisy.get(id))).then(zOdczytu);
   const plik = (id) => tx(["pliki"], "readonly", (s) => s.wynik(s.pliki.get(id)))
     .then((p) => (p && p.buf ? new Blob([p.buf], { type: p.typ || "application/octet-stream" }) : null));
+  // Odczyt i zapis w JEDNEJ transakcji: równoległe zmiany jednego wpisu (notatka, tag, miniatura) nie gubią się nawzajem.
+  // Miniatura (Blob) jest zamieniana na ArrayBuffer przed transakcją, bo w niej nie wolno czekać.
   async function zmien(id, zmiany) {
-    const w = await wpis(id);
-    if (!w) return null;
-    const nowy = Object.assign({}, w, zmiany, { id }), zapis = await doZapisu(nowy);
-    await tx(["wpisy"], "readwrite", (s) => s.wpisy.put(zapis));
+    const z = Object.assign({}, zmiany);
+    let mini;
+    if ("miniatura" in z) {
+      mini = z.miniatura instanceof Blob ? { buf: zBufora.get(z.miniatura) || (await z.miniatura.arrayBuffer()), typ: z.miniatura.type || "image/jpeg" } : null;
+      delete z.miniatura;
+    }
+    let rekord = null;
+    await tx(["wpisy"], "readwrite", (s) => {
+      const q = s.wpisy.get(id);
+      q.onsuccess = () => {
+        if (!q.result) return;
+        rekord = Object.assign({}, q.result, z, { id });
+        delete rekord.miniatura;
+        if (mini !== undefined) { rekord.mBuf = mini ? mini.buf : null; if (mini) rekord.mTyp = mini.typ; }
+        s.wpisy.put(rekord);
+      };
+    });
+    if (!rekord) return null;
     oglos({ zmiana: id });
-    return nowy;
+    return zOdczytu(Object.assign({}, rekord));
   }
+  // wpisy z ostatnich `ms` (indeks „kiedy”): bez czytania całej Teczki z miniaturami
+  const ostatnie = (ms) => tx(["wpisy"], "readonly", (s) => s.wynik(s.wpisy.index("kiedy").getAll(IDBKeyRange.lowerBound(Date.now() - ms)))).then((w) => w || []);
   async function usun(id) {
     await tx(["wpisy", "pliki"], "readwrite", (s) => { s.wpisy.delete(id); s.pliki.delete(id); });
     oglos({ usunieto: id });
@@ -156,6 +174,15 @@
   }
 
   const liczBajty = (w) => (w.oryginal ? w.rozmiar || 0 : 0) + (w.mRozmiar || 0);
+  // czy przycinanie może być potrzebne: usage z navigator.storage obejmuje Teczkę (i resztę strony), więc gdy
+  // usage ≤ limit, Teczka na pewno się mieści; liczba wpisów z count() bez czytania rekordów
+  async function moze(limitBajtow) {
+    try {
+      if ((await liczba()) >= T.MAX_WPISOW) return true;
+      if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (e && typeof e.usage === "number") return e.usage > limitBajtow; }
+    } catch (e) {}
+    return true;
+  }
   async function limit() {
     let l = T.LIMIT_RAZEM;
     try {
@@ -303,8 +330,8 @@
     const n = narzedzieStrony(meta), teraz = Date.now(), typ = blob.type || "application/octet-stream", rozmiar = blob.size || 0;
     const lim = await limit();
     const zaDuzy = rozmiar > T.LIMIT_PLIKU || rozmiar > lim * 0.9;
-    const wszystkie = await lista();
-    const dup = wszystkie.find((w) => w.narzedzie === n.id && w.nazwa === nazwa && w.rozmiar === rozmiar && teraz - w.kiedy < T.DUPLIKAT_MS);
+    // duplikat szukany tylko wśród wpisów z ostatnich 10 minut (indeks), nie w całej Teczce
+    const dup = (await ostatnie(T.DUPLIKAT_MS).catch(() => [])).map(zOdczytu).find((w) => w.narzedzie === n.id && w.nazwa === nazwa && w.rozmiar === rozmiar && teraz - w.kiedy < T.DUPLIKAT_MS);
     const id = dup ? dup.id : teraz.toString(36) + "-" + Math.random().toString(36).slice(2, 8);
     const tagi = [].concat((dup && dup.tagi) || [], Array.isArray(meta.tagi) ? meta.tagi : []).map((t) => String(t).trim()).filter(Boolean);
     const w = Object.assign({ miniatura: null, mW: 0, mH: 0, mRozmiar: 0 }, dup || {}, {
@@ -320,7 +347,9 @@
         s.wpisy.put(zapis);
       });
     };
-    if (!zaDuzy) await przytnij(lim - rozmiar, id).catch(() => {});
+    // przycinanie czyta całą Teczkę, więc tylko wtedy, gdy może być potrzebne: cała pamięć strony (górna granica
+    // tego, co zajmuje Teczka) z nowym plikiem przekracza limit albo wpisów jest za dużo
+    if (!zaDuzy && (await moze(lim - rozmiar))) await przytnij(lim - rozmiar, id).catch(() => {});
     // najpierw oryginał i wpis (strona może zaraz zniknąć), miniatura dopiero potem
     try { await zapisz(!zaDuzy); }
     catch (e) {
@@ -337,12 +366,7 @@
       const mini = await miniatura(blob, nazwa, { pdf: false });
       if (mini) {
         Object.assign(w, { miniatura: mini.blob, mW: mini.w, mH: mini.h, mRozmiar: mini.blob.size });
-        const teraz2 = await wpis(id);
-        if (teraz2) {
-          const zapis = await doZapisu(Object.assign(teraz2, { miniatura: mini.blob, mW: mini.w, mH: mini.h, mRozmiar: mini.blob.size }));
-          await tx(["wpisy"], "readwrite", (s) => s.wpisy.put(zapis));
-          oglos({ zmiana: id });
-        }
+        await zmien(id, { miniatura: mini.blob, mW: mini.w, mH: mini.h, mRozmiar: mini.blob.size });
       }
     }
     return id;
@@ -371,7 +395,11 @@
     const p = new File([blob], nazwaPliku, { type: blob.type || "application/octet-stream" });
     let udostepnianie = null, wynik = "pobrano", moze = false;
     try { moze = !!(navigator.canShare && navigator.canShare({ files: [p] })); } catch (e) {}
-    if (moze) { try { udostepnianie = navigator.share({ files: [p] }); } catch (e) { udostepnianie = Promise.reject(e); } }
+    // meta.tytul / meta.tekst: tytuł i tekst arkusza udostępniania (np. karta Wyzwania z zadaniem)
+    const dane = { files: [p] };
+    if (meta && meta.tytul) dane.title = String(meta.tytul);
+    if (meta && meta.tekst) dane.text = String(meta.tekst);
+    if (moze) { try { udostepnianie = navigator.share(dane); } catch (e) { udostepnianie = Promise.reject(e); } }
     else pobierz(p, nazwaPliku);
     zapiszDoTeczki(blob, nazwaPliku, meta);
     if (udostepnianie) {
@@ -413,6 +441,37 @@
     s.onload = dodaj;
     document.head.appendChild(s);
   }
+  // Przycisk wysyłki w dwóch krokach (ARCHITEKTURA.md, rozdział 7). Safari otwiera arkusz udostępniania tylko wtedy,
+  // gdy share() pada w tym samym dotknięciu co gotowy plik, a zrobienie pliku wymaga await (fonty, toBlob, PDF).
+  // Pierwsze dotknięcie przygotowuje plik („Przygotowuję…”), przycisk zmienia się na opcje.wyslij („Wyślij PNG”),
+  // drugie dotknięcie od razu woła wyslijPlik. Bez arkusza (komputer) jedno dotknięcie przygotowuje i pobiera.
+  // Każda inna zmiana na stronie (input, change, dotknięcie poza przyciskiem) unieważnia przygotowany plik.
+  //   przygotuj() → Promise<{blob, nazwa, meta?} | null>   (null: strona sama powiedziała, co poszło nie tak)
+  //   opcje: {wyslij: 'Wyślij PNG', przygotowuje: 'Przygotowuję…', wynik(wynik, plik), blad(e)}
+  //   → {uniewaznij()}
+  function przyciskWysylki(btn, przygotuj, opcje) {
+    const o = opcje || {};
+    let gotowy = null, trwa = false, etykieta = btn.textContent;
+    const arkusz = () => { try { return !!(navigator.share && navigator.canShare); } catch (e) { return false; } };
+    const zeruj = () => { if (!gotowy) return; gotowy = null; btn.textContent = etykieta; };
+    const wyslijTeraz = (g) => wyslijPlik(g.blob, g.nazwa, g.meta).then((w) => { if (o.wynik) o.wynik(w, g); });
+    btn.addEventListener("click", () => {
+      if (gotowy) { const g = gotowy; zeruj(); wyslijTeraz(g); return; } // synchronicznie w dotknięciu
+      if (trwa) return;
+      trwa = true; etykieta = btn.textContent;
+      btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = o.przygotowuje || "Przygotowuję…";
+      Promise.resolve().then(przygotuj).then((g) => {
+        btn.textContent = etykieta;
+        if (!g || !g.blob) return;
+        if (!arkusz()) return wyslijTeraz(g);
+        gotowy = g; btn.textContent = o.wyslij || "Wyślij";
+      }).catch((e) => { btn.textContent = etykieta; if (o.blad) o.blad(e); else { try { console.warn(e); } catch (_) {} } })
+        .finally(() => { trwa = false; btn.disabled = false; btn.removeAttribute("aria-busy"); if (gotowy) btn.focus(); });
+    });
+    const poza = (ev) => { if (gotowy && !(ev && ev.target && btn.contains(ev.target))) zeruj(); };
+    ["input", "change", "pointerdown"].forEach((t) => document.addEventListener(t, poza, true));
+    return { uniewaznij: zeruj };
+  }
   // zgodne wstecz: true = arkusz się otworzył (udostępniono albo anulowano), false = pobrano
   async function wyslij(blob, nazwaPliku, meta) {
     return (await wyslijPlik(blob, nazwaPliku, meta)) !== "pobrano";
@@ -437,7 +496,7 @@
     get LIMIT_RAZEM() { return T.LIMIT_RAZEM; }, set LIMIT_RAZEM(v) { T.LIMIT_RAZEM = v; },
     NARZEDZIA, lista, liczba, wpis, plik, zmien, usun, zajete, limit, przytnij, wyczyscStare, miniatura, rodzaj, rozszerzenie, pdfjs,
   };
-  const api = { LISTA, otworz, wyslij, wyslijPlik, zapiszDoTeczki, teczka, ostatniWynik: null };
+  const api = { LISTA, otworz, wyslij, wyslijPlik, przyciskWysylki, zapiszDoTeczki, teczka, ostatniWynik: null };
   window.Aplikacje = api;
   const start = () => document.querySelectorAll("[data-aplikacje]").forEach(wstawPrzyciski);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

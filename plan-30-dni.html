@@ -54,6 +54,7 @@
 <div id="plan"></div>
 <footer><span>Rób dni we własnym tempie. Kolejność jest ważniejsza niż kalendarz.</span></footer>
 </div>
+<script src="stan.js"></script>
 <script>
 'use strict';
 const T = [
@@ -102,7 +103,8 @@ const $ = id => document.getElementById(id);
 const KLUCZ = 'pracownia-plan30';
 let zrob = {};
 try { zrob = JSON.parse(localStorage.getItem(KLUCZ) || '{}'); } catch (e) {}
-const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(zrob)); } catch (e) {} };
+if (!zrob || typeof zrob !== 'object' || Array.isArray(zrob)) zrob = {};
+const zapisz = () => { if (window.Stan) return Stan.zapisz(KLUCZ, zrob); try { localStorage.setItem(KLUCZ, JSON.stringify(zrob)); } catch (e) {} }; // Stan: komunikat, gdy brak miejsca
 function rysuj(){
   let n = 0, html = '';
   T.forEach(w => {

@@ -202,17 +202,14 @@ document.querySelectorAll('.seg [data-tlo]').forEach((b) => b.addEventListener('
 }));
 document.querySelectorAll('.seg [data-tlo]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.tlo === stan.tlo)));
 
-$('pobierz').addEventListener('click', async () => {
-  const b = $('pobierz'); b.disabled = true;
-  try {
-    const przezr = stan.tlo === 'przezroczyste';
-    const blob = await R.arkuszPNG(biezaca, przezr);
-    const arkusz = await Aplikacje.wyslij(blob, R.nazwaArkusza(biezaca, przezr));
-    if (Aplikacje.ostatniWynik === 'anulowano') return;
-    toast(arkusz ? 'Arkusz gotowy do wysłania' : 'Pobrano arkusz PNG');
-  } catch (e) {
-    toast('Nie udało się zrobić arkusza. Spróbuj jeszcze raz.');
-  } finally { b.disabled = false; }
+// arkusz udostępniania w tym samym dotknięciu co gotowy plik: najpierw „Przygotowuję…”, potem „Wyślij arkusz PNG”
+Aplikacje.przyciskWysylki($('pobierz'), async () => {
+  const przezr = stan.tlo === 'przezroczyste';
+  return { blob: await R.arkuszPNG(biezaca, przezr), nazwa: R.nazwaArkusza(biezaca, przezr) };
+}, {
+  wyslij: 'Wyślij gotowy arkusz',
+  wynik: (w) => { if (w !== 'anulowano') toast(w === 'udostepniono' ? 'Wysłano arkusz PNG' : 'Pobrano arkusz PNG'); },
+  blad: () => toast('Nie udało się zrobić arkusza. Spróbuj jeszcze raz.'),
 });
 $('zrobione').addEventListener('click', () => {
   const id = LEK[biezaca].id;

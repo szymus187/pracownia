@@ -907,8 +907,8 @@ function start(){
   const zaladujFonty = () => fonty || (fonty = (window.FontFace && document.fonts) ? Promise.all([['Sofia Sans', 'sofia-sans'], ['Sofia Sans Extra Condensed', 'sofia-sans-extra-condensed']]
     .map(([r, p]) => { const f = new FontFace(r, `url(fonty/${p}.woff2)`, {weight: '100 900'}); document.fonts.add(f); return f.load().catch(() => {}); })) : Promise.resolve());
 
-  $('tkPng').onclick = async () => {
-    if (!lista.length) return;
+  async function zrobPng(){
+    if (!lista.length) return null;
     await zaladujFonty();
     const u = ust(), P = pas(u), dl0 = widokDl() - 160;
     const sw = P.szer + 120, sh = dl0 + 80, k = Math.min(3, 2400 / Math.max(sw, sh)), nag = 190, fPng = 24 / k;
@@ -923,8 +923,10 @@ function start(){
     g.save(); g.translate(80 * k, nag + 40 * k); g.scale(k, k);
     rysujNaPlotnie(g, o, fPng);
     g.restore();
-    cv.toBlob(b => b && wyslij(b, nazwaPliku() + '.png', 'Gotowe. PNG z układem.'), 'image/png');
-  };
+    const b = await new Promise(r => cv.toBlob(r, 'image/png'));
+    cv.width = cv.height = 0;
+    return b;
+  }
   function rysujNaPlotnie(g, o, f){
     o.forEach(x => {
       g.setLineDash(x.dash || []);
@@ -950,14 +952,13 @@ function start(){
   const kod = ch => PL[ch] ?? WINANSI[ch] ?? ((c => (c >= 32 && c <= 126) || (c >= 0xA0 && c <= 0xFF) ? c : 63)(ch.charCodeAt(0)));
   const rgb = h => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
 
-  $('tkPdf').onclick = async () => {
-    if (!lista.length) return;
-    const b = $('tkPdf'); b.setAttribute('aria-busy', 'true');
-    try {
+  async function zrobPdf(){
+    if (!lista.length) return null;
+    {
       const L = await FS.pdfLib();
       const u = ust(), P = pas(u), dl0 = widokDl() - 160;
       const doc = await L.PDFDocument.create();
-      doc.setTitle('Układ na tkaninie'); doc.setCreator('Pracownia, Układ na tkaninie');
+      doc.setTitle('Układ na tkaninie'); doc.setCreator('Pracownia, Układ na tkaninie'); doc.setProducer('Pracownia'); doc.setAuthor('');
       const miary = {z: await doc.embedFont(L.StandardFonts.Helvetica), g: await doc.embedFont(L.StandardFonts.HelveticaBold)};
       const font = bz => doc.context.register(doc.context.obj({Type: 'Font', Subtype: 'Type1', BaseFont: bz, Encoding: doc.context.obj({Type: 'Encoding', BaseEncoding: 'WinAnsiEncoding', Differences: ROZNICE})}));
       const FZ = font('Helvetica'), FG = font('Helvetica-Bold');
@@ -1004,10 +1005,26 @@ function start(){
       });
       tekst('Pracownia. Kontury z FreeSewing 4.10.2 (MIT). Sprawdź układ na tkaninie przed krojeniem.', M, A4H - 6, 7, {kolor: KOL.atrament2});
       const bajty = await doc.save();
-      await wyslij(new Blob([bajty], {type: 'application/pdf'}), nazwaPliku() + '.pdf', 'Gotowe. PDF z układem.');
-    } catch (e){ console.error(e); toast('Nie udało się zrobić PDF. Spróbuj jeszcze raz.'); }
-    finally { b.removeAttribute('aria-busy'); }
-  };
+      return new Blob([bajty], {type: 'application/pdf'});
+    }
+  }
+  // PNG i PDF powstają po await (fonty, pdf-lib), więc arkusz udostępniania otwiera drugie dotknięcie (ARCHITEKTURA.md, rozdział 7)
+  const metaWysylki = () => ({wznow: location.href, opis: `${opisFormy || 'Układ'}: ${fmt(spr.metry)} m`});
+  const poWysylce = gotowe => (w, g) => { if (w !== 'anulowano') toast(w === 'udostepniono' ? gotowe : 'Pobrano plik ' + g.nazwa); };
+  const pokazAplikacje = () => { if (navigator.maxTouchPoints > 0) document.querySelectorAll('.aplikacje').forEach(r => r.hidden = false); };
+  if (window.Aplikacje && Aplikacje.przyciskWysylki){
+    Aplikacje.przyciskWysylki($('tkPng'), async () => {
+      const b = await zrobPng(); if (!b){ if (lista.length) toast('Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.'); return null; }
+      pokazAplikacje(); return {blob: b, nazwa: nazwaPliku() + '.png', meta: metaWysylki()};
+    }, {wyslij: 'Wyślij gotowy PNG', wynik: poWysylce('Gotowe. PNG z układem.'), blad: e => { console.error(e); toast('Nie udało się zrobić PNG. Spróbuj jeszcze raz.'); }});
+    Aplikacje.przyciskWysylki($('tkPdf'), async () => {
+      const b = await zrobPdf(); if (!b) return null;
+      pokazAplikacje(); return {blob: b, nazwa: nazwaPliku() + '.pdf', meta: metaWysylki()};
+    }, {wyslij: 'Wyślij gotowy PDF', wynik: poWysylce('Gotowe. PDF z układem.'), blad: e => { console.error(e); toast('Nie udało się zrobić PDF. Spróbuj jeszcze raz.'); }});
+  } else {
+    $('tkPng').onclick = async () => { const b = await zrobPng(); if (b) wyslij(b, nazwaPliku() + '.png', 'Gotowe. PNG z układem.'); };
+    $('tkPdf').onclick = async () => { try { const b = await zrobPdf(); if (b) await wyslij(b, nazwaPliku() + '.pdf', 'Gotowe. PDF z układem.'); } catch (e){ console.error(e); toast('Nie udało się zrobić PDF. Spróbuj jeszcze raz.'); } };
+  }
 
   // na zmianę wymiarów albo formy w innej karcie
   addEventListener('storage', e => { if (e.key === 'pracownia-formy-fs' || e.key === 'pracownia-pomiary') wczytajForme(); });

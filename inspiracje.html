@@ -167,6 +167,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="aplikacje.js"></script>
 <script type="module">
 import { wczytajInspiracje, wybierzNaDzien } from './inspiracje-dnia.js';
 
@@ -350,25 +351,17 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- zapis do Zdjęć / Procreate ---------- */
-$('lb-zapisz').addEventListener('click', async () => {
-  const o = lista[poz];
-  const nazwa = o.plik.split('/').pop();
-  try {
-    const blob = await (await fetch(o.plik)).blob();
-    const plik = new File([blob], nazwa, { type: 'image/jpeg' });
-    if (navigator.canShare && navigator.canShare({ files: [plik] })) {
-      await navigator.share({ files: [plik], title: o.tytul });
-      return;
-    }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = nazwa;
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast('Pobrano obraz');
-  } catch (e) {
-    if (e && e.name === 'AbortError') return;
-    toast('Nie udało się zapisać. Sprawdź połączenie i spróbuj jeszcze raz.');
-  }
+// obraz trzeba najpierw pobrać (await fetch), więc arkusz udostępniania otwiera drugie dotknięcie; plik trafia też do Teczki
+Aplikacje.przyciskWysylki($('lb-zapisz'), async () => {
+  const o = lista[poz], nazwa = o.plik.split('/').pop();
+  const r = await fetch(o.plik);
+  if (!r.ok) throw new Error('obraz ' + r.status);
+  const blob = await r.blob();
+  return { blob: new Blob([blob], { type: blob.type || 'image/jpeg' }), nazwa, meta: { tytul: o.tytul, opis: o.tytul } };
+}, {
+  wyslij: 'Wyślij gotowy obraz',
+  wynik: (w) => { if (w === 'pobrano') toast('Pobrano obraz'); },
+  blad: () => toast('Nie udało się wczytać obrazu. Bez internetu zapiszesz tylko obrazy, które już oglądałaś.'),
 });
 
 /* ---------- start ---------- */

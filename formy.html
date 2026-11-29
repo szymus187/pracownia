@@ -498,7 +498,7 @@ function odswiez(){
 }
 POLA.forEach(k => $(k).addEventListener('input', odswiez));
 let zapisaneSp = null;
-try { zapisaneSp = JSON.parse(localStorage.getItem('pracownia-formy') || 'null'); if (zapisaneSp) POLA.forEach(k => { if (zapisaneSp[k]) $(k).value = zapisaneSp[k]; }); } catch (e) {}
+try { zapisaneSp = JSON.parse(localStorage.getItem('pracownia-formy') || 'null'); if (zapisaneSp && typeof zapisaneSp === 'object') POLA.forEach(k => { const v = zapisaneSp[k]; if (v != null && v !== '' && isFinite(parseFloat(String(v).replace(',', '.')))) $(k).value = v; }); } catch (e) {}
 /* profil z Wymiarów: talia, biodra, talia–linia bioder, długość do kolana */
 const Z_PROFILU = {ot: 'waist', ob: 'seat', wb: 'waistToSeat', dl: 'waistToKnee'};
 function profilSp(){

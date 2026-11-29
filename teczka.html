@@ -297,11 +297,31 @@
   }
   let odswiezT = 0;
   const odswiezPozniej = () => { clearTimeout(odswiezT); odswiezT = setTimeout(wczytaj, 120); };
-  addEventListener('teczka', odswiezPozniej);
-  try { new BroadcastChannel('pracownia-teczka').onmessage = odswiezPozniej; } catch (e) {}
+  // zmiana jednego wpisu (notatka, tag, miniatura): wczytaj tylko ten wpis, nie całą Teczkę
+  const zmianaWpisu = async (id) => {
+    let w = null; try { w = await T.wpis(id); } catch (e) { return odswiezPozniej(); }
+    const i = st.wpisy.findIndex((x) => x.id === id); if (!w || i < 0) return odswiezPozniej();
+    st.wpisy[i] = w; filtry(); rysujListe();
+    if (st.otwarty && st.otwarty.id === id) { st.otwarty = w; rysujMeta(w); }
+  };
+  const wiadomosc = (d) => { if (d && d.zmiana && Object.keys(d).length === 1) zmianaWpisu(d.zmiana); else odswiezPozniej(); };
+  addEventListener('teczka', (e) => wiadomosc(e.detail));
+  try { new BroadcastChannel('pracownia-teczka').onmessage = (e) => wiadomosc(e.data); } catch (e) {}
   addEventListener('pageshow', (e) => { if (e.persisted) wczytaj(); });
 
-  $('szukaj').addEventListener('input', (e) => { st.szukaj = e.target.value.trim(); rysujListe(); });
+  // wyszukiwanie: bez przebudowy listy, tylko ukrywanie kafli (500 wpisów: setki ms na literę przy przebudowie)
+  let szukajT = 0;
+  function filtrujWidok() {
+    const el = $('lista'), kafle = el.querySelectorAll('.kafel[data-id]');
+    if (!kafle.length || st.narzedzie || st.typ || st.tag) return rysujListe();
+    const wg = new Map(st.wpisy.map((w) => [w.id, w])); let ile = 0;
+    kafle.forEach((k) => { const w = wg.get(k.dataset.id), ok = !!w && pasuje(w); k.hidden = !ok; if (ok) ile++; });
+    el.querySelectorAll('section.dzien').forEach((s) => { const n = s.querySelectorAll('.kafel:not([hidden])').length; s.hidden = !n; const m = s.querySelector('h2 small'); if (m) m.textContent = n + ' ' + odm(n, 'plik', 'pliki', 'plików'); });
+    if (!ile) return rysujListe();
+    $('licznik').textContent = ile === st.wpisy.length ? st.wpisy.length + ' ' + odm(st.wpisy.length, 'plik', 'pliki', 'plików') + ' w Teczce.'
+      : 'Pasuje ' + ile + ' z ' + st.wpisy.length + ' ' + odm(st.wpisy.length, 'pliku', 'plików', 'plików') + '.';
+  }
+  $('szukaj').addEventListener('input', (e) => { st.szukaj = e.target.value.trim(); clearTimeout(szukajT); szukajT = setTimeout(filtrujWidok, 150); });
   $('fNarzedzie').addEventListener('change', (e) => { st.narzedzie = e.target.value; rysujListe(); });
   $('fTyp').addEventListener('change', (e) => { st.typ = e.target.value; rysujListe(); });
   $('fTag').addEventListener('change', (e) => { st.tag = e.target.value; rysujListe(); });

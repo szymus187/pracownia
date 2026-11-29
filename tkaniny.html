@@ -278,7 +278,8 @@ function karta(t) {
 }
 function wyniki() {
   const L = filtruj(), box = document.getElementById('wyniki');
-  document.getElementById('ile').textContent = L.length === DANE.length ? `${L.length} tkanin i dzianin` : `${L.length} z ${DANE.length}`;
+  const ileEl = document.getElementById('ile'); if (!ileEl || !box) return; // widok listy zastąpiony szczegółem tkaniny
+  ileEl.textContent = L.length === DANE.length ? `${L.length} tkanin i dzianin` : `${L.length} z ${DANE.length}`;
   if (!L.length) { box.innerHTML = '<div class="pusto"><strong>Nic nie pasuje</strong>Zmień słowo albo wyczyść jeden z filtrów.</div>'; return; }
   let h = '';
   for (const [g, n] of Object.entries(GRUPY)) { const G = L.filter(t => t.grupa === g); if (G.length) h += `<h2>${n}</h2><div class="siatka">${G.map(karta).join('')}</div>`; }

@@ -262,6 +262,7 @@
     var d = domyslne(OPCJE.baza.some(function (b) { return b[0] === o.baza; }) ? o.baza : 'top');
     var w = {};
     Object.keys(d).forEach(function (k) { w[k] = o[k] === undefined ? d[k] : o[k]; });
+    w.baza = d.baza; // nieznana baza (stary zapis, link) → ta, z której wzięto domyślne
     function jest(lista, v) { return lista.some(function (x) { return x[0] === v; }); }
     ['kroj', 'dol', 'nogawka', 'dekolt', 'rekawDl', 'rekawRodzaj', 'mankiet', 'zapiecie', 'miejsce'].forEach(function (k) { if (!jest(OPCJE[k], w[k])) w[k] = d[k]; });
     if (!jest(OPCJE.dlugosc[w.baza], w.dlugosc)) w.dlugosc = d.dlugosc;

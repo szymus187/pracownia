@@ -824,7 +824,7 @@ function koniec() {
         : `<p class="male">${g.czasowa ? 'Bez pomyłki. Spróbuj innej pary języków.' : 'Wszystko dobrze. Szybkie odpowiedzi dają premię, spróbuj szybciej.'}</p>`}
     </div></div>`;
   $('znowu').onclick = () => start(st.id);
-  $('kartaPng').onclick = () => wyslijKarte(st);
+  wyslijKarte(st);
   $('znowu').focus({preventScroll: true});
   // licznik punktów rośnie przez pół sekundy (bez ruchu: od razu)
   if (!BEZ_RUCHU.matches && suma > 0) { const el = $('licz'), t0 = performance.now(); const krok = t => { const f = Math.min(1, (t - t0) / 600); el.textContent = Math.round(suma * (1 - Math.pow(1 - f, 3))); if (f < 1 && el.isConnected) requestAnimationFrame(krok); }; requestAnimationFrame(krok); }
@@ -889,15 +889,15 @@ async function rysujKarte(st) {
   x.textAlign = 'right'; x.fillText('Gry w Pracowni', W - 64, H - 60); x.textAlign = 'left';
   return new Promise(ok => c.toBlob(ok, 'image/png'));
 }
-async function wyslijKarte(st) {
-  const b = $('kartaPng'); if (b) b.disabled = true;
-  try {
-    const blob = await rysujKarte(st);
-    window.__gryKarta = blob;
-    const ok = await Aplikacje.wyslij(blob, `gra-${st.id}-${dzisiaj()}.png`);
-    toast(ok ? 'Wysłano kartę PNG' : 'Pobrano kartę PNG');
-  } catch (e) { console.warn(e); toast('Nie udało się zrobić karty. Spróbuj jeszcze raz.'); }
-  finally { if (b) b.disabled = false; }
+// karta powstaje po await, więc arkusz otwiera drugie dotknięcie („Wyślij kartę”); po anulowaniu bez komunikatu
+function wyslijKarte(st) {
+  const b = $('kartaPng'); if (!b || b.dataset.wysylka) return;
+  b.dataset.wysylka = '1';
+  Aplikacje.przyciskWysylki(b, async () => { const blob = await rysujKarte(st); window.__gryKarta = blob; return { blob, nazwa: `gra-${st.id}-${dzisiaj()}.png` }; }, {
+    wyslij: 'Wyślij gotową kartę',
+    wynik: (w) => { if (w !== 'anulowano') toast(w === 'udostepniono' ? 'Wysłano kartę PNG' : 'Pobrano kartę PNG'); },
+    blad: (e) => { console.warn(e); toast('Nie udało się zrobić karty. Spróbuj jeszcze raz.'); },
+  });
 }
 
 /* ---------- start ---------- */

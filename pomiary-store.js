@@ -160,7 +160,8 @@
   }
   var sluchacze = [];
   function zapisz(s) {
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    // window.Stan (stan.js) pokazuje stały komunikat, gdy zapis się nie udał (brak miejsca, tryb prywatny)
+    if (window.Stan) window.Stan.zapisz(KEY, s); else { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
     sluchacze.forEach(function (fn) { try { fn(); } catch (e) {} });
   }
   function normalizuj(p) {

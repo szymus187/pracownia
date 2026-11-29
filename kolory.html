@@ -183,6 +183,7 @@
 
 <script src="kolory-nazwy.js"></script>
 <script src="swatches.js"></script>
+<script src="stan.js"></script>
 <script src="aplikacje.js"></script>
 <script>
 'use strict';
@@ -213,8 +214,16 @@ const HARMONIE = [
 const LS_PALETY = 'pracownia-kolory-palety', LS_STAN = 'pracownia-kolory-stan';
 const czytaj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 const pisz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const stan = Object.assign({baza:'#D01F7A', harm:'tri', paleta:'pastele', dol:'spodnica', role:0, skora:'#E0A37F', tlo:0, tekst:-1}, czytaj(LS_STAN, {}));
+const STAN_DOM = {baza:'#D01F7A', harm:'tri', paleta:'pastele', dol:'spodnica', role:0, skora:'#E0A37F', tlo:0, tekst:-1};
+// zły kolor albo nieznana harmonia w zapisie nie wywraca strony: pola sprawdzone, zły zapis zostaje pod „…-uszkodzone”
+const stan = Stan.czytaj(LS_STAN, STAN_DOM, (v, d) => {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+  const hex = x => { const n = norm(x); return n && K.hexNaRgb(n) ? n : null; };
+  return Object.assign(d, {baza: hex(v.baza) || d.baza, harm: HARMONIE.some(h => h.id === v.harm) ? v.harm : d.harm, paleta: typeof v.paleta === 'string' ? v.paleta : d.paleta,
+    dol: typeof v.dol === 'string' ? v.dol : d.dol, role: Stan.liczba(v.role, 0, 10, 0), skora: hex(v.skora) || d.skora, tlo: Stan.liczba(v.tlo, -1, 20, 0), tekst: Stan.liczba(v.tekst, -1, 20, -1)});
+});
 let zapisane = czytaj(LS_PALETY, []);
+zapisane = (Array.isArray(zapisane) ? zapisane : []).filter(z => z && typeof z === 'object' && Array.isArray(z.kolory)).map(z => Object.assign(z, {nazwa: String(z.nazwa || 'Paleta'), kolory: z.kolory.map(norm).filter(Boolean)}));
 const zParam = new URLSearchParams(location.search).get('kolor');
 if (zParam && K.hexNaRgb(zParam)) stan.baza = norm(zParam);
 

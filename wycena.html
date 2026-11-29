@@ -221,6 +221,7 @@
 <section id="arkusz" aria-hidden="true"></section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="stan.js"></script>
 <script>
 (function(){
 'use strict';
@@ -272,14 +273,23 @@ function licz(m) {
 
 /* ---------- magazyn ---------- */
 function czytaj() {
-  var s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-  if (!s || !Array.isArray(s.modele)) s = {v: 1, aktywny: null, modele: []};
+  // zapis uszkodzony albo z innej wersji: zostaje pod „…-uszkodzone”, a modele są sprawdzane pole po polu
+  var s = Stan.czytaj(KEY, {v: 1, aktywny: null, modele: []}, function (v) { return v && typeof v === 'object' && Array.isArray(v.modele) ? v : undefined; });
+  var lista = function (x) { return Array.isArray(x) ? x.filter(function (r) { return r && typeof r === 'object'; }) : []; };
+  s.modele = s.modele.filter(function (x) { return x && typeof x === 'object' && typeof x.id === 'string'; }).map(function (x) {
+    var d = nowyModel(); x.id = /^[\w-]{1,40}$/.test(x.id) ? x.id : d.id;
+    ['materialy', 'dodatki', 'robocizna'].forEach(function (k) { x[k] = lista(x[k]); });
+    x.nazwa = String(x.nazwa == null ? d.nazwa : x.nazwa); x.uwagi = String(x.uwagi || '');
+    if (['marza', 'narzut', 'mnoznik'].indexOf(x.metoda) < 0) x.metoda = d.metoda;
+    if (['23', 'zw'].indexOf(String(x.vat)) < 0) x.vat = d.vat;
+    return x;
+  });
   if (!s.modele.length) { var n = nowyModel('Mój pierwszy model'); s.modele.push(n); s.aktywny = n.id; }
   if (!s.modele.some(function (x) { return x.id === s.aktywny; })) s.aktywny = s.modele[0].id;
   return s;
 }
 var st = czytaj(), m = st.modele.filter(function (x) { return x.id === st.aktywny; })[0], timer = null;
-function zapisz() { clearTimeout(timer); timer = null; m.zmieniono = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+function zapisz() { clearTimeout(timer); timer = null; m.zmieniono = Date.now(); Stan.zapisz(KEY, st); }
 function zapiszPozniej() { clearTimeout(timer); timer = setTimeout(zapisz, 400); }
 
 /* ---------- widok ---------- */
@@ -466,8 +476,11 @@ $('drukuj').addEventListener('click', function () { zapisz(); arkusz(); window.p
 var motyw = null; // druk zawsze w jasnych barwach systemu (biała kartka)
 addEventListener('beforeprint', function () { arkusz(); motyw = document.documentElement.getAttribute('data-theme'); document.documentElement.setAttribute('data-theme', 'light'); });
 addEventListener('afterprint', function () { if (motyw) document.documentElement.setAttribute('data-theme', motyw); else document.documentElement.removeAttribute('data-theme'); });
-addEventListener('pagehide', zapisz);
-document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') zapisz(); });
+// przy wyjściu zapis tylko wtedy, gdy czeka niezapisana zmiana: inaczej stan z tej karty nadpisałby nowszy z innej
+var dogrywka = function () { if (timer) zapisz(); };
+addEventListener('pagehide', dogrywka);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') dogrywka(); });
+addEventListener('storage', function (e) { if (e.key === KEY && !timer) { st = czytaj(); m = st.modele.filter(function (x) { return x.id === st.aktywny; })[0] || st.modele[0]; wypelnij(); } });
 
 wypelnij();
 window.Wycena = {licz: licz, przyklad: przyklad}; // do testów i dla innych narzędzi
