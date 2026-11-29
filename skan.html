@@ -175,6 +175,7 @@
 <script src="aplikacje.js"></script>
 <script src="wklej.js"></script>
 <script src="psd.js"></script>
+<script src="png-dpi.js"></script>
 <script src="skan.js"></script>
 <script>
 'use strict';
@@ -496,17 +497,6 @@ $('porownaj').addEventListener('input', (e) => ustawPodzial(+e.target.value));
 ustawPodzial(50);
 
 /* ---------- pliki ---------- */
-const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-// PNG z canvas nie ma rozdzielczości; dopisuję pHYs zaraz za IHDR, żeby Procreate i druk widziały 300 dpi
-async function zDpi(blob, dpi) {
-  const u = new Uint8Array(await blob.arrayBuffer());
-  const ppm = Math.round(dpi / 0.0254), ch = new Uint8Array(21), v = new DataView(ch.buffer);
-  v.setUint32(0, 9); ch.set([112, 72, 89, 115], 4); v.setUint32(8, ppm); v.setUint32(12, ppm); ch[16] = 1;
-  v.setUint32(17, crc32(ch.subarray(4, 17)));
-  const kon = 33;   // 8 bajtów sygnatury + IHDR (25)
-  return new Blob([u.subarray(0, kon), ch, u.subarray(kon)], { type: 'image/png' });
-}
 function nazwaPliku(roz) {
   const d = new Date(), p = (n) => String(n).padStart(2, '0');
   return 'skan-szkicu-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.' + roz;
@@ -531,7 +521,7 @@ async function przygotujPliki(btn) {
     const surowy = await new Promise((res) => c.toBlob(res, 'image/png'));
     c.width = c.height = 0;
     if (!surowy) throw new Error('PNG');
-    const png = await zDpi(surowy, r.dpi);
+    const png = await PngDpi.pngZDpi(surowy, r.dpi);
     const psd = PSD.zapisz({ width: r.W, height: r.H, dpi: r.dpi, warstwy: [
       { nazwa: 'Papier', kolor: '#ffffff', ukryta: true },
       { nazwa: 'Kolor' },
