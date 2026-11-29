@@ -115,8 +115,8 @@
   "sha256": "b64e948152c53734c5fba6588392997a5d86cb35b808e4c4072a2f888e88c80d",
   "wersja": 2,
   "zmiany": "Naprawione: pędzle rysują (głębia ziarna), ściegi obracają się wzdłuż linii.",
-  "gdzie": "Procreate",
-  "wskazowka": "W oknie stuknij ikonę Procreate, pędzle same się zainstalują na górze biblioteki pędzli.",
+  "gdzie": "Pędzle",
+  "wskazowka": "W oknie wybierz Zachowaj w Plikach. W Procreate dotknij pędzla, w bibliotece + w prawym górnym rogu, potem Importuj z Plików. Zestaw trafi na górę listy.",
   "instrukcja": "pedzle"
  },
  {
@@ -130,8 +130,8 @@
   "sha256": "810175a8b60bfa5b72e243ddd310936028b04ef429d3b1979737518eb36545a4",
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
-  "gdzie": "Procreate",
-  "wskazowka": "W oknie stuknij ikonę Procreate. Pędzel trafi do zestawu Zaimportowane.",
+  "gdzie": "Pędzle",
+  "wskazowka": "W oknie wybierz Zachowaj w Plikach. W Procreate dotknij pędzla, w bibliotece + w prawym górnym rogu, potem Importuj z Plików. Pędzel trafi do zestawu Zaimportowane.",
   "instrukcja": "pedzle"
  },
  {
@@ -145,8 +145,8 @@
   "sha256": "f22e98ed63d9f71d0cf431b4a1f6974338ac70392fb3576bde2b650ee971f3bf",
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
-  "gdzie": "Procreate",
-  "wskazowka": "W oknie stuknij ikonę Procreate. Pędzel trafi do zestawu Zaimportowane.",
+  "gdzie": "Pędzle",
+  "wskazowka": "W oknie wybierz Zachowaj w Plikach. W Procreate dotknij pędzla, w bibliotece + w prawym górnym rogu, potem Importuj z Plików. Pędzel trafi do zestawu Zaimportowane.",
   "instrukcja": "pedzle"
  },
  {
@@ -160,8 +160,8 @@
   "sha256": "4734dab2700728891f031873a85aea2f05f28843805829f5fa81b40c9d440b62",
   "wersja": 1,
   "zmiany": "Pierwsza wersja.",
-  "gdzie": "Procreate",
-  "wskazowka": "W oknie stuknij ikonę Procreate. Pędzel trafi do zestawu Zaimportowane.",
+  "gdzie": "Pędzle",
+  "wskazowka": "W oknie wybierz Zachowaj w Plikach. W Procreate dotknij pędzla, w bibliotece + w prawym górnym rogu, potem Importuj z Plików. Pędzel trafi do zestawu Zaimportowane.",
   "instrukcja": "pedzle"
  },
  {

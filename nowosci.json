@@ -1,5 +1,13 @@
 [
   {
+    "wersja": 31,
+    "data": "2026-11-29",
+    "tytul": "Wzory: pędzel do Procreate",
+    "opis": "W menu „Więcej formatów” we Wzorach jest przycisk „Wyślij pędzel do Procreate”. Plik .brush maluje wybranym wzorem albo twoim kafelkiem jak tkaniną: wzór stoi w miejscu na płótnie i łączy się bez szwów. Pędzel importujesz z biblioteki pędzli w Procreate: dotknij pędzla, + w prawym górnym rogu, Importuj z Plików. Stuknięcie pliku w aplikacji Pliki go nie importuje, dlatego instrukcje w Pakiecie i w „Jak zainstalować” opisują tę samą drogę.",
+    "link": "generator-wzorow.html",
+    "linki": [{"tekst": "Wzory", "href": "generator-wzorow.html"}, {"tekst": "Jak zainstalować pędzle", "href": "instalacja.html#pedzle"}]
+  },
+  {
     "wersja": 30,
     "data": "2026-11-29",
     "tytul": "Nowy ekran startowy i narzędzia w jednym miejscu",
@@ -43,7 +51,7 @@
     "wersja": 20,
     "data": "2026-11-29",
     "tytul": "Pakiet: pędzle, palety i szablony bez kabla",
-    "opis": "Pędzle, palety, szablony PSD, planer i ściągi PDF pobierasz prosto z Pracowni: stuknij przycisk i wybierz aplikację w oknie. Gdy plik dostanie nową wersję, Pakiet ją pokaże. Strona „Jak zainstalować” prowadzi krok po kroku do Procreate, Goodnotes, Canvy i Affinity. W grupie „Test pędzli” są trzy pędzle, A, B i C, do sprawdzenia, które rysują.",
+    "opis": "Pędzle, palety, szablony PSD, planer i ściągi PDF pobierasz prosto z Pracowni: dotknij przycisk i wybierz w oknie aplikację albo Zachowaj w Plikach. Pędzle importujesz potem z biblioteki pędzli w Procreate. Gdy plik dostanie nową wersję, Pakiet ją pokaże. Strona „Jak zainstalować” prowadzi krok po kroku do Procreate, Goodnotes, Canvy i Affinity. W grupie „Test pędzli” są trzy pędzle, A, B i C, do sprawdzenia, które rysują.",
     "link": "pakiet.html",
     "linki": [{"tekst": "Pakiet", "href": "pakiet.html"}, {"tekst": "Jak zainstalować", "href": "instalacja.html"}]
   },
