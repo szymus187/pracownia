@@ -203,7 +203,7 @@
     for (var i = 1; i < pk.length - 1; i++) {
       var a = r[r.length - 1], b = pk[i], c = pk[i + 1];
       var cr = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-      if (Math.abs(cr) > 0.6 * dl(od(c, a)) || dl(od(b, a)) > 40) r.push(b);
+      if (Math.abs(cr) > 0.3 * dl(od(c, a)) || dl(od(b, a)) > 26) r.push(b);
     }
     r.push(pk[pk.length - 1]);
     return r;
@@ -268,6 +268,10 @@
     if (!jest(OPCJE.dlugosc[w.baza], w.dlugosc)) w.dlugosc = d.dlugosc;
     w.kieszenie = (Array.isArray(w.kieszenie) ? w.kieszenie : []).filter(function (v) { return jest(OPCJE.kieszenie, v); });
     w.detale = (Array.isArray(w.detale) ? w.detale : []).filter(function (v) { return jest(OPCJE.detale, v); });
+    // części, których ta baza nie rysuje (np. kieszenie tylne w sukience ze starego linku), nie trafiają do opisu ani materiałów
+    var dost = dostepne(w);
+    w.kieszenie = w.kieszenie.filter(function (v) { return dost.kieszenie[v] !== false; });
+    w.detale = w.detale.filter(function (v) { return dost.detale[v] !== false; });
     w.guziki = Math.max(0, Math.min(16, Math.round(+w.guziki || 0)));
     return w;
   }
@@ -311,6 +315,12 @@
     var spad = dol === 'olowkowa' ? 0 : dol === 'trapezowa' ? 0.2 : 0.34;
     return r.map(function (k) { return [k[0], Math.max(k[1], w0 + spad * (k[0] - TALIA))]; });
   }
+  var BIODRA = 1440; // linia bioder spódnicy i spodni (ok. 20 cm pod paskiem)
+  // łuk od paska do linii bioder (jak łuk bioder na formie): dochodzi do bioder styczny do dalszej linii boku
+  function lukBioder(top, hip, tHip) {
+    var dy = hip[1] - top[1], dxx = hip[0] - top[0];
+    return new Sc(top).C(dod(top, [dxx * 0.5, dy * 0.26]), od(hip, mn(tHip, dy * 0.4)), hip);
+  }
   function wartosc(wezly, y) { // liniowo między węzłami, poza nimi przedłużenie
     if (y <= wezly[0][0]) return wezly[0][1];
     for (var i = 1; i < wezly.length; i++) if (y <= wezly[i][0]) {
@@ -330,9 +340,10 @@
   function dekolt(o) {
     var t = o.dekolt, R = {wewn: false, pas: 0};
     if (t === 'lodka') {
-      R.hps = [125, 677]; R.cf = 690; R.cb = 682;
-      R.przod = new Sc(P(0, 690)).C(P(56, 690), P(108, 687), P(125, 677));
-      R.tyl = new Sc(P(0, 682)).C(P(56, 682), P(108, 681), P(125, 677)); R.pas = 1;
+      // łódka: przód ok. 2 cm niżej niż tył, więc z przodu widać za nim pasek tyłu dekoltu
+      R.hps = [125, 677]; R.cf = 702; R.cb = 680;
+      R.przod = new Sc(P(0, 702)).C(P(58, 702), P(108, 694), P(125, 677));
+      R.tyl = new Sc(P(0, 680)).C(P(56, 680), P(108, 680), P(125, 677)); R.pas = 1; R.wewn = true;
     } else if (t === 'serek') {
       R.hps = [70, 662]; R.cf = 880; R.cb = 684;
       R.przod = new Sc(P(0, 880)).C(P(18, 835), P(58, 722), P(70, 662));
@@ -375,12 +386,19 @@
       var bezR = o.rekawDl === 'brak', luz = o.kroj === 'luzny';
       g.dek = dekolt(o);
       var hps = P(g.dek.hps[0], g.dek.hps[1]);
-      var sdx = g.zak ? 294 : 284;
-      if (bezR) sdx -= 24; else if (luz) sdx = g.zak ? 342 : 336;
-      var S = P(sdx, g.dek.hps[1] + (sdx - g.dek.hps[0]) * SPAD), U, c1, c2;
-      if (bezR) { U = P(sdx - 12, 912); c1 = dod(S, [-22, 72]); c2 = dod(U, [8, -46]); }
+      // punkt ramienia: bark opada ok. 18° (żakiet z poduszką ok. 17°), a szew ramienia kończy się na stawie barkowym,
+      // nie na krawędzi mięśnia; mięsień przykrywa główka rękawa (patrz rekaw). Pacha zostaje tam, gdzie była.
+      var sdx0 = g.zak ? 294 : 284, sdx = sdx0 - (g.zak ? 6 : 8), spad = g.zak ? 0.30 : 0.32;
+      if (bezR) sdx = sdx0 - 46; else if (luz) { sdx = g.zak ? 342 : 336; spad = 0.30; }
+      var S = P(sdx, g.dek.hps[1] + (sdx - g.dek.hps[0]) * spad), U, c1, c2;
+      if (bezR) { U = P(sdx0 - 36, 912); c1 = dod(S, [-12, 74]); c2 = dod(U, [-28, -44]); } // wąskie ramię i wyraźnie wycięta pacha
       else if (luz) { U = P(sdx - 14, 1000); c1 = dod(S, [-5, 90]); c2 = dod(U, [1, -80]); }
-      else { U = P(sdx - 27, 895); c1 = dod(S, [-13.3, 63.8]); c2 = dod(U, [3.3, -43.4]); }
+      else {
+        // pacha wklęsła ku środkowi (przód pachy), a nie prosta kreska od ramienia do boku
+        U = P(sdx0 - 27, 895);
+        c1 = dod(S, [-14, 60]); c2 = dod(U, [-11, -46]);
+      }
+      g.spad = spad;
       g.hps = hps; g.S = S; g.U = U; g.c1 = c1; g.c2 = c2;
       g.sd = jedn(od(S, hps));
       // bok korpusu
@@ -407,9 +425,22 @@
         var w = spodSukni(o.dol, 204).filter(function (k) { return k[0] > 1320; });
         g.falisty = o.dol === 'rozkloszowana' && g.hemDol > 1700;
         g.hemBok = g.falisty ? g.hemDol - 30 : o.dol === 'trapezowa' ? g.hemDol - 10 : g.hemDol;
-        var pk2 = w.filter(function (k) { return k[0] < g.hemBok - 40; }).map(function (k) { return P(k[1], k[0]); });
         var kon2 = P(wartosc(w, g.hemBok), g.hemBok);
-        g.bok = new Sc(top).przez(pk2.concat([kon2]), [0.5, 1], od(kon2, pk2.length ? pk2[pk2.length - 1] : top));
+        if (g.hemBok > BIODRA + 60) {
+          // łuk bioder od paska do linii bioder, dalej prosto (ołówkowa lekko się zwęża, trapezowa i rozkloszowana rozchodzą się równo)
+          var spadS = o.dol === 'olowkowa' ? -0.025 : o.dol === 'trapezowa' ? 0.2 : 0.34;
+          var pk2 = w.filter(function (k) { return k[0] > BIODRA + 60 && k[0] < g.hemBok - 40; }).map(function (k) { return P(k[1], k[0]); });
+          if (spadS > 0) {
+            // spódnica rozszerzana: od paska jednym łagodnym łukiem w linię klosza, bez „kopuły” na biodrach
+            g.bok = new Sc(top).przez(pk2.concat([kon2]), jedn([spadS + 0.3, 1]), od(kon2, pk2.length ? pk2[pk2.length - 1] : top));
+          } else {
+            g.bok = lukBioder(top, P(wartosc(w, BIODRA), BIODRA), jedn([spadS, 1]));
+            g.bok.przez(pk2.concat([kon2]), jedn([spadS, 1]), od(kon2, pk2.length ? pk2[pk2.length - 1] : g.bok.kon()));
+          }
+        } else {
+          var pk3 = w.filter(function (k) { return k[0] < g.hemBok - 40; }).map(function (k) { return P(k[1], k[0]); });
+          g.bok = new Sc(top).przez(pk3.concat([kon2]), [0.5, 1], od(kon2, pk3.length ? pk3[pk3.length - 1] : top));
+        }
         g.bokPk = splaszcz(g.bok, 4)[0];
       } else {
         var L = ({
@@ -420,8 +451,10 @@
         var zew = [[1440, 278], [1617, 274]].concat(L.z), wew = [[1617, 0]].concat(L.w);
         var h = g.hemDol;
         g.nogaZ = P(wartosc(zew, h), h); g.nogaW = P(Math.max(6, wartosc(wew, h)), h);
-        var pz = zew.filter(function (k) { return k[0] < h - 40; }).map(function (k) { return P(k[1], k[0]); });
-        g.bok = new Sc(top).przez(pz.concat([g.nogaZ]), [0.5, 1], [0, 1]);
+        // biodra łukiem do linii bioder, dalej nogawka bez wybrzuszenia pod biodrem (nie bryczesy)
+        var pz = zew.filter(function (k) { return k[0] > BIODRA + 60 && k[0] < h - 40; }).map(function (k) { return P(k[1], k[0]); });
+        var tH = jedn([o.nogawka === 'szerokie' ? 0.03 : -0.02, 1]);
+        g.bok = lukBioder(top, P(278, BIODRA), tH).przez(pz.concat([g.nogaZ]), tH, [0, 1]);
         var pw = wew.filter(function (k) { return k[0] > KROK + 30 && k[0] < h - 40; }).map(function (k) { return P(k[1], k[0]); }).reverse();
         g.wnetrze = new Sc(g.nogaW).przez(pw.concat([P(0, KROK)]), [0, -1], [-0.55, -1]);
         g.bokPk = splaszcz(g.bok, 4)[0];
@@ -456,7 +489,9 @@
     var o = g.o;
     if (o.rekawDl === 'brak') return null;
     var luz = o.kroj === 'luzny';
-    var al = (luz ? 10 : 8) * Math.PI / 180, d = [Math.sin(al), Math.cos(al)], n = [Math.cos(al), -Math.sin(al)];
+    // rękaw wisi wzdłuż ręki sylwetki (krótki odchyla się trochę bardziej), więc na croquis ręka zostaje w środku rękawa
+    var kat = ({krotki: 6, trzyczwarte: 5, dlugi: 4.5})[o.rekawDl] + (luz ? 3 : 0) + (o.rekawRodzaj === 'dzwon' ? 1.5 : 0);
+    var al = kat * Math.PI / 180, d = [Math.sin(al), Math.cos(al)], n = [Math.cos(al), -Math.sin(al)];
     var S = g.S, U = g.U, bic = luz ? 116 : 98;
     var C0 = dod(U, mn(n, bic / 2));
     var Lp = ({krotki: 175, trzyczwarte: 440, dlugi: 690})[o.rekawDl] - (luz ? (o.rekawDl === 'krotki' ? 40 : 95) : 0);
@@ -466,24 +501,28 @@
     if (o.rekawDl === 'krotki' && (mk === 'koszulowy' || mk === 'sciagacz')) hC = 38;
     var Lb = Lp - (mk === 'falbanka' ? 36 : hC);
     var E = dod(C0, mn(d, Lb));
-    var hw = ({prosty: {krotki: 54, trzyczwarte: 46, dlugi: 41}, bufka: {krotki: 50, trzyczwarte: 44, dlugi: 40},
-      dzwon: {krotki: 92, trzyczwarte: 108, dlugi: 122}, biskupi: {krotki: 50, trzyczwarte: 42, dlugi: 40}})[rodz][o.rekawDl] + (luz ? 8 : 0);
+    // dół rękawa węższy niż biceps (prosty krótki nie rozszerza się jak dzwon), nadgarstek ok. 70% bicepsa
+    var hw = ({prosty: {krotki: 46, trzyczwarte: 40, dlugi: 35}, bufka: {krotki: 44, trzyczwarte: 40, dlugi: 35},
+      dzwon: {krotki: 92, trzyczwarte: 108, dlugi: 122}, biskupi: {krotki: 46, trzyczwarte: 40, dlugi: 36}})[rodz][o.rekawDl] + (luz ? 8 : 0);
     if (hC && rodz === 'dzwon') hw = Math.min(hw, 70);
     var Eo = dod(E, mn(n, hw)), Ei = od(E, mn(n, hw));
     var Bo = dod(U, mn(n, bic + (rodz === 'bufka' ? 20 : rodz === 'biskupi' ? 6 : 0)));
-    var t0 = jedn([g.sd[0], g.sd[1] + 0.95]);
+    // główka rękawa: z punktu ramienia dalej w linii barku, łukiem przez mięsień barku do bicepsa
+    var tB = jedn(od(Eo, S)), dlG = dl(od(Bo, S));
+    var t0 = luz ? jedn([g.sd[0], g.sd[1] + 0.95]) : jedn([g.sd[0], g.sd[1] + (g.zak ? 0.22 : 0.3)]);
+    function glowka() { return new Sc(S).C(dod(S, mn(t0, dlG * (luz ? 0.33 : 0.45))), od(Bo, mn(tB, dlG * 0.35)), Bo); }
     var sc, linie = [];
     if (rodz === 'bufka') {
       var Sw = dod(od(S, mn(g.sd, 30)), [0, 5]);
       var Bp = dod(Bo, mn(n, o.rekawDl === 'krotki' ? 26 : 16));
       sc = new Sc(Sw).przez([dod(S, [10, -40]), dod(S, [78, -10]), Bp, Eo], [0.3, -1], o.rekawDl === 'krotki' ? [-0.5, 1] : od(Eo, Bp));
     } else if (rodz === 'dzwon') {
-      sc = new Sc(S).przez([Bo, dod(lerp(Bo, Eo, 0.55), mn(n, -10)), Eo], t0);
+      sc = glowka().przez([dod(lerp(Bo, Eo, 0.55), mn(n, -10)), Eo], tB);
     } else if (rodz === 'biskupi') {
       var Mo = dod(dod(C0, mn(d, Lb * 0.74)), mn(n, hw + 44));
-      sc = new Sc(S).przez([Bo, Mo, Eo], t0, [-0.2, 1]);
+      sc = glowka().przez([Mo, Eo], tB, [-0.2, 1]);
     } else {
-      sc = new Sc(S).przez([Bo, Eo], t0);
+      sc = glowka().przez([Eo], tB);
     }
     var hemPk;
     if (rodz === 'dzwon' && !hC) { sc.Q(dod(E, mn(d, 24)), Ei); hemPk = splaszcz(new Sc(Eo).Q(dod(E, mn(d, 24)), Ei), 4)[0]; }
@@ -553,7 +592,15 @@
       }
       wynik.mankiet = m;
     }
-    if (g.zak && o.rekawDl === 'dlugi' && !hC) for (var b = 0; b < 3; b++) wynik.guziki.push({c: dod(od(E, mn(d, 30 + b * 24)), mn(n, hw - 13)), r: 4.7});
+    if (g.zak && rodz === 'prosty') {
+      // rękaw dwuczęściowy: z przodu szew przedni wzdłuż wewnętrznej strony, z tyłu szew łokciowy od tyłu pachy do dołu
+      var fA = dod(dod(U, mn(n, 24)), mn(d, -8)), fB = dod(od(E, mn(n, hw - 15)), mn(d, 8));
+      wynik.szewPrzod = splaszcz(new Sc(fA).przez([fB], d, d), 4)[0];
+      var pa = bez3(S, g.c1, g.c2, U, 0.4), tM = dod(dod(C0, mn(d, Lb * 0.5)), mn(n, bic * 0.2)), tE = dod(dod(E, mn(n, hw * 0.4)), mn(d, 8));
+      wynik.szewTyl = splaszcz(new Sc(dod(pa, mn(n, -4))).przez([tM, tE], jedn(dod(d, mn(n, 0.5))), d), 4)[0];
+      // rozporek z guzikami na tyle rękawa (z przodu ich nie widać)
+      if (o.rekawDl === 'dlugi' && !hC) for (var b = 0; b < 3; b++) wynik.guziki.push({c: dod(dod(E, mn(d, -32 - b * 21)), mn(n, hw * 0.4 + 12)), r: 6});
+    }
     return wynik;
   }
 
@@ -595,7 +642,7 @@
       if (z === 'guziki' || z === 'napy') {
         var start = y0 + (g.zak ? 55 : 48), koniec = y1 - (o.baza === 'sukienka' ? 130 : 85);
         var n = o.guziki || Math.max(2, Math.round((koniec - start) / 122) + 1);
-        if (g.zak) { if (!o.guziki) n = g.hemDol > 1700 ? 3 : 2; koniec = start + 150 * (n - 1); }
+        if (g.zak) { if (!o.guziki) n = g.hemDol > 1700 ? 3 : 2; koniec = Math.min(start + 150 * (n - 1), y1 - 40); } // ostatni guzik nad zaokrągleniem przodu
         r.pozycje = rozlozGuziki(start, Math.max(start, koniec), n);
         if (z === 'guziki') r.guziki = n; else r.napy = n;
         r.listwa = !g.zak;
@@ -629,7 +676,7 @@
     if (przod && dek.wewn) {
       var pol = kopia(dek.przod).dolacz(odwroc(dek.tyl));
       var lw = [];
-      if (dek.pas) oba(lw, {k: 'szew', pk: przytnijDoPrawej(przedluz(odsun(splaszcz(dek.tyl, 4)[0], 18, P(0, 900)), 0, 12))});
+      if (dek.pas && o.dekolt !== 'lodka') oba(lw, {k: 'szew', pk: przytnijDoPrawej(przedluz(odsun(splaszcz(dek.tyl, 4)[0], 18, P(0, 900)), 0, 12))});
       W.czesc(5, sym(pol), lw);
     }
     // 2. rękawy
@@ -637,12 +684,14 @@
     if (rk) {
       var lr = rk.linie.slice();
       if (!przod && rk.listewka && o.rekawDl !== 'krotki') lr.push({k: 'szew', pk: rk.listewka});
+      if (przod && rk.szewPrzod) lr.push({k: 'szew', pk: rk.szewPrzod});
+      if (!przod && rk.szewTyl) lr.push({k: 'szew', pk: rk.szewTyl});
       W.para(2, rk.sc, lr);
       if (rk.mankiet) {
         var mm = W.para(3, rk.mankiet.sc, rk.mankiet.linie);
         if (przod) rk.mankiet.guziki.forEach(function (b) { mm[0].guziki.push(b); mm[1].guziki.push({c: lus(b.c), r: b.r}); });
       }
-      if (przod && rk.guziki.length) W.czesc(4, new Sc(), []).guziki = rk.guziki.concat(rk.guziki.map(function (b) { return {c: lus(b.c), r: b.r}; }));
+      if (!przod && rk.guziki.length) W.czesc(4, new Sc(), []).guziki = rk.guziki.concat(rk.guziki.map(function (b) { return {c: lus(b.c), r: b.r}; }));
     }
     // 3. korpus
     var szyja = przod ? dek.przod : dek.tyl;
@@ -653,9 +702,12 @@
     var nadTalia = g.hemDol > TALIA + 60;
     // wykończenie dekoltu
     if (dek.pas) {
-      var lin = splaszcz(szyja, 4)[0];
-      oba(L, {k: 'szew', pk: przytnijDoPrawej(przedluz(odsun(lin, 18, P(0, 1000)), 0, 14))});
-      oba(L, {k: 'steb', pk: przytnijDoPrawej(przedluz(odsun(lin, 25, P(0, 1000)), 0, 14))});
+      // linie lamówki przedłużone za oś, żeby w serku spotkały się w szpic, a nie urywały obok siebie
+      var lin = splaszcz(szyja, 4)[0], lamSz = przytnijDoPrawej(przedluz(odsun(lin, 18, P(0, 1000)), 60, 14));
+      oba(L, {k: 'szew', pk: lamSz});
+      oba(L, {k: 'steb', pk: przytnijDoPrawej(przedluz(odsun(lin, 25, P(0, 1000)), 60, 14))});
+      // szew łączenia lamówki w szpicu serka
+      if (o.dekolt === 'serek' && przod && lamSz.length) L.push({k: 'szew', pk: [P(0, dek.cf + 1), P(0, lamSz[0][1])]});
     }
     // pacha bez rękawa
     if (!rk) oba(L, {k: 'steb', pk: przedluz(odsun(splaszcz(new Sc(g.S).C(g.c1, g.c2, g.U), 4)[0], 13, P(0, 1000)), 14)});
@@ -671,7 +723,7 @@
       var pa = bez3(g.S, g.c1, g.c2, g.U, przod ? 0.55 : 0.5);
       var k = przod ? 0.43 : 0.42, yB = Math.max(przod ? 1010 : 990, pa[1] + 120), bx = k * g.w(yB);
       var sc2 = new Sc(dod(pa, [10, -2])).L(pa).C(dod(pa, [-(dx(pa) - bx) * 0.55, 18]), P(bx, yB - (yB - pa[1]) * 0.55), P(bx, yB));
-      var ys = []; for (var y = yB + 70; y < g.hemDol + 40; y += 70) ys.push(y);
+      var ys = []; for (var y = yB + 24; y < g.hemDol + 40; y += 24) ys.push(y); // gęsto, żeby cięcie szło gładko po talii
       ys.push(g.hemDol + 40);
       var pkK = splaszcz(sc2, 4)[0].concat(ys.map(function (yy) { return P(k * g.w(Math.min(yy, g.hemBok)), yy); }));
       oba(L, {k: 'szew', pk: pkK});
@@ -694,7 +746,7 @@
     var karczY = 0;
     if (D('karczek')) {
       if (przod) {
-        var a1 = dod(g.hps, [-30, 40 - 30 * SPAD]), b1 = dod(g.S, [12, 40 + 12 * SPAD]);
+        var a1 = dod(g.hps, [-30, 40 - 30 * g.spad]), b1 = dod(g.S, [12, 40 + 12 * g.spad]);
         oba(L, {k: 'szew', pk: [a1, b1]});
         oba(L, {k: 'steb', pk: [dod(a1, [0, 7]), dod(b1, [0, 7])]});
       } else {
@@ -817,13 +869,14 @@
       if (przod) {
         var pas = new Sc(P(0, 684.5)).Q(P(26.7, 684.5), P(50.1, 674.5)).L(P(63.5, 654.5)).Q(P(33.4, 661.1), P(0, 661.1));
         W.czesc(20, sym(pas), []);
-        var kol = new Sc(P(100.3, 804.9)).L(P(127, 778.1)).Q(P(123.7, 714.6), P(100.3, 677.9)).Q(P(83.6, 657.8), P(63.5, 654.5)).L(P(50.1, 674.5)).L(P(66.8, 764.8)).Z();
-        W.para(21, kol, [{k: 'steb', pk: przedluz(odsun(splaszcz(new Sc(P(100.3, 804.9)).L(P(127, 778.1)).Q(P(123.7, 714.6), P(100.3, 677.9)), 3)[0], 8, P(80, 740)), 8)}]);
+        var kol = new Sc(P(100.3, 804.9)).L(P(127, 778.1)).Q(P(118, 727), P(100.3, 677.9)).Q(P(83.6, 657.8), P(63.5, 654.5)).L(P(50.1, 674.5)).L(P(66.8, 764.8)).Z();
+        W.para(21, kol, [{k: 'steb', pk: przedluz(odsun(splaszcz(new Sc(P(100.3, 804.9)).L(P(127, 778.1)).Q(P(118, 727), P(100.3, 677.9)), 3)[0], 8, P(80, 740)), 8)}]);
         var klapa = lamana([P(3.3, 1119), P(140.4, 824.9), P(100.3, 804.9), P(66.8, 764.8)]).Z();
         W.para(22, klapa, [{k: 'steb', pk: przedluz(odsun([P(3.3, 1119), P(140.4, 824.9), P(100.3, 804.9)], 9, P(90, 860)), 8)}]);
       } else {
-        var brzegK = new Sc(P(0, 740)).C(P(55, 740), P(108, 730), P(124, 712));
-        var kb = kopia(brzegK).L(P(100.3, 677.9)).Q(P(83.6, 657.8), P(63.5, 654.5)).Q(P(33.4, 650), P(0, 650));
+        // kołnierz z tyłu: ok. 4,5 cm od załamania do brzegu, brzeg schodzi do szwu ramienia
+        var brzegK = new Sc(P(0, 704)).C(P(52, 704), P(92, 697), P(100.3, 677.9));
+        var kb = kopia(brzegK).Q(P(83.6, 657.8), P(63.5, 654.5)).Q(P(33.4, 650), P(0, 650));
         var L4 = [];
         oba(L4, {k: 'steb', pk: przytnijDoPrawej(przedluz(odsun(splaszcz(brzegK, 3)[0], 8, ref), 0, 10))});
         W.czesc(20, sym(kb), L4);
@@ -838,7 +891,8 @@
     var hem = g.hemDol;
     if (K('piersiowa')) {
       if (g.zak) {
-        W.czesc(60, lamana([P(153.7, 955.3), P(220.6, 941.9), P(222.3, 961.9), P(155.4, 975.3)]).Z(), [], 'detale');
+        // kieszeń piersiowa z listewką (ok. 8 × 2 cm), uniesiona ku bokowi
+        W.czesc(60, lamana([P(140, 968), P(232, 951), P(235, 975), P(143, 992)]).Z(), [], 'detale');
       } else {
         var y0 = g.U[1] + 18, x0 = 96, x1 = 186;
         if (o.dekolt === 'serek' || o.dekolt === 'karo') { x0 = 128; x1 = 206; }
@@ -850,7 +904,8 @@
       }
     }
     var yK = Math.min(hem - 70, g.zak ? 1500 : 1470);
-    var mozna = hem - (g.zak ? 1119 : g.U[1]) > 300;
+    // w krótkim żakiecie kieszenie siedzą tuż pod talią (miejsca jest mniej niż w żakiecie do bioder)
+    var mozna = g.zak ? hem - TALIA > 150 : hem - g.U[1] > 300;
     if (K('nakladane') && mozna) {
       var h = 130, top = yK - h, wy = g.w(top + h / 2);
       var a = Math.max(o.zapiecie !== 'brak' && o.miejsce === 'przod' ? 52 : 40, wy * 0.24), b = Math.min(wy - 26, a + 132);
@@ -859,9 +914,12 @@
         {k: 'steb', pk: [P(a + 7, top + 18), P(a + 7, top + h - 14), P(a + 16, top + h - 7), P(b - 16, top + h - 7), P(b - 7, top + h - 14), P(b - 7, top + 18)]}], 'detale');
     }
     if (K('patki') && mozna) {
-      var yP = g.zak ? Math.min(1383, hem - 170) : yK - 120, wy2 = g.w(yP);
-      var a2 = g.zak ? 133.7 : Math.max(60, wy2 * 0.3), b2 = g.zak ? Math.min(240.6, wy2 - 22) : Math.min(wy2 - 24, a2 + 118);
-      W.para(61, lamana([P(a2, yP + 13), P(b2, yP), P(b2 + 3, yP + 47), P(a2 + 3, yP + 60)]).Z(), [{k: 'steb', pk: [P(a2 + 7, yP + 20), P(b2 - 6, yP + 7)]}], 'detale');
+      // kieszeń z patką jak w żakiecie: wąska wypustka i pod nią patka z zaokrąglonymi dolnymi rogami, ok. 12 cm szerokości
+      var yP = g.zak ? Math.min(1290, hem - 175) : yK - 120, wy2 = g.w(yP + 30), hP = g.zak ? 58 : 52, rP = 12;
+      var a2 = g.zak ? 100 : Math.max(56, wy2 * 0.26), b2 = g.zak ? Math.min(262, wy2 - 18) : Math.min(wy2 - 22, a2 + 140);
+      W.para(60, lamana([P(a2 - 3, yP - 9), P(b2 + 3, yP - 9), P(b2 + 3, yP + 2), P(a2 - 3, yP + 2)]).Z(), [], 'detale');
+      W.para(61, new Sc(P(a2, yP)).L(P(b2, yP)).L(P(b2, yP + hP - rP)).Q(P(b2, yP + hP), P(b2 - rP, yP + hP)).L(P(a2 + rP, yP + hP)).Q(P(a2, yP + hP), P(a2, yP + hP - rP)).Z(),
+        [{k: 'steb', pk: [P(a2 + 7, yP + 8), P(a2 + 7, yP + hP - rP), P(a2 + rP + 1, yP + hP - 7), P(b2 - rP - 1, yP + hP - 7), P(b2 - 7, yP + hP - rP), P(b2 - 7, yP + 8)]}], 'detale');
     }
     if (K('ciete') && mozna) {
       var yc = Math.min(hem - 150, 1320), wc = g.w(yc + 60);
@@ -917,7 +975,7 @@
       }
       if (D('plisy')) plisySpodnicy(L, g, PAS_D);
       if (D('ksiezniczki')) {
-        var pk = []; for (var y = PAS_D - 6; y < g.hemDol + 40; y += 40) pk.push(P(0.5 * g.w(Math.min(Math.max(y, PAS_D), g.hemBok)), y));
+        var pk = []; for (var y = PAS_D - 6; y < g.hemDol + 40; y += 24) pk.push(P(0.5 * g.w(Math.min(Math.max(y, PAS_D), g.hemBok)), y));
         pk.push(P(0.5 * g.w(g.hemBok), g.hemDol + 40)); oba(L, {k: 'szew', pk: pk});
       }
       if (D('zaszewki') && !D('plisy')) oba(L, {k: 'szew', pk: [P(przod ? 92 : 96, PAS_D - 4), P(przod ? 95 : 100, przod ? 1316 : 1350)]});
@@ -936,7 +994,12 @@
       if (D('zaszewki') && przod && !D('plisy')) oba(L, {k: 'szew', pk: [P(110, PAS_D - 4), P(111, 1310)]});
       if (D('karczek') && !przod) { oba(L, {k: 'szew', pk: [P(g.w(1296) + 10, 1294), P(0, 1342)]}); oba(L, {k: 'steb', pk: [P(g.w(1303) + 10, 1301), P(0, 1349)]}); }
       // kant nogawki
-      if (o.nogawka !== 'szerokie' && g.hemDol > 1900) oba(L, {k: 'falda', pk: [P((g.w(1740) + 20) / 2, 1740), lerp(g.nogaZ, g.nogaW, 0.5)]});
+      // kant nogawki przez całą nogawkę: od zakładki, spod zaszewki albo spod kieszeni do środka dołu
+      if (o.nogawka !== 'szerokie' && g.hemDol > 1900) {
+        var yKant = D('plisy') && przod ? PAS_D + 124 : D('zaszewki') && przod ? 1322 : 1470;
+        if (przod) oba(L, {k: 'falda', pk: [P(D('plisy') ? 100 : g.w(yKant) / 2, yKant), lerp(g.nogaZ, g.nogaW, 0.5)]});
+        else oba(L, {k: 'falda', pk: [P((g.w(1740) + 20) / 2, 1740), lerp(g.nogaZ, g.nogaW, 0.5)]});
+      }
     }
     if (przod && K('ciete')) {
       oba(L, {k: 'szew', sc: new Sc(P(138, PAS_D - 4)).Q(P(168, 1300), P(g.w(1352) + 14, 1352))});
@@ -968,10 +1031,11 @@
     }
     // kieszenie
     if (przod && K('nakladane')) {
-      if (o.baza === 'spodnie' && g.hemDol > 1900) {
-        var yk = 1830, xs = g.w(yk), h = 150;
-        W.para(61, lamana([P(xs - 150, yk), P(xs - 18, yk), P(xs - 22, yk + h), P(xs - 146, yk + h)]).Z(), [{k: 'steb', pk: [P(xs - 143, yk + 7), P(xs - 25, yk + 7), P(xs - 29, yk + h - 7), P(xs - 139, yk + h - 7), P(xs - 143, yk + 7)]}], 'detale');
-        W.para(62, lamana([P(xs - 154, yk - 10), P(xs - 14, yk - 10), P(xs - 15, yk + 42), P(xs - 153, yk + 42)]).Z(), [{k: 'steb', pk: [P(xs - 147, yk + 35), P(xs - 22, yk + 35)]}], 'detale');
+      if (o.baza === 'spodnie') {
+        // kieszeń cargo na boku uda; w szortach mniejsza, nad rąbkiem
+        var dlugie = g.hemDol > 1900, yk = dlugie ? 1830 : g.hemDol - 190, xs = g.w(yk), h = dlugie ? 150 : 112, sz = dlugie ? 150 : 124;
+        W.para(61, lamana([P(xs - sz, yk), P(xs - 18, yk), P(xs - 22, yk + h), P(xs - sz + 4, yk + h)]).Z(), [{k: 'steb', pk: [P(xs - sz + 7, yk + 7), P(xs - 25, yk + 7), P(xs - 29, yk + h - 7), P(xs - sz + 11, yk + h - 7), P(xs - sz + 7, yk + 7)]}], 'detale');
+        W.para(62, lamana([P(xs - sz - 4, yk - 10), P(xs - 14, yk - 10), P(xs - 15, yk + 42), P(xs - sz - 3, yk + 42)]).Z(), [{k: 'steb', pk: [P(xs - sz + 3, yk + 35), P(xs - 22, yk + 35)]}], 'detale');
       } else if (o.baza === 'spodnica') {
         var t2 = 1300, h2 = 130, a2 = 70, b2 = Math.min(g.w(1360) - 34, 200);
         W.para(61, new Sc(P(a2, t2)).L(P(b2, t2)).L(P(b2, t2 + h2 - 16)).Q(P(b2, t2 + h2), P(b2 - 16, t2 + h2)).L(P(a2 + 16, t2 + h2)).Q(P(a2, t2 + h2), P(a2, t2 + h2 - 16)).Z(),
@@ -1027,11 +1091,27 @@
     return W;
   }
 
+  // góra ubrania leży na sylwetce: punkt szyjny ramienia na linii karku croquis, a nie 12 px pod nią
+  // (wszystkie części razem, więc długości i odstępy się nie zmieniają)
+  var GORA_DY = -12;
+  function przesun(W, dy) {
+    var f = function (p) { return [p[0], p[1] + dy]; };
+    W.k.forEach(function (c) {
+      c.sc = mapuj(c.sc, f);
+      c.linie = c.linie.map(function (l) { return l.pk ? {k: l.k, pk: l.pk.map(f)} : {k: l.k, sc: mapuj(l.sc, f)}; });
+      c.guziki = c.guziki.map(function (b) { var r = {}; for (var k in b) r[k] = b[k]; r.c = f(b.c); return r; });
+    });
+    return W;
+  }
+
   /* ---------- składanie: przycinanie linii i lista elementów ---------- */
   function zloz(W) {
     var kontury = W.k.filter(function (c) { return c.warstwa === 'kontur' && c.sc.s.length; });
     kontury.forEach(function (c) { c.w = wielokat(c.sc); });
     var el = [];
+    // obrys sylwetki: gruba linia pod wszystkimi częściami; wypełnienia części zakrywają jej wewnętrzną połowę,
+    // więc gruby zostaje tylko zewnętrzny brzeg ubrania, a krawędzie części w środku (rękaw, kołnierz, mankiet) są średnie
+    kontury.forEach(function (c) { el.push({g: 'kontur', s: 'obrys', d: dTekst(c.sc)}); });
     var kol = W.k.slice().sort(function (a, b) { return a.z - b.z; });
     kol.forEach(function (c) {
       var det = c.warstwa === 'detale';
@@ -1077,11 +1157,13 @@
 
   /* ---------- scena na kartce A4 ---------- */
   var STYL = {
-    kontur: {f: '#fff', s: '#000', w: 6, j: 'round'},
-    krawedz: {s: '#000', w: 4.5, c: 'round', j: 'round'},
-    szew: {s: '#000', w: 3, c: 'round', j: 'round'},
-    falda: {s: '#000', w: 2, c: 'round', j: 'round'},
-    steb: {s: '#000', w: 2.2, dash: [10, 7], c: 'butt', j: 'round'},
+    // hierarchia jak w tech packu: sylwetka (obrys 10 → widać ok. 7) > krawędzie części (4) > szwy (2,6) > stębnówka i fałdy
+    obrys: {s: '#000', w: 10, c: 'round', j: 'round'},
+    kontur: {f: '#fff', s: '#000', w: 4, j: 'round'},
+    krawedz: {s: '#000', w: 4, c: 'round', j: 'round'},
+    szew: {s: '#000', w: 2.6, c: 'round', j: 'round'},
+    falda: {s: '#000', w: 1.8, c: 'round', j: 'round'},
+    steb: {s: '#000', w: 2, dash: [10, 7], c: 'butt', j: 'round'},
     detal: {f: '#fff', s: '#000', w: 3, j: 'round'},
     detalLinia: {s: '#000', w: 2.4, c: 'round', j: 'round'},
     detalCienki: {s: '#000', w: 1.6, c: 'butt'},
@@ -1100,7 +1182,7 @@
     var g = geometria(o), zap = planZapiecia(g);
     var strony = u.widok === 'przod' ? ['przod'] : u.widok === 'tyl' ? ['tyl'] : ['przod', 'tyl'];
     var widoki = strony.map(function (s) {
-      var r = zloz(g.gora ? widokGora(g, s, zap) : widokDol(g, s, zap)); r.strona = s; return r;
+      var r = zloz(g.gora ? przesun(widokGora(g, s, zap), GORA_DY) : widokDol(g, s, zap)); r.strona = s; return r;
     });
     // układ na kartce: jeden widok w skali 1:1 na osi sylwetki, dwa obok siebie
     var M = 120, ODST = 150, PODPIS = warstwy.opisy ? 120 : 0;
@@ -1210,20 +1292,30 @@
     var B = {top: 'Top', koszula: 'Koszula', sukienka: 'Sukienka', spodnica: 'Spódnica', spodnie: 'Spodnie', zakiet: 'Żakiet'}[o.baza];
     var zen = o.baza === 'sukienka' || o.baza === 'koszula';
     // długość jako przymiotnik zgodny z rodzajem albo opis („do bioder”), nigdy nazwa innego ubrania
-    var DLG = {krotka: zen ? 'krótka' : 'krótki', krotki: 'krótki', biodra: 'do bioder', tunika: 'za biodra', dlugi: 'długi', plaszcz: 'do kolan',
-      szorty: 'długość szortów', bermudy: 'długość bermudów', siedem: 'długość 7/8', dlugie: 'długie'};
+    var DLG = {krotka: zen ? 'krótka' : 'krótki', krotki: 'krótki', biodra: 'do bioder', tunika: 'za biodra', dlugi: 'długi', plaszcz: 'do kolan'};
     var dlg = DLG[o.dlugosc] || nazwa(OPCJE.dlugosc[o.baza], o.dlugosc).toLowerCase();
     var REK = {prosty: 'prosty', bufka: 'z bufką', dzwon: 'rozszerzany (dzwon)', biskupi: 'biskupi'};
-    if (o.baza === 'spodnie') cz.push(B + ', nogawka ' + nazwa(OPCJE.nogawka, o.nogawka).toLowerCase() + ', ' + dlg);
+    // dekolt i mankiet zawsze z rzeczownikiem („dekolt w łódkę”, „z mankietem koszulowym”), nie sam przymiotnik
+    var DEK = {okragly: 'okrągły dekolt', lodka: 'dekolt w łódkę', serek: 'dekolt w serek', karo: 'dekolt karo', golf: 'golf', stojka: 'stójka',
+      koszulowy: 'kołnierz koszulowy', bebe: 'kołnierz bebe', klapy: 'kołnierz z klapami'};
+    var MANK = {podwiniecie: 'podwiniętym mankietem', koszulowy: 'mankietem koszulowym', sciagacz: 'ściągaczem', falbanka: 'falbanką'};
+    if (o.baza === 'spodnie') cz.push(B + ' ' + ({szorty: 'krótkie (szorty)', bermudy: 'do kolan (bermudy)', siedem: '7/8', dlugie: 'długie'}[o.dlugosc] || dlg) +
+      ', nogawka ' + nazwa(OPCJE.nogawka, o.nogawka).toLowerCase());
     else if (o.baza === 'spodnica') cz.push(B + ' ' + ({olowkowa: 'ołówkowa', trapezowa: 'trapezowa', rozkloszowana: 'rozkloszowana'})[o.dol] + ', ' + dlg);
     else {
       var kr = ({dopasowany: zen ? 'dopasowana' : 'dopasowany', prosty: zen ? 'prosta' : 'prosty', luzny: zen ? 'luźna' : 'luźny'})[o.kroj];
       var s = B + ' ' + kr + ', ' + dlg;
       if (o.baza === 'sukienka') s += ', dół ' + nazwa(OPCJE.dol, o.dol).toLowerCase();
       cz.push(s);
-      cz.push(nazwa(OPCJE.dekolt, o.dekolt).toLowerCase());
-      cz.push(o.rekawDl === 'brak' ? 'bez rękawów' : 'rękaw ' + nazwa(OPCJE.rekawDl, o.rekawDl).toLowerCase() + ' ' + (REK[o.rekawRodzaj] || nazwa(OPCJE.rekawRodzaj, o.rekawRodzaj).toLowerCase()) +
-        (o.mankiet !== 'brak' ? ', ' + nazwa(OPCJE.mankiet, o.mankiet).toLowerCase() : ''));
+      cz.push(DEK[o.dekolt] || nazwa(OPCJE.dekolt, o.dekolt).toLowerCase());
+      if (o.rekawDl === 'brak') cz.push('bez rękawów');
+      else {
+        var rk = 'rękaw ' + nazwa(OPCJE.rekawDl, o.rekawDl).toLowerCase() + ' ' + (REK[o.rekawRodzaj] || nazwa(OPCJE.rekawRodzaj, o.rekawRodzaj).toLowerCase());
+        var mk = MANK[o.mankiet];
+        // „z bufką i mankietem koszulowym”, „prosty ze ściągaczem”
+        if (mk) rk += o.rekawRodzaj === 'bufka' ? ' i ' + mk : (mk.charAt(0) === 'ś' ? ' ze ' : ' z ') + mk;
+        cz.push(rk);
+      }
     }
     return cz.join(', ');
   }
