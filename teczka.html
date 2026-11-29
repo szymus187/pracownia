@@ -23,8 +23,6 @@
 @media (min-width:900px){.miejsce{grid-template-columns:minmax(0,1fr) auto;align-items:end}}
 .miejsce .przyciski{margin:0}
 .miejsce p{margin:0 0 var(--o-2)}
-.potwierdz{margin-top:var(--o-3)}
-.potwierdz .przyciski{margin:var(--o-3) 0 0}
 .licznik{margin:var(--o-5) 0 0}
 .dzien h2{display:flex;gap:var(--o-3);align-items:baseline}
 .dzien h2 small{font:400 var(--t-s)/1 var(--bezszeryf);color:var(--atrament-2)}
@@ -52,7 +50,8 @@
 .tagi-edycja{display:flex;flex-wrap:wrap;gap:var(--o-2);margin:var(--o-2) 0 var(--o-3)}
 .tag{display:inline-flex;align-items:center;gap:2px;min-height:var(--dotyk);padding:0 0 0 var(--o-3);border:1px solid var(--nitka);font-size:var(--t-s)}
 .tag button{min-width:var(--dotyk);min-height:calc(var(--dotyk) - 2px);border:0;background:transparent;color:var(--atrament-2);font:400 20px/1 var(--bezszeryf);cursor:pointer}
-.tag button:hover{background:var(--tiul);color:var(--fuksja)}
+.tag button:active{background:var(--tiul);color:var(--fuksja)}
+@media (hover:hover){.tag button:hover{background:var(--tiul);color:var(--fuksja)}}
 .nowy-tag{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--o-2);align-items:center}
 .szczegol textarea{width:100%;min-height:120px}
 .wroc-lista{margin:0 0 var(--o-4)}
@@ -63,6 +62,9 @@
   <header class="pasek">
     <a class="wroc" href="./">Pracownia</a>
     <h1>Teczka</h1>
+    <div class="pasek-akcje" id="akcjeListy">
+      <button class="btn alt mala" id="eksport" type="button" data-wyslij>Wyślij ZIP</button>
+    </div>
   </header>
   <p class="wstep" data-wstep="teczka">Każdy plik wysłany albo pobrany z narzędzi Pracowni trafia tu sam, z datą i miniaturą. Wyślesz go jeszcze raz albo wrócisz do narzędzia w tym samym stanie.</p>
 
@@ -86,14 +88,8 @@
         </div>
       </div>
       <div class="przyciski">
-        <button class="btn mala" id="eksport" type="button">Eksportuj wszystko</button>
-        <button class="btn alt mala ukryj" id="zapiszZip" type="button">Zapisz ZIP</button>
         <button class="btn cichy mala" id="wyczysc" type="button">Usuń stare</button>
       </div>
-    </div>
-    <div class="uwaga potwierdz ukryj" id="potwierdzCzysc" role="alertdialog" aria-labelledby="czyscTekst">
-      <span id="czyscTekst"></span>
-      <div class="przyciski"><button class="btn mala" type="button" id="czyscTak">Usuń stare</button><button class="btn cichy mala" type="button" id="czyscNie">Zostaw</button></div>
     </div>
     <div class="tasma ukryj" id="postepZip" style="--wartosc:0" role="progressbar" aria-label="Składanie ZIP" aria-valuemin="0" aria-valuemax="100"></div>
 
@@ -108,15 +104,11 @@
         <h2 id="sNazwa" tabindex="-1"></h2>
         <table><tbody id="sMeta"></tbody></table>
         <div class="przyciski">
-          <button class="btn" type="button" id="sWyslij">Wyślij ponownie</button>
+          <button class="btn" type="button" id="sWyslij" data-wyslij>Wyślij jeszcze raz</button>
           <a class="btn alt" id="sOtworz" href="./">Otwórz ponownie</a>
           <button class="btn cichy" type="button" id="sUsun">Usuń</button>
         </div>
         <p class="male ukryj" id="sBezOryginalu"></p>
-        <div class="uwaga potwierdz ukryj" id="potwierdzUsun" role="alertdialog" aria-labelledby="usunTekst">
-          <span id="usunTekst"></span>
-          <div class="przyciski"><button class="btn mala" type="button" id="usunTak">Usuń z Teczki</button><button class="btn cichy mala" type="button" id="usunNie">Zostaw</button></div>
-        </div>
 
         <h3>Tagi</h3>
         <div class="tagi-edycja" id="sTagi"></div>
@@ -172,6 +164,18 @@
   function bezpiecznyAdres(u) {
     if (!u) return '';
     try { const a = new URL(u, location.href); return a.origin === location.origin && /^https?:$/.test(a.protocol) ? a.href : ''; } catch (e) { return ''; }
+  }
+  // pliki z dawnych „Narzędzi projektantki” (bez wznow): zakładka dobrana po nazwie pliku, narzedzia.html przekieruje do gospodarza
+  function zakladkaNarzedzi(nazwa) {
+    const n = String(nazwa || '').toLowerCase();
+    if (/^raport-.*\.png$/.test(n)) return '#wzor';
+    if (/^paleta-/.test(n)) return '#paleta';
+    if (/^tabela-rozmiarow.*\.csv$/.test(n)) return '#rozm';
+    if (/^kolekcja-.*\.png$/.test(n)) return '#kol';
+    return '';
+  }
+  function adresNarzedzia(w) {
+    return w.narzedzie === 'narzedzia' ? 'narzedzia.html' + zakladkaNarzedzi(w.nazwa) : (w.strona || (w.narzedzie + '.html'));
   }
 
   /* ---------- miniatury ---------- */
@@ -339,7 +343,7 @@
     $('sMeta').innerHTML = wiersze.map(([a, b]) => '<tr><td class="male">' + a + '</td><td>' + b + '</td></tr>').join('');
     $('sTagi').innerHTML = (w.tagi || []).length ? w.tagi.map((t, i) => '<span class="tag">' + esc(t) + '<button type="button" data-i="' + i + '" aria-label="Usuń tag ' + esc(t) + '">×</button></span>').join('') : '<span class="male">Bez tagów.</span>';
     if (document.activeElement !== $('sNotatka')) $('sNotatka').value = w.notatka || '';
-    const wz = bezpiecznyAdres(w.wznow), strona = bezpiecznyAdres(w.strona || (w.narzedzie + '.html'));
+    const wz = bezpiecznyAdres(w.wznow), strona = bezpiecznyAdres(adresNarzedzia(w));
     $('sOtworz').textContent = wz ? 'Otwórz ponownie' : 'Otwórz narzędzie';
     $('sOtworz').href = wz || strona || './';
     $('sWyslij').disabled = !w.oryginal;
@@ -374,7 +378,7 @@
     if (!w) { zamknijSzczegol(true); return; }
     st.otwarty = w; st.plik = null; schowajPotwierdzenie();
     rysujMeta(w);
-    $('widokListy').classList.add('ukryj'); $('widokSzczegolu').classList.remove('ukryj');
+    $('widokListy').classList.add('ukryj'); $('widokSzczegolu').classList.remove('ukryj'); $('akcjeListy').classList.add('ukryj');
     scrollTo({ top: 0 });
     try { $('sNazwa').focus({ preventScroll: true }); } catch (e) {}
     $('sPodglad').innerHTML = '';
@@ -387,7 +391,8 @@
   function zamknijSzczegol(zmienHash) {
     st.otwarty = null; st.plik = null;
     if (adresPodgladu) { URL.revokeObjectURL(adresPodgladu); adresPodgladu = ''; }
-    $('widokSzczegolu').classList.add('ukryj'); $('widokListy').classList.remove('ukryj');
+    $('widokSzczegolu').classList.add('ukryj'); $('widokListy').classList.remove('ukryj'); $('akcjeListy').classList.remove('ukryj');
+    schowajPotwierdzenie();
     if (zmienHash && location.hash) history.replaceState(null, '', location.pathname + location.search);
   }
   function zHasha() {
@@ -405,8 +410,7 @@
   $('sWyslij').addEventListener('click', async () => {
     const w = st.otwarty; if (!w || !st.plik) return;
     const wynik = await Aplikacje.wyslijPlik(st.plik, w.nazwa, { teczka: false }); // bez nowego wpisu
-    if (wynik === 'udostepniono') toast('Wysłano ponownie');
-    else if (wynik === 'pobrano') toast('Pobrano plik ponownie');
+    const t = Aplikacje.komunikat(wynik, typTekst(w)); if (t) toast(t);
   });
 
   async function zmienOtwarty(zmiany) {
@@ -435,15 +439,14 @@
     notatkaT = setTimeout(async () => { await zmienOtwarty({ notatka: $('sNotatka').value }); $('sNotatkaStan').textContent = 'Zapisano notatkę.'; }, 500);
   });
 
-  function schowajPotwierdzenie() { $('potwierdzUsun').classList.add('ukryj'); $('potwierdzCzysc').classList.add('ukryj'); }
-  $('sUsun').addEventListener('click', () => {
+  function schowajPotwierdzenie() { if (window.Arkusz) Arkusz.zamknij(); }
+  $('sUsun').addEventListener('click', async () => {
     const w = st.otwarty; if (!w) return;
-    $('usunTekst').textContent = 'Usunąć „' + w.nazwa + '” z Teczki? Znikną oryginał, miniatura, tagi i notatka. Kopie w Plikach i w aplikacjach zostają.';
-    $('potwierdzUsun').classList.remove('ukryj'); $('usunTak').focus();
-  });
-  $('usunNie').addEventListener('click', () => { $('potwierdzUsun').classList.add('ukryj'); $('sUsun').focus(); });
-  $('usunTak').addEventListener('click', async () => {
-    const w = st.otwarty; if (!w) return;
+    // przy otwartym pytaniu czarny jest tylko „Usuń z Teczki”
+    $('sWyslij').classList.add('alt');
+    const tak = await Arkusz.potwierdz($('sUsun'), { pytanie: 'Usunąć „' + w.nazwa + '” z Teczki? Znikną oryginał, miniatura, tagi i notatka. Kopie w Plikach i w aplikacjach zostają.', tak: 'Usuń z Teczki' });
+    $('sWyslij').classList.remove('alt');
+    if (!tak || st.otwarty !== w) return;
     await T.usun(w.id);
     st.wpisy = st.wpisy.filter((x) => x.id !== w.id);
     zamknijSzczegol(true); toast('Usunięto z Teczki'); wczytaj();
@@ -451,16 +454,12 @@
 
   /* ---------- wyczyść stare ---------- */
   const DNI = 30;
-  $('wyczysc').addEventListener('click', () => {
+  $('wyczysc').addEventListener('click', async () => {
     const granica = Date.now() - DNI * 864e5, stare = st.wpisy.filter((w) => w.oryginal && w.kiedy < granica);
     if (!stare.length) { toast('Nie ma oryginałów starszych niż ' + DNI + ' dni'); return; }
     const b = stare.reduce((a, w) => a + (w.rozmiar || 0), 0);
-    $('czyscTekst').textContent = 'Usunąć ' + stare.length + ' ' + odm(stare.length, 'oryginał starszy', 'oryginały starsze', 'oryginałów starszych') + ' niż ' + DNI + ' dni (' + rozmiar(b) + ')? Miniatury, tagi i notatki zostają.';
-    $('potwierdzCzysc').classList.remove('ukryj'); $('czyscTak').focus();
-  });
-  $('czyscNie').addEventListener('click', () => { $('potwierdzCzysc').classList.add('ukryj'); $('wyczysc').focus(); });
-  $('czyscTak').addEventListener('click', async () => {
-    $('potwierdzCzysc').classList.add('ukryj');
+    const tak = await Arkusz.potwierdz($('wyczysc'), { pytanie: 'Usunąć ' + stare.length + ' ' + odm(stare.length, 'oryginał starszy', 'oryginały starsze', 'oryginałów starszych') + ' niż ' + DNI + ' dni (' + rozmiar(b) + ')? Miniatury, tagi i notatki zostają.', tak: 'Usuń stare' });
+    if (!tak) return;
     const n = await T.wyczyscStare(DNI);
     toast('Wyczyszczono ' + n + ' ' + odm(n, 'oryginał', 'oryginały', 'oryginałów'));
     wczytaj();
@@ -498,9 +497,8 @@
     return new Blob([...czesci, ...centralne, new Uint8Array(e.buffer)], { type: 'application/zip' });
   }
   const bezpiecznaNazwa = (s) => String(s).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').slice(0, 120) || 'plik';
-  $('eksport').addEventListener('click', async () => {
-    const b = $('eksport'); if (b.disabled) return;
-    b.disabled = true; b.textContent = 'Składam ZIP…';
+  // pierwsze dotknięcie składa ZIP („Składam ZIP…” i miarka), drugie otwiera arkusz („Wyślij gotowy ZIP”); bez arkusza od razu pobiera
+  async function zrobZip() {
     $('postepZip').classList.remove('ukryj'); $('postepZip').style.setProperty('--wartosc', 0);
     try {
       const wpisy = await T.lista(), pliki = [], zajete = new Set();
@@ -516,20 +514,16 @@
       const zip = await zipBlob(pliki, (p) => $('postepZip').style.setProperty('--wartosc', p.toFixed(3)));
       st.zip = { blob: zip, nazwa: 'teczka-' + dzienKlucz(Date.now()) + '.zip', n: pliki.length - 1 };
       window.__teczka.ostatniZip = { rozmiar: zip.size, pliki: pliki.map((p) => p.nazwa) };
-      // arkusz udostępniania wymaga świeżego dotknięcia, więc zapis to drugi przycisk
-      $('zapiszZip').textContent = 'Zapisz ZIP (' + rozmiar(zip.size) + ')';
-      $('zapiszZip').classList.remove('ukryj'); $('zapiszZip').focus();
-      toast('ZIP gotowy: ' + st.zip.n + ' ' + odm(st.zip.n, 'plik', 'pliki', 'plików'));
+      if (Aplikacje.mozeWyslac()) toast('ZIP gotowy: ' + st.zip.n + ' ' + odm(st.zip.n, 'plik', 'pliki', 'plików') + ', ' + rozmiar(zip.size));
+      return { blob: zip, nazwa: st.zip.nazwa, meta: { teczka: false } };
     } catch (e) {
       console.error(e); toast('Brak pamięci na ZIP. Zamknij inne karty albo wyczyść stare pliki.');
-    } finally { b.disabled = false; b.textContent = 'Eksportuj wszystko'; $('postepZip').classList.add('ukryj'); }
-  });
-  $('zapiszZip').addEventListener('click', async () => {
-    if (!st.zip) return;
-    const wynik = await Aplikacje.wyslijPlik(st.zip.blob, st.zip.nazwa, { teczka: false });
-    if (wynik === 'anulowano') return;
-    toast(wynik === 'udostepniono' ? 'Zapisano ZIP' : 'Pobrano ZIP');
-    $('zapiszZip').classList.add('ukryj'); st.zip = null;
+      return null;
+    } finally { $('postepZip').classList.add('ukryj'); }
+  }
+  Aplikacje.przyciskWysylki($('eksport'), zrobZip, {
+    przygotowuje: 'Składam ZIP…', wyslij: Aplikacje.mozeWyslac() ? 'Wyślij gotowy ZIP' : 'Pobierz gotowy ZIP',
+    wynik: (w) => { st.zip = null; const t = Aplikacje.komunikat(w, 'ZIP'); if (t) toast(t); },
   });
 
   window.__teczka = { st, wczytaj, zipBlob, otworzSzczegol };

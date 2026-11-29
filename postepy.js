@@ -217,18 +217,18 @@
 .postepy-w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:end;color:inherit;text-decoration:none}
 .postepy-w .pw-seria{grid-row:1/3;display:grid;justify-items:start;align-self:start}
 .postepy-w .pw-seria b{font:800 44px/.8 var(--szeryf);color:var(--roz-linia);font-variant-numeric:tabular-nums lining-nums}
-.postepy-w .pw-seria small{font:600 13px/1.15 var(--bezszeryf);color:var(--atrament-2);margin-top:4px}
+.postepy-w .pw-seria small{font:600 var(--t-xs, 14px)/1.068 var(--bezszeryf);color:var(--atrament-2);margin-top:4px}
 .postepy-w .pw-poziom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;min-width:0}
 .postepy-w .pw-poziom b{font:700 20px/1 var(--waski);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.postepy-w .pw-poziom small{font:600 13px/1 var(--bezszeryf);color:var(--atrament-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.postepy-w .pw-poziom small{font:600 var(--t-xs, 14px)/1 var(--bezszeryf);color:var(--atrament-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .postepy-w .pw-miarka{position:relative;display:block;height:9px;border-top:1.5px solid var(--atrament);margin-top:3px;
   background:linear-gradient(to right,var(--atrament) 1.5px,transparent 1.5px) 0 0/10% 6px repeat-x}
 .postepy-w .pw-miarka i{position:absolute;left:0;top:-1.5px;height:5px;background:var(--roz-linia)}
-.postepy-w .pw-odznaka{grid-column:1/-1;display:flex;align-items:center;gap:7px;margin-top:6px;font:600 13px/1.2 var(--bezszeryf);color:var(--atrament-2);min-width:0}
+.postepy-w .pw-odznaka{grid-column:1/-1;display:flex;align-items:center;gap:7px;margin-top:6px;font:600 var(--t-xs, 14px)/1.115 var(--bezszeryf);color:var(--atrament-2);min-width:0}
 .postepy-w .pw-odznaka span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .postepy-w .pw-odznaka b{color:var(--atrament)}
 .postepy-w .pw-odznaka svg{flex:none;width:22px;height:13px;fill:none;stroke:var(--roz-linia);stroke-width:1.5}
-.postepy-w:hover .pw-poziom b{color:var(--fuksja)}`;
+@media (hover:hover){.postepy-w:hover .pw-poziom b{color:var(--fuksja)}}`;
     document.head.appendChild(st);
   }
   const METKA = '<svg viewBox="0 0 22 13" aria-hidden="true" focusable="false"><path d="M5 1h16v11H5L1 6.5z"/><circle cx="5.5" cy="6.5" r="1.3"/></svg>';

@@ -28,7 +28,7 @@
   .szczegoly{order:3}
 }
 .proby>h2:first-child{margin-top:0}
-.duzy{width:100%;min-height:56px;font-size:var(--t-l)}
+.duzy{width:100%}
 #start .tasma{margin:var(--o-4) 0 var(--o-2)}
 #postep{margin:0 0 var(--o-3)}
 #wynik{margin:var(--o-2) 0 var(--o-1)}
@@ -97,7 +97,7 @@ td.wart{overflow-wrap:anywhere}
       <div class="card" id="raport-akcje">
         <h2>Raport</h2>
         <label class="pole"><span>Co nie działa?</span><textarea id="uwagi" rows="4" placeholder="Np. pędzel B nie rysuje, paleta się nie pojawiła."></textarea></label>
-        <div class="przyciski"><button class="btn" id="kopiuj" type="button">Kopiuj raport</button><button class="btn alt" id="wyslij" type="button">Wyślij raport</button></div>
+        <div class="przyciski"><button class="btn alt" id="kopiuj" type="button">Kopiuj raport</button><button class="btn alt" id="wyslij" type="button">Wyślij raport</button></div>
         <p class="male">Raport to zwykły tekst: wersja, wyniki testów i twoje odpowiedzi, bez twoich prac. Wklej go albo wyślij w wiadomości.</p>
       </div>
     </div>
@@ -136,10 +136,23 @@ td.wart{overflow-wrap:anywhere}
 <script src="swatches.js"></script>
 <script src="wklej.js"></script>
 <script src="pakiet.js"></script>
+<script>
+// Bez sieci nie ma serwera, z którym da się porównać wersję sw.js. Zamiast żądania, które i tak padnie (błąd sieci
+// w konsoli Safari i uwaga w teście offline), od razu odpowiedź „brak sieci”; Diagnostyka pokaże ją przy wersji.
+(function () {
+  const f = window.fetch; if (!f) return;
+  window.fetch = function (u) {
+    try { if (navigator.onLine === false && /(^|\/)sw\.js\?diagnostyka=/.test(String(u && u.url ? u.url : u))) return Promise.reject(new TypeError('Brak sieci, wersji na serwerze nie da się teraz sprawdzić')); } catch (e) {}
+    return f.apply(this, arguments);
+  };
+})();
+</script>
 <script src="diagnostyka.js"></script>
 <script>
 document.getElementById('tasma').style.setProperty('--dzialki', Diagnostyka.TESTY.length + 1);
 Diagnostyka.strona();
+// jeden czarny przycisk w kadrze: „Sprawdź iPada”; próby ręczne są drugorzędne
+document.querySelectorAll('#reczne .przyciski > .btn:not(.cichy)').forEach((b) => b.classList.add('alt'));
 </script>
 <script src="arkusz.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>

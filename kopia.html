@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="pracownia.css">
 <style>
 /* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
-.kolumny{display:grid;gap:var(--o-7);margin-top:var(--o-6)}
+.kolumny{display:grid;gap:var(--o-7);margin-top:0}
 @media (min-width:900px){.kolumny{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--o-6) var(--o-7)}}
 .kolumny .card{min-width:0}
 .check{display:flex;align-items:flex-start;gap:var(--o-3);min-height:var(--dotyk);padding-top:var(--o-2);cursor:pointer}
@@ -24,13 +24,15 @@
 .zawartosc td:first-child{width:42%}
 .zawartosc td{overflow-wrap:anywhere}
 .zawartosc{margin:var(--o-3) 0 var(--o-4)}
-.potwierdz .przyciski,.gotowe .przyciski{margin:var(--o-3) 0 0}
+.gotowe .przyciski{margin:var(--o-3) 0 0}
+footer a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
 .tasma{margin:var(--o-4) 0}
 .miejsce{margin-top:var(--o-7)}
 .miejsce p{margin:0 0 var(--o-2)}
 .seg{margin:var(--o-3) 0 var(--o-2)}
 #trybOpis{min-height:3em}
 .drop{margin-top:var(--o-3)}
+#podglad{margin-top:var(--o-4)}
 #szacunek{margin-top:var(--o-3)}
 .tab-podglad th:nth-child(1){width:30%}.tab-podglad th:nth-child(2){width:38%}
 </style>
@@ -56,15 +58,15 @@
       <p class="male" id="szacunek"></p>
       <div class="przyciski">
         <button class="btn" id="zrob" type="button">Zrób kopię</button>
-        <button class="btn alt ukryj" id="zapisz" type="button">Zapisz kopię</button>
+        <button class="btn alt ukryj" id="zapisz" type="button">Wyślij gotową kopię</button>
       </div>
       <div class="tasma ukryj" id="postepZrob" style="--wartosc:0" role="progressbar" aria-label="Składanie kopii" aria-valuemin="0" aria-valuemax="100"></div>
-      <p class="male" id="wskazowka">W arkuszu wybierz „Zapisz w Plikach”, a potem folder na iCloud Drive. Tam kopia przetrwa, nawet gdy Safari wyczyści dane Pracowni.</p>
+      <p class="male" id="wskazowka">W oknie wybierz „Zachowaj w Plikach”, a potem folder na iCloud Drive. Tam kopia przetrwa, nawet gdy Safari wyczyści dane Pracowni.</p>
     </section>
 
     <section class="card" aria-labelledby="hPrzywroc">
       <h2 id="hPrzywroc">Przywróć z kopii</h2>
-      <label class="drop" id="strefa">Stuknij, aby wybrać plik kopii<small>Plik .pracownia z Plików albo z iCloud Drive</small>
+      <label class="drop" id="strefa">Dotknij, aby wybrać plik kopii<small>Plik .pracownia z Plików albo z iCloud Drive</small>
         <input type="file" id="plik"></label>
       <div class="uwaga ukryj" id="bladPliku" role="alert"></div>
 
@@ -86,10 +88,6 @@
           <div id="konflikty"></div>
         </div>
         <div class="przyciski" id="przyciskiPrzywroc"><button class="btn" id="przywroc" type="button">Przywróć z kopii</button><button class="btn cichy" id="inny" type="button">Wybierz inny plik</button></div>
-        <div class="uwaga potwierdz ukryj" id="potwierdz" role="alertdialog" aria-labelledby="potwierdzTekst">
-          <p id="potwierdzTekst"></p>
-          <div class="przyciski"><button class="btn" id="przywrocTeraz" type="button">Przywróć teraz</button><button class="btn cichy" id="wroc" type="button">Wróć</button></div>
-        </div>
       </div>
       <div class="tasma ukryj" id="postepPrzywroc" style="--wartosc:0" role="progressbar" aria-label="Przywracanie" aria-valuemin="0" aria-valuemax="100"></div>
       <div class="uwaga gotowe ukryj" id="gotowe" role="status"></div>
@@ -102,6 +100,7 @@
     <p id="trwala" class="male"></p>
     <div class="przyciski"><button class="btn alt mala ukryj" id="popros" type="button">Poproś o trwałą pamięć</button></div>
   </section>
+  <footer><span>Kopia zostaje na tym iPadzie, dopóki jej nie wyślesz.</span><a href="diagnostyka.html">Coś nie działa</a></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="aplikacje.js"></script>
@@ -166,7 +165,7 @@
     pokaz('zapisz', false); pokaz('postepZrob', true); postep('postepZrob', 0);
     try {
       st.kopia = await K.zrob({ bezOryginalow: $('bezOryg').checked, postep: (v) => postep('postepZrob', v) });
-      $('zapisz').textContent = 'Zapisz kopię (' + rozmiar(st.kopia.blob.size) + ')';
+      $('zapisz').textContent = (Aplikacje.mozeWyslac() ? 'Wyślij' : 'Pobierz') + ' gotową kopię (' + rozmiar(st.kopia.blob.size) + ')';
       pokaz('zapisz', true); $('zapisz').focus();
       toast('Kopia gotowa: ' + rozmiar(st.kopia.blob.size));
     } catch (e) {
@@ -179,7 +178,7 @@
     if (!st.kopia) return;
     const wynik = await K.wyslij(st.kopia);
     if (wynik === 'anulowano') return;
-    toast(wynik === 'udostepniono' ? 'Zapisano kopię' : 'Pobrano kopię');
+    toast(Aplikacje.komunikat(wynik, 'kopię'));
     pokaz('zapisz', false); st.kopia = null; pokazOstatnia();
   });
 
@@ -192,7 +191,7 @@
     $('trybOpis').textContent = t === 'scal'
       ? 'Scal łączy kopię z tym, co jest na iPadzie. Profile, kolekcje, tablice, wpisy i punkty z obu miejsc zostają, a gdy ten sam element jest w obu, wygrywa nowsza wersja. Ustawienia narzędzi przychodzą z kopii. Tabela niżej pokazuje, co się zmieni.'
       : 'Zastąp ustawia Pracownię dokładnie tak, jak w kopii. To, czego nie ma w kopii, zniknie z iPada.';
-    pokaz('potwierdz', false); pokaz('przyciskiPrzywroc', true);
+    if (window.Arkusz) Arkusz.zamknij();
     pokaz('planScal', t === 'scal' && !!(st.wczytana && st.wczytana.podglad.plan));
   }
   $('trybScal').addEventListener('click', () => ustawTryb('scal'));
@@ -215,7 +214,7 @@
     $('podgladTabela').innerHTML = wiersze.map((r) => '<tr>' + r.map((x) => '<td>' + esc(x) + '</td>').join('') + '</tr>').join('');
     $('podgladOpis').textContent = 'Kopia z ' + data(p.utworzono) + ', ' + rozmiar(w.plik.size) + (p.bezOryginalowTeczki ? '. Bez oryginałów z Teczki: te, które są na iPadzie, zostaną.' : '.');
     pokazPlan(p.plan);
-    pokaz('podglad', true); pokaz('potwierdz', false); pokaz('przyciskiPrzywroc', true); pokaz('gotowe', false);
+    pokaz('podglad', true); pokaz('gotowe', false); trybPrzywracania(true);
   }
   // co zrobi „Scal”: ten sam rachunek co Kopia.przywroc, więc lista mówi prawdę także o tym, co zostanie z iPada
   function pokazPlan(plan) {
@@ -242,7 +241,7 @@
     const f = ev.target.files && ev.target.files[0];
     ev.target.value = '';
     if (!f) return;
-    bladPliku(''); pokaz('podglad', false); pokaz('gotowe', false); st.wczytana = null;
+    bladPliku(''); pokaz('podglad', false); trybPrzywracania(false); pokaz('gotowe', false); st.wczytana = null;
     $('strefa').firstChild.textContent = 'Sprawdzam plik…';
     try {
       st.wczytana = await K.wczytaj(f);
@@ -251,7 +250,7 @@
     } catch (e) {
       console.warn(e);
       bladPliku(e && e.kod ? e.message : 'Nie udało się odczytać pliku. Wybierz plik .pracownia jeszcze raz.');
-    } finally { $('strefa').firstChild.textContent = 'Stuknij, aby wybrać plik kopii'; }
+    } finally { $('strefa').firstChild.textContent = 'Dotknij, aby wybrać plik kopii'; }
   });
   const strefa = $('strefa');
   strefa.addEventListener('dragover', (e) => { e.preventDefault(); strefa.classList.add('nad'); });
@@ -263,19 +262,24 @@
   });
   $('inny').addEventListener('click', () => $('plik').click());
 
-  $('przywroc').addEventListener('click', () => {
+  // podczas przywracania czarny jest „Przywróć z kopii” (a w pytaniu „Przywróć teraz”), więc „Zrób kopię” staje się drugorzędny
+  function trybPrzywracania(tak) { $('zrob').classList.toggle('alt', !!tak); }
+  $('przywroc').addEventListener('click', async () => {
     const p = st.wczytana && st.wczytana.podglad; if (!p) return;
-    $('potwierdzTekst').textContent = st.tryb === 'zastap'
+    const w = st.wczytana;
+    const pytanie = st.tryb === 'zastap'
       ? 'Zastąpić Pracownię na iPadzie kopią z ' + data(p.utworzono) + '? Wszystko, czego nie ma w kopii, zniknie z iPada.'
       : 'Scalić kopię z ' + data(p.utworzono) + ' z tym, co jest na iPadzie? Zmieni się to, co pokazuje tabela wyżej.';
-    pokaz('potwierdz', true); pokaz('przyciskiPrzywroc', false); $('przywrocTeraz').focus();
+    $('przywroc').classList.add('alt');
+    const tak = await Arkusz.potwierdz($('przywroc'), { pytanie, tak: 'Przywróć teraz' });
+    $('przywroc').classList.remove('alt');
+    if (tak && st.wczytana === w) przywrocTeraz();
   });
-  $('wroc').addEventListener('click', () => { pokaz('potwierdz', false); pokaz('przyciskiPrzywroc', true); $('przywroc').focus(); });
-  $('przywrocTeraz').addEventListener('click', async () => {
+  async function przywrocTeraz() {
     const w = st.wczytana; if (!w) return;
-    const przyciski = ['przywroc', 'przywrocTeraz', 'wroc', 'inny', 'trybScal', 'trybZastap', 'zrob'];
+    const przyciski = ['przywroc', 'inny', 'trybScal', 'trybZastap', 'zrob'];
     przyciski.forEach((id) => { $(id).disabled = true; });
-    pokaz('potwierdz', false); pokaz('postepPrzywroc', true); postep('postepPrzywroc', 0);
+    pokaz('przyciskiPrzywroc', false); pokaz('postepPrzywroc', true); postep('postepPrzywroc', 0);
     try {
       const wez = [...$('konflikty').querySelectorAll('input[data-klucz]:checked')].map((x) => x.dataset.klucz);
       const r = await K.przywroc(w, { tryb: st.tryb, postep: (v) => postep('postepPrzywroc', v), wezZKopii: wez });
@@ -286,7 +290,7 @@
       const zle = (L.uszkodzone || []).length ? ' Pominięto ' + el(L.uszkodzone.length) + ' z kopii w złym formacie.' : '';
       $('gotowe').innerHTML = '<b>Przywrócono kopię.</b> ' + esc(st.tryb === 'zastap' ? 'Pracownia jest teraz taka jak w kopii.' + zle + ' '
         : 'Z kopii przyszło albo zostało połączonych ' + el(zm) + (zost ? ', ' + el(zost) + ' zostało w wersji z iPada' : '') + '.' + zle + ' ') + 'Otwórz narzędzia, żeby zobaczyć swoją pracę.';
-      pokaz('gotowe', true); pokaz('podglad', false); st.wczytana = null;
+      pokaz('gotowe', true); pokaz('podglad', false); trybPrzywracania(false); st.wczytana = null;
       const o = K.ostatnia(), kiedy = Date.parse(w.manifest.utworzono);
       if (!o || o.kiedy < kiedy) K.zapamietaj({ kiedy, nazwa: w.plik.name, blob: w.plik, manifest: w.manifest });
       toast('Przywrócono kopię');
@@ -295,7 +299,7 @@
       console.warn(e);
       bladPliku(e && e.kod ? e.message : 'Nie udało się przywrócić kopii, nic nie zostało zmienione. Spróbuj jeszcze raz.');
     } finally { przyciski.forEach((id) => { $(id).disabled = false; }); pokaz('postepPrzywroc', false); pokaz('przyciskiPrzywroc', true); }
-  });
+  }
 
   /* ---------- miejsce i trwała pamięć ---------- */
   async function odswiezMiejsce(prosic) {

@@ -25,18 +25,17 @@ input[type=date]{min-width:0}
 .formularz .seg button{flex:1 1 30%;padding:0 var(--o-2)}
 .para{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-3)}
 .check{display:flex;align-items:center;gap:var(--o-3);min-height:var(--dotyk);font:600 var(--t-s)/1.25 var(--bezszeryf);color:var(--atrament);cursor:pointer}
-.check small{display:block;font-weight:400;color:var(--atrament-2)}
+.check small{display:block;font-weight:400;font-size:var(--t-xs);color:var(--atrament-2)}
 fieldset.przyp{border:0;margin:0;padding:0;display:grid;gap:0}
 fieldset.przyp legend{padding:0;margin-bottom:var(--o-1);font:700 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament)}
 .formularz .przyciski{margin:0}
-.formularz .uwaga{margin:0}
-.formularz .uwaga .przyciski{margin-top:var(--o-3)}
+.formularz .potwierdz{margin:0}
 .eksport{margin-top:var(--o-7)}
 .eksport ol{margin:0 0 var(--o-3);padding-left:1.3em;font-size:var(--t-s);line-height:1.5}
 .eksport ol li{margin-bottom:var(--o-2)}
 
-.pasek{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap}
-.pasek .tabs{flex:1 1 auto;margin-bottom:0}
+.widok-pasek{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap}
+.widok-pasek .tabs{flex:1 1 auto;margin-bottom:0}
 @media (min-width:900px){#doFormularza{display:none}}
 #doFormularza{margin-bottom:var(--o-2)}
 .widok{padding-top:var(--o-5)}
@@ -52,7 +51,7 @@ fieldset.przyp legend{padding:0;margin-bottom:var(--o-1);font:700 var(--t-s)/1.2
 .wolne{margin:var(--o-5) 0 0;padding:var(--o-3) 0;border-top:1px dashed var(--nitka);color:var(--atrament-2);font-size:var(--t-s)}
 
 .terminy{list-style:none;margin:0;padding:0}
-.wiersz{position:relative;display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:var(--o-1) var(--o-4);align-items:start;
+.wiersz{position:relative;display:grid;min-height:var(--dotyk);grid-template-columns:104px minmax(0,1fr) auto;gap:var(--o-1) var(--o-4);align-items:start;
   padding:var(--o-3) 0 var(--o-3) var(--o-4);border-bottom:1px solid var(--nitka)}
 .wiersz::before{content:"";position:absolute;left:0;top:var(--o-3);bottom:var(--o-3);border-left:3px solid var(--roz-linia)}
 .wiersz.t-zajecia::before,.wiersz.t-inne::before{border-left-color:var(--atrament)}
@@ -65,9 +64,12 @@ fieldset.przyp legend{padding:0;margin-bottom:var(--o-1);font:700 var(--t-s)/1.2
 .wiersz .kiedy span{font-size:var(--t-xs);color:var(--atrament-2)}
 .wiersz.po .kiedy span,.wiersz.po .stan{color:var(--fuksja);font-weight:700}
 .wiersz .co{min-width:0}
+/* cały wiersz otwiera edycję albo narzędzie; tytuł to przycisk (klawiatura, czytnik) z polem dotyku 44 px */
+.wiersz[data-edytuj],.wiersz[data-href]{cursor:pointer}
+.wiersz[data-edytuj]:active,.wiersz[data-href]:active{background:var(--tiul)}
 .tytul{display:inline;padding:0;border:0;background:none;color:var(--atrament);font:700 var(--t-m)/1.3 var(--bezszeryf);text-align:left;cursor:pointer;
   text-decoration:underline;text-decoration-color:var(--roz-linia);text-decoration-thickness:1.5px;text-underline-offset:4px;overflow-wrap:anywhere}
-.tytul:hover{text-decoration-color:currentColor}
+button.tytul{display:block;width:100%;min-height:var(--dotyk);margin:-11px 0;padding:11px 0}
 span.tytul{text-decoration:none;cursor:default}
 .wiersz .co small{display:block;margin-top:2px;font-size:var(--t-s);color:var(--atrament-2);line-height:1.35;overflow-wrap:anywhere}
 .wiersz .co .notka{white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
@@ -76,7 +78,7 @@ span.tytul{text-decoration:none;cursor:default}
 .wiersz.zrobione .tytul{text-decoration-line:line-through;text-decoration-color:var(--atrament-2)}
 .wiersz .akcje{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:0 var(--o-2);margin:-10px 0}
 .wiersz .akcje .check{font-weight:400}
-.wiersz[aria-current]{box-shadow:inset 0 0 0 2px var(--atrament)}
+.wiersz[aria-current]{outline:2px solid var(--atrament);outline-offset:-2px}
 .pusty-dzien{padding:var(--o-3) 0;border-bottom:1px solid var(--nitka);color:var(--atrament-2);font-size:var(--t-s)}
 @media (max-width:640px){.wiersz{grid-template-columns:84px minmax(0,1fr)}.wiersz .akcje{grid-column:2;justify-content:flex-start;margin:0}}
 
@@ -86,24 +88,30 @@ span.tytul{text-decoration:none;cursor:default}
 .mies-nag .przyciski{margin:0;gap:var(--o-2)}
 .siatka{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--nitka);border-left:1px solid var(--nitka)}
 .siatka .dn{padding:6px 6px;border-right:1px solid var(--nitka);border-bottom:2px solid var(--atrament);font:700 var(--t-xs)/1.2 var(--bezszeryf);color:var(--atrament-2)}
-.komorka{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:2px;min-height:104px;min-width:0;padding:6px 6px 8px;
+.komorka{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-height:88px;min-width:0;padding:6px 6px 8px;
   border:0;border-right:1px solid var(--nitka);border-bottom:1px solid var(--nitka);background:transparent;color:var(--atrament);
   font:400 var(--t-xs)/1.2 var(--bezszeryf);text-align:left;cursor:pointer;transition:background-color var(--ruch-szybki) linear}
-.komorka:hover{background:var(--tiul)}
+.komorka:active{background:var(--tiul)}
 .komorka .nr{font:700 var(--t-s)/1 var(--bezszeryf);font-variant-numeric:tabular-nums;margin-bottom:2px}
 .komorka.obcy{color:var(--atrament-2)}
 .komorka.obcy .nr{font-weight:400}
-.komorka.dzis{box-shadow:inset 0 0 0 2px var(--atrament)}
+.komorka.dzis{outline:2px solid var(--atrament);outline-offset:-2px}
 .komorka.dzis .nr::after{content:" dziś";font-weight:400;color:var(--atrament-2)}
 .komorka[aria-pressed="true"]{background:var(--tiul)}
-.komorka i{display:block;font-style:normal;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-left:5px;border-left:2px solid var(--roz-linia)}
-.komorka i.t-zajecia,.komorka i.t-inne{border-left-color:var(--atrament)}
-.komorka i.t-zakupy{border-left-style:dashed}
-.komorka i.zrobione{border-left-color:var(--zielen);color:var(--atrament-2)}
-.komorka i.po{color:var(--fuksja);font-weight:700}
-.komorka .wiecej{color:var(--atrament-2);padding-left:7px}
+/* w komórce: liczba terminów i kreski rodzajów (kolor jak w wierszach); tytuły są w liście pod siatką */
+.komorka .ile{font:700 var(--t-xs)/1.2 var(--bezszeryf);color:var(--atrament-2)}
+.komorka .ile.po{color:var(--fuksja)}
+.komorka .kreski{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto}
+.komorka .kreski i{display:block;width:14px;height:4px;background:var(--roz-linia)}
+.komorka .kreski i.t-zajecia,.komorka .kreski i.t-inne{background:var(--atrament)}
+.komorka .kreski i.zrobione{background:var(--zielen)}
 #dzienMies h3{margin:var(--o-5) 0 0;padding-bottom:var(--o-2);border-bottom:2px solid var(--atrament)}
-@media (max-width:640px){.komorka{min-height:64px}.komorka i{font-size:0;height:4px;padding:0;border-left:0;background:var(--roz-linia)}.komorka .wiecej{font-size:11px}}
+@media (max-width:640px){.komorka{min-height:64px}.komorka .ile .dl{display:none}}
+@media (hover:hover){
+  .tytul:hover{text-decoration-color:currentColor}
+  .komorka:hover,.wiersz[data-edytuj]:hover,.wiersz[data-href]:hover{background:var(--tiul)}
+  .wiersz.po[data-edytuj]:hover{background:var(--tiul)}
+}
 
 .wiecej-tyg{margin-top:var(--o-5)}
 </style>
@@ -113,6 +121,9 @@ span.tytul{text-decoration:none;cursor:default}
   <header class="pasek">
     <a class="wroc" href="./">Pracownia</a>
     <h1>Kalendarz</h1>
+    <div class="pasek-akcje">
+      <button class="btn alt mala" type="button" id="eWszystko" data-wyslij>Wyślij wszystko do Kalendarza</button>
+    </div>
   </header>
   <p class="wstep" data-wstep="kalendarz">Zajęcia, oddania, przeglądy i egzaminy w jednym miejscu, razem z terminami z Planu kolekcji. Wyślesz je do Kalendarza na iPadzie z przypomnieniami.</p>
 
@@ -147,31 +158,24 @@ span.tytul{text-decoration:none;cursor:default}
           <button class="btn cichy ukryj" type="button" id="fAnuluj">Anuluj zmiany</button>
           <button class="btn cichy ukryj" type="button" id="fUsun">Usuń termin</button>
         </div>
-        <div class="uwaga ukryj" id="fPotwierdz" role="alertdialog" aria-labelledby="fPotwierdzTekst">
-          <span id="fPotwierdzTekst"></span>
-          <div class="przyciski"><button class="btn mala" type="button" id="fUsunTak">Usuń termin</button><button class="btn cichy mala" type="button" id="fUsunNie">Zostaw</button></div>
-        </div>
       </form>
 
       <section class="card eksport" aria-labelledby="eNaglowek">
         <h2 id="eNaglowek">Do Kalendarza na iPadzie</h2>
         <p class="male" style="color:var(--atrament)">Pracownia składa plik z terminami (.ics). Kalendarz na iPadzie dodaje z niego wydarzenia razem z przypomnieniami.</p>
         <ol>
-          <li>Stuknij <b>Wyślij wszystko do Kalendarza</b> albo <b>Wyślij do Kalendarza</b> przy jednym terminie.</li>
-          <li>W arkuszu wybierz <b>Zapisz w Plikach</b>. Otwórz plik w aplikacji Pliki i stuknij <b>Dodaj do Kalendarza</b> (przy kilku terminach: <b>Dodaj wszystkie</b>).</li>
+          <li>Dotknij <b>Wyślij wszystko do Kalendarza</b> u góry albo <b>Wyślij do Kalendarza</b> przy jednym terminie.</li>
+          <li>W oknie wybierz <b>Zachowaj w Plikach</b>. Otwórz plik w aplikacji Pliki i dotknij <b>Dodaj do Kalendarza</b> (przy kilku terminach: <b>Dodaj wszystkie</b>).</li>
           <li>Wybierz kalendarz, np. „Uczelnia”. Zajęcia co tydzień wejdą jako jedna seria do końca semestru.</li>
         </ol>
         <p class="male">Zmieniłaś termin, który już jest w Kalendarzu? Usuń tam stary wpis i wyślij ten jeden jeszcze raz, bo iPad może go dodać drugi raz.</p>
         <label class="check"><input type="checkbox" id="eKolekcja" checked>Z terminami z Planu kolekcji</label>
-        <div class="przyciski">
-          <button class="btn" type="button" id="eWszystko">Wyślij wszystko do Kalendarza</button>
-        </div>
         <p class="male" id="eOpis" aria-live="polite"></p>
       </section>
     </aside>
 
     <main class="praca" id="praca">
-      <div class="pasek">
+      <div class="widok-pasek">
         <div class="tabs" role="tablist" aria-label="Widok terminów">
           <button role="tab" id="tNajblizsze" aria-controls="vNajblizsze" aria-selected="true" data-v="najblizsze">Dziś i ten tydzień</button>
           <button role="tab" id="tTygodnie" aria-controls="vTygodnie" aria-selected="false" data-v="tygodnie" tabindex="-1">Tydzień po tygodniu</button>
@@ -244,17 +248,19 @@ span.tytul{text-decoration:none;cursor:default}
     const notka = w.zrodlo === 'moje' && w.notatka ? `<small class="notka">${esc(w.notatka)}</small>` : '';
     const zrob = (zadanie && w.zrodlo === 'moje') ? `<label class="check"><input type="checkbox" data-zrob="${esc(w.id)}"${w.zrobione ? ' checked' : ''}>Zrobione</label>` : '';
     // do Kalendarza tylko to, co jeszcze przed nami: bez zrobionych i minionych pojedynczych terminów
-    const wyslij = (w.zrobione || (!w.coTydzien && w.data < d) || (w.coTydzien && w.doDnia < d)) ? '' : `<button class="btn cichy mala" type="button" data-ics="${esc(w.uid)}" aria-label="Wyślij do Kalendarza: ${esc(tytulW(w))}${w.coTydzien ? ', cała seria' : ''}">Wyślij do Kalendarza</button>`;
-    return `<li class="${kl.join(' ')}"${edytowany === w.id ? ' aria-current="true"' : ''}>${kiedy}<div class="co">${tytul}${opis.map(t => `<small>${esc(t)}</small>`).join('')}${notka}${stan ? `<small class="stan">${esc(stan)}</small>` : ''}</div><div class="akcje">${zrob}${wyslij}</div></li>`;
+    const wyslij = (w.zrobione || (!w.coTydzien && w.data < d) || (w.coTydzien && w.doDnia < d)) ? '' : `<button class="btn cichy mala" type="button" data-ics="${esc(w.uid)}" data-wyslij aria-label="Wyślij do Kalendarza: ${esc(tytulW(w))}${w.coTydzien ? ', cała seria' : ''}">Wyślij do Kalendarza</button>`;
+    // cały wiersz jest celem: własny termin otwiera edycję, termin z Planu kolekcji otwiera Plan kolekcji
+    const cel = w.tylkoOdczyt ? ` data-href="${esc(w.href)}"` : ` data-edytuj="${esc(w.id)}"`;
+    return `<li class="${kl.join(' ')}"${cel}${edytowany === w.id ? ' aria-current="true"' : ''}>${kiedy}<div class="co">${tytul}${opis.map(t => `<small>${esc(t)}</small>`).join('')}${notka}${stan ? `<small class="stan">${esc(stan)}</small>` : ''}</div><div class="akcje">${zrob}${wyslij}</div></li>`;
   }
   function propozycje() {
     const out = [], p = dane.plan, z = dane.wyzwanie;
     if (p && p.nastepny) {
-      out.push(`<li class="wiersz propozycja"><div class="kiedy"><b>Dziś</b><span>20–30 minut</span></div><div class="co"><a class="tytul" href="plan-30-dni.html#d${p.nastepny}">Plan na 30 dni, dzień ${p.nastepny}${p.tytul ? ': ' + esc(p.tytul) : ''}</a><small>Zrobione ${p.zrobione} z 30. ${p.zrobione ? 'Następny dzień planu na dziś.' : 'Zacznij od dnia 1.'}</small></div><div class="akcje"></div></li>`);
+      out.push(`<li class="wiersz propozycja" data-href="plan-30-dni.html#d${p.nastepny}"><div class="kiedy"><b>Dziś</b><span>20–30 minut</span></div><div class="co"><a class="tytul" href="plan-30-dni.html#d${p.nastepny}">Plan na 30 dni, dzień ${p.nastepny}${p.tytul ? ': ' + esc(p.tytul) : ''}</a><small>Zrobione ${p.zrobione} z 30. ${p.zrobione ? 'Następny dzień planu na dziś.' : 'Zacznij od dnia 1.'}</small></div><div class="akcje"></div></li>`);
     }
     if (z) {
       const s = z.seria, sTxt = s ? 'Seria: ' + s + ' ' + K.odmiana(s, 'dzień', 'dni', 'dni') + '.' : '';
-      out.push(`<li class="wiersz propozycja${z.zrobioneDzis ? ' zrobione' : ''}"><div class="kiedy"><b>Dziś</b><span>wyzwanie dnia</span></div><div class="co"><a class="tytul" href="wyzwanie.html">${esc(z.tekst || 'Wyzwanie dnia')}</a><small class="${z.zrobioneDzis ? 'stan' : ''}">${z.zrobioneDzis ? 'Zrobione dziś. ' + sTxt : (s ? sTxt + ' Zrób dzisiejsze, żeby trwała.' : 'Jedno zadanie projektowe na dziś.')}</small></div><div class="akcje"></div></li>`);
+      out.push(`<li class="wiersz propozycja${z.zrobioneDzis ? ' zrobione' : ''}" data-href="wyzwanie.html"><div class="kiedy"><b>Dziś</b><span>wyzwanie dnia</span></div><div class="co"><a class="tytul" href="wyzwanie.html">${esc(z.tekst || 'Wyzwanie dnia')}</a><small class="${z.zrobioneDzis ? 'stan' : ''}">${z.zrobioneDzis ? 'Zrobione dziś. ' + sTxt : (s ? sTxt + ' Zrób dzisiejsze, żeby trwała.' : 'Jedno zadanie projektowe na dziś.')}</small></div><div class="akcje"></div></li>`);
     }
     return out.join('');
   }
@@ -318,12 +324,12 @@ span.tytul{text-decoration:none;cursor:default}
     let h = K.DNI_KR.map(n => `<div class="dn" aria-hidden="true">${n}</div>`).join('');
     for (let i = 0; i < tyg * 7; i++) {
       const s = K.dodajDni(start, i), w = wsz.filter(x => x.dataW === s), obcy = s.slice(0, 7) !== miesiac;
-      const pozycje = w.slice(0, 3).map(x => {
-        const po = K.jestZadaniem(x) && !x.zrobione && s < d;
-        return `<i class="t-${x.typ}${po ? ' po' : ''}${x.zrobione ? ' zrobione' : ''}">${esc(tytulW(x))}</i>`;
-      }).join('');
+      // w komórce tylko liczba i kreski rodzajów: tytuły nie mieszczą się w siódmej części ekranu, są w liście pod siatką
+      const poT = w.some(x => K.jestZadaniem(x) && !x.zrobione && s < d);
+      const kreski = w.slice(0, 6).map(x => `<i class="t-${x.typ}${x.zrobione ? ' zrobione' : ''}"></i>`).join('');
+      const ile = w.length ? `<span class="ile${poT ? ' po' : ''}" aria-hidden="true">${w.length}<span class="dl"> ${K.odmiana(w.length, 'termin', 'terminy', 'terminów')}</span></span><span class="kreski" aria-hidden="true">${kreski}</span>` : '';
       const opis = dzienPelny(s) + (w.length ? ', ' + w.length + ' ' + K.odmiana(w.length, 'termin', 'terminy', 'terminów') : ', bez terminów');
-      h += `<button type="button" class="komorka${obcy ? ' obcy' : ''}${s === d ? ' dzis' : ''}" data-dzien="${s}" aria-pressed="${s === wybranyDzien}" aria-label="${esc(opis)}"><span class="nr" aria-hidden="true">${+s.slice(8)}</span>${pozycje}${w.length > 3 ? `<span class="wiecej" aria-hidden="true">i ${w.length - 3} więcej</span>` : ''}</button>`;
+      h += `<button type="button" class="komorka${obcy ? ' obcy' : ''}${s === d ? ' dzis' : ''}" data-dzien="${s}" aria-pressed="${s === wybranyDzien}" aria-label="${esc(opis)}"><span class="nr" aria-hidden="true">${+s.slice(8)}</span>${ile}</button>`;
     }
     $('siatka').innerHTML = h;
     const wd = K.wystapienia(dane.wpisy, wybranyDzien, wybranyDzien);
@@ -363,6 +369,7 @@ span.tytul{text-decoration:none;cursor:default}
     else if (widok === 'tygodnie') rysujTygodnie();
     else rysujMiesiac();
     opisEksportu();
+    if (Aplikacje.etykiety) Aplikacje.etykiety($('praca'));
   }
 
   /* ---------- formularz ---------- */
@@ -397,7 +404,8 @@ span.tytul{text-decoration:none;cursor:default}
     $('fNazwa').value = ''; $('fData').value = widok === 'miesiac' ? wybranyDzien : K.dzis();
     $('fOd').value = w.od; $('fDo').value = w.do; $('fMiejsce').value = ''; $('fNotatka').value = ''; $('fDoDnia').value = '';
     $('fNaglowek').textContent = 'Dodaj termin'; $('fZapisz').textContent = 'Dodaj termin';
-    $('fAnuluj').classList.add('ukryj'); $('fUsun').classList.add('ukryj'); $('fPotwierdz').classList.add('ukryj');
+    $('fAnuluj').classList.add('ukryj'); $('fUsun').classList.add('ukryj');
+    if (window.Arkusz) Arkusz.zamknij();
     ustawTyp(typ, true);
   }
   function edytuj(id) {
@@ -408,7 +416,8 @@ span.tytul{text-decoration:none;cursor:default}
     $('fCoTydzien').checked = w.coTydzien; $('fDoDnia').value = w.doDnia; $('fMiejsce').value = w.miejsce; $('fNotatka').value = w.notatka;
     $('fPrzDzien').checked = w.przypomnienia.includes('dzien'); $('fPrzGodz').checked = w.przypomnienia.includes('godziny');
     $('fNaglowek').textContent = 'Zmień termin'; $('fZapisz').textContent = 'Zapisz zmiany';
-    $('fAnuluj').classList.remove('ukryj'); $('fUsun').classList.remove('ukryj'); $('fPotwierdz').classList.add('ukryj');
+    $('fAnuluj').classList.remove('ukryj'); $('fUsun').classList.remove('ukryj');
+    if (window.Arkusz) Arkusz.zamknij();
     odswiezFormularz(); rysuj();
     $('panel').scrollIntoView({ block: 'start' });
     $('fNaglowek').focus({ preventScroll: true });
@@ -435,19 +444,23 @@ span.tytul{text-decoration:none;cursor:default}
     czyscFormularz(); odswiez();
   });
   $('fAnuluj').onclick = () => { czyscFormularz(); rysuj(); };
-  $('fUsun').onclick = () => {
+  $('fUsun').onclick = async () => {
     const w = K.czytaj().find(x => x.id === edytowany); if (!w) return;
-    $('fPotwierdzTekst').textContent = `Usunąć „${tytulW(w)}”${w.coTydzien ? ' razem ze wszystkimi zajęciami z tej serii' : ''}? W Kalendarzu na iPadzie usuń go osobno.`;
-    $('fPotwierdz').classList.remove('ukryj'); $('fUsunTak').focus();
+    const id = w.id;
+    $('fZapisz').classList.add('alt'); // przy otwartym pytaniu czarny jest tylko „Usuń termin”
+    const tak = await Arkusz.potwierdz($('fUsun'), { pytanie: `Usunąć „${tytulW(w)}”${w.coTydzien ? ' razem ze wszystkimi zajęciami z tej serii' : ''}? W Kalendarzu na iPadzie usuń go osobno.`, tak: 'Usuń termin' });
+    $('fZapisz').classList.remove('alt');
+    if (!tak || edytowany !== id) return;
+    K.zapisz(K.czytaj().filter(x => x.id !== id)); toast('Usunięto termin'); czyscFormularz(); odswiez();
   };
-  $('fUsunNie').onclick = () => { $('fPotwierdz').classList.add('ukryj'); $('fUsun').focus(); };
-  $('fUsunTak').onclick = () => { K.zapisz(K.czytaj().filter(x => x.id !== edytowany)); toast('Usunięto termin'); czyscFormularz(); odswiez(); };
   $('doFormularza').onclick = () => { $('panel').scrollIntoView({ block: 'start' }); $('fNazwa').focus({ preventScroll: true }); };
 
   /* ---------- kliknięcia w listach ---------- */
   $('praca').addEventListener('click', e => {
+    const ic = e.target.closest('[data-ics]'); if (ic) { wyslijJeden(ic.dataset.ics); return; }
+    if (e.target.closest('a[href],label,input,.akcje')) return; // link prowadzi sam, „Zrobione” to pole wyboru
     const ed = e.target.closest('[data-edytuj]'); if (ed) { edytuj(ed.dataset.edytuj); return; }
-    const ic = e.target.closest('[data-ics]'); if (ic) { wyslijJeden(ic.dataset.ics); }
+    const hr = e.target.closest('[data-href]'); if (hr) location.href = hr.dataset.href;
   });
   $('praca').addEventListener('change', e => {
     const c = e.target.closest('[data-zrob]'); if (!c) return;
@@ -469,9 +482,9 @@ span.tytul{text-decoration:none;cursor:default}
   async function wyslij(wpisy, nazwa, opis) {
     // plik składamy od razu, bez czekania: arkusz udostępniania musi ruszyć w tym samym dotknięciu (Safari)
     const blob = new Blob([K.ics(wpisy)], { type: 'text/calendar;charset=utf-8' });
-    const ok = await Aplikacje.wyslij(blob, nazwa, { opis, wznow: 'kalendarz.html', tagi: ['kalendarz'] });
-    if (Aplikacje.ostatniWynik === 'anulowano') return;
-    toast(ok ? 'Wysłano do Kalendarza' : 'Pobrano plik do Kalendarza');
+    const wynik = await Aplikacje.wyslijPlik(blob, nazwa, { opis, wznow: 'kalendarz.html', tagi: ['kalendarz'] });
+    const t = Aplikacje.komunikat(wynik, 'plik do Kalendarza');
+    if (t) toast(t);
   }
   $('eWszystko').onclick = () => { const l = doWyslania(); if (l.length) wyslij(l, 'pracownia-terminy.ics', 'Terminy do Kalendarza'); };
   function wyslijJeden(uid) {

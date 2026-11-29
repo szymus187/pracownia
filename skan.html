@@ -22,10 +22,10 @@
 .zrodla label.btn{position:relative;overflow:hidden}
 .zrodla label.btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .zrodla label.btn:focus-within{box-shadow:var(--fokus)}
-.scena{position:relative;width:min(100%, calc(max(360px, 100vh - 210px) * var(--ar, .75)));margin:0 auto;aspect-ratio:var(--ar, .75);background:#fff;
+.kadr{position:relative;width:min(100%, calc(max(360px, 100vh - 210px) * var(--ar, .75)));margin:0 auto;aspect-ratio:var(--ar, .75);background:#fff;
   border:1px solid var(--nitka);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.scena canvas{position:absolute;display:block}
-.scena canvas:not(.lupa){inset:0;width:100%;height:100%}
+.kadr canvas{position:absolute;display:block}
+.kadr canvas:not(.lupa){inset:0;width:100%;height:100%}
 .lupa{width:156px;height:156px;border:var(--linia) solid var(--atrament);background:#fff;pointer-events:none}
 .porownanie{position:relative;width:min(100%, calc(max(360px, 100vh - 200px) * var(--ar, .7)));margin:0 auto;aspect-ratio:var(--ar, .7);background:#fff;
   border:1px solid var(--nitka);touch-action:none;-webkit-user-select:none;user-select:none;cursor:ew-resize}
@@ -40,9 +40,10 @@
 .pod-scena .przyciski{margin:0}
 .porownaj-suwak{max-width:min(100%, calc(max(360px, 100vh - 200px) * var(--ar, .7)));margin:var(--o-2) auto 0}
 .panel .card{margin-bottom:var(--o-5)}
-.panel .card h2{font-size:var(--t-xl);margin-bottom:var(--o-3)}
+.panel .card h2{margin-bottom:var(--o-3)}
 .panel .seg{display:flex;width:100%}
 .panel .suwak{margin-top:var(--o-3)}
+.panel .suwak-krok{margin-top:2px}
 .wymiary{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-3);margin-top:var(--o-3)}
 .kolor-lin{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid currentColor}
 .kolor-lin.oryg{background:#fff;border-style:dashed}
@@ -58,6 +59,17 @@
   <header class="pasek">
     <a class="wroc" href="./">Pracownia</a>
     <h1>Skan szkicu</h1>
+    <div class="pasek-akcje">
+      <button class="btn alt mala" type="button" id="wyslij-png" data-wyslij disabled>Wyślij PNG</button>
+      <details class="menu">
+        <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
+        <div class="menu-lista">
+          <button type="button" id="wyslij-psd" data-wyslij disabled>Wyślij PSD do Procreate</button>
+          <button type="button" id="otworz-procreate">Otwórz Procreate</button>
+          <p>Pierwsze dotknięcie przygotowuje plik w pełnej rozdzielczości, drugie go wysyła. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+        </div>
+      </details>
+    </div>
   </header>
   <p class="wstep" data-wstep="skan">Sfotografuj szkic z kartki. Dostaniesz wyprostowany, czysty rysunek: PNG 300 dpi z przezroczystym tłem i PSD z warstwami do Procreate.</p>
 
@@ -84,12 +96,12 @@
           <button aria-pressed="true" data-t="olowek">Ołówek</button><button aria-pressed="false" data-t="kreska">Kreska</button>
         </div>
         <p class="male" id="tryb-info" style="margin-top:var(--o-2)">Zostają szarości ołówka i cieniowanie.</p>
-        <label class="suwak"><span>Siła czyszczenia <output id="sila-w">50</output></span>
-          <input type="range" id="sila" min="0" max="100" step="1" value="50"></label>
-        <label class="suwak"><span>Grubość linii <output id="grubosc-w">0 px</output></span>
-          <input type="range" id="grubosc" min="-1" max="3" step="0.5" value="0"></label>
-        <label class="suwak"><span>Usuń drobinki <output id="drobinki-w">3</output></span>
-          <input type="range" id="drobinki" min="0" max="10" step="1" value="3"></label>
+        <div class="suwak"><span id="sila-et">Siła czyszczenia <output id="sila-w">50</output></span>
+          <div class="suwak-krok"><button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Siła czyszczenia: mniej"></button><input type="range" id="sila" min="0" max="100" step="1" value="50" aria-labelledby="sila-et"><button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Siła czyszczenia: więcej"></button></div></div>
+        <div class="suwak"><span id="grubosc-et">Grubość linii <output id="grubosc-w">0 px</output></span>
+          <div class="suwak-krok"><button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Grubość linii: mniej"></button><input type="range" id="grubosc" min="-1" max="3" step="0.5" value="0" aria-labelledby="grubosc-et"><button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Grubość linii: więcej"></button></div></div>
+        <div class="suwak"><span id="drobinki-et">Usuń drobinki <output id="drobinki-w">3</output></span>
+          <div class="suwak-krok"><button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Usuń drobinki: mniej"></button><input type="range" id="drobinki" min="0" max="10" step="1" value="3" aria-labelledby="drobinki-et"><button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Usuń drobinki: więcej"></button></div></div>
         <h3>Kolor linii</h3>
         <div class="seg" role="group" aria-label="Kolor linii" id="kolor">
           <button aria-pressed="true" data-k="czarny"><span class="kolor-lin" style="background:#141414"></span>Czarny</button><button aria-pressed="false" data-k="sliwka"><span class="kolor-lin" style="background:#4B1C3F"></span>Śliwka</button><button aria-pressed="false" data-k="roz"><span class="kolor-lin" style="background:#FF2E93"></span>Róż</button><button aria-pressed="false" data-k="oryginal"><span class="kolor-lin oryg"></span>Z kartki</button>
@@ -99,11 +111,8 @@
 
       <div class="card">
         <h2>Pliki</h2>
-        <p class="male">PNG z przezroczystym tłem. PSD z warstwami Szkic, Kolor (pusta, pod linią) i Papier (biała, ukryta).</p>
-        <div class="przyciski" id="rzad-przygotuj"><button class="btn" id="przygotuj" disabled>Przygotuj pliki</button></div>
-        <div class="przyciski ukryj" id="rzad-wyslij"><button class="btn" id="wyslij-png">Wyślij PNG</button><button class="btn alt" id="wyslij-psd">Wyślij PSD</button></div>
+        <p class="male">PNG z przezroczystym tłem. PSD z warstwami Szkic, Kolor (pusta, pod linią) i Papier (biała, ukryta). Wysyłasz je z paska u góry.</p>
         <p class="male stan-plikow" id="stan-plikow" aria-live="polite">Najpierw zrób zdjęcie kartki.</p>
-        <div class="przyciski" data-aplikacje="procreate"></div>
         <div class="uwaga"><b>W Procreate.</b> PSD: Galeria, Importuj. Warstwa Kolor leży pod linią, więc malujesz pod szkicem. PNG wstawisz do otwartej pracy: klucz (Czynności), Dodaj, Wstaw plik.</div>
       </div>
     </div>
@@ -122,12 +131,12 @@
       <div class="pusto" id="pusto">
         <strong>Tu pojawi się skan</strong>
         Najpierw zrób zdjęcie kartki ze szkicem. Połóż ją na ciemniejszym blacie i fotografuj z góry, bez lampy błyskowej.
-        <label class="drop">Stuknij, aby zrobić zdjęcie<small>Aparat iPada. Zdjęcie zostaje na tym urządzeniu.</small>
+        <label class="drop">Dotknij, aby zrobić zdjęcie<small>Aparat iPada. Zdjęcie zostaje na tym urządzeniu.</small>
           <input type="file" id="plik-pusto" accept="image/*" capture="environment"></label>
       </div>
 
       <section id="etap-rogi" role="tabpanel" aria-labelledby="tab-rogi" class="ukryj">
-        <div class="scena" id="scena">
+        <div class="kadr" id="scena">
           <canvas id="plotno" aria-label="Zdjęcie z rogami kartki. Przeciągnij róg, żeby go poprawić."></canvas>
           <canvas id="lupa" class="lupa ukryj" width="312" height="312" aria-hidden="true"></canvas>
         </div>
@@ -139,7 +148,7 @@
             <button class="btn cichy mala" id="obroc">Obróć o 90°</button>
           </div>
         </div>
-        <div class="przyciski" style="justify-content:center"><button class="btn" id="wyprostuj">Wyprostuj kartkę</button></div>
+        <div class="przyciski" style="justify-content:center"><button class="btn" id="wyprostuj" type="button">Wyprostuj kartkę</button></div>
       </section>
 
       <section id="etap-wynik" role="tabpanel" aria-labelledby="tab-wynik" class="ukryj">
@@ -266,11 +275,25 @@ for (const id of ['szer', 'wys']) $(id).addEventListener('change', () => {
 function pokazTryb() { $('tryb-info').textContent = ust.tryb === 'kreska' ? 'Czysta linia bez szarości, jak tusz. Dobra do kolorowania wypełnieniem.' : 'Zostają szarości ołówka i cieniowanie.'; }
 pokazTryb(); pokazRozmiar();
 
+const NAPISY = { png: 'Wyślij PNG', psd: 'Wyślij PSD do Procreate' };
+function napisy(gotowe) {
+  for (const k of ['png', 'psd']) {
+    const b = $('wyslij-' + k); b.disabled = !rogi;
+    b.textContent = gotowe ? NAPISY[k].replace('Wyślij ', 'Wyślij gotowy ') : NAPISY[k];
+  }
+  Aplikacje.etykiety(document.querySelector('header.pasek'));
+}
+// jeden czarny przycisk w kadrze: bez zdjęcia „Zrób zdjęcie”, przy rogach „Wyprostuj kartkę”, przy wyniku eksport w pasku
+function czern() {
+  const gotowe = !!pliki;
+  $('zrodla').firstElementChild.classList.toggle('alt', stan.etap !== 'brak');
+  $('wyslij-png').classList.toggle('alt', !(stan.etap === 'wynik' || gotowe));
+  $('wyprostuj').classList.toggle('alt', gotowe);
+}
 function uniewaznijPliki() {
   pliki = null;
-  $('rzad-wyslij').classList.add('ukryj'); $('rzad-przygotuj').classList.remove('ukryj');
-  $('przygotuj').disabled = !rogi;
-  if (rogi) $('stan-plikow').textContent = 'Ustawienia gotowe. Przygotuj pliki w pełnej rozdzielczości.';
+  napisy(false); czern();
+  if (rogi) $('stan-plikow').textContent = 'Ustawienia gotowe. Pliki w pełnej rozdzielczości powstaną po dotknięciu „Wyślij PNG”.';
 }
 function zmianaFormatu() { pokazRozmiar(); uniewaznijPliki(); if (stan.etap === 'wynik') odswiezPodglad(); }
 let tCz = 0;
@@ -335,6 +358,7 @@ function pokazEtap(e) {
   $('tab-wynik').setAttribute('aria-selected', String(e === 'wynik'));
   $('etap-rogi').classList.toggle('ukryj', e !== 'rogi');
   $('etap-wynik').classList.toggle('ukryj', e !== 'wynik');
+  czern();
   if (e === 'rogi') requestAnimationFrame(rysujScene);
 }
 $('tab-rogi').addEventListener('click', () => zdj && pokazEtap('rogi'));
@@ -444,8 +468,7 @@ async function odswiezPodglad() {
     po.width = p.W; po.height = p.H;
     po.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(wynik.po), p.W, p.H), 0, 0);
     stan.podgladGotowy = nr;
-    $('przygotuj').disabled = false;
-    if (!pliki) $('stan-plikow').textContent = 'Podgląd gotowy. Przygotuj pliki w pełnej rozdzielczości.';
+    if (!pliki) $('stan-plikow').textContent = 'Podgląd gotowy. Pliki w pełnej rozdzielczości powstaną po dotknięciu „Wyślij PNG”.';
   } catch (e) {
     toast('Nie udało się przygotować podglądu. Spróbuj mniejszego zdjęcia.');
     try { console.error(e); } catch (_) {}
@@ -486,11 +509,15 @@ function nazwaPliku(roz) {
   return 'skan-szkicu-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.' + roz;
 }
 const mb = (b) => liczba(b / 1048576, 1) + ' MB';
-$('przygotuj').addEventListener('click', async () => {
-  if (!rogi || stan.licze) return;
+// Pierwsze dotknięcie „Wyślij PNG” (albo PSD) liczy oba pliki w pełnej rozdzielczości, drugie otwiera arkusz udostępniania
+// w tym samym dotknięciu (Safari). Bez arkusza (komputer) plik pobiera się od razu po przygotowaniu.
+async function przygotujPliki(btn) {
+  if (!rogi || stan.licze) return false;
   stan.licze = true;
-  const btn = $('przygotuj'); btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+  const etykieta = btn.textContent;
+  btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Przygotowuję…';
   const r = rozmiarWyj();
+  let ok = false;
   $('stan-plikow').textContent = 'Liczę skan ' + r.W + ' × ' + r.H + ' px. To potrwa kilka sekund.';
   try {
     const t0 = performance.now();
@@ -509,24 +536,35 @@ $('przygotuj').addEventListener('click', async () => {
     ] });
     pliki = { png, psd, nazwa: nazwaPliku('png').replace(/\.png$/, ''), W: r.W, H: r.H };
     stan.przygotowane++; stan.czasPelny = Math.round(performance.now() - t0);
-    $('rzad-przygotuj').classList.add('ukryj'); $('rzad-wyslij').classList.remove('ukryj');
     $('stan-plikow').textContent = 'Gotowe: PNG ' + r.W + ' × ' + r.H + ' px, ' + r.dpi + ' dpi (' + mb(png.size) + '), PSD z 3 warstwami (' + mb(psd.size) + ').';
-    $('wyslij-png').focus({ preventScroll: true });
+    ok = true;
   } catch (e) {
     try { console.error(e); } catch (_) {}
     $('stan-plikow').textContent = 'Nie udało się przygotować plików. Wybierz mniejszy format albo zamknij inne karty i spróbuj jeszcze raz.';
-    btn.disabled = false;
-  } finally { stan.licze = false; btn.removeAttribute('aria-busy'); }
-});
+    btn.textContent = etykieta;
+  } finally { stan.licze = false; btn.disabled = false; btn.removeAttribute('aria-busy'); }
+  if (ok) napisy(true);
+  return ok;
+}
 async function wyslij(rodzaj) {
   if (!pliki) return;
   const blob = rodzaj === 'psd' ? pliki.psd : pliki.png, nazwa = pliki.nazwa + '.' + rodzaj;
-  const ok = await Aplikacje.wyslij(blob, nazwa, { opis: 'Skan szkicu' });
-  if (Aplikacje.ostatniWynik === 'anulowano') return;
-  toast((ok ? 'Wysłano ' : 'Pobrano ') + rodzaj.toUpperCase());
+  const wynik = await Aplikacje.wyslijPlik(blob, nazwa, { opis: 'Skan szkicu' });
+  const t = Aplikacje.komunikat(wynik, rodzaj.toUpperCase()); if (t) toast(t);
 }
-$('wyslij-png').addEventListener('click', () => wyslij('png'));
-$('wyslij-psd').addEventListener('click', () => wyslij('psd'));
+function dotknieto(rodzaj) {
+  if (pliki) { wyslij(rodzaj); return; }   // gotowy plik: arkusz w tym samym dotknięciu
+  const btn = $('wyslij-' + rodzaj);
+  przygotujPliki(btn).then((ok) => {
+    if (!ok) return;
+    if (!Aplikacje.mozeWyslac()) wyslij(rodzaj);
+    else { czern(); btn.focus({ preventScroll: true }); }
+  });
+}
+$('wyslij-png').addEventListener('click', () => dotknieto('png'));
+$('wyslij-psd').addEventListener('click', () => dotknieto('psd'));
+$('otworz-procreate').addEventListener('click', () => Aplikacje.otworz('procreate'));
+czern();
 
 /* ---------- do testów ---------- */
 window.__skan = {

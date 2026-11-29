@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Wykrój na A4</title>
+<title>Druk wykroju na A4</title>
 <meta name="description" content="Wykrój w PDF w dużym formacie (A0, ploter, punkt ksero) podzielony na kartki A4 albo Letter do druku w domu, w skali 1:1.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,6 +18,7 @@
 /* układ specyficzny dla narzędzia */
 .ust h3{margin:var(--o-5) 0 var(--o-2)}
 .ust h3:first-of-type{margin-top:var(--o-5)}
+#drop{min-height:240px}
 .ust .seg{display:flex}
 .opcje{display:grid;gap:2px;margin:0}
 .opcja{display:flex;align-items:center;gap:var(--o-3);min-height:var(--dotyk);font-size:var(--t-s);cursor:pointer}
@@ -28,13 +29,15 @@
 .plik b{font-weight:500;overflow-wrap:anywhere}
 .strony{display:grid;gap:2px}
 .strony .opcja{justify-content:flex-start}
-.podsum{display:flex;align-items:baseline;gap:var(--o-3);flex-wrap:wrap}
-.podsum .wynik{font-size:var(--t-3xl);line-height:1}
+/* scena: mapa kartek na górze (pionowo pierwsza, pod paskiem), pod nią liczba kartek; przewija się sama, gdy stron jest kilka */
+.uklad>.scena{overflow:auto;overscroll-behavior:contain}
+.podsum{display:flex;align-items:baseline;gap:var(--o-3);flex-wrap:wrap;margin-top:var(--o-3)}
 .podsum p{margin:0}
-.mapa{margin-top:var(--o-5)}
+.mapa+.mapa{margin-top:var(--o-5)}
 .mapa h3{margin:0 0 var(--o-1)}
-.mapa svg{display:block;width:100%;height:auto;max-height:72vh;background:#fff;border:1px solid var(--nitka);border-radius:var(--r-s);
+.mapa svg{display:block;width:100%;height:auto;max-height:calc(100vh - 300px);max-height:calc(100dvh - 300px);background:#fff;border:var(--linia) solid var(--roz-linia);
   touch-action:manipulation;-webkit-user-select:none;user-select:none}
+@media (max-width:899px){.uklad>.scena{padding-bottom:var(--o-2)}.mapa svg{max-height:calc(46vh - 185px);max-height:calc(46dvh - 185px)}.podsum{margin-top:var(--o-2)}}
 .mapa .k{cursor:pointer}
 .mapa .strona{fill:#fff;stroke:var(--nitka-mocna);stroke-width:1;vector-effect:non-scaling-stroke}
 .mapa .k .pole{fill:transparent;stroke:var(--fuksja);stroke-width:1.5;vector-effect:non-scaling-stroke}
@@ -47,9 +50,12 @@
 .mapa .k:focus-visible{outline:none;box-shadow:none}
 .mapa .k:focus-visible .pole{stroke-width:4}
 .legenda{display:flex;gap:var(--o-4);flex-wrap:wrap;margin-top:var(--o-2);font-size:var(--t-xs);color:var(--atrament-2)}
-.legenda i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;border:1.5px solid var(--fuksja);border-radius:2px;background:#fff}
-.legenda i.off{border-color:var(--nitka-mocna);background:repeating-linear-gradient(45deg,#fff 0 3px,var(--nitka-mocna) 3px 4px)}
+.legenda svg{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.legenda .on rect{fill:#fff;stroke:var(--fuksja);stroke-width:1.5}
+.legenda .off rect{fill:#fff;stroke:var(--nitka-mocna);stroke-width:1.5}
+.legenda .off path{stroke:var(--nitka-mocna);stroke-width:1}
 .postep{margin:var(--o-4) 0 var(--o-2)}
+.ust .uwaga{margin-top:var(--o-5)}
 .kroki{padding-left:22px;margin:var(--o-2) 0 0}
 .kroki li{margin:var(--o-1) 0}
 </style>
@@ -58,14 +64,23 @@
 <div class="wrap">
 <header class="pasek">
   <a class="wroc" href="./">Pracownia</a>
-  <h1>Wykrój na A4</h1>
+  <h1>Druk wykroju na A4</h1>
+  <div class="pasek-akcje">
+    <button class="btn mala" type="button" id="wyslijPdf" data-wyslij disabled>Wyślij PDF na A4</button>
+    <details class="menu">
+      <summary class="btn alt mala">Więcej</summary>
+      <div class="menu-lista">
+        <button type="button" data-otworz="goodnotes">Otwórz Goodnotes</button>
+        <button type="button" data-otworz="pliki">Otwórz Pliki</button>
+        <p>Pierwsze dotknięcie składa PDF, drugie go wysyła. W oknie wybierz Drukuj, aplikację albo Zachowaj w Plikach.</p>
+      </div>
+    </details>
+  </div>
 </header>
-<p class="wstep" data-wstep="wykroje-a4">Wybierz wykrój w PDF w dużym formacie, na przykład A0 albo plik do punktu ksero. Dostaniesz PDF na kartki A4 do druku w domu, w skali 1:1, z mapą składania i kwadratem kontrolnym.</p>
+<p class="wstep" data-wstep="wykroje-a4">Wykrój w PDF w dużym formacie, np. A0, zamienisz na kartki A4 do druku w domu: skala 1:1, mapa składania i kwadrat kontrolny.</p>
 
 <div class="uklad">
   <div class="card ust">
-    <label class="drop" id="drop">Stuknij, aby wybrać wykrój w PDF<small>Plik zostaje na tym urządzeniu, nic nie jest wysyłane</small>
-      <input type="file" id="plik" accept="application/pdf,.pdf"></label>
     <div class="plik ukryj" id="plikInfo"><span><b id="plikNazwa"></b><br><span class="male" id="plikOpis"></span></span>
       <button class="btn cichy mala" id="zmien" type="button">Zmień plik</button></div>
 
@@ -98,18 +113,25 @@
       <label class="opcja"><input type="checkbox" id="oMapa" checked><span>Mapa składania<small>Cały wykrój z siatką kartek</small></span></label>
       <label class="opcja" id="oPusteL"><input type="checkbox" id="oPuste" checked><span>Pomijaj puste kartki<small id="oPusteOpis">Kartki bez linii wykroju nie trafią do PDF</small></span></label>
     </div>
+
+    <div class="uwaga"><b>Drukuj w skali 100%.</b> W oknie drukowania wybierz „Rzeczywisty rozmiar” albo skalę 100%, bez dopasowania do strony. Najpierw wydrukuj tylko stronę 1 i zmierz kwadrat kontrolny: musi mieć 10 cm.</div>
+    <h3>Jak skleić kartki</h3>
+    <ol class="kroki">
+      <li>Przytnij każdą kartkę wzdłuż linii ciągłej po prawej i na dole.</li>
+      <li>Nałóż ją na kartkę obok aż do linii przerywanej, tak żeby połówki rombów złożyły się w całość.</li>
+      <li>Sklej taśmą najpierw rzędy (A1, A2, A3), potem rzędy ze sobą (A z B).</li>
+    </ol>
   </div>
 
-  <div>
-    <div class="pusto" id="pusto"><strong>Tu pojawi się mapa kartek</strong>Najpierw wybierz wykrój w PDF.</div>
+  <div class="scena">
+    <div id="pusto"><label class="drop" id="drop">Dotknij, aby wybrać wykrój w PDF<small>Tu pojawi się mapa kartek. Plik zostaje na tym urządzeniu, nic nie jest wysyłane.</small>
+      <input type="file" id="plik" accept="application/pdf,.pdf"></label></div>
 
     <div id="wynik" class="ukryj">
-      <div class="card">
-        <div class="podsum"><span class="wynik" id="ileKartek">0</span><p id="ileOpis"></p></div>
-        <p class="male" id="ileSzczegoly" style="margin-top:var(--o-2)"></p>
         <div id="mapy"></div>
-        <div class="legenda"><span><i></i>Drukuje się</span><span><i class="off"></i>Pominięta</span></div>
-        <p class="male" style="margin-top:var(--o-2)">Stuknij kartkę na mapie, żeby ją pominąć albo przywrócić.</p>
+        <div class="legenda"><span class="on"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14"/></svg>Drukuje się</span><span class="off"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14"/><path d="M1 11L11 1M5 15L15 5M1 5L5 1M11 15L15 11"/></svg>Pominięta, dotknij kartki, żeby przełączyć</span></div>
+        <div class="podsum"><span class="wynik" id="ileKartek">0</span><p id="ileOpis"></p></div>
+        <p class="male" id="ileSzczegoly" style="margin:var(--o-1) 0 0"></p>
 
         <div class="postep ukryj" id="postep">
           <div class="tasma" id="tasma" style="--wartosc:0;--dzialki:10" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Przygotowanie PDF">
@@ -117,24 +139,7 @@
             <span class="tasma-szpilka" aria-hidden="true"></span>
           </div>
         </div>
-        <div class="przyciski">
-          <button class="btn" id="przygotuj" type="button">Przygotuj PDF</button>
-          <button class="btn ukryj" id="udostepnij" type="button">Udostępnij PDF</button>
-          <button class="btn alt ukryj" id="pobierz" type="button">Pobierz PDF</button>
-        </div>
-        <p class="male" id="gotowe"></p>
-        <div class="przyciski ukryj" id="aplikacje" data-aplikacje="pliki,goodnotes"></div>
-      </div>
-    </div>
-
-    <div class="uwaga"><b>Drukuj w skali 100%.</b> W oknie drukowania wybierz „Rzeczywisty rozmiar” albo skalę 100%, bez dopasowania do strony. Najpierw wydrukuj tylko stronę 1 i zmierz kwadrat kontrolny: musi mieć 10 cm.</div>
-    <div class="card">
-      <h3 style="margin-top:0">Jak skleić kartki</h3>
-      <ol class="kroki">
-        <li>Przytnij każdą kartkę wzdłuż linii ciągłej po prawej i na dole.</li>
-        <li>Nałóż ją na kartkę obok aż do linii przerywanej, tak żeby połówki rombów złożyły się w całość.</li>
-        <li>Sklej taśmą najpierw rzędy (A1, A2, A3), potem rzędy ze sobą (A z B).</li>
-      </ol>
+        <p class="male" id="gotowe" aria-live="polite"></p>
     </div>
   </div>
 </div>
@@ -143,6 +148,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="aplikacje.js"></script>
 <script>
 'use strict';
 const PDFLIB_SRC = 'vendor/pdf-lib-2.11.1/pdf-lib.min.js';
@@ -265,9 +271,12 @@ async function wczytaj(plik) {
   podglad().catch(e => { console.warn('pdf.js', e); brakPodgladu(); }).finally(() => { if (moj === sprawdzanie) sprawdzam(false); });
 }
 let sprawdzanie = 0, czySprawdzam = false;
+const napisPdf = () => 'Wyślij PDF na ' + PAPIER[stan.papier].nazwa;
 function sprawdzam(tak) {
-  czySprawdzam = tak; if (!tak) { odswiez(); }
-  const b = $('przygotuj'); if (tak) b.disabled = true; b.textContent = tak ? 'Sprawdzam puste kartki…' : 'Przygotuj PDF';
+  czySprawdzam = tak;
+  const b = $('wyslijPdf'); if (tak) b.disabled = true;
+  b.textContent = tak ? 'Sprawdzam puste kartki…' : napisPdf();
+  if (!tak) { Aplikacje.etykiety(b); odswiez(); }
 }
 function brakPodgladu() {
   $('oPuste').disabled = true; $('oPusteL').classList.add('wyl');
@@ -314,9 +323,7 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 function el(n, a, rodzic) { const e = document.createElementNS(SVGNS, n); for (const k in a) e.setAttribute(k, a[k]); if (rodzic) rodzic.appendChild(e); return e; }
 
 function odswiez() {
-  stan.wynikPdf = null;
-  $('aplikacje').classList.add('ukryj');
-  $('udostepnij').classList.add('ukryj'); $('pobierz').classList.add('ukryj'); $('przygotuj').classList.remove('ukryj'); $('gotowe').textContent = '';
+  stan.wynikPdf = null; wysylka.uniewaznij(); $('gotowe').textContent = '';
   if (!stan.strony.length) return;
   $('pusto').classList.add('ukryj'); $('wynik').classList.remove('ukryj');
   const u = ustawienia(), mapy = $('mapy'); mapy.innerHTML = '';
@@ -345,7 +352,7 @@ function odswiez() {
     if (pominiete) czesci.push('pominięte ręcznie: ' + pominiete);
   }
   $('ileSzczegoly').textContent = wybrane.length ? czesci.join(', ') + '.' : 'Zaznacz co najmniej jedną stronę z pliku.';
-  $('przygotuj').disabled = !!problem || !wybrane.length || razem === 0 || czySprawdzam;
+  $('wyslijPdf').disabled = !!problem || !wybrane.length || razem === 0 || czySprawdzam;
 }
 
 function mapaUI(s, g, u, wiele) {
@@ -366,7 +373,7 @@ function mapaUI(s, g, u, wiele) {
   const ob = el('g', {transform: 'translate(' + g.dx + ' ' + g.dy + ')'}, svg);
   el('rect', {x: 0, y: 0, width: s.Wv, height: s.Hv, class: 'strona'}, ob);
   if (s.miniatura) el('image', {href: s.miniatura, x: 0, y: 0, width: s.Wv, height: s.Hv, preserveAspectRatio: 'none'}, ob);
-  else { const t = el('text', {x: s.Wv / 2, y: s.Hv / 2, 'text-anchor': 'middle', style: 'fill:var(--atrament-2)', 'font-size': Math.max(s.Wv, s.Hv) / 30, 'font-family': 'Jost, sans-serif'}, ob); t.textContent = 'Wczytuję podgląd'; }
+  else { const t = el('text', {x: s.Wv / 2, y: s.Hv / 2, 'text-anchor': 'middle', style: 'fill:#5B5B5B;font-family:var(--bezszeryf)', 'font-size': Math.max(s.Wv, s.Hv) / 30}, ob); t.textContent = 'Wczytuję podgląd'; }
   const fs = Math.min(g.sx, g.sy) * (wiele ? 0.13 : 0.16);
   for (let r = 0; r < g.rz; r++) for (let c = 0; c < g.kol; c++) {
     const on = drukowana(s, g, u, r, c), lab = (wiele ? (s.nr + 1) + '-' : '') + wiersz(r) + (c + 1);
@@ -375,7 +382,7 @@ function mapaUI(s, g, u, wiele) {
     el('rect', {class: 'pole', x: c * g.sx, y: r * g.sy, width: g.sx + (c === g.kol - 1 ? u.ov : 0), height: g.sy + (r === g.rz - 1 ? u.ov : 0)}, k);
     if (!on) el('rect', {x: c * g.sx, y: r * g.sy, width: g.sx + (c === g.kol - 1 ? u.ov : 0), height: g.sy + (r === g.rz - 1 ? u.ov : 0), fill: 'url(#' + kid + ')'}, k);
     const pw = fs * (0.62 * lab.length + 0.9), ph = fs * 1.5, cx = c * g.sx + g.sx / 2, cy = r * g.sy + g.sy / 2;
-    el('rect', {class: 'plakietka', x: cx - pw / 2, y: cy - ph / 2, width: pw, height: ph, rx: ph / 2}, k);
+    el('rect', {class: 'plakietka', x: cx - pw / 2, y: cy - ph / 2, width: pw, height: ph}, k);
     const t = el('text', {x: cx, y: cy, style: 'font-size:' + fs + 'px'}, k);
     t.textContent = lab;
     const przelacz = ev => { ev.preventDefault(); s.zmiany.set(r + ',' + c, !on); odswiez(); };
@@ -462,7 +469,7 @@ async function zbuduj(postep) {
   const src = await L.PDFDocument.load(stan.bajty, stan.haslo === undefined ? {updateMetadata: false} : {updateMetadata: false, password: stan.haslo});
   const out = await L.PDFDocument.create();
   out.setTitle(stan.nazwa.replace(/\.pdf$/i, '') + ' na ' + PAPIER[u.papier].nazwa);
-  out.setCreator('Pracownia, Wykrój na A4'); out.setProducer('Pracownia (pdf-lib)');
+  out.setCreator('Pracownia, Druk wykroju na A4'); out.setProducer('Pracownia (pdf-lib)');
   const miary = {zwykly: await out.embedFont(L.StandardFonts.Helvetica), gruby: await out.embedFont(L.StandardFonts.HelveticaBold)};
   const R = Rysownik(L, out, nowePismo(L, out), miary);
   const wybrane = stan.strony.filter(s => s.wlacz);
@@ -619,44 +626,27 @@ function stronaMapa(L, out, R, u, P, e, wiele, nr, stopka, etyk) {
 
 /* ---------- przyciski ---------- */
 function ustawPostep(v) { const t = $('tasma'); t.style.setProperty('--wartosc', v); t.setAttribute('aria-valuenow', Math.round(v * 100)); }
-$('przygotuj').addEventListener('click', async () => {
-  const b = $('przygotuj'); b.disabled = true; b.textContent = 'Przygotowuję PDF';
+// Wysyłka w dwóch krokach (Aplikacje.przyciskWysylki): pierwsze dotknięcie składa PDF, drugie otwiera arkusz
+// udostępniania w tym samym dotknięciu (Safari: Drukuj, Zachowaj w Plikach, Goodnotes). Bez arkusza PDF od razu się pobiera.
+const opcjeWysylki = {
+  przygotowuje: 'Przygotowuję PDF…', wyslij: 'Wyślij gotowy PDF na A4',
+  wynik: (w) => { const t = Aplikacje.komunikat(w, 'PDF'); if (t) toast(t); },
+  blad: (e) => { console.error(e); toast('Nie udało się przygotować PDF. Spróbuj z mniejszą liczbą stron.'); },
+};
+async function przygotujPdf() {
   $('postep').classList.remove('ukryj'); ustawPostep(0);
   try {
     const bajty = await zbuduj(ustawPostep);
     const P = PAPIER[stan.papier].nazwa;
     stan.wynikNazwa = stan.nazwa.replace(/\.pdf$/i, '') + '-' + P + '.pdf';
     stan.wynikPdf = new File([bajty], stan.wynikNazwa, {type: 'application/pdf'});
-    b.classList.add('ukryj');
-    const moznaDzielic = navigator.canShare && navigator.canShare({files: [stan.wynikPdf]});
-    $('udostepnij').classList.toggle('ukryj', !moznaDzielic);
-    $('pobierz').classList.remove('ukryj');
-    $('pobierz').classList.toggle('alt', !!moznaDzielic);
-    $('aplikacje').classList.remove('ukryj');
-    $('gotowe').textContent = 'Gotowe: ' + stan.wynikNazwa + ', ' + liczba(bajty.length / 1024 / 1024, 1) + ' MB. ' + (moznaDzielic ? 'Udostępnij, żeby wydrukować albo zapisać w Plikach.' : '');
-    toast('Przygotowano PDF');
-  } catch (e) {
-    console.error(e); toast('Nie udało się przygotować PDF. Spróbuj z mniejszą liczbą stron.');
-  } finally {
-    b.disabled = false; b.textContent = 'Przygotuj PDF'; $('postep').classList.add('ukryj');
-  }
-});
-$('udostepnij').addEventListener('click', async () => {
-  if (!stan.wynikPdf) return;
-  // wspólny arkusz udostępniania Pracowni: Drukuj, Zapisz w Plikach, Goodnotes
-  if (window.Aplikacje) { if (!(await Aplikacje.wyslij(stan.wynikPdf, stan.wynikNazwa))) toast('Pobrano PDF'); return; }
-  try { await navigator.share({files: [stan.wynikPdf], title: stan.wynikNazwa}); }
-  catch (e) { if (e.name !== 'AbortError') pobierz(); }
-});
-function pobierz() {
-  if (!stan.wynikPdf) return;
-  const url = URL.createObjectURL(stan.wynikPdf), a = document.createElement('a');
-  a.href = url; a.download = stan.wynikNazwa; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-  if (window.Aplikacje && Aplikacje.zapiszDoTeczki) Aplikacje.zapiszDoTeczki(stan.wynikPdf, stan.wynikNazwa);
-  toast('Pobrano PDF');
+    opcjeWysylki.wyslij = 'Wyślij gotowy PDF na ' + P;
+    $('gotowe').textContent = 'Gotowe: ' + stan.wynikNazwa + ', ' + liczba(bajty.length / 1024 / 1024, 1) + ' MB.' + (Aplikacje.mozeWyslac() ? ' Dotknij „Wyślij gotowy PDF”, żeby wydrukować albo zachować w Plikach.' : '');
+    return {blob: stan.wynikPdf, nazwa: stan.wynikNazwa, meta: {opis: 'Wykrój na ' + P}};
+  } finally { $('postep').classList.add('ukryj'); }
 }
-$('pobierz').addEventListener('click', pobierz);
+const wysylka = Aplikacje.przyciskWysylki($('wyslijPdf'), przygotujPdf, opcjeWysylki);
+document.querySelectorAll('[data-otworz]').forEach(b => b.addEventListener('click', () => Aplikacje.otworz(b.dataset.otworz)));
 $('plik').addEventListener('change', e => { wczytaj(e.target.files[0]); e.target.value = ''; });
 $('zmien').addEventListener('click', () => $('plik').click());
 ['dragenter', 'dragover'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.add('nad'); }));
@@ -665,14 +655,15 @@ $('drop').addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer
 function seg(id, klucz) {
   $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-    stan[klucz] = b.dataset.v; stan.strony.forEach(s => s.zmiany.clear()); odswiez();
+    stan[klucz] = b.dataset.v; stan.strony.forEach(s => s.zmiany.clear());
+    odswiez();
+    if (!czySprawdzam) { $('wyslijPdf').textContent = napisPdf(); Aplikacje.etykiety($('wyslijPdf')); }
   }));
 }
 seg('papier', 'papier'); seg('orient', 'orient');
 ['margines', 'zakladka'].forEach(id => $(id).addEventListener('input', () => { stan.strony.forEach(s => s.zmiany.clear()); odswiez(); }));
 ['oEtykiety', 'oZnaczniki', 'oInstrukcja', 'oMapa', 'oPuste'].forEach(id => $(id).addEventListener('change', odswiez));
 </script>
-<script src="aplikacje.js"></script>
 <script src="arkusz.js"></script>
 <script>
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

@@ -33,18 +33,19 @@
 .gra-kafel{display:grid;grid-template-rows:116px auto 1fr auto;gap:var(--o-2);padding:var(--o-4);min-height:var(--dotyk);text-align:left;
   border:0;border-right:1px solid var(--nitka);border-bottom:1px solid var(--nitka);background:transparent;color:inherit;font:inherit;cursor:pointer;
   transition:background-color var(--ruch-szybki) linear}
-.gra-kafel:hover,.gra-kafel:active{background:var(--tiul)}
+.gra-kafel:active{background:var(--tiul)}
 .gra-kafel b{font:700 var(--t-xl)/1.05 var(--waski)}
 .gra-kafel small{color:var(--atrament-2);font-size:var(--t-s);line-height:1.35}
 .gra-kafel .rek{font:600 var(--t-xs)/1.2 var(--bezszeryf);color:var(--atrament-2)}
 .gra-kafel .rek em{font-style:normal;color:var(--fuksja);font-weight:700}
-.podglad{display:flex;gap:6px;align-items:stretch;height:116px;overflow:hidden}
-.podglad>*{flex:1 1 0;min-width:0;background:#fff;border:1px solid var(--nitka)}
-.podglad img{object-fit:cover;width:100%;height:100%}
-.podglad .tekst{display:grid;align-content:center;gap:4px;padding:0 var(--o-3);font:700 var(--t-l)/1.15 var(--waski);color:#141414}
-.podglad .tekst i{font:400 var(--t-s)/1.2 var(--bezszeryf);font-style:normal;color:#5B5B5B}
-.podglad .rys{width:100%;height:100%}
-.podglad .mini-szew{display:grid;place-items:center;padding:4px}
+/* miniatura gry: prawdziwe próbki, obrazy, słowa (białe tło w obu trybach) */
+.gra-podglad{display:flex;gap:6px;align-items:stretch;height:116px;overflow:hidden}
+.gra-podglad>*{flex:1 1 0;min-width:0;background:#fff;border:1px solid var(--nitka)}
+.gra-podglad img{object-fit:cover;width:100%;height:100%}
+.gra-podglad .tekst{display:grid;align-content:center;gap:4px;padding:0 var(--o-3);font:700 var(--t-l)/1.15 var(--waski);color:#141414}
+.gra-podglad .tekst i{font:400 var(--t-s)/1.2 var(--bezszeryf);font-style:normal;color:#5B5B5B}
+.gra-podglad .rys{width:100%;height:100%}
+.gra-podglad .mini-szew{display:grid;place-items:center;padding:4px}
 .zrodla{display:grid;align-content:start;gap:var(--o-2);padding:var(--o-4);border-right:1px solid var(--nitka);border-bottom:1px solid var(--nitka);font-size:var(--t-s)}
 .zrodla b{font:700 var(--t-xl)/1.05 var(--waski);margin-bottom:var(--o-1)}
 .zrodla div{display:flex;justify-content:space-between;gap:var(--o-3);border-bottom:1px solid var(--nitka);padding-bottom:var(--o-1)}
@@ -61,19 +62,18 @@
 .wpisy{margin-top:var(--o-4)}
 .wpisy td:last-child{text-align:right;white-space:nowrap}
 
-/* ---------- ekran gry ---------- */
-.gra-pasek{display:flex;align-items:center;gap:var(--o-4);flex-wrap:wrap;margin:0 0 var(--o-2)}
-.gra-pasek .wroc{flex:none}
-.gra-pasek h1{flex:1 1 auto;margin:0;font-size:clamp(36px,5vw,56px)}
+/* ---------- ekran gry: ten sam niski pasek co reszta Pracowni, „Gry” wraca do listy, licznik po prawej ---------- */
+header.pasek .licznik{flex:none;margin-left:auto}
+header.pasek .licznik+.pasek-akcje{margin-left:0}
 .licznik{display:flex;align-items:baseline;gap:var(--o-3);position:relative}
 .licznik .pkt{font:800 48px/.85 var(--szeryf);font-variant-numeric:tabular-nums lining-nums}
 .licznik small{font-size:var(--t-s);color:var(--atrament-2)}
 .combo{font:700 var(--t-s)/1 var(--bezszeryf);color:var(--fuksja);min-width:9ch}
 .plus{position:absolute;right:0;top:-6px;font:800 28px/1 var(--szeryf);color:var(--roz-linia);pointer-events:none;animation:unies .8s var(--krzywa) forwards}
 @keyframes unies{from{opacity:0;transform:translateY(8px)}20%{opacity:1}to{opacity:0;transform:translateY(-22px)}}
-.gra-tasma{margin:var(--o-2) 0 var(--o-4)}
+.gra-tasma{margin:0 0 var(--o-4)}
 
-.scena{display:grid;gap:var(--o-4)}
+.gra-scena{display:grid;gap:var(--o-4)}
 .quiz{display:grid;gap:var(--o-4)}
 @media (min-width:1000px) and (orientation:landscape){
   .quiz{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--o-6);align-items:start}
@@ -86,7 +86,6 @@
 .odp{position:relative;display:flex;align-items:center;min-height:88px;padding:var(--o-3) var(--o-4);text-align:left;cursor:pointer;
   border:var(--linia) solid var(--atrament);background:var(--biel);color:var(--atrament);font:700 var(--t-l)/1.2 var(--bezszeryf);
   transition:background-color var(--ruch-szybki) linear;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.odp:hover{background:var(--tiul)}
 .odp small{display:block;font:400 var(--t-s)/1.25 var(--bezszeryf);color:var(--atrament-2);margin-top:2px}
 .odp:disabled{cursor:default}
 .odp:disabled:not(.dobrze):not(.zle):not(.blisko){opacity:.45}
@@ -105,7 +104,7 @@
 
 /* próbki kolorów jako odpowiedzi */
 .odpowiedzi.probki .odp{padding:0;min-height:0;display:grid;grid-template-rows:minmax(110px,1fr) auto;align-items:stretch;background:var(--biel)}
-.odp .kolor{display:block;min-height:clamp(110px,15vh,190px);border-bottom:var(--linia) solid var(--atrament)}
+.odp .probka-kol{display:block;min-height:clamp(110px,15vh,190px);border-bottom:var(--linia) solid var(--atrament)}
 .odp .podpis{display:flex;align-items:center;gap:var(--o-2);min-height:44px;padding:var(--o-2) var(--o-3);font:600 var(--t-s)/1.2 var(--bezszeryf)}
 .odp .podpis span{color:var(--atrament-2);font-weight:400}
 .odpowiedzi.probki .odp.dobrze::after{bottom:4px}
@@ -145,12 +144,20 @@
 .pary .odp.znikla{visibility:hidden}
 .plansza-info{font-size:var(--t-s);color:var(--atrament-2)}
 
-/* wstęp do gry */
-.wstep{display:grid;gap:var(--o-5);max-width:760px}
-.wstep p{margin:0;font-size:var(--t-l);line-height:1.4}
+/* start gry: zasady i opcje, obok przykładowa plansza i rekordy */
+.gra-wstep{display:grid;gap:var(--o-6);align-items:start}
+@media (min-width:900px){.gra-wstep{grid-template-columns:minmax(0,1fr) minmax(0,400px)}}
+.gra-wstep-opis{display:grid;gap:var(--o-5);max-width:760px}
+.gra-wstep-opis>p:first-child{margin:0;font-size:var(--t-l);line-height:1.4}
+.gra-wstep-opis .przyciski{margin:0}
+.gra-wstep-opis .male{margin:0}
+.gra-wstep-bok .gra-podglad{height:180px}
+.rekordy{display:grid;grid-template-columns:1fr 1fr;margin-top:var(--o-4);border-top:2px solid var(--atrament)}
+.rekordy>div{display:grid;gap:var(--o-1);padding:var(--o-3) 0}
+.rekordy>div+div{padding-left:var(--o-4);border-left:1px solid var(--nitka)}
+.rekordy .wynik.zero{color:var(--atrament-2)}
 .opcja{display:grid;gap:var(--o-2)}
 .opcja>span{font:700 var(--t-s)/1.2 var(--bezszeryf)}
-.wstep .btn{min-height:64px;font-size:var(--t-l);padding:0 var(--o-7)}
 
 /* wynik */
 .koniec{display:grid;gap:var(--o-6)}
@@ -177,9 +184,12 @@
   .odpowiedzi{grid-template-columns:1fr}
   .pary{gap:var(--o-2)}
 }
+@media (hover:hover){
+  .gra-kafel:hover{background:var(--tiul)}
+  .odp:hover{background:var(--tiul)}
+}
 /* krótkie okna (iPad poziomo): mniej powietrza nad grą */
 @media (max-height:900px){
-  .gra-pasek h1{font-size:44px}
   .odp{min-height:76px}
   .obraz-epoki{height:min(60vh,520px)}
 }
@@ -204,13 +214,13 @@
   </section>
 
   <section id="ekran-gra" hidden>
-    <div class="gra-pasek">
+    <header class="pasek" id="graPasek">
       <a class="wroc" href="#">Gry</a>
       <h1 id="graTytul">Gra</h1>
       <div class="licznik" aria-live="polite"><span class="combo" id="combo"></span><span class="pkt" id="pkt">0</span><small>pkt</small></div>
-    </div>
+    </header>
     <div id="graTasmaMiejsce"></div>
-    <div class="scena" id="scena"></div>
+    <div class="gra-scena" id="scena"></div>
   </section>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -473,7 +483,7 @@ const GRY = {
 
   slowka: {
     nazwa: 'Słówka na czas', krotko: 'Pary polski, angielski, francuski. 60 sekund.',
-    zasady: 'Masz 60 sekund. Stuknij słowo po lewej, potem jego tłumaczenia po prawej. Pary bez pomyłki budują serię i dają premię.',
+    zasady: 'Masz 60 sekund. Dotknij słowa po lewej, potem jego tłumaczenia po prawej. Pary bez pomyłki budują serię i dają premię.',
     dane: ['slowka'], licznik: 'pary-slowka', czasowa: true,
     opcje: [{klucz: 'para', etykieta: 'Języki', wartosci: [['pl-en', 'Polski i angielski'], ['pl-fr', 'Polski i francuski'], ['en-fr', 'Angielski i francuski']]}],
     podglad: () => '<span class="tekst">zaszewka<i>dart</i></span><span class="tekst">la pince<i>po francusku</i></span>',
@@ -513,7 +523,7 @@ const GRY = {
         return Object.assign({
           pytanie: 'Która próbka to', uklad: 'probki',
           bodziec: el => el.insertAdjacentHTML('beforeend', `<div class="wielka-nazwa">${esc(t.nazwa)}</div><small>${esc(t.en)}, ${esc(t.fr)}</small>`),
-          odpowiedzi: odp.map(k => `<span class="kolor" style="background:${k.hex}"></span><span class="podpis" data-nazwa="${esc(k.nazwa)}">&nbsp;</span>`),
+          odpowiedzi: odp.map(k => `<span class="probka-kol" style="background:${k.hex}"></span><span class="podpis" data-nazwa="${esc(k.nazwa)}">&nbsp;</span>`),
           etykiety: odp.map((k, i) => `Próbka ${i + 1}`),
           poOdpowiedzi: przyciski => przyciski.forEach((b, i) => { const p = b.querySelector('.podpis'); p.insertAdjacentHTML('afterbegin', `${esc(odp[i].nazwa)} <span>${odp[i].hex}</span>`); }),
         }, wspolne);
@@ -565,6 +575,12 @@ function odznakaHTML(o) { return `<div class="odznaka${o.zdobyta ? '' : ' brak'}
 function tasmaHTML(wart, dzialki, etykieta, liczby = '') {
   return `<span class="tasma" style="--wartosc:${Math.max(0, Math.min(1, wart)).toFixed(3)};--dzialki:${dzialki}" role="progressbar" aria-label="${esc(etykieta)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(wart * 100)}">${liczby}</span>`;
 }
+// miniatura szwu: rysunek z szwy.html, bez podpisów
+function dorysujSzew(korzen) {
+  const m = korzen.querySelector('.mini-szew');
+  if (m && DANE.szwy && DANE.rysSzwy) { const s2 = DANE.szwy.find(x => x.id === m.dataset.szew); if (s2) { wstawSzew(m, 'przekroj', s2.przekroj, false, s2.pl, ''); m.firstChild && m.firstChild.setAttribute('aria-hidden', 'true'); } }
+  else if (m) m.outerHTML = '<span class="tekst">szew francuski<i>french seam</i></span>';
+}
 function rysujSpis() {
   const s = Postepy.stan();
   const seriaOpis = s.seria === 0 ? 'Zagraj, żeby zacząć serię dni.' : s.aktywnyDzis ? `${odmiana(s.seria, 'dzień', 'dni', 'dni')} z rzędu` : `${odmiana(s.seria, 'dzień', 'dni', 'dni')} z rzędu, zagraj dziś, żeby nie przerwać`;
@@ -576,17 +592,14 @@ function rysujSpis() {
   $('listaGier').innerHTML = KOLEJNOSC.map(id => {
     const g = GRY[id], r = rekordDzis(id), best = USTAW.najlepsze[id] || 0;
     return `<button class="gra-kafel" type="button" data-gra="${id}">
-      <span class="podglad" aria-hidden="true">${g.podglad()}</span>
+      <span class="gra-podglad" aria-hidden="true">${g.podglad()}</span>
       <b>${esc(g.nazwa)}</b><small>${esc(g.krotko)}</small>
       <span class="rek">${r ? `Dziś najlepiej <em>${r} pkt</em>` : 'Dziś jeszcze nie grane'}${best ? `, rekord ${best} pkt` : ''}</span></button>`;
   }).join('') + `<div class="zrodla"><b>Punkty z innych narzędzi</b>${Object.keys(NAZWA_ZRODLA).map(k =>
       `<div><span>${NAZWA_ZRODLA[k][0]}</span><span>${s.zewnetrzne[k]} ${odmiana(s.zewnetrzne[k], ...NAZWA_ZRODLA[k][1])}, ${s.zewnetrzne[k] * Postepy.ZEWNETRZNE[k].za} pkt</span></div>`).join('')}
     <div><span>Gry i reszta Pracowni</span><span>${s.punktyWlasne} pkt</span></div></div>`;
   $('listaGier').querySelectorAll('[data-gra]').forEach(b => b.onclick = () => { location.hash = b.dataset.gra; });
-  // miniatura szwu: rysunek z szwy.html, bez podpisów
-  const m = $('listaGier').querySelector('.mini-szew');
-  if (m && DANE.szwy && DANE.rysSzwy) { const s2 = DANE.szwy.find(x => x.id === m.dataset.szew); if (s2) { wstawSzew(m, 'przekroj', s2.przekroj, false, s2.pl, ''); m.firstChild && m.firstChild.setAttribute('aria-hidden', 'true'); } }
-  else if (m) m.outerHTML = '<span class="tekst">szew francuski<i>french seam</i></span>';
+  dorysujSzew($('listaGier'));
   const zd = s.odznaki.filter(o => o.zdobyta).sort((a, b) => b.zdobyta - a.zdobyta), brak = s.odznaki.filter(o => !o.zdobyta);
   $('odznaki').innerHTML = [...zd, ...brak].map(odznakaHTML).join('');
   const w = s.wpisy.filter(x => x.punkty > 0).slice(0, 6);
@@ -600,6 +613,7 @@ function rysujSpis() {
 let S = null, zegar = null;
 function zatrzymaj() { clearInterval(zegar); zegar = null; if (S) S.przerwana = true; }
 function pokaz(ekran) {
+  const ak = $('graAkcje'); if (ak) ak.remove();
   $('ekran-spis').hidden = ekran !== 'spis';
   $('ekran-gra').hidden = ekran === 'spis';
   $('naglowek').hidden = ekran !== 'spis';
@@ -627,12 +641,22 @@ function wstep(id) {
   const g = GRY[id], op = opcjeGry(id);
   pokaz('gra'); pasekGry(id); $('graTasmaMiejsce').innerHTML = '';
   const r = rekordDzis(id), best = USTAW.najlepsze[id] || 0;
-  $('scena').innerHTML = `<div class="wstep">
+  $('scena').innerHTML = `<div class="gra-wstep">
+    <div class="gra-wstep-opis">
     <p>${esc(g.zasady)}</p>
     ${(g.opcje || []).map(o => `<div class="opcja"><span>${esc(o.etykieta)}</span><div class="seg" role="group" aria-label="${esc(o.etykieta)}" data-opcja="${o.klucz}">${o.wartosci.map(w => `<button type="button" data-w="${w[0]}" aria-pressed="${op[o.klucz] === w[0]}">${esc(w[1])}</button>`).join('')}</div></div>`).join('')}
     <div class="przyciski"><button class="btn" id="zagraj" type="button">Zagraj</button><button class="btn cichy" type="button" data-dzwiek="1"></button></div>
-    <p class="male">${r ? `Dziś najlepiej ${r} pkt.` : 'Dziś jeszcze nie grane.'}${best ? ` Rekord: ${best} pkt.` : ''} Za każdy dzień serii dostajesz premię na koniec gry.</p>
+    <p class="male">Za każdy dzień serii dostajesz premię na koniec gry.</p>
+    </div>
+    <div class="gra-wstep-bok">
+      <span class="gra-podglad" aria-hidden="true">${g.podglad()}</span>
+      <div class="rekordy">
+        <div><span class="wynik${r ? '' : ' zero'}">${r}</span><span class="male">${r ? 'pkt, dziś najlepiej' : 'dziś jeszcze nie grane'}</span></div>
+        <div><span class="wynik${best ? '' : ' zero'}">${best}</span><span class="male">${best ? 'pkt, twój rekord' : 'jeszcze bez rekordu'}</span></div>
+      </div>
+    </div>
   </div>`;
+  dorysujSzew($('scena'));
   $('scena').querySelectorAll('[data-opcja] button').forEach(b => b.onclick = () => {
     const grupa = b.parentElement; grupa.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     USTAW.opcje[id] = Object.assign(USTAW.opcje[id] || {}, {[grupa.dataset.opcja]: b.dataset.w}); zapiszUstaw();
@@ -750,7 +774,7 @@ function nowaPlansza() {
   }
   st.plansza++; st.bledyPlanszy = 0; st.naPlanszy = 5; st.wybor = null;
   const lewa = tasuj(L), prawa = tasuj(L);
-  $('scena').innerHTML = `<p class="plansza-info"><span id="zostalo">Zostało ${Math.ceil(Math.max(0, (st.koniecCzasu - performance.now()) / 1000))} s</span>, plansza ${st.plansza}. Stuknij słowo, potem jego tłumaczenia.</p>
+  $('scena').innerHTML = `<p class="plansza-info"><span id="zostalo">Zostało ${Math.ceil(Math.max(0, (st.koniecCzasu - performance.now()) / 1000))} s</span>, plansza ${st.plansza}. Dotknij słowa, potem jego tłumaczenia.</p>
     <div class="pary" id="pary"><div class="kol"><span>${st.jezyki[0]}</span>${lewa.map(o => `<button class="odp" type="button" data-s="l" data-i="${o.i}" aria-pressed="false">${rozbij(o.l)}<span class="znak-odp"></span></button>`).join('')}</div>
     <div class="kol"><span>${st.jezyki[1]}</span>${prawa.map(o => `<button class="odp" type="button" data-s="p" data-i="${o.i}" aria-pressed="false">${rozbij(o.p)}<span class="znak-odp"></span></button>`).join('')}</div></div>`;
   $('pary').querySelectorAll('.odp').forEach(b => b.onclick = () => klikSlowo(b));
@@ -820,11 +844,11 @@ function koniec() {
   const minPowt = x => { const p = x.q.powtorka || {}; return p.obraz ? `<i style="background-image:url('${esc(p.obraz)}')"></i>` : p.styl ? `<i style="${p.styl}"></i>` : p.kolor ? `<i style="background:${esc(p.kolor)}"></i>` : '<i style="border:0;background:none"></i>'; };
   $('scena').innerHTML = `<div class="koniec">
     <div>
-      <p class="eyebrow">${esc(g.nazwa)}, wynik</p>
+      <p class="male">${esc(g.nazwa)}, wynik</p>
       <div class="wynik"><span id="licz">${suma}</span><small>pkt</small></div>
       ${nowyRekord ? '<span class="rekord">Rekord dnia</span>' : ''}
       <table class="podsumowanie"><tbody>${wiersze.map(w => `<tr><td>${esc(w[0])}</td><td>${esc(w[1])}</td></tr>`).join('')}</tbody></table>
-      <div class="przyciski"><button class="btn" type="button" id="znowu">Zagraj jeszcze raz</button><button class="btn alt" type="button" id="kartaPng">Wyślij kartę PNG</button><a class="btn cichy" href="#">Wszystkie gry</a></div>
+      <div class="przyciski"><button class="btn" type="button" id="znowu">Zagraj jeszcze raz</button><a class="btn cichy" href="#">Wszystkie gry</a></div>
     </div>
     <div>
       <div class="card"><div class="stan-poziom"><div class="wiersz"><b>${esc(po.poziom.nazwa)}</b><small>${po.punkty} pkt${po.nastepny ? `, do poziomu ${esc(po.nastepny.nazwa)} brakuje ${po.nastepny.brakuje} pkt` : ''}</small></div>
@@ -835,6 +859,10 @@ function koniec() {
         : `<p class="male">${g.czasowa ? 'Bez pomyłki. Spróbuj innej pary języków.' : 'Wszystko dobrze. Szybkie odpowiedzi dają premię, spróbuj szybciej.'}</p>`}
     </div></div>`;
   $('znowu').onclick = () => start(st.id);
+  // karta wyniku to plik: przycisk w pasku gry, jak eksport na innych stronach
+  const ak = document.createElement('div'); ak.className = 'pasek-akcje'; ak.id = 'graAkcje';
+  ak.innerHTML = '<button class="btn alt mala" type="button" id="kartaPng" data-wyslij>Wyślij kartę PNG</button>';
+  $('graPasek').append(ak); Aplikacje.etykiety(ak);
   wyslijKarte(st);
   $('znowu').focus({preventScroll: true});
   // licznik punktów rośnie przez pół sekundy (bez ruchu: od razu)
@@ -905,8 +933,8 @@ function wyslijKarte(st) {
   const b = $('kartaPng'); if (!b || b.dataset.wysylka) return;
   b.dataset.wysylka = '1';
   Aplikacje.przyciskWysylki(b, async () => { const blob = await rysujKarte(st); window.__gryKarta = blob; return { blob, nazwa: `gra-${st.id}-${dzisiaj()}.png` }; }, {
-    wyslij: 'Wyślij gotową kartę',
-    wynik: (w) => { if (w !== 'anulowano') toast(w === 'udostepniono' ? 'Wysłano kartę PNG' : 'Pobrano kartę PNG'); },
+    wyslij: 'Wyślij gotową kartę PNG',
+    wynik: (w) => { const t = Aplikacje.komunikat(w, 'kartę PNG'); if (t) toast(t); },
     blad: (e) => { console.warn(e); toast('Nie udało się zrobić karty. Spróbuj jeszcze raz.'); },
   });
 }
