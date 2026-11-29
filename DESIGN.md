@@ -11,6 +11,7 @@ Pierwowzór to **arkusz wykrojów**: biały papier z siatką kropek, wszystkie l
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nazwa narzędzia</title>
 <link rel="icon" href="ikony/favicon-32.png">
@@ -36,6 +37,8 @@ Pierwowzór to **arkusz wykrojów**: biały papier z siatką kropek, wszystkie l
 </body>
 </html>
 ```
+
+Meta `Content-Security-Policy` zaraz po `charset` jest obowiązkowa: nie pozwala wysłać danych ani wczytać niczego spoza Pracowni (`connect-src 'self'`), także gdy ktoś przemyci skrypt w pliku kopii. Wyjątek `'unsafe-eval'` ma tylko `gry.html`.
 
 Druga linia skryptu pokazuje „Jest nowa wersja Pracowni. Odśwież”, gdy nowy service worker przejmie otwartą stronę (wtedy strona ma stary HTML, a pamięć nowe pliki). Kopiuj obie.
 

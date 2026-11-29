@@ -68,13 +68,29 @@
 
   // ---- zapis własny
   const pusty = () => ({ v: WERSJA, punkty: 0, dni: {}, liczniki: {}, wpisy: [], odznaki: {}, zew: null, najdluzsza: 0 });
+  // zapis z kopii albo z innej wersji: każde pole sprowadzone do swojego typu (liczby jako liczby, słowniki jako obiekty)
+  const obiekt = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  const liczba = v => { const n = +v; return isFinite(n) && n > 0 ? Math.round(n) : 0; };
+  const liczby = o => { const r = {}; for (const k of Object.keys(obiekt(o))) { const n = liczba(o[k]); if (n || o[k] === 0) r[String(k).slice(0, 60)] = n; } return r; };
   function wczytaj() {
     const s = czytaj(KLUCZ, null);
-    if (!s || typeof s !== 'object') return pusty();
-    return Object.assign(pusty(), s);
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return pusty();
+    const dni = {}; for (const k of Object.keys(obiekt(s.dni))) if (/^\d{4}-\d{2}-\d{2}$/.test(k)) dni[k] = liczba(s.dni[k]);
+    const wpisy = (Array.isArray(s.wpisy) ? s.wpisy : []).filter(x => x && typeof x === 'object').slice(0, 300)
+      .map(x => ({ t: liczba(x.t), d: /^\d{4}-\d{2}-\d{2}$/.test(x.d) ? x.d : '', zrodlo: String(x.zrodlo || '').slice(0, 40), punkty: liczba(x.punkty), opis: String(x.opis || '').slice(0, 120) }));
+    const zew = s.zew && typeof s.zew === 'object' ? liczby(s.zew) : null;
+    return { v: WERSJA, punkty: liczba(s.punkty), dni, liczniki: liczby(s.liczniki), wpisy, odznaki: liczby(s.odznaki), zew, najdluzsza: liczba(s.najdluzsza) };
   }
   let dane = wczytaj();
-  function zapisz() { try { localStorage.setItem(KLUCZ, JSON.stringify(dane)); } catch (e) { /* tryb prywatny: postęp tylko w tej sesji */ } }
+  function zapisz() {
+    try {
+      const t = JSON.stringify(dane);
+      // pusty stan bez żadnej aktywności nie jest zapisywany: samo otwarcie Pracowni nie zakłada klucza (przypomnienie o kopii)
+      if (localStorage.getItem(KLUCZ) == null && !dane.punkty && !Object.keys(dane.dni).length && !Object.keys(dane.liczniki).length && !Object.keys(dane.odznaki).length
+        && !(dane.zew && Object.values(dane.zew).some(Boolean))) return;
+      if (localStorage.getItem(KLUCZ) !== t) localStorage.setItem(KLUCZ, t);
+    } catch (e) { /* tryb prywatny: postęp tylko w tej sesji */ }
+  }
 
   // ---- seria: każdy dzień z jakąkolwiek aktywnością
   function dniAktywne() {
@@ -192,7 +208,7 @@
   function wyczysc() { dane = pusty(); dane.zew = zewnetrzne(); zapisz(); return oglos([]); }
 
   // ---- widżet na ekran startowy
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const dni = n => n === 1 ? 'dzień' : 'dni';
   function stylWidzetu() {
     if (document.getElementById('postepy-styl')) return;
@@ -225,9 +241,9 @@
       const seriaTxt = s.seria ? (s.aktywnyDzis ? `${dni(s.seria)} z rzędu` : `${dni(s.seria)}, zrób coś dziś`) : 'zacznij serię';
       const doNast = s.nastepny ? `${s.nastepny.brakuje} pkt do następnego` : `${s.punkty} pkt`;
       const odz = s.ostatniaOdznaka ? `Odznaka: <b>${esc(s.ostatniaOdznaka.nazwa)}</b>` : 'Pierwsza odznaka za pierwsze punkty';
-      el.innerHTML = `<a class="postepy-w" href="${esc(href)}" aria-label="Postęp: seria ${s.seria} ${dni(s.seria)}, poziom ${esc(s.poziom.nazwa)}, ${s.punkty} pkt. Otwórz gry">
-<span class="pw-seria"><b>${s.seria}</b><small>${seriaTxt}</small></span>
-<span class="pw-poziom"><b>${esc(s.poziom.nazwa)}</b><small>${doNast}</small></span>
+      el.innerHTML = `<a class="postepy-w" href="${esc(href)}" aria-label="Postęp: seria ${+s.seria || 0} ${dni(s.seria)}, poziom ${esc(s.poziom.nazwa)}, ${+s.punkty || 0} pkt. Otwórz gry">
+<span class="pw-seria"><b>${+s.seria || 0}</b><small>${esc(seriaTxt)}</small></span>
+<span class="pw-poziom"><b>${esc(s.poziom.nazwa)}</b><small>${esc(doNast)}</small></span>
 <span class="pw-miarka" aria-hidden="true"><i style="width:${Math.round(Math.min(1, Math.max(0, s.postepPoziomu)) * 100)}%"></i></span>
 <span class="pw-odznaka">${METKA}<span>${odz}</span></span></a>`;
     };

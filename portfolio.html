@@ -2,6 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Portfolio</title>
 <link rel="icon" href="ikony/favicon-32.png">
@@ -793,9 +794,9 @@
       if (s.typ !== 'omnie') h += pole('Opis obok obrazów (krótko, można zostawić puste)', txt('s.opis', s.opis, 'np. Inspiracje: pracownia krawiecka nocą.', 2, 400), true);
     }
     if (t.projekt) {
-      h += pole('Projekt', `<select data-pole="s.projekt">${P.projekty.map(p => `<option value="${p.id}"${p.id === s.projekt ? ' selected' : ''}>${esc(p.tytul || 'Projekt bez nazwy')}</option>`).join('')}</select>`);
+      h += pole('Projekt', `<select data-pole="s.projekt">${P.projekty.map(p => `<option value="${esc(p.id)}"${p.id === s.projekt ? ' selected' : ''}>${esc(p.tytul || 'Projekt bez nazwy')}</option>`).join('')}</select>`);
     }
-    if (s.typ === 'paleta' && pr) h += `<div class="szeroko"><span class="male">Kolory tego projektu (nazwy z listy kolorów w modzie):</span><div class="paleta-kol" data-paleta="${pr.id}"></div></div>`;
+    if (s.typ === 'paleta' && pr) h += `<div class="szeroko"><span class="male">Kolory tego projektu (nazwy z listy kolorów w modzie):</span><div class="paleta-kol" data-paleta="${esc(pr.id)}"></div></div>`;
     $('polaStrony').innerHTML = h;
     const pk = $('polaStrony').querySelector('[data-paleta]'); if (pk) rysujPaleteEdytor(pk, pr);
     // miejsca na obrazy
@@ -829,7 +830,7 @@
     let lista = [...materialy.values()].sort((a, b) => b.dodano - a.dodano);
     if (pr && ust.filtr === 'projekt') lista = lista.filter(r => r.projekt === pr.id);
     const box = $('materialy');
-    box.innerHTML = lista.length ? lista.map(r => `<button type="button" class="material" data-id="${r.id}" aria-pressed="${sl && sl.obraz === r.id}"><i><img alt="" src="${adres(r.id)}"></i><span>${esc(r.nazwa)}</span></button>`).join('')
+    box.innerHTML = lista.length ? lista.map(r => `<button type="button" class="material" data-id="${esc(r.id)}" aria-pressed="${sl && sl.obraz === r.id}"><i><img alt="" src="${esc(adres(r.id))}"></i><span>${esc(r.nazwa)}</span></button>`).join('')
       : `<p class="male" style="grid-column:1/-1;margin:0">${pr && ust.filtr === 'projekt' ? 'Ten projekt nie ma jeszcze obrazów. Dodaj je niżej albo pokaż wszystkie.' : 'Nie ma jeszcze obrazów. Dodaj je niżej.'}</p>`;
     box.querySelectorAll('.material').forEach(b => b.onclick = () => {
       const sl2 = wybrana.sloty[slotNr]; sl2.obraz = b.dataset.id; sl2.zoom = 1; sl2.fx = 0.5; sl2.fy = TYPY[wybrana.typ].fy != null ? TYPY[wybrana.typ].fy : 0.5;
@@ -939,7 +940,7 @@
   }
   function rysujProjektyWyboru() {
     const t = TYPY[$('nowaTyp').value] || {};
-    $('nowaProjekt').innerHTML = P.projekty.map(p => `<option value="${p.id}">${esc(p.tytul || 'Projekt bez nazwy')}</option>`).join('') || '<option value="">Najpierw dodaj projekt</option>';
+    $('nowaProjekt').innerHTML = P.projekty.map(p => `<option value="${esc(p.id)}">${esc(p.tytul || 'Projekt bez nazwy')}</option>`).join('') || '<option value="">Najpierw dodaj projekt</option>';
     const pr = projektStrony(wybrana); if (pr) $('nowaProjekt').value = pr.id;
     $('nowaProjektL').classList.toggle('ukryj', !t.projekt);
     $('dodajStrone').disabled = !!t.projekt && !P.projekty.length;
@@ -995,7 +996,7 @@
   };
   function rysujKolekcjeWyboru() {
     const sel = $('zKolekcji'), zap = czytaj(LS_KOL_BIEZACA, null);
-    sel.innerHTML = kolekcjeZrodlo.length ? kolekcjeZrodlo.map(k => `<option value="${k.id}">${esc(k.nazwa || 'Bez nazwy')} (${k.looki.length} ${odm(k.looki.length, 'look', 'looki', 'looków')})</option>`).join('') : '<option value="">W Planie kolekcji nie ma jeszcze kolekcji</option>';
+    sel.innerHTML = kolekcjeZrodlo.length ? kolekcjeZrodlo.map(k => `<option value="${esc(k.id)}">${esc(k.nazwa || 'Bez nazwy')} (${(k.looki || []).length} ${odm((k.looki || []).length, 'look', 'looki', 'looków')})</option>`).join('') : '<option value="">W Planie kolekcji nie ma jeszcze kolekcji</option>';
     if (zap && kolekcjeZrodlo.some(k => k.id === zap)) sel.value = zap;
     sel.disabled = !kolekcjeZrodlo.length; $('dodajZKolekcji').disabled = !kolekcjeZrodlo.length;
   }
@@ -1003,7 +1004,7 @@
     box.innerHTML = '';
     pr.paleta.forEach((hex, i) => {
       const d = document.createElement('span'); d.className = 'kolor-chip';
-      d.innerHTML = `<i style="background:${hex}"></i><span>${esc(nazwaKoloru(hex))} <small>${hex}</small></span><button type="button" class="chip-usun" aria-label="Usuń kolor ${esc(nazwaKoloru(hex))}">×</button>`;
+      d.innerHTML = `<i style="background:${esc(hex)}"></i><span>${esc(nazwaKoloru(hex))} <small>${esc(hex)}</small></span><button type="button" class="chip-usun" aria-label="Usuń kolor ${esc(nazwaKoloru(hex))}">×</button>`;
       d.querySelector('button').onclick = () => { pr.paleta.splice(i, 1); zmiana('tekst'); rysujPaleteEdytor(box, pr); syncPalet(pr); };
       box.appendChild(d);
     });
@@ -1026,9 +1027,9 @@
           ${pole('Tytuł projektu', inp('tytul', pr.tytul, 'np. Kreda i jedwab'))}${pole('Sezon', inp('sezon', pr.sezon, 'np. Jesień–zima 2027', 40))}
           ${pole('Koncepcja', txt('koncepcja', pr.koncepcja, 'Skąd wziął się projekt, co cię zainspirowało.', 3), true)}
         </div>
-        <h3>Paleta</h3><div class="paleta-kol" data-paleta="${pr.id}"></div>
+        <h3>Paleta</h3><div class="paleta-kol" data-paleta="${esc(pr.id)}"></div>
         <h3>Obrazy projektu</h3>
-        <div class="mat-lista">${mats.map(r => `<figure><i><img alt="" src="${adres(r.id)}"></i><figcaption>${esc(r.nazwa)}</figcaption><button class="btn cichy mala" type="button" data-usun="${r.id}">Usuń</button></figure>`).join('') || '<p class="male" style="grid-column:1/-1">Jeszcze bez obrazów.</p>'}</div>
+        <div class="mat-lista">${mats.map(r => `<figure><i><img alt="" src="${esc(adres(r.id))}"></i><figcaption>${esc(r.nazwa)}</figcaption><button class="btn cichy mala" type="button" data-usun="${r.id}">Usuń</button></figure>`).join('') || '<p class="male" style="grid-column:1/-1">Jeszcze bez obrazów.</p>'}</div>
         <label class="drop">Stuknij, aby dodać obrazy projektu<small>Moodboard zapisany jako PNG, szkice, rysunki techniczne, zdjęcia</small><input type="file" accept="image/*" multiple></label>
         <div class="przyciski"><button class="btn alt mala" type="button" data-a="brakujace">Dodaj brakujące strony</button><button class="btn cichy mala" type="button" data-a="usun">Usuń projekt</button></div>`;
       a.querySelectorAll('[data-pole]').forEach(el => el.addEventListener('input', () => { pr[el.dataset.pole] = el.value; zmiana('tekst'); if (el.dataset.pole === 'tytul') { a.querySelector('h2').textContent = 'Projekt ' + (i + 1) + (pr.tytul ? ': ' + pr.tytul : ''); } }));
@@ -1270,7 +1271,7 @@
 
   /* ---------- portfolio: wybór, format ---------- */
   function rysujWybor() {
-    $('wyborPortfolio').innerHTML = [...wszystkie].sort((a, b) => (b.utw || 0) - (a.utw || 0)).map(p => `<option value="${p.id}">${esc(p.nazwa || 'Bez nazwy')}</option>`).join('');
+    $('wyborPortfolio').innerHTML = [...wszystkie].sort((a, b) => (b.utw || 0) - (a.utw || 0)).map(p => `<option value="${esc(p.id)}">${esc(p.nazwa || 'Bez nazwy')}</option>`).join('');
     $('wyborPortfolio').value = P.id; $('pNazwa').value = P.nazwa || '';
     $('format').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === P.format)));
   }

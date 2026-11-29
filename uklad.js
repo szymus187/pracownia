@@ -439,7 +439,7 @@ const KOL = {tusz: '#FF2E93', fuksja: '#D6006E', tiul: '#FFE1EF', atrament: '#14
 const fmt = (v, d = 1) => { const m = 10 ** d; return (Math.round(v * m) / m).toString().replace('.', ','); };
 // odmiana liczebnika: [1, 2–4 i 22–24, 5–21]
 const odmU = (n, j, d, w) => n === 1 ? j : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? d : w;
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
 function start(){
   const $ = id => document.getElementById(id);
@@ -489,8 +489,8 @@ function start(){
     $('tkProstNag').hidden = !st.prost.length;
     st.prost.forEach((p, i) => {
       const w = document.createElement('div'); w.className = 'tk-prost';
-      w.innerHTML = `<input type="text" value="${esc(p.n)}" aria-label="Nazwa"><input type="number" inputmode="decimal" step="0.5" min="1" value="${p.w}" aria-label="Szerokość (cm)">` +
-        `<input type="number" inputmode="decimal" step="0.5" min="1" value="${p.l}" aria-label="Długość (cm)"><input type="number" inputmode="numeric" step="1" min="1" value="${p.q}" aria-label="Ile sztuk">` +
+      w.innerHTML = `<input type="text" value="${esc(p.n)}" aria-label="Nazwa"><input type="number" inputmode="decimal" step="0.5" min="1" value="${+p.w || ''}" aria-label="Szerokość (cm)">` +
+        `<input type="number" inputmode="decimal" step="0.5" min="1" value="${+p.l || ''}" aria-label="Długość (cm)"><input type="number" inputmode="numeric" step="1" min="1" value="${Math.max(1, Math.round(+p.q || 1))}" aria-label="Ile sztuk">` +
         `<label><input type="checkbox" ${p.f ? 'checked' : ''} aria-label="Na złożeniu"></label><button class="x" type="button" aria-label="Usuń prostokąt">×</button>`;
       const [n, sw, dl, q, f] = w.querySelectorAll('input');
       const akt = () => { st.prost[i] = {n: n.value || 'Prostokąt', w: Math.max(1, +sw.value || 1), l: Math.max(1, +dl.value || 1), q: Math.max(1, Math.round(+q.value || 1)), f: f.checked}; zapisz(); odswiezZaChwile(); };

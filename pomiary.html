@@ -2,6 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wymiary</title>
 <meta name="description" content="Zapisane profile wymiarów z rysunkiem, gdzie i jak mierzyć. Plik kopii zapasowej i karta do druku.">
@@ -318,14 +319,19 @@ function wybierz(k, focus) {
     '<p class="zakres">Zwykle ' + f.typ[0] + '–' + f.typ[1] + (f.jedn === '°' ? '' : ' ') + f.jedn + ' u dorosłych. To zakres orientacyjny Pracowni, nie norma ani tabela rozmiarów.</p>';
   if (focus) { var inp = $('m-' + k); inp.focus({preventScroll: true}); inp.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
 }
+// Bez profilu strona pokazuje pusty „Moje wymiary”, ale zapisuje go dopiero, gdy coś wpiszesz.
+// Inaczej samo otwarcie Wymiarów zakładało pusty profil, a Formy i Układ przełączały się na niego.
+var NAZWA_DOMYSLNA = 'Moje wymiary';
+function dzisTekst() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function szkicProfilu() { return {id: '', nazwa: NAZWA_DOMYSLNA, uwagi: '', data: dzisTekst(), wartosci: {}}; }
 function wypelnij() {
-  aktywny = S.getActiveProfile();
-  if (!aktywny) aktywny = S.createProfile('Moje wymiary');
+  aktywny = S.getActiveProfile() || szkicProfilu();
   var lista = S.getProfiles();
+  if (!aktywny.id) lista = [aktywny].concat(lista);
   $('wybor').innerHTML = lista.map(function (p) {
-    return '<option value="' + p.id + '"' + (p.id === aktywny.id ? ' selected' : '') + '>' + esc(p.nazwa) + ', ' + p.data.split('-').reverse().join('.') + '</option>';
+    return '<option value="' + esc(p.id) + '"' + (p.id === aktywny.id ? ' selected' : '') + '>' + esc(p.nazwa) + ', ' + esc(p.data.split('-').reverse().join('.')) + '</option>';
   }).join('');
-  $('usun').disabled = false;
+  $('usun').disabled = !aktywny.id;
   $('nazwa').value = aktywny.nazwa; $('data').value = aktywny.data; $('uwagi').value = aktywny.uwagi;
   F.forEach(function (f) { var v = aktywny.wartosci[f.klucz]; $('m-' + f.klucz).value = v == null ? '' : fmt(v); });
   sprawdz();
@@ -355,9 +361,13 @@ function sprawdz() {
 function zapiszTeraz() {
   clearTimeout(timer); timer = null;
   if (!aktywny) return;
-  aktywny = S.saveProfile(Object.assign({}, aktywny, {nazwa: $('nazwa').value.trim() || 'Bez nazwy', data: $('data').value || aktywny.data, uwagi: $('uwagi').value, wartosci: zbierz()}));
-  var o = $('wybor').querySelector('option[value="' + aktywny.id + '"]');
-  if (o) o.textContent = aktywny.nazwa + ', ' + aktywny.data.split('-').reverse().join('.');
+  var dane = {nazwa: $('nazwa').value.trim() || 'Bez nazwy', data: $('data').value || aktywny.data, uwagi: $('uwagi').value, wartosci: zbierz()};
+  var nowy = !aktywny.id;
+  if (nowy && !Object.keys(dane.wartosci).length && !dane.uwagi.trim() && dane.nazwa === NAZWA_DOMYSLNA) return; // nic jeszcze nie wpisano
+  aktywny = S.saveProfile(Object.assign({}, aktywny, dane));
+  if (nowy) { S.setActive(aktywny.id); $('usun').disabled = false; }
+  var o = nowy ? $('wybor').querySelector('option[value=""]') : $('wybor').querySelector('option[value="' + (window.CSS && CSS.escape ? CSS.escape(aktywny.id) : aktywny.id) + '"]');
+  if (o) { o.value = aktywny.id; o.textContent = aktywny.nazwa + ', ' + aktywny.data.split('-').reverse().join('.'); }
 }
 function zapiszPozniej() { clearTimeout(timer); timer = setTimeout(zapiszTeraz, 400); }
 
@@ -383,7 +393,7 @@ $('cialo').addEventListener('click', function (e) {
   var g = e.target.closest('g.mi'); if (g) wybierz(g.dataset.k, true);
 });
 ['nazwa', 'data', 'uwagi'].forEach(function (id) { $(id).addEventListener('input', zapiszPozniej); $(id).addEventListener('change', zapiszTeraz); });
-$('wybor').addEventListener('change', function () { zapiszTeraz(); S.setActive(this.value); wypelnij(); toast('Aktywny profil: ' + aktywny.nazwa); });
+$('wybor').addEventListener('change', function () { var id = this.value; zapiszTeraz(); if (id) S.setActive(id); wypelnij(); toast('Aktywny profil: ' + aktywny.nazwa); });
 $('nowy').addEventListener('click', function () {
   zapiszTeraz(); S.createProfile('Nowy profil'); wypelnij(); $('nazwa').focus(); $('nazwa').select();
 });
@@ -394,6 +404,7 @@ $('duplikuj').addEventListener('click', function () {
   wypelnij(); toast('Zduplikowano profil');
 });
 $('usun').addEventListener('click', function () {
+  if (!aktywny.id) return;
   if (!confirm('Usunąć profil „' + aktywny.nazwa + '”? Tego nie da się cofnąć, chyba że masz kopię w pliku.')) return;
   S.deleteProfile(aktywny.id); wypelnij(); toast('Usunięto profil');
 });

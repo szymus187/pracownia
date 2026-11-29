@@ -566,6 +566,11 @@ Inspiracje mają źródło i licencję przy każdym obrazie w `inspiracje.json`:
 
 ---
 
+### 6.1 Bezpieczeństwo danych z zewnątrz
+
+- Każda strona ma w `<head>` meta `Content-Security-Policy` (szablon w `DESIGN.md`): `default-src 'self'`, `connect-src 'self'`, skrypty i style tylko z Pracowni (plus wbudowane), obrazy też `data:` i `blob:`, workery `blob:`, bez `object`, `base`, formularzy i ramek. `gry.html` ma dodatkowo `'unsafe-eval'` (wycinki kodu z `tkaniny.html`, `szwy.html`, `slownik.html` przez `new Function`, rozdział 3, punkt 13). Nowa strona bez tej meta albo z zasobem spoza originu to błąd.
+- Dane z plików (kopia `.pracownia`, kopia Planu kolekcji, plik wymiarów) i z pamięci traktujemy jak obce: wszystko, co nie jest stałą z kodu, idzie do HTML przez pełne `esc` (`& < > " '`), liczby przez `Number`. Identyfikatory z importu: Plan kolekcji zawsze nadaje nowe `id`, Wymiary przyjmują tylko `[\w-]{1,40}` (inaczej nowe), Kalendarz czyści id kolekcji przed `.ics`. `postepy.js` i Gry sprowadzają zapis do typów przy odczycie.
+
 ## 7. Pułapki Safari na iPadzie
 
 Testy na komputerze (Chromium, WebKit z Playwright) nie odtwarzają tych zachowań. Każda z nich ma w kodzie wzorzec, który trzeba powtarzać.

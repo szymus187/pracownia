@@ -2,6 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Plan kolekcji</title>
 <link rel="icon" href="ikony/favicon-32.png">
@@ -261,7 +262,7 @@
     $('ubrania').innerHTML = UBRANIA.map(s => `<option value="${s}">`).join('');
   }
   function rysujKolekcje() {
-    $('wyborKolekcji').innerHTML = [...kolekcje].sort((a, b) => (b.utw || 0) - (a.utw || 0)).map(k => `<option value="${k.id}">${esc(k.nazwa || 'Bez nazwy')}</option>`).join('');
+    $('wyborKolekcji').innerHTML = [...kolekcje].sort((a, b) => (b.utw || 0) - (a.utw || 0)).map(k => `<option value="${esc(k.id)}">${esc(k.nazwa || 'Bez nazwy')}</option>`).join('');
     $('wyborKolekcji').value = C.id;
     $('kNazwa').value = C.nazwa; $('kSezon').value = C.sezon; $('kTermin').value = C.termin; $('kTemat').value = C.temat;
   }
@@ -293,7 +294,7 @@
     $('paletaPusto').classList.toggle('ukryj', C.paleta.length > 0);
     C.paleta.forEach((hex, i) => {
       const d = document.createElement('span'); d.className = 'kolor-chip';
-      d.innerHTML = `<i style="background:${hex}"></i><span>${esc(nazwaKoloru(hex))} <small>${hex}</small></span><button type="button" class="chip-usun" aria-label="Usuń kolor ${esc(nazwaKoloru(hex))}">×</button>`;
+      d.innerHTML = `<i style="background:${esc(hex)}"></i><span>${esc(nazwaKoloru(hex))} <small>${esc(hex)}</small></span><button type="button" class="chip-usun" aria-label="Usuń kolor ${esc(nazwaKoloru(hex))}">×</button>`;
       d.querySelector('button').onclick = () => { C.paleta.splice(i, 1); zmiana(); };
       box.appendChild(d);
     });
@@ -326,8 +327,8 @@
     C.looki.forEach((l, i) => {
       const a = document.createElement('article'); a.className = 'card look'; a.dataset.id = l.id;
       a.innerHTML = `
-        <div class="look-gora"><span class="numer">Look ${i + 1}</span><label class="sr" for="n${l.id}">Nazwa looku ${i + 1}</label>
-          <input type="text" id="n${l.id}" data-a="nazwa" maxlength="60" placeholder="Nazwa looku" value="${esc(l.nazwa)}"></div>
+        <div class="look-gora"><span class="numer">Look ${i + 1}</span><label class="sr" for="n${esc(l.id)}">Nazwa looku ${i + 1}</label>
+          <input type="text" id="n${esc(l.id)}" data-a="nazwa" maxlength="60" placeholder="Nazwa looku" value="${esc(l.nazwa)}"></div>
         <div class="look-srodek">
           <label class="szkic${l.szkic ? ' ma' : ''}" data-a="szkic">${l.szkic ? '<img alt="Szkic looku ' + (i + 1) + '">' : 'Stuknij, aby dodać szkic'}<input type="file" accept="image/*" aria-label="Szkic looku ${i + 1}"></label>
           <div style="display:grid;gap:var(--o-3)">
@@ -593,7 +594,7 @@
     }
     const istnieje = kolekcje.find(x => x.id === k.id);
     const nowa = {
-      id: istnieje ? noweId() : (k.id || noweId()), nazwa: String(k.nazwa || 'Kolekcja z kopii') + (istnieje ? ' (z kopii)' : ''), temat: String(k.temat || ''), sezon: String(k.sezon || ''),
+      id: noweId(), nazwa: String(k.nazwa || 'Kolekcja z kopii') + (istnieje ? ' (z kopii)' : ''), temat: String(k.temat || ''), sezon: String(k.sezon || ''),
       termin: /^\d{4}-\d{2}-\d{2}$/.test(k.termin || '') ? k.termin : '', paleta: (k.paleta || []).map(norm).filter(Boolean), utw: Date.now(), zmiana: Date.now(),
       looki: k.looki.map(l => ({ id: noweId(), nazwa: String(l.nazwa || ''), szkic: l.szkic ? (mapa[l.szkic] || null) : null, ubrania: (l.ubrania || []).map(String), tkaniny: (l.tkaniny || []).map(String),
         etap: Math.max(0, Math.min(6, parseInt(l.etap, 10) || 0)), termin: /^\d{4}-\d{2}-\d{2}$/.test(l.termin || '') ? l.termin : '', notatka: String(l.notatka || '') })),
@@ -632,6 +633,12 @@
   async function start() {
     try { db = await otworzBaze(); } catch (e) { db = null; toast('Plan nie zapisze się w tym trybie przeglądania. Wyłącz tryb prywatny.'); }
     kolekcje = (await dbAll('kolekcje').catch(() => [])) || [];
+    // rekordy z kopii albo starszej wersji: tylko poprawne pola (kolory przez norm, looki jako lista obiektów)
+    kolekcje = kolekcje.filter(k => k && typeof k === 'object' && typeof k.id === 'string').map(k => Object.assign(k, {
+      nazwa: String(k.nazwa || ''), temat: String(k.temat || ''), sezon: String(k.sezon || ''), termin: /^\d{4}-\d{2}-\d{2}$/.test(k.termin || '') ? k.termin : '',
+      paleta: (Array.isArray(k.paleta) ? k.paleta : []).map(norm).filter(Boolean),
+      looki: (Array.isArray(k.looki) ? k.looki : []).filter(l => l && typeof l === 'object').map(l => Object.assign(l, { id: /^[\w-]{1,64}$/.test(String(l.id)) ? String(l.id) : noweId(), etap: Math.max(0, Math.min(6, parseInt(l.etap, 10) || 0)) })),
+    }));
     if (!kolekcje.length) { const k = nowaKolekcja('Moja kolekcja'); k.looki.push(nowyLook()); kolekcje.push(k); await dbPut('kolekcje', k).catch(() => {}); }
     sezony(); $('lPaleta').checked = !!ust.paleta; $('lTkaniny').checked = !!ust.tkaniny;
     await zaladowaneTkaniny;

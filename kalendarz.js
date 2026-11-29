@@ -127,18 +127,20 @@
     const out = [];
     for (const k of kolekcje) {
       if (!k || !k.id) continue;
+      const czyste = (x) => String(x == null ? '' : x).replace(/[^\w.-]/g, '').slice(0, 40); // id z kopii: bez znaków, które rozbiłyby plik .ics
+      const kid = czyste(k.id);
       const nazwaK = k.nazwa || 'Kolekcja', looki = Array.isArray(k.looki) ? k.looki : [];
       const uszyte = looki.filter(l => l && l.etap === 6).length;
       looki.forEach((l, i) => {
         if (!l || !jestData(l.termin)) return;
         const etap = Math.max(0, Math.min(6, parseInt(l.etap, 10) || 0));
-        out.push({ id: 'k' + k.id + '-' + l.id, uid: 'kolekcja-' + k.id + '-look-' + l.id + '@' + DOMENA, zrodlo: 'kolekcja', typ: 'look', tylkoOdczyt: true,
+        out.push({ id: 'k' + kid + '-' + czyste(l.id), uid: 'kolekcja-' + kid + '-look-' + czyste(l.id) + '@' + DOMENA, zrodlo: 'kolekcja', typ: 'look', tylkoOdczyt: true,
           tytul: 'Look ' + (i + 1) + (l.nazwa ? ': ' + l.nazwa : ''), podpis: nazwaK + ', ' + (etap === 6 ? 'uszyty' : 'następny etap: ' + ETAPY[etap].toLowerCase()),
           data: l.termin, calyDzien: true, notatka: [l.notatka || '', 'Kolekcja: ' + nazwaK, etap === 6 ? 'Uszyty.' : 'Następny etap: ' + ETAPY[etap] + '.'].filter(Boolean).join('\n'),
           zrobione: etap === 6, przypomnienia: ['dzien', 'godziny'], href: 'kolekcja.html', seq: 0, zmiana: +k.zmiana || 0 });
       });
       if (jestData(k.termin)) {
-        out.push({ id: 'k' + k.id, uid: 'kolekcja-' + k.id + '-oddanie@' + DOMENA, zrodlo: 'kolekcja', typ: 'kolekcja', tylkoOdczyt: true,
+        out.push({ id: 'k' + kid, uid: 'kolekcja-' + kid + '-oddanie@' + DOMENA, zrodlo: 'kolekcja', typ: 'kolekcja', tylkoOdczyt: true,
           tytul: 'Oddanie kolekcji: ' + nazwaK, podpis: looki.length ? 'Uszyte looki: ' + uszyte + ' z ' + looki.length : 'Plan kolekcji',
           data: k.termin, calyDzien: true, notatka: [k.temat ? 'Temat: ' + k.temat : '', k.sezon ? 'Sezon: ' + k.sezon : '', looki.length ? 'Uszyte looki: ' + uszyte + ' z ' + looki.length + '.' : ''].filter(Boolean).join('\n'),
           zrobione: looki.length > 0 && uszyte === looki.length, przypomnienia: ['dzien', 'godziny'], href: 'kolekcja.html', seq: 0, zmiana: +k.zmiana || 0 });

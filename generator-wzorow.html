@@ -2,6 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Generator wzorów</title>
 <meta name="description" content="Wzory tkanin powtarzające się bez widocznych łączeń: paski, kratki, tartan, pepitka, grochy, serduszka. Twoje kolory, eksport PNG i SVG do Procreate i Affinity.">
@@ -504,21 +505,22 @@ const PALETY = [
 
 // ---------- stan i walidacja (stary albo zepsuty localStorage nie może wywrócić strony)
 const st = { k: keys[0], kol: {}, par: {}, skala: 200, rozmiar: 2048, widok: 'plasko', plachta: 4, mini: 0, ulub: [], palety: [] };
-const okKolory = (k, a) => !!W.P[k] && Array.isArray(a) && a.length === W.P[k].liczba && a.every(c => typeof c === 'string' && HEX.test(c));
+const jestWzor = (k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(W.P, k); // nie „constructor” z prototypu
+const okKolory = (k, a) => jestWzor(k) && Array.isArray(a) && a.length === W.P[k].liczba && a.every(c => typeof c === 'string' && HEX.test(c));
 const okPaleta = a => Array.isArray(a) && a.length >= 2 && a.length <= 3 && a.every(c => typeof c === 'string' && HEX.test(c));
 function czyscPar(k, p) {
-  if (!W.P[k] || !p || typeof p !== 'object') return null;
+  if (!jestWzor(k) || !p || typeof p !== 'object') return null;
   const out = {};
   for (const pd of W.parametry(k)) if (W.poprawna(pd, p[pd.id])) out[pd.id] = p[pd.id];
   return out;
 }
 function czyscUlub(u) {
-  if (!u || typeof u !== 'object' || !W.P[u.k]) return null;
+  if (!u || typeof u !== 'object' || !jestWzor(u.k)) return null;
   return { k: u.k, kol: okKolory(u.k, u.kol) ? u.kol.map(c => c.toLowerCase()) : W.P[u.k].kolory.slice(), par: W.pelne(u.k, czyscPar(u.k, u.par) || {}) };
 }
 function wczytajStan(o) {
   if (!o || typeof o !== 'object') return;
-  if (W.P[o.k]) st.k = o.k;
+  if (jestWzor(o.k)) st.k = o.k;
   if (o.kol && typeof o.kol === 'object') for (const k in o.kol) if (okKolory(k, o.kol[k])) st.kol[k] = o.kol[k].map(c => c.toLowerCase());
   if (o.par && typeof o.par === 'object') for (const k in o.par) { const p = czyscPar(k, o.par[k]); if (p) st.par[k] = p; }
   if (typeof o.skala === 'number' && o.skala >= 40 && o.skala <= 600) st.skala = Math.round(o.skala);
@@ -539,7 +541,7 @@ try {
 try {
   if (location.hash.length > 1) {
     const h = new URLSearchParams(location.hash.slice(1)), k = h.get('k');
-    if (W.P[k]) {
+    if (jestWzor(k)) {
       st.k = k;
       const c = (h.get('c') || '').split(',').map(x => '#' + x);
       if (okKolory(k, c)) st.kol[k] = c.map(x => x.toLowerCase());

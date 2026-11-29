@@ -167,7 +167,7 @@
     var w = {};
     var src = (p && p.wartosci) || {};
     Object.keys(src).forEach(function (k) { var n = num(src[k]); if (BY[k] && n !== null) w[k] = n; });
-    return {id: String(p.id || noweId()), nazwa: String(p.nazwa || 'Bez nazwy').slice(0, 80), uwagi: String(p.uwagi || '').slice(0, 2000),
+    return {id: /^[\w-]{1,40}$/.test(String(p.id || '')) ? String(p.id) : noweId(), nazwa: String(p.nazwa || 'Bez nazwy').slice(0, 80), uwagi: String(p.uwagi || '').slice(0, 2000),
       data: /^\d{4}-\d{2}-\d{2}$/.test(p.data || '') ? p.data : dzis(), zmieniono: +p.zmieniono || Date.now(), wartosci: w};
   }
 
