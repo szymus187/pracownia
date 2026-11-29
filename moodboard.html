@@ -256,8 +256,8 @@ header.pasek details.tablice{position:static;flex:none}
             <div id="paletaWynik" class="ukryj">
               <div class="paleta" id="paleta"></div>
               <div class="przyciski">
-                <button class="btn alt mala" type="button" id="paletaSw" data-wyslij>Wyślij paletę</button>
-                <button class="btn alt mala" type="button" id="paletaAse" data-wyslij>Wyślij paletę ASE</button>
+                <button class="btn alt mala" type="button" id="paletaSw" data-wyslij>Wyślij paletę do Procreate</button>
+                <button class="btn alt mala" type="button" id="paletaAse" data-wyslij>Wyślij paletę do Affinity</button>
                 <button class="btn alt mala" type="button" id="paletaNaTablice">Dodaj próbki na tablicę</button>
                 <button class="btn cichy mala" type="button" id="paletaDoKolekcji">Przenieś do Planu kolekcji</button>
                 <a class="btn cichy mala ukryj" id="paletaKolekcjaLink" href="kolekcja.html">Otwórz Plan kolekcji</a>
@@ -1068,14 +1068,14 @@ header.pasek details.tablice{position:static;flex:none}
     paleta.forEach((k, i) => T.el.push({ id: noweId(), typ: 'kolor', hex: k.hex, nazwa: nazwaKoloru(k.hex), x: start + i * (w + gap), y: H - w * 0.65 - 30, w, h: w * 1.3, rot: 0 }));
     zazn = null; zatwierdz(); rysujPanel(); rysuj(); toast('Dodano próbki na tablicę');
   };
-  // paleta z tablicy do Procreate (.swatches) i do Affinity i Procreate (.ase, z nazwami kolorów)
+  // paleta z tablicy do Procreate (.swatches) i i do Affinity (.ase, z nazwami kolorów; Procreate .ase nie importuje)
   function wyslijPalete(ase) {
     if (!paleta.length) { toast('Najpierw wyciągnij paletę z tablicy.'); return; }
     const hexy = paleta.map(k => k.hex), nazwa = T.nazwa || 'Moodboard';
     const blob = ase ? Swatches.aseBlob(hexy.map(hex => ({ hex, nazwa: hex + ' ' + nazwaKoloru(hex) }))) : Swatches.swatchesBlob(nazwa, hexy);
     const uwaga = ase ? '' : Swatches.uwagaLimitu(hexy);
     Aplikacje.wyslijPlik(blob, slug(nazwa) + '-paleta.' + (ase ? 'ase' : 'swatches'), { punkty: false, wznow: 'moodboard.html#otworz=' + encodeURIComponent(T.id) })
-      .then(w => { const t = Aplikacje.komunikat(w, ase ? 'paletę ASE' : 'paletę do Procreate'); if (t) toast(uwaga || t); });
+      .then(w => { const t = Aplikacje.komunikat(w, ase ? 'paletę do Affinity' : 'paletę do Procreate'); if (t) toast(uwaga || t); });
   }
   $('paletaSw').onclick = () => wyslijPalete(false);
   $('paletaAse').onclick = () => wyslijPalete(true);

@@ -160,14 +160,14 @@ header.pasek .tabs button{min-height:var(--dotyk)}
     <details class="menu">
       <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
       <div class="menu-lista">
-        <button type="button" id="doAse" data-wyslij data-dla="harmonie">Wyślij paletę ASE</button>
+        <button type="button" id="doAse" data-wyslij data-dla="harmonie">Wyślij paletę do Affinity</button>
         <button type="button" id="doPng" data-wyslij data-dla="harmonie" disabled>Wyślij kartę PNG</button>
-        <button type="button" id="palAse" data-wyslij data-dla="ze-zdjecia" disabled hidden>Wyślij paletę ASE</button>
+        <button type="button" id="palAse" data-wyslij data-dla="ze-zdjecia" disabled hidden>Wyślij paletę do Affinity</button>
         <button type="button" id="palPng" data-wyslij data-dla="ze-zdjecia" disabled hidden>Wyślij planszę PNG</button>
         <button type="button" data-otworz="procreate">Otwórz Procreate</button>
         <button type="button" data-otworz="designer">Otwórz Affinity Designer</button>
-        <p data-dla="harmonie">Wysyłasz kolory bieżącej harmonii. W oknie wybierz aplikację albo Zachowaj w Plikach. Plik ASE wczytasz w Affinity: panel Swatches, polecenie Import Palette…</p>
-        <p data-dla="ze-zdjecia" hidden>Wysyłasz kolory ze zdjęcia. W oknie wybierz aplikację albo Zachowaj w Plikach. Plik ASE wczytasz w Affinity: panel Swatches, polecenie Import Palette…</p>
+        <p data-dla="harmonie">Wysyłasz kolory bieżącej harmonii. W oknie wybierz aplikację albo Zachowaj w Plikach. Plik .ase wczytasz tylko w Affinity (Procreate go nie przyjmie, tam wyślij paletę do Procreate): panel Swatches, polecenie Import Palette…</p>
+        <p data-dla="ze-zdjecia" hidden>Wysyłasz kolory ze zdjęcia. W oknie wybierz aplikację albo Zachowaj w Plikach. Plik .ase wczytasz tylko w Affinity (Procreate go nie przyjmie, tam wyślij paletę do Procreate): panel Swatches, polecenie Import Palette…</p>
       </div>
     </details>
   </div>
@@ -728,7 +728,7 @@ function przygotujKarte(){
   }, 300);
 }
 $('doProcreate').onclick = () => { const n = nazwaWpisana(); wyslij(plikSwatches(n, biezacaPaleta()), slug(n) + '.swatches', 'paletę do Procreate', null, Swatches.uwagaLimitu(biezacaPaleta())); };
-$('doAse').onclick = () => { const n = nazwaWpisana(); wyslij(plikAse(biezacaPaleta()), slug(n) + '.ase', 'paletę ASE'); };
+$('doAse').onclick = () => { const n = nazwaWpisana(); wyslij(plikAse(biezacaPaleta()), slug(n) + '.ase', 'paletę do Affinity'); };
 $('doPng').onclick = () => { if (karta) wyslij(karta.blob, karta.nazwa, 'kartę PNG'); };
 document.querySelectorAll('[data-otworz]').forEach(b => b.addEventListener('click', () => Aplikacje.otworz(b.dataset.otworz)));
 $('nazwaPalety').addEventListener('input', przygotujKarte);

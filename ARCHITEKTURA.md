@@ -320,11 +320,11 @@ Kto używa: `pomiary.html`, `formy.html` i `formy-fs.js` (przez `globalThis`), `
 
 ### 4.4 `swatches.js` — `window.Swatches` (palety do Procreate i Affinity)
 
-Kto używa: `kolory.html`, `kolekcja.html`, `moodboard.html` (przyciski „Wyślij paletę” i „Wyślij paletę ASE”), `narzedzia.html` (`narzedzia-paleta.js`), `teczka.html` (tylko `crc32`).
+Kto używa: `kolory.html`, `kolekcja.html`, `moodboard.html` (przyciski „Wyślij paletę do Procreate” i „Wyślij paletę do Affinity”), `narzedzia.html` (`narzedzia-paleta.js`), `teczka.html` (tylko `crc32`).
 
 - `swatchesBlob(nazwa, hexy) → Blob` (`application/zip`): ZIP z jednym `Swatches.json`, **dokładnie 30 pól** (nadmiar ucięty, brak dopełniony `null`), HSB 0–1. Format sprawdzony importem w Procreate. Procreate nie czyta nazw kolorów.
-- `aseBlob([{hex, nazwa}]) → Blob`: ASE 1.0 (Affinity, Adobe), RGB, bez grup.
-- `uwagaLimitu(hexy) → string`: `„Paleta ma N kolorów, Procreate przyjmie 30. Wszystkie są w pliku ASE.”` albo `''`, gdy kolorów jest najwyżej 30. `swatchesBlob` nadal tnie do 30 po cichu, więc strona dopisuje ten tekst do toastu po wysyłce `.swatches` (kolory, kolekcja, moodboard, narzędzia). `generator-wzorow.html` ma własne `.slice(0, 30)` bez ostrzeżenia.
+- `aseBlob([{hex, nazwa}]) → Blob`: ASE 1.0 (Affinity, Adobe), RGB, bez grup. **Procreate .ase nie importuje** (sprawdzone na iPadzie 5.4.15: „Nowa z pliku” ma .ase wyszarzone), więc ASE jest tylko dla Affinity.
+- `uwagaLimitu(hexy) → string`: `„Paleta ma N kolorów, Procreate przyjmie pierwsze 30. Wszystkie są w palecie do Affinity.”` albo `''`, gdy kolorów jest najwyżej 30. `swatchesBlob` nadal tnie do 30 po cichu, więc strona dopisuje ten tekst do toastu po wysyłce `.swatches` (kolory, kolekcja, moodboard, narzędzia). `generator-wzorow.html` ma własne `.slice(0, 30)` bez ostrzeżenia.
 - `zipStore([{nazwa, dane:Uint8Array}]) → Uint8Array`: ZIP STORE, stała data DOS (plik powtarzalny), flaga UTF-8 dla nazw spoza ASCII.
 - `swatchesBajty`, `swatchesJson`, `aseBajty`, `crc32(Uint8Array)`, `hexNaRgb`, `hexNaHsb`, `SLOTY = 30`.
 
