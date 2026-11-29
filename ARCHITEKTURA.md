@@ -34,9 +34,9 @@ Wygląd opisuje `DESIGN.md`, zasady pracy w repozytorium `CLAUDE.md`.
 | Rodzaj | Pliki |
 |---|---|
 | Strona startowa | `index.html` |
-| Strony narzędzi (29) | `generator-sylwetki`, `generator-wzorow`, `rysunek-techniczny`, `formy`, `pakiet`, `teczka`, `moodboard`, `kolekcja`, `kalendarz`, `portfolio`, `narzedzia`, `kolory`, `pomiary`, `wykroje-a4`, `uklad`, `przeliczniki`, `tkaniny`, `szwy`, `wycena`, `ilustracja`, `skan`, `plan-30-dni`, `wyzwanie`, `inspiracje`, `slownik`, `gry`, `marka`, `kopia`, `instalacja` (`.html`) |
+| Strony (31) | `generator-sylwetki`, `generator-wzorow`, `rysunek-techniczny`, `formy`, `pakiet`, `teczka`, `moodboard`, `kolekcja`, `kalendarz`, `portfolio`, `narzedzia` (od Zamknięcia tylko przekierowanie), `kolory`, `pomiary`, `wykroje-a4`, `uklad`, `przeliczniki`, `tkaniny`, `szwy`, `wycena`, `ilustracja`, `skan`, `plan-30-dni`, `wyzwanie`, `inspiracje`, `slownik`, `gry`, `marka`, `kopia`, `instalacja`, `nowosci`, `diagnostyka` (`.html`) |
 | Moduły wspólne | `aplikacje.js`, `arkusz.js`, `postepy.js`, `pomiary-store.js`, `swatches.js`, `psd.js`, `wklej.js`, `kopia.js`, `pakiet.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `inspiracje-dnia.js`, `kalendarz.js` |
-| Moduły jednej strony | `formy-fs.js` (Formy, Układ), `uklad.js`, `przeliczniki-dane.js`, `narzedzia-*.js` (6), `skan.js` (też Web Worker), `rysunek-techniczny-czesci.js`, `ilustracja-rysunki.js` (plik generowany, patrz 4.17) |
+| Moduły jednej strony | `ostatnie.js` (tylko start, 4.16a), `nowosci.js`, `diagnostyka.js`, `formy-fs.js` (Formy, Układ), `uklad.js`, `przeliczniki-dane.js`, `narzedzia-*.js` (6, goście u gospodarzy), `skan.js` (też Web Worker), `rysunek-techniczny-czesci.js`, `ilustracja-rysunki.js` (plik generowany, patrz 4.17) |
 | Dane | `inspiracje.json`, `tkaniny.json`, `szwy.json`, `pakiet/pakiet.json` |
 | Styl i PWA | `pracownia.css`, `manifest.webmanifest`, `sw.js`, `ikony/`, `fonty/`, `tekstury/` (10 próbek tkanin), `instalacja/` (9 zrzutów do instrukcji) |
 | Poza aplikacją | `formy-fs-demo.html` (nieśledzona strona testowa FreeSewing, `noindex`, nic do niej nie linkuje), `docs/` (obrazy do README), `dev/` (skrypty kontrolne) |
@@ -47,7 +47,7 @@ Wygląd opisuje `DESIGN.md`, zasady pracy w repozytorium `CLAUDE.md`.
 
 **To jest jedyne źródło prawdy o tym, co Pracownia zapisuje.** Nowy klucz albo nowa baza: dopisz wiersz tutaj w tym samym commicie.
 
-Zasada nazw: klucze localStorage i bazy IndexedDB zaczynają się od `pracownia-`. Wtedy Kopia zapasowa obejmie je sama (rozdział 4.7). Starsze narzędzia mają inne przedrostki i są dopisane do `PRZEDROSTKI` w `kopia.js`: `nzp.`, `przeliczniki-`, `generator-sylwetki-`, `rysunek-techniczny-`, `wzory-` oraz dokładny klucz `wzory`. sessionStorage nie jest używany nigdzie.
+Zasada nazw: klucze localStorage i bazy IndexedDB zaczynają się od `pracownia-`. Wtedy Kopia zapasowa obejmie je sama (rozdział 4.7). Starsze narzędzia mają inne przedrostki i są dopisane do `PRZEDROSTKI` w `kopia.js`: `nzp.`, `przeliczniki-`, `generator-sylwetki-`, `rysunek-techniczny-`, `wzory-` oraz dokładny klucz `wzory`. sessionStorage używa tylko ekran startowy (`pracownia-start-przewin`, poza kopią).
 
 ### 2.1 localStorage
 
@@ -56,32 +56,34 @@ Kolumna „Kopia” podaje nazwę, pod którą klucz pokazuje się na stronie Ko
 | Klucz | Pisze | Czyta też | Kształt wartości | Kopia |
 |---|---|---|---|---|
 | `pracownia-pomiary` | `pomiary-store.js` (strona `pomiary.html`) | `formy.html`, `formy-fs.js`, `uklad.js`, `generator-sylwetki.html` (wszyscy przez `PomiaryStore`) | `{v:1, aktywny:id\|null, profile:[{id:'p…', nazwa≤80, uwagi≤2000, data:'RRRR-MM-DD', zmieniono:ms, wartosci:{<klucz FreeSewing>: cm}}]}`. `shoulderSlope` w stopniach. 33 pola (`PomiaryStore.FIELDS`) | Wymiary |
-| `pracownia-formy` | `formy.html` (zakładka Spódnica) | — | `{ot, ob, dl, wb, lt, lb}` w cm (talia, biodra, długość, wysokość bioder, luzy) | Formy |
-| `pracownia-formy-fs` | `formy.html` (moduł, zakładka Wzory) | `uklad.js` (`stanForm`, nasłuch `storage`) | `{id:'penelope'\|'sandy'\|'bella'\|'waralee'\|'breanna', zrodlo:'profil'\|'przyklad', zapas:0\|1\|1.5, opcje:{[id]:{[opcja]:liczba(procent jako 10)\|bool\|string}}, reczne:{profil:{k:cm}, przyklad:{k:cm}}}` | Formy |
-| `pracownia-zuzycie` | `formy.html` („Przenieś do wyceny” w zakładce Wzory po „Policz materiał” albo w kalkulatorze prostokątów) **i** `uklad.js` („Przenieś do wyceny”); wszyscy przez ten sam kształt, tylko po dotknięciu, nigdy samym otwarciem | `wycena.html` (przycisk „Wstaw zużycie z … (m, wiek)”, odświeżany po `storage` i `pageshow`) | `{m: metry (w górę do 0,1), opis, belka: cm, kiedy: ms, zrodlo: 'formy'\|'uklad'\|'formy-prostokaty', kompletne: true}`. Wynik z elementem poza tkaniną albo nachodzącymi nie jest zapisywany. Stare zapisy bez `zrodlo` Wycena opisuje jako „z Form” | Zużycie tkaniny |
+| `pracownia-formy` | `formy.html` (Spódnica prosta) | — | `{ot, ob, dl, wb, lt, lb}` w cm (talia, biodra, długość, wysokość bioder, luzy) | Formy |
+| `pracownia-formy-fs` | `formy.html` (moduł, lista form) | `uklad.js` (`stanForm`, nasłuch `storage`) | `{id:'penelope'\|'sandy'\|'bella'\|'waralee'\|'breanna', zrodlo:'profil'\|'przyklad', zapas:0\|1\|1.5, opcje:{[id]:{[opcja]:liczba(procent jako 10)\|bool\|string}}, reczne:{profil:{k:cm}, przyklad:{k:cm}}}` | Formy |
+| `pracownia-zuzycie` | `formy.html` („Przenieś do wyceny” po „Policz materiał”; przy Spódnicy prostej ze `zrodlo:'formy-prostokaty'`) **i** `uklad.js` („Przenieś do wyceny”); wszyscy przez ten sam kształt, tylko po dotknięciu, nigdy samym otwarciem | `wycena.html` (przycisk „Wstaw zużycie z … (m, wiek)”, odświeżany po `storage` i `pageshow`) | `{m: metry (w górę do 0,1), opis, belka: cm, kiedy: ms, zrodlo: 'formy'\|'uklad'\|'formy-prostokaty', kompletne: true}`. Wynik z elementem poza tkaniną albo nachodzącymi nie jest zapisywany. Stare zapisy bez `zrodlo` Wycena opisuje jako „z Form” | Układ na tkaninie |
 | `pracownia-uklad` | `uklad.js` | — | `{v:1, wzor, szer:140\|150, szerInna, inna, warstwa:'zlozona'\|'pojedyncza', kierunek, obrot90, raport, brzeg, zapas, prost:[{n,w,l,q,f}], wyl:[id], widok, przyciagaj, uklad:{podpis, poz:[{k, rot, flip, x, y, poza?}]}\|null}` (cm, pozycje w mm) | Układ na tkaninie |
 | `pracownia-wycena` | `wycena.html` | — | `{v:1, aktywny, modele:[{id, nazwa, uwagi, materialy:[{n,cena,zuz}], dodatki:[{n,il,j,cena}], robocizna:[{n,h}], stawka, ks, metoda:'marza'\|'narzut'\|'mnoznik', zysk, vat:'23'\|'zw', mnDet, zmieniono}]}`. Liczby bywają **tekstem z pola** (`'1,6'`): czytaj przez `num()` | Wycena modelu |
-| `generator-sylwetki-v1` | `generator-sylwetki.html` | — | `{view, grid, gridExport, heads:8–10, shoulders, waist, hips, legs, stroke, zestaw:'1'\|'3'\|'5'\|'3w', flip, trace, white, mode:'suwaki'\|'wymiary'}` | Generator sylwetki |
-| `generator-sylwetki-ulubione-v1` | jw. | — | `[{name≤24, heads, shoulders, waist, hips, legs, stroke}]`, ≤12 | Generator sylwetki |
-| `generator-sylwetki-wymiary-v1` | jw. | — | `{height?, shoulderToShoulder?, chest?, waist?, seat?, waistToFloor?}` w **mm** (kopia z profilu, przeliczona ×10) | Generator sylwetki |
-| `wzory-v2` | `generator-wzorow.html` | — | `{k, kol:{[k]:[hex]}, par:{[k]:{…}}, skala, rozmiar:1024\|2048\|4096, widok, plachta, mini, ulub:[{k,kol,par}]≤24, palety:[[hex]]≤12}` | Generator wzorów |
-| `wzory` | (stary format) | `generator-wzorow.html` czyta raz i usuwa | migracja do `wzory-v2` | Generator wzorów |
+| `generator-sylwetki-v1` | `generator-sylwetki.html` | — | `{view, grid, gridExport, heads:8–10, shoulders, waist, hips, legs, stroke, zestaw:'1'\|'3'\|'5'\|'3w', flip, trace, white, mode:'suwaki'\|'wymiary'}` | Sylwetka |
+| `generator-sylwetki-ulubione-v1` | jw. | — | `[{name≤24, heads, shoulders, waist, hips, legs, stroke}]`, ≤12 | Sylwetka |
+| `generator-sylwetki-wymiary-v1` | jw. | — | `{height?, shoulderToShoulder?, chest?, waist?, seat?, waistToFloor?}` w **mm** (kopia z profilu, przeliczona ×10) | Sylwetka |
+| `wzory-v2` | `generator-wzorow.html` | — | `{k, kol:{[k]:[hex]}, par:{[k]:{…}}, skala, rozmiar:1024\|2048\|4096, widok, plachta, mini, ulub:[{k,kol,par}]≤24, palety:[[hex]]≤12}` | Wzory |
+| `wzory` | (stary format) | `generator-wzorow.html` czyta raz i usuwa | migracja do `wzory-v2` | Wzory |
 | `rysunek-techniczny-v1` | `rysunek-techniczny.html` | — | `{opcje:{baza, kroj, dol, nogawka, dlugosc, dekolt, rekawDl, rekawRodzaj, mankiet, kieszenie:[], zapiecie, miejsce, guziki, detale:[]}, widok, warstwy:{…:bool}, karta:{model, kolekcja, rozmiar, tkanina, autor}, projekty:[{nazwa, data, opcje, karta}]≤40}` | Rysunek techniczny |
-| `nzp.tab` | `narzedzia-wspolne.js` | — | `'wzor'\|'paleta'\|'kalk'\|'rozm'\|'kol'` (JSON) | Narzędzia projektantki |
-| `nzp.wz`, `nzp.wzKafel` | `narzedzia-wzor.js` | — | `{mode, cm, angle, mirror, grid, bg}`; `{du: dataURL PNG ≤512 px, nazwa}\|null` | jw. |
-| `nzp.pal`, `nzp.palName` | `narzedzia-paleta.js` | — | `{mode:'ct'\|'km', sort, motyw, wlasny, k}`; string | jw. |
-| `nzp.kalk`, `nzp.kalkWarstwy` | `narzedzia-kalk.js` | — | `{wMm, hMm, unit, dpi, orient, preset}`; string | jw. |
-| `nzp.szRows`, `nzp.szList`, `nzp.szBase`, `nzp.szUnit`, `nzp.szName`, `nzp.szPrzyklad`, `nzp.szHalf`, `nzp.szOver` | `narzedzia-rozm.js` | — | wiersze `[{n,v,dn,up}]` (tekst z przecinkiem), ustawienia, nadpisane komórki `{"w:k":tekst}` | jw. |
-| `nzp.kol` | `narzedzia-kol.js` | — | `{title, author, season, motyw, wlasny, format:'a3'\|'a4'\|'169', podpisy:{"nazwa\|rozmiar":{name,mat,col}}}` | jw. |
+| `nzp.tab` | (dawne `narzedzia.html`; od Zamknięcia nikt nie pisze) | — | `'wzor'\|'paleta'\|'kalk'\|'rozm'\|'kol'` (JSON), ignorowany | Pracownia |
+| `nzp.wz`, `nzp.wzKafel` | `narzedzia-wzor.js` (gość we Wzorach, „Własny kafelek”) | — | `{mode, cm, angle, mirror, grid, bg}`; `{du: dataURL PNG ≤512 px, nazwa}\|null` | Wzory |
+| `nzp.pal`, `nzp.palName` | `narzedzia-paleta.js` (gość w Kolorach, „Ze zdjęcia”) | — | `{mode:'ct'\|'km', sort, motyw, wlasny, k}`; string | Kolory |
+| `nzp.kalk`, `nzp.kalkWarstwy` | `narzedzia-kalk.js` (gość w Przelicznikach, „Płótno i dpi”) | — | `{wMm, hMm, unit, dpi, orient, preset}`; string | Przeliczniki |
+| `nzp.szRows`, `nzp.szList`, `nzp.szBase`, `nzp.szUnit`, `nzp.szName`, `nzp.szPrzyklad`, `nzp.szHalf`, `nzp.szOver` | `narzedzia-rozm.js` (gość w Wymiarach, „Tabela rozmiarów”) | — | wiersze `[{n,v,dn,up}]` (tekst z przecinkiem), ustawienia, nadpisane komórki `{"w:k":tekst}` | Wymiary |
+| `nzp.kol` | `narzedzia-kol.js` (gość w Planie kolekcji, lineup „Z samych rysunków”) | — | `{title, author, season, motyw, wlasny, format:'a3'\|'a4'\|'169', podpisy:{"nazwa\|rozmiar":{name,mat,col}}}` | Plan kolekcji |
 | `przeliczniki-tab`, `-ulamek`, `-tabela`, `-rz`, `-but`, `-butSys`, `-igla`, `-zamek` | `przeliczniki.html` | — | **zwykły tekst**, nie JSON (`'dlugosc'`, `'16'`, `'eu:38'`…) | Przeliczniki |
 | `pracownia-moodboard-biezaca` | `moodboard.html` | — | id tablicy (string w JSON) | Moodboard |
 | `pracownia-moodboard-ust` | `moodboard.html` | — | `{jakosc:'druk'\|'ekran', oryginaly, format:'a3'\|'a4'\|'ig'\|'ipad'}` | Moodboard |
 | `pracownia-kolekcja-biezaca` | `kolekcja.html` | `portfolio.html` (wstępny wybór) | id kolekcji (string w JSON) | Plan kolekcji |
-| `pracownia-kolekcja-ust` | `kolekcja.html` | — | `{paleta, tkaniny, zakladka}` | Plan kolekcji |
+| `pracownia-kolekcja-ust` | `kolekcja.html` | — | `{paleta, tkaniny, zakladka, lineup:'looki'\|'rysunki'}` | Plan kolekcji |
 | `pracownia-kolekcja-paleta-z-tablicy` | `moodboard.html` | `kolekcja.html` czyta i **usuwa** | `{kolory:[hex], z: nazwa tablicy, data:'RRRR-MM-DD'}` | Plan kolekcji |
-| `pracownia-kolory-palety` | `kolory.html` | `kolekcja.html` | `[{nazwa, baza, harm, kolory:[hex], data}]` | Harmonie kolorów |
-| `pracownia-kolory-stan` | `kolory.html` | — | `{baza, harm, paleta, dol, role, skora, tlo, tekst}` | Harmonie kolorów |
+| `pracownia-kolory-palety` | `kolory.html` (Harmonie i „Ze zdjęcia”: `harm:'zdjecie'`) | `kolekcja.html`, `ostatnie.js` | `[{nazwa, baza, harm, kolory:[hex], data}]` | Kolory |
+| `pracownia-kolory-stan` | `kolory.html` | — | `{baza, harm, paleta, dol, role, skora, tlo, tekst}` | Kolory |
 | `pracownia-portfolio-biezace`, `pracownia-portfolio-ust` | `portfolio.html` | — | id (JSON); `{zakladka, filtr}` | Portfolio |
+| `pracownia-start` | `index.html` („Ułóż spis”) | — | `{v:1, przypiete:[id strony bez .html]}`, najwyżej 4; brak klucza = Sylwetka, Wzory, Rysunek techniczny, Formy | Ekran startowy |
+| sessionStorage `pracownia-start-przewin` | `index.html` (`pagehide`) | `index.html` po powrocie z innej strony Pracowni | `scrollY` jako tekst | **poza kopią** (sessionStorage) |
 | `pracownia-wstepy` | `arkusz.js` (każda strona narzędzia) | — | `{<id notki = nazwa pliku strony bez .html>: ms}`: notki pierwszego uruchomienia schowane przyciskiem „Rozumiem”; brak id = notka widoczna | Pracownia |
 | `pracownia-teczka-widok` | `teczka.html` | — | **zwykły tekst** `'os'\|'siatka'` | Teczka |
 | `pracownia-kalendarz` | `kalendarz.js` | `index.html` (przez `Kalendarz.najblizsze`) | `{wersja:1, wpisy:[{id, typ:'zajecia'\|'oddanie'\|'przeglad'\|'egzamin'\|'zakupy'\|'inne', tytul, data, calyDzien, od, do, miejsce, notatka, coTydzien, doDnia, przypomnienia:['dzien','godziny'], zrobione, seq, utw, zmiana}]}` | Kalendarz |
@@ -93,9 +95,9 @@ Kolumna „Kopia” podaje nazwę, pod którą klucz pokazuje się na stronie Ko
 | `pracownia-slownik-umiem` | `slownik.html` | `postepy.js` | `[indeks w tablicy S]` (**indeksy**, nie słowa) | Słownik mody |
 | `pracownia-gry` | `gry.html` | — | `{dzwiek, rekordy:{[gra]:{data, punkty}}, najlepsze:{[gra]:n}, opcje:{[gra]:{para?, tryb?, trudnosc?}}}` | Gry |
 | `pracownia-postepy` | `postepy.js` | `index.html`, `gry.html` (przez `Postepy`) | `{v:1, punkty, dni:{'RRRR-MM-DD':pkt}, liczniki:{zrodlo:n}, wpisy:[{t,d,zrodlo,punkty,opis}]≤300, odznaki:{id:ms}, zew:{plan30,slownik,wyzwania,ilustracja}, najdluzsza}` | Postępy |
-| `pracownia-marka` | `marka.html` | — | `{nazwa, haslo, kroj, k1, k2, od}` | Metki i hangtagi |
+| `pracownia-marka` | `marka.html` | `ostatnie.js` (nazwa na starcie) | `{nazwa, haslo, kroj, k1, k2, od}` | Metki |
 | `pracownia-skan-v1` | `skan.html` | — | `{format, orient, szer, wys, tryb, sila, grubosc, drobinki, kolor}` | Skan szkicu |
-| `pracownia-pakiet` | `pakiet.js` | `index.html` (przez `Pakiet`) | `{pobrane:{id:wersja}, kiedy:{id:ms}, znane:[id], manifest:[…cała lista z pakiet.json…], manifestKiedy}` | Pakiet (stan urządzenia: przy przywracaniu zostaje z iPada) |
+| `pracownia-pakiet` | `pakiet.js` | `index.html` (przez `Pakiet.podsumowanie`) | `{pobrane:{id:wersja}, kiedy:{id:ms}, znane:[id], manifest:[…cała lista z pakiet.json…], manifestKiedy}` | Pakiet na iPada (stan urządzenia: przy przywracaniu zostaje z iPada) |
 | `<klucz>-uszkodzone` | `stan.js` (`Stan.czytaj`) | — | surowy tekst zapisu, którego narzędzie nie umiało odczytać (jedna kopia na klucz) | jak narzędzie klucza |
 | `pracownia-kopia-ostatnia` | `kopia.js` | `index.html` (przez `Kopia`) | `{kiedy, rozmiar, nazwa, bezOryginalow}` | **celowo poza kopią** |
 | `pracownia-kopia-pierwsze` | `kopia.js` | — | ms jako tekst (pierwsze wywołanie przypomnienia) | **celowo poza kopią** |
@@ -106,13 +108,13 @@ Wszystkie bazy mają wersję 1 i `keyPath: 'id'`. **Dane binarne zawsze jako `Ar
 
 | Baza / magazyn | Indeksy | Rekord | Pisze | Czyta też |
 |---|---|---|---|---|
-| `pracownia-teczka` / `wpisy` | `kiedy` | `{id:'<base36 czasu>-<6 znaków>', kiedy, narzedzie, narzedzieNazwa, strona, nazwa, typ, rozmiar, oryginal, zaDuzy, mBuf:ArrayBuffer\|null, mTyp, mW, mH, mRozmiar, tagi:[], notatka, opis, wznow, zdjetyOryginal?:ms, bezMiniatury?:true}` | `aplikacje.js` (każda strona przy wysyłce), `teczka.html` (zmiany, `bezMiniatury`), `kopia.js` (`zdjetyOryginal` przy przywracaniu bez oryginałów) | `index.html` (`liczba()`) |
+| `pracownia-teczka` / `wpisy` | `kiedy` | `{id:'<base36 czasu>-<6 znaków>', kiedy, narzedzie, narzedzieNazwa, strona, nazwa, typ, rozmiar, oryginal, zaDuzy, mBuf:ArrayBuffer\|null, mTyp, mW, mH, mRozmiar, tagi:[], notatka, opis, wznow, zdjetyOryginal?:ms, bezMiniatury?:true}` | `aplikacje.js` (każda strona przy wysyłce), `teczka.html` (zmiany, `bezMiniatury`), `kopia.js` (`zdjetyOryginal` przy przywracaniu bez oryginałów) | `index.html` (`liczba()`), `ostatnie.js` (`lista()`, „Wróć do pracy”) |
 | `pracownia-teczka` / `pliki` | — | `{id, buf:ArrayBuffer, typ}` (oryginał ≤25 MB) | jw. | jw. |
-| `pracownia-moodboard` / `tablice` | — | `{id, nazwa, szablon:'a3'\|'a4'\|'ig'\|'ipad', tlo, el:[…], zmiana, utw, miniatura: dataURL JPEG 280 px}`. Element: `obraz {img, x, y, w, h, rot, ramka}`, `tekst {tekst, kroj, wyr, rozmiar, kolor}`, `kolor {hex, nazwa}`, `tkanina {tekstura, kolor, podpis}`, `szpilka {hex}`; współrzędne w szerokości logicznej 1200 | `moodboard.html` | — |
+| `pracownia-moodboard` / `tablice` | — | `{id, nazwa, szablon:'a3'\|'a4'\|'ig'\|'ipad', tlo, el:[…], zmiana, utw, miniatura: dataURL JPEG 280 px}`. Element: `obraz {img, x, y, w, h, rot, ramka}`, `tekst {tekst, kroj, wyr, rozmiar, kolor}`, `kolor {hex, nazwa}`, `tkanina {tekstura, kolor, podpis}`, `szpilka {hex}`; współrzędne w szerokości logicznej 1200 | `moodboard.html` | `ostatnie.js` (tylko odczyt) |
 | `pracownia-moodboard` / `obrazy` | — | `{id, buf (bok ≤2400 px), typ, w, h, org?:ArrayBuffer, orgTyp?}` | jw. | — |
-| `pracownia-kolekcja` / `kolekcje` | — | `{id, nazwa, temat, sezon, termin, paleta:[hex]≤16, looki:[{id, nazwa, szkic:idObrazu\|null, ubrania:[], tkaniny:[nazwa PL z tkaniny.json], etap:0–6, termin, notatka}], utw, zmiana}`. `etap === 6` = uszyte | `kolekcja.html` | `portfolio.html`, `kalendarz.js` (otwarcie **bez wersji**, tylko odczyt, upgrade przerywany) |
+| `pracownia-kolekcja` / `kolekcje` | — | `{id, nazwa, temat, sezon, termin, paleta:[hex]≤16, looki:[{id, nazwa, szkic:idObrazu\|null, ubrania:[], tkaniny:[nazwa PL z tkaniny.json], etap:0–6, termin, notatka}], utw, zmiana}`. `etap === 6` = uszyte | `kolekcja.html` | `portfolio.html`, `kalendarz.js`, `marka.html` (paleta bieżącej kolekcji), `ostatnie.js` (otwarcie **bez wersji**, tylko odczyt, upgrade przerywany) |
 | `pracownia-kolekcja` / `obrazy` | — | `{id, buf (≤2400 px), typ, w, h}` | jw. | `portfolio.html` (kopiuje szkice do siebie) |
-| `pracownia-portfolio` / `portfolia` | — | `{id, nazwa, format:'a4'\|'a3', motyw:'arkusz'\|'galeria'\|'noc', pominPuste, autor:{imie, tytul, rok, podtytul, omnie, umiejetnosci, kontakt}, projekty:[{id, z:idKolekcji\|null, tytul, sezon, koncepcja, paleta}], strony:[{id, typ, projekt, tytul, opis, pomin, sloty:[{obraz, fit, fx, fy, zoom, podpis}]}], utw, zmiana}` | `portfolio.html` | — |
+| `pracownia-portfolio` / `portfolia` | — | `{id, nazwa, format:'a4'\|'a3', motyw:'arkusz'\|'galeria'\|'noc', pominPuste, autor:{imie, tytul, rok, podtytul, omnie, umiejetnosci, kontakt}, projekty:[{id, z:idKolekcji\|null, tytul, sezon, koncepcja, paleta}], strony:[{id, typ, projekt, tytul, opis, pomin, sloty:[{obraz, fit, fx, fy, zoom, podpis}]}], utw, zmiana}` | `portfolio.html` | `ostatnie.js` (tylko odczyt) |
 | `pracownia-portfolio` / `obrazy` | — | `{id, buf (≤3200 px), typ}` | jw. | — |
 | `pracownia-portfolio` / `miniatury` | — | `{id, portfolio, projekt, nazwa, typ, w, h, buf (≤640 px), mtyp, dodano}` | jw. | — |
 
@@ -120,7 +122,7 @@ Wszystkie bazy mają wersję 1 i `keyPath: 'id'`. **Dane binarne zawsze jako `Ar
 
 | Nazwa | Rodzaj | Co | Kto |
 |---|---|---|---|
-| `pracownia-v20` (`WERSJA`) | Cache | pliki aplikacji z `PLIKI` + to, co dopisze się w działaniu | `sw.js` |
+| `pracownia-vNN` (`WERSJA`, dziś `pracownia-v30`) | Cache | pliki aplikacji z `PLIKI` + to, co dopisze się w działaniu | `sw.js` |
 | `pracownia-inspiracje-obrazy` | Cache, bez wersji | obrazy `inspiracje/**/*.jpg`, limit 450 wpisów | `sw.js` |
 | `pracownia-pakiet` | Cache, bez wersji | `pakiet/pakiet.json` (klucz bez `?t=`) i pliki `pakiet/**?v=N`, jedna wersja na ścieżkę, ≤25 MB | `sw.js`. Ta sama nazwa co klucz localStorage `pracownia-pakiet`, ale to inny magazyn |
 | `BroadcastChannel('pracownia-teczka')` | kanał | `{nowy:id}`, `{zmiana:id}`, `{usunieto:id}`, `{przycieto:n}`, `{przywrocono:true}` | wysyła `aplikacje.js` i `kopia.js`, słucha `teczka.html` |
@@ -135,12 +137,23 @@ Kopia zapasowa nie obejmuje Cache Storage (to pliki aplikacji, nie praca).
 |---|---|---|
 | `generator-wzorow.html#k=<wzór>&c=<hex,hex>&p=<JSON>` | sam generator (`wznow`, „Kopiuj link do wzoru”) | generator, potem czyści hash |
 | `rysunek-techniczny.html#o=<JSON opcji>&w=<widok>` | rysunek (`wznow`) | rysunek |
-| `formy.html#wzory` / `#spodnica` / `#zuzycie` | Formy, Układ (link „zmień wymiary”) | Formy |
-| `narzedzia.html#wzor` / `#paleta` / `#kalk` / `#rozm` / `#kol` | `index.html` | Narzędzia (gdy brak hasha: `nzp.tab`) |
-| `kolory.html?kolor=%23RRGGBB` | Moodboard, Plan kolekcji, Wyzwanie | Harmonie kolorów |
-| `inspiracje.html#obraz=<id>` | `inspiracje-dnia.js` (karta dnia na starcie), sama galeria | Inspiracje |
+| `formy.html#wzory` / `#spodnica` | Formy, Układ (link „zmień wymiary”), Teczka (`wznow` Spódnicy prostej) | Formy; `#zuzycie` przekierowuje do `uklad.html#zuzycie` |
+| `uklad.html#zuzycie` | przekierowanie z `formy.html#zuzycie` | Układ (notka „Zużycie tkaniny liczysz teraz tutaj”) |
+| `narzedzia.html#wzor` / `#paleta` / `#kalk` / `#rozm` / `#kol` | stare zakładki i ikony, stare wpisy Teczki | strona przekierowująca: `location.replace` do gospodarza (`MAPA` w `<head>`, sprawdza ją `dev/sprawdz_linki.py`); bez hasha lista pięciu linków |
+| `generator-wzorow.html#wlasny` | start (szukanie), `narzedzia.html#wzor`, Teczka (`wznow` gościa) | Wzory: źródło „Własny kafelek” (czytane przed parserem `#k=`) |
+| `kolory.html#harmonie` / `#ze-zdjecia` (też `#paleta`) / `#zapisane` | start, `narzedzia.html#paleta`, Teczka | Kolory |
+| `przeliczniki.html#plotno` | start, `narzedzia.html#kalk` | Przeliczniki, zakładka „Płótno i dpi” |
+| `pomiary.html#tabela` / `#wymiary` | start, `narzedzia.html#rozm`, Teczka (CSV tabeli) | Wymiary |
+| `kolekcja.html#otworz=<id>` / `#lineup-rysunki` / `#lineup` / `#looki` / `#postep` | start („Wróć do pracy”), Teczka (`wznow`), `narzedzia.html#kol` | Plan kolekcji (`#otworz=` przełącza kolekcję, też na `hashchange`; ręczne przełączenie zdejmuje kotwicę) |
+| `moodboard.html#otworz=<id>` | start, Teczka (`wznow` PNG) | Moodboard, potem czyści hash |
+| `portfolio.html#otworz=<id>` | start, Teczka (`wznow`) | Portfolio (przy starcie i `hashchange`), potem czyści hash; nieznane id: bieżące portfolio |
+| `wycena.html#otworz=<id modelu>` | start („Wróć do pracy”) | Wycena, potem czyści hash |
+| `pakiet.html#procreate` / `#goodnotes` / `#pliki` / `#zdjecia` / `#canva` / `#affinity`, `#g-<grupa>` | Diagnostyka (`#g-pedzle-test`) | Pakiet: filtr po aplikacji, przewinięcie do grupy |
+| `plan-30-dni.html#t1`…`#t5` | sama strona (skoki do tygodni) | kotwice tworzone skryptem |
+| `kolory.html?kolor=%23RRGGBB` | Moodboard, Plan kolekcji, Wyzwanie | Kolory (zawsze zakładka Harmonie) |
+| `inspiracje.html#obraz=<id>` | `inspiracje-dnia.js` (karta dnia na starcie), sama galeria (powiększenie dopisuje wpis historii, gest wstecz je zamyka) | Inspiracje |
 | `plan-30-dni.html#d<N>` | `index.html`, `kalendarz.html` | zwykłe kotwice |
-| `ilustracja.html#lekcja-<N>` | Ilustracja (`replaceState`) | Ilustracja |
+| `ilustracja.html#lekcja-<N>` | Ilustracja (wejście z listy dopisuje wpis historii, „Poprzednia/Następna lekcja” go podmieniają), Teczka (`wznow` arkusza) | Ilustracja: widok lekcji z paskiem „‹ Lekcje”, tytułem lekcji w `h1` i „N z 10”; bez hasha lista lekcji |
 | `teczka.html#plik=<id>` | Teczka | Teczka |
 | `tkaniny.html#<id>`, `szwy.html#<id>` | strony same | strony same |
 | `tkaniny.html?druk`, `szwy.html?druk` | skrypty budujące ściągi PDF do Pakietu | wersja do druku A4, bez SW, `documentElement.dataset.gotowe='1'` gdy gotowa |
@@ -161,7 +174,7 @@ Dane wpisuje się raz i inne narzędzia je czytają. Każdy przepływ poniżej i
    - `wycena.html` czyta `pracownia-zuzycie` i proponuje „Wstaw zużycie z Układu na tkaninie (0,9 m, dziś)” (albo „z Form”, „z kalkulatora w Formach”).
    - Formy i Układ wybierają domyślnie profil tylko wtedy, gdy ma wszystkie pomiary potrzebne do formy; inaczej przykład EU 38. Samo otwarcie Wymiarów nie zakłada profilu.
 2. **Wymiary → Generator sylwetki.** „Wczytaj z Pomiarów” czyta profil przez `PomiaryStore` i przepisuje kilka wymiarów (×10, mm) do `generator-sylwetki-wymiary-v1`.
-3. **Harmonie kolorów → Plan kolekcji.** `kolory.html` zapisuje palety w `pracownia-kolory-palety`, `kolekcja.html` je czyta.
+3. **Kolory → Plan kolekcji.** `kolory.html` zapisuje palety w `pracownia-kolory-palety`, `kolekcja.html` je czyta.
 4. **Moodboard → Plan kolekcji.** „Paleta do kolekcji” zapisuje `pracownia-kolekcja-paleta-z-tablicy`. Plan kolekcji wczytuje ją i usuwa klucz.
 5. **Moodboard, Plan kolekcji, Wyzwanie dnia → Harmonie.** Link `kolory.html?kolor=%23HEX`.
 6. **Plan kolekcji → Portfolio.** `portfolio.html` otwiera bazę `pracownia-kolekcja` bez wersji (tylko odczyt), kopiuje szkice do `pracownia-portfolio/obrazy` i bierze nazwę, sezon, temat i paletę. Wstępny wybór z `pracownia-kolekcja-biezaca`.
@@ -196,7 +209,7 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
   - `AbortError` z `share` daje `'anulowano'`. Każdy inny błąd (np. `NotAllowedError`, gdy minął gest) kończy się zwykłym pobraniem i wynikiem `'pobrano'`.
   - Przy wyniku innym niż `'anulowano'` dolicza punkty (`nalicz(meta)`, dociąga `postepy.js`, jeśli strona go nie ma).
   - Wynik zostaje też w `Aplikacje.ostatniWynik`.
-- `przyciskWysylki(btn, przygotuj, {wyslij, przygotowuje, wynik(w, plik), blad(e)}) → {uniewaznij}`: przycisk w dwóch krokach dla plików, które powstają po `await`. Pierwsze dotknięcie woła `przygotuj() → {blob, nazwa, meta}` („Przygotowuję…”), przycisk dostaje napis `wyslij` („Wyślij gotowy PNG”), drugie dotknięcie woła `wyslijPlik` synchronicznie. Bez `navigator.share` (komputer) jedno dotknięcie przygotowuje i pobiera. Każde `input`, `change` albo dotknięcie poza przyciskiem unieważnia przygotowany plik. Używają: Ilustracja, Wyzwanie, Inspiracje, Gry (karta), Układ (PNG, PDF), Moodboard, Plan kolekcji (lineup, kopia JSON), Portfolio (PNG strony).
+- `przyciskWysylki(btn, przygotuj, {wyslij, przygotowuje, wynik(w, plik), blad(e)}) → {uniewaznij}`: przycisk w dwóch krokach dla plików, które powstają po `await`. Pierwsze dotknięcie woła `przygotuj() → {blob, nazwa, meta}` („Przygotowuję…”), przycisk dostaje napis `wyslij` („Wyślij gotowy PNG”), drugie dotknięcie woła `wyslijPlik` synchronicznie. Bez `navigator.share` (komputer) jedno dotknięcie przygotowuje i pobiera. Każde `input`, `change` albo dotknięcie poza przyciskiem unieważnia przygotowany plik. W trakcie przygotowania przycisk ma `aria-busy="true"`, gotowy plik czeka z atrybutem `data-gotowy`: w `details.menu` `arkusz.js` trzyma wtedy menu otwarte do drugiego dotknięcia (bez `stopPropagation` na stronach). Używają: Ilustracja, Inspiracje, Gry (karta), Układ (PNG, PDF), Moodboard, Plan kolekcji (lineup, kopia JSON), Portfolio, Druk wykroju, Teczka (ZIP), Kopia. Wyzwanie robi kartę zawczasu i woła `wyslijPlik` wprost.
 - `mozeWyslac() → boolean`: czy jest arkusz udostępniania (`navigator.share` i `canShare`; to samo sprawdzenie co w `przyciskWysylki`).
 - `etykiety(korzen = document)`: w elementach `[data-wyslij]` zamienia początkowe „Wyślij” na „Pobierz”, gdy `mozeWyslac()` jest fałszem (i z powrotem). Zmienia tylko pierwszy niepusty węzeł tekstu, dzieci (np. `<span class="dl">`) zostają. Woła się samo po `DOMContentLoaded`; strona woła je znowu po dorysowaniu przycisków.
 - `komunikat(wynik, co) → string`: tekst toastu po wysyłce. `'udostepniono'` → „Wysłano {co}”, `'pobrano'` → „Pobrano {co}. Jest w Plikach, w folderze Pobrane.”, `'anulowano'` → `''` (cisza).
@@ -208,7 +221,7 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
   - `opis`: krótki opis wyniku.
   - `narzedzie`: id narzędzia, domyślnie nazwa pliku strony bez `.html`.
   - `teczka: false`: nie zapisuj w Teczce.
-  - `punkty: false`: nie doliczaj punktów.
+  - `punkty: false`: nie doliczaj punktów; `punkty: <liczba>`: tyle punktów zamiast stawki strony (lineup z samych rysunków w Planie kolekcji: 10, jak dawne Zestawienie).
   - `tytul`, `tekst`: tytuł i tekst arkusza udostępniania (Wyzwanie: zadanie dnia, Inspiracje: tytuł obrazu).
 - `otworz(id)`, `LISTA`: skróty do aplikacji (`procreate`, `designer`, `photo`, `canva`, `goodnotes`, `pinterest`, `photoshop`, `pliki`) przez schematy URL. Element `<div data-aplikacje="procreate,goodnotes">` dostaje przyciski „Otwórz …” sam przy starcie.
 
@@ -219,7 +232,7 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
 - `zajete() → {bajty, limit, wpisy, oryginaly}`; `limit()` = min(300 MB, połowa `storage.estimate().quota`).
 - `przytnij(limitBajtow?, oszczedz?)`: zdejmuje najstarsze oryginały, ponad 2000 wpisów usuwa całe wpisy. `wyczyscStare(dni=30)`: zdejmuje oryginały starsze niż `dni`.
 - `miniatura(blob, nazwa, {max=400, pdf, typ}) → {blob, w, h}|null`: obraz, SVG (dopisuje width/height z viewBox, inaczej Safari nie narysuje), PDF przez pdf.js (ładowany leniwie, tylko w Teczce).
-- `rodzaj(typ, nazwa) → 'obraz'|'svg'|'pdf'|'inny'`, `rozszerzenie(nazwa)`, `pdfjs()`, `NARZEDZIA` (id → nazwa wyświetlana), `LIMIT_PLIKU` (25 MB), `LIMIT_RAZEM` (300 MB).
+- `rodzaj(typ, nazwa) → 'obraz'|'svg'|'pdf'|'inny'`, `rozszerzenie(nazwa)`, `pdfjs()`, `NARZEDZIA` (id → nazwa wyświetlana, te same nazwy co wiersze startu: „Sylwetka”, „Wzory”, „Kolory”, „Metki”, „Druk wykroju na A4”, „Pakiet na iPada”; `narzedzia` → „Narzędzia projektantki” dla starych wpisów), `LIMIT_PLIKU` (25 MB), `LIMIT_RAZEM` (300 MB).
 - Zasady zapisu: oryginał ≤25 MB, większy zostaje samą miniaturą (`zaDuzy`). Ten sam plik (narzędzie, nazwa, rozmiar) w ciągu 10 minut odświeża istniejący wpis zamiast dodawać nowy (szukany przez indeks `kiedy`, bez czytania całej Teczki). Przycinanie czyta całą Teczkę tylko wtedy, gdy `storage.estimate().usage` z nowym plikiem przekracza limit albo wpisów jest 2000 (500 wpisów: zapis 27 ms zamiast 728 ms). Przy braku miejsca przycina do połowy limitu i próbuje jeszcze raz, w ostateczności zapisuje sam wpis. Przy pierwszym zapisie prosi o `navigator.storage.persist()`.
 
 **Punkty (`PUNKTY`)**
@@ -230,27 +243,27 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
 | `generator-wzorow` | `wzor` | 10 |
 | `rysunek-techniczny` | `rysunek-techniczny` | 20 |
 | `formy` | `forma` | 25 |
-| `wykroje-a4` | `wykroj` | 15 |
+| `wykroje-a4` | `wykroj` | 15 (opis „Druk wykroju na A4”) |
 | `moodboard` | `moodboard` | 20 |
 | `kolekcja` | `kolekcja` | 25 |
 | `portfolio` | `portfolio` | 30 |
 | `kolory` | `paleta` | 10 |
-| `narzedzia` | `narzedzia` | 10 |
+| `narzedzia` | `narzedzia` | 10 (historia; strona już nie wysyła plików) |
 | `skan` | `skan` | 15 |
 | `pomiary`, `wycena`, `marka` | `pomiary`, `wycena`, `marka` | 10 (kopia JSON, CSV, metka PNG) |
 
-Plan kolekcji daje punkty za lineup; CSV i kopia JSON idą z `punkty: false` (kopia JSON także z `teczka: false`). Plan, Słownik, Wyzwanie i Ilustracja liczą się z własnych kluczy (4.2). Gry dopisują same. Układ, Kalendarz, Teczka, Pakiet i Kopia nie mają wpisu, więc nie dają punktów.
+Plan kolekcji daje 25 punktów za lineup z looków i 10 za lineup z samych rysunków (`data-punkty="10"` na `#kolPng`); CSV i kopia JSON idą z `punkty: false` (kopia JSON także z `teczka: false`). Gości dawnych Narzędzi liczy strona-gospodarz (Wzory 10, Kolory 10, Wymiary 10). Plan, Słownik, Wyzwanie i Ilustracja liczą się z własnych kluczy (4.2). Gry dopisują same. Układ, Kalendarz, Teczka, Pakiet i Kopia nie mają wpisu, więc nie dają punktów.
 
 ### 4.1a `arkusz.js` — `window.Arkusz` (potwierdzenia, notki, menu, kroki suwaka)
 
-Kto używa: każda strona narzędzia (poza `index.html`), zwykłym `<script src="arkusz.js">` przed linią rejestracji service workera. Bez zależności. Wygląd: `DESIGN.md`, „Komponenty”.
+Kto używa: każda strona, także `index.html` (menu i spójność), zwykłym `<script src="arkusz.js">` przed linią rejestracji service workera. Bez zależności. Wygląd: `DESIGN.md`, „Komponenty”.
 
-- `potwierdz(kotwica, {pytanie, tak, nie = 'Zostaw'}) → Promise<boolean>`: zamiast `confirm()`. Wstawia za kotwicą (w rzędzie `.przyciski`: za rzędem; w tabeli: pod tabelą; w pasku: pod paskiem) `div.uwaga.potwierdz[role=alertdialog]` z pytaniem (`textContent`), czarnym przyciskiem czynności i `.alt` „Zostaw”. Fokus na „Zostaw”; Escape i „Zostaw” dają `false`. Otwarte jest jedno: nowe zamyka poprzednie jego odpowiedzią „nie”. Kotwica jest na ten czas `disabled`, potem fokus wraca na nią.
+- `potwierdz(kotwica, {pytanie, tak, nie = 'Zostaw'}) → Promise<boolean>`: zamiast `confirm()`. Wstawia za kotwicą (w rzędzie `.przyciski`: za rzędem; w tabeli: pod tabelą; w pasku: pod paskiem) `div.uwaga.potwierdz[role=alertdialog]` z pytaniem (`textContent`), czarnym przyciskiem czynności i `.alt` „Zostaw”. Fokus na „Zostaw”; Escape i „Zostaw” dają `false`. Otwarte jest jedno: nowe zamyka poprzednie jego odpowiedzią „nie”. Kotwica jest na ten czas `disabled`, potem fokus wraca na nią. Kotwica w `.menu-lista` poza paskiem: blok idzie za całe `details.menu` (albo za jego rząd `.przyciski`), nie do zamkniętego menu. Na czas pytania `<html>` ma `data-pyta`, a `pracownia.css` (8c) pokazuje inne czarne `.btn` jak `.alt` (jeden czarny w kadrze); strony nie gaszą ich same.
 - `zapytaj(kotwica, {pytanie, wartosc = '', tak = 'Zapisz', nie = 'Anuluj', maks = 80}) → Promise<string|null>`: zamiast `prompt()`. Enter = „tak”, wynik przycięty (`trim`, `maks`); Escape i „Anuluj” dają `null`.
 - `pokazTekst(kotwica, {opis, tekst}) → Promise<void>`: pole tylko do odczytu z „Kopiuj” i „Zamknij” (zamiast `prompt('Skopiuj link…')`).
 - `stan(tekst)`: wpisuje stan narzędzia do `.pasek-stan` w pasku (`textContent`; tworzy element za `h1`, gdy go nie ma).
 - Notka pierwszego uruchomienia: każde `[data-wstep="id"]` dostaje „Rozumiem” (`.wstep-ok`), tekst notki trafia do `span.wstep-tekst`. Klucz `pracownia-wstepy` (`{id: ms}`, 2.1). Schowane notki są ukrywane już przy wczytaniu skryptu (bez mignięcia). `pokazWstep(id?)` pokazuje je znowu; robi to też przycisk `[data-pokaz-wstep]` „O tym narzędziu”, który skrypt dopisuje na końcu `details.menu .menu-lista` w pasku, a bez menu do stopki (albo do `p.o-narzedziu` na końcu `.wrap`). Przycisk jest widoczny tylko wtedy, gdy notka jest schowana.
-- `menu(el?)`: `details.menu` zamyka się po wyborze pozycji, po dotknięciu poza nim (`pointerdown`) i po Escape; otwarcie jednego zamyka inne. Przy starcie robi się samo; menu dorysowane później podpina strona.
+- `menu(el?)`: `details.menu` zamyka się po wyborze pozycji, po dotknięciu poza nim (`pointerdown`) i po Escape; otwarcie jednego zamyka inne. Wyjątek: pozycja w dwóch krokach (`aria-busy="true"` po dotknięciu, potem `data-gotowy`) trzyma menu otwarte do drugiego dotknięcia, a zamyka je wysyłka albo błąd (obserwator atrybutów na przycisku). Przy starcie robi się samo; menu dorysowane później podpina strona.
 - `kroki(el?)`: przyciski `[data-krok="-1"|"1"]` w `.suwak-krok` zmieniają `input[type=range]` z tej samej ramki o `step` (z granicami `min`/`max`) i wysyłają `input` oraz `change`.
 - `zamknij()`: zamyka otwarte pytanie (odpowiedź „nie”) i menu.
 
@@ -339,6 +352,7 @@ Kto używa: `kopia.html`, `index.html` (`przypomnienie`, `ostatnia`, `kiedyTekst
   - Zastąp: stan identyczny z kopią (poza kluczami `urzadzenie` i wartościami w złym formacie).
   - Wersja bazy nigdy nie jest podbijana: istniejąca baza jest otwierana w swojej wersji, nowa w wersji z `WERSJE_BAZ`. `Aplikacje` otwiera Teczkę w wyższej wersji taką, jaka jest (naprawa urządzeń po starej, błędnej kopii).
 - `ostatnia()`, `przypomnienie(el, {adres?}) → bool` (liczą się tylko klucze z pracą, nie stan urządzenia; `postepy.js` nie zapisuje pustego stanu przy starcie), `kiedyTekst(ms)`, `trwalosc(prosic)`, `miejsce()`, `zapamietaj`, `czyKluczAplikacji`, `narzedzieKlucza`, `nazwaBazy`, `opisMagazynu`, `FORMAT`, `WERSJA`.
+- `NAZWY_KLUCZY` używa nazw ze spisu startu: „Sylwetka”, „Wzory”, „Kolory”, „Metki”, „Układ na tkaninie” (też `pracownia-zuzycie`), „Pakiet na iPada”, „Ekran startowy” (`pracownia-start`); klucze `nzp.*` pod gospodarzami: `nzp.wz*` Wzory, `nzp.pal*` Kolory, `nzp.kalk*` Przeliczniki, `nzp.sz*` Wymiary, `nzp.kol` Plan kolekcji, reszta (`nzp.tab`) Pracownia.
 - Stałe, które trzeba uzupełniać przy nowym narzędziu: `PRZEDROSTKI`, `KLUCZE_DOKLADNE`, `BAZY_ZNANE` (zapas, gdy brak `indexedDB.databases()`), `NAZWY_KLUCZY`, `NAZWY_BAZ`, `WERSJE_BAZ`, `STRATEGIE` (klucz bez wpisu jest traktowany jak nieznany), `PUSTE_REKORDY`.
 - Format pliku: ZIP z `manifest.json`, `localStorage.json` i folderem na bazę (`<baza>/<magazyn>.json`, dane binarne jako osobne pliki `.bin`). Typy spoza JSON mają znacznik `{"$typ": …}` (ArrayBuffer, widoki, Blob, File, Date, Map, Set, NaN…).
 - Pułapka: `input[type=file]` na stronie nie ma `accept`, bo iOS wyszarza pliki o nieznanym rozszerzeniu `.pracownia`. Plik jest sprawdzany po treści.
@@ -427,7 +441,10 @@ Kto używa: `przeliczniki.html`. Czyste funkcje, bez DOM.
 - Tabele: `rozmiar(system, wartosc)`, `rozmiarDlaWymiaru(miara, cm, tabela)`, `butDlaStopy(cm)`, `przeliczSzerokosc`, `kolumnaSzer`, `przeliczTabela`, `dziurka(sr, gr, wypukly)`, `dobierzZamek(cm, rodzaj)`.
 - Dane: `ROZMIARY`, `BUTY`, `TABELA_SZER`, `IGLY`, `GUZIKI`, `ZAMKI_CALE`, `ZRODLA` i inne stałe.
 
-### 4.16 `narzedzia-*.js` — `window.NZ` (`narzedzia.html`, w fali 3 także strony-gospodarze)
+### 4.16 `narzedzia-*.js` — `window.NZ` (goście u stron-gospodarzy)
+
+Od Zamknięcia `narzedzia.html` nie ładuje modułów: to strona przekierowująca (2.4). Każdy moduł działa jako gość jednej zakładki gospodarza: `narzedzia-wzor.js` we Wzorach (`#wlasny`), `narzedzia-paleta.js` w Kolorach (`#ze-zdjecia`), `narzedzia-kalk.js` w Przelicznikach (`#plotno`), `narzedzia-rozm.js` w Wymiarach (`#tabela`), `narzedzia-kol.js` w Planie kolekcji (`#lineup-rysunki`). Klucze `nzp.*` zostały bez zmian i bez migracji.
+
 
 - `narzedzia-wspolne.js` daje `NZ`. Każda zakładka to osobny plik, który wpina się w `NZ.PLIKI[id]`:
 
@@ -442,11 +459,18 @@ Kto używa: `przeliczniki.html`. Czyste funkcje, bez DOM.
 - API `NZ`:
   - `store.get(k, dom)` / `store.set(k, v)`: JSON pod `'nzp.' + k`.
   - `saveFile(blob, nazwa, komunikat)`: `Aplikacje.wyslijPlik` (Teczka i punkty strony, na której działa moduł), toast z `Aplikacje.komunikat(wynik, co)`, gdzie `co` to `komunikat` bez początkowego „Pobrano”; po anulowaniu cisza. Blob musi być gotowy przed dotknięciem. Do Teczki idą `narzedzie` i `wznow` z `start({…})`, gdy strona je poda.
-  - `start()`: `narzedzia.html`, pięć zakładek, hash, `nzp.tab`. `start({tylko: 'wzor'|'paleta'|'kalk'|'rozm'|'kol', narzedzie?, wznow?})`: gość jednej zakładki u gospodarza (PLAN rozbioru Narzędzi): bez paska zakładek, bez zapisu `nzp.tab`, bez pisania do `location.hash`; strefa pliku, suwaki i wybór pliku tylko w sekcji `#<tylko>`; wklejony obraz trafia do gościa tylko wtedy, gdy jego sekcja jest widoczna (inaczej zdarzenie zostaje dla gospodarza). `aktywna()` zwraca wtedy `tylko`. `pokazany()`: gospodarz woła po pokazaniu zakładki z gościem (zdarzenie `nz-zakladka`, odświeża podgląd).
+  - `start()` bez opcji (pięć zakładek, hash, `nzp.tab`) zostaje w kodzie, ale nikt go już nie woła. `start({tylko: 'wzor'|'paleta'|'kalk'|'rozm'|'kol', narzedzie?, wznow?})`: gość jednej zakładki u gospodarza (PLAN rozbioru Narzędzi): bez paska zakładek, bez zapisu `nzp.tab`, bez pisania do `location.hash`; strefa pliku, suwaki i wybór pliku tylko w sekcji `#<tylko>`; wklejony obraz trafia do gościa tylko wtedy, gdy jego sekcja jest widoczna (inaczej zdarzenie zostaje dla gospodarza). `aktywna()` zwraca wtedy `tylko`. `pokazany()`: gospodarz woła po pokazaniu zakładki z gościem (zdarzenie `nz-zakladka`, odświeża podgląd).
   - `MOTYWY` (tła plansz palety i kolekcji) mają kolory „Arkusza”: tekst `#141414`, drugi `#5B5B5B`, akcent `#D6006E`; „Aksamit” to ciemne tokeny (`#15161B`, `#F4F4F4`).
   - `saveBlob`, `copy(tekst, komunikat)`, `printWith(html, pageCss, gotowe)` (druk przez `window.print()`).
   - `toast`, `esc`, `loadImg`, `slug`, `liczba`, `seg`, `segUstaw`, `wypelnij`, `MOTYWY`, `motyw`, `motywySeg`, `fonty()` (Bodoni Moda i Jost), `fitLine`, `SZERYF`, `BEZSZERYF`, `pokaz(t)` (zakładka, zdarzenie `nz-zakladka`), `aktywna()`, `start()`, `napisStrefy`.
 - Color Thief (`vendor/color-thief-3.5.0`): `ColorThief.getPaletteSync(imageData, {colorCount, quality, colorSpace:'oklch'})` i `getSwatchesSync`, zawsze za sprawdzeniem; bez biblioteki działa własny k-means.
+
+### 4.16a `ostatnie.js` — `window.Ostatnie` (tylko ekran startowy, tylko odczyt)
+
+- `lista(n = 3) → Promise<[{nazwa, narzedzie, stan, kiedy, href, miniatura: Blob|dataURL|null, klucz}]>`: „Wróć do pracy”. Źródła: kolekcje (`pracownia-kolekcja`, `href` `kolekcja.html#otworz=<id>`, miniatura pierwszego szkicu), tablice (`pracownia-moodboard`, `miniatura` z rekordu), portfolia (`pracownia-portfolio`), wyceny (`pracownia-wycena.modele`), zapisane rysunki (`rysunek-techniczny-v1.projekty`, `href` z `#o=`), a dla narzędzi bez własnych obiektów pierwsze wpisy Teczki (`wznow` albo strona; dawne Narzędzia → `narzedzia.html`). Malejąco po czasie, jeden wiersz na narzędzie.
+- `liczniki() → Promise<{kolekcja, moodboard, portfolio, wycena, wymiary, kolory, uklad, slownik, marka}>`: wartości w wierszach spisu; pole `null`, gdy nie ma danych (wiersz zostaje przy rysunku). Wymiary tylko, gdy profil ma biust, talię i biodra.
+- `pierwszyRaz() → Promise<boolean>`: brak obiektów, pusta Teczka i zero punktów.
+- Bazy otwierane „jeśli istnieją”: bez wersji, `upgradeneeded` przerywane (wzór z `kalendarz.js`), każdy odczyt w `try/catch`, błąd jednego źródła nie blokuje reszty. Nic nie zapisuje. Gdy powstaną `kolekcja-dane.js` / `palety.js` (odłożone scalenie), przejść na nie.
 
 ### 4.17 Moduły jednej strony
 
@@ -470,61 +494,45 @@ Szablon nagłówka (manifest, apple-touch-icon, dwa `theme-color`, `pracownia.cs
 - **—**: nic;
 - **licznik**: punkty z własnego klucza (4.2).
 
+Wszystkie strony narzędzi mają pasek `header.pasek` z `h1` równym nazwie wiersza startu, notkę `p.wstep[data-wstep]`, eksport w `.pasek-akcje` (jeden przycisk i `details.menu` „Więcej formatów”) i `arkusz.js` (4.1a). Podrozdziały niżej trzymają dawny podział; grupy na starcie są w 5.1 i w `DESIGN.md`.
+
 ### 5.1 Ekran startowy
 
-**`index.html` — Pracownia**
+**`index.html` — Pracownia** (Start v3; zasady wyglądu i pierwszego ekranu: `DESIGN.md`, „Ekran startowy”; wiersze składa `pracownia-plany\uklad-dowody\B8\buduj_index.py`).
 
-- Lewa kolumna:
-  - wyzwanie dnia (`WyzwanieDnia.wstaw`);
-  - plan na 30 dni (`pracownia-plan30`);
-  - postępy (`Postepy.wstaw`);
-  - przypomnienie o kopii (`Kopia.przypomnienie`);
-  - najbliższe terminy (`Kalendarz.najblizsze(el, 3)`; poziomo skrypt zdejmuje terminy, dopóki rysunek wykroju ma mniej niż 72 px);
-  - inspiracja dnia (moduł `inspiracje-dnia.js`);
-  - skróty „Otwórz w” (`data-aplikacje`);
-  - link do `instalacja.html`;
-  - rysunek wykroju.
-- Prawa kolumna: spis 32 wierszy w grupach z `DESIGN.md`.
-- Skrypty w kolejności: inline (plan, ilustracja, SW), `aplikacje.js`, `postepy.js`, `pakiet.js`, `kopia.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `kalendarz.js` (po wyzwaniu), moduł `inspiracje-dnia.js`.
-- Miniatury liczone skryptem:
-  - Pakiet: `Pakiet.noweWersjeTeraz()`, potem `noweWersje()`;
-  - Teczka: `Aplikacje.teczka.liczba()`;
-  - Kalendarz: wynik `najblizsze()`;
-  - Ilustracja: `pracownia-ilustracja-v1`;
-  - Plan: `pracownia-plan30`;
-  - Wyzwanie: `WyzwanieDnia.seria()`;
-  - Gry: `Postepy.stan().punkty` (punkty całej Pracowni);
-  - Kopia: `Kopia.ostatnia()`.
-
-  Reszta to stały rysunek albo tekst.
+- Lewa kolumna (pionowo pas u góry): znak, wyzwanie dnia (`WyzwanieDnia.wstaw`), plan na 30 dni (`pracownia-plan30`), postępy (`Postepy.wstaw`), zdanie o kopii (`Kopia.przypomnienie`) i o nowościach (`Nowosci.wstaw`, przy pierwszym uruchomieniu milczy), najbliższe terminy (`Kalendarz.najblizsze(el, 3)`, pionowo 2), inspiracja dnia (`inspiracje-dnia.js`), „Otwórz w” (`data-aplikacje`), link do instalacji, rysunek wykroju. Pionowo inspiracja i zdanie o instalacji są przenoszone pod spis (`#pod-spisem`).
+- Spis: szukanie (`input#szukaj`, `data-szukaj` na wierszach, osiem wierszy `[data-tylko-szukanie]` z adresami gospodarzy), „Wróć do pracy” (`Ostatnie.lista(3)`, bez danych zaproszenie „Zacznij od sylwetki.”), „Przypięte” (do 4, `pracownia-start`, tryb „Ułóż spis”), 27 wierszy w pięciu grupach (`.grupa-spisu`), stopka „Nowości”, „Coś nie działa”.
+- Wartości w wierszach (`[data-probka]`): `Ostatnie.liczniki()` (Plan kolekcji, Moodboard, Portfolio, Wycena, Wymiary, Kolory, Układ, Słownik, Metki), `Aplikacje.teczka.liczba()`, `Pakiet.podsumowanie()` (z manifestu przez `Pakiet.manifest()`), `Kopia.ostatnia()`, `Kalendarz.najblizsze`, `pracownia-plan30`, `pracownia-ilustracja-v1`, `Postepy.stan().punkty` (Gry). Bez danych zostaje rysunek z HTML.
+- Skrypty: `aplikacje.js`, `postepy.js`, `pakiet.js`, `kopia.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `kalendarz.js` (po wyzwaniu), `nowosci.js`, `ostatnie.js`, `arkusz.js`, moduł `inspiracje-dnia.js`, potem jeden skrypt strony i rejestracja SW.
+- Powrót: `pagehide` zapisuje `scrollY` w `sessionStorage['pracownia-start-przewin']`, start przywraca ją po wejściu z innej strony Pracowni; `pageshow` z `persisted` liczy wszystko od nowa.
 - Dotykać może tylko integrator (`CLAUDE.md`).
 
 ### 5.2 Rysuj i krój
 
 | Strona | Cel | Skrypty i moduły | Pamięć | Teczka / Postępy | Pliki |
 |---|---|---|---|---|---|
-| `generator-sylwetki.html` — Sylwetka | croquis 8–10 głów (przód, tył, bok; 1, 3, 5 sylwetek albo 3 widoki) na A4 300 dpi | inline `window.Croquis`, `pomiary-store.js`, `aplikacje.js`, `psd.js` | `generator-sylwetki-v1`, `-ulubione-v1`, `-wymiary-v1`; czyta `pracownia-pomiary` | „Wyślij” PNG i PSD: T+P (bez `meta`, bez `wznow`). „Pobierz PNG/SVG”, „Kopiuj PNG”: — | `sylwetka-…png/svg/psd`; PSD: Papier, Siatka, Sylwetka, Ubranie (pusta) |
-| `generator-wzorow.html` — Wzory | 17 bezszwowych raportów, płachta 4096, ziarno pędzla | inline `window.WZORY` i aplikacja, `aplikacje.js` (ładowany po aplikacji) | `wzory-v2` (migracja z `wzory`); adres `#k=` | „Wyślij”: T+P z `wznow` i `opis`; płachta i ziarno: T; „Pobierz PNG/SVG”, `.swatches`, JSON: — | `wzor-…png/svg`, `plachta-…-4096.png`, `ziarno-…-2048.png`, `paleta-<k>.swatches` (własny ZIP, nie `swatches.js`), `pracownia-wzory-kopia.json` |
-| `rysunek-techniczny.html` — Rysunek techniczny | flat przód i tył z części, karta techniczna A4 | `aplikacje.js`, `rysunek-techniczny-czesci.js`; pdf-lib wstrzykiwany po ok. 450 ms | `rysunek-techniczny-v1`; adres `#o=` | „Wyślij” PNG i PDF: T+P z `wznow`; „Pobierz” PNG, SVG i karta PNG: T. Wystawia `window.KreatorRysunku` (nikt nie używa) | `rysunek-techniczny-<slug>.png/svg`, `karta-techniczna-<slug>.pdf/png`; SVG z warstwami Inkscape; PDF bez autora w metadanych |
-| `formy.html` — Formy podstawowe | 5 form FreeSewing i szkolna spódnica prosta z wymiarów, PDF 1:1 na A4, SVG, kalkulator zużycia | `pomiary-store.js`, `aplikacje.js`, skrypt klasyczny (spódnica, własny PDF, kalkulator), moduł z `formy-fs.js` | `pracownia-formy`, `pracownia-formy-fs`, pisze `pracownia-zuzycie`; adres `#wzory`/`#spodnica`/`#zuzycie` | wszystko przez własne `wyslijPlik(blob, nazwa, tekstToastu)` → `Aplikacje.wyslij` z `wznow`: T+P | `spodnica-prosta-1do1-A4.pdf` (własny zapis PDF, kwadrat 10 cm), `…-1do1.svg` (cm), `<id>-A4.pdf`, `<id>-1do1.svg/pdf` |
+| `generator-sylwetki.html` — Sylwetka | croquis 8–10 głów (przód, tył, bok; 1, 3, 5 sylwetek albo 3 widoki) na A4 300 dpi | inline `window.Croquis`, `pomiary-store.js`, `aplikacje.js`, `psd.js`, `arkusz.js` | `generator-sylwetki-v1`, `-ulubione-v1`, `-wymiary-v1`; czyta `pracownia-pomiary` | „Wyślij PNG” w pasku, w menu SVG i „Wyślij PSD do Procreate”: wszystko T+P | `sylwetka-…png/svg/psd`; PSD: Papier, Siatka, Sylwetka, Ubranie (pusta) |
+| `generator-wzorow.html` — Wzory | 17 bezszwowych raportów albo własny kafelek (gość `narzedzia-wzor.js`, `#wlasny`), płachta 4096, ziarno pędzla | inline `window.WZORY` i aplikacja, `aplikacje.js`, `swatches.js`, `kolory-nazwy.js`, `wklej.js`, `narzedzia-wspolne.js`, `narzedzia-wzor.js`, `arkusz.js` | `wzory-v2` (migracja z `wzory`), `nzp.wz`, `nzp.wzKafel`; adres `#k=`, `#wlasny` | „Wyślij PNG 2048” w pasku, w menu SVG, płachta, paleta do Procreate, ziarno, „Kopiuj link do wzoru”: wszystko T+P z `wznow` (dawna własna kopia JSON zniknęła, kopię robi Kopia zapasowa) | `wzor-…png/svg`, `plachta-…-4096.png`, `ziarno-…-2048.png`, `paleta-<k>.swatches`, `raport-<slug>-<cm>cm.png` |
+| `rysunek-techniczny.html` — Rysunek techniczny | flat przód i tył z części, karta techniczna A4; opcje w zwijanych `details.grupa` | `aplikacje.js`, `rysunek-techniczny-czesci.js`, `arkusz.js`; pdf-lib wstrzykiwany po ok. 450 ms | `rysunek-techniczny-v1`; adres `#o=` | „Wyślij PNG” w pasku, w menu SVG, karta PDF i karta PNG: T+P z `wznow`. Wystawia `window.KreatorRysunku` | `rysunek-techniczny-<slug>.png/svg`, `karta-techniczna-<slug>.pdf/png`; SVG z warstwami Inkscape; PDF bez autora w metadanych |
+| `formy.html` — Formy | 6 form w jednej liście (5 FreeSewing i Spódnica prosta) z wymiarów, PDF 1:1 na A4, SVG; „Policz materiał” i „Ułóż na tkaninie” pod podglądem (`.scena.pelna`) | `pomiary-store.js`, `aplikacje.js`, `arkusz.js`, skrypt klasyczny (spódnica, własny PDF), moduł z `formy-fs.js` | `pracownia-formy`, `pracownia-formy-fs`, pisze `pracownia-zuzycie`; adres `#wzory`/`#spodnica` (`#zuzycie` → `uklad.html#zuzycie`) | „Wyślij PDF na A4” w pasku, w menu PDF w jednym arkuszu, SVG, druk: przez `Aplikacje.wyslijPlik` (T+P), `wznow` `formy.html#spodnica` albo `formy.html` | `spodnica-prosta-1do1-A4.pdf`, `…-1do1.svg`, `<id>-A4.pdf`, `<id>-1do1.svg/pdf` |
 
-Ze skryptu klasycznego w `formy.html` wyciekają globalne `$`, `pokaz`, `toast`, `wyslijPlik`, `pobierz`, `window.wstawElementy` i `window.__formyFS`. Moduł na nich polega. Uwaga: globalne `wyslijPlik` z `formy.html` ma inną sygnaturę niż `Aplikacje.wyslijPlik`.
+Ze skryptu klasycznego w `formy.html` wyciekają globalne `$`, `fmt`, `odm`, `toast`, `wyslijPlik(blob, nazwa, co)`, `pobierz`, `zaznacz`, `schowajZuzycie`, `window.Formy`, `window.zapiszZuzycieDlaWyceny` i `window.__formyFS`; moduł na nich polega. `window.wstawElementy` usunięte. Uwaga: globalne `wyslijPlik` z `formy.html` ma inną sygnaturę niż `Aplikacje.wyslijPlik`.
 
 ### 5.3 Twoja praca
 
 | Strona | Cel | Skrypty i moduły | Pamięć | Teczka / Postępy | Pliki |
 |---|---|---|---|---|---|
-| `pakiet.html` — Pakiet | 50 plików (pędzle, palety, szablony, ściągi) do Procreate i Goodnotes, z wersjami | `aplikacje.js`, `pakiet.js` | `pracownia-pakiet`; cache `pracownia-pakiet` | `wyslijPlik(…, {punkty:false, narzedzie:'pakiet', tagi:['pakiet'], teczka:false gdy >20 MB})` | pliki z `pakiet/` |
+| `pakiet.html` — Pakiet na iPada | 50 plików (pędzle, palety, szablony, ściągi) do Procreate i Goodnotes, z wersjami; filtr po aplikacji, zestaw startowy jednym przyciskiem | `aplikacje.js`, `pakiet.js`, `arkusz.js` | `pracownia-pakiet`; cache `pracownia-pakiet`; adres `#procreate`…, `#g-<grupa>` | `wyslijPlik(…, {punkty:false, narzedzie:'pakiet', tagi:['pakiet'], teczka:false gdy >20 MB})` | pliki z `pakiet/` |
 
-Pakiet pobiera zawczasu pliki ≤20 MB (widoczne na ekranie i aktualizacje). Większe ruszają przy `pointerdown`. Najwyżej 2 pobrania naraz i 160 MB w pamięci. Sprawdza rozmiar i `sha256` (`crypto.subtle`, tylko HTTPS), przy niezgodności pobiera raz jeszcze. Gdy plik nie jest gotowy, przycisk pokazuje „Przygotowuję N%”, potem „Gotowe. Stuknij jeszcze raz.” (arkusz w tym samym dotknięciu).
+Pakiet pobiera zawczasu pliki ≤20 MB (widoczne na ekranie i aktualizacje). Większe ruszają przy `pointerdown`. Najwyżej 2 pobrania naraz i 160 MB w pamięci. Sprawdza rozmiar i `sha256` (`crypto.subtle`, tylko HTTPS), przy niezgodności pobiera raz jeszcze. Gdy plik nie jest gotowy, przycisk pokazuje „Przygotowuję N%”, potem prosi o drugie dotknięcie (arkusz w tym samym dotknięciu). Aktualizacje liczą się tylko dla plików, które naprawdę pobrano (`podsumowanie()`).
 
 | Strona | Cel | Skrypty i moduły | Pamięć | Teczka / Postępy | Pliki |
 |---|---|---|---|---|---|
-| `teczka.html` — Teczka | historia wszystkiego, co wyszło z narzędzi: filtry, oś czasu albo siatka, tagi, notatka, „Wyślij ponownie”, „Otwórz ponownie”, ZIP całości | `swatches.js` (tylko `crc32`), `aplikacje.js`; pdf.js leniwie dla miniatur PDF | baza `pracownia-teczka`, `pracownia-teczka-widok`; adres `#plik=` | wysyłki z `teczka:false`, bez punktów | `teczka-RRRR-MM-DD.zip` (oryginały w folderach dni, miniatury, `teczka.json`) |
-| `moodboard.html` — Moodboard | tablica na palec i Pencil: zdjęcia, tekst, kolory, tkaniny, szpilki; PNG do druku, paleta | `kolory-nazwy.js`, Color Thief, `aplikacje.js`, `wklej.js`; `fetch('tkaniny.json')`, `tekstury/*`, Sofia Sans przez `FontFace` | baza `pracownia-moodboard`, `-biezaca`, `-ust`; pisze `pracownia-kolekcja-paleta-z-tablicy` | PNG: T+P (bez `wznow`) | `<slug>-<szablon>-<w>x<h>.png`, A3 przycięte do 16 777 216 px, do 3 prób mniejszych |
-| `kolekcja.html` — Plan kolekcji | kolekcja i looki (szkic, ubrania, tkaniny, 6 etapów, termin) | `kolory-nazwy.js`, `aplikacje.js`, `wklej.js`; `fetch('tkaniny.json')` | baza `pracownia-kolekcja`, `-biezaca`, `-ust`; czyta `pracownia-kolory-palety`, czyta i usuwa `-paleta-z-tablicy` | lineup, CSV i kopia JSON: T+P (każdy plik 25 pkt) | `<slug>-lineup-a3.png` (4870 × 3444), `<slug>-plan.csv`, `<slug>-kopia-RRRR-MM-DD.json` (`format:'pracownia-plan-kolekcji'`) |
-| `kalendarz.html` — Kalendarz | zajęcia, oddania, przeglądy i terminy z Planu kolekcji; eksport `.ics` | `aplikacje.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `kalendarz.js` | `pracownia-kalendarz`, `-widok`; czyta `pracownia-plan30`, `pracownia-wyzwania`, bazę `pracownia-kolekcja` | `.ics`: T (z `wznow:'kalendarz.html'`, `tagi:['kalendarz']`), bez punktów | `pracownia-terminy.ics`, `pracownia-<slug>.ics` |
-| `portfolio.html` — Portfolio | wersje portfolio ze stron (okładka, o mnie, projekty, zakończenie), PDF A4 albo A3 poziomo, PNG stron | `kolory-nazwy.js`, `aplikacje.js`, `wklej.js`; pdf-lib przy eksporcie | baza `pracownia-portfolio`, `-biezace`, `-ust`; czyta bazę `pracownia-kolekcja` i `pracownia-kolekcja-biezaca` | PDF: T+P (dwa kroki: „Przygotuj PDF”, „Zapisz PDF”); PNG stron: wiele plików przez własne `navigator.share` + `zapiszDoTeczki`, czyli T | `<slug>-a4.pdf`, `…-strona-NN.png`; PDF ≤24,5 MB (do 4 prób z niższym dpi) |
+| `teczka.html` — Teczka | historia wszystkiego, co wyszło z narzędzi: filtry, oś czasu albo siatka, tagi, notatka, „Wyślij jeszcze raz”, „Otwórz narzędzie”, ZIP całości | `swatches.js` (tylko `crc32`), `aplikacje.js`, `arkusz.js`; pdf.js leniwie dla miniatur PDF | baza `pracownia-teczka`, `pracownia-teczka-widok`; adres `#plik=` | wysyłki z `teczka:false`, bez punktów; „Wyślij ZIP” w pasku (`przyciskWysylki`); stare wpisy Narzędzi bez `wznow` otwierają gospodarza dobranego po nazwie pliku (`raport-*.png` Wzory, `paleta-*` Kolory, `tabela-rozmiarow*.csv` Wymiary, `kolekcja-*.png` Plan kolekcji), inne `narzedzia.html` | `teczka-RRRR-MM-DD.zip` (oryginały w folderach dni, miniatury, `teczka.json`) |
+| `moodboard.html` — Moodboard | tablica na palec i Pencil: zdjęcia, tekst, kolory, tkaniny, szpilki; PNG do druku, paleta | `kolory-nazwy.js`, Color Thief, `aplikacje.js`, `wklej.js`, `arkusz.js`; `fetch('tkaniny.json')`, `tekstury/*`, Sofia Sans przez `FontFace` | baza `pracownia-moodboard`, `-biezaca`, `-ust`; pisze `pracownia-kolekcja-paleta-z-tablicy`; adres `#otworz=<id>` | PNG w pasku (`przyciskWysylki`): T+P z `wznow` `moodboard.html#otworz=<id>` | `<slug>-<szablon>-<w>x<h>.png`, A3 przycięte do 16 777 216 px, do 3 prób mniejszych |
+| `kolekcja.html` — Plan kolekcji | kolekcja i looki (szkic, ubrania, tkaniny, 6 etapów, termin); lineup z looków albo z samych rysunków (gość `narzedzia-kol.js`) | `kolory-nazwy.js`, `aplikacje.js`, `wklej.js`, `narzedzia-wspolne.js`, `narzedzia-kol.js`, `arkusz.js`; `fetch('tkaniny.json')` | baza `pracownia-kolekcja`, `-biezaca`, `-ust` (`lineup`), `nzp.kol`; czyta `pracownia-kolory-palety`, czyta i usuwa `-paleta-z-tablicy`; adres `#otworz=`, `#lineup-rysunki` | lineup z looków T+P (25), z rysunków T+P (10), CSV T (`punkty:false`), kopia JSON w menu bez Teczki i punktów; `wznow` `kolekcja.html#otworz=<id>` | `<slug>-lineup-a3.png` (4870 × 3444), `kolekcja-<slug>.png`, `<slug>-plan.csv`, `<slug>-kopia-RRRR-MM-DD.json` |
+| `kalendarz.html` — Kalendarz | zajęcia, oddania, przeglądy i terminy z Planu kolekcji; cały wiersz terminu otwiera edycję; eksport `.ics` | `aplikacje.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `kalendarz.js`, `arkusz.js` | `pracownia-kalendarz`, `-widok`; czyta `pracownia-plan30`, `pracownia-wyzwania`, bazę `pracownia-kolekcja` | „Wyślij wszystko do Kalendarza” w pasku (`.alt`): T (z `wznow:'kalendarz.html'`), bez punktów | `pracownia-terminy.ics`, `pracownia-<slug>.ics` |
+| `portfolio.html` — Portfolio | wersje portfolio ze stron (okładka, o mnie, projekty, zakończenie), PDF A4 albo A3 poziomo, PNG stron; podgląd strony w `.uklad.trzy > .scena`, ustawienia w arkuszu pod paskiem | `kolory-nazwy.js`, `aplikacje.js`, `wklej.js`, `arkusz.js`; pdf-lib przy eksporcie | baza `pracownia-portfolio`, `-biezace`, `-ust`; czyta bazę `pracownia-kolekcja` i `pracownia-kolekcja-biezaca`; adres `#otworz=<id>` | PDF i PNG w pasku w dwóch dotknięciach: T+P z `wznow` `portfolio.html#otworz=<id>` | `<slug>-a4.pdf`, `…-strona-NN.png`; PDF ≤24,5 MB (do 4 prób z niższym dpi) |
 
 PDF Portfolio ma polskie litery w Helvetice przez `/Differences`, a tytuły w krojach wystawowych są osadzone jako PNG 300 dpi z niewidocznym tekstem. `Author` i imię w `Title` są puste, chyba że zaznaczy „Wpisz imię i nazwisko jako autora w danych pliku PDF” (`P.wpiszAutora`); na stronach portfolio imię jest zawsze. Projekt z kolekcji, która już jest w portfolio, dodaje się drugi raz dopiero po potwierdzeniu. Wzorcowe przycinanie wycinka `drawImage`: `rysujWycinek`.
 
@@ -532,22 +540,22 @@ PDF Portfolio ma polskie litery w Helvetice przez `/Differences`, a tytuły w kr
 
 | Strona | Cel | Skrypty i moduły | Pamięć | Teczka / Postępy | Pliki |
 |---|---|---|---|---|---|
-| `narzedzia.html` — Narzędzia projektantki | pięć zakładek (4.16): podgląd wzoru, paleta ze zdjęcia, kalkulator płótna, tabela rozmiarów, zestawienie kolekcji | `kolory-nazwy.js`, `aplikacje.js`, `swatches.js`, Color Thief, `wklej.js`, `narzedzia-wspolne.js` i 5 zakładek, `NZ.start()` | `nzp.*`; adres `#wzor`…`#kol` | pliki przez `NZ.saveFile`: T+P (jedno `narzedzie` na 5 zakładek, bez `wznow`); druk: — | `raport-<slug>-<cm>cm.png`, `paleta-<slug>.swatches/.ase/.png`, `tabela-rozmiarow….csv`, `kolekcja-<slug>.png` (A3 4961 × 3508, A4, 16:9) |
-| `kolory.html` — Harmonie kolorów | kolor bazowy i 6 harmonii w OKLCH, podgląd 60/30/10 na stroju, kontrast WCAG, zapis palet | `kolory-nazwy.js`, `swatches.js`, `aplikacje.js` | `pracownia-kolory-stan`, `pracownia-kolory-palety`; adres `?kolor=` | `.swatches` i `.ase`: T+P; karta PNG: pobranie + `zapiszDoTeczki`, czyli T | `<slug>.swatches`, `<slug>.ase`, `<slug>.png` (karta w Sofia Sans przez `FontFace`, wzorzec) |
+| `narzedzia.html` — Narzędzia projektantki | strona przekierowująca: stare kotwice → gospodarze (2.4), bez kotwicy lista pięciu linków | `arkusz.js` (bez modułów `narzedzia-*.js`) | brak | — | — |
+| `kolory.html` — Kolory | zakładki Harmonie (OKLCH, 60/30/10 na stroju, kontrast WCAG w „Szczegółach”), Ze zdjęcia (gość `narzedzia-paleta.js`, „Zapisz paletę”), Zapisane; od 1000 px zakładki w pasku | `kolory-nazwy.js`, `swatches.js`, `aplikacje.js`, Color Thief, `wklej.js`, `narzedzia-wspolne.js`, `narzedzia-paleta.js`, `arkusz.js` | `pracownia-kolory-stan`, `pracownia-kolory-palety`, `nzp.pal`, `nzp.palName`; adres `?kolor=`, `#harmonie`/`#ze-zdjecia`/`#paleta`/`#zapisane` | eksport w pasku według zakładki: `.swatches`, `.ase`, karta PNG: wszystko T+P | `<slug>.swatches`, `<slug>.ase`, `<slug>.png`, `paleta-<slug>.swatches/.ase/.png` |
 
-Podgląd wzoru, Paleta ze zdjęcia, Kalkulator płótna, Tabela rozmiarów i Zestawienie kolekcji to wiersze startu prowadzące do `narzedzia.html#…`.
+Podgląd wzoru, Paleta ze zdjęcia, Kalkulator płótna, Tabela rozmiarów i Zestawienie kolekcji nie mają już wierszy na starcie: znajduje je szukanie, prowadząc do zakładek gospodarzy.
 
 ### 5.5 Krój i szyj
 
 | Strona | Cel | Skrypty i moduły | Pamięć | Teczka / Postępy | Pliki |
 |---|---|---|---|---|---|
-| `pomiary.html` — Wymiary | profile wymiarów (33 pola FreeSewing) z rysunkiem, gdzie mierzyć; kopia JSON, karta do druku | `pomiary-store.js`, `stan.js`, `aplikacje.js` (kopia JSON przez `wyslijPlik`) | `pracownia-pomiary` | — (własne pobranie JSON, druk) | `wymiary-RRRR-MM-DD.json` (`format:'pracownia-pomiary'`); import przyjmuje też eksport FreeSewing w mm |
-| `wykroje-a4.html` — Wykrój na A4 | duży PDF z wykrojem (A0) na kartki A4 albo Letter 1:1, kwadrat kontrolny, mapa, pomijanie pustych kartek | inline, `aplikacje.js`; pdf-lib (wstrzykiwany), pdf.js (`import()`) | brak (wszystko w pamięci) | „Udostępnij PDF”: T+P (dwa kroki); „Pobierz PDF”: — | `<nazwa>-A4.pdf` / `-Letter.pdf` |
-| `uklad.html` + `uklad.js` — Układ na tkaninie | elementy formy i prostokąty na belce, metry do kupienia, wykorzystanie, przeniesienie do Wyceny | `pomiary-store.js`, `aplikacje.js`, moduł `uklad.js` (importuje `formy-fs.js`); Sofia Sans przez `FontFace` | `pracownia-uklad`; czyta `pracownia-formy-fs`, profil; pisze `pracownia-zuzycie` | PNG i PDF: T (z `wznow`), bez punktów | `uklad-<forma>-<szer>-<warstwa>.png/pdf` (PNG ≤2400 px) |
-| `przeliczniki.html` — Przeliczniki | 7 zakładek: długość, rozmiary, buty, tkaniny, igły i nici, guziki, zamki | `przeliczniki-dane.js` | `przeliczniki-*` (tekst); adres `#<zakładka>` | brak plików (kopiowanie do schowka) | — |
+| `pomiary.html` — Wymiary | zakładki „Moje wymiary” (profile, 33 pola z rysunkiem w `.scena`) i „Tabela rozmiarów” (gość `narzedzia-rozm.js`); karta do druku | `pomiary-store.js`, `stan.js`, `aplikacje.js`, `narzedzia-wspolne.js`, `narzedzia-rozm.js`, `arkusz.js` | `pracownia-pomiary`, `nzp.sz*`; adres `#wymiary`/`#tabela` | CSV tabeli: T+P z `wznow:'pomiary.html#tabela'`; import JSON/FreeSewing w menu „Więcej”; dawna kopia JSON zniknęła (robi ją Kopia zapasowa) | `tabela-rozmiarow….csv`; import przyjmuje `wymiary-*.json` i eksport FreeSewing w mm |
+| `wykroje-a4.html` — Druk wykroju na A4 | duży PDF z wykrojem (A0) na kartki A4 albo Letter 1:1, kwadrat kontrolny, mapa w `.scena`, pomijanie pustych kartek | inline, `aplikacje.js`, `arkusz.js`; pdf-lib (wstrzykiwany), pdf.js (`import()`) | brak (wszystko w pamięci) | „Wyślij PDF na A4\|Letter” w pasku (`przyciskWysylki`): T+P | `<nazwa>-A4.pdf` / `-Letter.pdf` |
+| `uklad.html` + `uklad.js` — Układ na tkaninie | elementy formy i własne prostokąty na belce, metry do kupienia, wykorzystanie, przeniesienie do Wyceny; płótno w `.scena` | `pomiary-store.js`, `aplikacje.js`, `arkusz.js`, moduł `uklad.js` (importuje `formy-fs.js`); Sofia Sans przez `FontFace` | `pracownia-uklad`; czyta `pracownia-formy-fs`, profil; pisze `pracownia-zuzycie`; adres `#zuzycie` | „Wyślij PDF” w pasku, PNG w menu (oba `przyciskWysylki`): T z `wznow`, bez punktów | `uklad-<forma>-<szer>-<warstwa>.png/pdf` (PNG ≤2400 px) |
+| `przeliczniki.html` — Przeliczniki | 8 zakładek: długość, rozmiary, buty, tkaniny, igły i nici, guziki, zamki, „Płótno i dpi” (gość `narzedzia-kalk.js`); źródła jako `.lista-linkow` | `przeliczniki-dane.js`, `aplikacje.js`, `narzedzia-wspolne.js`, `narzedzia-kalk.js`, `arkusz.js` | `przeliczniki-*` (tekst), `nzp.kalk*`; adres `#<zakładka>`, `#plotno` | brak plików (kopiowanie do schowka) | — |
 | `tkaniny.html` — Tkaniny | atlas 65 tkanin i dzianin z filtrami i kartą | inline, `fetch('tkaniny.json')`, `tekstury/*` | brak; adres `#<id>`, `?druk` | brak plików | — |
 | `szwy.html` — Szwy i wykończenia | 31 technik w 5 grupach z przekrojem i widokiem z góry | inline, `fetch('szwy.json')` | brak; adres `#<id>`, `?druk` | brak plików | — |
-| `wycena.html` — Wycena modelu | koszt uszycia, marża albo narzut, VAT, cena hurtowa i detaliczna | `stan.js`, `aplikacje.js` (CSV przez `wyslijPlik`); `window.Wycena` dla testów | `pracownia-wycena`; czyta `pracownia-zuzycie` | — (własne pobranie CSV, druk) | `wycena-<nazwa>.csv`, `wyceny-RRRR-MM-DD.csv` (BOM, średnik), wydruk A4 |
+| `wycena.html` — Wycena modelu | koszt uszycia, marża albo narzut, VAT, cena hurtowa i detaliczna; poniżej 900 px skrót wyniku `.skrot` pod paskiem | `stan.js`, `aplikacje.js`, `arkusz.js`; `window.Wycena` dla testów | `pracownia-wycena`; czyta `pracownia-zuzycie`; adres `#otworz=<id>` | CSV przez `wyslijPlik` (T+P), druk | `wycena-<nazwa>.csv`, `wyceny-RRRR-MM-DD.csv` (BOM, średnik), wydruk A4 |
 
 Struktura danych: `tkaniny.json` = `{wersja, tkaniny:[65 × {id, pl, en, fr, grupa, wlokno, sklad, rodzaj, splot, gramatura:[min,max], drape:1–5, polysk:1–5, rozciagliwosc:0–3, zastosowania, zast_tagi, trudnosc:1–3, igla, scieg, pielegnacja, szerokosc, tekstura, kolor, rozpoznasz…}]}`. `szwy.json` = `{wersja, grupy:{id:nazwa}, szwy:[31 × {id, grupa, pl, en, fr, trudnosc, kiedy, tkaniny, kroki, wskazowka, przekroj:[prymitywy], gora:[prymitywy]}]}`.
 
@@ -555,14 +563,14 @@ Struktura danych: `tkaniny.json` = `{wersja, tkaniny:[65 × {id, pl, en, fr, gru
 
 | Strona | Cel | Skrypty i moduły | Pamięć | Teczka / Postępy | Pliki |
 |---|---|---|---|---|---|
-| `ilustracja.html` — Ilustracja modowa | 10 lekcji krok po kroku z rysunkami, ćwiczenie i arkusz A4 do Procreate | `aplikacje.js`, `ilustracja-rysunki.js` | `pracownia-ilustracja-v1`; adres `#lekcja-N` | arkusz PNG: przez `Aplikacje.wyslij` T; postęp: licznik | `ilustracja-NN-<id>[-przezroczysty].png` (2480 × 3508) |
-| `skan.html` + `skan.js` — Skan szkicu | zdjęcie kartki na wyprostowaną czystą linię, PNG 300 dpi i PSD z 3 warstwami | `aplikacje.js`, `wklej.js`, `psd.js`, `skan.js` (+ worker) | `pracownia-skan-v1` (same ustawienia, zdjęcia nie są zapisywane) | „Przygotuj pliki”, potem „Wyślij PNG” / „Wyślij PSD”: T+P | `skan-szkicu-RRRRMMDD-GGMM.png/.psd` |
+| `ilustracja.html` — Ilustracja modowa | lista 10 lekcji i lekcja jako osobny widok (`#lekcja-N`, pasek „‹ Lekcje”, „N z 10”), ćwiczenie i arkusz A4 do Procreate | `aplikacje.js`, `ilustracja-rysunki.js`, `arkusz.js` | `pracownia-ilustracja-v1`; adres `#lekcja-N` | „Wyślij arkusz PNG” w pasku (`przyciskWysylki`): T z `wznow` `ilustracja.html#lekcja-N` i `opis`; postęp: licznik | `ilustracja-NN-<id>[-przezroczysty].png` (2480 × 3508) |
+| `skan.html` + `skan.js` — Skan szkicu | zdjęcie kartki na wyprostowaną czystą linię, PNG 300 dpi i PSD z 3 warstwami | `aplikacje.js`, `wklej.js`, `psd.js`, `skan.js` (+ worker), `arkusz.js` | `pracownia-skan-v1` (same ustawienia, zdjęcia nie są zapisywane) | „Wyślij PNG” w pasku (dwa kroki), PSD i „Otwórz Procreate” w menu: T+P | `skan-szkicu-RRRRMMDD-GGMM.png/.psd` |
 | `plan-30-dni.html` — Plan na 30 dni | 30 krótkich zadań z odhaczaniem | tylko inline | `pracownia-plan30` | licznik | — |
-| `wyzwanie.html` — Wyzwanie dnia | codzienne zadanie, losowanie, seria, historia, karta PNG | `kolory-nazwy.js`, `wyzwanie-dnia.js`, `aplikacje.js`; Sofia Sans przez `FontFace` | `pracownia-wyzwania`, `pracownia-wyzwanie-losowe` | karta: własne `navigator.share` (z tytułem i tekstem) + `zapiszDoTeczki`, czyli T; postęp: licznik | `wyzwanie-RRRR-MM-DD.png` (1080 × 1350) |
-| `inspiracje.html` — Inspiracje | 201 obrazów muzealnych w domenie publicznej: filtry, szukanie, podgląd z przybliżaniem, linki do Pinteresta, źródła i licencje | moduł `inspiracje-dnia.js` | brak; adres `#obraz=<id>`; cache obrazów | zapis obrazu: własne `navigator.share` albo pobranie: — | oryginalny JPEG |
+| `wyzwanie.html` — Wyzwanie dnia | codzienne zadanie, losowanie, seria, historia, karta PNG (robiona zawczasu) | `kolory-nazwy.js`, `wyzwanie-dnia.js`, `aplikacje.js`, `arkusz.js`; Sofia Sans przez `FontFace` | `pracownia-wyzwania`, `pracownia-wyzwanie-losowe` | „Wyślij kartę wyzwania” w menu: `wyslijPlik` wprost (plik gotowy), T; postęp: licznik | `wyzwanie-RRRR-MM-DD.png` (1080 × 1350) |
+| `inspiracje.html` — Inspiracje | 201 obrazów muzealnych w domenie publicznej: filtry `.seg` w lewej kolumnie, szukanie, inspiracja dnia jako pierwszy kafel, podgląd z przybliżaniem (wstecz go zamyka), źródła i licencje | moduł `inspiracje-dnia.js`, `aplikacje.js`, `arkusz.js` | brak; adres `#obraz=<id>`; cache obrazów | „Wyślij obraz” (`przyciskWysylki`, `Aplikacje.komunikat(w, 'obraz')`) | oryginalny JPEG |
 | `slownik.html` — Słownik mody | 179 haseł PL, EN, FR w 5 kategoriach, lista i fiszki | tylko inline | `pracownia-slownik-umiem` (indeksy); adres `#lista`/`#fiszki` | licznik | — |
 | `gry.html` — Gry | 5 gier (tkaniny, epoki, słówka, kolory, szwy), seria, poziomy, odznaki | `kolory-nazwy.js`, `aplikacje.js`, `postepy.js`; `fetch` JSON i kodu stron (przepływ 13) | `pracownia-gry`, `pracownia-postepy`; adres `#<gra>` | karta: `Aplikacje.wyslij` T; punkty: `Postepy.dodaj('gra-<id>', …, {gry:1, 'gry-bez-bledu', 'trafienia-…'})` | `gra-<id>-RRRR-MM-DD.png` (1080 × 1350) |
-| `marka.html` — Metki i hangtagi | metka 5 × 2 cm i hangtag 5 × 9 cm z nazwą marki, PNG 300 dpi | `aplikacje.js` (PNG z `toDataURL`, `wyslijPlik` w tym samym dotknięciu) | `pracownia-marka` | T, 10 pkt | `metka-5x2cm.png`, `hangtag-przod-5x9cm.png`, `hangtag-tyl-5x9cm.png` |
+| `marka.html` — Metki | metka 5 × 2 cm i hangtag 5 × 9 cm z nazwą marki na jednej planszy, PNG 300 dpi; paleta bieżącej kolekcji | `aplikacje.js`, `arkusz.js` (PNG z `toDataURL`, `wyslijPlik` w tym samym dotknięciu) | `pracownia-marka`; czyta bazę `pracownia-kolekcja` i `pracownia-kolekcja-biezaca` | T+P, 10 pkt | `metka-5x2cm.png`, `hangtag-przod-5x9cm.png`, `hangtag-tyl-5x9cm.png` |
 
 Inspiracje mają źródło i licencję przy każdym obrazie w `inspiracje.json`: `{id, motyw, epoka, tytul, tytul_oryg, data, rok, tworca, muzeum, muzeum_krotko, url, licencja, licencja_url, plik, miniatura, w, h, mw, mh}`. Obrazy leżą w `inspiracje/<motyw>/` (do 1600 px), miniatury w `inspiracje/min/` (480 px).
 
@@ -570,8 +578,10 @@ Inspiracje mają źródło i licencję przy każdym obrazie w `inspiracje.json`:
 
 | Strona | Cel | Skrypty | Pamięć | Teczka / Postępy |
 |---|---|---|---|---|
-| `kopia.html` — Kopia zapasowa | cała praca w jednym pliku `.pracownia`, przywracanie (scal albo zastąp), miejsce na iPadzie i trwała pamięć | `aplikacje.js`, `kopia.js` | wszystko z rozdziału 2 (odczyt i przywracanie), `pracownia-kopia-*` | `teczka:false, punkty:false` (dwa kroki: „Zrób kopię”, „Zapisz kopię (X MB)”) |
-| `instalacja.html` — Jak zainstalować | instrukcje: pędzle, palety, PSD, PDF w Goodnotes, Canva, Affinity, tapety, kalendarz, kopia, aktualizacja, Wi-Fi | tylko rejestracja SW | brak | — |
+| `kopia.html` — Kopia zapasowa | cała praca w jednym pliku `.pracownia`, przywracanie (scal albo zastąp), miejsce na iPadzie i trwała pamięć; link „Coś nie działa” | `aplikacje.js`, `kopia.js`, `arkusz.js` | wszystko z rozdziału 2 (odczyt i przywracanie), `pracownia-kopia-*` | `teczka:false, punkty:false` (dwa kroki: „Zrób kopię”, „Wyślij gotową kopię”) |
+| `instalacja.html` — Jak zainstalować | instrukcje: pędzle, palety, PSD, PDF w Goodnotes, Canva, Affinity, tapety, kalendarz, kopia, aktualizacja, Wi-Fi; linki do Pakietu i „Coś nie działa” | `arkusz.js` | brak | — |
+| `nowosci.html` — Nowości | lista z `nowosci.json` od najnowszego, znaczek „nowe” od ostatniej wizyty | `nowosci.js`, `arkusz.js` | `pracownia-nowosci` | — |
+| `diagnostyka.html` — Diagnostyka | test automatyczny iPada, próby ręczne (arkusz, Procreate, wklejanie, aparat, plik z Pakietu), raport tekstowy | `aplikacje.js`, `swatches.js`, `wklej.js`, `pakiet.js`, `diagnostyka.js`, `arkusz.js` | `pracownia-diagnostyka` | raport: „Wyślij raport” (TXT), bez punktów |
 
 ---
 
@@ -610,7 +620,7 @@ Testy na komputerze (Chromium, WebKit z Playwright) nie odtwarzają tych zachowa
 
 1. **Arkusz udostępniania tylko w tym samym dotknięciu.** `navigator.share` musi zostać wywołane synchronicznie w obsłudze dotknięcia, zanim padnie pierwszy `await`. `Aplikacje.wyslijPlik` robi to sam, ale tylko wtedy, gdy dostanie **gotowy blob**. Wzorce:
    - przygotowanie z wyprzedzeniem po zmianie ustawień: `scheduleBlob` w Sylwetce, `przygotujPozniej` we Wzorach, `rozgrzej` w Rysunku, `przygotujPdf` w Formach, `przygotuj` w Narzędziach;
-   - dwa przyciski: „Przygotuj …”, potem „Zapisz/Wyślij …” (Skan, Wykrój na A4, Portfolio PDF, Teczka ZIP, Kopia);
+   - jeden przycisk w dwóch krokach (`przyciskWysylki`: „Przygotowuję…”, potem „Wyślij gotowy …”): Skan, Druk wykroju, Portfolio, Teczka ZIP, Kopia, Układ, Moodboard, Plan kolekcji, Ilustracja, Inspiracje. W `details.menu` menu zostaje otwarte do drugiego dotknięcia (`arkusz.js`); plik gotowy zawczasu (Wyzwanie, Wzory PNG) idzie od razu;
    - prosty blob zbudowany synchronicznie w obsłudze (Kalendarz `.ics`, `.swatches` i `.ase` w Harmoniach, CSV w Planie kolekcji).
 
    - `Aplikacje.przyciskWysylki` robi wariant „dwa przyciski” jednym przyciskiem (pierwsze dotknięcie przygotowuje, drugie wysyła); używaj go dla każdego pliku, który powstaje po `await`.
@@ -637,11 +647,10 @@ Testy na komputerze (Chromium, WebKit z Playwright) nie odtwarzają tych zachowa
 
 Pełna lista z dowodami (plik:linia) jest w notatkach audytu poza repozytorium. Najważniejsze dla każdego, kto zmienia kod:
 
-- **Pobrania bez punktów:** „Pobierz …” w Sylwetce, Wzorach (PNG, SVG, `.swatches` ze `swatches.js`) i Wykroju na A4 trafia do Teczki przez `zapiszDoTeczki`, ale bez punktów (punkty daje wysłanie). Druk (`window.print()`) nigdzie nie trafia do Teczki.
-- **Bez punktów, choć z Teczką:** Układ na tkaninie, Kalendarz, wszystkie `zapiszDoTeczki` (pobrania w Rysunku, płachta i ziarno we Wzorach, karta PNG w Harmoniach, PNG stron w Portfolio).
+- **Pobrania bez punktów** zniknęły w przejściu „układ”: Sylwetka, Wzory, Rysunek techniczny, Druk wykroju, karta w Kolorach i PNG stron Portfolio idą przez `wyslijPlik` (T+P).
+- **Bez punktów, choć z Teczką:** Układ na tkaninie, Kalendarz, Ilustracja (arkusz), Wyzwanie (karta), Gry (karta).
 - **Kruche powiązania przez tekst źródła:** Gry (`tkaniny.html`, `szwy.html`, `slownik.html`) i Kalendarz (`plan-30-dni.html`).
 - **Trzy kodowania polskich liter w PDF** (`formy.html`, `formy-fs.js`, `wykroje-a4.html`; kopie w `rysunek-techniczny.html`, `portfolio.html`, `uklad.js`) i **cztery pisarki ZIP** (`swatches.js`, `teczka.html`, `kopia.js`, `generator-wzorow.html`).
 - **`wznow` raz bezwzględny** (z `location.origin`: Wzory, Rysunek, Formy, Układ), **raz względny** (Kalendarz). Po przywróceniu kopii pod innym adresem bezwzględne linki znikają.
-- **`gry` nie ma w `NARZEDZIA`**, a pliki Gier trafiają do Teczki z nazwą z `<title>`.
 - **Zasady fontów w trzech miejscach mówią co innego** (`DESIGN.md`, komentarz w `pracownia.css`, komentarz w `sw.js`). W kodzie Bodoni Moda i Jost używają Moodboard, Portfolio, Rysunek techniczny, Narzędzia i Wykrój na A4.
 - **Stare wartości kolorów** spoza tokenów w `narzedzia-wspolne.js` (`MOTYWY`), `szwy.html` (legenda), `tkaniny.html`, `formy.html` (szkic ułożenia).

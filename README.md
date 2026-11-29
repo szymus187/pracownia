@@ -4,53 +4,49 @@ Szkicownik, krojownia i ściągi do projektowania ubrań na iPadzie. Działa w S
 
 **Strona:** https://szymus187.github.io/pracownia/
 
-![Ekran startowy Pracowni na iPadzie poziomo: wyzwanie dnia, plan na 30 dni i spis narzędzi](docs/start.png)
+![Ekran startowy Pracowni na iPadzie poziomo: wyzwanie dnia, plan na 30 dni, szukanie, przypięte narzędzia i spis w grupach](docs/start.png)
+
+Na ekranie startowym jest szukanie (także po słowach takich jak „croquis”, „dpi”, „hangtag”), „Wróć do pracy” z trzema ostatnimi kolekcjami, tablicami i plikami, cztery narzędzia przypięte przez „Ułóż spis” i spis 27 narzędzi w pięciu grupach. Każde narzędzie ma u góry ten sam niski pasek z powrotem, nazwą i wysyłką pliku.
 
 ## Co potrafi
 
-**Rysuj i krój**
+**Rysunek i kolor**
 - **Sylwetka.** Croquis 8–10 głów: przód, tył i bok, z suwakami proporcji. PNG, SVG i PSD z warstwami do Procreate.
-- **Wzory.** Pepitka, kratki, paski, jodełka, grochy jako raport bez widocznych łączeń. Do tego płachta i paleta do Procreate.
 - **Rysunek techniczny.** Rysunek płaski ubrania, przód i tył, złożony z części, oraz karta techniczna A4 w PDF.
-- **Formy.** Spódnice, góra i spodnie z twoich wymiarów (konstrukcje FreeSewing), wydruk 1:1 na kartkach A4.
-
-**Twoja praca**
-- **Pakiet.** Pędzle, palety, szablony i ściągi do zainstalowania na iPadzie bez kabla.
-- **Teczka.** Wszystko, co wyszło z narzędzi, od najnowszego, z miniaturą i powrotem do narzędzia.
-- **Moodboard.** Zdjęcia, kolory i tkaniny na jednej tablicy, PNG do druku.
-- **Plan kolekcji.** Looki, tkaniny, etapy i terminy, lineup A3.
-- **Kalendarz.** Zajęcia, oddania i terminy kolekcji, eksport do Kalendarza.
-- **Portfolio.** Kolekcje, moodboardy i rysunki w jednym PDF na A4 albo A3.
-
-**Kolor i wzór**
-- **Podgląd wzoru.** Raport prosto i z przesunięciem, od razu na ubraniu.
-- **Paleta ze zdjęcia.** 4–12 kolorów z kodami HEX, do Procreate i Affinity.
-- **Harmonie kolorów.** Dobór kolorów i proporcje na stroju.
-- **Kalkulator płótna.** Centymetry i dpi na piksele i z powrotem.
+- **Skan szkicu.** Zdjęcie kartki zamienione na czystą linię: PNG 300 dpi i PSD.
+- **Wzory.** Pepitka, kratki, paski, jodełka, grochy jako raport bez widocznych łączeń, a także własny kafelek na ubraniu. Płachta i paleta do Procreate.
+- **Kolory.** Harmonie i proporcje na stroju, paleta ze zdjęcia (4–12 kolorów z kodami HEX) i zapisane palety, do Procreate i Affinity.
 
 **Krój i szyj**
-- **Wymiary.** Profile wymiarów z rysunkiem, gdzie mierzyć.
-- **Wykrój na A4.** Duży PDF z wykrojem podzielony na kartki A4 w skali 1:1.
-- **Układ na tkaninie.** Elementy formy na belce i metry do kupienia.
-- **Tabela rozmiarów.** Rozmiar bazowy i własne skoki.
-- **Przeliczniki.** Cale, rozmiary, buty, gramatura, igły, guziki i zamki.
+- **Formy.** Spódnice, góra i spodnie z twoich wymiarów (konstrukcje FreeSewing), wydruk 1:1 na kartkach A4.
+- **Układ na tkaninie.** Elementy formy na belce i metry tkaniny do kupienia.
+- **Druk wykroju na A4.** Duży PDF z wykrojem podzielony na kartki A4 w skali 1:1.
+- **Wymiary.** Profile wymiarów z rysunkiem, gdzie mierzyć, i tabela rozmiarów z własnymi skokami.
 - **Tkaniny.** 65 tkanin i dzianin: splot, gramatura, igła, pranie.
 - **Szwy i wykończenia.** 31 technik z przekrojem warstw i kolejnością szycia.
-- **Wycena modelu.** Koszt uszycia, marża i VAT, cena hurtowa i detaliczna.
+- **Przeliczniki.** Cale, rozmiary, buty, gramatura, igły, guziki, zamki oraz płótno i dpi.
 
-**Ucz się i buduj markę**
-- **Ilustracja modowa.** 10 lekcji krok po kroku, od proporcji do warstw w Procreate.
-- **Skan szkicu.** Zdjęcie kartki zamienione na czystą linię: PNG 300 dpi i PSD.
-- **Plan na 30 dni.** Codziennie 20–30 minut rysowania, od sylwetki do kolekcji.
-- **Wyzwanie dnia.** Codziennie nowe zadanie do szkicownika.
+**Kolekcja**
 - **Inspiracje.** 201 sukni, detali i rycin z otwartych zbiorów muzeów.
+- **Moodboard.** Zdjęcia, kolory i tkaniny na jednej tablicy, PNG do druku.
+- **Plan kolekcji.** Looki, tkaniny, etapy i terminy, lineup A3 z looków albo z samych rysunków.
+- **Portfolio.** Kolekcje, moodboardy i rysunki w jednym PDF na A4 albo A3.
+- **Wycena modelu.** Koszt uszycia, marża i VAT, cena hurtowa i detaliczna.
+- **Metki.** Nazwa marki, kolory i krój pisma na metce i hangtagu, PNG do druku.
+- **Kalendarz.** Zajęcia, oddania i terminy kolekcji, eksport do Kalendarza.
+
+**Nauka**
+- **Ilustracja modowa.** 10 lekcji krok po kroku, od proporcji do warstw w Procreate.
+- **Plan na 30 dni.** Codziennie 20–30 minut rysowania, od sylwetki do kolekcji.
 - **Słownik mody.** 179 haseł po polsku, angielsku i francusku, z fiszkami.
 - **Gry.** Materiały, epoki, słówka, kolory i szwy w 1–3 minuty.
-- **Zestawienie kolekcji.** Rysunki z podpisami na jednej planszy.
-- **Metki i hangtagi.** Nazwa marki, kolory i krój pisma, PNG do druku.
+- Na starcie codziennie **wyzwanie dnia**: nowe zadanie do szkicownika.
 
-**Twoje dane**
+**Pliki i iPad**
+- **Teczka.** Wszystko, co wyszło z narzędzi, od najnowszego, z miniaturą i powrotem do narzędzia.
+- **Pakiet na iPada.** Pędzle, palety, szablony i ściągi do zainstalowania na iPadzie bez kabla.
 - **Kopia zapasowa.** Cała praca w jednym pliku w Plikach albo na iCloud Drive.
+- **Jak zainstalować.** Pracownia na ekranie głównym, pędzle i palety w aplikacjach. Do tego Diagnostyka („Coś nie działa”) i Nowości.
 
 ## Jak to działa
 

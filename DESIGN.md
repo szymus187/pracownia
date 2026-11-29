@@ -75,7 +75,7 @@ Używaj zmiennych, nie wpisuj kolorów na sztywno. Tryb ciemny („kalka nocą�
 | `--kreda` | `#FFFFFF` | `#FFFFFF` | biały tekst na kolorze |
 | `--cien-1`, `--cien-2` | `none` | `none` | cieni nie ma; tokeny zostają dla zgodności |
 
-Stare nazwy (`--bg`, `--ink`, `--rose`, `--line`, `--card`, `--muted`, `--accent`, `--panel`, `--accent-ink` …) są aliasami nowych, więc istniejący kod dalej działa. W nowym kodzie pisz nowe nazwy.
+Stare nazwy (`--bg`, `--ink`, `--rose`, `--line`, `--card`, `--muted`, `--accent`, `--panel`, `--accent-ink`, `--cien-*`, `--r-*` …) zniknęły w Zamknięciu przejścia „układ”: pisz tylko nazwy z tej tabeli.
 
 ### Krój pisma
 
@@ -171,7 +171,7 @@ Zamiast `confirm()`, `prompt()` i `alert()`. Zaraz za kotwicą (przycisk albo wi
   <div class="scena"><div class="podglad"><canvas …></canvas></div></div>
 </div>
 ```
-`.scena` to komórka podglądu, bezpośrednie dziecko `.uklad`. Od 900 px przykleja się pod paskiem i nie jest wyższa niż ekran. Poniżej 900 px staje się pierwsza, przyklejona pod paskiem, najwyżej 46% wysokości ekranu, z różową linią pod spodem. **W pionie zawsze najpierw podgląd, potem ustawienia**; podgląd nie zaczyna się niżej niż 200 px od góry (pasek narzędzi płótna wlicza się w te 200 px). `.scena > .podglad` to ramka płótna: biała w obu trybach, różowa linia, bez promienia.
+`.scena` to komórka podglądu, bezpośrednie dziecko `.uklad`. Od 900 px przykleja się pod paskiem i nie jest wyższa niż ekran. Poniżej 900 px staje się pierwsza, przyklejona pod paskiem, najwyżej 46% wysokości ekranu, z różową linią pod spodem. **W pionie zawsze najpierw podgląd, potem ustawienia**; podgląd nie zaczyna się niżej niż 200 px od góry (pasek narzędzi płótna wlicza się w te 200 px). `.scena > .podglad` to ramka płótna: biała w obu trybach, różowa linia, bez promienia. Treść wyższa niż scena przewija się w scenie (`overflow:auto`), nie nachodzi na panel. `.scena.pelna` ma prawdziwą wysokość (poziomo do dołu okna, pionowo 46%), a `.podglad` w niej wypełnia resztę miejsca (Formy).
 
 ### Próbka koloru
 `<button class="kolor" type="button" style="background:#722F37" aria-label="Wino" aria-pressed="false"></button>`: kwadrat 44 × 44, ramka `--nitka-mocna`, bez promienia. Zaznaczona (`aria-pressed="true"`, `.on`): czarny obrys 2 px z odstępem. Działa na `button`, `a`, `label` i `i` (próbka do oglądania).
@@ -204,7 +204,7 @@ Tam, gdzie liczy się dokładność (obrót, rozmiar, siła, odstęp liter, kadr
 <button class="btn mala">…</button>                   <!-- mniejszy, 44 px -->
 <div class="przyciski">…</div>                        <!-- rząd przycisków -->
 ```
-Hover (tylko mysz, `@media (hover:hover)`) i `:active` (dotyk): główny dostaje tło `--roz-linia` i czarny tekst, `.alt` i `.cichy` tło `--tiul`. Wyłączony: atrybut `disabled` (krycie 40%). Przycisk nigdy nie jest różowy w spoczynku. Stare nazwy `.ghost`, `.secondary` (= `.alt`), `.quiet` (= `.cichy`), `.primary` działają do Zamknięcia; w nowym kodzie ich nie pisz.
+Hover (tylko mysz, `@media (hover:hover)`) i `:active` (dotyk): główny dostaje tło `--roz-linia` i czarny tekst, `.alt` i `.cichy` tło `--tiul`. Wyłączony: atrybut `disabled` (krycie 40%). Przycisk nigdy nie jest różowy w spoczynku.
 
 **Jeden czarny przycisk w kadrze.** Gdy strona kończy się plikiem (Sylwetka, Wzory, Rysunek techniczny, Formy, Moodboard, Metki, Portfolio, Skan, Druk wykroju, Układ), czarny jest eksport w pasku, a wszystko niżej to `.alt` albo `.cichy`. Gdy główną czynnością jest dopisywanie (Kalendarz „Dodaj termin”, Plan kolekcji „Dodaj look”, Wymiary, Wycena, Pakiet), czarny zostaje ten przycisk, a eksport w pasku jest `.btn.alt.mala`. W otwartym potwierdzeniu czarny jest tylko przycisk czynności.
 
@@ -243,7 +243,7 @@ Przerywana różowa ramka jak linia cięcia na wykroju.
 <label class="drop">Dotknij, aby wybrać zdjęcie<small>PNG lub JPG, zostaje na iPadzie</small>
   <input type="file" accept="image/*"></label>
 ```
-Podczas przeciągania dodaj klasę `.nad` (stare `.over` działa do Zamknięcia), tło zmienia się na `--tiul`.
+Podczas przeciągania dodaj klasę `.nad`, tło zmienia się na `--tiul`.
 
 ### Zakładki
 Zwykły tekst Condensed 19 px, pod całością różowa linia. Aktywna zakładka stoi na żółtej kredzie. To jedyne użycie żółci na stronie narzędzia.
@@ -281,7 +281,7 @@ Pasek postępu to miarka: czarna linia u góry, kreska co działkę, dłuższa c
 ```html
 <div class="pusto"><strong>Tu pojawi się paleta</strong>Najpierw wybierz zdjęcie.</div>
 ```
-(`.empty` działa tak samo do Zamknięcia.) Przerywana różowa ramka. Pusty stan mówi, co zrobić, a nie że czegoś brakuje.
+Przerywana różowa ramka. Pusty stan mówi, co zrobić, a nie że czegoś brakuje.
 
 **Pusty wynik szukania** (filtr, szukanie): zawsze ten sam blok, nigdy po swojemu ani wcale:
 ```html
@@ -293,14 +293,29 @@ Pasek postępu to miarka: czarna linia u góry, kreska co działkę, dłuższa c
 ```html
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 ```
-Czarny prostokąt. Pokaż klasą `.on` (stare `.show`, `.pokaz` do Zamknięcia), schowaj po ok. 2 s. Po wysyłce tekst daje `Aplikacje.komunikat(wynik, 'PNG')`: „Wysłano PNG”, „Pobrano PNG. Jest w Plikach, w folderze Pobrane.”, a po anulowaniu arkusza nic.
+Czarny prostokąt. Pokaż klasą `.on`, schowaj po ok. 2 s. Po wysyłce tekst daje `Aplikacje.komunikat(wynik, 'PNG')`: „Wysłano PNG”, „Pobrano PNG. Jest w Plikach, w folderze Pobrane.”, a po anulowaniu arkusza nic.
 
 ### Tabele, drobne
 `table` ostylowane globalnie: nagłówek 700 z czarną linią 2 px, wiersze rozdzielone różową linią 1 px, liczby tabelaryczne (`td.liczba` wyrównuje do prawej). Tabela nie stoi w karcie. `.male`: drobny tekst drugorzędny. `.wynik`: duża liczba Extra Condensed. `.ukryj`: ukrycie. `.sr`: tylko dla czytnika ekranu.
 
-### Stare nazwy (działają do Zamknięcia przejścia „układ”)
+### Zwijane: grupa opcji i „Szczegóły”
+```html
+<details class="grupa" open><summary>Krój i długość <span class="ile">trapezowy, mini</span></summary>…</details>
+<details class="szczegoly"><summary>Szczegóły</summary><p class="male">OKLCH 62% 0,21 354</p></details>
+```
+`details.grupa`: zwijana grupa opcji w panelu (Wzory, Formy, Rysunek techniczny). Nagłówek to cały wiersz 44 px, różowa linia nad grupą, strzałka po prawej jak w menu, bieżący wybór szarym w `.ile` (do prawej) albo `small`; `h3` w `summary` też działa. `details.szczegoly`: zamknięte dane techniczne (OKLCH, progi kontrastu, kod dla innych programów), nagłówek 44 px. Tylko te dwie klasy; własne zwijane sekcje na stronach przenieś na nie.
 
-Strony sprzed paska mogą jeszcze mieć stare klasy; `pracownia.css` trzyma je jako aliasy. Przy każdym dotknięciu reguły zamień na nową nazwę, w nowym kodzie pisz tylko nowe.
+### Znacznik trudności
+`<span class="trud" aria-label="Trudność 2 z 3"><i class="on"></i><i class="on"></i><i></i></span>`: trzy kwadraty 10 px, pełne `.on` (Tkaniny, Szwy).
+
+### Schowane i zajęte
+- Atrybut `hidden` zawsze chowa element (`[hidden]{display:none!important}` w systemie), także `.btn`, pozycje menu i `.pasek-akcje`. Nie dopisuj na stronach własnych reguł `[hidden]`.
+- Przy otwartym `Arkusz.potwierdz/zapytaj/pokazTekst` `<html>` ma `data-pyta`: inne czarne przyciski na stronie (eksport w pasku, „Dodaj look”) same wyglądają jak `.alt`, więc w kadrze czarny jest tylko przycisk pytania. Nie gaś ich skryptem.
+- Pozycja menu w dwóch krokach (`Aplikacje.przyciskWysylki` w `details.menu`): menu zostaje otwarte, póki plik się robi (`aria-busy`) i póki czeka na drugie dotknięcie (`data-gotowy`, napis „Wyślij gotowy …”); zamyka się po wysyłce albo błędzie. Bez `stopPropagation` na stronach.
+
+### Stare nazwy (usunięte w Zamknięciu przejścia „układ”)
+
+Aliasy (`.naglowek`, `.top`, `.lead`, `.eyebrow`, `.btn.ghost/.secondary/.quiet/.primary`, `.empty`, `.toast.show/.pokaz`, `.drop.over`, stare tokeny, kursywa Sofii) i zgodność przyklejonych kolumn zniknęły z `pracownia.css`; żadna strona ich nie używa. Gdy przenosisz stary kod, zamień:
 
 | Stare | Nowe |
 |---|---|
@@ -316,53 +331,50 @@ Strony sprzed paska mogą jeszcze mieć stare klasy; `pracownia.css` trzyma je j
 | okrągłe i 40-pikselowe próbki | `.kolor` |
 | chipy filtrów | `.seg` |
 | własna ramka i własne przyklejanie podglądu | `.scena > .podglad` w `.uklad` |
-| `.btn.ghost`, `.secondary`; `.quiet`; `.primary`; `.empty`; `.toast.show`, `.pokaz`; `.drop.over` | `.alt`; `.cichy`; `.btn`; `.pusto`; `.on`; `.nad` |
-| `--bg`, `--ink`, `--rose`, `--line`, `--card`, `--muted`, `--accent`, `--panel`, `--serif`, `--sans`, `--shadow`, `--cien-*`, `--r-*`, `--satyna-jasna` | tokeny z tabeli „Kolor” i „Krój pisma” |
-
-Uwaga na kolizje nazw do czasu pakietów stron: Kalendarz i Kolory mają jeszcze własną klasę `.pasek` (system pisze `header.pasek`), Gry i Ilustracja własne `.wstep` (system pisze `.wstep[data-wstep]`), Gry i Wzory własne `span.kolor`/`div.kolor` (system: `button|a|label|i.kolor`), Gry, Moodboard i Skan własne `.scena` (system: `.uklad > .scena`).
 
 ## Ekran startowy
 
-`index.html` nie ma belki reklamowej. Poziomo dwie kolumny: wąska (372 px, na iPadzie 1024 px 320 px) z dniem, szeroka ze spisem wszystkich narzędzi. Pionowo ta sama treść leży w pasie u góry, spis pod nim.
+`index.html` nie ma paska narzędzia ani belki reklamowej. Poziomo dwie kolumny: wąska (372 px, na iPadzie 1024 px 320 px) z dniem, szeroka ze spisem. Pionowo dzień leży w pasie u góry (do ok. 300 px), spis pod nim, a inspiracja dnia i zdanie o instalacji schodzą pod spis.
 
-**Pierwszy ekran zamiast „wszystko na jednym ekranie”.** Przy ok. 27 narzędziach i wierszach co najmniej 44 px spis nie mieści się w 820 px wysokości (27 × 48 px to ok. 1300 px). Ściskanie wierszy psuje dotyk, dwie kolumny spisu obcinają opisy do kilku słów i i tak przestają się mieścić na iPadzie 1024 × 768. Dlatego reguła brzmi teraz tak:
+**Pierwszy ekran.** W obu orientacjach 1180 × 820 i 820 × 1180 (także 1024 × 768) bez przewijania widać: wyzwanie dnia, pole szukania, całe „Wróć do pracy” (trzy wiersze albo zaproszenie), cztery przypięte narzędzia i co najmniej cztery wiersze spisu. Tego pilnuj przy każdej zmianie (test: `uklad-dowody\B8\test_b8.py`).
 
-- Na pierwszym ekranie, w obu orientacjach 1180 × 820 i 820 × 1180, widać dzień (lewa kolumna albo pas u góry), cztery główne narzędzia i grupę „Twoja praca”. Tego układu pilnuj przy każdej zmianie.
-- Reszta spisu przewija się razem ze stroną. Poziomo lewa kolumna stoi w miejscu (`position:sticky`, wysokość ekranu). Nazwa grupy na marginesie jedzie przyklejona przy górnej krawędzi do końca swojej grupy, więc zawsze wiadomo, gdzie jesteś. Wiersz ucięty dolną krawędzią ekranu sam mówi, że spis idzie dalej.
-- Wiersz ma co najmniej 48 px (`min-height`), wiersz główny 72 px. Bez poziomego przewijania przy żadnej szerokości.
+**Spis, od góry:**
 
-Grupy, w tej kolejności:
+1. **Szukanie**: zwykłe `input[type=search]` 48 px (pismo 17 px, Safari nie powiększa strony), przyklejone u góry spisu. Filtruje przy pisaniu po nazwie, opisie i `data-szukaj` (synonimy wiersza), bez polskich znaków i wielkości liter, wszystkie słowa muszą pasować. W trakcie szukania znikają „Wróć do pracy”, nazwy sekcji i stopka: zostaje płaska lista trafień. Pusty wynik: `.pusto` „Nic nie pasuje” z „Pokaż wszystko”. Osiem stron bez własnego wiersza (Podgląd wzoru, Paleta ze zdjęcia, Kalkulator płótna, Tabela rozmiarów, Zestawienie kolekcji, Wyzwanie dnia, Nowości, Diagnostyka) stoi w DOM jako `a.kafel[hidden][data-tylko-szukanie]` i pokazuje się tylko w wynikach, z adresem gospodarza.
+2. **Wróć do pracy**: trzy ostatnio zmienione obiekty (nie narzędzia) z `Ostatnie.lista(3)`: nazwa, narzędzie i stan („Plan kolekcji, 3 looki”), kiedy, miniatura (a bez niej rysunek narzędzia). Dotknięcie otwiera narzędzie na tym obiekcie (`#otworz=<id>`, `#o=…`, `wznow` z Teczki). Bez niczego zapisanego: jedno zaproszenie 72 px „Zacznij od sylwetki.” z linkiem „Jak zainstalować pędzle i aplikację”.
+3. **Przypięte**: najwyżej cztery wiersze 72 px z dużą różową nazwą (nazwa dłuższa niż 13 znaków jest mniejsza, `data-dluga`). Domyślnie Sylwetka, Wzory, Rysunek techniczny, Formy. Przypięty wiersz znika ze swojej grupy. „Ułóż spis” (na marginesie sekcji) włącza tryb, w którym cały wiersz jest przełącznikiem z napisem „Przypnij” albo „Odepnij”, a pole szukania zamienia się w zdanie i czarne „Gotowe”. Piąte przypięcie jest zablokowane ze zdaniem „Odepnij jedno, żeby przypiąć kolejne.” Stan: `pracownia-start`.
+4. **Pięć grup, 27 wierszy**, nazwa grupy na marginesie (przyklejona pod szukaniem do końca swojej grupy):
 
-| Grupa | Narzędzia |
+| Grupa | Wiersze (w tej kolejności) |
 |---|---|
-| Rysuj i krój (`.sekcja.glowna`, duże różowe nazwy) | Sylwetka, Wzory, Rysunek techniczny, Formy |
-| Twoja praca | Pakiet, Teczka, Moodboard, Plan kolekcji, Kalendarz, Portfolio |
-| Kolor i wzór | Podgląd wzoru, Paleta ze zdjęcia, Harmonie kolorów, Kalkulator płótna |
-| Krój i szyj | Wymiary, Wykrój na A4, Układ na tkaninie, Tabela rozmiarów, Przeliczniki, Tkaniny, Szwy i wykończenia, Wycena modelu |
-| Ucz się i buduj markę | Ilustracja modowa, Skan szkicu, Plan na 30 dni, Wyzwanie dnia, Inspiracje, Słownik mody, Gry, Zestawienie kolekcji, Metki i hangtagi |
-| Twoje dane | Kopia zapasowa (cichy wiersz na końcu spisu) |
+| Rysunek i kolor | Sylwetka, Rysunek techniczny, Skan szkicu, Wzory, Kolory |
+| Krój i szyj | Formy, Układ na tkaninie, Druk wykroju na A4, Wymiary, Tkaniny, Szwy i wykończenia, Przeliczniki |
+| Kolekcja | Inspiracje, Moodboard, Plan kolekcji, Portfolio, Wycena modelu, Metki, Kalendarz |
+| Nauka | Ilustracja modowa, Plan na 30 dni, Słownik mody, Gry |
+| Pliki i iPad | Teczka, Pakiet na iPada, Kopia zapasowa, Jak zainstalować |
 
-„Twoja praca” ma sześć wierszy i to jest jej limit: siódmy zepchnie Portfolio pod krawędź w pionie (820 × 1180). Nowe narzędzie do pracy, które nie jest codzienne, idzie do innej grupy (tak Skan szkicu trafił do „Ucz się…” obok Ilustracji, a Zestawienie kolekcji ustąpiło miejsca Pakietowi i stoi przed Metkami). Pakiet jest pierwszy, bo to nim instaluje się pędzle i aktualizacje; miniatura to liczba nowych wersji (`Pakiet.noweWersjeTeraz()`, potem `noweWersje()`).
+5. **Stopka spisu**: ciche linki „Nowości” i „Coś nie działa” (Diagnostyka), 44 px.
 
-Do grupy głównej trafia narzędzie, którego używa się prawie przy każdej pracy. Więcej niż cztery wiersze główne zepchną „Twoją pracę” pod krawędź ekranu w pionie, więc piąte duże narzędzie oznacza zmianę tego układu, nie kolejny wiersz.
-
-- Lewa kolumna, od góry: znak „Pracownia”, wyzwanie dnia (jedyna żółć na ekranie, kolor dnia jako pasek przy prawej krawędzi), plan na 30 dni z miarką, postępy (`#postepy`, puste nie zajmuje miejsca), przypomnienie o kopii (`#kopiaPrzypomnienie`, `Kopia.przypomnienie`: jedno zdanie w `--fuksja`, tylko gdy kopia ma ponad 7 dni), najbliższe terminy (`#kalendarz-start`, `Kalendarz.najblizsze(el, 3)`), inspiracja dnia, skróty „Otwórz w” (44 px, etykieta w tym samym rzędzie) i jedno zdanie z linkiem „Jak zainstalować” (`instalacja.html`). Na dole rysunek wykroju.
-- Najbliższe terminy: najwyżej 3, jeden wiersz 44 px na termin (dzień i godzina, tytuł; po terminie tytuł w `--fuksja`), bez drugiej linii opisu. Pusty kalendarz nic tu nie pokazuje (zaprasza wiersz Kalendarza w spisie). Gdy terminy są, inspiracja dnia jest mniejsza (miniatura 36 × 45 px, bez źródła), a poziomo ze zdania o instalacji zostaje sam link w jednej linii. Poziomo skrypt zdejmuje ostatni termin, dopóki rysunek wykroju ma mniej niż 72 px, więc wykrój nigdy nie znika (1180 × 820: zwykle 2–3 terminy, 1024 × 768: 1–2). Pionowo terminy stoją w lewej kolumnie pasa pod wyzwaniem, zdanie o instalacji w prawej pod „Otwórz w”.
-- Spis: `.sekcja > h2` to nazwa grupy na marginesie, `.kafel` to wiersz: nazwa, opis w jednym zdaniu, formaty plików (`.pliki > i`), miniatura wyniku (`.probka`). W pionie zwykłe wiersze nie pokazują formatów, główne tak.
-- Miniatura to prawdziwy wynik albo licznik postępu tego narzędzia (`0 z 30`, `0 z 10 lekcji`), wpisywany skryptem z tego samego klucza `localStorage` co strona narzędzia.
-- Nowe narzędzie to nowy wiersz w odpowiedniej grupie (licznika `--n` już nie ma). Opis do ok. 60 znaków, w wierszu głównym do ok. 55, bo kolumna opisu jest węższa:
+**Wiersz** ma co najmniej 48 px: nazwa, opis w jednym zdaniu (do ok. 60 znaków), formaty (tylko PNG, PDF, PSD, SVG; w pionie i na iPadzie 1024 px tylko w przypiętych), próbka. **Próbka to prawdziwa wartość z prawdziwego źródła albo rysunek**, nigdy przykład ani zero udające wynik: Plan kolekcji „3 looki” i paleta bieżącej kolekcji, miniatura bieżącej tablicy, „9 stron”, „2 wyceny”, „biust 90, talia 70, biodra 98” (tylko gdy są wszystkie trzy), próbki ostatniej palety, „0,8 m”, nazwa marki na metce, „12 z 179”, liczba plików w Teczce, stan Pakietu („50 plików”, „pobrane 12 z 50”, „2 do zaktualizowania” tylko dla pobranych), data kopii, najbliższy termin. Liczniki postępu („0 z 30”, „0 z 10 lekcji”) i stałe wyniki narzędzia („5/8" = 1,59 cm”, „179 haseł”) są prawdziwe także przy zerze. Wartości liczy `ostatnie.js` (`Ostatnie.liczniki()`) i moduły z ich własnych kluczy; wiersze rysują się od razu, wartości dopisują się po odczycie. Po powrocie gestem cofania (`pageshow` z `persisted`) wszystko liczy się od nowa.
 ```html
-<a class="kafel" href="nowe.html">
+<a class="kafel" href="nowe.html" data-id="nowe" data-szukaj="synonimy po spacji">
   <span><b>Nazwa</b><small>Co robi, jednym zdaniem do ok. 60 znaków.</small></span>
   <span class="pliki"><i>PNG</i></span>
-  <span class="probka">miniatura wyniku: SVG w kresce .m (róż) / .k (czerń) albo krótka liczba</span>
+  <span class="probka" data-probka="nowe">rysunek w kresce .m (róż) / .k (czerń) albo krótka liczba</span>
+  <span class="przypnij" aria-hidden="true"></span>
 </a>
 ```
-- Nowy plik na ekranie startowym dopisuj do `PLIKI` w `sw.js` w tym samym commicie: brakujący plik na liście przerywa instalację całej pamięci offline.
+Wiersze składa skrypt spoza repo (`pracownia-plany\uklad-dowody\B8\buduj_index.py`); przy ręcznej zmianie `index.html` zachowaj ten kształt, bo na `data-id` i `data-probka` wiszą przypinanie, szukanie i wartości.
+
+**Lewa kolumna**, od góry: znak „Pracownia”, wyzwanie dnia (jedyna żółć na ekranie, kolor dnia jako pasek przy prawej krawędzi), plan na 30 dni z miarką, postępy (`Postepy.wstaw`), zdania tylko wtedy, gdy trzeba (kopia starsza niż 7 dni: `Kopia.przypomnienie`; nowości od ostatniej wizyty: `Nowosci.wstaw`, nigdy przy pierwszym uruchomieniu), najbliższe terminy (`Kalendarz.najblizsze`, 3 poziomo, 2 pionowo; poziomo skrypt zdejmuje terminy, dopóki rysunek wykroju ma mniej niż 72 px), inspiracja dnia, skróty „Otwórz w”, zdanie z linkiem „Jak zainstalować”, na dole rysunek wykroju.
+
+**Powrót**: przy `pagehide` start zapisuje `scrollY` w `sessionStorage['pracownia-start-przewin']` i po powrocie z innej strony Pracowni wraca na tę pozycję.
+
+Nowy plik na ekranie startowym dopisuj do `PLIKI` w `sw.js` w tym samym commicie: brakujący plik na liście przerywa instalację całej pamięci offline.
 
 ## Jedyny głośny element
 
-**Rysunek wykroju**: przód i tył spódnicy nachodzące na siebie, w trzech rodzajach kreski (ciągła, przerywana, kreska-kropka dla rozmiarów 36, 38, 40), z nitką prostą i numerami części. Stoi na dole lewej kolumny ekranu startowego i znika pod jej krawędzią. Bez niego układ zamienia się w suchą tabelkę, więc go nie usuwaj. Na stronach narzędzi może się pojawić w pustym stanie, w kresce `--roz-linia`.
+**Rysunek wykroju**: przód i tył spódnicy nachodzące na siebie, w trzech rodzajach kreski (ciągła, przerywana, kreska-kropka dla rozmiarów 36, 38, 40), z nitką prostą i numerami części. Stoi na dole lewej kolumny ekranu startowego (poziomo) i znika pod jej krawędzią; w pionie go nie ma. Bez niego układ zamienia się w suchą tabelkę, więc go nie usuwaj. Na stronach narzędzi może się pojawić w pustym stanie, w kresce `--roz-linia`.
 
 Drugi, cichy motyw to **miarka** jako pasek postępu (`.tasma`) i główka suwaka.
 

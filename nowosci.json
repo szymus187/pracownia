@@ -1,5 +1,13 @@
 [
   {
+    "wersja": 30,
+    "data": "2026-11-29",
+    "tytul": "Nowy ekran startowy i narzędzia w jednym miejscu",
+    "opis": "Na starcie jest szukanie (wpisz na przykład „croquis”, „dpi” albo „hangtag”), „Wróć do pracy” z trzema ostatnimi kolekcjami, tablicami i plikami oraz cztery narzędzia, które sama przypinasz przyciskiem „Ułóż spis”. Spis ma pięć grup, a przy każdym narzędziu stoi prawdziwy stan twojej pracy albo jego rysunek. Pięć dawnych Narzędzi projektantki mieszka teraz tam, gdzie pasują: podgląd własnego kafelka we Wzorach, paleta ze zdjęcia w Kolorach, kalkulator płótna w Przelicznikach, tabela rozmiarów w Wymiarach, zestawienie rysunków w Planie kolekcji. Zapisane ustawienia są na miejscu, a stare zakładki prowadzą do nowych miejsc. Każde narzędzie ma u góry ten sam niski pasek z wysyłką pliku.",
+    "link": "./",
+    "linki": [{"tekst": "Wzory", "href": "generator-wzorow.html#wlasny"}, {"tekst": "Kolory", "href": "kolory.html#ze-zdjecia"}, {"tekst": "Przeliczniki", "href": "przeliczniki.html#plotno"}, {"tekst": "Wymiary", "href": "pomiary.html#tabela"}, {"tekst": "Plan kolekcji", "href": "kolekcja.html#lineup-rysunki"}]
+  },
+  {
     "wersja": 29,
     "data": "2026-11-29",
     "tytul": "Niski pasek na każdej stronie",
