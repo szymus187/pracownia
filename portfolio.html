@@ -15,58 +15,113 @@
 <link rel="stylesheet" href="pracownia.css">
 <style>
 /* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
-.wybor{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:end}
-.wybor .pole{flex:1 1 240px}
-.ustawienia{display:grid;gap:var(--o-4);margin-top:var(--o-4)}
-@media (min-width:900px){.ustawienia{grid-template-columns:auto 1fr;align-items:start;column-gap:var(--o-6)}}
+/* arkusz „Ustawienia”: rozwija się pod paskiem na całą jego szerokość */
+header.pasek .ustawienia{flex:none;position:static}
+header.pasek .ustawienia>summary{list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+header.pasek .ustawienia>summary::-webkit-details-marker{display:none}
+header.pasek .ustawienia[open]>summary.btn{background:var(--tiul)}
+header.pasek .ustawienia>summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+header.pasek .ustawienia[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
+/* stan portfolio stoi tuż przy „Ustawienia”, akcje pliku na prawo */
+header.pasek #pasekStan{flex:0 1 auto}
+.ustawienia-panel{position:absolute;left:0;right:0;top:100%;z-index:42;overflow:auto;overscroll-behavior:contain;
+  max-height:calc(100vh - var(--pod-paskiem) - var(--o-5));max-height:calc(100dvh - var(--pod-paskiem) - var(--o-5));
+  padding:var(--o-4) var(--o-5) var(--o-5);background:var(--papier);border:var(--linia) solid var(--atrament);border-top:0}
+.ustawienia-panel h3{margin:0 0 var(--o-3)}
+.ust-siatka{display:grid;gap:var(--o-5)}
+@media (min-width:900px){.ust-siatka{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);column-gap:var(--o-6)}}
+.ust-siatka>section{display:grid;gap:var(--o-4);align-content:start}
+.wybor{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(200px,1fr));align-items:end}
+.ust-siatka .przyciski{margin:0}
 .motywy{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .motywy .kafel{color:var(--atrament);grid-template-columns:104px 1fr;min-height:88px;cursor:pointer;font:inherit;text-align:left;width:100%}
 .motywy canvas{display:block;width:104px;height:auto;outline:1px solid var(--nitka)}
-.panel-stron{display:grid;gap:var(--o-4);align-content:start}
-.strony{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--o-3) var(--o-3)}
+.opcja{display:flex;gap:var(--o-2);align-items:center;min-height:var(--dotyk);font-size:var(--t-s);cursor:pointer}
+.ust-pdf{border-top:var(--linia) solid var(--atrament);padding-top:var(--o-4)}
+.ust-pdf .uwaga{margin:0}
+#ostrzezenia{display:grid;gap:var(--o-2)}
+#ostrzezenia:empty{display:none}
+.lista-ostrzezen{margin:0;padding-left:1.2em}
+
+/* zakładki i licznik stron w jednym wierszu */
+.zakladki-rzad{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--o-4);margin:0 0 var(--o-3);border-bottom:var(--linia) solid var(--roz-linia)}
+.zakladki-rzad .tabs{margin:0;border-bottom:0}
+.licznik{margin:0 0 0 auto;font-size:var(--t-s);color:var(--atrament-2);font-variant-numeric:tabular-nums}
+.eksport-stan{display:grid;gap:var(--o-2);margin:0 0 var(--o-3)}
+.eksport-stan p{margin:0}
+
+/* Strony: lista stron | podgląd | treść strony (.uklad.trzy z pracownia.css) */
+.panel-stron{display:grid;gap:var(--o-4);align-content:start;min-width:0}
+.strony{display:grid;gap:var(--o-3)}
 .str{display:grid;gap:4px;padding:4px;border:0;background:transparent;color:var(--atrament);text-align:left;cursor:pointer;
-  font:600 var(--t-xs)/1.25 var(--bezszeryf);min-height:var(--dotyk)}
+  font:600 var(--t-xs)/1.25 var(--bezszeryf);min-height:var(--dotyk);min-width:0}
 .str canvas{display:block;width:100%;height:auto;outline:1px solid var(--nitka)}
-.str:hover{background:var(--tiul)}
-.str[aria-pressed="true"]{background:var(--tiul);box-shadow:inset 0 0 0 2px var(--atrament)}
+.str:active{background:var(--tiul)}
+.str[aria-pressed="true"]{background:var(--tiul);outline:2px solid var(--atrament);outline-offset:-2px}
 .str .pomin{color:var(--atrament-2);font-weight:400}
 .str span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (min-width:900px){.panel-stron{position:sticky;top:var(--o-3);max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}}
-@media (max-width:899px){
-  .strony{display:flex;overflow-x:auto;padding-bottom:var(--o-2);-webkit-overflow-scrolling:touch}
-  .strony .str{flex:0 0 150px}
+.dodaj-strone{display:grid;gap:var(--o-3);align-items:end}
+.uklad>.scena{display:flex;flex-direction:column;gap:var(--o-2);min-width:0;max-height:none}
+.scena>.podglad{align-self:center;width:100%}
+.scena>.podglad canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+.scena>p{margin:0}
+.akcje-strony{margin:0;gap:var(--o-2)}
+.akcje-strony>details.menu{margin-left:auto}
+.panel-tresc{min-width:0}
+.panel-tresc>h3:first-child{margin-top:0}
+@media (min-width:900px){
+  .panel-stron{position:sticky;top:calc(var(--pod-paskiem) + var(--o-3));overflow:auto;overscroll-behavior:contain;padding-right:4px;
+    max-height:calc(100vh - var(--pod-paskiem) - var(--o-5));max-height:calc(100dvh - var(--pod-paskiem) - var(--o-5))}
+  .scena>.podglad{width:min(100%, calc((100vh - var(--pod-paskiem) - 150px) * 1.4142));width:min(100%, calc((100dvh - var(--pod-paskiem) - 150px) * 1.4142))}
 }
-.dodaj-strone{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(140px,1fr));align-items:end}
-.podglad-strony{background:#fff;outline:1px solid var(--nitka)}
-.podglad-strony canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
-.opcja{display:inline-flex;gap:var(--o-2);align-items:center;min-height:var(--dotyk);font-size:var(--t-s);cursor:pointer}
-.pola-strony{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:var(--o-3)}
+@media (max-width:899px){
+  .uklad>.scena{padding-bottom:var(--o-2)}
+  .scena>.podglad{width:min(100%, calc((46vh - 112px) * 1.4142));width:min(100%, calc((46dvh - 112px) * 1.4142))}
+  .strony{display:flex;overflow-x:auto;padding-bottom:var(--o-2);-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .strony .str{flex:0 0 136px}
+  .dodaj-strone{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+}
+.pola-strony{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .pola-strony .szeroko{grid-column:1/-1}
-.slot-ust{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-top:var(--o-3);align-items:end}
+.slot-ust{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:var(--o-3);align-items:end}
 .slot-ust .szeroko{grid-column:1/-1}
-.materialy{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:var(--o-2);margin:var(--o-3) 0}
-.material{position:relative;display:grid;gap:2px;padding:0;border:0;background:transparent;color:var(--atrament);cursor:pointer;text-align:left;font:400 var(--t-xs)/1.2 var(--bezszeryf)}
+.kadr{margin-top:var(--o-4);border-top:1px solid var(--nitka)}
+.kadr>summary{display:flex;align-items:center;min-height:var(--dotyk);list-style:none;cursor:pointer;font:700 var(--t-m)/1.2 var(--bezszeryf);color:var(--atrament)}
+.kadr>summary::-webkit-details-marker{display:none}
+.kadr>summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 var(--o-3);border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.kadr[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
+.kadr>summary:active{background:var(--tiul)}
+.kadr .slot-ust{margin-top:0}
+.materialy{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:var(--o-2);margin:var(--o-3) 0}
+.material{position:relative;display:grid;gap:2px;padding:0;border:0;background:transparent;color:var(--atrament);cursor:pointer;text-align:left;font:400 var(--t-xs)/1.2 var(--bezszeryf);min-width:0}
 .material i{display:block;aspect-ratio:1;background:#fff;outline:1px solid var(--nitka)}
 .material img{display:block;width:100%;height:100%;object-fit:contain}
 .material span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--atrament-2)}
-.material:hover i{outline:2px solid var(--fuksja)}
+.material:active i{outline:2px solid var(--fuksja)}
 .material[aria-pressed="true"] i{outline:3px solid var(--atrament);outline-offset:-1px}
 .projekt{margin-top:var(--o-6)}
 .projekt h2{margin-top:0}
 .paleta-kol{display:flex;flex-wrap:wrap;gap:var(--o-2);margin:var(--o-3) 0}
 .kolor-chip{display:flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);padding:0 0 0 6px;border:1px solid var(--nitka);background:var(--biel);font-size:var(--t-s)}
 .kolor-chip i{width:32px;height:32px;border:1px solid var(--nitka)}
-.kolor-chip small{color:var(--atrament-2)}
+.kolor-chip small{font-size:var(--t-xs);color:var(--atrament-2)}
 .chip-usun{min-width:var(--dotyk);min-height:var(--dotyk);border:0;background:transparent;color:var(--atrament-2);font:400 20px/1 var(--bezszeryf);cursor:pointer}
-.chip-usun:hover{background:var(--tiul);color:var(--fuksja)}
+.chip-usun:active{background:var(--tiul);color:var(--fuksja)}
 .mat-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--o-3);margin:var(--o-3) 0}
 .mat-lista figure{margin:0;display:grid;gap:2px}
 .mat-lista i{display:block;aspect-ratio:1;background:#fff;outline:1px solid var(--nitka)}
 .mat-lista img{display:block;width:100%;height:100%;object-fit:contain}
 .mat-lista figcaption{font-size:var(--t-xs);color:var(--atrament-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.eksport-liczby{display:flex;flex-wrap:wrap;gap:var(--o-6);margin:var(--o-4) 0}
-.eksport-liczby div{display:grid}
-.lista-ostrzezen{margin:0;padding-left:1.2em}
+.kolekcje-dodaj{align-items:end}
+.kolekcje-dodaj .pole{flex:1 1 260px;max-width:420px}
+/* przy otwartym potwierdzeniu czarny jest tylko przycisk czynności (jeden czarny w kadrze) */
+body:has(.potwierdz[role=alertdialog]) header.pasek .pasek-akcje>.btn:not(.alt):not(.cichy){background:transparent;color:var(--atrament);border-color:var(--atrament)}
+@media (hover:hover){
+  .str:hover{background:var(--tiul)}
+  .material:hover i{outline:2px solid var(--fuksja)}
+  .chip-usun:hover{background:var(--tiul);color:var(--fuksja)}
+  .kadr>summary:hover{background:var(--tiul)}
+}
 </style>
 </head>
 <body>
@@ -74,110 +129,135 @@
   <header class="pasek">
     <a class="wroc" href="./">Pracownia</a>
     <h1>Portfolio</h1>
-  </header>
-  <p class="wstep" data-wstep="portfolio">Złóż portfolio z kolekcji, moodboardów, rysunków technicznych i zdjęć. Dostaniesz PDF na A4 albo A3 poziomo i PNG każdej strony.</p>
-
-  <section class="card" aria-labelledby="hPort">
-    <h3 id="hPort" class="sr">Portfolio</h3>
-    <div class="wybor">
-      <label class="pole"><span>Portfolio</span><select id="wyborPortfolio"></select></label>
-      <label class="pole"><span>Nazwa wersji</span><input type="text" id="pNazwa" maxlength="60" placeholder="np. Portfolio na rekrutację"></label>
-      <button class="btn alt mala" type="button" id="nowePortfolio">Nowe portfolio</button>
-      <button class="btn cichy mala" type="button" id="usunPortfolio">Usuń portfolio</button>
-    </div>
-    <div class="ustawienia">
-      <div class="pole"><span>Format</span>
-        <div class="seg" role="group" aria-label="Format" id="format">
-          <button type="button" data-f="a4" aria-pressed="true">A4 poziomo</button><button type="button" data-f="a3" aria-pressed="false">A3 poziomo</button>
+    <p class="pasek-stan" id="pasekStan"></p>
+    <details class="ustawienia" id="ustawienia">
+      <summary class="btn cichy mala">Ustawienia</summary>
+      <div class="ustawienia-panel" role="group" aria-label="Ustawienia portfolio">
+        <div class="ust-siatka">
+          <section aria-labelledby="hPort">
+            <h3 id="hPort">Portfolio</h3>
+            <div class="wybor">
+              <label class="pole"><span>Portfolio</span><select id="wyborPortfolio"></select></label>
+              <label class="pole"><span>Nazwa wersji</span><input type="text" id="pNazwa" maxlength="60" placeholder="np. Portfolio na rekrutację"></label>
+            </div>
+            <div class="przyciski">
+              <button class="btn alt mala" type="button" id="nowePortfolio">Nowe portfolio</button>
+              <button class="btn cichy mala" type="button" id="usunPortfolio">Usuń portfolio</button>
+            </div>
+            <div class="pole"><span>Format</span>
+              <div class="seg" role="group" aria-label="Format" id="format">
+                <button type="button" data-f="a4" aria-pressed="true">A4 poziomo</button><button type="button" data-f="a3" aria-pressed="false">A3 poziomo</button>
+              </div>
+            </div>
+            <div class="ust-pdf">
+              <h3>PDF</h3>
+              <label class="opcja"><input type="checkbox" id="pominPuste" checked> Pomijaj strony bez obrazów</label>
+              <label class="opcja"><input type="checkbox" id="wpiszAutora"> Wpisz imię i nazwisko jako autora w danych pliku PDF</label>
+              <div id="ostrzezenia"></div>
+              <p class="male">Zdjęcia idą do PDF jako JPEG w ok. 220 dpi na A4 i 170 dpi na A3. Gdy plik wyjdzie większy niż 25 MB, zmniejszam je i składam jeszcze raz. PNG każdej strony ma 250 dpi na A4 i 200 dpi na A3.</p>
+            </div>
+          </section>
+          <section aria-labelledby="hStyl">
+            <h3 id="hStyl">Styl stron</h3>
+            <div class="kafle motywy" id="motywy" role="group" aria-label="Styl stron"></div>
+            <div class="przyciski"><button class="btn alt mala" type="button" id="zamknijUst">Gotowe</button></div>
+          </section>
         </div>
       </div>
-      <div class="pole"><span>Układ</span>
-        <div class="kafle motywy" id="motywy" role="group" aria-label="Układ stron"></div>
-      </div>
+    </details>
+    <div class="pasek-akcje">
+      <button class="btn mala" type="button" id="glowny" disabled>Przygotuj PDF</button>
+      <details class="menu">
+        <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
+        <div class="menu-lista">
+          <button type="button" id="pngStrony" data-wyslij>Wyślij PNG strony</button>
+          <button type="button" id="pngWszystkie" data-wyslij>Wyślij PNG wszystkich stron</button>
+          <a href="canvaeditor://">Otwórz Canvę</a>
+          <p>PDF i PNG robią się chwilę: pierwsze dotknięcie przygotowuje plik, drugie go wysyła. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+        </div>
+      </details>
     </div>
-  </section>
+  </header>
+  <p class="wstep" data-wstep="portfolio">Złóż portfolio z kolekcji, moodboardów, rysunków i zdjęć. Dostaniesz PDF na A4 albo A3 i PNG każdej strony.</p>
 
-  <div class="tabs" role="tablist" id="zakladki" style="margin-top:var(--o-6)">
-    <button role="tab" aria-selected="true" aria-controls="tStrony" id="zStrony">Strony</button>
-    <button role="tab" aria-selected="false" aria-controls="tProjekty" id="zProjekty">Projekty</button>
-    <button role="tab" aria-selected="false" aria-controls="tEksport" id="zEksport">Eksport</button>
+  <div class="zakladki-rzad">
+    <div class="tabs" role="tablist" id="zakladki">
+      <button role="tab" aria-selected="true" aria-controls="tStrony" id="zStrony">Strony</button>
+      <button role="tab" aria-selected="false" aria-controls="tProjekty" id="zProjekty">Kolekcje</button>
+    </div>
+    <p class="licznik" id="licznik" aria-live="polite"></p>
+  </div>
+  <div class="eksport-stan ukryj" id="eksportStan">
+    <div class="tasma ukryj" id="postep" style="--wartosc:0;--dzialki:20" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Postęp przygotowania pliku">
+      <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>25</i><i>50</i><i>75</i><i>100</i></span>
+      <span class="tasma-szpilka" aria-hidden="true"></span>
+    </div>
+    <p class="male" id="eksportInfo" aria-live="polite"></p>
   </div>
 
   <section id="tStrony" role="tabpanel" aria-labelledby="zStrony">
-    <div class="uklad">
+    <div class="uklad trzy">
       <div class="panel-stron">
         <div class="strony" id="strony" role="group" aria-label="Strony portfolio"></div>
         <div class="dodaj-strone">
           <label class="pole"><span>Nowa strona</span><select id="nowaTyp"></select></label>
-          <label class="pole" id="nowaProjektL"><span>Projekt</span><select id="nowaProjekt"></select></label>
+          <label class="pole" id="nowaProjektL"><span>Kolekcja</span><select id="nowaProjekt"></select></label>
           <button class="btn alt mala" type="button" id="dodajStrone">Dodaj stronę</button>
         </div>
       </div>
-      <div class="praca">
-        <div class="podglad-strony"><canvas id="podglad" width="1188" height="840" role="img" aria-label="Podgląd strony"></canvas></div>
-        <p class="male" id="podgladInfo" style="margin-top:var(--o-2)"></p>
-        <div class="przyciski">
+      <div class="scena">
+        <div class="podglad"><canvas id="podglad" width="1188" height="840" role="img" aria-label="Podgląd strony"></canvas></div>
+        <p class="male" id="podgladInfo"></p>
+        <div class="przyciski akcje-strony" id="akcjeStrony">
           <button class="btn alt mala" type="button" id="wczesniej">Wcześniej</button>
           <button class="btn alt mala" type="button" id="pozniej">Później</button>
-          <label class="opcja"><input type="checkbox" id="pomin"> Pomiń w PDF</label>
-          <button class="btn cichy mala" type="button" id="pngStrony">Zapisz PNG strony</button>
-          <button class="btn cichy mala" type="button" id="usunStrone">Usuń stronę</button>
+          <button class="btn alt mala" type="button" id="pomin" aria-pressed="false">Pomiń w PDF</button>
+          <details class="menu" id="menuStrony">
+            <summary class="btn alt mala">Więcej</summary>
+            <div class="menu-lista">
+              <button type="button" id="duplikujStrone">Duplikuj stronę</button>
+              <button type="button" id="usunStrone">Usuń stronę</button>
+            </div>
+          </details>
         </div>
+      </div>
+      <div class="panel-tresc">
+        <h3>Treść strony</h3>
         <div class="pola pola-strony" id="polaStrony"></div>
         <div id="slotyBlok">
-          <h3>Obrazy na stronie</h3>
+          <h3>Obrazy</h3>
           <div class="przyciski" style="margin:var(--o-2) 0">
             <div class="seg" role="group" aria-label="Miejsce na obraz" id="sloty"></div>
             <button class="btn cichy mala" type="button" id="dodajMiejsce">Dodaj miejsce</button>
             <button class="btn cichy mala" type="button" id="usunMiejsce">Usuń miejsce</button>
           </div>
           <div class="slot-ust" id="slotUst"></div>
-          <h3>Wybierz obraz</h3>
-          <div class="przyciski" style="margin:var(--o-2) 0">
+          <div class="przyciski" style="margin:var(--o-4) 0 0">
             <div class="seg" role="group" aria-label="Które obrazy" id="filtr">
-              <button type="button" data-filtr="projekt" aria-pressed="true">Ten projekt</button><button type="button" data-filtr="wszystkie" aria-pressed="false">Wszystkie</button>
+              <button type="button" data-filtr="projekt" aria-pressed="true">Ta kolekcja</button><button type="button" data-filtr="wszystkie" aria-pressed="false">Wszystkie</button>
             </div>
           </div>
           <div class="materialy" id="materialy"></div>
-          <label class="drop" id="dropStrona">Stuknij, aby dodać obrazy<small>Moodboard zapisany jako PNG, szkice, rysunki techniczne, zdjęcia. PNG albo JPG, zostają na iPadzie</small>
+          <label class="drop" id="dropStrona">Dotknij, aby dodać obrazy<small>Moodboard zapisany jako PNG, szkice, rysunki techniczne, zdjęcia. PNG albo JPG, zostają na iPadzie</small>
             <input type="file" id="plikStrona" accept="image/*" multiple></label>
+          <details class="kadr" id="kadr">
+            <summary>Kadr</summary>
+            <div class="slot-ust" id="kadrUst"></div>
+          </details>
         </div>
       </div>
     </div>
   </section>
 
   <section id="tProjekty" role="tabpanel" aria-labelledby="zProjekty" class="ukryj">
-    <p class="male">Projekt to jedna kolekcja w portfolio: otwarcie, moodboard, paleta, szkice, lineup, rysunki techniczne i zdjęcia. Plan kolekcji tylko czytam, nic w nim nie zmieniam.</p>
-    <div class="przyciski">
-      <label class="pole" style="flex:1 1 260px;max-width:420px"><span>Kolekcja z Planu kolekcji</span><select id="zKolekcji"></select></label>
-      <button class="btn" type="button" id="dodajZKolekcji">Dodaj projekt z planu</button>
-      <button class="btn alt" type="button" id="dodajPusty">Dodaj pusty projekt</button>
+    <p class="male">Każda kolekcja w portfolio ma otwarcie, moodboard, paletę, szkice, lineup, rysunki techniczne i zdjęcia. Plan kolekcji tylko czytam, nic w nim nie zmieniam.</p>
+    <div class="przyciski kolekcje-dodaj">
+      <label class="pole"><span>Kolekcja z Planu kolekcji</span><select id="zKolekcji"></select></label>
+      <button class="btn alt" type="button" id="dodajZKolekcji">Dodaj z planu</button>
+      <button class="btn cichy" type="button" id="dodajPusty">Dodaj pustą kolekcję</button>
     </div>
     <div id="projekty"></div>
-    <div class="pusto ukryj" id="projektyPusto"><strong>Tu pojawią się projekty</strong>Dodaj kolekcję z Planu kolekcji albo pusty projekt.</div>
-  </section>
-
-  <section id="tEksport" role="tabpanel" aria-labelledby="zEksport" class="ukryj">
-    <div class="eksport-liczby">
-      <div><span class="wynik" id="ileStron">0</span><span class="male" id="ileOpis">stron w PDF</span></div>
-      <div><span class="wynik" id="ileMb">–</span><span class="male" id="mbOpis">MB, limit 25 MB</span></div>
-    </div>
-    <label class="opcja"><input type="checkbox" id="pominPuste" checked> Pomijaj strony bez obrazów</label>
-    <label class="opcja"><input type="checkbox" id="wpiszAutora"> Wpisz imię i nazwisko jako autora w danych pliku PDF</label>
-    <div id="ostrzezenia"></div>
-    <div class="przyciski">
-      <button class="btn" type="button" id="przygotujPdf">Przygotuj PDF</button>
-      <button class="btn ukryj" type="button" id="zapiszPdf">Zapisz PDF</button>
-      <button class="btn alt" type="button" id="przygotujPng">Przygotuj PNG stron</button>
-      <button class="btn alt ukryj" type="button" id="zapiszPng">Zapisz PNG stron</button>
-    </div>
-    <div class="tasma ukryj" id="postep" style="--wartosc:0;--dzialki:20" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Postęp eksportu">
-      <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>25</i><i>50</i><i>75</i><i>100</i></span>
-      <span class="tasma-szpilka" aria-hidden="true"></span>
-    </div>
-    <p class="male" id="eksportInfo" aria-live="polite"></p>
-    <p class="male">Zdjęcia idą do PDF jako JPEG w ok. 220 dpi na A4 i 170 dpi na A3. Gdy plik wyjdzie większy niż 25 MB, zmniejszam je i składam jeszcze raz. PNG każdej strony ma 250 dpi na A4 i 200 dpi na A3.</p>
-    <div class="przyciski" data-aplikacje="pliki,canva,goodnotes"></div>
+    <div class="pusto ukryj" id="projektyPusto"><strong>Tu pojawią się kolekcje</strong>Dodaj kolekcję z Planu kolekcji albo pustą.</div>
   </section>
   <footer><span>Pracownia</span><span>Pliki nie opuszczają urządzenia</span></footer>
 </div>
@@ -212,7 +292,7 @@
   const TYPY = {
     okladka: { nazwa: 'Okładka', sloty: 1, fit: 'wypelnij' },
     omnie: { nazwa: 'O mnie', tytul: 'O mnie', sloty: 1, fit: 'wypelnij' },
-    otwarcie: { nazwa: 'Otwarcie projektu', sloty: 1, fit: 'wypelnij', projekt: true },
+    otwarcie: { nazwa: 'Otwarcie kolekcji', sloty: 1, fit: 'wypelnij', projekt: true },
     moodboard: { nazwa: 'Moodboard', tytul: 'Moodboard', sloty: 1, fit: 'zmiesc', projekt: true, obrazy: true },
     paleta: { nazwa: 'Paleta', tytul: 'Paleta', sloty: 1, fit: 'wypelnij', projekt: true },
     szkice: { nazwa: 'Szkice rozwojowe', tytul: 'Szkice rozwojowe', sloty: 3, min: 1, max: 6, fit: 'zmiesc', projekt: true, podpisy: true, obrazy: true },
@@ -572,7 +652,7 @@
       sekcja('Kontakt', linie(A.kontakt));
     } else if (typ === 'otwarcie') {
       const nrP = pr ? P.projekty.indexOf(pr) + 1 : 1;
-      const pl = !(pr && pr.tytul), tyt = (pr && pr.tytul) || (podg ? 'Tytuł projektu' : '');
+      const pl = !(pr && pr.tytul), tyt = (pr && pr.tytul) || (podg ? 'Tytuł kolekcji' : '');
       const kon = (pr && pr.koncepcja) || (podg ? 'Koncepcja: skąd wziął się projekt, co cię zainspirowało, jaki problem rozwiązuje.' : '');
       const exK = pr && pr.koncepcja ? null : { podglad: true };
       if (T.srodek) {
@@ -608,7 +688,7 @@
       let a = zOpisem(naglowek(s.tytul || TYPY.paleta.tytul));
       if (jest(0)) { const wI = a.w * 0.36; obraz(0, a.x + a.w - wI, a.y, wI, a.h); a = { x: a.x, y: a.y, w: a.w - wI - 10, h: a.h }; }
       const kol = (pr && pr.paleta) || [];
-      if (!kol.length) { if (podg) tekst('Dodaj kolory projektu w zakładce Projekty.', a.x + a.w / 2, a.y + a.h / 2, 's', 9, T.tusz2, 'c', { podglad: true }); }
+      if (!kol.length) { if (podg) tekst('Dodaj kolory kolekcji w zakładce Kolekcje.', a.x + a.w / 2, a.y + a.h / 2, 's', 9, T.tusz2, 'c', { podglad: true }); }
       else {
         const n = kol.length, rows = n > 8 ? 2 : 1, cols = Math.ceil(n / rows), g = n > 6 ? 3 : 5, lab = 13;
         const cw = (a.w - g * (cols - 1)) / cols, rh = (a.h - (rows - 1) * 6) / rows;
@@ -722,7 +802,7 @@
     const w = uklad(s, numerStrony(s), { podglad: true }); ostatni = { w, S: W / BW };
     rysuj(cv.getContext('2d'), w, W / BW, zrodloDuze, { podglad: true, zaznacz: TYPY[s.typ].sloty ? slotNr : null });
     const pr = projektStrony(s), nr = numerStrony(s);
-    $('podgladInfo').textContent = (nr ? 'Strona ' + nr + ' w PDF' : (s.pomin ? 'Pominięta w PDF' : 'Bez obrazów, nie trafi do PDF')) + ', ' + TYPY[s.typ].nazwa.toLowerCase() + (pr ? ', ' + (pr.tytul || 'projekt bez nazwy') : '') + '. ' + (TYPY[s.typ].sloty ? 'Przeciągnij obraz palcem, żeby przesunąć kadr.' : '');
+    $('podgladInfo').textContent = (nr ? 'Strona ' + nr + ' w PDF' : (s.pomin ? 'Pominięta w PDF' : 'Bez obrazów, nie trafi do PDF')) + ', ' + TYPY[s.typ].nazwa.toLowerCase() + (pr ? ', ' + (pr.tytul || 'kolekcja bez nazwy') : '') + '. ' + (TYPY[s.typ].sloty ? 'Przeciągnij obraz palcem, żeby przesunąć kadr.' : '');
   }
   function rysujMiniatury() {
     document.querySelectorAll('#strony .str').forEach(b => {
@@ -739,7 +819,7 @@
     const box = $('motywy');
     if (!box.children.length) {
       box.innerHTML = Object.entries(MOTYWY).map(([k, t]) => `<button class="kafel" type="button" data-motyw="${k}" aria-pressed="false"><canvas width="208" height="147" aria-hidden="true"></canvas><span><b>${esc(t.nazwa)}</b><small>${esc(t.opis)}</small></span></button>`).join('');
-      box.querySelectorAll('button').forEach(b => b.onclick = () => { P.motyw = b.dataset.motyw; zmiana('tekst'); toast('Układ: ' + MOTYWY[P.motyw].nazwa); });
+      box.querySelectorAll('button').forEach(b => b.onclick = () => { P.motyw = b.dataset.motyw; zmiana('tekst'); rysujStan(); toast('Styl stron: ' + MOTYWY[P.motyw].nazwa); });
     }
     const wzor = P.strony.find(s => s.typ === 'otwarcie') || P.strony.find(s => s.typ === 'okladka') || P.strony[0];
     box.querySelectorAll('button').forEach(b => {
@@ -755,18 +835,30 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'str'; b.dataset.id = s.id;
       const pr = projektStrony(s);
       b.setAttribute('aria-pressed', String(s === wybrana));
-      b.innerHTML = `<canvas aria-hidden="true"></canvas><span class="etyk"></span><span class="male">${pr ? esc(pr.tytul || 'Projekt') : '&nbsp;'}</span>`;
-      b.setAttribute('aria-label', TYPY[s.typ].nazwa + (pr ? ', ' + (pr.tytul || 'projekt') : ''));
+      b.innerHTML = `<canvas aria-hidden="true"></canvas><span class="etyk"></span><span class="male">${pr ? esc(pr.tytul || 'Kolekcja') : '&nbsp;'}</span>`;
+      b.setAttribute('aria-label', TYPY[s.typ].nazwa + (pr ? ', ' + (pr.tytul || 'kolekcja') : ''));
       b.onclick = () => { wybierz(s); };
       box.appendChild(b);
     });
-    rysujMiniatury();
-    const sel = box.querySelector('[aria-pressed="true"]'); if (sel && sel.scrollIntoView && box.scrollWidth > box.clientWidth) sel.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    rysujMiniatury(); pokazWybrana();
+  }
+  // wybrana strona widoczna w liście (pionowo pasek przewijany w bok, poziomo kolumna z własnym przewijaniem); strona się nie przesuwa
+  function pokazWybrana() {
+    const box = $('strony'), sel = box.querySelector('[aria-pressed="true"]'); if (!sel) return;
+    if (box.scrollWidth > box.clientWidth + 1) {
+      const l = sel.offsetLeft - box.offsetLeft, r = l + sel.offsetWidth;
+      if (l < box.scrollLeft) box.scrollLeft = l; else if (r > box.scrollLeft + box.clientWidth) box.scrollLeft = r - box.clientWidth;
+    }
+    const pan = box.closest('.panel-stron');
+    if (pan && pan.scrollHeight > pan.clientHeight + 1) {
+      const pr = pan.getBoundingClientRect(), r = sel.getBoundingClientRect();
+      if (r.top < pr.top) pan.scrollTop += r.top - pr.top; else if (r.bottom > pr.bottom) pan.scrollTop += r.bottom - pr.bottom;
+    }
   }
   function wybierz(s) {
-    wybrana = s; slotNr = 0;
+    wybrana = s; slotNr = 0; if (gotowy && gotowy.rodzaj === 'pngStrony') zerujGotowy();
     document.querySelectorAll('#strony .str').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === s.id)));
-    rysujEdytor(); rysujPodglad();
+    pokazWybrana(); rysujEdytor(); rysujPodglad();
   }
 
   /* ---------- edytor strony ---------- */
@@ -778,7 +870,7 @@
     const A = P.autor, pr = projektStrony(s), t = TYPY[s.typ];
     const i = P.strony.indexOf(s);
     $('wczesniej').disabled = i <= 0; $('pozniej').disabled = i >= P.strony.length - 1;
-    $('pomin').checked = !!s.pomin;
+    $('pomin').setAttribute('aria-pressed', String(!!s.pomin));
     let h = '';
     if (s.typ === 'okladka') {
       h += pole('Imię i nazwisko', inp('a.imie', A.imie, 'Imię i nazwisko')) + pole('Tytuł', inp('a.tytul', A.tytul, 'Portfolio')) + pole('Rok', inp('a.rok', A.rok, rok, 9)) + pole('Podtytuł', inp('a.podtytul', A.podtytul, 'np. Projektowanie ubioru, 2. rok'));
@@ -787,7 +879,7 @@
         + pole('Umiejętności, jedna w wierszu', txt('a.umiejetnosci', A.umiejetnosci, 'Konstrukcja i modelowanie\nProcreate\nSzycie miarowe', 5))
         + pole('Kontakt, jeden w wierszu', txt('a.kontakt', A.kontakt, 'e-mail\nInstagram\ntelefon', 5));
     } else if (s.typ === 'otwarcie' && pr) {
-      h += pole('Tytuł projektu', inp('p.tytul', pr.tytul, 'np. Kreda i jedwab')) + pole('Sezon', inp('p.sezon', pr.sezon, 'np. Jesień–zima 2027', 40)) + pole('Koncepcja', txt('p.koncepcja', pr.koncepcja, 'Skąd wziął się projekt, co cię zainspirowało.', 4), true);
+      h += pole('Tytuł kolekcji', inp('p.tytul', pr.tytul, 'np. Kreda i jedwab')) + pole('Sezon', inp('p.sezon', pr.sezon, 'np. Jesień–zima 2027', 40)) + pole('Koncepcja', txt('p.koncepcja', pr.koncepcja, 'Skąd wziął się projekt, co cię zainspirowało.', 4), true);
     } else if (s.typ === 'zakonczenie') {
       h += pole('Tytuł strony', inp('s.tytul', s.tytul, t.tytul)) + pole('Kontakt, jeden w wierszu', txt('a.kontakt', A.kontakt, 'e-mail\nInstagram\ntelefon', 4));
     } else {
@@ -795,9 +887,9 @@
       if (s.typ !== 'omnie') h += pole('Opis obok obrazów (krótko, można zostawić puste)', txt('s.opis', s.opis, 'np. Inspiracje: pracownia krawiecka nocą.', 2, 400), true);
     }
     if (t.projekt) {
-      h += pole('Projekt', `<select data-pole="s.projekt">${P.projekty.map(p => `<option value="${esc(p.id)}"${p.id === s.projekt ? ' selected' : ''}>${esc(p.tytul || 'Projekt bez nazwy')}</option>`).join('')}</select>`);
+      h += pole('Kolekcja', `<select data-pole="s.projekt">${P.projekty.map(p => `<option value="${esc(p.id)}"${p.id === s.projekt ? ' selected' : ''}>${esc(p.tytul || 'Kolekcja bez nazwy')}</option>`).join('')}</select>`);
     }
-    if (s.typ === 'paleta' && pr) h += `<div class="szeroko"><span class="male">Kolory tego projektu (nazwy z listy kolorów w modzie):</span><div class="paleta-kol" data-paleta="${esc(pr.id)}"></div></div>`;
+    if (s.typ === 'paleta' && pr) h += `<div class="szeroko"><span class="male">Kolory tej kolekcji (nazwy z listy kolorów w modzie):</span><div class="paleta-kol" data-paleta="${esc(pr.id)}"></div></div>`;
     $('polaStrony').innerHTML = h;
     const pk = $('polaStrony').querySelector('[data-paleta]'); if (pk) rysujPaleteEdytor(pk, pr);
     // miejsca na obrazy
@@ -809,15 +901,22 @@
     $('dodajMiejsce').classList.toggle('ukryj', !t.max); $('usunMiejsce').classList.toggle('ukryj', !t.max);
     $('dodajMiejsce').disabled = !t.max || s.sloty.length >= t.max; $('usunMiejsce').disabled = !t.max || s.sloty.length <= (t.min || 1);
     const sl = s.sloty[slotNr], rec = sl.obraz && materialy.get(sl.obraz);
-    let u = `<p class="male szeroko" style="margin:0">${rec ? 'Obraz: ' + esc(rec.nazwa) + ', ' + rec.w + ' × ' + rec.h + ' px.' : 'To miejsce jest puste. Wybierz obraz z listy poniżej albo dodaj nowy.'}</p>`;
-    u += `<div class="pole"><span>Dopasowanie</span><div class="seg" role="group" aria-label="Dopasowanie obrazu" id="fit"><button type="button" data-fit="wypelnij" aria-pressed="${sl.fit !== 'zmiesc'}">Wypełnij</button><button type="button" data-fit="zmiesc" aria-pressed="${sl.fit === 'zmiesc'}">Zmieść</button></div></div>`;
-    u += `<label class="suwak"><span>Powiększenie <output id="oZoom">${liczba(sl.zoom * 100)}%</output></span><input type="range" min="1" max="3" step="0.01" value="${sl.zoom}" data-suwak="zoom"></label>`;
-    u += `<label class="suwak"><span>Kadr w poziomie <output id="oFx">${liczba(sl.fx * 100)}%</output></span><input type="range" min="0" max="1" step="0.01" value="${sl.fx}" data-suwak="fx"></label>`;
-    u += `<label class="suwak"><span>Kadr w pionie <output id="oFy">${liczba(sl.fy * 100)}%</output></span><input type="range" min="0" max="1" step="0.01" value="${sl.fy}" data-suwak="fy"></label>`;
-    if (t.podpisy) u += pole(s.typ === 'lineup' ? 'Podpis pod lookiem' : 'Podpis pod obrazem', inp('sl.podpis', sl.podpis, s.typ === 'techniczne' ? 'np. Żakiet, przód i tył' : s.typ === 'lineup' ? 'np. Fastryga' : 'Można zostawić puste', 70));
-    if (sl.obraz) u += `<div class="przyciski" style="margin:0"><button class="btn cichy mala" type="button" id="wyczyscSlot">Usuń obraz z miejsca</button></div>`;
+    let u = `<p class="male szeroko" style="margin:0">${rec ? 'Obraz: ' + esc(rec.nazwa) + ', ' + rec.w + ' × ' + rec.h + ' px.' : 'To miejsce jest puste. Wybierz obraz z listy niżej albo dodaj nowy.'}</p>`;
+    if (t.podpisy) u += pole(s.typ === 'lineup' ? 'Podpis pod lookiem' : 'Podpis pod obrazem', inp('sl.podpis', sl.podpis, s.typ === 'techniczne' ? 'np. Żakiet, przód i tył' : s.typ === 'lineup' ? 'np. Fastryga' : 'Można zostawić puste', 70), true);
+    if (sl.obraz) u += `<div class="przyciski szeroko" style="margin:0"><button class="btn cichy mala" type="button" id="wyczyscSlot">Usuń obraz z miejsca</button></div>`;
     $('slotUst').innerHTML = u;
-    $('slotUst').querySelectorAll('input[type=range]').forEach(r => wypelnij(r));
+    // kadr: dopasowanie i trzy suwaki z krokami − i + (kroki obsługuje arkusz.js)
+    const suwak = (k, et, o, min, max, krokMniej, krokWiecej) => `<div class="suwak szeroko"><span><span id="et-${k}">${et}</span> <output id="${o}">${liczba(sl[k] * 100)}%</output></span>`
+      + `<div class="suwak-krok"><button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="${krokMniej}"></button>`
+      + `<input type="range" min="${min}" max="${max}" step="0.01" value="${sl[k]}" data-suwak="${k}" aria-labelledby="et-${k}">`
+      + `<button class="btn alt kwadrat" type="button" data-krok="1" aria-label="${krokWiecej}"></button></div></div>`;
+    let kd = `<div class="pole szeroko"><span>Dopasowanie</span><div class="seg" role="group" aria-label="Dopasowanie obrazu" id="fit"><button type="button" data-fit="wypelnij" aria-pressed="${sl.fit !== 'zmiesc'}">Wypełnij</button><button type="button" data-fit="zmiesc" aria-pressed="${sl.fit === 'zmiesc'}">Zmieść</button></div></div>`;
+    kd += suwak('zoom', 'Powiększenie', 'oZoom', 1, 3, 'Mniejsze powiększenie', 'Większe powiększenie');
+    kd += suwak('fx', 'Kadr w poziomie', 'oFx', 0, 1, 'Kadr w lewo', 'Kadr w prawo');
+    kd += suwak('fy', 'Kadr w pionie', 'oFy', 0, 1, 'Kadr w górę', 'Kadr w dół');
+    $('kadrUst').innerHTML = kd;
+    $('kadrUst').querySelectorAll('input[type=range]').forEach(r => wypelnij(r));
+    if (window.Arkusz) Arkusz.kroki($('kadrUst'));
     $('fit').querySelectorAll('button').forEach(b => b.onclick = () => { sl.fit = b.dataset.fit; sl.zoom = 1; zmiana('strona'); });
     const wy = $('wyczyscSlot'); if (wy) wy.onclick = () => { sl.obraz = null; zmiana('strona'); rysujMaterialy(); };
     $('filtr').classList.toggle('ukryj', !pr);
@@ -832,7 +931,7 @@
     if (pr && ust.filtr === 'projekt') lista = lista.filter(r => r.projekt === pr.id);
     const box = $('materialy');
     box.innerHTML = lista.length ? lista.map(r => `<button type="button" class="material" data-id="${esc(r.id)}" aria-pressed="${sl && sl.obraz === r.id}"><i><img alt="" src="${esc(adres(r.id))}"></i><span>${esc(r.nazwa)}</span></button>`).join('')
-      : `<p class="male" style="grid-column:1/-1;margin:0">${pr && ust.filtr === 'projekt' ? 'Ten projekt nie ma jeszcze obrazów. Dodaj je niżej albo pokaż wszystkie.' : 'Nie ma jeszcze obrazów. Dodaj je niżej.'}</p>`;
+      : `<p class="male" style="grid-column:1/-1;margin:0">${pr && ust.filtr === 'projekt' ? 'Ta kolekcja nie ma jeszcze obrazów. Dodaj je niżej albo pokaż wszystkie.' : 'Nie ma jeszcze obrazów. Dodaj je niżej.'}</p>`;
     box.querySelectorAll('.material').forEach(b => b.onclick = () => {
       const sl2 = wybrana.sloty[slotNr]; sl2.obraz = b.dataset.id; sl2.zoom = 1; sl2.fx = 0.5; sl2.fy = TYPY[wybrana.typ].fy != null ? TYPY[wybrana.typ].fy : 0.5;
       // następne puste miejsce na stronie z wieloma obrazami
@@ -851,7 +950,7 @@
   $('polaStrony').addEventListener('change', ev => {
     if (ev.target.dataset.pole === 's.projekt') { wybrana.projekt = ev.target.value; zmiana('strona'); rysujListe(); }
   });
-  $('slotUst').addEventListener('input', ev => {
+  $('slotyBlok').addEventListener('input', ev => {
     const s = wybrana, sl = s && s.sloty[slotNr]; if (!sl) return;
     const k = ev.target.dataset.suwak;
     if (k) { sl[k] = parseFloat(ev.target.value); wypelnij(ev.target); const o = { zoom: 'oZoom', fx: 'oFx', fy: 'oFy' }[k]; $(o).textContent = liczba(sl[k] * 100) + '%'; zmiana('tekst'); }
@@ -890,11 +989,18 @@
   }
   $('wczesniej').onclick = () => { const i = P.strony.indexOf(wybrana); if (i > 0) { P.strony.splice(i - 1, 0, P.strony.splice(i, 1)[0]); zmiana('strona'); rysujListe(); } };
   $('pozniej').onclick = () => { const i = P.strony.indexOf(wybrana); if (i < P.strony.length - 1) { P.strony.splice(i + 1, 0, P.strony.splice(i, 1)[0]); zmiana('strona'); rysujListe(); } };
-  $('pomin').onchange = () => { wybrana.pomin = $('pomin').checked; zmiana('tekst'); };
-  $('usunStrone').onclick = () => {
+  $('pomin').onclick = () => { wybrana.pomin = !wybrana.pomin; $('pomin').setAttribute('aria-pressed', String(wybrana.pomin)); zmiana('tekst'); };
+  $('duplikujStrone').onclick = () => {
+    const s = JSON.parse(JSON.stringify(wybrana)); s.id = noweId();
+    P.strony.splice(P.strony.indexOf(wybrana) + 1, 0, s); wybrana = s; slotNr = 0;
+    zmiana('wszystko'); toast('Powielono stronę ' + TYPY[s.typ].nazwa.toLowerCase());
+  };
+  $('usunStrone').onclick = async () => {
     if (P.strony.length <= 1) { toast('Portfolio musi mieć co najmniej jedną stronę.'); return; }
-    if (!confirm('Usunąć stronę „' + TYPY[wybrana.typ].nazwa + '”? Obrazy zostają w portfolio.')) return;
-    const i = P.strony.indexOf(wybrana); P.strony.splice(i, 1); wybrana = P.strony[Math.min(i, P.strony.length - 1)]; slotNr = 0;
+    const s = wybrana;
+    if (!await Arkusz.potwierdz($('menuStrony'), { pytanie: 'Usunąć stronę „' + TYPY[s.typ].nazwa + '”? Obrazy zostają w portfolio.', tak: 'Usuń stronę' })) return;
+    const i = P.strony.indexOf(s); if (i < 0) return;
+    P.strony.splice(i, 1); wybrana = P.strony[Math.min(i, P.strony.length - 1)]; slotNr = 0;
     zmiana('wszystko'); toast('Usunięto stronę');
   };
   $('dodajMiejsce').onclick = () => { const s = wybrana, t = TYPY[s.typ]; if (s.sloty.length < t.max) { s.sloty.push(nowySlot(s.typ)); slotNr = s.sloty.length - 1; zmiana('strona'); } };
@@ -941,7 +1047,7 @@
   }
   function rysujProjektyWyboru() {
     const t = TYPY[$('nowaTyp').value] || {};
-    $('nowaProjekt').innerHTML = P.projekty.map(p => `<option value="${esc(p.id)}">${esc(p.tytul || 'Projekt bez nazwy')}</option>`).join('') || '<option value="">Najpierw dodaj projekt</option>';
+    $('nowaProjekt').innerHTML = P.projekty.map(p => `<option value="${esc(p.id)}">${esc(p.tytul || 'Kolekcja bez nazwy')}</option>`).join('') || '<option value="">Najpierw dodaj kolekcję</option>';
     const pr = projektStrony(wybrana); if (pr) $('nowaProjekt').value = pr.id;
     $('nowaProjektL').classList.toggle('ukryj', !t.projekt);
     $('dodajStrone').disabled = !!t.projekt && !P.projekty.length;
@@ -984,17 +1090,18 @@
   $('dodajZKolekcji').onclick = async () => {
     const kid = $('zKolekcji').value; if (!kid) return;
     const jest = P.projekty.find(p => p.z === kid);
-    if (jest && !confirm('Ta kolekcja jest już w portfolio jako „' + (jest.tytul || 'projekt bez nazwy') + '”. Dodać ją drugi raz?')) return;
-    const b = $('dodajZKolekcji'); b.disabled = true;
+    const b = $('dodajZKolekcji');
+    if (jest && !await Arkusz.potwierdz(b, { pytanie: 'Ta kolekcja jest już w portfolio jako „' + (jest.tytul || 'kolekcja bez nazwy') + '”. Dodać ją drugi raz?', tak: 'Dodaj drugi raz' })) return;
+    b.disabled = true;
     try {
       const w = await dodajZKolekcji(kid); if (!w) return;
       await zapiszTeraz(); zmiana('wszystko');
-      toast('Dodano projekt „' + (w.pr.tytul || 'bez nazwy') + '”' + (w.szkice ? ' ze szkicami: ' + w.szkice : ''));
+      toast('Dodano kolekcję „' + (w.pr.tytul || 'bez nazwy') + '”' + (w.szkice ? ' ze szkicami: ' + w.szkice : ''));
     } finally { b.disabled = false; }
   };
   $('dodajPusty').onclick = () => {
     const pr = { id: noweId(), z: null, tytul: '', sezon: '', koncepcja: '', paleta: [] };
-    P.projekty.push(pr); wstawPrzedZakonczeniem(noweStronyProjektu(pr)); zmiana('wszystko'); toast('Dodano projekt');
+    P.projekty.push(pr); wstawPrzedZakonczeniem(noweStronyProjektu(pr)); zmiana('wszystko'); toast('Dodano kolekcję');
     const ost = $('projekty').lastElementChild; if (ost) { const i = ost.querySelector('input'); if (i) i.focus(); }
   };
   function rysujKolekcjeWyboru() {
@@ -1024,43 +1131,45 @@
       const a = document.createElement('article'); a.className = 'card projekt';
       const mats = [...materialy.values()].filter(r => r.projekt === pr.id).sort((x, y) => x.dodano - y.dodano);
       const stron = P.strony.filter(s => s.projekt === pr.id).length;
-      a.innerHTML = `<h2>Projekt ${i + 1}${pr.tytul ? ': ' + esc(pr.tytul) : ''}</h2>
+      a.innerHTML = `<h2>Kolekcja ${i + 1}${pr.tytul ? ': ' + esc(pr.tytul) : ''}</h2>
         <p class="male">${stron} ${odm(stron, 'strona', 'strony', 'stron')} w portfolio${pr.z ? ', z Planu kolekcji' : ''}.</p>
         <div class="pola pola-strony">
-          ${pole('Tytuł projektu', inp('tytul', pr.tytul, 'np. Kreda i jedwab'))}${pole('Sezon', inp('sezon', pr.sezon, 'np. Jesień–zima 2027', 40))}
+          ${pole('Tytuł kolekcji', inp('tytul', pr.tytul, 'np. Kreda i jedwab'))}${pole('Sezon', inp('sezon', pr.sezon, 'np. Jesień–zima 2027', 40))}
           ${pole('Koncepcja', txt('koncepcja', pr.koncepcja, 'Skąd wziął się projekt, co cię zainspirowało.', 3), true)}
         </div>
         <h3>Paleta</h3><div class="paleta-kol" data-paleta="${esc(pr.id)}"></div>
-        <h3>Obrazy projektu</h3>
+        <h3>Obrazy kolekcji</h3>
         <div class="mat-lista">${mats.map(r => `<figure><i><img alt="" src="${esc(adres(r.id))}"></i><figcaption>${esc(r.nazwa)}</figcaption><button class="btn cichy mala" type="button" data-usun="${r.id}">Usuń</button></figure>`).join('') || '<p class="male" style="grid-column:1/-1">Jeszcze bez obrazów.</p>'}</div>
-        <label class="drop">Stuknij, aby dodać obrazy projektu<small>Moodboard zapisany jako PNG, szkice, rysunki techniczne, zdjęcia</small><input type="file" accept="image/*" multiple></label>
-        <div class="przyciski"><button class="btn alt mala" type="button" data-a="brakujace">Dodaj brakujące strony</button><button class="btn cichy mala" type="button" data-a="usun">Usuń projekt</button></div>`;
-      a.querySelectorAll('[data-pole]').forEach(el => el.addEventListener('input', () => { pr[el.dataset.pole] = el.value; zmiana('tekst'); if (el.dataset.pole === 'tytul') { a.querySelector('h2').textContent = 'Projekt ' + (i + 1) + (pr.tytul ? ': ' + pr.tytul : ''); } }));
+        <label class="drop">Dotknij, aby dodać obrazy kolekcji<small>Moodboard zapisany jako PNG, szkice, rysunki techniczne, zdjęcia</small><input type="file" accept="image/*" multiple></label>
+        <div class="przyciski"><button class="btn alt mala" type="button" data-a="brakujace">Dodaj brakujące strony</button><button class="btn cichy mala" type="button" data-a="usun">Usuń kolekcję</button></div>`;
+      a.querySelectorAll('[data-pole]').forEach(el => el.addEventListener('input', () => { pr[el.dataset.pole] = el.value; zmiana('tekst'); if (el.dataset.pole === 'tytul') { a.querySelector('h2').textContent = 'Kolekcja ' + (i + 1) + (pr.tytul ? ': ' + pr.tytul : ''); } }));
       a.querySelectorAll('[data-pole]').forEach(el => el.addEventListener('change', () => { rysujListe(); rysujEdytor(); }));
       rysujPaleteEdytor(a.querySelector('[data-paleta]'), pr);
       const plik = a.querySelector('input[type=file]');
       plik.addEventListener('change', async () => { const f = [...plik.files]; plik.value = ''; if (f.length) { await dodajPliki(f, pr.id); rysujProjekty(); rysujMaterialy(); } });
       przeciaganie(a.querySelector('.drop'), async f => { await dodajPliki(f, pr.id); rysujProjekty(); rysujMaterialy(); });
-      a.querySelectorAll('[data-usun]').forEach(b => b.onclick = async () => { await usunObraz(b.dataset.usun); });
+      a.querySelectorAll('[data-usun]').forEach(b => b.onclick = async () => { await usunObraz(b.dataset.usun, a.querySelector('.mat-lista')); });
       a.querySelector('[data-a="brakujace"]').onclick = () => {
         const sa = new Set(P.strony.filter(s => s.projekt === pr.id).map(s => s.typ)), brak = STRONY_PROJEKTU.filter(t => !sa.has(t));
-        if (!brak.length) { toast('Projekt ma już wszystkie rodzaje stron'); return; }
+        if (!brak.length) { toast('Kolekcja ma już wszystkie rodzaje stron'); return; }
         wstawPrzedZakonczeniem(noweStronyProjektu(pr, brak)); zmiana('wszystko'); toast('Dodano strony: ' + brak.length);
       };
-      a.querySelector('[data-a="usun"]').onclick = async () => {
-        if (!confirm('Usunąć projekt „' + (pr.tytul || 'bez nazwy') + '” razem z jego stronami i obrazami? Plan kolekcji zostaje bez zmian.')) return;
+      a.querySelector('[data-a="usun"]').onclick = async (ev) => {
+        if (!await Arkusz.potwierdz(ev.currentTarget, { pytanie: 'Usunąć kolekcję „' + (pr.tytul || 'bez nazwy') + '” z portfolio razem z jej stronami i obrazami? Plan kolekcji zostaje bez zmian.', tak: 'Usuń kolekcję' })) return;
+        if (!P.projekty.includes(pr)) return;
         P.strony = P.strony.filter(s => s.projekt !== pr.id); P.projekty = P.projekty.filter(p => p !== pr);
         for (const r of mats) { await dbDel('obrazy', r.id).catch(() => {}); await dbDel('miniatury', r.id).catch(() => {}); zapomnij(r.id); }
         if (!P.strony.length) P.strony.push(nowaStrona('okladka'));
         if (!P.strony.includes(wybrana)) wybrana = P.strony[0];
-        zmiana('wszystko'); toast('Usunięto projekt');
+        zmiana('wszystko'); toast('Usunięto kolekcję');
       };
       box.appendChild(a);
     });
   }
-  async function usunObraz(id) {
-    const uzyte = P.strony.filter(s => s.sloty.some(x => x.obraz === id)).length;
-    if (!confirm(uzyte ? 'Ten obraz jest na ' + uzyte + ' ' + odm(uzyte, 'stronie', 'stronach', 'stronach') + '. Usunąć go z portfolio?' : 'Usunąć ten obraz z portfolio?')) return;
+  async function usunObraz(id, kotwica) {
+    const uzyte = P.strony.filter(s => s.sloty.some(x => x.obraz === id)).length, nazwa = (materialy.get(id) || {}).nazwa || 'obraz';
+    if (!await Arkusz.potwierdz(kotwica, { pytanie: (uzyte ? 'Obraz „' + nazwa + '” jest na ' + uzyte + ' ' + odm(uzyte, 'stronie', 'stronach', 'stronach') + '. Usunąć go z portfolio?' : 'Usunąć obraz „' + nazwa + '” z portfolio?'), tak: 'Usuń obraz' })) return;
+    if (!materialy.has(id)) return;
     for (const s of P.strony) for (const sl of s.sloty) if (sl.obraz === id) sl.obraz = null;
     await dbDel('obrazy', id).catch(() => {}); await dbDel('miniatury', id).catch(() => {}); zapomnij(id);
     zmiana('wszystko'); toast('Usunięto obraz');
@@ -1185,17 +1294,41 @@
   }
 
   /* ---------- eksport ---------- */
-  let gotowyPdf = null, gotowePng = null, pracuje = false;
+  // Jeden przycisk w pasku (#glowny): „Przygotuj PDF” → „Przygotowuję…” → „Wyślij gotowy PDF”. Pozycje menu
+  // („Wyślij PNG strony”, „Wyślij PNG wszystkich stron”) przygotowują swój plik, a wysyła go ten sam przycisk w pasku,
+  // bo Safari otwiera arkusz udostępniania tylko w dotknięciu z gotowym plikiem (ARCHITEKTURA.md, rozdział 7).
+  // Bez arkusza (komputer) plik pobiera się od razu po przygotowaniu.
+  let gotowy = null, pracuje = false, ostatnieMb = null;   // gotowy: {rodzaj: 'pdf'|'pngStrony'|'png', blob|pliki, nazwa, co, etykieta, info}
+  const meta = () => ({ wznow: 'portfolio.html#otworz=' + encodeURIComponent(P.id) });
+  function etykietaGlowna() {
+    if (!P) return;
+    const g = $('glowny'), ile = stronyDoEksportu().length;
+    g.textContent = pracuje ? 'Przygotowuję…' : gotowy ? gotowy.etykieta : 'Przygotuj PDF';
+    g.disabled = pracuje || (!gotowy && !ile);
+    if (pracuje) g.setAttribute('aria-busy', 'true'); else g.removeAttribute('aria-busy');
+    $('pngStrony').disabled = pracuje; $('pngWszystkie').disabled = pracuje || !ile;
+  }
+  function zerujGotowy() { gotowy = null; pokazStan(''); etykietaGlowna(); }
   function uniewaznij() {
     if (pracuje) return;
-    if (gotowyPdf || gotowePng) { gotowyPdf = null; gotowePng = null; $('zapiszPdf').classList.add('ukryj'); $('zapiszPng').classList.add('ukryj'); $('przygotujPdf').classList.remove('ukryj'); $('przygotujPng').classList.remove('ukryj'); $('eksportInfo').textContent = 'Po zmianach przygotuj pliki jeszcze raz.'; $('ileMb').textContent = '–'; }
+    if (gotowy) { gotowy = null; ostatnieMb = null; pokazStan(''); etykietaGlowna(); rysujLicznik(); }
   }
   const nazwaPliku = () => slug([P.autor.imie, P.autor.tytul || 'portfolio', P.autor.rok].filter(Boolean).join(' ')) + '-' + P.format;
-  function rysujEksportInfo() {
+  const mb = n => liczba(n / 1048576, 1);
+  function rysujLicznik() {
     if (!P) return;
     const l = stronyDoEksportu(), F = FORMATY[P.format];
-    $('ileStron').textContent = l.length; $('ileOpis').textContent = odm(l.length, 'strona', 'strony', 'stron') + ' ' + F.nazwa + ' w PDF';
+    $('licznik').textContent = l.length + ' ' + odm(l.length, 'strona', 'strony', 'stron') + ' ' + F.nazwa + ' w PDF' + (ostatnieMb != null ? ', ' + mb(ostatnieMb) + ' z 25 MB' : '');
+  }
+  function rysujStan() {
+    if (!P) return;
+    $('pasekStan').textContent = (P.nazwa || 'Bez nazwy') + ', ' + FORMATY[P.format].nazwa + ', styl ' + MOTYWY[P.motyw].nazwa;
+  }
+  function rysujEksportInfo() {
+    if (!P) return;
+    rysujLicznik(); rysujStan();
     $('pominPuste').checked = !!P.pominPuste; $('wpiszAutora').checked = !!P.wpiszAutora;
+    const l = stronyDoEksportu();
     const pominiete = P.strony.filter(s => !s.pomin && P.pominPuste && pustaDoPominiecia(s));
     const puste = l.filter(s => wymagaObrazu(s) && s.sloty.some(x => !x.obraz));
     const opis = s => { const pr = projektStrony(s); return TYPY[s.typ].nazwa + (pr && pr.tytul ? ' (' + pr.tytul + ')' : ''); };
@@ -1204,75 +1337,104 @@
     if (puste.length) h += `<div class="uwaga"><b>Puste miejsca na obraz:</b> ${esc(puste.map(s => numerStrony(s) + '. ' + opis(s)).join(', '))}. Puste miejsca zostaną białe.</div>`;
     if (!P.autor.imie) h += `<div class="uwaga"><b>Brak imienia i nazwiska.</b> Wpisz je na stronie Okładka.</div>`;
     $('ostrzezenia').innerHTML = h;
-    $('przygotujPdf').disabled = pracuje || !l.length; $('przygotujPng').disabled = pracuje || !l.length;
+    etykietaGlowna();
   }
   $('pominPuste').onchange = () => { P.pominPuste = $('pominPuste').checked; zmiana('tekst'); rysujMiniatury(); };
   $('wpiszAutora').onchange = () => { P.wpiszAutora = $('wpiszAutora').checked; zmiana('tekst'); };
-  function pokazPostep(a, b, tekst) {
-    const t = $('postep'); t.classList.remove('ukryj'); const w = b ? a / b : 0;
-    t.style.setProperty('--wartosc', w.toFixed(3)); t.setAttribute('aria-valuenow', Math.round(w * 100));
-    $('eksportInfo').textContent = tekst;
+  // stan przygotowania pod zakładkami: miarka postępu i jedno zdanie; bez tekstu i postępu blok znika
+  function pokazStan(tekst, postep) {
+    $('eksportInfo').textContent = tekst || '';
+    $('postep').classList.toggle('ukryj', postep == null);
+    $('eksportStan').classList.toggle('ukryj', !tekst && postep == null);
   }
-  const mb = n => liczba(n / 1048576, 1);
-  $('przygotujPdf').onclick = async () => {
-    const lista = stronyDoEksportu(); if (!lista.length) return;
-    pracuje = true; rysujEksportInfo(); await zapiszTeraz(); await fontyGotowe();
+  function pokazPostep(a, b, tekst) {
+    const t = $('postep'), w = b ? a / b : 0;
+    t.style.setProperty('--wartosc', w.toFixed(3)); t.setAttribute('aria-valuenow', Math.round(w * 100));
+    pokazStan(tekst, w);
+  }
+  async function przygotujPdf() {
+    const lista = stronyDoEksportu(); if (!lista.length) return null;
+    await zapiszTeraz(); await fontyGotowe();
     const F = FORMATY[P.format];
     const proby = [{ dpi: F.dpi, q: 0.84 }, { dpi: Math.round(F.dpi * 0.8), q: 0.74 }, { dpi: Math.round(F.dpi * 0.62), q: 0.66 }, { dpi: Math.round(F.dpi * 0.45), q: 0.6 }];
     let bajty = null, uzyta = null;
-    try {
-      for (let i = 0; i < proby.length; i++) {
-        const p = proby[i];
-        bajty = await budujPdf(lista, p, (a, b) => pokazPostep(a, b, (i ? 'Zmniejszam zdjęcia, ' : 'Składam PDF, ') + 'strona ' + a + ' z ' + b));
-        uzyta = p; if (bajty.length <= LIMIT_PDF) break;
-      }
-      gotowyPdf = { blob: new Blob([bajty], { type: 'application/pdf' }), nazwa: nazwaPliku() + '.pdf' };
-      $('ileMb').textContent = mb(bajty.length);
-      $('eksportInfo').textContent = 'PDF gotowy: ' + lista.length + ' ' + odm(lista.length, 'strona', 'strony', 'stron') + ' ' + F.nazwa + ', ' + mb(bajty.length) + ' MB, zdjęcia w ok. ' + uzyta.dpi + ' dpi.' + (bajty.length > LIMIT_PDF ? ' Plik dalej przekracza 25 MB: usuń część zdjęć albo wybierz A4.' : '');
-      $('przygotujPdf').classList.add('ukryj'); $('zapiszPdf').classList.remove('ukryj'); $('zapiszPdf').focus();
-      window.__portfolio.ostatniPdf = { bajty: bajty.length, dpi: uzyta.dpi, q: uzyta.q };
-    } catch (e) {
-      console.error(e); $('eksportInfo').textContent = 'Brak pamięci na PDF. Zamknij inne karty i spróbuj jeszcze raz.'; toast('Nie udało się złożyć PDF');
-    } finally { pracuje = false; $('postep').classList.add('ukryj'); rysujEksportInfo(); }
-  };
-  $('zapiszPdf').onclick = async () => { if (!gotowyPdf) return; const ark = await Aplikacje.wyslij(gotowyPdf.blob, gotowyPdf.nazwa); if (Aplikacje.ostatniWynik === 'anulowano') return; toast(ark ? 'Zapisano PDF' : 'Pobrano PDF'); };
-  $('przygotujPng').onclick = async () => {
-    const lista = stronyDoEksportu(); if (!lista.length) return;
-    pracuje = true; rysujEksportInfo(); await zapiszTeraz(); await fontyGotowe();
-    const pliki = []; let suma = 0;
-    try {
-      for (let i = 0; i < lista.length; i++) {
-        pokazPostep(i, lista.length, 'Zapisuję PNG, strona ' + (i + 1) + ' z ' + lista.length);
-        const b = await pngStrony(lista[i], i + 1); if (!b) throw new Error('pamiec');
-        suma += b.size; pliki.push(new File([b], nazwaPliku() + '-strona-' + String(i + 1).padStart(2, '0') + '.png', { type: 'image/png' }));
-      }
-      gotowePng = pliki; const F = FORMATY[P.format];
-      $('eksportInfo').textContent = 'PNG gotowe: ' + pliki.length + ' ' + odm(pliki.length, 'plik', 'pliki', 'plików') + ', razem ' + mb(suma) + ' MB, ' + F.png + ' dpi (' + Math.round(F.w * F.png / 25.4) + ' × ' + Math.round(F.h * F.png / 25.4) + ' px).';
-      $('przygotujPng').classList.add('ukryj'); $('zapiszPng').classList.remove('ukryj');
-      window.__portfolio.ostatniePng = pliki.map(f => [f.name, f.size]);
-    } catch (e) {
-      console.error(e); $('eksportInfo').textContent = 'Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.';
-    } finally { pracuje = false; $('postep').classList.add('ukryj'); rysujEksportInfo(); }
-  };
-  $('zapiszPng').onclick = async () => {
-    if (!gotowePng) return;
-    // jeden arkusz udostępniania na wszystkie strony; bez niego każda strona przez Aplikacje.wyslij
-    if (gotowePng.length > 1 && navigator.canShare && navigator.canShare({ files: gotowePng })) {
-      // jeden arkusz omija Aplikacje.wyslij, więc do Teczki zapisujemy osobno
-      try { await navigator.share({ files: gotowePng }); gotowePng.forEach(f => Aplikacje.zapiszDoTeczki(f, f.name)); toast('Zapisano PNG'); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    for (let i = 0; i < proby.length; i++) {
+      const p = proby[i];
+      bajty = await budujPdf(lista, p, (a, b) => pokazPostep(a, b, (i ? 'Zmniejszam zdjęcia, ' : 'Składam PDF, ') + 'strona ' + a + ' z ' + b));
+      uzyta = p; if (bajty.length <= LIMIT_PDF) break;
     }
-    if (gotowePng.length === 1) { const w = await Aplikacje.wyslijPlik(gotowePng[0], gotowePng[0].name); if (w !== 'anulowano') toast(w === 'udostepniono' ? 'Zapisano PNG' : 'Pobrano PNG'); return; }
-    // bez wspólnego arkusza: pobieranie plik po pliku (share po await Safari i tak by odrzuciło)
-    for (const f of gotowePng) { const u = URL.createObjectURL(f), a = Object.assign(document.createElement('a'), { href: u, download: f.name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); Aplikacje.zapiszDoTeczki(f, f.name); }
-    toast('Pobrano PNG');
-  };
-  // PNG strony powstaje po await (fonty, render), więc arkusz udostępniania otwiera drugie dotknięcie (ARCHITEKTURA.md, rozdział 7)
-  Aplikacje.przyciskWysylki($('pngStrony'), async () => {
+    ostatnieMb = bajty.length;
+    window.__portfolio.ostatniPdf = { bajty: bajty.length, dpi: uzyta.dpi, q: uzyta.q };
+    return {
+      rodzaj: 'pdf', blob: new Blob([bajty], { type: 'application/pdf' }), nazwa: nazwaPliku() + '.pdf', co: 'PDF', etykieta: 'Wyślij gotowy PDF',
+      info: 'PDF gotowy: ' + lista.length + ' ' + odm(lista.length, 'strona', 'strony', 'stron') + ' ' + F.nazwa + ', ' + mb(bajty.length) + ' MB, zdjęcia w ok. ' + uzyta.dpi + ' dpi.' + (bajty.length > LIMIT_PDF ? ' Plik dalej przekracza 25 MB: usuń część zdjęć albo wybierz A4.' : ''),
+    };
+  }
+  async function przygotujPngStrony() {
     await fontyGotowe(); const s = wybrana, nr = numerStrony(s) || P.strony.indexOf(s) + 1;
-    const b = await pngStrony(s, nr); if (!b) { toast('Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.'); return null; }
-    return { blob: b, nazwa: nazwaPliku() + '-strona-' + String(nr).padStart(2, '0') + '.png' };
-  }, { wyslij: 'Wyślij gotowy PNG strony', wynik: w => { if (w !== 'anulowano') toast(w === 'udostepniono' ? 'Zapisano PNG strony' : 'Pobrano PNG strony'); } });
-
+    pokazStan('Przygotowuję PNG strony ' + nr + '…');
+    const b = await pngStrony(s, nr); if (!b) throw new Error('pamiec');
+    return { rodzaj: 'pngStrony', blob: b, nazwa: nazwaPliku() + '-strona-' + String(nr).padStart(2, '0') + '.png', co: 'PNG strony', etykieta: 'Wyślij gotowy PNG strony ' + nr, info: 'PNG strony ' + nr + ' gotowy.' };
+  }
+  async function przygotujPngWszystkie() {
+    const lista = stronyDoEksportu(); if (!lista.length) return null;
+    await zapiszTeraz(); await fontyGotowe();
+    const pliki = []; let suma = 0;
+    for (let i = 0; i < lista.length; i++) {
+      pokazPostep(i, lista.length, 'Zapisuję PNG, strona ' + (i + 1) + ' z ' + lista.length);
+      const b = await pngStrony(lista[i], i + 1); if (!b) throw new Error('pamiec');
+      suma += b.size; pliki.push(new File([b], nazwaPliku() + '-strona-' + String(i + 1).padStart(2, '0') + '.png', { type: 'image/png' }));
+    }
+    const F = FORMATY[P.format];
+    window.__portfolio.ostatniePng = pliki.map(f => [f.name, f.size]);
+    return { rodzaj: 'png', pliki, co: 'PNG stron', etykieta: 'Wyślij gotowe PNG (' + pliki.length + ')',
+      info: 'PNG gotowe: ' + pliki.length + ' ' + odm(pliki.length, 'plik', 'pliki', 'plików') + ', razem ' + mb(suma) + ' MB, ' + F.png + ' dpi (' + Math.round(F.w * F.png / 25.4) + ' × ' + Math.round(F.h * F.png / 25.4) + ' px).' };
+  }
+  async function przygotuj(fn, brak) {
+    if (pracuje) return;
+    gotowy = null; pracuje = true; etykietaGlowna();
+    let g = null;
+    try { g = await fn(); }
+    catch (e) { console.warn(e); pokazStan(brak); toast('Nie udało się przygotować pliku'); }
+    finally { pracuje = false; $('postep').classList.add('ukryj'); }
+    if (g) {
+      gotowy = g; pokazStan(g.info); rysujLicznik();
+      if (!Aplikacje.mozeWyslac()) { wyslijGotowy(); return; }   // komputer: pobranie od razu
+    }
+    etykietaGlowna();
+    if (gotowy) $('glowny').focus();
+  }
+  // wysyłka rusza synchronicznie w dotknięciu (arkusz udostępniania w Safari)
+  function wyslijGotowy() {
+    const g = gotowy; if (!g) return;
+    const po = w => {
+      const t = Aplikacje.komunikat(w, g.co); if (t) toast(t);
+      // PDF zostaje gotowy do następnej zmiany; PNG po wysłaniu ustępuje miejsca „Przygotuj PDF”
+      if (w !== 'anulowano' && g.rodzaj !== 'pdf' && gotowy === g) { gotowy = null; pokazStan(''); }
+      etykietaGlowna();
+    };
+    if (g.rodzaj !== 'png') { Aplikacje.wyslijPlik(g.blob, g.nazwa, meta()).then(po); return; }
+    const pliki = g.pliki;
+    // jeden arkusz udostępniania na wszystkie strony; jeden arkusz omija Aplikacje.wyslijPlik, więc do Teczki zapisujemy osobno
+    if (pliki.length > 1 && navigator.canShare && navigator.canShare({ files: pliki })) {
+      let p; try { p = navigator.share({ files: pliki }); } catch (e) { p = Promise.reject(e); }
+      p.then(() => { pliki.forEach(f => Aplikacje.zapiszDoTeczki(f, f.name, meta())); po('udostepniono'); },
+        e => { if (e && e.name === 'AbortError') po('anulowano'); else { pobierzWszystkie(pliki); po('pobrano'); } });
+      return;
+    }
+    if (pliki.length === 1) { Aplikacje.wyslijPlik(pliki[0], pliki[0].name, meta()).then(po); return; }
+    // bez wspólnego arkusza: pobieranie plik po pliku (share po await Safari i tak by odrzuciło)
+    pobierzWszystkie(pliki); po('pobrano');
+  }
+  function pobierzWszystkie(pliki) {
+    for (const f of pliki) { const u = URL.createObjectURL(f), a = Object.assign(document.createElement('a'), { href: u, download: f.name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); Aplikacje.zapiszDoTeczki(f, f.name, meta()); }
+  }
+  $('glowny').onclick = () => {
+    if (gotowy) { wyslijGotowy(); return; }
+    przygotuj(przygotujPdf, 'Brak pamięci na PDF. Zamknij inne karty i spróbuj jeszcze raz.');
+  };
+  $('pngStrony').onclick = () => przygotuj(przygotujPngStrony, 'Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.');
+  $('pngWszystkie').onclick = () => przygotuj(przygotujPngWszystkie, 'Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.');
 
   // szybkie wyjście (dotknięcie „Pracownia” zaraz po wpisaniu): zapis od razu po zmianie pola i przed przejściem linkiem,
   // bo zapis w pagehide do IndexedDB przeglądarka nie zawsze dokończy
@@ -1294,7 +1456,7 @@
     $('wyborPortfolio').value = P.id; $('pNazwa').value = P.nazwa || '';
     $('format').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === P.format)));
   }
-  $('pNazwa').addEventListener('input', () => { P.nazwa = $('pNazwa').value; const o = $('wyborPortfolio').selectedOptions[0]; if (o) o.textContent = P.nazwa || 'Bez nazwy'; zapiszPozniej(); });
+  $('pNazwa').addEventListener('input', () => { P.nazwa = $('pNazwa').value; const o = $('wyborPortfolio').selectedOptions[0]; if (o) o.textContent = P.nazwa || 'Bez nazwy'; rysujStan(); zapiszPozniej(); });
   $('format').querySelectorAll('button').forEach(b => b.onclick = () => { P.format = b.dataset.f; rysujWybor(); zmiana('tekst'); toast('Format: ' + FORMATY[P.format].nazwa); });
   $('wyborPortfolio').addEventListener('change', async () => { await zapiszTeraz(); await otworz($('wyborPortfolio').value); });
   $('nowePortfolio').onclick = async () => {
@@ -1302,7 +1464,7 @@
     await otworz(p.id); toast('Utworzono portfolio'); $('pNazwa').focus(); $('pNazwa').select();
   };
   $('usunPortfolio').onclick = async () => {
-    if (!confirm('Usunąć portfolio „' + (P.nazwa || 'Bez nazwy') + '” razem z jego obrazami? Plan kolekcji zostaje bez zmian.')) return;
+    if (!await Arkusz.potwierdz($('usunPortfolio'), { pytanie: 'Usunąć portfolio „' + (P.nazwa || 'Bez nazwy') + '” razem z jego obrazami? Plan kolekcji zostaje bez zmian.', tak: 'Usuń portfolio' })) return;
     const id = P.id; wszystkie = wszystkie.filter(p => p.id !== id); await dbDel('portfolia', id).catch(() => {});
     for (const r of [...materialy.values()]) { await dbDel('obrazy', r.id).catch(() => {}); await dbDel('miniatury', r.id).catch(() => {}); zapomnij(r.id); }
     if (!wszystkie.length) { const p = nowePortfolio(); wszystkie.push(p); await dbPut('portfolia', p).catch(() => {}); }
@@ -1331,12 +1493,11 @@
   }
 
   /* ---------- zakładki ---------- */
-  const ZAK = [['zStrony', 'tStrony'], ['zProjekty', 'tProjekty'], ['zEksport', 'tEksport']];
+  const ZAK = [['zStrony', 'tStrony'], ['zProjekty', 'tProjekty']];   // „Projekty” w ustawieniach to zakładka Kolekcje
   function pokazZakladke(z) {
     for (const [b, p] of ZAK) { $(b).setAttribute('aria-selected', String(b === z)); $(p).classList.toggle('ukryj', b !== z); }
     ust.zakladka = z; pisz(LS_UST, ust);
     if (z === 'zStrony') { rysujPodglad(); rysujMiniatury(); }
-    if (z === 'zEksport') rysujEksportInfo();
   }
   for (const [b] of ZAK) $(b).onclick = () => pokazZakladke(b);
   $('zakladki').addEventListener('keydown', ev => {
@@ -1351,6 +1512,27 @@
   }
   if (window.ResizeObserver) new ResizeObserver(() => odswiezPozniej()).observe($('podglad'));
 
+  /* ---------- arkusz „Ustawienia” pod paskiem ---------- */
+  // zamyka się dotknięciem poza nim, Escape i „Gotowe”; otwarte menu „Więcej” zamyka arkusz i odwrotnie
+  const ustEl = $('ustawienia');
+  const zamknijUst = (fokus) => { if (!ustEl.open) return; ustEl.open = false; if (fokus) ustEl.querySelector('summary').focus(); };
+  ustEl.addEventListener('toggle', () => { if (ustEl.open) document.querySelectorAll('details.menu[open]').forEach(d => { d.open = false; }); });
+  document.addEventListener('pointerdown', ev => { if (ustEl.open && !ustEl.contains(ev.target) && !(ev.target.closest && ev.target.closest('.toast'))) zamknijUst(false); }, true);
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ustEl.open && !document.querySelector('.potwierdz[role=alertdialog]')) zamknijUst(true); });
+  $('zamknijUst').onclick = () => zamknijUst(true);
+
+  // portfolio.html#otworz=<id>: otwórz to portfolio (jak wybór z listy) i wyczyść adres; nieznane id: bieżące
+  function zAdresu() {
+    const mo = /^#otworz=([^&]*)/.exec(location.hash || ''); if (!mo) return null;
+    let id = ''; try { id = decodeURIComponent(mo[1]); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    return id;
+  }
+  addEventListener('hashchange', async () => {
+    if (!P) return; const id = zAdresu();
+    if (id && id !== P.id && wszystkie.some(p => p.id === id)) { await zapiszTeraz(); await otworz(id); }
+  });
+
   /* ---------- start ---------- */
   async function start() {
     try { db = await otworzBaze(); } catch (e) { db = null; toast('Portfolio nie zapisze się w tym trybie przeglądania. Wyłącz tryb prywatny.'); }
@@ -1359,14 +1541,15 @@
     wszystkie = (await dbAll('portfolia').catch(() => [])) || [];
     let pierwsze = false;
     if (!wszystkie.length) { const p = nowePortfolio(); wszystkie.push(p); await dbPut('portfolia', p).catch(() => {}); pierwsze = true; }
-    const zap = czytaj(LS_BIEZACE, null);
+    const zo = zAdresu();
+    const zap = zo && wszystkie.some(p => p.id === zo) ? zo : czytaj(LS_BIEZACE, null);
     await otworz(wszystkie.some(p => p.id === zap) ? zap : wszystkie[0].id);
     if (pierwsze && kolekcjeZrodlo.length) {
       // pierwsze portfolio: od razu wczytaj bieżącą kolekcję z Planu kolekcji
       const kz = czytaj(LS_KOL_BIEZACA, null), k = kolekcjeZrodlo.find(x => x.id === kz) || kolekcjeZrodlo[0];
       await dodajZKolekcji(k.id); await zapiszTeraz(); rysujWszystko();
     }
-    if (ust.zakladka && $(ust.zakladka)) pokazZakladke(ust.zakladka);
+    if (ZAK.some(([b]) => b === ust.zakladka)) pokazZakladke(ust.zakladka);
     window.__portfolio = { stan: () => P, wybrana: () => wybrana, uklad, stronyDoEksportu, materialy: () => [...materialy.values()].map(r => ({ id: r.id, nazwa: r.nazwa, projekt: r.projekt, w: r.w, h: r.h })), wybierz: i => wybierz(P.strony[i]), slot: i => { slotNr = i; rysujEdytor(); rysujPodglad(); }, kolekcje: () => kolekcjeZrodlo.map(k => k.nazwa), pamiec: () => ({ mini: [...mini.keys()], ladujeMini: [...ladujeMini], duze: [...duze.keys()] }), odswiez: () => rysujMiniatury(), gotowe: true };
   }
   start();
