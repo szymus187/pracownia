@@ -544,22 +544,22 @@ Inspiracje mają źródło i licencję przy każdym obrazie w `inspiracje.json`:
 `sw.js`, zarejestrowany z każdej strony (`navigator.serviceWorker.register("sw.js")`). Zakres: katalog aplikacji.
 
 - **Wersja.** `WERSJA = 'pracownia-vNN'` to nazwa pamięci z plikami aplikacji. Każda zmiana pliku z `PLIKI` wymaga podbicia, inaczej iPad dalej podaje stare pliki z pamięci. Gdy jest `dev/zbuduj_sw.py`, lista i wersja powstają z niego (`--pisz`), nie ręcznie.
-- **Instalacja.** `caches.open(WERSJA).addAll(PLIKI)`, potem `skipWaiting()`. **Jeden brakujący plik z listy (404) przerywa instalację całej pamięci offline.** Dlatego w `PLIKI` mogą być tylko pliki śledzone w git i obecne na serwerze. Licencje z `vendor/` celowo nie są na liście.
-- **Aktywacja.** Usuwa wszystkie pamięci poza `WERSJA`, `pracownia-inspiracje-obrazy` i `pracownia-pakiet`, potem `clients.claim()`.
+- **Instalacja.** `caches.open(WERSJA).addAll(PLIKI)` z `new Request(url, {cache:'reload'})` (omija pamięć HTTP przeglądarki, GitHub Pages ma `max-age=600`, więc nowa wersja nie dostaje starych plików), potem `skipWaiting()`. `addAll` jest atomowe: przy błędzie zostaje stara wersja w całości. **Jeden brakujący plik z listy (404) przerywa instalację całej pamięci offline.** Dlatego w `PLIKI` mogą być tylko pliki śledzone w git i obecne na serwerze. Licencje z `vendor/` celowo nie są na liście.
+- **Aktywacja.** Usuwa wszystkie pamięci poza `WERSJA`, `pracownia-inspiracje-obrazy` i `pracownia-pakiet`, potem `clients.claim()`. Otwarta strona, którą przejął nowy worker (`controllerchange`, gdy już miała kontroler), pokazuje „Jest nowa wersja Pracowni. Odśwież” (druga linia skryptu w szablonie strony, `DESIGN.md`), bo jej HTML jest stary, a leniwie ładowane moduły przyszłyby już z nowej pamięci.
+- **Do pamięci trafia tylko dobra odpowiedź:** `ok`, `type === 'basic'`, bez `redirected` (`dobra()` w `sw.js`). Strona błędu (404, 500) ani przekierowanie hotspotu nigdy nie zastępują kopii.
 - **Strategie w `fetch`** (tylko GET z tego samego originu):
 
 | Żądanie | Strategia |
 |---|---|
 | `…/inspiracje/**/*.jpg` | najpierw pamięć `pracownia-inspiracje-obrazy`, potem sieć z dopisaniem. Limit 450 wpisów, ucinane od najstarszego |
 | `…/pakiet/pakiet.json` | najpierw sieć, zapis pod kluczem bez `?t=`. Bez sieci ostatnia kopia |
-| `…/pakiet/**` | najpierw dokładny adres (`?v=N`) z pamięci `pracownia-pakiet`, potem sieć. Zapis tylko przy `content-length` ≤25 MB, stare wersje tej ścieżki są kasowane. Bez sieci dowolna wersja (`ignoreSearch`) |
-| `…/inspiracje.json` | najpierw sieć z zapisem do `WERSJA`, bez sieci pamięć |
-| nawigacja albo `Accept: text/html` | najpierw sieć z zapisem do `WERSJA`; bez sieci pamięć (`ignoreSearch`), w ostateczności `./` |
-| reszta | najpierw pamięć, potem sieć z dopisaniem do `WERSJA` |
+| `…/pakiet/**` | najpierw dokładny adres (`?v=N`) z pamięci `pracownia-pakiet`, potem sieć. Zapis tylko pliku ≤25 MB (sprawdzane po prawdziwym rozmiarze), stare wersje tej ścieżki są kasowane. Bez sieci dowolna wersja (`ignoreSearch`) |
+| `…/inspiracje.json` | sieć najwyżej 2,5 s (gdy jest kopia), potem pamięć; sieć odświeża kopię w tle |
+| nawigacja albo `Accept: text/html` | sieć najwyżej 2,5 s, gdy strona jest w pamięci; po tym czasie, przy błędzie albo przekierowaniu: kopia z pamięci (`ignoreSearch`), a sieć dokończy odświeżanie w tle (przerywane po 15 s). Kopia zapisywana bez parametrów adresu. Strony bez kopii: sieć, bez sieci `./` |
+| reszta | najpierw pamięć, potem sieć z dopisaniem do `WERSJA` (tylko dobra odpowiedź) |
 
 - `fetch('plan-30-dni.html')`, `fetch('slownik.html')` i podobne z `kalendarz.js` i `gry.html` mają `Accept: */*`, więc idą gałęzią „najpierw pamięć”.
 - `PLIKI` (104 pozycje przy v20): `./`, wszystkie strony z korzenia, `pracownia.css`, manifest, ikony, 9 fontów woff2, wszystkie moduły `.js`, `inspiracje.json`, `tkaniny.json`, `szwy.json`, 10 tekstur, 9 obrazów `instalacja/`, 7 plików `vendor/freesewing/*.mjs`, Color Thief, pdf-lib, pdf.js z workerem. Nigdy `pakiet/**` ani obrazy `inspiracje/**`. `formy-fs-demo.html` nie jest na liście.
-- Słabe miejsca (rozdział 8): odpowiedzi trafiają do pamięci bez sprawdzenia `ok`; gałąź HTML nie ma limitu czasu; próg 25 MB opiera się na `content-length`.
 
 ---
 

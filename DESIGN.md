@@ -32,9 +32,12 @@ Pierwowzór to **arkusz wykrojów**: biały papier z siatką kropek, wszystkie l
   …
 </div>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+<script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>
 </html>
 ```
+
+Druga linia skryptu pokazuje „Jest nowa wersja Pracowni. Odśwież”, gdy nowy service worker przejmie otwartą stronę (wtedy strona ma stary HTML, a pamięć nowe pliki). Kopiuj obie.
 
 Od 900 px powrót i tytuł stoją w jednym wierszu, wstęp pod nimi, a pod całym nagłówkiem biegnie różowa linia. Praca zaczyna się ok. 150 px od góry. Lead ma najwyżej dwa wiersze.
 

@@ -1,38 +1,84 @@
 // Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
-const WERSJA = 'pracownia-v22';
+const WERSJA = 'pracownia-v23';
 const OBRAZY = 'pracownia-inspiracje-obrazy'; // bez wersji: przeżywa podbicie WERSJA
 const OBRAZY_LIMIT = 450;
 const PAKIET = 'pracownia-pakiet'; // pliki z pakiet/ (ok. 100 MB): bez wersji, tylko to, co pobrano, jedna kopia na ścieżkę
-const PLIKI = ["./", "index.html", "generator-sylwetki.html", "generator-wzorow.html", "narzedzia.html", "formy.html", "slownik.html", "plan-30-dni.html", "marka.html", "pracownia.css", "manifest.webmanifest", "ikony/ikona-180.png", "ikony/ikona-192.png", "ikony/ikona-512.png", "ikony/favicon-32.png", "ikony/ikona-maska-512.png",
-  "fonty/sofia-sans.woff2", "fonty/sofia-sans-condensed.woff2", "fonty/sofia-sans-extra-condensed.woff2",
-  // Bodoni Moda i Jost: tylko do eksportu PNG (canvas), nie do interfejsu
-  "fonty/bodoni-moda-latin-opsz-normal.woff2", "fonty/bodoni-moda-latin-ext-opsz-normal.woff2", "fonty/bodoni-moda-latin-opsz-italic.woff2", "fonty/bodoni-moda-latin-ext-opsz-italic.woff2", "fonty/jost-latin-wght-normal.woff2", "fonty/jost-latin-ext-wght-normal.woff2",
-  "wykroje-a4.html", "pomiary.html", "pomiary-store.js", "wycena.html", "aplikacje.js", "wklej.js", "psd.js",
-  "formy-fs.js", "vendor/freesewing/wspolne.mjs", "vendor/freesewing/core.mjs", "vendor/freesewing/penelope.mjs",
-  "vendor/freesewing/sandy.mjs", "vendor/freesewing/bella.mjs", "vendor/freesewing/waralee.mjs", "vendor/freesewing/breanna.mjs",
-  "tkaniny.html", "tkaniny.json", "szwy.html", "szwy.json",
-  "tekstury/denim.jpg", "tekstury/dzianina-gladka.jpg", "tekstury/futro.jpg", "tekstury/koronka.png", "tekstury/len.jpg",
-  "tekstury/satyna-blask.jpg", "tekstury/skora.jpg", "tekstury/sztruks.jpg", "tekstury/tiul.png", "tekstury/tweed.jpg",
-  "narzedzia-wspolne.js", "narzedzia-wzor.js", "narzedzia-paleta.js", "narzedzia-kalk.js", "narzedzia-rozm.js", "narzedzia-kol.js",
-  "vendor/color-thief-3.5.0/color-thief.global.js",
-  "inspiracje.html", "inspiracje.json", "inspiracje-dnia.js",
-  "moodboard.html", "kolekcja.html", "rysunek-techniczny.html", "rysunek-techniczny-czesci.js",
-  "kolory.html", "kolory-nazwy.js", "wyzwanie.html", "wyzwanie-dnia.js", "swatches.js",
-  "przeliczniki.html", "przeliczniki-dane.js", "portfolio.html", "ilustracja.html", "ilustracja-rysunki.js", "teczka.html",
-  "gry.html", "postepy.js", "diagnostyka.html", "diagnostyka.js", "nowosci.html", "nowosci.js", "nowosci.json",
-  "kalendarz.html", "kalendarz.js", "uklad.html", "uklad.js", "kopia.html", "kopia.js", "skan.html", "skan.js",
-  "pakiet.html", "pakiet.js", "instalacja.html",
-  "instalacja/palety-nowa-z-pliku.jpg", "instalacja/pedzle-importuj-z-plikow.jpg", "instalacja/pedzle-nowy-zestaw.jpg", "instalacja/pliki-na-moim-ipadzie.jpg", "instalacja/pliki-pakiet.jpg", "instalacja/procreate-importuj.jpg", "instalacja/procreate-warstwy.jpg", "instalacja/safari-do-ekranu-glownego.jpg", "instalacja/skupienie-ekrany.jpg",
-  // Biblioteki PDF (ok. 2,4 MB) są w cache od instalacji, żeby wykrój działał offline od pierwszego razu,
-  // także podgląd i pomijanie pustych kartek (pdf.js + worker). Licencje nie muszą być w cache.
-  "vendor/pdf-lib-2.11.1/pdf-lib.min.js", "vendor/pdfjs-6.5.438/pdf.min.mjs", "vendor/pdfjs-6.5.438/pdf.worker.min.mjs"];
+const PLIKI = [
+  // wygenerowane przez dev/zbuduj_sw.py --pisz z plików śledzonych przez git
+  "./",
+  // strony
+  "index.html", "diagnostyka.html", "formy.html", "generator-sylwetki.html", "generator-wzorow.html", "gry.html",
+  "ilustracja.html", "inspiracje.html", "instalacja.html", "kalendarz.html", "kolekcja.html", "kolory.html",
+  "kopia.html", "marka.html", "moodboard.html", "narzedzia.html", "nowosci.html", "pakiet.html", "plan-30-dni.html",
+  "pomiary.html", "portfolio.html", "przeliczniki.html", "rysunek-techniczny.html", "skan.html", "slownik.html",
+  "szwy.html", "teczka.html", "tkaniny.html", "uklad.html", "wycena.html", "wykroje-a4.html", "wyzwanie.html",
+  // styl i manifest
+  "manifest.webmanifest", "pracownia.css",
+  // skrypty
+  "aplikacje.js", "diagnostyka.js", "formy-fs.js", "ilustracja-rysunki.js", "inspiracje-dnia.js", "kalendarz.js",
+  "kolory-nazwy.js", "kopia.js", "narzedzia-kalk.js", "narzedzia-kol.js", "narzedzia-paleta.js", "narzedzia-rozm.js",
+  "narzedzia-wspolne.js", "narzedzia-wzor.js", "nowosci.js", "pakiet.js", "pomiary-store.js", "postepy.js",
+  "przeliczniki-dane.js", "psd.js", "rysunek-techniczny-czesci.js", "skan.js", "swatches.js", "uklad.js", "wklej.js",
+  "wyzwanie-dnia.js",
+  // dane
+  "inspiracje.json", "nowosci.json", "szwy.json", "tkaniny.json",
+  // ikony
+  "ikony/favicon-32.png", "ikony/ikona-180.png", "ikony/ikona-192.png", "ikony/ikona-512.png",
+  "ikony/ikona-maska-512.png",
+  // fonty (Bodoni Moda i Jost: tylko do eksportu PNG na canvas, nie do interfejsu)
+  "fonty/bodoni-moda-latin-ext-opsz-italic.woff2", "fonty/bodoni-moda-latin-ext-opsz-normal.woff2",
+  "fonty/bodoni-moda-latin-opsz-italic.woff2", "fonty/bodoni-moda-latin-opsz-normal.woff2",
+  "fonty/jost-latin-ext-wght-normal.woff2", "fonty/jost-latin-wght-normal.woff2", "fonty/sofia-sans-condensed.woff2",
+  "fonty/sofia-sans-extra-condensed.woff2", "fonty/sofia-sans.woff2",
+  // tekstury
+  "tekstury/denim.jpg", "tekstury/dzianina-gladka.jpg", "tekstury/futro.jpg", "tekstury/koronka.png",
+  "tekstury/len.jpg", "tekstury/satyna-blask.jpg", "tekstury/skora.jpg", "tekstury/sztruks.jpg", "tekstury/tiul.png",
+  "tekstury/tweed.jpg",
+  // instalacja
+  "instalacja/palety-nowa-z-pliku.jpg", "instalacja/pedzle-importuj-z-plikow.jpg", "instalacja/pedzle-nowy-zestaw.jpg",
+  "instalacja/pliki-na-moim-ipadzie.jpg", "instalacja/pliki-pakiet.jpg", "instalacja/procreate-importuj.jpg",
+  "instalacja/procreate-warstwy.jpg", "instalacja/safari-do-ekranu-glownego.jpg", "instalacja/skupienie-ekrany.jpg",
+  // biblioteki z vendor/ (lista ręczna: zostają te, które już są w sw.js); PDF (ok. 2,4 MB) jest w pamięci od instalacji, żeby wykrój działał offline od pierwszego razu
+  "vendor/freesewing/wspolne.mjs", "vendor/freesewing/core.mjs", "vendor/freesewing/penelope.mjs",
+  "vendor/freesewing/sandy.mjs", "vendor/freesewing/bella.mjs", "vendor/freesewing/waralee.mjs",
+  "vendor/freesewing/breanna.mjs", "vendor/color-thief-3.5.0/color-thief.global.js",
+  "vendor/pdf-lib-2.11.1/pdf-lib.min.js", "vendor/pdfjs-6.5.438/pdf.min.mjs",
+  "vendor/pdfjs-6.5.438/pdf.worker.min.mjs"
+];
+// Do pamięci trafia tylko pełna, własna odpowiedź: bez błędów (404, 500), bez przekierowań (hotspot z logowaniem)
+// i bez odpowiedzi nieprzezroczystych. Inaczej strona błędu zastąpiłaby dobrą kopię i aplikacja nie otworzyłaby się offline.
+const dobra = r => !!r && r.ok && r.type === 'basic' && !r.redirected;
+const ZWLOKA_MS = 2500; // tyle czekamy na sieć, gdy strona jest w pamięci; potem pamięć, a sieć odświeża kopię w tle
+const bezParametrow = u => { const x = new URL(u); x.search = ''; x.hash = ''; return x.href; };
+const odczekaj = ms => new Promise(r => setTimeout(() => r(null), ms));
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(WERSJA).then(c => c.addAll(PLIKI)).then(() => self.skipWaiting()));
+  // cache:'reload' omija pamięć HTTP przeglądarki (GitHub Pages: max-age=600), więc nowa wersja nie dostaje starych plików.
+  // addAll jest atomowe: jeden zły plik = brak nowej pamięci, a stara wersja działa dalej bez zmian.
+  e.waitUntil(caches.open(WERSJA).then(c => c.addAll(PLIKI.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== WERSJA && k !== OBRAZY && k !== PAKIET).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+// sieć z zapisem do pamięci (tylko dobra odpowiedź); zwraca odpowiedź sieci albo odrzuca bez sieci
+// Żądanie, na które serwer nie odpowiada (lie-fi), jest przerywane po 15 s, żeby nie blokowało kolejnych wejść na ten adres.
+function zSieci(req, klucz, nazwa) {
+  const stop = typeof AbortController === 'function' ? new AbortController() : null;
+  const t = stop ? setTimeout(() => stop.abort(), 15000) : 0;
+  return fetch(req, stop ? { signal: stop.signal } : undefined).finally(() => clearTimeout(t)).then(r => {
+    if (dobra(r)) { const k = r.clone(); caches.open(nazwa || WERSJA).then(c => c.put(klucz || req, k)).catch(() => {}); }
+    return r;
+  });
+}
+// najpierw sieć, ale najwyżej ZWLOKA_MS, gdy jest kopia w pamięci; zła odpowiedź sieci (błąd, przekierowanie) → kopia
+function siecZLimitem(e, req, kopia, siec) {
+  e.waitUntil(siec.then(() => {}, () => {}));
+  return kopia.then(async pam => {
+    if (!pam) return siec;
+    const r = await Promise.race([siec.catch(() => null), odczekaj(ZWLOKA_MS)]);
+    return dobra(r) ? r : pam;
+  });
+}
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
@@ -40,7 +86,7 @@ self.addEventListener('fetch', e => {
   if (sciezka.includes('/inspiracje/') && /\.jpe?g$/i.test(sciezka)) {
     // obrazy inspiracji: najpierw pamięć, potem sieć i dopisanie do osobnej pamięci z limitem
     e.respondWith(caches.open(OBRAZY).then(c => c.match(req).then(r => r || fetch(req).then(n => {
-      if (n.ok) c.put(req, n.clone()).then(() => przytnij(OBRAZY, OBRAZY_LIMIT));
+      if (dobra(n)) c.put(req, n.clone()).then(() => przytnij(OBRAZY, OBRAZY_LIMIT));
       return n;
     }))));
     return;
@@ -49,7 +95,7 @@ self.addEventListener('fetch', e => {
     if (sciezka.endsWith('/pakiet.json')) {
       // manifest: najpierw sieć, bez sieci ostatnia kopia (klucz bez ?t=)
       const klucz = new Request(new URL('pakiet/pakiet.json', self.registration.scope).href);
-      e.respondWith(fetch(req).then(r => { const k = r.clone(); caches.open(PAKIET).then(c => c.put(klucz, k)); return r; })
+      e.respondWith(zSieci(req, klucz, PAKIET).then(r => (dobra(r) ? r : caches.open(PAKIET).then(c => c.match(klucz)).then(k => k || r)))
         .catch(() => caches.open(PAKIET).then(c => c.match(klucz)).then(r => r || Response.error())));
       return;
     }
@@ -59,10 +105,15 @@ self.addEventListener('fetch', e => {
       if (stary) return stary;
       try {
         const n = await fetch(req);
-        if (n.ok && Number(n.headers.get('content-length') || 0) <= 25 * 1024 * 1024) {
+        const dl = Number(n.headers.get('content-length') || 0), LIMIT = 25 * 1024 * 1024;
+        if (dobra(n) && dl <= LIMIT) {
           const k = n.clone();
-          (await c.keys()).filter(x => new URL(x.url).pathname === sciezka).forEach(x => c.delete(x));
-          c.put(req, k);
+          e.waitUntil((async () => {
+            const b = await k.blob(); // limit po prawdziwym rozmiarze, nie tylko po nagłówku
+            if (b.size > LIMIT) return;
+            await Promise.all((await c.keys()).filter(x => new URL(x.url).pathname === sciezka).map(x => c.delete(x)));
+            await c.put(req, new Response(b, { status: 200, headers: k.headers }));
+          })().catch(() => {}));
         }
         return n;
       } catch (err) { return (await c.match(req, { ignoreSearch: true })) || Response.error(); }
@@ -70,21 +121,20 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (sciezka.endsWith('/inspiracje.json')) {
-    e.respondWith(fetch(req).then(r => {
-      const kopia = r.clone(); caches.open(WERSJA).then(c => c.put(req, kopia)); return r;
-    }).catch(() => caches.match(req)));
+    e.respondWith(siecZLimitem(e, req, caches.match(req), zSieci(req)).catch(() => caches.match(req).then(r => r || Response.error())));
     return;
   }
   const html = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (html) {
-    // najpierw sieć (świeża wersja), bez sieci — kopia z pamięci
-    e.respondWith(fetch(req).then(r => {
-      const kopia = r.clone(); caches.open(WERSJA).then(c => c.put(req, kopia)); return r;
-    }).catch(() => caches.match(req, {ignoreSearch: true}).then(r => r || caches.match('./'))));
+    // nawigacja: sieć najwyżej 2,5 s, potem kopia z pamięci (sieć dokończy odświeżanie w tle);
+    // kopia trzymana bez parametrów adresu, żeby ?kolor=… nie mnożyło wpisów
+    const klucz = bezParametrow(req.url);
+    const kopia = caches.match(req, { ignoreSearch: true }).then(r => r || (/\/$/.test(new URL(req.url).pathname) ? caches.match('./') : null));
+    e.respondWith(siecZLimitem(e, req, kopia, zSieci(req, klucz))
+      .catch(() => kopia.then(r => r || caches.match('./')).then(r => r || Response.error())));
   } else {
-    e.respondWith(caches.match(req).then(r => r || fetch(req).then(n => {
-      const kopia = n.clone(); caches.open(WERSJA).then(c => c.put(req, kopia)); return n;
-    })));
+    // pliki aplikacji: najpierw pamięć, potem sieć (do pamięci tylko dobra odpowiedź)
+    e.respondWith(caches.match(req).then(r => r || zSieci(req)));
   }
 });
 async function przytnij(nazwa, limit) {
