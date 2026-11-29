@@ -317,9 +317,35 @@
   }
   var BIODRA = 1440; // linia bioder spódnicy i spodni (ok. 20 cm pod paskiem)
   // łuk od paska do linii bioder (jak łuk bioder na formie): dochodzi do bioder styczny do dalszej linii boku
-  function lukBioder(top, hip, tHip) {
-    var dy = hip[1] - top[1], dxx = hip[0] - top[0];
-    return new Sc(top).C(dod(top, [dxx * 0.5, dy * 0.26]), od(hip, mn(tHip, dy * 0.4)), hip);
+  function lukBioder(top, hip, tHip) { return lukBioderDo(new Sc(top), hip, tHip); }
+  function lukBioderDo(sc, hip, tHip) {
+    var top = sc.kon(), dy = hip[1] - top[1], dxx = hip[0] - top[0];
+    return sc.C(dod(top, [dxx * 0.5, dy * 0.26]), od(hip, mn(tHip, dy * 0.4)), hip);
+  }
+  // bok spódnicy od bieżącego punktu sc (dół paska spódnicy albo talia sukienki) do dołu: łuk bioder, dalej prosto
+  // (ołówkowa lekko się zwęża, trapezowa i rozkloszowana rozchodzą się równo). dy przenosi węzły z układu kartki
+  // do układu części: góra sukienki leży potem o GORA_DY wyżej, więc jej biodra i bok wypadają na kartce tam, gdzie w samej spódnicy.
+  function bokSpodnicy(sc, dol, w0, hemBok, dy) {
+    var top = sc.kon(), bio = BIODRA + dy;
+    var w = spodSukni(dol, w0).filter(function (k) { return k[0] > 1320; }).map(function (k) { return [k[0] + dy, k[1]]; });
+    var kon = P(wartosc(w, hemBok), hemBok);
+    if (hemBok > bio + 60) {
+      var spadS = dol === 'olowkowa' ? -0.025 : dol === 'trapezowa' ? 0.2 : 0.34;
+      var pk = w.filter(function (k) { return k[0] > bio + 60 && k[0] < hemBok - 40; }).map(function (k) { return P(k[1], k[0]); });
+      // spódnica rozszerzana: od góry jednym łagodnym łukiem w linię klosza, bez „kopuły” na biodrach
+      if (spadS > 0) return sc.przez(pk.concat([kon]), jedn([spadS + 0.3, 1]), od(kon, pk.length ? pk[pk.length - 1] : top));
+      lukBioderDo(sc, P(wartosc(w, bio), bio), jedn([spadS, 1]));
+      return sc.przez(pk.concat([kon]), jedn([spadS, 1]), od(kon, pk.length ? pk[pk.length - 1] : sc.kon()));
+    }
+    var pk3 = w.filter(function (k) { return k[0] < hemBok - 40; }).map(function (k) { return P(k[1], k[0]); });
+    return sc.przez(pk3.concat([kon]), [0.5, 1], od(kon, pk3.length ? pk3[pk3.length - 1] : top));
+  }
+  // prawy bark sylwetki (od szyi do ramienia) w układzie góry ubrania, czyli 12 px niżej niż na kartce (góra leży potem o GORA_DY wyżej)
+  var BARK = null;
+  function barkCroquis() {
+    if (!BARK) BARK = splaszcz(new Sc([1335, 662.2]).C([1362.8, 673.9], [1394.1, 674.9], [1423.6, 681.2]).C([1446.9, 686.1], [1471.4, 686.7], [1493.3, 695.9])
+      .C([1508.3, 702.1], [1525.1, 711.3], [1531.3, 726.3]), 2)[0].map(function (p) { return [p[0], p[1] - GORA_DY]; });
+    return BARK;
   }
   function wartosc(wezly, y) { // liniowo między węzłami, poza nimi przedłużenie
     if (y <= wezly[0][0]) return wezly[0][1];
@@ -390,6 +416,12 @@
       // nie na krawędzi mięśnia; mięsień przykrywa główka rękawa (patrz rekaw). Pacha zostaje tam, gdzie była.
       var sdx0 = g.zak ? 294 : 284, sdx = sdx0 - (g.zak ? 6 : 8), spad = g.zak ? 0.30 : 0.32;
       if (bezR) sdx = sdx0 - 46; else if (luz) { sdx = g.zak ? 342 : 336; spad = 0.30; }
+      // ramię nie może leżeć pod barkiem sylwetki: bark croquis jest wypukły, więc tuż przy punkcie ramienia
+      // wychodził 6–10 px nad prostą linię ramienia. Spadek jest najwyżej taki, żeby linia szła po barku (2 px zapasu pod grubym obrysem).
+      barkCroquis().forEach(function (p) {
+        var d = dx(p);
+        if (d > g.dek.hps[0] + 20 && d <= sdx + 2) spad = Math.min(spad, (p[1] + 2 - g.dek.hps[1]) / (d - g.dek.hps[0]));
+      });
       var S = P(sdx, g.dek.hps[1] + (sdx - g.dek.hps[0]) * spad), U, c1, c2;
       if (bezR) { U = P(sdx0 - 36, 912); c1 = dod(S, [-12, 74]); c2 = dod(U, [-28, -44]); } // wąskie ramię i wyraźnie wycięta pacha
       else if (luz) { U = P(sdx - 14, 1000); c1 = dod(S, [-5, 90]); c2 = dod(U, [1, -80]); }
@@ -414,33 +446,23 @@
       g.hemDol = hem;
       g.falisty = o.baza === 'sukienka' && o.dol === 'rozkloszowana' && hem > 1700;
       g.hemBok = o.baza === 'koszula' ? hem - 70 : g.falisty ? hem - 30 : (o.baza === 'sukienka' && o.dol === 'trapezowa') ? hem - 10 : hem;
-      var pkt = wezly.filter(function (k) { return k[0] > U[1] + 50 && k[0] < g.hemBok - 40; }).map(function (k) { return P(k[1], k[0]); });
-      var koniec = P(wartosc(wezly, g.hemBok), g.hemBok);
-      g.bok = new Sc(U).przez(pkt.concat([koniec]), [0.02, 1], od(koniec, pkt.length ? pkt[pkt.length - 1] : U));
+      if (o.baza === 'sukienka') {
+        // góra do talii po węzłach kroju, dół od talii tak samo jak sama spódnica (ten sam łuk bioder i prosty bok)
+        var pkG = wezly.filter(function (k) { return k[0] > U[1] + 50 && k[0] < TALIA - 40; }).map(function (k) { return P(k[1], k[0]); });
+        g.bok = bokSpodnicy(new Sc(U).przez(pkG.concat([P(wT, TALIA)]), [0.02, 1], [0, 1]), o.dol, wT, g.hemBok, -GORA_DY);
+      } else {
+        var pkt = wezly.filter(function (k) { return k[0] > U[1] + 50 && k[0] < g.hemBok - 40; }).map(function (k) { return P(k[1], k[0]); });
+        var koniec = P(wartosc(wezly, g.hemBok), g.hemBok);
+        g.bok = new Sc(U).przez(pkt.concat([koniec]), [0.02, 1], od(koniec, pkt.length ? pkt[pkt.length - 1] : U));
+      }
       g.bokPk = splaszcz(g.bok, 4)[0];
     } else {
       g.hemDol = g.hemY - (o.baza === 'spodnie' ? 0 : g.hR);
       var top = P(204, PAS_D);
       if (o.baza === 'spodnica') {
-        var w = spodSukni(o.dol, 204).filter(function (k) { return k[0] > 1320; });
         g.falisty = o.dol === 'rozkloszowana' && g.hemDol > 1700;
         g.hemBok = g.falisty ? g.hemDol - 30 : o.dol === 'trapezowa' ? g.hemDol - 10 : g.hemDol;
-        var kon2 = P(wartosc(w, g.hemBok), g.hemBok);
-        if (g.hemBok > BIODRA + 60) {
-          // łuk bioder od paska do linii bioder, dalej prosto (ołówkowa lekko się zwęża, trapezowa i rozkloszowana rozchodzą się równo)
-          var spadS = o.dol === 'olowkowa' ? -0.025 : o.dol === 'trapezowa' ? 0.2 : 0.34;
-          var pk2 = w.filter(function (k) { return k[0] > BIODRA + 60 && k[0] < g.hemBok - 40; }).map(function (k) { return P(k[1], k[0]); });
-          if (spadS > 0) {
-            // spódnica rozszerzana: od paska jednym łagodnym łukiem w linię klosza, bez „kopuły” na biodrach
-            g.bok = new Sc(top).przez(pk2.concat([kon2]), jedn([spadS + 0.3, 1]), od(kon2, pk2.length ? pk2[pk2.length - 1] : top));
-          } else {
-            g.bok = lukBioder(top, P(wartosc(w, BIODRA), BIODRA), jedn([spadS, 1]));
-            g.bok.przez(pk2.concat([kon2]), jedn([spadS, 1]), od(kon2, pk2.length ? pk2[pk2.length - 1] : g.bok.kon()));
-          }
-        } else {
-          var pk3 = w.filter(function (k) { return k[0] < g.hemBok - 40; }).map(function (k) { return P(k[1], k[0]); });
-          g.bok = new Sc(top).przez(pk3.concat([kon2]), [0.5, 1], od(kon2, pk3.length ? pk3[pk3.length - 1] : top));
-        }
+        g.bok = bokSpodnicy(new Sc(top), o.dol, 204, g.hemBok, 0);
         g.bokPk = splaszcz(g.bok, 4)[0];
       } else {
         var L = ({
@@ -485,6 +507,52 @@
   }
 
   /* ---------- rękaw ---------- */
+  // ręka sylwetki (prawa, układ góry ubrania: kartka + 12 px), wewnętrzna i zewnętrzna linia od pachy do nadgarstka
+  var REKA = null;
+  function rekaCroquis() {
+    if (REKA) return REKA;
+    var f = function (p) { return [p[0], p[1] - GORA_DY]; };
+    REKA = {
+      wew: splaszcz(new Sc([1480.6, 881.5]).C([1490, 918], [1494.6, 955.6], [1499.6, 993]).C([1507.2, 1049.1], [1512.1, 1105.5], [1518.6, 1161.8])
+        .C([1525.8, 1223.7], [1533.2, 1285.6], [1540.8, 1347.4]).C([1549.1, 1415], [1560.7, 1482.2], [1566.1, 1550]), 4)[0].map(f),
+      zew: splaszcz(new Sc([1553.5, 841]).C([1560, 891.4], [1561.6, 942.3], [1566.1, 993]).C([1571.1, 1049.2], [1575.3, 1105.6], [1582, 1161.8])
+        .C([1588, 1212.6], [1599.5, 1262.7], [1604.1, 1313.7]).C([1611.1, 1390], [1610.8, 1466.8], [1616.8, 1543.2]), 4)[0].map(f)
+    };
+    return REKA;
+  }
+  // wewnętrzna krawędź rękawu od dołu (Ei) do pachy (U): prosta albo (luk = kąt w stopniach) łuk, który przy pasze schodzi
+  // pionowo albo lekko do środka, pod korpus (korpus leży wyżej, więc ta część jest zakryta), a widoczny klin zaczyna się niżej
+  function krawedzPachy(Ei, U, luk) {
+    if (luk === null || luk === undefined) return new Sc(Ei).L(U);
+    var a = luk * Math.PI / 180, L = dl(od(U, Ei));
+    return new Sc(Ei).C(lerp(Ei, U, 0.4), dod(U, mn([-Math.sin(a), Math.cos(a)], L * 0.35)), U);
+  }
+  // jak ułożyć rękaw, żeby wewnętrzna linia ręki nie wychodziła poza wewnętrzną krawędź rękawu (widać ją wtedy w klinie
+  // między bokiem korpusu a rękawem): najpierw oś rękawu idzie do środka (t), dopóki zewnętrzna linia ręki przy dole
+  // zostaje w rękawie, potem krawędź przy pasze wygina się łukiem (luk). Pacha, główka i szerokość dołu zostają.
+  function rekawDoReki(g, U, E, n, hw) {
+    var R = rekaCroquis();
+    function wew(t, luk) {
+      var Ei = od(E, mn(n, t + hw)), kr = splaszcz(krawedzPachy(Ei, U, luk), 3)[0], zle = 0;
+      R.wew.forEach(function (q) {
+        if (q[1] <= U[1] + 6 || q[1] >= Ei[1]) return;
+        var x = OS + xNaY(kr.slice().reverse(), q[1]), bok = OS + g.w(q[1]);
+        if (q[0] < x - 1 && q[0] > bok + 3) zle = Math.max(zle, x - 1 - q[0]);
+      });
+      return zle;
+    }
+    function zew(t) { // zewnętrzna linia ręki przy dole rękawu zostaje w rękawie
+      var Eo = dod(E, mn(n, hw - t)), ok = true;
+      R.zew.forEach(function (q) { if (q[1] > Eo[1] - 80 && q[1] < Eo[1] && q[0] > Eo[0] + 3) ok = false; });
+      return ok;
+    }
+    var t = 0;
+    if (!wew(0, null)) return {t: 0, luk: null};
+    while (t < 30 && wew(t, null) && zew(t + 2)) t += 2;
+    if (!wew(t, null)) return {t: t, luk: null};
+    for (var luk = 0; luk <= 15; luk += 3) if (!wew(t, luk)) return {t: t, luk: luk};
+    return {t: t, luk: 15};
+  }
   function rekaw(g) {
     var o = g.o;
     if (o.rekawDl === 'brak') return null;
@@ -505,6 +573,13 @@
     var hw = ({prosty: {krotki: 46, trzyczwarte: 40, dlugi: 35}, bufka: {krotki: 44, trzyczwarte: 40, dlugi: 35},
       dzwon: {krotki: 92, trzyczwarte: 108, dlugi: 122}, biskupi: {krotki: 46, trzyczwarte: 40, dlugi: 36}})[rodz][o.rekawDl] + (luz ? 8 : 0);
     if (hC && rodz === 'dzwon') hw = Math.min(hw, 70);
+    // ręka sylwetki zostaje w rękawie: przy wąskim korpusie (dopasowany, żakiet) jej wewnętrzna linia wychodziła 6–10 px
+    // poza wewnętrzną krawędź rękawa tuż pod pachą; rekawDoReki mówi, o ile przesunąć oś rękawu i poszerzyć dół do środka.
+    var dR = null;
+    if (!luz && rodz !== 'biskupi') {
+      dR = rekawDoReki(g, U, E, n, hw);
+      C0 = od(C0, mn(n, dR.t)); E = od(E, mn(n, dR.t));
+    }
     var Eo = dod(E, mn(n, hw)), Ei = od(E, mn(n, hw));
     var Bo = dod(U, mn(n, bic + (rodz === 'bufka' ? 20 : rodz === 'biskupi' ? 6 : 0)));
     // główka rękawa: z punktu ramienia dalej w linii barku, łukiem przez mięsień barku do bicepsa
@@ -534,7 +609,7 @@
     if (rodz === 'biskupi') {
       var Mi = od(dod(C0, mn(d, Lb * 0.8)), mn(n, hw + 38));
       sc.przez([Mi, U], [0.2, -1], od(U, Mi));
-    } else sc.L(U);
+    } else sc.dolacz(krawedzPachy(Ei, U, dR ? dR.luk : null));
     sc.C(g.c2, g.c1, S);
     if (rodz === 'bufka') sc.L(sc.pocz());
     sc.Z();
