@@ -7,7 +7,7 @@
    Pedzel.uklad(sw, sh)  → { a, b, szer, wys, p }  jak raport układa się w ziarnie (kwadrat z a × b powtórzeń)
    Pedzel.bplist = { czytaj, pisz }  czytnik i zapis binarnego plistu (dict, array, UID, int, real, bool, string, data, null)
 
-   Przepis jest 1:1 z działającego zestawu tkanin (patrz pedzel-szablon.js). Ziarno: szary PNG tylko z bieli (farba) i czerni (pusto), bez pośrednich tonów, żeby zakładka dwóch pociągnięć nie ciemniała.
+   Przepis jest 1:1 z działającego zestawu tkanin (patrz pedzel-szablon.js). Ziarno: szary PNG tylko z bieli (farba) i czerni (pusto), bez pośrednich tonów, żeby zakładka dwóch pociągnięć nie ciemniała; tony pośrednie wzoru (3 i więcej tonów) to ukośne paski z bieli i czerni.
    Zależy od swatches.js (CRC-32 i ZIP STORE) i pedzel-szablon.js. Bez komentarzy i ścieżek w pliku. */
 (function (g) {
   'use strict';
@@ -210,11 +210,39 @@
     for (let i = 0; i < u.a; i++) for (let j = 0; j < u.b; j++) x.drawImage(zrodlo, 0, 0, sw, sh, i * u.kom[0], j * u.kom[1], u.kom[0], u.kom[1]);
     return c;
   }
-  // Ziarno binarne. Jedna reguła: ciemne miejsca podglądu = farba (255), jasne = pusto (0).
-  // Próg z metody Otsu (najlepszy podział tonów na dwie grupy), więc przy kilku tonach farbą jest ciemniejsza część.
-  function binarne(d, n) {
-    const L = new Uint8Array(n), h = new Array(256).fill(0);
+  // Ziarno binarne (tylko 0 i 255). Reguła: ciemne miejsca podglądu = farba (255), jasne i przezroczyste = pusto.
+  // Dwa tony: próg z metody Otsu. Trzy i więcej tonów (np. vichy): ton pośredni to regularne ukośne paski z czystej bieli i czerni,
+  // o gęstości równej ciemności tonu (najciemniejszy 100%, najjaśniejszy 0%), jak nitki w tkaninie. Okres pasków dzieli rozmiar ziarna,
+  // żeby wzór nadal łączył się bez szwów, i po skalowaniu przez Procreate ma ok. 6 pikseli płótna (inaczej zlałby się w szarość).
+  const PASKI_PLOTNO = 8;
+  function tonyWzoru(L, h) {   // jasności dominujących tonów (od ciemnego), szczyty histogramu ≥ 1,5% pikseli, bliższe niż 20 łączone
+    const n = L.length, wyj = [];
+    for (let i = 0; i < 256; i++) {
+      if (h[i] < 0.015 * n) continue;
+      let max = true; for (let j = Math.max(0, i - 8); j <= Math.min(255, i + 8); j++) if (h[j] > h[i]) { max = false; break; }
+      if (!max) continue;
+      if (wyj.length && i - wyj[wyj.length - 1] < 20) { if (h[i] > h[wyj[wyj.length - 1]]) wyj[wyj.length - 1] = i; } else wyj.push(i);
+    }
+    return wyj;
+  }
+  function okresPaskow(u) {   // dzielnik obu boków ziarna najbliższy PASKI_PLOTNO / p, co najmniej 4 piksele płótna; 0 = brak
+    const nwd = (x, y) => y ? nwd(y, x % y) : x, g = nwd(u.szer, u.wys), cel = PASKI_PLOTNO / u.p;
+    let naj = 0;
+    for (let d = 1; d <= g; d++) if (g % d === 0 && d * u.p >= 4 && d * u.p <= 3 * PASKI_PLOTNO && (!naj || Math.abs(d - cel) < Math.abs(naj - cel))) naj = d;
+    return naj;
+  }
+  function binarne(d, u) {
+    const n = u.szer * u.wys, L = new Uint8Array(n), h = new Array(256).fill(0);
     for (let i = 0, k = 0; i < n; i++, k += 4) { L[i] = Math.round(0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]); h[L[i]]++; }
+    const tony = tonyWzoru(L, h), okres = tony.length >= 3 ? okresPaskow(u) : 0, o = new Uint8Array(n);
+    if (okres) {
+      const gest = tony.map(t => (tony[tony.length - 1] - t) / (tony[tony.length - 1] - tony[0]));   // 1 = najciemniejszy
+      for (let y = 0, i = 0; y < u.wys; y++) for (let x = 0; x < u.szer; x++, i++) {
+        let k = 0, best = 999; tony.forEach((t, j) => { const r = Math.abs(L[i] - t); if (r < best) { best = r; k = j; } });
+        o[i] = gest[k] > ((x + y) % okres) / okres ? 255 : 0;
+      }
+      return o;
+    }
     let mn = 0, mx = 255; while (mn < 255 && !h[mn]) mn++; while (mx > 0 && !h[mx]) mx--;
     let prog = 128;
     if (mx - mn >= 16) {
@@ -228,7 +256,6 @@
       }
       prog += 1;   // L <= t należy do ciemnej grupy
     }
-    const o = new Uint8Array(n);
     for (let i = 0; i < n; i++) o[i] = L[i] < prog ? 255 : 0;
     return o;
   }
@@ -252,7 +279,7 @@
     const sw = o.sw || o.zrodlo.naturalWidth || o.zrodlo.width, sh = o.sh || o.zrodlo.naturalHeight || o.zrodlo.height;
     const u = uklad(sw, sh, o.bok), c = skladZiarno(o.zrodlo, sw, sh, u);
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-    const ziarno = await png(c.width, c.height, 1, binarne(d, c.width * c.height));
+    const ziarno = await png(c.width, c.height, 1, binarne(d, u));
     const mini = await miniatura(c, u);
     c.width = c.height = 0;
     const S = Szablon();
