@@ -1006,7 +1006,7 @@ body{min-height:100dvh}
   // „Otwórz Procreate” i inne aplikacje: na urządzeniu dotykowym, w menu przed objaśnieniem
   if (navigator.maxTouchPoints > 0 && Aplikacje.LISTA) {
     var menuOpis = $('menu-opis');
-    ['procreate', 'designer', 'photo'].forEach(function (id) {
+    ['procreate', 'affinity'].forEach(function (id) {
       var a = Aplikacje.LISTA[id]; if (!a) return;
       var l = document.createElement('a'); l.href = a.url; l.textContent = 'Otwórz ' + a.nazwa;
       menuOpis.parentNode.insertBefore(l, menuOpis);

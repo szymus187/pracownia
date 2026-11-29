@@ -580,9 +580,9 @@
   przyciskPliku($('karta-png'), {gotowy: () => zGotowych('kartaPng'), zrob: zrobIZachowaj('kartaPng', zrobKartePng), menu: menuPliki,
     wyslij: (b) => wyslijTeraz(b, nazwaPliku('png', 'karta-techniczna'), 'kartę PNG'),
     t: 'Wyślij kartę PNG', tGotowy: 'Wyślij gotową kartę PNG', przygotowuje: 'Przygotowuję kartę PNG…'});
-  // „Otwórz Procreate” i „Otwórz Designer”: na urządzeniu dotykowym, w menu przed objaśnieniem
+  // „Otwórz Procreate” i „Otwórz Affinity”: na urządzeniu dotykowym, w menu przed objaśnieniem
   if (navigator.maxTouchPoints > 0 && Aplikacje.LISTA) {
-    ['procreate', 'designer'].forEach((id) => {
+    ['procreate', 'affinity'].forEach((id) => {
       const a = Aplikacje.LISTA[id]; if (!a) return;
       const l = document.createElement('a'); l.href = a.url; l.textContent = 'Otwórz ' + a.nazwa;
       $('menu-opis').before(l);

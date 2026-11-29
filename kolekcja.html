@@ -451,7 +451,7 @@
     $('zMoodboardu').classList.toggle('ukryj', !(zt && Array.isArray(zt.kolory) && zt.kolory.length));
     if (zt && zt.z) $('zMoodboardu').textContent = 'Wczytaj paletę z moodboardu „' + zt.z + '”';
   }
-  // paleta do Procreate (.swatches) i i do Affinity (.ase, z nazwami kolorów; Procreate .ase nie importuje)
+  // paleta do Procreate (.swatches) i do Affinity (.ase, z nazwami kolorów; Procreate .ase nie importuje)
   function wyslijPalete(ase) {
     if (!C || !C.paleta.length) { toast('Najpierw dodaj kolory do palety.'); return; }
     const nazwa = C.nazwa || 'Paleta', hexy = C.paleta.slice();

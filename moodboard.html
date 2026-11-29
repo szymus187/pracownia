@@ -1068,7 +1068,7 @@ header.pasek details.tablice{position:static;flex:none}
     paleta.forEach((k, i) => T.el.push({ id: noweId(), typ: 'kolor', hex: k.hex, nazwa: nazwaKoloru(k.hex), x: start + i * (w + gap), y: H - w * 0.65 - 30, w, h: w * 1.3, rot: 0 }));
     zazn = null; zatwierdz(); rysujPanel(); rysuj(); toast('Dodano próbki na tablicę');
   };
-  // paleta z tablicy do Procreate (.swatches) i i do Affinity (.ase, z nazwami kolorów; Procreate .ase nie importuje)
+  // paleta z tablicy do Procreate (.swatches) i do Affinity (.ase, z nazwami kolorów; Procreate .ase nie importuje)
   function wyslijPalete(ase) {
     if (!paleta.length) { toast('Najpierw wyciągnij paletę z tablicy.'); return; }
     const hexy = paleta.map(k => k.hex), nazwa = T.nazwa || 'Moodboard';

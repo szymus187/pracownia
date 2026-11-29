@@ -226,7 +226,7 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
   - `teczka: false`: nie zapisuj w Teczce.
   - `punkty: false`: nie doliczaj punktów; `punkty: <liczba>`: tyle punktów zamiast stawki strony (lineup z samych rysunków w Planie kolekcji: 10, jak dawne Zestawienie).
   - `tytul`, `tekst`: tytuł i tekst arkusza udostępniania (Wyzwanie: zadanie dnia, Inspiracje: tytuł obrazu).
-- `otworz(id)`, `LISTA`: skróty do aplikacji (`procreate`, `designer`, `photo`, `canva`, `goodnotes`, `pinterest`, `photoshop`, `pliki`) przez schematy URL. Element `<div data-aplikacje="procreate,goodnotes">` dostaje przyciski „Otwórz …” sam przy starcie.
+- `otworz(id)`, `LISTA`: skróty do aplikacji (`procreate`, `affinity` (jedna darmowa Affinity od Canvy zamiast Designera 2 i Photo 2; schemat `affinityinbound://` odczytany z iPada, czy otwiera aplikację: niesprawdzone), `canva`, `goodnotes`, `pinterest`, `photoshop`, `pliki`) przez schematy URL. Element `<div data-aplikacje="procreate,goodnotes">` dostaje przyciski „Otwórz …” sam przy starcie.
 
 **Teczka (`Aplikacje.teczka`, dla `teczka.html`)**
 

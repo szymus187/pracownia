@@ -455,7 +455,7 @@ Napis według celu: „Wyślij” + co + format albo „Wyślij do” + aplikacj
 | Procreate, paleta | „Wyślij paletę do Procreate” | `.swatches` |
 | pędzle (Pakiet) | „Wyślij do Plików”: import działa tylko z biblioteki pędzli w Procreate (+, Importuj z Plików), nie przez ikonę Procreate w arkuszu | `.brushset`, `.brush` |
 | Procreate, pędzel ze wzoru | „Wyślij pędzel do Procreate” (w oknie Zachowaj w Plikach, potem import z biblioteki pędzli) | `.brush` |
-| Affinity, Photoshop, paleta | „Wyślij paletę ASE” | `.ase` |
+| Affinity, Photoshop, paleta | „Wyślij paletę do Affinity” | `.ase` |
 | druk w domu | „Wyślij PDF na A4” | `.pdf` |
 | drukarnia, ploter | „Wyślij PDF w jednym arkuszu” | `.pdf` |
 | Goodnotes (Pakiet) | „Wyślij do Goodnotes” | `.pdf` |

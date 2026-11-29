@@ -3,13 +3,13 @@
 // Safari pyta „Otworzyć w Procreate?”, potem aplikacja startuje.
 //
 // Użycie:
-//   <div class="przyciski" data-aplikacje="procreate,designer,photo,canva"></div>
+//   <div class="przyciski" data-aplikacje="procreate,affinity,canva"></div>
 //   <script src="aplikacje.js"></script>
 //
 // API (wszystko na window.Aplikacje):
 //   otworz(id)                         otwiera aplikację z LISTA
 //   wyslij(blob, nazwa, meta?)         → Promise<boolean>
-//       Arkusz udostępniania iOS („Procreate”, „Designer 2”, „Zapisz w Plikach”), a gdy przeglądarka nie umie
+//       Arkusz udostępniania iOS („Procreate”, „Affinity”, „Zapisz w Plikach”), a gdy przeglądarka nie umie
 //       udostępniać plików: zwykłe pobranie. Przy okazji zapisuje plik w Teczce (IndexedDB 'pracownia-teczka').
 //       Wynik jest ZGODNY WSTECZ: true = arkusz się otworzył (udostępniono albo anulowano), false = plik pobrany.
 //       Szczegół ('udostepniono' | 'anulowano' | 'pobrano') jest w Aplikacje.ostatniWynik zaraz po await,
@@ -45,8 +45,8 @@
 (function () {
   const LISTA = {
     procreate: { nazwa: "Procreate", url: "si.savage.procreate://" },
-    designer: { nazwa: "Designer", url: "designer2link://" },
-    photo: { nazwa: "Photo", url: "photo2link://" },
+    // jedna aplikacja „Affinity” od Canvy (com.canva.affinity) zastąpiła Designera 2 i Photo 2; schemat z iPada, czy otwiera aplikację: niesprawdzone
+    affinity: { nazwa: "Affinity", url: "affinityinbound://" },
     canva: { nazwa: "Canva", url: "canvaeditor://" },
     goodnotes: { nazwa: "Goodnotes", url: "goodnotes://" },
     pinterest: { nazwa: "Pinterest", url: "pinterest://" },
@@ -513,7 +513,7 @@
   }
 
   function wstawPrzyciski(el) {
-    const ids = (el.dataset.aplikacje || "procreate,designer,photo,canva").split(",").map((s) => s.trim());
+    const ids = (el.dataset.aplikacje || "procreate,affinity,canva").split(",").map((s) => s.trim());
     el.innerHTML = "";
     for (const id of ids) {
       const a = LISTA[id];
