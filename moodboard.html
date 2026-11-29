@@ -16,56 +16,87 @@
 <style>
 /* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
 .wrap.szeroko{max-width:1400px}
-.tablice{display:flex;gap:var(--o-3);overflow-x:auto;padding:var(--o-1) var(--o-1) var(--o-3);margin:0 calc(-1 * var(--o-1));-webkit-overflow-scrolling:touch}
-.tablica-kafel{flex:0 0 auto;display:grid;gap:6px;width:148px;padding:6px;border-radius:var(--r-m);border:1px solid var(--nitka);background:var(--biel);
-  color:var(--atrament);font:500 var(--t-xs)/1.25 var(--bezszeryf);text-align:left;cursor:pointer}
-.tablica-kafel[aria-current="true"]{border-color:var(--fuksja);box-shadow:0 0 0 1px var(--fuksja)}
-.tablica-kafel .min{display:grid;place-items:center;height:96px;border-radius:var(--r-s);background:var(--tiul);overflow:hidden}
-.tablica-kafel img{max-width:100%;max-height:96px;display:block;background:#fff}
-.tablica-kafel small{color:var(--atrament-2);font-weight:400}
-.tablica-kafel.nowa .min{border:1.5px dashed var(--nitka-mocna);background:transparent;font-size:var(--t-s);color:var(--fuksja)}
+
+/* „Zmień tablicę”: details w pasku, arkusz z listą tablic wisi pod paskiem na całą szerokość */
+header.pasek details.tablice{position:static;flex:none}
+.tablice-arkusz{position:absolute;left:0;right:0;top:100%;z-index:41;padding:var(--o-4) 0 var(--o-3);
+  background:var(--papier);border-bottom:var(--linia) solid var(--roz-linia)}
+.tablice-arkusz h3{margin:0 0 var(--o-3)}
+.tablice{display:flex;gap:var(--o-3);overflow-x:auto;padding:4px 4px var(--o-2);margin:-4px;-webkit-overflow-scrolling:touch}
+.tablica-kafel{flex:0 0 auto;display:grid;gap:6px;align-content:start;width:160px;padding:6px;border:1px solid var(--nitka);border-radius:0;
+  background:var(--biel);color:var(--atrament);font:600 var(--t-xs)/1.25 var(--bezszeryf);text-align:left;cursor:pointer}
+.tablica-kafel:active{background:var(--tiul)}
+.tablica-kafel[aria-current="true"]{outline:2px solid var(--atrament);outline-offset:2px}
+.tablica-kafel .min{display:grid;place-items:center;height:100px;background:var(--tiul);overflow:hidden}
+.tablica-kafel img{max-width:100%;max-height:100px;display:block;background:#fff}
+.tablica-kafel small{display:block;font-size:var(--t-xs);font-weight:400;color:var(--atrament-2)}
+.tablica-kafel.nowa .min{border:var(--linia) dashed var(--roz-linia);background:transparent;font:700 var(--t-s)/1.2 var(--bezszeryf)}
 .nowa-forma{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:center;margin-top:var(--o-3)}
 
-.mb{display:grid;gap:var(--o-5);margin-top:var(--o-5)}
+/* scena: pasek dodawania i płótno; .uklad > .scena przykleja ją pod paskiem (pracownia.css, 8a) */
 .mb>*{min-width:0}
-@media (min-width:1000px){.mb{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
-.narzedzia-pas{display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center;margin:0 0 var(--o-3)}
-.narzedzia-pas .historia{display:flex;gap:2px;margin-left:auto}
+@media (max-width:899px){.uklad.prawy{grid-template-columns:minmax(0,1fr)} .uklad.prawy>.scena{padding-bottom:var(--o-3)}}
+.scena{display:flex;flex-direction:column;gap:var(--o-2)}
+.scena>*{flex:none}
+.narzedzia-pas{display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center}
+.narzedzia-pas>.btn{padding:0 var(--o-3)}
+.narzedzia-pas .historia{display:flex;gap:var(--o-1);margin-left:auto}
 .plik-btn{position:relative;overflow:hidden}
 .plik-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.tkaniny-pas{display:flex;gap:var(--o-2);overflow-x:auto;padding:var(--o-2) 0 var(--o-3);-webkit-overflow-scrolling:touch}
-.tkanina-btn{flex:0 0 auto;display:grid;gap:4px;justify-items:center;width:84px;padding:6px 4px;border-radius:var(--r-s);border:1px solid var(--nitka);
-  background:var(--biel);color:var(--atrament);font:500 12px/1.2 var(--bezszeryf);cursor:pointer}
-.tkanina-btn i{display:block;width:56px;height:56px;border-radius:4px;background-size:cover;background-color:#fff}
-.scena{position:relative;display:grid;place-items:center;min-height:320px;padding:var(--o-3);border-radius:var(--r-m);
-  background:var(--tiul);border:1px solid var(--nitka)}
-.scena.nad{border-color:var(--fuksja);box-shadow:0 0 0 2px var(--fuksja)}
-#plotno{display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-shadow:var(--cien-2);background:#fff}
-.scena .pusto{position:absolute;inset:var(--o-6);min-height:0;pointer-events:none;border:0;background:transparent}
-.scena .pusto strong{color:inherit}
-.panel{display:grid;gap:var(--o-4)}
-.panel .card{padding:var(--o-4)}
-.panel h3{margin:0 0 var(--o-3)}
+.tkaniny-pas{display:flex;gap:var(--o-2);overflow-x:auto;padding:0 0 var(--o-1);-webkit-overflow-scrolling:touch}
+.tkanina-btn{flex:0 0 auto;display:grid;gap:4px;justify-items:center;width:92px;padding:6px 4px;border:1px solid var(--nitka);border-radius:0;
+  background:var(--biel);color:var(--atrament);font:600 var(--t-xs)/1.2 var(--bezszeryf);cursor:pointer}
+.tkanina-btn:active{background:var(--tiul)}
+.tkanina-btn i{display:block;width:56px;height:56px;background-size:cover;background-color:#fff}
+/* ramka = krawędź tablicy: tyle, ile płótno */
+.tablica-ramka{position:relative;flex:none;align-self:center;line-height:0}
+.tablica-ramka.nad{outline:2px solid var(--fuksja);outline-offset:2px}
+#plotno{display:block;max-width:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#fff}
+.tablica-ramka .pusto{position:absolute;inset:var(--o-6);min-height:0;pointer-events:none;border:0;background:transparent;line-height:1.45}
+.tablica-ramka .pusto strong{color:inherit}
+
+/* panel ustawień: zakładki Element, Warstwy, Tablica */
+.panel .tabs{margin-top:0}
+.panel h3{margin:var(--o-4) 0 var(--o-2)}
+.panel [role=tabpanel]>h3:first-child,.panel .kol>h3:first-child{margin-top:0}
 .panel .przyciski{margin:var(--o-3) 0 0;gap:var(--o-2)}
+.panel .male{margin:0 0 var(--o-2)}
 .siatka2{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-2)}
 .kolory-wybor{display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center}
-.probka-btn{width:var(--dotyk);height:var(--dotyk);border-radius:var(--r-s);border:1px solid var(--nitka-mocna);cursor:pointer;padding:0}
-.probka-btn[aria-pressed="true"]{box-shadow:0 0 0 3px var(--biel),0 0 0 5px var(--fuksja)}
-.warstwy{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:260px;overflow:auto}
-.warstwy button{width:100%;min-height:var(--dotyk);display:flex;gap:var(--o-2);align-items:center;padding:0 var(--o-3);border:0;border-radius:var(--r-s);
+.el-blok+.el-blok{margin-top:var(--o-4)}
+.suwak-krok+.suwak-krok{margin-top:var(--o-2)}
+.suwak-krok .suwak{min-width:0}
+.warstwy{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.warstwy button{width:100%;min-height:var(--dotyk);display:flex;gap:var(--o-2);align-items:center;padding:0 var(--o-3);border:0;border-radius:0;
   background:transparent;color:var(--atrament);font:400 var(--t-s)/1.2 var(--bezszeryf);text-align:left;cursor:pointer}
-.warstwy button:hover{background:var(--tiul)}
-.warstwy button[aria-current="true"]{background:var(--tiul);font-weight:500}
-.warstwy i{flex:0 0 auto;width:24px;height:24px;border-radius:4px;border:1px solid var(--nitka);background:#fff center/cover}
+.warstwy button:active{background:var(--tiul)}
+.warstwy button[aria-current="true"]{background:var(--tiul);font-weight:700}
+.warstwy i{flex:0 0 auto;width:24px;height:24px;border:1px solid var(--nitka);background:#fff center/cover}
+.warstwy i.t{display:grid;place-items:center;font:800 16px/1 var(--szeryf)}
 .warstwy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .paleta{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--o-2);margin-top:var(--o-3)}
-.paleta div{border-radius:var(--r-s);overflow:hidden;border:1px solid var(--nitka);background:var(--biel);font-size:12px;line-height:1.25}
+.paleta div{overflow:hidden;border:1px solid var(--nitka);background:var(--biel);font-size:var(--t-xs);line-height:1.25}
 .paleta i{display:block;height:44px}
-.paleta span{display:block;padding:4px 6px;color:var(--atrament)}
-.paleta small{display:block;padding:0 6px 6px;color:var(--atrament-2)}
+.paleta span{display:block;padding:4px 6px;color:var(--atrament);font-weight:600}
+.paleta small{display:block;padding:0 6px 6px;font-size:var(--t-xs);color:var(--atrament-2)}
 .pole-wiersz{display:flex;gap:var(--o-2);align-items:end}
 .pole-wiersz .pole{flex:1}
-label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--dotyk);font-size:var(--t-s)}
+.panel .pole+.pole{margin-top:var(--o-3)}
+@media (min-width:600px) and (max-width:899px){
+  /* pionowo: ustawienia w dwóch kolumnach pod płótnem */
+  #elTresc,.tablica-kol{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--o-6);align-items:start}
+  #elTresc>.el-blok+.el-blok{margin-top:0}
+}
+.tablica-kol>.kol+.kol{margin-top:var(--o-5)}
+@media (min-width:600px) and (max-width:899px){.tablica-kol>.kol+.kol{margin-top:0}}
+
+/* menu „Więcej”: jakość PNG (wybrana z różową kreską) i pole wyboru */
+.menu-lista>button[aria-pressed="true"]{border-left:4px solid var(--roz-linia);padding-left:calc(var(--o-4) - 4px);font-weight:700}
+.menu-lista>label{display:flex;align-items:center;gap:var(--o-2);min-height:48px;padding:var(--o-2) var(--o-4);border-top:1px solid var(--nitka);
+  font:600 var(--t-s)/1.3 var(--bezszeryf);color:var(--atrament);cursor:pointer}
+@media (hover:hover){
+  .warstwy button:hover,.tablica-kafel:hover,.tkanina-btn:hover{background:var(--tiul)}
+}
 </style>
 </head>
 <body>
@@ -73,144 +104,164 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
   <header class="pasek">
     <a class="wroc" href="./">Pracownia</a>
     <h1>Moodboard</h1>
-  </header>
-  <p class="wstep" data-wstep="moodboard">Układaj zdjęcia, notatki, próbki kolorów i tkanin palcem albo Pencilem. Dostaniesz plik PNG do druku na A3 i paletę z tablicy.</p>
-
-  <section class="card" aria-labelledby="hTablice">
-    <h3 id="hTablice" style="margin-top:0">Twoje tablice</h3>
-    <div class="tablice" id="tablice"></div>
-    <div class="nowa-forma ukryj" id="nowaForma">
-      <div class="seg" role="group" aria-label="Format nowej tablicy" id="nowyFormat"></div>
-      <button class="btn mala" id="utworz" type="button">Utwórz tablicę</button>
-      <button class="btn cichy mala" id="anulujNowa" type="button">Anuluj</button>
+    <p class="pasek-stan" id="pasekStan"></p>
+    <details class="menu tablice" id="tabliceMenu">
+      <summary class="btn cichy mala">Zmień tablicę</summary>
+      <div class="tablice-arkusz" role="group" aria-labelledby="hTablice">
+        <h3 id="hTablice">Twoje tablice</h3>
+        <div class="tablice" id="tablice"></div>
+        <div class="nowa-forma ukryj" id="nowaForma">
+          <div class="seg" role="group" aria-label="Format nowej tablicy" id="nowyFormat"></div>
+          <button class="btn alt mala" id="utworz" type="button">Utwórz tablicę</button>
+          <button class="btn cichy mala" id="anulujNowa" type="button">Anuluj</button>
+        </div>
+      </div>
+    </details>
+    <div class="pasek-akcje">
+      <button class="btn mala" id="eksport" type="button" data-wyslij>Wyślij PNG</button>
+      <details class="menu">
+        <summary class="btn alt mala">Więcej</summary>
+        <div class="menu-lista" id="menuEksport">
+          <button type="button" data-jakosc="druk" aria-pressed="true">Do druku</button>
+          <button type="button" data-jakosc="ekran" aria-pressed="false">Lżejszy plik</button>
+          <label><input type="checkbox" id="oryginaly"> Zachowuj oryginały zdjęć</label>
+          <p><span id="eksportInfo"></span> Oryginały zdjęć dają ostrzejszy druk, ale zajmują więcej miejsca. <span id="miejsce"></span></p>
+          <p>W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+        </div>
+      </details>
     </div>
-  </section>
+  </header>
+  <p class="wstep" data-wstep="moodboard">Układaj zdjęcia, teksty, kolory i tkaniny palcem albo Pencilem. Dostaniesz PNG do druku i paletę z tablicy.</p>
 
-  <div class="mb">
-    <div>
-      <div class="narzedzia-pas" role="toolbar" aria-label="Dodaj na tablicę">
-        <label class="btn mala plik-btn">Dodaj zdjęcie<input id="plik" type="file" accept="image/*" multiple></label>
-        <button class="btn alt mala" id="dodajTekst" type="button">Dodaj tekst</button>
-        <label class="btn alt mala plik-btn">Dodaj kolor<input id="nowyKolor" type="color" value="#E8B4BC" aria-label="Kolor nowej próbki"></label>
-        <button class="btn alt mala" id="dodajTkanine" type="button" aria-expanded="false" aria-controls="tkaninyPas">Dodaj tkaninę</button>
-        <button class="btn alt mala" id="dodajSzpilke" type="button">Dodaj szpilkę</button>
+  <div class="uklad prawy mb">
+    <section class="scena" id="scenaKom" aria-label="Tablica">
+      <div class="narzedzia-pas" id="narzedziaPas" role="toolbar" aria-label="Dodaj na tablicę">
+        <label class="btn alt mala plik-btn">Zdjęcie<input id="plik" type="file" accept="image/*" multiple aria-label="Dodaj zdjęcie"></label>
+        <button class="btn alt mala" id="wklej" type="button" aria-label="Wklej obraz">Wklej</button>
+        <button class="btn alt mala" id="dodajTekst" type="button" aria-label="Dodaj tekst">Tekst</button>
+        <label class="btn alt mala plik-btn">Kolor<input id="nowyKolor" type="color" value="#E8B4BC" aria-label="Dodaj kolor"></label>
+        <button class="btn alt mala" id="dodajTkanine" type="button" aria-label="Dodaj tkaninę" aria-expanded="false" aria-controls="tkaninyPas">Tkanina</button>
+        <button class="btn alt mala" id="dodajSzpilke" type="button" aria-label="Dodaj szpilkę">Szpilka</button>
         <span class="historia">
           <button class="btn cichy mala" id="cofnij" type="button" disabled>Cofnij</button>
           <button class="btn cichy mala" id="ponow" type="button" disabled>Ponów</button>
         </span>
       </div>
       <div class="tkaniny-pas ukryj" id="tkaninyPas" aria-label="Próbki tkanin"></div>
-      <div class="scena" id="scena">
+      <div class="tablica-ramka podglad" id="scena">
         <canvas id="plotno" aria-label="Tablica moodboardu" role="img"></canvas>
         <div class="pusto" id="pusto"><strong>Tu powstanie moodboard</strong>Dodaj zdjęcie, tekst, kolor albo tkaninę. Zdjęcie możesz też wkleić albo przeciągnąć na tablicę.</div>
       </div>
-      <p class="male" style="margin-top:var(--o-3)">Jednym palcem albo Pencilem przesuwasz element. Dwoma palcami powiększasz i obracasz. Kółko w rogu zmienia rozmiar, kółko nad elementem obraca. Linie pomocnicze przyciągają do środka i krawędzi.</p>
-    </div>
+    </section>
 
     <aside class="panel" aria-label="Ustawienia">
-      <section class="card" id="panelEl">
+      <div class="tabs" role="tablist" aria-label="Ustawienia">
+        <button type="button" role="tab" id="tab-element" aria-controls="zak-element" aria-selected="true">Element</button>
+        <button type="button" role="tab" id="tab-warstwy" aria-controls="zak-warstwy" aria-selected="false">Warstwy</button>
+        <button type="button" role="tab" id="tab-tablica" aria-controls="zak-tablica" aria-selected="false">Tablica</button>
+      </div>
+
+      <section id="zak-element" role="tabpanel" aria-labelledby="tab-element">
         <h3 id="elTytul">Zaznaczony element</h3>
-        <div id="elPusto" class="male">Stuknij element na tablicy, żeby go zmienić.</div>
+        <div id="elPusto">
+          <p class="male">Dotknij element na tablicy, żeby go zmienić.</p>
+          <p class="male">Jednym palcem albo Pencilem przesuwasz element. Dwoma palcami powiększasz i obracasz. Kółko w rogu zmienia rozmiar, kółko nad elementem obraca. Linie pomocnicze przyciągają do środka i krawędzi.</p>
+        </div>
         <div id="elTresc" class="ukryj">
-          <div id="elTekst" class="ukryj">
-            <label class="pole"><span>Tekst</span><textarea id="tekst" rows="3"></textarea></label>
-            <div class="seg" role="group" aria-label="Krój" id="kroj" style="margin-top:var(--o-3)">
-              <button type="button" data-v="arkusz" aria-pressed="false">Sofia</button>
-              <button type="button" data-v="szeryf" aria-pressed="true">Bodoni</button>
-              <button type="button" data-v="kursywa" aria-pressed="false">Kursywa</button>
-              <button type="button" data-v="bezszeryf" aria-pressed="false">Jost</button>
+          <div class="el-blok">
+            <div id="elTekst" class="ukryj">
+              <label class="pole"><span>Treść</span><textarea id="tekst" rows="3"></textarea></label>
+              <div class="seg" role="group" aria-label="Krój" id="kroj" style="margin-top:var(--o-3)">
+                <button type="button" data-v="arkusz" aria-pressed="true">Sofia</button>
+                <button type="button" data-v="szeryf" aria-pressed="false">Bodoni</button>
+                <button type="button" data-v="kursywa" aria-pressed="false">Kursywa</button>
+                <button type="button" data-v="bezszeryf" aria-pressed="false">Jost</button>
+              </div>
+              <div class="seg" role="group" aria-label="Wyrównanie" id="wyrownanie" style="margin-top:var(--o-2)">
+                <button type="button" data-v="left" aria-pressed="true">Do lewej</button>
+                <button type="button" data-v="center" aria-pressed="false">Do środka</button>
+              </div>
+              <div class="kolory-wybor" id="kolorTekstu" style="margin-top:var(--o-3)" role="group" aria-label="Kolor tekstu"></div>
             </div>
-            <div class="seg" role="group" aria-label="Wyrównanie" id="wyrownanie" style="margin-top:var(--o-2)">
-              <button type="button" data-v="left" aria-pressed="true">Do lewej</button>
-              <button type="button" data-v="center" aria-pressed="false">Do środka</button>
+            <div id="elKolor" class="ukryj">
+              <div class="pole-wiersz">
+                <label class="pole"><span>Kolor</span><input type="text" id="kolorHex" maxlength="7" autocomplete="off" spellcheck="false"></label>
+                <input type="color" id="kolorWybor" aria-label="Wybierz kolor">
+              </div>
+              <label class="pole"><span>Nazwa</span><input type="text" id="kolorNazwa"></label>
+              <p class="male" id="kolorPodpowiedz" style="margin:6px 0 0"></p>
             </div>
-            <div class="kolory-wybor" id="kolorTekstu" style="margin-top:var(--o-3)" role="group" aria-label="Kolor tekstu"></div>
-          </div>
-          <div id="elKolor" class="ukryj">
-            <div class="pole-wiersz">
-              <label class="pole"><span>Kolor</span><input type="text" id="kolorHex" maxlength="7" autocomplete="off" spellcheck="false"></label>
-              <input type="color" id="kolorWybor" aria-label="Wybierz kolor">
+            <div id="elTkanina" class="ukryj">
+              <div class="pole-wiersz">
+                <label class="pole"><span>Podpis</span><input type="text" id="tkaninaPodpis"></label>
+                <input type="color" id="tkaninaKolor" aria-label="Kolor tkaniny">
+              </div>
             </div>
-            <label class="pole" style="margin-top:var(--o-3)"><span>Nazwa</span><input type="text" id="kolorNazwa"></label>
-            <p class="male" id="kolorPodpowiedz" style="margin:6px 0 0"></p>
-          </div>
-          <div id="elTkanina" class="ukryj">
-            <div class="pole-wiersz">
-              <label class="pole"><span>Podpis</span><input type="text" id="tkaninaPodpis"></label>
-              <input type="color" id="tkaninaKolor" aria-label="Kolor tkaniny">
+            <div id="elObraz" class="ukryj">
+              <label><input type="checkbox" id="ramka"> Biała ramka z cieniem</label>
+            </div>
+            <div id="elSzpilka" class="ukryj">
+              <div class="kolory-wybor" id="kolorSzpilki" role="group" aria-label="Kolor łebka"></div>
             </div>
           </div>
-          <div id="elObraz" class="ukryj">
-            <label class="check"><input type="checkbox" id="ramka"> Biała ramka z cieniem</label>
-          </div>
-          <div id="elSzpilka" class="ukryj">
-            <div class="kolory-wybor" id="kolorSzpilki" role="group" aria-label="Kolor łebka"></div>
-          </div>
-          <label class="suwak" style="margin-top:var(--o-3)"><span>Rozmiar <output id="rozmiarWyj">100%</output></span>
-            <input type="range" id="rozmiar" min="10" max="400" step="1" value="100"></label>
-          <label class="suwak"><span>Obrót <output id="obrotWyj">0°</output></span>
-            <input type="range" id="obrot" min="-180" max="180" step="1" value="0"></label>
-          <div class="siatka2" style="margin-top:var(--o-3)">
-            <button class="btn alt mala" type="button" data-warstwa="wierzch">Na wierzch</button>
-            <button class="btn alt mala" type="button" data-warstwa="spod">Na spód</button>
-            <button class="btn alt mala" type="button" data-warstwa="wyzej">Wyżej</button>
-            <button class="btn alt mala" type="button" data-warstwa="nizej">Niżej</button>
-          </div>
-          <div class="przyciski">
-            <button class="btn alt mala" type="button" id="duplikuj">Duplikuj</button>
-            <button class="btn cichy mala" type="button" id="usun">Usuń element</button>
+          <div class="el-blok">
+            <label class="suwak" for="rozmiar"><span>Rozmiar <output id="rozmiarWyj">100%</output></span></label>
+            <div class="suwak-krok">
+              <button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Mniejszy"></button>
+              <input type="range" id="rozmiar" min="10" max="400" step="1" value="100" aria-label="Rozmiar">
+              <button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Większy"></button>
+            </div>
+            <label class="suwak" for="obrot" style="margin-top:var(--o-3)"><span>Obrót <output id="obrotWyj">0°</output></span></label>
+            <div class="suwak-krok">
+              <button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Obróć w lewo"></button>
+              <input type="range" id="obrot" min="-180" max="180" step="1" value="0" aria-label="Obrót">
+              <button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Obróć w prawo"></button>
+            </div>
+            <div class="siatka2" style="margin-top:var(--o-4)">
+              <button class="btn alt mala" type="button" data-warstwa="wierzch">Na wierzch</button>
+              <button class="btn alt mala" type="button" data-warstwa="spod">Na spód</button>
+              <button class="btn alt mala" type="button" data-warstwa="wyzej">Wyżej</button>
+              <button class="btn alt mala" type="button" data-warstwa="nizej">Niżej</button>
+            </div>
+            <div class="przyciski">
+              <button class="btn alt mala" type="button" id="duplikuj">Duplikuj</button>
+              <button class="btn cichy mala" type="button" id="usun">Usuń element</button>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="card">
-        <h3>Warstwy</h3>
+      <section id="zak-warstwy" role="tabpanel" aria-labelledby="tab-warstwy" hidden>
         <ol class="warstwy" id="warstwy" aria-label="Warstwy od góry"></ol>
-        <p class="male ukryj" id="warstwyPusto" style="margin:0">Pierwszy dodany element pojawi się tutaj.</p>
+        <p class="male ukryj" id="warstwyPusto">Pierwszy dodany element pojawi się tutaj.</p>
       </section>
 
-      <section class="card">
-        <h3>Tablica</h3>
-        <label class="pole"><span>Nazwa</span><input type="text" id="nazwa" maxlength="60"></label>
-        <div style="margin-top:var(--o-3)">
-          <span class="eyebrow">Format</span>
-          <div class="seg" role="group" aria-label="Format tablicy" id="format" style="margin-top:6px"></div>
-        </div>
-        <div style="margin-top:var(--o-3)">
-          <span class="eyebrow">Tło</span>
-          <div class="kolory-wybor" id="tlo" role="group" aria-label="Tło tablicy" style="margin-top:6px"></div>
-        </div>
-        <div class="przyciski">
-          <button class="btn alt mala" type="button" id="duplikujTablice">Duplikuj tablicę</button>
-          <button class="btn cichy mala" type="button" id="usunTablice">Usuń tablicę</button>
-        </div>
-      </section>
-
-      <section class="card">
-        <h3>Paleta z tablicy</h3>
-        <p class="male" style="margin:0">Kolory liczone ze wszystkiego, co leży na tablicy, bez tła.</p>
-        <div class="przyciski"><button class="btn alt mala" type="button" id="wyciagnij">Wyciągnij paletę z tablicy</button></div>
-        <div id="paletaWynik" class="ukryj">
-          <div class="paleta" id="paleta"></div>
-          <div class="przyciski">
-            <button class="btn alt mala" type="button" id="paletaNaTablice">Dodaj próbki na tablicę</button>
-            <button class="btn cichy mala" type="button" id="paletaDoKolekcji">Przenieś do Planu kolekcji</button>
-            <a class="btn cichy mala" id="paletaKolory" href="kolory.html">Otwórz Harmonie kolorów</a>
+      <section id="zak-tablica" role="tabpanel" aria-labelledby="tab-tablica" hidden>
+        <div class="tablica-kol">
+          <div class="kol">
+            <label class="pole"><span>Nazwa</span><input type="text" id="nazwa" maxlength="60"></label>
+            <div class="pole"><span>Format</span><div class="seg" role="group" aria-label="Format tablicy" id="format"></div></div>
+            <div class="pole"><span>Tło</span><div class="kolory-wybor" id="tlo" role="group" aria-label="Tło tablicy"></div></div>
+            <div class="przyciski">
+              <button class="btn alt mala" type="button" id="duplikujTablice">Duplikuj tablicę</button>
+              <button class="btn cichy mala" type="button" id="usunTablice">Usuń tablicę</button>
+            </div>
+          </div>
+          <div class="kol">
+            <h3>Paleta z tablicy</h3>
+            <p class="male">Kolory liczone ze wszystkiego, co leży na tablicy, bez tła.</p>
+            <div class="przyciski"><button class="btn alt mala" type="button" id="wyciagnij">Wyciągnij paletę</button></div>
+            <div id="paletaWynik" class="ukryj">
+              <div class="paleta" id="paleta"></div>
+              <div class="przyciski">
+                <button class="btn alt mala" type="button" id="paletaNaTablice">Dodaj próbki na tablicę</button>
+                <button class="btn cichy mala" type="button" id="paletaDoKolekcji">Przenieś do Planu kolekcji</button>
+                <a class="btn cichy mala ukryj" id="paletaKolekcjaLink" href="kolekcja.html">Otwórz Plan kolekcji</a>
+                <a class="btn cichy mala" id="paletaKolory" href="kolory.html">Otwórz Kolory</a>
+              </div>
+            </div>
           </div>
         </div>
-      </section>
-
-      <section class="card">
-        <h3>Eksport</h3>
-        <div class="seg" role="group" aria-label="Rozdzielczość" id="jakosc">
-          <button type="button" data-v="druk" aria-pressed="true">Do druku</button>
-          <button type="button" data-v="ekran" aria-pressed="false">Lżejszy plik</button>
-        </div>
-        <p class="male" id="eksportInfo" style="margin:var(--o-2) 0 0"></p>
-        <label class="check"><input type="checkbox" id="oryginaly"> Zachowuj oryginały zdjęć (ostrzejszy druk, więcej miejsca)</label>
-        <div class="przyciski"><button class="btn" type="button" id="eksport">Zapisz PNG</button></div>
-        <div class="przyciski" data-aplikacje="procreate,canva,goodnotes"></div>
-        <p class="male" id="miejsce" style="margin:0"></p>
       </section>
     </aside>
   </div>
@@ -239,8 +290,9 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
     ig: { nazwa: 'Instagram 4:5', ratio: 4 / 5, px: [1080, 1350] },
     ipad: { nazwa: 'iPad', ratio: 2360 / 1640, px: [2360, 1640] },
   };
-  const TLA = [['#FFFFFF', 'Biel'], ['#F7F1E8', 'Kość słoniowa'], ['#FBEEF2', 'Różowy papier'], ['#E9E4DE', 'Len'], ['#2B0D1E', 'Oberżyna'], ['#111111', 'Czerń']];
-  const KOLORY_TEKSTU = [['#2B0D1E', 'Oberżyna'], ['#111111', 'Czerń'], ['#FFFFFF', 'Biel'], ['#B0125B', 'Fuksja'], ['#74495E', 'Śliwka']];
+  const TLA = [['#FFFFFF', 'Biel'], ['#F7F1E8', 'Kość słoniowa'], ['#FBEEF2', 'Różowy papier'], ['#E9E4DE', 'Len'], ['#5B5B5B', 'Grafit'], ['#111111', 'Czerń']];
+  const KOLORY_TEKSTU = [['#141414', 'Czerń'], ['#5B5B5B', 'Grafit'], ['#FFFFFF', 'Biel'], ['#B0125B', 'Fuksja']];
+  const KOLOR_TEKSTU = '#141414', KROJ_TEKSTU = 'arkusz'; // nowy tekst: Sofia Sans, czerń Arkusza (DESIGN.md)
   const SZPILKI = [['#C8175E', 'Fuksja'], ['#F3EEE6', 'Perła'], ['#C9A44C', 'Złoto'], ['#1E1A1C', 'Czerń'], ['#2F6FB0', 'Błękit']];
   // [id, plik, nazwa, kolor domyślny]; tekstury są szare i mieszają się z kolorem jak w tkaniny.html
   const TEKSTURY = [
@@ -392,7 +444,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
       else { ctx.fillStyle = '#EDE6EA'; ctx.fillRect(-w / 2, -h / 2, w, h); }
     } else if (e.typ === 'tekst') {
       const linie = linieTekstu(ctx, e), lh = e.rozmiar * 1.22;
-      ctx.fillStyle = e.kolor || '#2B0D1E'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = e.wyr === 'center' ? 'center' : 'left';
+      ctx.fillStyle = e.kolor || KOLOR_TEKSTU; ctx.textBaseline = 'alphabetic'; ctx.textAlign = e.wyr === 'center' ? 'center' : 'left';
       const x = e.wyr === 'center' ? 0 : -w / 2;
       linie.forEach((l, i) => ctx.fillText(l, x, -h / 2 + e.rozmiar * 1.02 + i * lh));
     } else if (e.typ === 'kolor') {
@@ -445,11 +497,18 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
   /* ---------- płótno na ekranie ---------- */
   const plotno = $('plotno'), pctx = plotno.getContext('2d');
   let skala = 1, dpr = 1, prowadnice = [], klatka = 0;
+  // Płótno mieści się w scenie (.uklad > .scena): poziomo cała wysokość okna pod paskiem, pionowo do 46% okna.
+  // Od wysokości sceny odchodzą pasek dodawania, pas tkanin, odstępy i ramka tablicy.
   function ulozPlotno() {
-    const scena = $('scena'); const { W, H } = wym();
-    const cs = getComputedStyle(scena); const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-    const maxW = Math.max(200, scena.clientWidth - pad);
-    const maxH = Math.max(300, Math.min(innerHeight * 0.78, innerHeight - 120));
+    const kom = $('scenaKom'), ramka = $('scena'); const { W, H } = wym();
+    const cs = getComputedStyle(kom), px = v => parseFloat(v) || 0;
+    const ramy = px(getComputedStyle(ramka).borderLeftWidth) * 2;
+    const maxW = Math.max(200, kom.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight) - ramy);
+    let wys = px(cs.maxHeight);
+    if (!(wys > 0)) wys = innerWidth >= 900 ? innerHeight - 80 : innerHeight * 0.46;
+    const inne = [...kom.children].filter(c => c !== ramka && getComputedStyle(c).display !== 'none');
+    for (const c of inne) wys -= c.getBoundingClientRect().height + px(cs.rowGap);
+    const maxH = Math.max(160, wys - px(cs.paddingTop) - px(cs.paddingBottom) - ramy);
     const cssW = Math.floor(Math.min(maxW, maxH * W / H)), cssH = Math.round(cssW * H / W);
     dpr = Math.min(2, window.devicePixelRatio || 1);
     plotno.style.width = cssW + 'px'; plotno.style.height = cssH + 'px';
@@ -480,7 +539,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
     const pu = $('pusto'); pu.classList.toggle('ukryj', T.el.length > 0);
     // podpowiedź leży na tablicy (zawsze w kolorze tła tablicy), więc jej kolor zależy od tła, nie od motywu strony
     const c = [1, 3, 5].map(i => parseInt(T.tlo.slice(i, i + 2), 16)), jasne = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 140;
-    pu.style.color = jasne ? '#74495E' : '#F3E3EA';
+    pu.style.color = jasne ? '#5B5B5B' : '#FFE1EF';
   }
 
   /* ---------- trafienia ---------- */
@@ -645,8 +704,21 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && zapisT) zapiszTeraz(); });
 
   /* ---------- dodawanie ---------- */
+  // Nowy element: pierwsze wolne pole kaskady co 40 jednostek od środka tablicy (żaden środek bliżej niż 40),
+  // a gdy wszystko zajęte, dalej kaskadą. Dzięki temu kolejne elementy nie leżą jeden na drugim.
   let kaskada = 0;
-  function miejsce() { const { W, H } = wym(); const o = (kaskada++ % 6) * 24; return [W / 2 - 60 + o, H / 2 - 40 + o]; }
+  function miejsce() {
+    const { W, H } = wym(), KROK = 40;
+    const pole = i => {
+      const k = i % 6, s = Math.floor(i / 6) % 6;
+      return [Math.min(W - 40, Math.max(40, W / 2 - 100 + k * KROK + s * 3 * KROK)), Math.min(H - 40, Math.max(40, H / 2 - 100 + k * KROK))];
+    };
+    for (let i = 0; i < 36; i++) {
+      const [x, y] = pole(i);
+      if (T.el.every(e => Math.max(Math.abs(e.x - x), Math.abs(e.y - y)) >= KROK)) return [x, y];
+    }
+    return pole(kaskada++ % 36);
+  }
   function dodaj(e) { T.el.push(e); zaznacz(e.id); zatwierdz(); rysuj(); }
   async function importuj(pliki) {
     const lista = [...pliki].filter(Boolean); if (!lista.length) return;
@@ -689,7 +761,8 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
     if (t && t.trim()) { ev.preventDefault(); dodajTekst(t.trim().slice(0, 600)); }
   });
   // „Wklej obraz” (np. warstwa skopiowana w Procreate); zdarzenie paste obsługuje kod wyżej
-  if (window.Wklej) Wklej.podlacz({ obok: $('plik').closest('label'), sluchaj: false, naObrazy: pl => importuj(pl), toast });
+  if (window.Wklej) Wklej.podlacz({ przycisk: $('wklej'), sluchaj: false, naObrazy: pl => importuj(pl), toast });
+  else $('wklej').hidden = true;
   const scena = $('scena');
   scena.addEventListener('dragover', ev => { ev.preventDefault(); scena.classList.add('nad'); });
   scena.addEventListener('dragleave', () => scena.classList.remove('nad'));
@@ -697,7 +770,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
 
   function dodajTekst(t) {
     const [x, y] = miejsce();
-    const e = { id: noweId(), typ: 'tekst', tekst: t || 'Twój tytuł', kroj: 'kursywa', wyr: 'left', rozmiar: 56, kolor: '#2B0D1E', x, y, w: 420, h: 0, rot: 0 };
+    const e = { id: noweId(), typ: 'tekst', tekst: t || 'Twój tytuł', kroj: KROJ_TEKSTU, wyr: 'left', rozmiar: 56, kolor: KOLOR_TEKSTU, x, y, w: 420, h: 0, rot: 0 };
     przeliczTekst(e); dodaj(e);
   }
   $('dodajTekst').onclick = () => { dodajTekst(); setTimeout(() => { $('tekst').focus(); $('tekst').select(); }, 60); };
@@ -707,7 +780,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
   });
   let szpilkaKolor = SZPILKI[0][1];
   $('dodajSzpilke').onclick = () => { const [x, y] = miejsce(); dodaj({ id: noweId(), typ: 'szpilka', hex: SZPILKI.find(s => s[1] === szpilkaKolor)[0], x, y, w: 30, h: 30, rot: 0 }); };
-  $('dodajTkanine').onclick = () => { const p = $('tkaninyPas'); const ukr = p.classList.toggle('ukryj'); $('dodajTkanine').setAttribute('aria-expanded', String(!ukr)); };
+  $('dodajTkanine').onclick = () => { const p = $('tkaninyPas'); const ukr = p.classList.toggle('ukryj'); $('dodajTkanine').setAttribute('aria-expanded', String(!ukr)); ulozPlotno(); };
   let nazwyTkanin = {}, kolorTkanin = {};
   function rysujTkaninyPas() {
     const p = $('tkaninyPas'); p.innerHTML = '';
@@ -732,7 +805,16 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
   }).catch(() => {});
 
   /* ---------- zaznaczenie i panel ---------- */
-  function zaznacz(id) { zazn = id; rysujPanel(); rysujWarstwy(); rysuj(); }
+  // zakładki panelu; stan tylko w pamięci strony
+  const ZAKLADKI = ['element', 'warstwy', 'tablica'];
+  let zakladka = 'element';
+  function pokazZakladke(z) {
+    zakladka = z;
+    for (const k of ZAKLADKI) { $('tab-' + k).setAttribute('aria-selected', String(k === z)); $('zak-' + k).hidden = k !== z; }
+  }
+  document.querySelector('.panel .tabs').addEventListener('click', ev => { const b = ev.target.closest('[role=tab]'); if (b) pokazZakladke(b.id.slice(4)); });
+  // zaznaczenie na tablicy przenosi z „Tablicy” do „Elementu” (lista warstw zostaje otwarta)
+  function zaznacz(id) { zazn = id; if (id && zakladka === 'tablica') pokazZakladke('element'); rysujPanel(); rysujWarstwy(); rysuj(); }
   const NAZWY_TYPOW = { obraz: 'Zdjęcie', tekst: 'Tekst', kolor: 'Próbka koloru', tkanina: 'Próbka tkaniny', szpilka: 'Szpilka' };
   function seg(kont, v) { kont.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
   function rysujPanel() {
@@ -755,14 +837,14 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
   function rysujKoloryPrzyciskow(kont, lista, wartosc, fn) {
     kont.innerHTML = '';
     for (const [hex, nazwa] of lista) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'probka-btn'; b.style.background = hex;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'kolor'; b.style.background = hex;
       b.setAttribute('aria-label', nazwa); b.title = nazwa; b.setAttribute('aria-pressed', String(String(wartosc).toUpperCase() === hex)); b.onclick = () => fn(hex);
       kont.appendChild(b);
     }
   }
   function rysujKoloryTekstu(e) {
     rysujKoloryPrzyciskow($('kolorTekstu'), KOLORY_TEKSTU, e.kolor, hex => { e.kolor = hex; zatwierdz(); rysuj(); rysujKoloryTekstu(e); });
-    const inp = document.createElement('input'); inp.type = 'color'; inp.value = (e.kolor || '#2B0D1E').toLowerCase(); inp.setAttribute('aria-label', 'Inny kolor tekstu');
+    const inp = document.createElement('input'); inp.type = 'color'; inp.value = (e.kolor || KOLOR_TEKSTU).toLowerCase(); inp.setAttribute('aria-label', 'Inny kolor tekstu');
     inp.oninput = () => { e.kolor = inp.value.toUpperCase(); rysuj(); }; inp.onchange = () => { zatwierdz(); };
     $('kolorTekstu').appendChild(inp);
   }
@@ -824,7 +906,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
       if (e.typ === 'kolor' || e.typ === 'szpilka') ik.style.background = e.hex;
       if (e.typ === 'tkanina') { const t = TEKSTURY.find(x => x[0] === e.tekstura); if (t) { ik.style.backgroundImage = `url('tekstury/${t[1]}')`; ik.style.backgroundColor = e.kolor || t[3]; ik.style.backgroundBlendMode = { multiply: 'multiply', screen: 'screen' }[trybTekstury(t[0])] || 'normal'; } }
       if (e.typ === 'obraz') { const o = obrazy.get(e.img); if (o) { try { ik.style.backgroundImage = `url('${miniObrazu(e.img, o)}')`; } catch (x) {} } }
-      if (e.typ === 'tekst') { ik.style.fontFamily = 'var(--szeryf)'; ik.style.display = 'grid'; ik.style.placeItems = 'center'; ik.style.fontStyle = 'italic'; ik.style.fontSize = '14px'; ik.style.color = '#2B0D1E'; ik.style.background = T.tlo; ik.style.color = (parseInt(T.tlo.slice(1, 3), 16) > 140) ? '#2B0D1E' : '#FFFFFF'; ik.textContent = 'T'; }
+      if (e.typ === 'tekst') { ik.className = 't'; ik.style.background = T.tlo; ik.style.color = (parseInt(T.tlo.slice(1, 3), 16) > 140) ? '#141414' : '#FFFFFF'; ik.textContent = 'T'; }
       sp.textContent = e.typ === 'tekst' ? (e.tekst || '').split('\n')[0].slice(0, 40) || 'Tekst' : e.typ === 'kolor' ? (e.nazwa || e.hex) : e.typ === 'tkanina' ? (e.podpis || 'Tkanina') : NAZWY_TYPOW[e.typ];
       b.append(ik, sp); if (e.id === zazn) b.setAttribute('aria-current', 'true');
       b.onclick = () => zaznacz(e.id);
@@ -849,8 +931,10 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
     const b = ev.target.closest('button'); if (!b || b.dataset.v === T.szablon) return;
     const stare = wym(); T.szablon = b.dataset.v; const nowe = wym();
     for (const e of T.el) e.y = e.y * nowe.H / stare.H;  // elementy zostają w tych samych proporcjach wysokości
-    zatwierdz(); rysujFormat(); ulozPlotno(); toast('Format: ' + SZABLONY[T.szablon].nazwa);
+    zatwierdz(); rysujFormat(); ulozPlotno(); pokazStan(); toast('Format: ' + SZABLONY[T.szablon].nazwa);
   };
+  // stan w pasku: nazwa i format bieżącej tablicy
+  function pokazStan() { if (!T) return; const t = T.nazwa + ', ' + (SZABLONY[T.szablon] ? SZABLONY[T.szablon].nazwa : ''); if (window.Arkusz) Arkusz.stan(t); else $('pasekStan').textContent = t; }
   $('nowyFormat').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; ust.format = b.dataset.v; pisz(LS_UST, ust); rysujFormat(); };
   function rysujTlo() {
     rysujKoloryPrzyciskow($('tlo'), TLA, T.tlo, hex => { T.tlo = hex; zatwierdz(); rysuj(); rysujTlo(); });
@@ -858,7 +942,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
     inp.oninput = () => { T.tlo = inp.value.toUpperCase(); rysuj(); }; inp.onchange = () => zatwierdz();
     $('tlo').appendChild(inp);
   }
-  $('nazwa').addEventListener('input', () => { T.nazwa = $('nazwa').value.trim() || 'Moodboard'; zapiszPozniej(); });
+  $('nazwa').addEventListener('input', () => { T.nazwa = $('nazwa').value.trim() || 'Moodboard'; pokazStan(); zapiszPozniej(); });
   function rysujListe() {
     const box = $('tablice'); box.innerHTML = '';
     // kolejność stała (od najnowszej utworzonej), żeby kafle nie skakały przy każdej zmianie
@@ -872,7 +956,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
       const n = document.createElement('span'); n.textContent = (t.id === T.id ? T.nazwa : t.nazwa);
       const s = document.createElement('small'); s.textContent = SZABLONY[t.szablon] ? SZABLONY[t.szablon].nazwa : '';
       n.appendChild(document.createElement('br')); n.appendChild(s);
-      b.append(min, n); b.onclick = () => otworzTablice(t.id);
+      b.append(min, n); b.onclick = () => { $('tabliceMenu').open = false; otworzTablice(t.id); };
       box.appendChild(b);
     }
     const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'tablica-kafel nowa';
@@ -884,7 +968,7 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
   $('utworz').onclick = async () => {
     await zapiszTeraz();
     const t = nowaTablica(ust.format); tablice.push(t); await dbPut('tablice', t).catch(() => {});
-    $('nowaForma').classList.add('ukryj'); await otworzTablice(t.id); toast('Utworzono tablicę');
+    $('nowaForma').classList.add('ukryj'); $('tabliceMenu').open = false; await otworzTablice(t.id); toast('Utworzono tablicę');
   };
   $('duplikujTablice').onclick = async () => {
     await zapiszTeraz();
@@ -892,7 +976,12 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
     tablice.push(d); await dbPut('tablice', d).catch(() => {}); await otworzTablice(d.id); toast('Zduplikowano tablicę');
   };
   $('usunTablice').onclick = async () => {
-    if (!confirm('Usunąć tablicę „' + T.nazwa + '” razem z jej zdjęciami?')) return;
+    // w otwartym potwierdzeniu czarny jest tylko przycisk czynności, więc eksport w pasku na ten czas jest .alt
+    $('eksport').classList.add('alt');
+    let tak = false;
+    try { tak = await Arkusz.potwierdz($('usunTablice'), { pytanie: 'Usunąć tablicę „' + T.nazwa + '” razem z jej zdjęciami?', tak: 'Usuń tablicę' }); }
+    finally { $('eksport').classList.remove('alt'); }
+    if (!tak) return;
     const id = T.id; tablice = tablice.filter(t => t.id !== id); await dbDel('tablice', id).catch(() => {});
     await sprzatnijObrazy();
     if (!tablice.length) { const t = nowaTablica(ust.format); tablice.push(t); await dbPut('tablice', t).catch(() => {}); }
@@ -911,8 +1000,8 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
     const t = tablice.find(x => x.id === id); if (!t) return;
     T = t; zazn = null; historia = []; przyszlosc = []; ostatnia = migawka(); bazowyRozmiar = null;
     pisz(LS_BIEZACA, id); $('nazwa').value = T.nazwa;
-    $('paletaWynik').classList.add('ukryj');
-    rysujFormat(); rysujTlo(); rysujPanel(); rysujWarstwy(); rysujListe(); odswiezHistorie(); ulozPlotno();
+    $('paletaWynik').classList.add('ukryj'); $('paletaKolekcjaLink').classList.add('ukryj');
+    rysujFormat(); rysujTlo(); rysujPanel(); rysujWarstwy(); rysujListe(); odswiezHistorie(); ulozPlotno(); pokazStan();
     await Promise.all(T.el.map(e => e.typ === 'obraz' ? wczytajObraz(e.img) : e.typ === 'tkanina' ? wczytajTeksture(e.tekstura) : null));
     rysuj(); rysujWarstwy();
   }
@@ -976,17 +1065,19 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
   };
   $('paletaDoKolekcji').onclick = () => {
     pisz(LS_DO_KOLEKCJI, { kolory: paleta.map(k => k.hex), z: T.nazwa, data: new Date().toISOString().slice(0, 10) });
-    toast('Przeniesiono paletę. Otwórz Plan kolekcji, żeby ją wczytać.');
+    $('paletaKolekcjaLink').classList.remove('ukryj');
+    toast('Przeniesiono paletę. Wczytasz ją w Planie kolekcji.');
   };
 
   /* ---------- eksport PNG ---------- */
-  function rozmiarEksportu() {
+  function rozmiarEksportu(jakosc) {
+    jakosc = jakosc || ust.jakosc;
     const sz = SZABLONY[T.szablon];
     let W = sz.px ? sz.px[0] : Math.round(sz.mm[0] / 25.4 * 300), H = sz.px ? sz.px[1] : Math.round(sz.mm[1] / 25.4 * 300);
     const s = Math.min(1, Math.sqrt(LIMIT_PX / (W * H)));
     let w = Math.floor(W * s), h = Math.floor(H * s);
     while (w * h > LIMIT_PX) { w--; h = Math.floor(w * H / W); }
-    if (ust.jakosc === 'ekran') { w = Math.round(w / 2); h = Math.round(h / 2); }
+    if (jakosc === 'ekran') { w = Math.round(w / 2); h = Math.round(h / 2); }
     return { w, h, dpi: sz.mm ? Math.round(w / (sz.mm[0] / 25.4)) : null, pelne: s >= 1 };
   }
   function pokazInfoEksportu() {
@@ -994,8 +1085,21 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
     let t = `${sz.nazwa}: ${r.w} × ${r.h} px`;
     if (r.dpi) t += `, ok. ${r.dpi} dpi` + (ust.jakosc === 'druk' && !r.pelne ? ' (najwięcej, ile Safari zmieści na jednym płótnie: 16,7 mln pikseli)' : '');
     $('eksportInfo').textContent = t + '.';
+    // pozycje jakości w menu „Więcej”: nazwa i wymiary pliku, wybrana z różową kreską
+    for (const b of document.querySelectorAll('[data-jakosc]')) {
+      const j = b.dataset.jakosc, rj = rozmiarEksportu(j);
+      b.textContent = (j === 'druk' ? 'Do druku, ' : 'Lżejszy plik, ') + rj.w + ' × ' + rj.h + ' px';
+      b.setAttribute('aria-pressed', String(j === ust.jakosc));
+    }
   }
-  $('jakosc').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; ust.jakosc = b.dataset.v; pisz(LS_UST, ust); seg($('jakosc'), ust.jakosc); pokazInfoEksportu(); };
+  document.querySelectorAll('[data-jakosc]').forEach(b => b.addEventListener('click', () => {
+    ust.jakosc = b.dataset.jakosc; pisz(LS_UST, ust); pokazInfoEksportu(); toast(ust.jakosc === 'druk' ? 'PNG do druku' : 'Lżejszy PNG');
+  }));
+  // skróty do aplikacji na końcu menu (przed „O tym narzędziu”, które dopisuje arkusz.js)
+  for (const id of ['procreate', 'canva', 'goodnotes']) {
+    const a = Aplikacje.LISTA && Aplikacje.LISTA[id]; if (!a) continue;
+    const l = document.createElement('a'); l.href = a.url; l.textContent = 'Otwórz ' + a.nazwa; $('menuEksport').appendChild(l);
+  }
   $('oryginaly').onchange = () => { ust.oryginaly = $('oryginaly').checked; pisz(LS_UST, ust); };
   // Sofia Sans (opisy próbek, podpisy tkanin, krój „Sofia”) przez FontFace przed rysowaniem;
   // Bodoni Moda i Jost zostają do wyboru dla napisów na tablicy
@@ -1034,9 +1138,9 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
       // gdy iPadowi zabraknie pamięci, toBlob zwraca null; wtedy mniejszy plik
       for (let i = 0; !blob && i < 3; i++) { w = Math.round(w * 0.75); h = Math.round(h * 0.75); blob = await renderuj(w, h); }
       if (!blob) { toast('Brak pamięci na PNG. Zamknij inne karty albo wybierz „Lżejszy plik”.'); return null; }
-      return { blob, nazwa: slug(T.nazwa) + '-' + T.szablon + '-' + w + 'x' + h + '.png' };
+      return { blob, nazwa: slug(T.nazwa) + '-' + T.szablon + '-' + w + 'x' + h + '.png', meta: { wznow: 'moodboard.html#otworz=' + encodeURIComponent(T.id) } };
     }
-  }, { wyslij: 'Wyślij gotowy PNG', wynik: w => { if (w !== 'anulowano') toast(w === 'udostepniono' ? 'Zapisano PNG' : 'Pobrano PNG'); }, blad: e => { console.warn(e); toast('Nie udało się zrobić PNG. Spróbuj jeszcze raz.'); } });
+  }, { wyslij: 'Wyślij gotowy PNG', wynik: w => { const t = Aplikacje.komunikat(w, 'PNG'); if (t) toast(t); }, blad: e => { console.warn(e); toast('Nie udało się zrobić PNG. Spróbuj jeszcze raz.'); } });
   async function pokazMiejsce() {
     if (!navigator.storage || !navigator.storage.estimate) return;
     try { const e = await navigator.storage.estimate(); $('miejsce').textContent = 'Zajęte na iPadzie: ' + (e.usage / 1048576).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + ' MB.'; } catch (x) {}
@@ -1072,15 +1176,27 @@ label.check{display:flex;gap:var(--o-2);align-items:center;min-height:var(--doty
     }));
     if (!Object.prototype.hasOwnProperty.call(SZABLONY, ust.format)) ust.format = 'a3';
     if (!tablice.length) { const t = nowaTablica(ust.format, 'Moodboard 1'); tablice.push(t); await dbPut('tablice', t).catch(() => {}); }
-    const zap = czytaj(LS_BIEZACA, null);
-    const id = tablice.some(t => t.id === zap) ? zap : [...tablice].sort((a, b) => b.zmiana - a.zmiana)[0].id;
-    seg($('jakosc'), ust.jakosc); $('oryginaly').checked = !!ust.oryginaly;
+    const zap = czytaj(LS_BIEZACA, null), zAdresu = idZAdresu();
+    const id = tablice.some(t => t.id === zAdresu) ? zAdresu : tablice.some(t => t.id === zap) ? zap : [...tablice].sort((a, b) => b.zmiana - a.zmiana)[0].id;
+    wyczyscAdres();
+    $('oryginaly').checked = !!ust.oryginaly;
     rysujTkaninyPas();
     await otworzTablice(id);
     pokazMiejsce();
     await fontyGotowe(); rysuj();
     window.__moodboard = { stan: () => T, rozmiarEksportu, zaznaczony: () => zazn, skala: () => skala };
   }
+  // moodboard.html#otworz=<id>: otwiera tę tablicę (np. z Teczki) i czyści adres
+  function idZAdresu() { const m = /^#otworz=(.+)$/.exec(location.hash || ''); if (!m) return null; try { return decodeURIComponent(m[1]); } catch (e) { return null; } }
+  function wyczyscAdres() { if (/^#otworz=/.test(location.hash || '')) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  addEventListener('hashchange', () => {
+    const id = idZAdresu(); if (!id) return; wyczyscAdres();
+    if (T && tablice.some(t => t.id === id) && id !== T.id) otworzTablice(id);
+  });
+  // pasek dodawania zmienia wysokość (pas tkanin, pole „Wklej”, zawinięcie): płótno układa się od nowa
+  if (window.ResizeObserver) { let poprz = ''; new ResizeObserver(() => { const k = $('narzedziaPas').offsetHeight + '|' + $('tkaninyPas').offsetHeight; if (k !== poprz) { poprz = k; if (T) ulozPlotno(); } }).observe($('narzedziaPas')); }
+  // arkusz „Zmień tablicę”: zamknięty wraca do listy bez formularza nowej tablicy
+  $('tabliceMenu').addEventListener('toggle', () => { if (!$('tabliceMenu').open) $('nowaForma').classList.add('ukryj'); });
   start();
 })();
 </script>
