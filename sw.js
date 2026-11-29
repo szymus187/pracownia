@@ -1,5 +1,5 @@
 // Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
-const WERSJA = 'pracownia-v34';
+const WERSJA = 'pracownia-v36';
 const OBRAZY = 'pracownia-inspiracje-obrazy'; // bez wersji: przeżywa podbicie WERSJA
 const OBRAZY_LIMIT = 450;
 const PAKIET = 'pracownia-pakiet'; // pliki z pakiet/ (ok. 100 MB): bez wersji, tylko to, co pobrano, jedna kopia na ścieżkę
@@ -18,8 +18,9 @@ const PLIKI = [
   "aplikacje.js", "arkusz.js", "diagnostyka.js", "formy-fs.js", "ilustracja-rysunki.js", "inspiracje-dnia.js",
   "kalendarz.js", "kolor.js", "kolory-nazwy.js", "kopia.js", "narzedzia-kalk.js", "narzedzia-kol.js",
   "narzedzia-paleta.js", "narzedzia-rozm.js", "narzedzia-wspolne.js", "narzedzia-wzor.js", "nowosci.js", "ostatnie.js",
-  "pakiet.js", "png-dpi.js", "pomiary-store.js", "postepy.js", "przeliczniki-dane.js", "psd.js",
-  "rysunek-techniczny-czesci.js", "skan.js", "stan.js", "swatches.js", "uklad.js", "wklej.js", "wyzwanie-dnia.js",
+  "pakiet.js", "pedzel-szablon.js", "pedzel.js", "png-dpi.js", "pomiary-store.js", "postepy.js",
+  "przeliczniki-dane.js", "psd.js", "rysunek-techniczny-czesci.js", "skan.js", "stan.js", "swatches.js", "uklad.js",
+  "wklej.js", "wyzwanie-dnia.js",
   // dane
   "inspiracje.json", "nowosci.json", "szwy.json", "tkaniny.json",
   // ikony
@@ -37,8 +38,8 @@ const PLIKI = [
   "tekstury/tweed.jpg",
   // instalacja
   "instalacja/palety-nowa-z-pliku.jpg", "instalacja/pedzle-importuj-z-plikow.jpg", "instalacja/pedzle-nowy-zestaw.jpg",
-  "instalacja/pliki-na-moim-ipadzie.jpg", "instalacja/pliki-pakiet.jpg", "instalacja/procreate-importuj.jpg",
-  "instalacja/procreate-warstwy.jpg", "instalacja/safari-do-ekranu-glownego.jpg", "instalacja/skupienie-ekrany.jpg",
+  "instalacja/procreate-importuj.jpg", "instalacja/procreate-warstwy.jpg", "instalacja/safari-do-ekranu-glownego.jpg",
+  "instalacja/skupienie-ekrany.jpg",
   // biblioteki z vendor/ (lista ręczna: zostają te, które już są w sw.js); PDF (ok. 2,4 MB) jest w pamięci od instalacji, żeby wykrój działał offline od pierwszego razu
   "vendor/freesewing/wspolne.mjs", "vendor/freesewing/core.mjs", "vendor/freesewing/penelope.mjs",
   "vendor/freesewing/sandy.mjs", "vendor/freesewing/bella.mjs", "vendor/freesewing/waralee.mjs",

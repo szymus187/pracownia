@@ -80,7 +80,7 @@ footer .male{margin:0;font-size:var(--t-xs)}
       <button class="btn mala" id="kolejka-btn" type="button" data-wyslij>Wyślij zestaw startowy</button>
     </div>
   </header>
-  <p class="wstep" data-wstep="pakiet">Pędzle, palety, szablony i ściągi prosto do Procreate i Goodnotes, bez kabla. Zacznij od zestawu startowego: pięć plików, każdy jednym dotknięciem.</p>
+  <p class="wstep" data-wstep="pakiet">Pędzle, palety, szablony i ściągi prosto do Procreate i Goodnotes, bez kabla. Zacznij od zestawu startowego: pięć plików.</p>
 
   <div class="filtr ukryj" id="filtr">
     <div class="seg" id="seg" role="group" aria-label="Aplikacja"></div>
@@ -109,7 +109,7 @@ footer .male{margin:0;font-size:var(--t-xs)}
   const GRUPY = [
     ["palety", "Palety", "Palety kolorów do Procreate i Affinity."],
     ["pedzle", "Pędzle", "Ściegi do rysunków technicznych i ilustracji."],
-    ["pedzle-test", "Test pędzli", "Wyślij A, B i C do Procreate, narysuj kreskę każdym i napisz, które rysują."],
+    ["pedzle-test", "Test pędzli", "Zachowaj A, B i C w Plikach, zaimportuj je w Procreate, narysuj kreskę każdym i napisz, które rysują."],
     ["procreate", "Szablony do Procreate", "Sylwetka 9 głów w trzech widokach i ściąga na start."],
     ["pozy", "Pozy i typy figury", "Szablony PSD z warstwami."],
     ["naklejki", "Naklejki", "Do Goodnotes i Procreate."],
@@ -132,7 +132,8 @@ footer .male{margin:0;font-size:var(--t-xs)}
   const START_OPIS = "Zestaw startowy to pięć plików: pędzle Ściegi Pracowni, paleta kolorów skóry, sylwetka PSD, karta techniczna i ściąga do Procreate.";
   // aplikacja docelowa (pole „gdzie” w pakiet.json): [filtr #klucz, napis na przycisku, co wybrać w oknie, podpowiedź]
   const CELE = {
-    Procreate: ["procreate", "do Procreate", "Procreate", "W oknie dotknij ikonę Procreate. Palety, pędzle i szablony PSD instalują się same."],
+    Procreate: ["procreate", "do Procreate", "Procreate", "W oknie dotknij ikonę Procreate. Palety i szablony PSD instalują się same."],
+    "Pędzle": ["pedzle", "do Plików", "Zachowaj w Plikach", "W oknie dotknij Zachowaj w Plikach. W Procreate dotknij pędzla, w bibliotece + w prawym górnym rogu, potem Importuj z Plików i wybierz plik."],
     Goodnotes: ["goodnotes", "do Goodnotes", "Goodnotes", "W oknie dotknij Goodnotes i wybierz Import as New Document (nowy dokument)."],
     Pliki: ["pliki", "do Plików", "Zachowaj w Plikach", "W oknie dotknij Zachowaj w Plikach. W Plikach dotknij ZIP, rozpakuje się do folderu."],
     "Zdjęcia": ["zdjecia", "do Zdjęć", "Zachowaj obraz", "W oknie dotknij Zachowaj obraz, potem Ustawienia, Tapeta, Dodaj nową tapetę."],
@@ -140,7 +141,7 @@ footer .male{margin:0;font-size:var(--t-xs)}
     Affinity: ["affinity", "do Affinity", "Zachowaj w Plikach", "Zachowaj w Plikach i rozpakuj. W Affinity: panel Swatches, menu panelu, Import Palette."],
   };
   // bez pola „gdzie”: aplikacja z rozszerzenia
-  const Z_ROZSZERZENIA = { pdf: "Goodnotes", psd: "Procreate", swatches: "Procreate", brush: "Procreate", brushset: "Procreate", ase: "Affinity", zip: "Pliki", jpg: "Zdjęcia", jpeg: "Zdjęcia", png: "Zdjęcia" };
+  const Z_ROZSZERZENIA = { pdf: "Goodnotes", psd: "Procreate", swatches: "Procreate", brush: "Pędzle", brushset: "Pędzle", ase: "Affinity", zip: "Pliki", jpg: "Zdjęcia", jpeg: "Zdjęcia", png: "Zdjęcia" };
   const INSTRUKCJE = { palety: "Jak zainstalować palety", affinity: "Palety w Affinity", pedzle: "Jak zainstalować pędzle", psd: "Jak otworzyć PSD",
     "pdf-goodnotes": "PDF w Goodnotes", naklejki: "Jak dodać naklejki", canva: "Szablon w Canvie", tapety: "Jak ustawić tapetę" };
 
@@ -313,7 +314,8 @@ footer .male{margin:0;font-size:var(--t-xs)}
     obietnica.then((wynik) => {
       if (wynik === "anulowano") return;
       Pakiet.zapiszPobranie(p.id, p.wersja);
-      toast(wynik === "pobrano" ? "Pobrano: " + p.nazwa + ". Jest w Plikach, w folderze Pobrane." : "Wysłano: " + p.nazwa + ", wersja " + p.wersja);
+      if (cel(p) === "Pędzle") toast((wynik === "pobrano" ? "Pobrano: " : "Zachowano: ") + p.nazwa + ". Teraz zaimportuj go w Procreate: pędzel, +, Importuj z Plików.");
+      else toast(wynik === "pobrano" ? "Pobrano: " + p.nazwa + ". Jest w Plikach, w folderze Pobrane." : "Wysłano: " + p.nazwa + ", wersja " + p.wersja);
       odswiezWszystko();
     }).catch((e) => { try { console.warn(e); } catch (_) {} });
   }
@@ -403,7 +405,7 @@ footer .male{margin:0;font-size:var(--t-xs)}
     }
     const dane = [format(p), rozmiar(p.rozmiar)];
     const kiedy = st.kiedy[p.id] ? data(st.kiedy[p.id]) : "";
-    if (pob) dane.push(pob < p.wersja ? "masz wersję " + pob + (kiedy ? " z " + kiedy : "") : "wysłano" + (kiedy ? " " + kiedy : ""));
+    if (pob) dane.push(pob < p.wersja ? "masz wersję " + pob + (kiedy ? " z " + kiedy : "") : (cel(p) === "Pędzle" ? "zachowano" : "wysłano") + (kiedy ? " " + kiedy : ""));
     const tresc = akt && p.zmiany ? "Co nowego w wersji " + p.wersja + ": " + p.zmiany : (p.opis || "");
     if (s.stan === "blad") { opis.textContent = s.blad; opis.classList.add("blad"); }
     else if (s.stan === "gotowe" && s.poKliku) { opis.textContent = "Gotowe. Dotknij jeszcze raz i wybierz " + wOknie(p) + "."; opis.classList.add("gotowe"); }

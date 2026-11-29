@@ -29,7 +29,7 @@
   border-top:1px solid var(--nitka);border-left:3px solid transparent}
 .dzien.dzis{background:var(--tiul);border-left-color:var(--fuksja)}
 /* zrobione dni bledną do szarości (#5B5B5B na bieli to 6,9:1, nie mniej niż 4,5:1) */
-.dzien.zrobione,.dzien.zrobione .nr,.dzien.zrobione .czas,.dzien.zrobione .pliki span{color:var(--atrament-2)}
+.dzien.zrobione,.dzien.zrobione .nr,.dzien.zrobione .czas,.dzien.zrobione .pliki a{color:var(--atrament-2)}
 .dzien.zrobione h3{color:var(--atrament-2)}
 .dzien label{display:grid;place-items:center;width:52px;height:52px;cursor:pointer}
 .dzien label:has(:checked){background:var(--zielen-tlo)}
@@ -39,7 +39,7 @@
 .dzien h3{margin:2px 0 4px;font-size:var(--t-l);font-weight:700}
 .dzien p{margin:0;max-width:68ch}
 .pliki{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--o-3)}
-.pliki span{font:600 var(--t-xs)/1 var(--bezszeryf);padding:7px 10px;background:var(--papier);border:1px solid var(--nitka)}
+.pliki a{display:inline-flex;align-items:center;min-height:44px;font:600 var(--t-xs)/1 var(--bezszeryf);padding:0 12px;background:var(--papier);border:1px solid var(--nitka);color:var(--atrament);text-decoration:none}
 </style>
 </head>
 <body>
@@ -48,7 +48,7 @@
   <a class="wroc" href="./">Pracownia</a>
   <h1>Plan na 30 dni</h1>
 </header>
-<p class="wstep" data-wstep="plan-30-dni">Od sylwetki przez ubrania i tkaniny do małej kolekcji z 6 looków. Pliki do zadań są w aplikacji Pliki, w folderze Procreate, Pakiet.</p>
+<p class="wstep" data-wstep="plan-30-dni">Od sylwetki przez ubrania i tkaniny do małej kolekcji z 6 looków. Pliki do zadań pobierzesz w <a href="pakiet.html">Pakiecie</a>, przy każdym zadaniu jest link do jego grupy.</p>
 <div class="card postep">
   <div>
     <div class="male" id="stan"></div>
@@ -115,6 +115,12 @@ let zrob = {};
 try { zrob = JSON.parse(localStorage.getItem(KLUCZ) || '{}'); } catch (e) {}
 if (!zrob || typeof zrob !== 'object' || Array.isArray(zrob)) zrob = {};
 const zapisz = () => { if (window.Stan) return Stan.zapisz(KLUCZ, zrob); try { localStorage.setItem(KLUCZ, JSON.stringify(zrob)); } catch (e) {} }; // Stan: komunikat, gdy brak miejsca
+// stare numery folderów Pakietu -> grupa w Pakiecie (nazwa, id grupy w pakiet.html)
+const PAKIET = {
+  '1-sylwetka': ['Szablony do Procreate', 'procreate'], '2-wzory': ['Wzory', 'wzory'], '4-szablony': ['Karta techniczna i plansze', 'szablony'],
+  '5-palety': ['Palety', 'palety'], '6-procreate': ['Szablony do Procreate', 'procreate'], '7-pozy': ['Pozy i typy figury', 'pozy'],
+  '8-flaty': ['Rysunki techniczne', 'flaty'], '9-pedzle': ['Pędzle', 'pedzle'], '10-tkaniny': ['Tekstury tkanin', 'tkaniny']
+};
 function rysuj(){
   let n = 0, html = '';
   T.forEach((w, i) => {
@@ -123,7 +129,7 @@ function rysuj(){
       n++;
       html += `<article class="dzien" id="d${n}" data-n="${n}"><label><input type="checkbox" data-n="${n}" aria-label="Dzień ${n} zrobiony"></label>` +
         `<div><div class="czas">Dzień <span class="nr">${n}</span>, 20–30 minut</div><h3>${d[0]}</h3><p>${d[1]}</p>` +
-        (d[2].length ? `<div class="pliki">${d[2].map(p => `<span>${p}</span>`).join('')}</div>` : '') + `</div></article>`;
+        (d[2].length ? `<div class="pliki">${d[2].map(p => `<a href="pakiet.html#g-${PAKIET[p][1]}">${PAKIET[p][0]}</a>`).join('')}</div>` : '') + `</div></article>`;
     });
     html += '</div>';
   });
