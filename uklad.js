@@ -535,16 +535,20 @@ function start(){
   /* ----- prostokąty ----- */
   function rysujProst(){
     const c = $('tkProst'); c.innerHTML = '';
-    $('tkProstNag').hidden = !st.prost.length;
     st.prost.forEach((p, i) => {
       const w = document.createElement('div'); w.className = 'tk-prost';
-      w.innerHTML = `<input type="text" value="${esc(p.n)}" aria-label="Nazwa"><input type="number" inputmode="decimal" step="0.5" min="1" value="${+p.w || ''}" aria-label="Szerokość (cm)">` +
-        `<input type="number" inputmode="decimal" step="0.5" min="1" value="${+p.l || ''}" aria-label="Długość (cm)"><input type="number" inputmode="numeric" step="1" min="1" value="${Math.max(1, Math.round(+p.q || 1))}" aria-label="Ile sztuk">` +
-        `<label><input type="checkbox" ${p.f ? 'checked' : ''} aria-label="Na złożeniu"></label><button class="x" type="button" aria-label="Usuń prostokąt">×</button>`;
-      const [n, sw, dl, q, f] = w.querySelectorAll('input');
+      // wiersz 1: nazwa, na złożeniu, usuń; wiersz 2: szerokość, długość, ile (pola z podpisem, liczby się nie ucinają)
+      w.innerHTML = `<div class="tk-prost-1"><input type="text" value="${esc(p.n)}" aria-label="Nazwa" data-p="n">` +
+        `<label class="tk-check"><input type="checkbox" ${p.f ? 'checked' : ''} data-p="f"><span>Na złożeniu</span></label>` +
+        `<button class="btn alt kwadrat" type="button" aria-label="Usuń prostokąt ${esc(p.n)}"></button></div>` +
+        `<div class="tk-prost-2"><label class="pole"><span>Szer. (cm)</span><input type="number" inputmode="decimal" step="0.5" min="1" value="${+p.w || ''}" data-p="w"></label>` +
+        `<label class="pole"><span>Dł. (cm)</span><input type="number" inputmode="decimal" step="0.5" min="1" value="${+p.l || ''}" data-p="l"></label>` +
+        `<label class="pole"><span>Ile</span><input type="number" inputmode="numeric" step="1" min="1" value="${Math.max(1, Math.round(+p.q || 1))}" data-p="q"></label></div>`;
+      const pp = k => w.querySelector(`[data-p="${k}"]`);
+      const n = pp('n'), sw = pp('w'), dl = pp('l'), q = pp('q'), f = pp('f');
       const akt = () => { st.prost[i] = {n: n.value || 'Prostokąt', w: Math.max(1, +sw.value || 1), l: Math.max(1, +dl.value || 1), q: Math.max(1, Math.round(+q.value || 1)), f: f.checked}; zapisz(); odswiezZaChwile(); };
       [n, sw, dl, q].forEach(x => x.addEventListener('input', akt)); f.addEventListener('change', akt);
-      w.querySelector('.x').onclick = () => { st.prost.splice(i, 1); zapisz(); rysujProst(); przebuduj(); };
+      w.querySelector('.kwadrat').onclick = () => { st.prost.splice(i, 1); zapisz(); rysujProst(); przebuduj(); };
       c.appendChild(w);
     });
   }
@@ -615,6 +619,7 @@ function start(){
     porownanie(u);
     ['tkWycena', 'tkPdf', 'tkPng'].forEach(i => $(i).disabled = !ile);
     $('tkWycena').disabled = !ok || spr.bledy.size > 0;
+    if (window.Arkusz && Arkusz.stan) Arkusz.stan(ile ? `${opisFormy || 'Własne elementy'}, belka ${fmt(u.szer)} cm${ok ? `, kup ${fmt(spr.metry)} m` : ''}` : '');
     uwagi(u);
     tabela();
     plotno(u, P);
@@ -660,17 +665,18 @@ function start(){
     if (e.zrodlo === 'prostokat') return `${e.ile}×${e.naZlozeniu ? ', na złożeniu' : ''}`;
     return `${e.ile}×${e.naZlozeniu ? ', na złożeniu' : ''}${e.para ? ', lewy i prawy' : ''}`;
   }
+  // lista elementów: cały wiersz (etykieta, co najmniej 44 px) przełącza „Układaj”
   function tabela(){
-    const tb = $('tkElementy').tBodies[0];
+    const tb = $('tkElementy');
     tb.innerHTML = elementy.map(e => {
       const sz = lista.filter(s => s.el === e);
-      const na = e.wylaczony ? 'wyłączony' : st.warstwa === 'zlozona'
+      const na = e.wylaczony ? 'nie układasz' : st.warstwa === 'zlozona'
         ? (e.naZlozeniu ? `${sz.length} przy złożeniu` : `${sz.length} w dwóch warstwach`)
         : (e.naZlozeniu ? `${sz.length} rozłożony` : e.para ? `${sz.filter(s => !s.orient[0].flip).length} + ${sz.filter(s => s.orient[0].flip).length} odbity` : `${sz.length}`);
       const K = e.caly;
-      return `<tr><td class="lp">${esc(e.nr)}</td><td>${esc(e.nazwa)}</td><td>${esc(opisKroju(e))}</td><td>${na}</td><td>${fmt(K.w / 10)} × ${fmt(K.h / 10)} cm</td>` +
-        `<td><input type="checkbox" data-id="${esc(e.id)}" ${e.wylaczony ? '' : 'checked'} aria-label="Układaj: ${esc(e.nazwa)}"></td></tr>`;
-    }).join('') || '<tr><td colspan="6" class="male">Brak elementów.</td></tr>';
+      return `<label${e.wylaczony ? ' class="wyl"' : ''}><input type="checkbox" data-id="${esc(e.id)}" ${e.wylaczony ? '' : 'checked'} aria-label="Układaj: ${esc(e.nazwa)}">` +
+        `<span><b>${esc(e.nr)}. ${esc(e.nazwa)}</b><small>Kroisz ${esc(opisKroju(e))}. Na tkaninie: ${na}. ${fmt(K.w / 10)} × ${fmt(K.h / 10)} cm z zapasem.</small></span></label>`;
+    }).join('') || '<p class="male">Brak elementów. Wybierz formę albo dodaj prostokąt niżej.</p>';
     tb.querySelectorAll('input[type=checkbox]').forEach(c => c.onchange = () => {
       const id = c.dataset.id; st.wyl = st.wyl.filter(x => x !== id); if (!c.checked) st.wyl.push(id); zapisz(); przebuduj();
     });
@@ -752,7 +758,9 @@ function start(){
     const dlW = widokDl();
     vb = {x: -75, y: -40, w: P.szer + 95, h: dlW + 60};
     c.classList.toggle('caly', st.widok === 'caly');
-    const cw = c.clientWidth || 600, ch = Math.min(innerHeight * 0.74, 860);
+    // płótno wypełnia komórkę sceny; „Cały układ” mieści się w niej, „Na szerokość” przewija się w środku
+    const cw = c.clientWidth || 600, ch = Math.max(120, (c.clientHeight || Math.min(innerHeight * 0.74, 860)) - 2);
+    wymiarPlotna = c.clientWidth + 'x' + c.clientHeight;
     skala = st.widok === 'caly' ? Math.min(cw / vb.w, ch / vb.h) : cw / vb.w;
     const f = 13 / skala; // 13 px tekstu
     let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" preserveAspectRatio="xMidYMin meet" font-family="'Sofia Sans', Helvetica, Arial, sans-serif"` +
@@ -861,13 +869,37 @@ function start(){
   function narzedzia(){
     const s = zazn && sztuka(zazn);
     $('tkObroc').disabled = !s; $('tkOdbij').disabled = !s || s.przyZlozeniu || !s.orient.some(o => o.flip); $('tkDosun').disabled = !s;
-    $('tkPodpowiedz').textContent = s ? `Zaznaczony: ${s.el.nazwa}${s.opis ? ', ' + s.opis : ''}. Przeciągnij, obróć albo dosuń w górę. Strzałki na klawiaturze przesuwają o 5 mm.`
+    $('tkPodpowiedz').textContent = s ? `Zaznaczony: ${s.el.nazwa}${s.opis ? ', ' + s.opis : ''}. Przeciągnij, obróć albo dosuń w górę.`
       : 'Przeciągnij element palcem albo rysikiem. Czerwony nachodzi na inny albo wychodzi poza tkaninę.';
   }
   $('tkObroc').onclick = () => { if (zazn){ obroc1(zazn); zapiszUklad(); rysuj(); } };
   $('tkOdbij').onclick = () => { if (zazn){ odbij1(zazn); zapiszUklad(); rysuj(); } };
   $('tkDosun').onclick = () => { if (zazn){ dosun(zazn); zapiszUklad(); rysuj(); } };
-  let tr = null; addEventListener('resize', () => { clearTimeout(tr); tr = setTimeout(() => lista.length && rysuj(), 150); });
+  // Scena poziomo sięga do dołu okna od miejsca, w którym zaczyna się przy otwarciu (pod notką albo pod paskiem),
+  // żeby wynik pod płótnem był widoczny bez przewijania. Pionowo wysokość daje CSS (46% ekranu), a uwagi
+  // schodzą spod wyniku na górę panelu, zaraz pod scenę, żeby nie zabierały miejsca płótnu.
+  const scena = $('tkScena'), uklad = scena.parentElement, panel = uklad.querySelector('.tk-panel');
+  function rozmiarSceny(){
+    const uw = $('tkUwagi'), poziomo = matchMedia('(min-width:900px)').matches;
+    if (poziomo && uw.parentElement !== scena) scena.appendChild(uw);
+    if (!poziomo && uw.parentElement !== panel) panel.prepend(uw);
+    if (!poziomo){ scena.style.removeProperty('--tk-h'); return; }
+    const przyklejona = parseFloat(getComputedStyle(scena).top) || 68;
+    const start = uklad.getBoundingClientRect().top + scrollY;
+    scena.style.setProperty('--tk-h', Math.max(420, Math.round(innerHeight - Math.max(start, przyklejona) - 16)) + 'px');
+  }
+  rozmiarSceny();
+  let tr = null; const poZmianie = () => { clearTimeout(tr); tr = setTimeout(() => { rozmiarSceny(); }, 120); };
+  addEventListener('resize', poZmianie);
+  const notka = document.querySelector('.wstep[data-wstep]');
+  let wymiarPlotna = '';
+  if (window.ResizeObserver){
+    if (notka) new ResizeObserver(poZmianie).observe(notka);
+    // płótno rysuje się od nowa, gdy zmieni się jego komórka (obrót iPada, schowana notka, uwagi pod wynikiem)
+    let tp = null;
+    new ResizeObserver(() => { const c = $('tkPlotno'), w = c.clientWidth + 'x' + c.clientHeight; if (w === wymiarPlotna) return; wymiarPlotna = w;
+      clearTimeout(tp); tp = setTimeout(() => lista.length && rysuj(), 100); }).observe($('tkPlotno'));
+  } else addEventListener('resize', () => { clearTimeout(tr); tr = setTimeout(() => { rozmiarSceny(); if (lista.length) rysuj(); }, 150); });
 
   /* ----- wycena ----- */
   $('tkWycena').onclick = () => {
@@ -884,11 +916,10 @@ function start(){
 
   /* ----- eksport ----- */
   const nazwaPliku = () => 'uklad-' + ((forma && forma.id) || 'prostokaty') + '-' + ust().szer + (ust().zlozona ? '-zlozona' : '-pojedyncza');
-  function wyslij(blob, nazwa, gotowe){
-    if (navigator.maxTouchPoints > 0) document.querySelectorAll('.aplikacje').forEach(r => r.hidden = false);
-    const meta = {wznow: location.href, opis: `${opisFormy || 'Układ'}: ${fmt(spr.metry)} m`};
-    const p = window.Aplikacje ? Aplikacje.wyslij(blob, nazwa, meta) : Promise.resolve((FS.pobierz(blob, nazwa), false));
-    return p.then(ok => { if (window.Aplikacje && Aplikacje.ostatniWynik === 'anulowano') return; toast(ok ? gotowe : 'Pobrano plik ' + nazwa); });
+  // zapas na wypadek braku aplikacje.js (strona zawsze go ładuje): zwykłe pobranie
+  function wyslij(blob, nazwa, co){
+    FS.pobierz(blob, nazwa); toast(`Pobrano ${co}. Jest w Plikach, w folderze Pobrane.`);
+    return Promise.resolve();
   }
   function wszystkiePrym(u, P, f){
     const dlW = Math.max(spr.dl, ...poz.map(p => { const s = sztuka(p.k); return s ? p.y + ksztalt(s, p).h : 0; })) + 40;
@@ -1009,22 +1040,34 @@ function start(){
     }
   }
   // PNG i PDF powstają po await (fonty, pdf-lib), więc arkusz udostępniania otwiera drugie dotknięcie (ARCHITEKTURA.md, rozdział 7)
-  const metaWysylki = () => ({wznow: location.href, opis: `${opisFormy || 'Układ'}: ${fmt(spr.metry)} m`});
-  const poWysylce = gotowe => (w, g) => { if (w !== 'anulowano') toast(w === 'udostepniono' ? gotowe : 'Pobrano plik ' + g.nazwa); };
-  const pokazAplikacje = () => { if (navigator.maxTouchPoints > 0) document.querySelectorAll('.aplikacje').forEach(r => r.hidden = false); };
+  const metaWysylki = () => ({wznow: location.href.split('#')[0], opis: `${opisFormy || 'Układ'}: ${fmt(spr.metry)} m`});
+  // PDF w pasku, PNG w menu „Więcej formatów”. Menu zostaje otwarte, póki PNG się robi, żeby drugie dotknięcie
+  // („Wyślij gotowy PNG”) trafiło w ten sam przycisk; zamyka się po wysłaniu albo po błędzie.
+  const menuPng = $('tkPng').closest('details');
+  const zamknijMenu = () => { if (menuPng) menuPng.open = false; };
+  const poWysylce = (co, menu) => w => { if (menu) zamknijMenu(); const t = window.Aplikacje && Aplikacje.komunikat ? Aplikacje.komunikat(w, co) : ''; if (t) toast(t); };
+  // skróty do aplikacji na iPadzie: pozycje menu (dawniej rząd przycisków pod wynikiem)
+  if (window.Aplikacje && Aplikacje.LISTA && navigator.maxTouchPoints > 0){
+    const p = $('tkMenu').querySelector('p');
+    ['pliki', 'goodnotes'].forEach(id => { const a = Aplikacje.LISTA[id]; if (!a) return; const l = document.createElement('a'); l.href = a.url; l.textContent = 'Otwórz ' + a.nazwa; $('tkMenu').insertBefore(l, p); });
+  }
   if (window.Aplikacje && Aplikacje.przyciskWysylki){
     Aplikacje.przyciskWysylki($('tkPng'), async () => {
-      const b = await zrobPng(); if (!b){ if (lista.length) toast('Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.'); return null; }
-      pokazAplikacje(); return {blob: b, nazwa: nazwaPliku() + '.png', meta: metaWysylki()};
-    }, {wyslij: 'Wyślij gotowy PNG', wynik: poWysylce('Gotowe. PNG z układem.'), blad: e => { console.error(e); toast('Nie udało się zrobić PNG. Spróbuj jeszcze raz.'); }});
+      const b = await zrobPng(); if (!b){ zamknijMenu(); if (lista.length) toast('Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.'); return null; }
+      return {blob: b, nazwa: nazwaPliku() + '.png', meta: metaWysylki()};
+    }, {wyslij: 'Wyślij gotowy PNG', wynik: poWysylce('PNG', true), blad: e => { zamknijMenu(); console.error(e); toast('Nie udało się zrobić PNG. Spróbuj jeszcze raz.'); }});
+    $('tkPng').addEventListener('click', e => { if ($('tkPng').getAttribute('aria-busy') === 'true') e.stopPropagation(); });
     Aplikacje.przyciskWysylki($('tkPdf'), async () => {
       const b = await zrobPdf(); if (!b) return null;
-      pokazAplikacje(); return {blob: b, nazwa: nazwaPliku() + '.pdf', meta: metaWysylki()};
-    }, {wyslij: 'Wyślij gotowy PDF', wynik: poWysylce('Gotowe. PDF z układem.'), blad: e => { console.error(e); toast('Nie udało się zrobić PDF. Spróbuj jeszcze raz.'); }});
+      return {blob: b, nazwa: nazwaPliku() + '.pdf', meta: metaWysylki()};
+    }, {wyslij: 'Wyślij gotowy PDF', wynik: poWysylce('PDF'), blad: e => { console.error(e); toast('Nie udało się zrobić PDF. Spróbuj jeszcze raz.'); }});
   } else {
-    $('tkPng').onclick = async () => { const b = await zrobPng(); if (b) wyslij(b, nazwaPliku() + '.png', 'Gotowe. PNG z układem.'); };
-    $('tkPdf').onclick = async () => { try { const b = await zrobPdf(); if (b) await wyslij(b, nazwaPliku() + '.pdf', 'Gotowe. PDF z układem.'); } catch (e){ console.error(e); toast('Nie udało się zrobić PDF. Spróbuj jeszcze raz.'); } };
+    $('tkPng').onclick = async () => { const b = await zrobPng(); if (b) wyslij(b, nazwaPliku() + '.png', 'PNG'); };
+    $('tkPdf').onclick = async () => { try { const b = await zrobPdf(); if (b) await wyslij(b, nazwaPliku() + '.pdf', 'PDF'); } catch (e){ console.error(e); toast('Nie udało się zrobić PDF. Spróbuj jeszcze raz.'); } };
   }
+
+  // przyszło z Form („Zużycie materiału” mieszka teraz tutaj): formy.html#zuzycie → uklad.html#zuzycie
+  if (location.hash === '#zuzycie') $('zuzycie').hidden = false;
 
   // na zmianę wymiarów albo formy w innej karcie
   addEventListener('storage', e => { if (e.key === 'pracownia-formy-fs' || e.key === 'pracownia-pomiary') wczytajForme(); });
