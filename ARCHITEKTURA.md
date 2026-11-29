@@ -105,7 +105,7 @@ Kolumna „Kopia” podaje nazwę, pod którą klucz pokazuje się na stronie Ko
 
 ### 2.2 IndexedDB
 
-Wszystkie bazy mają wersję 1 i `keyPath: 'id'`. **Dane binarne zawsze jako `ArrayBuffer` + typ, nigdy jako Blob** (rozdział 7). Cztery pierwsze są w `BAZY_ZNANE` i `NAZWY_BAZ` w `kopia.js`; `pracownia-metki` czeka na wpis integratora.
+Wszystkie bazy mają wersję 1 i `keyPath: 'id'`. **Dane binarne zawsze jako `ArrayBuffer` + typ, nigdy jako Blob** (rozdział 7). Wszystkie są w `BAZY_ZNANE` i `NAZWY_BAZ` w `kopia.js`.
 
 | Baza / magazyn | Indeksy | Rekord | Pisze | Czyta też |
 |---|---|---|---|---|
@@ -256,7 +256,7 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
 | `kolory` | `paleta` | 10 |
 | `narzedzia` | `narzedzia` | 10 (historia; strona już nie wysyła plików) |
 | `skan` | `skan` | 15 |
-| `pomiary`, `wycena`, `marka` | `pomiary`, `wycena`, `marka` | 10 (kopia JSON, CSV, metka PNG) |
+| `pomiary`, `wycena`, `marka` | `pomiary`, `wycena`, `marka` | 10 (kopia JSON, CSV, Metki: PDF, PNG, SVG) |
 
 Plan kolekcji daje 25 punktów za lineup z looków i 10 za lineup z samych rysunków (`data-punkty="10"` na `#kolPng`); CSV i kopia JSON idą z `punkty: false` (kopia JSON także z `teczka: false`). Gości dawnych Narzędzi liczy strona-gospodarz (Wzory 10, Kolory 10, Wymiary 10). Plan, Słownik, Wyzwanie i Ilustracja liczą się z własnych kluczy (4.2). Gry dopisują same. Układ, Kalendarz, Teczka, Pakiet i Kopia nie mają wpisu, więc nie dają punktów.
 

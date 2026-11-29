@@ -434,7 +434,7 @@
     "narzedzia": ["narzedzia", 10, "Narzędzia"],
     "pomiary": ["pomiary", 10, "Profil wymiarów"],
     "wycena": ["wycena", 10, "Wycena"],
-    "marka": ["marka", 10, "Metka marki"],
+    "marka": ["marka", 10, "Metki"],
     "skan": ["skan", 15, "Skan szkicu"],
   };
   // meta.punkty: false = bez punktów; liczba = tyle punktów zamiast stawki strony (np. lineup z samych rysunków: 10)
