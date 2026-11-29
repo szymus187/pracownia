@@ -15,33 +15,28 @@
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <style>
-.zadanie h2{margin:var(--o-2) 0 var(--o-4);max-width:26ch}
+.zadanie .etyk{margin:0;font:600 var(--t-s)/1.3 var(--bezszeryf);color:var(--atrament-2)}
+.zadanie h2{margin:var(--o-2) 0 var(--o-4);max-width:26ch;border-top:0;padding-top:0}
 .zadanie .reszta{font-size:var(--t-l);line-height:1.5;max-width:52ch;margin:0 0 var(--o-4)}
 .zadanie .reszta span{display:block;margin-bottom:var(--o-2)}
-.kolor-dnia{display:flex;align-items:center;gap:var(--o-3);margin:var(--o-4) 0}
-.kolor-dnia i{flex:0 0 52px;height:52px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
-.kolor-dnia b{display:block;font-weight:500}
-.kolor-dnia small{color:var(--atrament-2);font-size:var(--t-xs)}
-.skladniki{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--o-3) var(--o-4);margin:var(--o-4) 0 0;padding:var(--o-4) 0 0;border-top:1px solid var(--nitka)}
+.kolor-dnia{display:flex;align-items:center;flex-wrap:wrap;gap:var(--o-3);margin:var(--o-4) 0}
+.kolor-dnia b{display:block;font-weight:700}
+.kolor-dnia small{display:block;color:var(--atrament-2);font-size:var(--t-xs)}
+.skladniki{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--o-3) var(--o-4);margin:var(--o-5) 0 0;padding:var(--o-4) 0 0;border-top:1px solid var(--nitka)}
 .skladniki div{display:grid;gap:2px}
 .skladniki dt{font-size:var(--t-xs);color:var(--atrament-2)}
-.skladniki dd{margin:0;font-weight:500;font-size:var(--t-s)}
-.stan-zrobione{display:inline-flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);padding:0 var(--o-4);border-radius:var(--r-pill);
-  background:var(--zielen-tlo);color:var(--zielen);font:500 var(--t-s)/1 var(--bezszeryf)}
-.liczby{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-4);margin-bottom:var(--o-4)}
-.liczby .male{margin:0}
-.dni{display:grid;grid-template-columns:repeat(10,minmax(0,30px));gap:5px;margin-top:var(--o-4)}
-@media (max-width:899px){.zadanie{order:-1}}
-.dni span{aspect-ratio:1;border-radius:6px;background:var(--tiul);border:1px solid var(--nitka)}
-.dni span.z{background:var(--zielen-tlo);border-color:var(--zielen)}
-.dni span.d{box-shadow:0 0 0 2px var(--papier),0 0 0 3.5px var(--fuksja)}
+.skladniki dd{margin:0;font-weight:600;font-size:var(--t-s)}
+/* stan po odhaczeniu: w pasku zamiast czarnego przycisku, ta sama wysokość */
+.pasek-akcje .znaczek{min-height:44px;padding:0 var(--o-4);font-size:var(--t-s)}
+.liczby{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-4);margin-bottom:var(--o-5)}
+.liczby .male{margin:var(--o-1) 0 0}
 .historia{display:grid;gap:0;margin:0;padding:0;list-style:none}
-.historia li{display:grid;grid-template-columns:28px 1fr;gap:var(--o-3);padding:var(--o-3) 0;border-bottom:1px solid var(--nitka)}
+.historia li{display:grid;grid-template-columns:24px 1fr;gap:var(--o-3);padding:var(--o-3) 0;border-bottom:1px solid var(--nitka)}
 .historia li:last-child{border-bottom:0}
-.historia i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.historia i{width:24px;height:24px;margin-top:2px;border:1px solid var(--nitka-mocna)}
 .historia small{display:block;color:var(--atrament-2);font-size:var(--t-xs);margin-bottom:2px}
 .historia p{margin:0;font-size:var(--t-s);line-height:1.45}
-.boczna>.card+.card{margin-top:var(--o-5)}
+.boczna>.card+.card{margin-top:var(--o-6)}
 </style>
 </head>
 <body>
@@ -49,10 +44,37 @@
 <header class="pasek">
   <a class="wroc" href="./">Pracownia</a>
   <h1>Wyzwanie dnia</h1>
+  <p class="pasek-stan" id="pasekStan"></p>
+  <div class="pasek-akcje">
+    <button class="btn mala" id="zrobione" type="button">Oznacz jako zrobione</button>
+    <span class="znaczek ok ukryj" id="stanZrobione">Zrobione</span>
+    <details class="menu">
+      <summary class="btn alt mala">Więcej</summary>
+      <div class="menu-lista">
+        <button type="button" data-wyslij id="udostepnij">Wyślij kartę wyzwania</button>
+        <button type="button" id="cofnij" hidden>Cofnij odhaczenie</button>
+        <p>Karta PNG 1080 × 1350 do Instagrama. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+      </div>
+    </details>
+  </div>
 </header>
 <p class="wstep" data-wstep="wyzwanie">Codziennie nowe zadanie do szkicownika. Zrób szkic, odhacz go i buduj serię dni z rzędu.</p>
 
-<div class="uklad">
+<div class="uklad prawy">
+  <section class="card zadanie" aria-live="polite">
+    <p class="etyk" id="kiedy"></p>
+    <h2 id="zdanie1"></h2>
+    <p class="reszta" id="reszta"></p>
+    <div class="kolor-dnia"><i class="kolor" id="kolorProbka" aria-hidden="true"></i><span><b id="kolorNazwa"></b><small id="kolorHex"></small></span>
+      <a class="btn cichy mala" id="doHarmonii" href="kolory.html">Zobacz w Kolorach</a></div>
+    <div class="przyciski">
+      <button class="btn alt" id="losuj" type="button">Losuj inne</button>
+      <button class="btn cichy ukryj" id="dzisiejsze" type="button">Wróć do dzisiejszego</button>
+      <span id="doProcreate" data-aplikacje="procreate" style="display:contents"></span>
+    </div>
+    <dl class="skladniki" id="skladniki"></dl>
+  </section>
+
   <div class="boczna">
     <section class="card" aria-labelledby="h-seria">
       <h3 id="h-seria">Twoja seria</h3>
@@ -60,36 +82,17 @@
         <div><div class="wynik" id="seria">0</div><p class="male" id="seriaPodpis">dni z rzędu</p></div>
         <div><div class="wynik" id="razem">0</div><p class="male" id="razemPodpis">zrobionych wyzwań</p></div>
       </div>
-      <div class="tasma" id="tasma" style="--wartosc:0" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" aria-label="Zrobione wyzwania z ostatnich 30 dni">
+      <div class="tasma" id="tasma" style="--wartosc:0;--dzialki:30" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" aria-label="Dni ze szkicem w ostatnich 30 dniach">
         <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i><i>15</i><i>20</i><i>25</i><i>30</i></span>
         <span class="tasma-szpilka" aria-hidden="true"></span>
       </div>
       <p class="male" id="miesiacPodpis" style="margin-top:var(--o-3)"></p>
-      <div class="dni" id="dni" aria-hidden="true"></div>
     </section>
     <section class="card" aria-labelledby="h-hist">
       <h3 id="h-hist">Zrobione</h3>
       <ul class="historia" id="historia"></ul>
     </section>
   </div>
-
-  <section class="card zadanie" aria-live="polite">
-    <div class="eyebrow" id="kiedy"></div>
-    <h2 id="zdanie1"></h2>
-    <p class="reszta" id="reszta"></p>
-    <div class="kolor-dnia"><i id="kolorProbka"></i><span><b id="kolorNazwa"></b><small id="kolorHex"></small></span>
-      <a class="btn cichy mala" id="doHarmonii" href="kolory.html">Zobacz harmonie</a></div>
-    <div class="przyciski">
-      <button class="btn" id="zrobione" type="button">Oznacz jako zrobione</button>
-      <span class="stan-zrobione ukryj" id="stanZrobione">Zrobione, brawo</span>
-      <button class="btn alt" id="udostepnij" type="button">Wyślij kartę PNG</button>
-      <button class="btn alt" id="losuj" type="button">Losuj inne</button>
-      <button class="btn cichy ukryj" id="dzisiejsze" type="button">Wróć do dzisiejszego</button>
-      <button class="btn cichy ukryj" id="cofnij" type="button">Cofnij odhaczenie</button>
-    </div>
-    <div class="przyciski" id="doProcreate" data-aplikacje="procreate"></div>
-    <dl class="skladniki" id="skladniki"></dl>
-  </section>
 </div>
 <footer><span>Pracownia, wyzwanie dnia</span><span>Wyzwanie zmienia się o północy. Postęp zostaje na tym iPadzie.</span></footer>
 </div>
@@ -136,23 +139,22 @@ function rysujZadanie(){
   $('skladniki').innerHTML = '';
   pozycje.forEach(([a, b]) => { const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = a; v.textContent = b; d.append(t, v); $('skladniki').appendChild(d); });
   const z = W.czyZrobione(w);
-  $('zrobione').classList.toggle('ukryj', z); $('stanZrobione').classList.toggle('ukryj', !z); $('cofnij').classList.toggle('ukryj', !z);
+  $('zrobione').classList.toggle('ukryj', z); $('stanZrobione').classList.toggle('ukryj', !z); $('cofnij').hidden = !z;
   $('dzisiejsze').classList.toggle('ukryj', w.dzienne);
+  przygotujKarte();
 }
 function rysujSerie(){
   const h = W.historia(), s = W.seria();
   $('seria').textContent = s; $('seriaPodpis').textContent = odmiana(s, 'dzień z rzędu', 'dni z rzędu', 'dni z rzędu');
   $('razem').textContent = h.length; $('razemPodpis').textContent = odmiana(h.length, 'zrobione wyzwanie', 'zrobione wyzwania', 'zrobionych wyzwań');
-  const dni = new Set(h.map(x => x.data)), box = $('dni'); box.innerHTML = '';
+  const dni = new Set(h.map(x => x.data));
   let w30 = 0; const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - 29);
-  for (let i = 0; i < 30; i++){
-    const k = W.klucz(d), e = document.createElement('span');
-    if (dni.has(k)){ e.className = 'z'; w30++; }
-    if (i === 29) e.classList.add('d');
-    box.appendChild(e); d.setDate(d.getDate() + 1);
-  }
+  for (let i = 0; i < 30; i++){ if (dni.has(W.klucz(d))) w30++; d.setDate(d.getDate() + 1); }
   const t = $('tasma'); t.style.setProperty('--wartosc', w30 / 30); t.setAttribute('aria-valuenow', w30);
-  $('miesiacPodpis').textContent = `W ostatnich 30 dniach: ${w30} ${odmiana(w30, 'dzień', 'dni', 'dni')} ze szkicem. Ostatni kwadrat to dzisiaj.`;
+  $('miesiacPodpis').textContent = `W ostatnich 30 dniach: ${w30} ${odmiana(w30, 'dzień', 'dni', 'dni')} ze szkicem.`;
+  const dzis = fmtData(W.klucz());
+  Arkusz.stan(dzis + (s ? ', seria ' + s + ' ' + odmiana(s, 'dzień', 'dni', 'dni') : ''));
+  przygotujKarte();
   const ul = $('historia'); ul.innerHTML = '';
   if (!h.length){ ul.innerHTML = '<li style="display:block"><div class="pusto" style="min-height:140px"><strong>Tu pojawią się twoje szkice</strong>Zacznij od dzisiejszego wyzwania i odhacz je, gdy skończysz.</div></li>'; return; }
   h.slice(0, 20).forEach(x => {
@@ -235,21 +237,47 @@ async function karta(w){
   x.fillStyle = KREDA; x.fillRect(m - 14, H - 90 - 36, sw + 28, 50);
   x.fillStyle = ATR; x.fillText(stopka, m, H - 90);
   x.textAlign = 'right'; x.fillStyle = ROZ; x.font = `800 44px ${EC}`; x.fillText('#wyzwaniednia', W_ - m, H - 90); x.textAlign = 'left';
-  return new Promise(r => c.toBlob(r, 'image/png'));
+  return new Promise(r => c.toBlob(b => { r(b); c.width = c.height = 0; }, 'image/png'));
 }
-// karta powstaje po await (fonty, toBlob), więc arkusz udostępniania otwiera drugie dotknięcie („Wyślij kartę”)
-Aplikacje.przyciskWysylki($('udostepnij'), async () => ({
-  blob: await karta(biezace), nazwa: 'wyzwanie-' + biezace.data + '.png',
-  meta: { tytul: 'Wyzwanie dnia', tekst: biezace.zdania[0], punkty: false }, // punkty za wyzwanie liczy licznik wykonań
-}), {
-  wyslij: 'Wyślij gotową kartę',
-  wynik: (w) => { if (w === 'pobrano') toast('Pobrano kartę PNG'); },
-  blad: () => toast('Nie udało się zrobić karty. Spróbuj jeszcze raz.'),
+// Karta powstaje po await (fonty, toBlob), a pozycja w menu nie może czekać (Safari otwiera arkusz udostępniania
+// tylko w tym samym dotknięciu). Dlatego karta robi się z góry po każdej zmianie zadania i serii, a dotknięcie
+// „Wyślij kartę wyzwania” wysyła gotowy plik synchronicznie.
+let gotowaKarta = null, kartaTrwa = null, kartaTimer = null;
+const kluczKarty = () => biezace.seed + '|' + biezace.data + '|' + W.seria();
+function zrobKarte(){
+  const k = kluczKarty();
+  if (gotowaKarta && gotowaKarta.k === k) return Promise.resolve(gotowaKarta);
+  if (kartaTrwa && kartaTrwa.k === k) return kartaTrwa.p;
+  const w = biezace;
+  const p = karta(w).then(blob => {
+    if (!blob) throw new Error('pusta karta');
+    const g = {k, blob, nazwa: 'wyzwanie-' + w.data + '.png', tekst: w.zdania[0]};
+    if (kluczKarty() === k) gotowaKarta = g;
+    return g;
+  }).finally(() => { if (kartaTrwa && kartaTrwa.k === k) kartaTrwa = null; });
+  kartaTrwa = {k, p};
+  return p;
+}
+function przygotujKarte(){
+  clearTimeout(kartaTimer);
+  kartaTimer = setTimeout(() => { zrobKarte().catch(() => {}); }, 120);
+}
+function wyslijKarte(g){
+  // punkty za wyzwanie liczy licznik wykonań, nie plik
+  Aplikacje.wyslijPlik(g.blob, g.nazwa, {tytul: 'Wyzwanie dnia', tekst: g.tekst, punkty: false})
+    .then(w => { const t = Aplikacje.komunikat(w, 'kartę PNG'); if (t) toast(t); });
+}
+$('udostepnij').addEventListener('click', () => {
+  if (gotowaKarta && gotowaKarta.k === kluczKarty()) return wyslijKarte(gotowaKarta); // synchronicznie w dotknięciu
+  const zArkuszem = Aplikacje.mozeWyslac();
+  if (zArkuszem) toast('Przygotowuję kartę. Dotknij jeszcze raz za chwilę.');
+  zrobKarte().then(g => { if (!zArkuszem) wyslijKarte(g); })
+    .catch(() => toast('Nie udało się zrobić karty. Spróbuj jeszcze raz.'));
 });
 
 rysujZadanie(); rysujSerie();
 // link z aplikacje.js: własny podpis
-document.addEventListener('DOMContentLoaded', () => { const a = document.querySelector('#doProcreate a'); if (a) a.textContent = 'Otwórz Procreate i rysuj'; });
+document.addEventListener('DOMContentLoaded', () => { const a = document.querySelector('#doProcreate a'); if (a){ a.className = 'btn cichy'; a.textContent = 'Otwórz Procreate i rysuj'; } });
 // o północy nowe wyzwanie, gdy strona jest otwarta (np. na iPadzie w tle)
 document.addEventListener('visibilitychange', () => { if (!document.hidden && biezace.dzienne && biezace.data !== W.klucz()){ biezace = W.dzis(); rysujZadanie(); rysujSerie(); } });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

@@ -21,10 +21,19 @@
 .model-dane{display:grid;gap:var(--o-4);grid-template-columns:1fr}
 @media (min-width:700px){.model-dane{grid-template-columns:1fr 1fr}}
 
-.wyc{display:grid;gap:var(--o-5)}
-@media (min-width:1000px){.wyc{grid-template-columns:minmax(0,1fr) 360px;align-items:start}.wyniki{position:sticky;top:var(--o-4)}}
+.model-gora .przyciski{margin:0}
+/* wynik: poziomo kolumna przyklejona pod paskiem; pionowo skrót w pasie pod paskiem, pełna karta na końcu */
+@media (min-width:900px){.wyc>.wyniki{position:sticky;top:calc(var(--pod-paskiem) + var(--o-3))}}
+.skrot{position:sticky;top:var(--pod-paskiem);z-index:30;display:flex;align-items:center;gap:var(--o-2) var(--o-5);min-height:64px;margin:0 0 var(--o-4);
+  background:var(--papier);border-bottom:var(--linia) solid var(--roz-linia);font-variant-numeric:tabular-nums}
+.skrot .nazwa{display:flex;align-items:center;gap:var(--o-2);flex:1 1 0;min-width:0}
+.skrot .nazwa b{font:700 var(--t-l)/1.1 var(--waski);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skrot .liczba-s{display:flex;align-items:baseline;gap:var(--o-2);white-space:nowrap;color:var(--atrament-2);font-size:var(--t-xs)}
+.skrot .liczba-s b{font:800 var(--t-xl)/1 var(--szeryf);color:var(--atrament)}
+@media (min-width:900px){.skrot{display:none}}
+.skrot+.card{border-top:0}
 .sekcja-k h3{display:flex;justify-content:space-between;align-items:baseline;gap:var(--o-3);margin:0 0 var(--o-3);font-size:var(--t-l)}
-.sekcja-k h3 span{font:500 var(--t-m)/1 var(--bezszeryf);font-variant-numeric:tabular-nums;color:var(--atrament)}
+.sekcja-k h3 span{font:600 var(--t-m)/1 var(--bezszeryf);font-variant-numeric:tabular-nums;color:var(--atrament)}
 .sekcja-k+.sekcja-k{margin-top:var(--o-4)}
 
 /* wiersze */
@@ -32,15 +41,13 @@
 .w{display:grid;gap:var(--o-2);align-items:center}
 .w input{min-height:44px;padding:8px 12px}
 .w .kw{text-align:right;font-variant-numeric:tabular-nums;font-size:var(--t-s);white-space:nowrap}
-.w .x{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--atrament-2);font-size:22px;line-height:1;cursor:pointer}
-.w .x:hover{background:var(--tiul);color:var(--fuksja)}
 .nag{font-size:var(--t-xs);color:var(--atrament-2);line-height:1.2;min-height:0}
 .nag span:nth-last-child(2){text-align:right}
-.mat{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,.9fr) 84px 40px}
-.dod{grid-template-columns:minmax(0,1.7fr) minmax(0,.7fr) minmax(0,.7fr) minmax(0,.9fr) 84px 40px}
-.rob{grid-template-columns:minmax(0,2.6fr) minmax(0,.9fr) 84px 40px}
+.mat{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,.9fr) 84px 44px}
+.dod{grid-template-columns:minmax(0,1.7fr) minmax(0,.7fr) minmax(0,.7fr) minmax(0,.9fr) 84px 44px}
+.rob{grid-template-columns:minmax(0,2.6fr) minmax(0,.9fr) 84px 44px}
 @media (max-width:620px){
-  .mat,.dod{grid-template-columns:1fr 1fr 40px}.mat>:first-child,.dod>:first-child{grid-column:1/3}
+  .mat,.dod{grid-template-columns:1fr 1fr 44px}.mat>:first-child,.dod>:first-child{grid-column:1/3}
   .w .kw{grid-column:auto}.nag{display:none}
 }
 .liczba{text-align:right;font-variant-numeric:tabular-nums}
@@ -50,41 +57,33 @@
 .zjedn i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--atrament-2);font-size:var(--t-s);pointer-events:none}
 .seg-pole{display:grid;gap:6px}
 .seg-pole.szeroki{grid-column:span 2}.seg-pole .seg{justify-self:start;flex-wrap:nowrap}
-.seg-pole>span{font:500 var(--t-s)/1.2 var(--bezszeryf)}
+.seg-pole>span{font:600 var(--t-s)/1.2 var(--bezszeryf)}
 .blad-pola{color:var(--blad);font-size:var(--t-xs);margin:4px 0 0}
 .blad-pola:empty{display:none}
 .wiersz-dodaj{display:flex;gap:var(--o-2);flex-wrap:wrap;margin-top:var(--o-3)}
 
 /* wyniki */
-.wyniki{display:grid;gap:var(--o-4)}
-.wyniki .card{padding:var(--o-5)}
-.koszt .eyebrow{margin:0}
-.koszt .wynik{margin:2px 0 var(--o-3)}
-.lista{display:grid;grid-template-columns:1fr auto;gap:6px var(--o-3);margin:0;font-size:var(--t-s)}
+.wyniki{display:grid;gap:var(--o-3)}
+.etyk{margin:0;font:600 var(--t-s)/1.3 var(--bezszeryf);color:var(--atrament-2)}
+.koszt .wynik{margin:var(--o-2) 0 var(--o-3)}
+.lista{display:grid;grid-template-columns:1fr auto;gap:4px var(--o-3);margin:0;font-size:var(--t-s)}
 .lista dt{color:var(--atrament-2)}
 .lista dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-.lista .mocno{color:var(--atrament);font-weight:500}
+.lista .mocno{color:var(--atrament);font-weight:700}
 .lista .linia{grid-column:1/-1;height:1px;background:var(--nitka);margin:4px 0}
-.pasek{display:flex;height:14px;border-radius:var(--r-pill);overflow:hidden;background:var(--nitka);margin:var(--o-3) 0 var(--o-2)}
-.pasek i{display:block;height:100%;min-width:0;transition:width var(--ruch) var(--krzywa)}
+/* skład kosztu: płaski pasek w cienkiej ramce, kwadratowa legenda */
+.sklad{display:flex;height:14px;overflow:hidden;border:1px solid var(--nitka-mocna);margin:var(--o-3) 0 var(--o-2)}
+.sklad i{display:block;height:100%;min-width:0;transition:width var(--ruch) var(--krzywa)}
 .legenda{display:flex;flex-wrap:wrap;gap:4px var(--o-3);font-size:var(--t-xs);color:var(--atrament-2);margin:0;padding:0;list-style:none}
 .legenda li{display:flex;align-items:center;gap:6px}
-.legenda b{width:10px;height:10px;border-radius:3px;display:inline-block}
-.c1{background:var(--fuksja)}.c2{background:var(--satyna-jasna)}.c3{background:var(--atrament-2)}.c4{background:var(--nitka-mocna)}.c5{background:var(--atrament)}
-.ceny{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-3)}
-.ceny>div{border:1px solid var(--nitka);border-radius:var(--r-m);padding:var(--o-3) var(--o-4);background:var(--biel)}
-.ceny .eyebrow{margin:0 0 4px}
-.ceny .duza{font:400 var(--t-xl)/1.1 var(--szeryf);font-variant-numeric:lining-nums;margin:0}
+.legenda b{width:12px;height:12px;display:inline-block;border:1px solid var(--nitka-mocna)}
+.c1{background:var(--fuksja)}.c2{background:var(--tiul)}.c3{background:var(--atrament-2)}.c4{background:var(--nitka-mocna)}.c5{background:var(--atrament)}
+.ceny{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--o-4);margin-top:var(--o-2)}
+.ceny>div{border-top:var(--linia) solid var(--atrament);padding:var(--o-2) 0 var(--o-3);min-width:0}
+.ceny .duza{font:800 var(--t-2xl)/1 var(--szeryf);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.005em;margin:var(--o-1) 0 0;white-space:nowrap}
 .ceny small{display:block;color:var(--atrament-2);font-size:var(--t-xs);margin-top:4px;line-height:1.35}
+@media (min-width:600px) and (max-width:899px){.ceny{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .zly{color:var(--blad)}
-.dolny{position:sticky;bottom:0;z-index:5;margin:var(--o-5) calc(-1 * var(--o-4)) 0;padding:var(--o-3) var(--o-4) calc(var(--o-3) + env(safe-area-inset-bottom));
-  background:color-mix(in srgb,var(--papier) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--nitka);
-  display:flex;gap:var(--o-5);justify-content:space-between;align-items:baseline;font-variant-numeric:tabular-nums}
-@media (min-width:700px){.dolny{margin-left:-40px;margin-right:-40px;padding-left:40px;padding-right:40px}}
-@media (min-width:1000px){.dolny{display:none}}
-.dolny div{display:grid;gap:0}
-.dolny span{font-size:var(--t-xs);color:var(--atrament-2)}
-.dolny b{font:400 var(--t-l)/1.2 var(--szeryf)}
 .plik-ukryty{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 
 #arkusz{display:none}
@@ -93,9 +92,9 @@
   body{background:#fff!important;background-image:none!important;padding:0}
   body>.wrap,body>.toast{display:none!important}
   #arkusz{display:block;color:var(--atrament);font:400 10pt/1.4 var(--bezszeryf)}
-  #arkusz h1{font:400 24pt/1.05 var(--szeryf);margin:0 0 1mm;color:var(--atrament)}
+  #arkusz h1{font:800 24pt/1.05 var(--szeryf);margin:0 0 1mm;color:var(--atrament)}
   #arkusz .meta{color:var(--atrament-2);margin:0 0 5mm}
-  #arkusz h2{display:block;font:italic 400 12.5pt/1.1 var(--szeryf);margin:5mm 0 1.5mm;color:var(--atrament)}
+  #arkusz h2{display:block;font:700 12.5pt/1.1 var(--waski);margin:5mm 0 1.5mm;color:var(--atrament)}
   #arkusz h2::after{display:none}
   #arkusz table{font-size:9.5pt;break-inside:avoid}
   #arkusz th,#arkusz td{padding:1.2mm 1.5mm;border-bottom:.3mm solid var(--nitka);color:var(--atrament)}
@@ -103,9 +102,9 @@
   #arkusz .l{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   #arkusz tr.suma td{font-weight:600;border-top:.4mm solid var(--atrament-2)}
   #arkusz .podsum{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-top:3mm}
-  #arkusz .podsum div{border:.3mm solid var(--nitka);border-radius:2mm;padding:2.5mm 3mm}
+  #arkusz .podsum div{border:.3mm solid var(--nitka);padding:2.5mm 3mm}
   #arkusz .podsum span{display:block;color:var(--atrament-2);font-size:8.5pt}
-  #arkusz .podsum b{font:400 14pt/1.2 var(--szeryf)}
+  #arkusz .podsum b{font:800 14pt/1.2 var(--szeryf)}
   #arkusz .stopka{margin-top:6mm;color:var(--atrament-2);font-size:8.5pt}
 }
 </style>
@@ -115,16 +114,34 @@
 <header class="pasek">
   <a class="wroc" href="./">Pracownia</a>
   <h1>Wycena modelu</h1>
+  <p class="pasek-stan" id="pasekStan"></p>
+  <div class="pasek-akcje">
+    <button class="btn alt mala" type="button" id="drukuj">Drukuj</button>
+    <details class="menu">
+      <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
+      <div class="menu-lista">
+        <button type="button" data-wyslij id="csv1">Wyślij CSV</button>
+        <button type="button" data-wyslij id="csvAll">Wyślij CSV wszystkich modeli</button>
+        <p>CSV otworzysz w Numbers albo Excelu. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+      </div>
+    </details>
+  </div>
 </header>
-<p class="wstep" data-wstep="wycena">Policz, ile kosztuje uszycie jednej sztuki i za ile ją sprzedać. Wpisz tkaniny, dodatki i godziny pracy, a dostaniesz cenę netto, brutto, hurtową i detaliczną.</p>
+<p class="wstep" data-wstep="wycena">Policz koszt uszycia jednej sztuki i cenę sprzedaży: wpisz tkaniny, dodatki i godziny pracy.</p>
+<div class="skrot" id="skrot">
+  <span class="nazwa"><b id="d-nazwa"></b><button class="btn cichy mala" type="button" id="zmienModel">Zmień model</button></span>
+  <span class="liczba-s">Koszt <b id="d-k"></b></span>
+  <span class="liczba-s">Brutto <b id="d-b"></b></span>
+</div>
 
 <section class="card model" aria-label="Model">
   <div class="model-gora">
     <label class="pole"><span>Model</span><select id="wybor"></select></label>
-    <div class="przyciski" style="margin:0">
-      <button class="btn alt mala" id="nowy">Nowy model</button>
-      <button class="btn cichy mala" id="duplikuj">Duplikuj</button>
-      <button class="btn cichy mala" id="usun">Usuń</button>
+    <div class="przyciski">
+      <button class="btn alt mala ukryj" type="button" id="przyklad">Wstaw przykład</button>
+      <button class="btn alt mala" type="button" id="nowy">Nowy model</button>
+      <button class="btn cichy mala" type="button" id="duplikuj">Duplikuj</button>
+      <button class="btn cichy mala" type="button" id="usun">Usuń</button>
     </div>
   </div>
   <div class="model-dane">
@@ -133,7 +150,7 @@
   </div>
 </section>
 
-<div class="wyc">
+<div class="uklad prawy wyc">
 <div>
   <section class="card sekcja-k">
     <h3>Tkaniny <span id="s-mat"></span></h3>
@@ -185,35 +202,23 @@
 
 <aside class="wyniki" aria-live="polite">
   <div class="card koszt">
-    <p class="eyebrow">Koszt wytworzenia sztuki</p>
+    <p class="etyk">Koszt wytworzenia sztuki</p>
     <p class="wynik" id="r-k">0 zł</p>
     <dl class="lista" id="r-lista"></dl>
-    <div class="pasek" id="r-pasek" aria-hidden="true"></div>
+    <div class="sklad" id="r-pasek" aria-hidden="true"></div>
     <ul class="legenda"><li><b class="c1"></b>tkaniny</li><li><b class="c2"></b>dodatki</li><li><b class="c3"></b>robocizna</li><li><b class="c4"></b>koszty pośrednie</li><li><b class="c5"></b>zysk</li></ul>
   </div>
   <div class="ceny">
-    <div><p class="eyebrow">Cena netto</p><p class="duza" id="r-netto"></p><small id="r-netto-op"></small></div>
-    <div><p class="eyebrow">Cena brutto</p><p class="duza" id="r-brutto"></p><small id="r-brutto-op"></small></div>
-    <div><p class="eyebrow">Hurt, dla sklepu</p><p class="duza" id="r-hurt"></p><small id="r-hurt-op"></small></div>
-    <div><p class="eyebrow">Detal, cena w sklepie</p><p class="duza" id="r-det"></p><small id="r-det-op"></small></div>
+    <div><p class="etyk">Cena netto</p><p class="duza" id="r-netto"></p><small id="r-netto-op"></small></div>
+    <div><p class="etyk">Cena brutto</p><p class="duza" id="r-brutto"></p><small id="r-brutto-op"></small></div>
+    <div><p class="etyk">Hurt, dla sklepu</p><p class="duza" id="r-hurt"></p><small id="r-hurt-op"></small></div>
+    <div><p class="etyk">Detal, cena w sklepie</p><p class="duza" id="r-det"></p><small id="r-det-op"></small></div>
   </div>
   <p class="male" id="r-rada"></p>
 </aside>
 </div>
 
-<div class="przyciski">
-  <button class="btn" id="drukuj">Drukuj wycenę</button>
-  <button class="btn alt" id="csv1">Pobierz CSV</button>
-  <button class="btn alt" id="csvAll">Pobierz CSV wszystkich modeli</button>
-  <button class="btn cichy" id="przyklad">Wstaw przykład</button>
-</div>
-<p class="male">Wyceny zapisują się same na tym iPadzie. CSV otworzysz w Numbers albo Excelu.</p>
-
-<div class="dolny" id="dolny" aria-hidden="true">
-  <div><span>Koszt</span><b id="d-k"></b></div>
-  <div><span>Netto</span><b id="d-n"></b></div>
-  <div><span>Brutto</span><b id="d-b"></b></div>
-</div>
+<p class="male">Wyceny zapisują się same na tym iPadzie. Drukuj i CSV są w pasku u góry.</p>
 
 <footer><span>Pracownia</span><span>Kwoty w złotych, zaokrąglone do grosza</span></footer>
 </div>
@@ -296,16 +301,16 @@ function zapiszPozniej() { clearTimeout(timer); timer = setTimeout(zapisz, 400);
 
 /* ---------- widok ---------- */
 var SEK = {
-  materialy: {el: 'mat', kl: 'mat', pola: [['n', 'text', 'Tkanina'], ['cena', 'dec', 'Cena za mb, zł'], ['zuz', 'dec', 'Zużycie, m']], koszt: function (r) { return num(r.cena) * num(r.zuz); }},
-  dodatki: {el: 'dod', kl: 'dod', pola: [['n', 'text', 'Dodatek'], ['il', 'dec', 'Ilość'], ['j', 'text', 'Jednostka'], ['cena', 'dec', 'Cena za jednostkę, zł']], koszt: function (r) { return num(r.il) * num(r.cena); }},
-  robocizna: {el: 'rob', kl: 'rob', pola: [['n', 'text', 'Etap pracy'], ['h', 'dec', 'Godziny']], koszt: function (r) { return num(r.h) * num(m.stawka); }}
+  materialy: {el: 'mat', kl: 'mat', usun: 'Usuń tkaninę', pola: [['n', 'text', 'Tkanina'], ['cena', 'dec', 'Cena za mb, zł'], ['zuz', 'dec', 'Zużycie, m']], koszt: function (r) { return num(r.cena) * num(r.zuz); }},
+  dodatki: {el: 'dod', kl: 'dod', usun: 'Usuń dodatek', pola: [['n', 'text', 'Dodatek'], ['il', 'dec', 'Ilość'], ['j', 'text', 'Jednostka'], ['cena', 'dec', 'Cena za jednostkę, zł']], koszt: function (r) { return num(r.il) * num(r.cena); }},
+  robocizna: {el: 'rob', kl: 'rob', usun: 'Usuń etap', pola: [['n', 'text', 'Etap pracy'], ['h', 'dec', 'Godziny']], koszt: function (r) { return num(r.h) * num(m.stawka); }}
 };
 function rysujWiersze(sek) {
   var d = SEK[sek];
   $(d.el).innerHTML = m[sek].map(function (r, i) {
     return '<div class="w ' + d.kl + '">' + d.pola.map(function (p) {
       return '<input type="text"' + (p[1] === 'dec' ? ' inputmode="decimal" class="liczba"' : '') + ' data-s="' + sek + '" data-i="' + i + '" data-f="' + p[0] + '" value="' + esc(r[p[0]]) + '" aria-label="' + p[2] + '" placeholder="' + (p[1] === 'dec' ? '0' : '') + '" autocomplete="off">';
-    }).join('') + '<span class="kw" data-kw="' + sek + i + '"></span><button class="x" data-usun="' + sek + '" data-i="' + i + '" aria-label="Usuń wiersz">×</button></div>';
+    }).join('') + '<span class="kw" data-kw="' + sek + i + '"></span><button class="btn alt kwadrat" type="button" data-usun="' + sek + '" data-i="' + i + '" aria-label="' + d.usun + '"></button></div>';
   }).join('');
 }
 function wypelnij() {
@@ -346,7 +351,11 @@ function przelicz() {
   $('r-rada').textContent = !ok ? '' : w.K === 0 ? 'Wpisz ceny tkanin, dodatków i godziny pracy.'
     : w.mnEf < 2 ? 'Cena hurtowa to ' + pl(w.mnEf, 2) + '× kosztu. W modzie hurt to zwykle 2–2,5× kosztu wytworzenia. Sprzedając samodzielnie, nie schodź poniżej ceny detalicznej, żeby nie podcinać sklepów.'
     : 'Sprzedając samodzielnie, trzymaj się ceny detalicznej, żeby nie podcinać sklepów.';
-  $('d-k').textContent = zl(w.K); $('d-n').textContent = ok ? zl(w.netto) : '–'; $('d-b').textContent = ok ? zl(w.brutto) : '–';
+  // skrót wyniku: w pasku (poziomo) i w pasie pod paskiem (pionowo)
+  $('d-nazwa').textContent = m.nazwa; $('d-k').textContent = zl(w.K); $('d-b').textContent = ok ? zl(w.brutto) : '–';
+  Arkusz.stan(m.nazwa + ': ' + zl(w.K) + ' koszt, ' + (ok ? zl(w.brutto) : '–') + ' brutto');
+  // pusty model od razu proponuje przykład
+  $('przyklad').classList.toggle('ukryj', w.K !== 0);
   return w;
 }
 
@@ -390,12 +399,13 @@ $('duplikuj').addEventListener('click', function () {
   zapisz(); var k = JSON.parse(JSON.stringify(m)); k.id = noweId(); k.nazwa = m.nazwa + ' (kopia)';
   st.modele.push(k); st.aktywny = k.id; m = k; zapisz(); wypelnij(); toast('Zduplikowano model');
 });
-$('usun').addEventListener('click', function () {
-  if (!confirm('Usunąć wycenę „' + m.nazwa + '”?')) return;
+$('usun').addEventListener('click', async function () {
+  if (!await Arkusz.potwierdz(this, {pytanie: 'Usunąć wycenę „' + m.nazwa + '”?', tak: 'Usuń wycenę'})) return;
   st.modele = st.modele.filter(function (x) { return x.id !== m.id; });
   if (!st.modele.length) st.modele.push(nowyModel('Mój pierwszy model'));
   st.aktywny = st.modele[0].id; m = st.modele[0]; zapisz(); wypelnij(); toast('Usunięto wycenę');
 });
+$('zmienModel').addEventListener('click', function () { scrollTo({top: 0, behavior: 'smooth'}); $('wybor').focus({preventScroll: true}); });
 $('przyklad').addEventListener('click', function () {
   zapisz(); m = Object.assign(nowyModel(), przyklad()); st.modele.push(m); st.aktywny = m.id; zapisz(); wypelnij();
   toast('Dodano przykład jako nowy model'); scrollTo({top: 0, behavior: 'smooth'});
@@ -437,7 +447,8 @@ $('zForm').addEventListener('click', function () {
 
 /* ---------- CSV ---------- */
 function pobierz(blob, nazwa) {
-  if (window.Aplikacje) { Aplikacje.wyslijPlik(blob, nazwa, {opis: 'Wycena'}); return; } // Teczka i punkty
+  // wyslijPlik w tym samym dotknięciu (plik gotowy synchronicznie): arkusz udostępniania, Teczka i punkty
+  if (window.Aplikacje) { Aplikacje.wyslijPlik(blob, nazwa, {opis: 'Wycena'}).then(function (w) { var t = Aplikacje.komunikat(w, 'CSV'); if (t) toast(t); }); return; }
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nazwa;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
 }
@@ -453,12 +464,12 @@ $('csv1').addEventListener('click', function () {
   r.push(['Koszty pośrednie', kc(num(m.ks)), '%', '', kc(w.KS)], [], ['Koszt wytworzenia', '', '', '', kc(w.K)],
     ['Cena netto', '', '', '', kc(w.netto)], ['VAT', m.vat === '23' ? '23' : 'zw.', '%', '', kc(w.vat)], ['Cena brutto', '', '', '', kc(w.brutto)],
     ['Zysk na sztuce', '', '', '', kc(w.zysk)], ['Cena detaliczna brutto (mnożnik ' + pl(num(m.mnDet), 2) + ')', '', '', '', kc(w.detBrutto)]);
-  pobierz(new Blob([csv(r)], {type: 'text/csv;charset=utf-8'}), 'wycena-' + bezPolskich(m.nazwa) + '.csv'); toast('Pobrano CSV');
+  pobierz(new Blob([csv(r)], {type: 'text/csv;charset=utf-8'}), 'wycena-' + bezPolskich(m.nazwa) + '.csv');
 });
 $('csvAll').addEventListener('click', function () {
   zapisz(); var r = [['Model', 'Tkaniny', 'Dodatki', 'Godziny', 'Robocizna', 'Koszty pośrednie', 'Koszt wytworzenia', 'Cena netto', 'VAT', 'Cena brutto', 'Zysk', 'Detal brutto']];
   st.modele.forEach(function (x) { var w = licz(x); r.push([x.nazwa, kc(w.M), kc(w.D), kc(w.H), kc(w.R), kc(w.KS), kc(w.K), kc(w.netto), kc(w.vat), kc(w.brutto), kc(w.zysk), kc(w.detBrutto)]); });
-  pobierz(new Blob([csv(r)], {type: 'text/csv;charset=utf-8'}), 'wyceny-' + new Date().toISOString().slice(0, 10) + '.csv'); toast('Pobrano CSV wszystkich modeli');
+  pobierz(new Blob([csv(r)], {type: 'text/csv;charset=utf-8'}), 'wyceny-' + new Date().toISOString().slice(0, 10) + '.csv');
 });
 
 /* ---------- druk ---------- */
@@ -485,6 +496,16 @@ addEventListener('pagehide', dogrywka);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') dogrywka(); });
 addEventListener('storage', function (e) { if (e.key === KEY && !timer) { st = czytaj(); m = st.modele.filter(function (x) { return x.id === st.aktywny; })[0] || st.modele[0]; wypelnij(); } });
 
+/* #otworz=<id>: otwiera zapisaną wycenę (link ze startu i z innych narzędzi) */
+function otworzZAdresu() {
+  var mm = /^#otworz=([\w-]{1,40})$/.exec(location.hash); if (!mm) return;
+  var x = st.modele.filter(function (y) { return y.id === mm[1]; })[0];
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (!x || x === m) return;
+  zapisz(); st.aktywny = x.id; m = x; zapisz(); wypelnij();
+}
+otworzZAdresu();
+addEventListener('hashchange', otworzZAdresu);
 wypelnij();
 window.Wycena = {licz: licz, przyklad: przyklad}; // do testów i dla innych narzędzi
 })();

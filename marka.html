@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Metki i hangtagi</title>
-<meta name="description" content="Wpisz nazwę marki, wybierz kolory i krój pisma, pobierz metkę i hangtag w PNG do druku.">
+<title>Metki</title>
+<meta name="description" content="Wpisz nazwę marki, wybierz kolory i krój pisma, wyślij metkę i hangtag w PNG do druku.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
@@ -15,27 +15,50 @@
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <style>
-.podglady{display:grid;gap:18px;grid-template-columns:1fr}
-@media (min-width:640px){.podglady{grid-template-columns:1.4fr 1fr 1fr}}
-.podglady figure{margin:0;display:grid;gap:8px;justify-items:center}
-.podglady canvas{width:100%;height:auto;border-radius:4px;box-shadow:var(--cien-2);background:#fff}
-.podglady figcaption{font-size:13px;color:var(--muted);text-align:center}
-.kolory{display:flex;gap:16px;flex-wrap:wrap}
-.kolory label{display:flex;align-items:center;gap:10px;font-weight:500;min-height:48px}
+/* plansza: trzy podglądy na jednej białej kartce, wspólna linia dolna; podpisy zawsze w dwóch wierszach */
+.plansza{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:20px;align-items:end;padding:20px;margin:0 auto}
+.plansza figure{margin:0;display:grid;gap:8px;min-width:0}
+.plansza canvas{display:block;width:100%;height:auto;background:#fff;border:1px solid #141414}
+.plansza figcaption{font:400 var(--t-xs)/1.3 var(--bezszeryf);color:#5B5B5B}
+.plansza figcaption b{display:block;font-weight:700;color:#141414}
+@media (max-width:899px){.plansza{max-width:560px}}
+.panel-metki h3{margin:var(--o-4) 0 var(--o-2)}
+.panel-metki>.male{margin-top:var(--o-5)}
+.kolory{display:flex;gap:var(--o-4);flex-wrap:wrap}
+.kolory label{display:flex;align-items:center;gap:var(--o-2);font-weight:600;min-height:48px}
+.z-kolekcji .probki{display:flex;flex-wrap:wrap;gap:var(--o-2);margin-top:var(--o-2)}
+.z-kolekcji .seg{margin-top:var(--o-2)}
+/* pionowo: pola w dwóch kolumnach pod planszą */
+@media (min-width:600px) and (max-width:899px){
+  .panel-metki{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--o-5);align-items:start}
+  .panel-metki>.pola{grid-column:1/-1;grid-template-columns:1fr 1fr!important}
+  .panel-metki>.male{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="pasek">
   <a class="wroc" href="./">Pracownia</a>
-  <h1>Metki i hangtagi</h1>
+  <h1>Metki</h1>
+  <div class="pasek-akcje">
+    <button class="btn mala" type="button" data-wyslij data-pobierz="metka">Wyślij metkę PNG</button>
+    <details class="menu">
+      <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
+      <div class="menu-lista">
+        <button type="button" data-wyslij data-pobierz="przod">Wyślij przód hangtagu</button>
+        <button type="button" data-wyslij data-pobierz="tyl">Wyślij tył hangtagu</button>
+        <p>PNG w 300 dpi. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+      </div>
+    </details>
+  </div>
 </header>
-<p class="wstep" data-wstep="marka">Wpisz nazwę marki, wybierz dwa kolory i krój pisma. Pliki PNG są liczone na 300 dpi: metka 5 × 2 cm, hangtag 5 × 9 cm. Przy druku albo w drukarni podaj właśnie ten wymiar.</p>
+<p class="wstep" data-wstep="marka">Wpisz nazwę marki, wybierz kolory i krój pisma. PNG ma 300 dpi: metka 5 × 2 cm, hangtag 5 × 9 cm.</p>
 <div class="uklad">
-  <div class="card">
+  <div class="card panel-metki">
     <div class="pola" style="grid-template-columns:1fr">
       <label class="pole"><span>Nazwa marki</span><input type="text" id="nazwa" value="NAZWA MARKI" maxlength="28"></label>
-      <label class="pole"><span>Hasło (opcjonalnie)</span><input type="text" id="haslo" value="atelier · handmade" maxlength="40"></label>
+      <label class="pole"><span>Hasło (opcjonalnie)</span><input type="text" id="haslo" value="atelier, handmade" maxlength="40"></label>
       <label class="pole"><span>Krój pisma</span><select id="kroj">
         <option value="didot">Elegancki szeryfowy (Didot)</option>
         <option value="bask">Klasyczny szeryfowy (Baskerville)</option>
@@ -44,28 +67,43 @@
         <option value="pisany">Pisany odręcznie</option>
       </select></label>
     </div>
-    <h3>Kolory</h3>
-    <div class="kolory">
-      <label><input type="color" id="k1" value="#f7d6e0"> Tło</label>
-      <label><input type="color" id="k2" value="#4a1530"> Napis</label>
+    <div>
+      <h3>Kolory</h3>
+      <div class="kolory">
+        <label><input type="color" id="k1" value="#f7d6e0"> Tło</label>
+        <label><input type="color" id="k2" value="#4a1530"> Napis</label>
+      </div>
+      <div class="z-kolekcji" id="zKolekcji" hidden>
+        <h3 id="zKolekcjiTytul">Z palety kolekcji</h3>
+        <div class="seg" role="group" aria-label="Kolor z palety ustawia" id="cel">
+          <button type="button" data-cel="k1" aria-pressed="true">Tło</button><button type="button" data-cel="k2" aria-pressed="false">Napis</button>
+        </div>
+        <div class="probki" id="probki"></div>
+      </div>
     </div>
-    <h3>Odstęp liter</h3>
-    <input type="range" id="odstep" min="0" max="40" value="18" aria-label="Odstęp liter">
-    <div class="przyciski">
-      <button class="btn" data-pobierz="metka">Pobierz metkę</button>
-      <button class="btn alt" data-pobierz="przod">Pobierz przód hangtagu</button>
-      <button class="btn alt" data-pobierz="tyl">Pobierz tył hangtagu</button>
+    <div>
+      <h3 id="h-odstep">Odstęp liter</h3>
+      <div class="suwak-krok">
+        <button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Mniejszy odstęp"></button>
+        <input type="range" id="odstep" min="0" max="40" step="1" value="18" aria-labelledby="h-odstep">
+        <button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Większy odstęp"></button>
+      </div>
     </div>
-    <p class="male">Metka ma po 0,5 cm zapasu z każdej strony na podwinięcie (linie przerywane). Na tył hangtagu wpiszesz ręcznie rozmiar, skład i cenę. Kroje pisma zależą od urządzenia; na iPadzie wszystkie z listy są dostępne.</p>
+    <p class="male">Metka ma po 0,5 cm zapasu z każdej strony na podwinięcie (linie przerywane). Na tył hangtagu wpiszesz ręcznie rozmiar, skład i cenę. W drukarni podaj wymiar z podpisu. Kroje pisma zależą od urządzenia; na iPadzie wszystkie z listy są dostępne.</p>
   </div>
-  <div class="podglady">
-    <figure><canvas id="metka" width="591" height="236"></canvas><figcaption>Metka wszywana 5 × 2 cm</figcaption></figure>
-    <figure><canvas id="przod" width="591" height="1063"></canvas><figcaption>Hangtag przód 5 × 9 cm</figcaption></figure>
-    <figure><canvas id="tyl" width="591" height="1063"></canvas><figcaption>Hangtag tył</figcaption></figure>
+  <div class="scena">
+    <div class="podglad">
+      <div class="plansza">
+        <figure><canvas id="metka" width="591" height="236" aria-label="Podgląd metki"></canvas><figcaption><b>Metka wszywana</b>5 × 2 cm</figcaption></figure>
+        <figure><canvas id="przod" width="591" height="1063" aria-label="Podgląd przodu hangtagu"></canvas><figcaption><b>Hangtag przód</b>5 × 9 cm</figcaption></figure>
+        <figure><canvas id="tyl" width="591" height="1063" aria-label="Podgląd tyłu hangtagu"></canvas><figcaption><b>Hangtag tył</b>5 × 9 cm</figcaption></figure>
+      </div>
+    </div>
   </div>
 </div>
 <footer><span>Metka 5 × 2 cm i hangtag 5 × 9 cm, pliki PNG w 300 dpi.</span></footer>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="aplikacje.js"></script>
 <script src="arkusz.js"></script>
 <script>
@@ -140,14 +178,60 @@ try {
   const z = JSON.parse(localStorage.getItem('pracownia-marka') || 'null');
   if (z){ $('nazwa').value = z.nazwa; $('haslo').value = z.haslo; $('kroj').value = z.kroj; $('k1').value = z.k1; $('k2').value = z.k2; $('odstep').value = z.od; }
 } catch (e) {}
+let tTimer;
+function toast(t){ if (!t) return; const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tTimer); tTimer = setTimeout(() => e.classList.remove('on'), 2200); }
 document.querySelectorAll('[data-pobierz]').forEach(b => b.onclick = () => {
   const id = b.dataset.pobierz, plik = {metka: 'metka-5x2cm', przod: 'hangtag-przod-5x9cm', tyl: 'hangtag-tyl-5x9cm'}[id];
   // toDataURL jest synchroniczne: plik gotowy w tym samym dotknięciu, więc arkusz udostępniania otworzy się na iPadzie
   const d = atob($(id).toDataURL('image/png').split(',')[1]), u8 = new Uint8Array(d.length);
   for (let i = 0; i < d.length; i++) u8[i] = d.charCodeAt(i);
   const bl = new Blob([u8], {type: 'image/png'});
-  if (window.Aplikacje) Aplikacje.wyslijPlik(bl, plik + '.png', {opis: $('nazwa').value || 'Metka'});
+  if (window.Aplikacje) Aplikacje.wyslijPlik(bl, plik + '.png', {opis: $('nazwa').value || 'Metka'}).then(w => toast(Aplikacje.komunikat(w, 'PNG')));
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = plik + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+});
+// kolory z palety bieżącej kolekcji (Plan kolekcji): baza otwierana bez wersji, tylko do odczytu; bez kolekcji wiersza nie ma
+function paletaKolekcji(){
+  return new Promise(res => {
+    if (!window.indexedDB) return res(null);
+    let r, koniec = false, biez = null;
+    const wynik = v => { if (!koniec){ koniec = true; res(v); } };
+    try { biez = JSON.parse(localStorage.getItem('pracownia-kolekcja-biezaca') || 'null'); } catch (e) {}
+    try { r = indexedDB.open('pracownia-kolekcja'); } catch (e) { return wynik(null); }
+    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };
+    r.onerror = ev => { if (ev && ev.preventDefault) ev.preventDefault(); wynik(null); };
+    r.onblocked = () => wynik(null);
+    r.onsuccess = () => {
+      const db = r.result; db.onversionchange = () => db.close();
+      if (!db.objectStoreNames.contains('kolekcje')){ db.close(); return wynik(null); }
+      try {
+        const q = db.transaction('kolekcje', 'readonly').objectStore('kolekcje').getAll();
+        q.onsuccess = () => {
+          db.close();
+          const lista = (Array.isArray(q.result) ? q.result : []).filter(k => k && Array.isArray(k.paleta));
+          const k = lista.find(x => x.id === biez) || lista.sort((a, b) => (+b.zmiana || 0) - (+a.zmiana || 0))[0];
+          wynik(k ? {nazwa: String(k.nazwa || ''), kolory: k.paleta.filter(h => /^#[0-9a-f]{6}$/i.test(h)).slice(0, 16)} : null);
+        };
+        q.onerror = () => { db.close(); wynik(null); };
+      } catch (e) { db.close(); wynik(null); }
+    };
+    setTimeout(() => wynik(null), 4000);
+  });
+}
+let celKoloru = 'k1';
+$('cel').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cel]'); if (!b) return;
+  celKoloru = b.dataset.cel; $('cel').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+paletaKolekcji().then(p => {
+  if (!p || !p.kolory.length) return;
+  $('zKolekcjiTytul').textContent = p.nazwa ? 'Z palety kolekcji „' + p.nazwa + '”' : 'Z palety kolekcji';
+  p.kolory.forEach(h => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'kolor'; b.style.background = h;
+    b.setAttribute('aria-label', h.toUpperCase());
+    b.onclick = () => { $(celKoloru).value = h.toLowerCase(); rysuj(); };
+    $('probki').appendChild(b);
+  });
+  $('zKolekcji').hidden = false;
 });
 function wypelnij(){ const r = $('odstep'); r.style.setProperty('--wypelnienie', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
 $('odstep').addEventListener('input', wypelnij);

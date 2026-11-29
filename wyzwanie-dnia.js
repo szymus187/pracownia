@@ -243,12 +243,12 @@
     el.innerHTML = '';
     const a = document.createElement('a');
     a.href = href; a.className = 'wyzwanie-karta';
-    a.style.cssText = 'display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;padding:16px 20px;border-radius:var(--r-m,14px);' +
-      'background:var(--biel,#fff);border:1px solid var(--nitka,#ECC9D6);color:inherit;text-decoration:none';
+    a.style.cssText = 'display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;padding:16px 20px;border-radius:0;' +
+      'background:var(--biel,#fff);border:1px solid var(--nitka,#FF2E93);color:inherit;text-decoration:none';
     const k = document.createElement('span');
-    k.style.cssText = `width:44px;height:44px;border-radius:50%;background:${w.czesci.kolor.hex};box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)`;
+    k.style.cssText = `width:44px;height:44px;border-radius:0;background:${w.czesci.kolor.hex};box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)`;
     const t = document.createElement('span');
-    const ey = document.createElement('span'); ey.style.cssText = 'display:block;font:500 13px/1.3 var(--bezszeryf,sans-serif);color:var(--atrament-2,#74495E)';
+    const ey = document.createElement('span'); ey.style.cssText = 'display:block;font:600 14px/1.3 var(--bezszeryf,sans-serif);color:var(--atrament-2,#5B5B5B)';
     ey.textContent = 'Wyzwanie dnia' + (z ? ', zrobione' : '') + (s ? ', seria: ' + s + ' ' + (s === 1 ? 'dzień' : 'dni') : '');
     const tx = document.createElement('span'); tx.style.cssText = 'display:block;font:400 17px/1.4 var(--bezszeryf,sans-serif);margin-top:2px';
     tx.textContent = w.zdania[0];
