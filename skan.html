@@ -115,7 +115,7 @@
         <h2>Pliki</h2>
         <p class="male">PNG z przezroczystym tłem. PSD z warstwami Szkic, Kolor (pusta, pod linią) i Papier (biała, ukryta). Wysyłasz je z paska u góry.</p>
         <p class="male stan-plikow" id="stan-plikow" aria-live="polite">Najpierw zrób zdjęcie kartki.</p>
-        <div class="uwaga"><b>W Procreate.</b> PSD: Galeria, Importuj. Warstwa Kolor leży pod linią, więc malujesz pod szkicem. PNG wstawisz do otwartej pracy: klucz (Czynności), Dodaj, Wstaw plik.</div>
+        <div class="uwaga"><b>W Procreate.</b> PSD otwórz przez Galeria, Importuj albo ikonę Procreate w oknie wysyłania, wtedy zostają warstwy. „Wstaw plik” na otwartym płótnie spłaszcza PSD. Warstwa Kolor leży pod linią, więc malujesz pod szkicem. PNG wstawisz do otwartej pracy: Czynności, Dodaj, Wstaw plik.</div>
       </div>
     </div>
 
@@ -532,7 +532,7 @@ async function przygotujPliki(btn) {
     c.width = c.height = 0;
     if (!surowy) throw new Error('PNG');
     const png = await zDpi(surowy, r.dpi);
-    const psd = PSD.zapisz({ width: r.W, height: r.H, warstwy: [
+    const psd = PSD.zapisz({ width: r.W, height: r.H, dpi: r.dpi, warstwy: [
       { nazwa: 'Papier', kolor: '#ffffff', ukryta: true },
       { nazwa: 'Kolor' },
       { nazwa: 'Szkic', imageData: id },

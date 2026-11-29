@@ -64,6 +64,7 @@
     <p class="pasek-stan" id="pasek-stan"></p>
     <div class="pasek-akcje" id="akcje" hidden>
       <button class="btn mala" id="pobierz" type="button" data-wyslij>Wyślij arkusz PNG</button>
+      <button class="btn alt mala" id="pobierzPsd" type="button" data-wyslij>Wyślij arkusz PSD</button>
     </div>
   </header>
   <p class="wstep" data-wstep="ilustracja" id="wstep">Dziesięć lekcji od proporcji sylwetki do gotowej ilustracji w Procreate. Każda ma ćwiczenie i arkusz PNG do rysowania.</p>
@@ -99,7 +100,7 @@
           <div class="seg" role="group" aria-label="Tło arkusza">
             <button type="button" aria-pressed="true" data-tlo="biale">Białe tło</button><button type="button" aria-pressed="false" data-tlo="przezroczyste">Przezroczyste</button>
           </div>
-          <p class="male" id="l-arkusz-opis">PNG A4, 2480 × 3508 px (300 dpi), z bladymi liniami pomocniczymi. Wyślesz go przyciskiem u góry. W Procreate wstaw go jako warstwę (Czynności, Dodaj, Wstaw plik) i rysuj na nowej warstwie nad nim.</p>
+          <p class="male" id="l-arkusz-opis">A4, 2480 × 3508 px, 300 dpi, z bladymi liniami pomocniczymi. PSD ma warstwy: otwórz je w Procreate przez Galeria, Importuj i rysuj na pustej warstwie „Rysunek”. PNG wstawisz jako jedną warstwę (Czynności, Dodaj, Wstaw plik) i rysuj na nowej warstwie nad nim.</p>
           <div class="przyciski" data-aplikacje="procreate"></div>
           <div class="przyciski ukryj" id="l-pliki" data-aplikacje="pliki"></div>
         </div>
@@ -121,6 +122,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="aplikacje.js"></script>
+<script src="png-dpi.js"></script>
+<script src="psd.js"></script>
 <script src="ilustracja-rysunki.js"></script>
 <script src="arkusz.js"></script>
 <script>
@@ -265,6 +268,16 @@ Aplikacje.przyciskWysylki($('pobierz'), async () => {
   wyslij: 'Wyślij gotowy PNG',
   wynik: (w) => { const t = Aplikacje.komunikat(w, 'arkusz PNG'); if (t) toast(t); },
   blad: () => toast('Nie udało się zrobić arkusza. Spróbuj jeszcze raz.'),
+});
+// PSD z warstwami: te same zasady, plik powstaje przed dotknięciem
+Aplikacje.przyciskWysylki($('pobierzPsd'), async () => {
+  const przezr = stan.tlo === 'przezroczyste';
+  return { blob: await R.arkuszPSD(biezaca, przezr), nazwa: R.nazwaArkuszaPsd(biezaca, przezr),
+    meta: { opis: LEK[biezaca].tytul + ', PSD z warstwami', wznow: 'ilustracja.html#lekcja-' + (biezaca + 1) } };
+}, {
+  wyslij: 'Wyślij gotowy PSD',
+  wynik: (w) => { const t = Aplikacje.komunikat(w, 'arkusz PSD'); if (t) toast(t); },
+  blad: () => toast('Nie udało się zrobić PSD. Spróbuj jeszcze raz.'),
 });
 $('zrobione').addEventListener('click', () => {
   const id = LEK[biezaca].id;

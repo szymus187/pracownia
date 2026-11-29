@@ -550,6 +550,7 @@ function svgAtlas(a) {
 
 // ---------- arkusze ćwiczeń (PNG A4, 2480 × 3508 px, 300 dpi) ----------
 const A4 = { w: 2480, h: 3508, m: 150 };
+const DPI = 300;
 const PRZEW = { l: 0.5, d: 0.42, g: 0.34, c: 0.3, s: 0.4, t: 0.08, t2: 0.12, o: 0.5, x: 0.75 };
 // rysuje elementy (w układzie vb) w prostokącie r = [x, y, w, h], z opcjonalnym obrotem i odbiciem
 function wstaw(ctx, elementy, vb, r, o) {
@@ -697,9 +698,27 @@ async function arkuszPNG(n, przezroczyste) {
   try { await document.fonts.load('600 40px "Sofia Sans"'); } catch (e) { /* bez fontu też działa */ }
   const c = document.createElement('canvas'); c.width = A4.w; c.height = A4.h;
   arkusz(c.getContext('2d'), n, { przezroczyste });
-  return new Promise((ok) => c.toBlob(ok, 'image/png'));
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+  c.width = c.height = 0;
+  // canvas nie zapisuje rozdzielczości: pHYs 300 dpi, bo opis lekcji obiecuje A4 w 300 dpi
+  return blob && window.PngDpi ? window.PngDpi.pngZDpi(blob, DPI) : blob;
 }
+// PSD z warstwami: [Papier (tylko białe tło)], „Linie pomocnicze” zablokowana, pusta „Rysunek” na wierzchu
+async function arkuszPSD(n, przezroczyste) {
+  if (!window.PSD) throw new Error('Brak psd.js');
+  if (A4.w * A4.h > 16777216) throw new Error('Arkusz za duży dla płótna.');
+  try { await document.fonts.load('600 40px "Sofia Sans"'); } catch (e) { /* bez fontu też działa */ }
+  const c = document.createElement('canvas'); c.width = A4.w; c.height = A4.h;
+  arkusz(c.getContext('2d'), n, { przezroczyste: true });
+  const warstwy = [];
+  if (!przezroczyste) warstwy.push({ nazwa: 'Papier', kolor: '#ffffff' });
+  warstwy.push({ nazwa: 'Linie pomocnicze', canvas: c, zablokowana: true }, { nazwa: 'Rysunek' });
+  const blob = window.PSD.zapisz({ width: A4.w, height: A4.h, dpi: DPI, warstwy });
+  c.width = c.height = 0;
+  return blob;
+}
+const nazwaArkuszaPsd = (n, przezroczyste) => nazwaArkusza(n, przezroczyste).replace(/\.png$/, '.psd');
 const nazwaArkusza = (n, przezroczyste) => `ilustracja-${String(n + 1).padStart(2, '0')}-${LEKCJE[n].id}${przezroczyste ? '-przezroczysty' : ''}.png`;
 
-window.IlustracjaRysunki = { LEKCJE, ATLAS, svg, svgAtlas, arkusz, arkuszPNG, nazwaArkusza, A4 };
+window.IlustracjaRysunki = { LEKCJE, ATLAS, svg, svgAtlas, arkusz, arkuszPNG, arkuszPSD, nazwaArkusza, nazwaArkuszaPsd, A4 };
 })();
