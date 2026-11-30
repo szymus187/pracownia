@@ -109,6 +109,15 @@ header.pasek details.tablice{position:static;flex:none}
   font:400 var(--t-s)/1.4 var(--bezszeryf);color:var(--atrament)}
 .trendy-lista>ol li+li{margin-top:var(--o-1)}
 .trendy-lista>p.bez-sieci{background:var(--tiul);color:var(--atrament);font-weight:600}
+/* tablica trendów: formularz z nazwą sezonu, kafel ze szkicem układu, wybór strefy, ustawienia w zakładce Tablica */
+#nowaTrendy{align-items:end}
+#nowaTrendy .pole{flex:1 1 240px;max-width:360px;margin:0}
+.tablica-kafel.trendy-kafel .min img{border:1px solid var(--nitka)}
+#strefyBox{margin:var(--o-4) 0}
+#strefyBox .seg{margin:0 0 var(--o-2)}
+#trendyUst{margin-top:var(--o-4)}
+#trendyUst h3{margin-top:0}
+#trendyUst .pole{margin-top:var(--o-3)}
 @media (hover:hover){
   .warstwy button:hover,.tablica-kafel:hover,.tkanina-btn:hover{background:var(--tiul)}
 }
@@ -129,6 +138,11 @@ header.pasek details.tablice{position:static;flex:none}
           <div class="seg" role="group" aria-label="Format nowej tablicy" id="nowyFormat"></div>
           <button class="btn alt mala" id="utworz" type="button">Utwórz tablicę</button>
           <button class="btn cichy mala" id="anulujNowa" type="button">Anuluj</button>
+        </div>
+        <div class="nowa-forma ukryj" id="nowaTrendy">
+          <label class="pole"><span>Nazwa sezonu</span><input type="text" id="sezonNowy" maxlength="60" enterkeyhint="done" placeholder="np. Wiosna/Lato 2027"></label>
+          <button class="btn alt mala" id="utworzTrendy" type="button">Utwórz tablicę trendów</button>
+          <button class="btn cichy mala" id="anulujTrendy" type="button">Anuluj</button>
         </div>
       </div>
     </details>
@@ -166,10 +180,11 @@ header.pasek details.tablice{position:static;flex:none}
             <a href="https://www.tag-walk.com/en/reports" target="_blank" rel="noopener" data-zrodlo="tagwalk"><b>Tagwalk</b><small>Looki z wybiegów po słowie, np. tiul albo frędzle.</small></a>
             <a href="https://tfashion.ai" target="_blank" rel="noopener" data-zrodlo="tfashion"><b>T-Fashion</b><small>Analiza wybiegów i prognozy trendów.</small></a>
             <ol>
-              <li>Otwórz stronę w Safari obok Pracowni, na podzielonym ekranie.</li>
-              <li>Przeciągnij obraz na tablicę albo dodaj zrzut ekranu przyciskiem Zdjęcie lub Wklej.</li>
-              <li>Wyciągnij paletę w zakładce Tablica, a planszę wyślij jako PNG.</li>
+              <li>Otwórz stronę na podzielonym ekranie.</li>
+              <li>Przeciągnij obraz albo dodaj zrzut ekranu.</li>
+              <li>Wyciągnij paletę i wyślij PNG.</li>
             </ol>
+            <button type="button" id="trendyNowa">Nowa tablica trendów sezonu</button>
           </div>
         </details>
         <span class="historia">
@@ -195,6 +210,11 @@ header.pasek details.tablice{position:static;flex:none}
         <h3 id="elTytul">Zaznaczony element</h3>
         <div id="elPusto">
           <p class="male">Dotknij element na tablicy, żeby go zmienić.</p>
+          <div id="strefyBox" class="ukryj">
+            <h3>Nowe zdjęcia trafiają do</h3>
+            <div class="seg" role="group" aria-label="Strefa dla nowych zdjęć" id="strefaWybor"></div>
+            <p class="male">Albo dotknij pustego miejsca w strefie. Przeciągnięty obraz ląduje tam, gdzie go upuścisz. Kolory, tkaniny i hasła mają swoje strefy.</p>
+          </div>
           <p class="male">Jednym palcem albo Pencilem przesuwasz element. Dwoma palcami powiększasz i obracasz. Kółko w rogu zmienia rozmiar, kółko nad elementem obraca. Linie pomocnicze przyciągają do środka i krawędzi.</p>
         </div>
         <div id="elTresc" class="ukryj">
@@ -269,9 +289,16 @@ header.pasek details.tablice{position:static;flex:none}
       <section id="zak-tablica" role="tabpanel" aria-labelledby="tab-tablica" hidden>
         <div class="tablica-kol">
           <div class="kol">
-            <label class="pole"><span>Nazwa</span><input type="text" id="nazwa" maxlength="60"></label>
-            <div class="pole"><span>Format</span><div class="seg" role="group" aria-label="Format tablicy" id="format"></div></div>
+            <label class="pole"><span id="nazwaEtykieta">Nazwa</span><input type="text" id="nazwa" maxlength="60"></label>
+            <div class="pole" id="formatPole"><span>Format</span><div class="seg" role="group" aria-label="Format tablicy" id="format"></div></div>
             <div class="pole"><span>Tło</span><div class="kolory-wybor" id="tlo" role="group" aria-label="Tło tablicy"></div></div>
+            <div id="trendyUst" class="ukryj">
+              <h3>Tablica trendów</h3>
+              <p class="male">A3 poziomo, strefy jak w szablonie tablicy trendów z Pakietu. Elementy przesuwasz dowolnie, strefa tylko podpowiada miejsce.</p>
+              <label><input type="checkbox" id="podpisyStref"> Nazwa sezonu i podpisy stref na PNG</label>
+              <div class="pole"><span>Źródła na tablicy</span><div class="seg" role="group" aria-label="Źródła na tablicy" id="zrodlaTablicy"></div></div>
+              <p class="male">Inne źródło wklej albo przeciągnij na tablicę jako adres strony.</p>
+            </div>
             <div class="przyciski">
               <button class="btn alt mala" type="button" id="duplikujTablice">Duplikuj tablicę</button>
               <button class="btn cichy mala" type="button" id="usunTablice">Usuń tablicę</button>
@@ -279,7 +306,7 @@ header.pasek details.tablice{position:static;flex:none}
           </div>
           <div class="kol">
             <h3>Paleta z tablicy</h3>
-            <p class="male">Kolory liczone ze wszystkiego, co leży na tablicy, bez tła.</p>
+            <p class="male" id="paletaOpis">Kolory liczone ze wszystkiego, co leży na tablicy, bez tła.</p>
             <div class="przyciski"><button class="btn alt mala" type="button" id="wyciagnij">Wyciągnij paletę</button></div>
             <div id="paletaWynik" class="ukryj">
               <div class="paleta" id="paleta"></div>
@@ -335,6 +362,28 @@ header.pasek details.tablice{position:static;flex:none}
   ];
   const trybTekstury = id => id === 'satyna-blask' ? 'screen' : (id === 'tiul' || id === 'koronka') ? 'source-over' : 'multiply';
   const LS_BIEZACA = 'pracownia-moodboard-biezaca', LS_UST = 'pracownia-moodboard-ust', LS_DO_KOLEKCJI = 'pracownia-kolekcja-paleta-z-tablicy';
+
+  /* ---------- tablica trendów sezonu ---------- */
+  // Żywa wersja szablonu z Pakietu (pakiet/trendy/tablica-trendow-A3.pdf): A3 poziomo, nazwa sezonu, miarka i strefy.
+  // Strefa podpowiada miejsce, ale nie więzi: element należy do strefy, dopóki jego środek w niej leży, i przesuwa się dowolnie.
+  // Współrzędne w jednostkach tablicy A3 (1200 × 849). kol × rz: siatka, w którą mieści się nowe zdjęcie w tej strefie.
+  const STREFY = [
+    { id: 'nastroj', nazwa: 'Nastrój i hasła', krotka: 'Nastrój', x: 40, y: 142, w: 280, h: 268, kol: 2, rz: 2, pusta: 'Dodaj tekst albo zdjęcie nastroju' },
+    { id: 'kolory', nazwa: 'Kolory sezonu', krotka: 'Kolory', x: 40, y: 430, w: 280, h: 280, kol: 1, rz: 2, odstep: 12, pusta: 'Dodaj kolor albo zrzut palety' },
+    { id: 'zrodla', nazwa: 'Źródła', krotka: 'Źródła', x: 40, y: 730, w: 280, h: 86, kol: 3, rz: 1, pusta: 'Wklej adres strony' },
+    { id: 'obrazy', nazwa: 'Zdjęcia i zrzuty', krotka: 'Zdjęcia', x: 348, y: 142, w: 480, h: 674, kol: 2, rz: 3, pusta: 'Przeciągnij tu obraz z Safari albo dodaj zdjęcie' },
+    { id: 'sylwetki', nazwa: 'Kluczowe sylwetki', krotka: 'Sylwetki', x: 856, y: 142, w: 304, h: 330, kol: 3, rz: 1, pusta: 'Dodaj looki z wybiegów' },
+    { id: 'tkaniny', nazwa: 'Tkaniny i faktury', krotka: 'Tkaniny', x: 856, y: 492, w: 304, h: 150, kol: 4, rz: 1, pusta: 'Dodaj tkaninę albo zdjęcie faktury' },
+    { id: 'detale', nazwa: 'Detale', krotka: 'Detale', x: 856, y: 662, w: 304, h: 154, kol: 3, rz: 1, pusta: 'Dodaj zbliżenia detali' },
+  ];
+  // strefy do wyboru dla nowych zdjęć (Źródła to lista adresów, nie miejsce na zdjęcia)
+  const KOLEJNOSC_WYBORU = ['obrazy', 'sylwetki', 'detale', 'tkaniny', 'kolory', 'nastroj'];
+  const NAGLOWEK_STREFY = 36;   // podpis strefy; treść zaczyna się pod nim
+  const MARGINES_STREFY = 8;    // podpis i treść odsunięte od krawędzi strefy
+  const GORA_TYTULU = 130;      // nazwa sezonu i miarka nad strefami
+  const BODONI = r => `italic 400 ${r}px "Bodoni Moda", "Bodoni 72", Didot, serif`;
+  // skróty z menu „Trendy”, które da się dopisać do strefy „Źródła”
+  const ZRODLA_TRENDOW = [['ffn', 'Fashion Field Notes', 'fashionfieldnotes.com'], ['wgsn', 'WGSN', 'startbywgsn.com'], ['tagwalk', 'Tagwalk', 'tag-walk.com'], ['tfashion', 'T-Fashion', 'tfashion.ai']];
 
   const czytaj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const pisz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -423,6 +472,104 @@ header.pasek details.tablice{position:static;flex:none}
 
   function nowaTablica(szablon, nazwa) {
     return { id: noweId(), nazwa: nazwa || 'Moodboard ' + (tablice.length + 1), szablon: szablon || 'a3', tlo: '#FFFFFF', el: [], zmiana: Date.now(), utw: Date.now(), miniatura: '' };
+  }
+  // tablica trendów to zwykła tablica A3 z polem trendy {v, sezon, podpisy}; starsza wersja Pracowni pokaże ją jako zwykłą A3
+  function nowaTablicaTrendow(sezon) {
+    const t = nowaTablica('a3', sezon || 'Tablica trendów'); t.trendy = { v: 1, sezon: sezon || '', podpisy: true }; return t;
+  }
+
+  /* ---------- strefy tablicy trendów ---------- */
+  let strefaCel = 'obrazy';     // dokąd idą nowe zdjęcia z wyboru, wklejenia i przycisku Wklej (tylko w pamięci strony)
+  const strefaId = id => STREFY.find(s => s.id === id) || null;
+  const tresc = s => ({ x: s.x + MARGINES_STREFY, y: s.y + NAGLOWEK_STREFY, w: s.w - 2 * MARGINES_STREFY, h: s.h - NAGLOWEK_STREFY - MARGINES_STREFY });
+  const wStrefie = (s, x, y) => x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h;
+  const elementyStrefy = (s, pomin) => T.el.filter(e => e !== pomin && wStrefie(s, e.x, e.y));
+  function strefaPunktu(x, y, najblizsza) {
+    const z = STREFY.find(s => wStrefie(s, x, y)); if (z || !najblizsza) return z || null;
+    let naj = null, nd = Infinity;
+    for (const s of STREFY) {
+      const dx = Math.max(s.x - x, 0, x - s.x - s.w), dy = Math.max(s.y - y, 0, y - s.y - s.h), d = dx * dx + dy * dy;
+      if (d < nd) { nd = d; naj = s; }
+    }
+    return naj;
+  }
+  // rozmiar nowego elementu w strefie: próbki kolorów po trzy w rzędzie, tkaniny po cztery, zdjęcie w okienku siatki strefy
+  function rozmiarWStrefie(s, typ, w0, h0) {
+    const r = tresc(s), g = s.odstep || 10;
+    if (typ === 'kolor') { const w = Math.min(150, (r.w - 2 * g) / 3); return [w, w * 1.3]; }
+    if (typ === 'tkanina') { const w = Math.min(200, (r.w - 3 * g) / 4); return [w, w * 1.15]; }
+    const duze = s.id === 'obrazy' && !elementyStrefy(s).length;  // pierwsze zdjęcie w pustych „Zdjęciach i zrzutach” jest większe
+    const ow = duze ? r.w * 0.66 : (r.w - g * (s.kol - 1)) / s.kol, oh = duze ? r.h * 0.6 : (r.h - g * (s.rz - 1)) / s.rz;
+    const k = Math.min(ow / w0, oh / h0); return [w0 * k, h0 * k];
+  }
+  // Wolne miejsce w strefie na prostokąt w × h, z odstępem od tego, co już w niej leży. Bez punktu: od lewego górnego rogu
+  // wierszami; z punktem (upuszczenie): jak najbliżej niego. Gdy brak miejsca, element maleje (do 40%), a w pełnej strefie
+  // ląduje na środku z przesunięciem. stala: bez zmniejszania (tekst łamie się do szerokości, więc nie maleje).
+  function miejsceWStrefie(s, w, h, cel, stala) {
+    const r = tresc(s), g = s.odstep || 10, zaj = elementyStrefy(s).map(obwiednia);
+    for (let k = 1; k >= 0.4; k *= 0.85) {
+      const ww = w * k, hh = h * k;
+      if (ww <= r.w + 0.5 && hh <= r.h + 0.5) {
+        const xs = [r.x, r.x + r.w - ww], ys = [r.y, r.y + r.h - hh];
+        for (const b of zaj) { xs.push(b.r + g, b.l - g - ww); ys.push(b.b + g, b.t - g - hh); }
+        if (cel) { xs.push(cel[0] - ww / 2); ys.push(cel[1] - hh / 2); }
+        let naj = null, nd = Infinity;
+        for (const x0 of xs) for (const y0 of ys) {
+          const x = Math.min(Math.max(x0, r.x), r.x + r.w - ww), y = Math.min(Math.max(y0, r.y), r.y + r.h - hh);
+          if (zaj.some(b => x < b.r + g - 0.01 && x + ww > b.l - g + 0.01 && y < b.b + g - 0.01 && y + hh > b.t - g + 0.01)) continue;
+          const d = cel ? Math.hypot(x + ww / 2 - cel[0], y + hh / 2 - cel[1]) : (y - r.y) * 10000 + (x - r.x);
+          if (d < nd) { nd = d; naj = [x + ww / 2, y + hh / 2]; }
+        }
+        if (naj) return { x: naj[0], y: naj[1], k };
+      }
+      if (stala) break;
+    }
+    const k = stala ? 1 : Math.min(1, r.w / w, r.h / h) * 0.6, n = zaj.length % 6;
+    const cx = (cel ? cel[0] : r.x + r.w / 2) + n * 12, cy = (cel ? cel[1] : r.y + r.h / 2) + n * 12;
+    return { x: Math.min(Math.max(cx, r.x + w * k / 2), r.x + r.w - w * k / 2), y: Math.min(Math.max(cy, r.y + h * k / 2), Math.max(r.y + h * k / 2, r.y + r.h - h * k / 2)), k };
+  }
+  function wybierzStrefe(id, zKomunikatem) {
+    const s = strefaId(id); if (!s || !T.trendy) return;
+    const zmiana = strefaCel !== id; strefaCel = id; rysujStrefyWybor(); rysuj();
+    if (zKomunikatem && zmiana) toast('Nowe zdjęcia trafią do strefy „' + s.nazwa + '”');
+  }
+  const doStrefy = (s, n) => n > 1 ? ' do strefy „' + s.nazwa + '”: ' + n : ' do strefy „' + s.nazwa + '”';
+
+  // Źródła: jeden tekst w strefie „Źródła”, kolejne źródła dopisują się po przecinku, a dłuższa lista maleje, żeby została w strefie
+  function krotkiAdres(u) {
+    let a = String(u).trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+    if (a.length > 48) a = a.slice(0, 47) + '…';
+    return a;
+  }
+  const wpisyZrodel = e => String(e.tekst || '').split(/,\s*|\n+/).map(x => x.trim()).filter(Boolean);
+  function tekstZrodel() { return elementyStrefy(strefaId('zrodla')).find(x => x.typ === 'tekst') || null; }
+  function ulozZrodla(e, gora) {
+    const r = tresc(strefaId('zrodla'));
+    przeliczTekst(e);
+    while (e.h > r.h + 4 && e.rozmiar > 9) { e.rozmiar -= 1; przeliczTekst(e); }
+    e.y = Math.min(gora, r.y + r.h - e.h) + e.h / 2;
+    if (e.y - e.h / 2 < r.y) e.y = r.y + e.h / 2;
+  }
+  function dopiszZrodlo(wpis) {
+    let e = tekstZrodel();
+    if (e && wpisyZrodel(e).includes(wpis)) { toast('To źródło już jest na tablicy.'); return false; }
+    const r = tresc(strefaId('zrodla'));
+    if (e) { const gora = e.y - e.h / 2; e.tekst = wpisyZrodel(e).concat(wpis).join(', '); ulozZrodla(e, gora); }
+    else {
+      e = { id: noweId(), typ: 'tekst', tekst: wpis, kroj: 'bezszeryf', wyr: 'left', rozmiar: 15, kolor: '#5B5B5B', x: r.x + r.w / 2, y: 0, w: r.w, h: 0, rot: 0 };
+      ulozZrodla(e, r.y); T.el.push(e);
+    }
+    zazn = null; zatwierdz(); rysujPanel(); rysujZrodlaTablicy(); rysuj();
+    toast('Dopisano do źródeł: ' + wpis);
+    return true;
+  }
+  // usuwa ze źródeł wpisy z danej domeny (skrót i wklejone adresy tej samej strony)
+  function usunZrodlo(domena, wpis) {
+    const e = tekstZrodel(); if (!e) return;
+    const reszta = wpisyZrodel(e).filter(x => !x.includes(domena));
+    if (reszta.length) { const gora = e.y - e.h / 2; e.tekst = reszta.join(', '); e.rozmiar = Math.max(e.rozmiar, 15); ulozZrodla(e, gora); }
+    else { T.el.splice(T.el.indexOf(e), 1); if (zazn === e.id) zazn = null; }
+    zatwierdz(); rysujPanel(); rysujZrodlaTablicy(); rysuj(); toast('Usunięto ze źródeł: ' + wpis);
   }
 
   /* ---------- tekst ---------- */
@@ -519,12 +666,83 @@ header.pasek details.tablice{position:static;flex:none}
     if (e.typ === 'tkanina') return tekstury.get(e.tekstura) || null;
     return null;
   }
-  function rysujWszystko(ctx, k, bezTla) {
+  // tryb 'ekran': z prowadnicami stref i podpowiedziami; bez trybu: jak w PNG (miniatura). bezTla: tylko elementy (paleta).
+  function rysujWszystko(ctx, k, bezTla, tryb) {
     const { W, H } = wym();
     ctx.save(); ctx.scale(k, k);
-    if (!bezTla) { ctx.fillStyle = T.tlo; ctx.fillRect(0, 0, W, H); }
+    if (!bezTla) { ctx.fillStyle = T.tlo; ctx.fillRect(0, 0, W, H); if (T.trendy) rysujSzablon(ctx, tryb || 'plik', 1 / skala); }
     for (const e of T.el) rysujElement(ctx, e, k, zrodloPodgladu(e));
     ctx.restore();
+  }
+  // Kolory szablonu zależą od tła tablicy: na jasnym nazwa sezonu atramentem, podpisy i miarka tuszem Pracowni (róż albo tiffany).
+  function kolorySzablonu() {
+    const c = [1, 3, 5].map(i => parseInt(T.tlo.slice(i, i + 2), 16)), jasne = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 140, p = Kolor.plotno();
+    return jasne ? { tytul: '#141414', podpis: p.fuksja, linia: p.linia, cicho: '#5B5B5B', cel: Kolor.rgba(p.tiul, 0.35) }
+      : { tytul: '#FFFFFF', podpis: p.jasny, linia: p.nocLinia, cicho: p.tiul, cel: Kolor.rgba(p.nocTiul, 0.5) };
+  }
+  // Szablon tablicy trendów pod elementami: nazwa sezonu, miarka, podpisy stref (w PNG tylko, gdy włączone),
+  // a na ekranie także przerywane ramki stref, wybrana strefa i podpowiedź w pustej strefie. u: jednostki tablicy na piksel ekranu.
+  function rysujSzablon(ctx, tryb, u) {
+    const tr = T.trendy; if (!tr) return;
+    const k = kolorySzablonu(), ekran = tryb === 'ekran', napisy = ekran || tr.podpisy, alfa = ekran && !tr.podpisy ? 0.4 : 1;
+    ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    if (ekran) {
+      for (const s of STREFY) {
+        const cel = s.id === strefaCel;
+        if (cel) { ctx.fillStyle = k.cel; ctx.fillRect(s.x, s.y, s.w, s.h); }
+        ctx.strokeStyle = k.linia; ctx.lineWidth = (cel ? 2 : 1) * u; ctx.setLineDash(cel ? [] : [5 * u, 4 * u]);
+        ctx.strokeRect(s.x, s.y, s.w, s.h);
+      }
+      ctx.setLineDash([]);
+    }
+    if (napisy) {
+      const sezon = String(tr.sezon || '').trim();
+      if (sezon || ekran) {
+        ctx.globalAlpha = sezon ? alfa : 0.4; ctx.fillStyle = k.tytul;
+        tekstWPasie(ctx, sezon || 'Nazwa sezonu', 40, 92, 1120, BODONI, 60);
+      }
+      // miarka jak w szablonie: kreska co 5 mm, dłuższa co centymetr (A3 ma 420 mm na 1200 jednostek)
+      ctx.globalAlpha = alfa; ctx.strokeStyle = k.linia; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(40, 112); ctx.lineTo(1160, 112);
+      const mm = 1200 / 420;
+      for (let i = 0; 40 + i * 5 * mm <= 1160.01; i++) { const x = 40 + i * 5 * mm; ctx.moveTo(x, 112); ctx.lineTo(x, 112 + (i % 2 ? 4 : 8)); }
+      ctx.stroke();
+      ctx.fillStyle = k.podpis;
+      for (const s of STREFY) tekstWPasie(ctx, s.nazwa, s.x + MARGINES_STREFY, s.y + 26, s.w - 2 * MARGINES_STREFY, BODONI, 24);
+      ctx.globalAlpha = 1;
+    }
+    if (ekran) {
+      // pusta strefa mówi, co do niej dodać; pismo w pikselach ekranu (14 px), nie w jednostkach tablicy
+      ctx.fillStyle = k.cicho; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (const s of STREFY) {
+        if (elementyStrefy(s).length) continue;
+        const r = tresc(s);
+        wierszeNaSrodku(ctx, s.id === strefaCel ? 'Tu trafi następne zdjęcie' : s.pusta, r.x + r.w / 2, r.y + r.h / 2, r.w - 16 * u, 14 * u, r.h - 4 * u);
+      }
+    }
+    ctx.restore();
+  }
+  function wierszeNaSrodku(ctx, t, cx, cy, maxW, rozm, maxH) {
+    ctx.font = `400 ${rozm}px ${SOFIA}`;
+    const linie = []; let l = '';
+    for (const s of t.split(' ')) { const n = l ? l + ' ' + s : s; if (l && ctx.measureText(n).width > maxW) { linie.push(l); l = s; } else l = n; }
+    linie.push(l);
+    const lh = rozm * 1.3, ile = Math.max(1, Math.min(linie.length, Math.floor(maxH / lh)));
+    const widac = linie.slice(0, ile); if (ile < linie.length) widac[ile - 1] += '…';
+    widac.forEach((x, i) => ctx.fillText(x, cx, cy + (i - (ile - 1) / 2) * lh));
+  }
+  // szkic układu na kaflu „Tablica trendów” w arkuszu tablic: prawdziwe strefy, bez napisów
+  let szkicSzablonu = null;
+  function podgladSzablonu() {
+    const klucz = window.Kolor && Kolor.nazwa ? Kolor.nazwa() : '';
+    if (szkicSzablonu && szkicSzablonu.k === klucz) return szkicSzablonu.u;
+    const s = 148 / 1200, c = document.createElement('canvas'); c.width = 148; c.height = Math.round(849 * s);
+    const x = c.getContext('2d'), p = Kolor.plotno();
+    x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, c.width, c.height); x.scale(s, s);
+    x.fillStyle = '#141414'; x.fillRect(40, 50, 440, 40);
+    x.strokeStyle = p.linia; x.lineWidth = 1.2 / s; x.beginPath(); x.moveTo(40, 112); x.lineTo(1160, 112); x.stroke();
+    for (const z of STREFY) { x.fillStyle = p.tiul; x.fillRect(z.x, z.y, z.w, z.h); x.strokeRect(z.x, z.y, z.w, z.h); x.fillStyle = p.fuksja; x.fillRect(z.x + 10, z.y + 10, Math.min(z.w * 0.55, 150), 14); }
+    let u = ''; try { u = c.toDataURL('image/png'); } catch (e) {}
+    c.width = c.height = 0; szkicSzablonu = { k: klucz, u }; return u;
   }
 
   /* ---------- płótno na ekranie ---------- */
@@ -552,7 +770,7 @@ header.pasek details.tablice{position:static;flex:none}
   function fuksja() { return getComputedStyle(document.documentElement).getPropertyValue('--fuksja').trim() || '#B0125B'; }
   function rysujTeraz() {
     pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.clearRect(0, 0, plotno.width, plotno.height);
-    rysujWszystko(pctx, skala * dpr);
+    rysujWszystko(pctx, skala * dpr, false, 'ekran');
     const { W, H } = wym(); const f = fuksja(), k = skala * dpr;
     pctx.save(); pctx.scale(k, k);
     pctx.strokeStyle = f; pctx.lineWidth = 1 / skala;
@@ -569,7 +787,7 @@ header.pasek details.tablice{position:static;flex:none}
       }
     }
     pctx.restore();
-    const pu = $('pusto'); pu.classList.toggle('ukryj', T.el.length > 0);
+    const pu = $('pusto'); pu.classList.toggle('ukryj', T.el.length > 0 || !!T.trendy);  // tablica trendów ma podpowiedzi w strefach
     // podpowiedź leży na tablicy (zawsze w kolorze tła tablicy), więc jej kolor zależy od tła, nie od motywu strony
     const c = [1, 3, 5].map(i => parseInt(T.tlo.slice(i, i + 2), 16)), jasne = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 140;
     pu.style.color = jasne ? '#5B5B5B' : Kolor.plotno().tiul;
@@ -603,6 +821,7 @@ header.pasek details.tablice{position:static;flex:none}
     const { W, H } = wym(); const prog = 8 / skala;
     const xs = [0, W / 2, W], ys = [0, H / 2, H];
     for (const o of T.el) { if (o.id === e.id) continue; const b = obwiednia(o); xs.push(b.l, b.cx, b.r); ys.push(b.t, b.cy, b.b); }
+    if (T.trendy) for (const s of STREFY) { const r = tresc(s); xs.push(r.x, r.x + r.w); ys.push(r.y, r.y + r.h); }
     const b = obwiednia(e); prowadnice = [];
     let najX = null; for (const [v, d] of [[b.l, b.l - e.x], [b.cx, 0], [b.r, b.r - e.x]]) for (const x of xs) { const r = x - v; if (Math.abs(r) < prog && (!najX || Math.abs(r) < Math.abs(najX.r))) najX = { r, x }; }
     let najY = null; for (const [v] of [[b.t], [b.cy], [b.b]]) for (const y of ys) { const r = y - v; if (Math.abs(r) < prog && (!najY || Math.abs(r) < Math.abs(najY.r))) najY = { r, y }; }
@@ -630,8 +849,19 @@ header.pasek details.tablice{position:static;flex:none}
       ostatnieDotkniecie = { id: t.id, t: teraz };
       if (zazn !== t.id) zaznacz(t.id);
       gest = { tryb: 'ruch', e: t, px: p[0], py: p[1], x0: t.x, y0: t.y };
-    } else { if (zazn) zaznacz(null); gest = null; }
+    } else {
+      if (zazn) zaznacz(null); gest = null;
+      if (T.trendy) {
+        const teraz = performance.now(), tytul = p[1] < GORA_TYTULU;
+        if (tytul && ostatnieDotkniecie.id === 'tytul' && teraz - ostatnieDotkniecie.t < 380) edytujSezon();
+        ostatnieDotkniecie = { id: tytul ? 'tytul' : null, t: teraz };
+        const s = strefaPunktu(p[0], p[1], false);
+        if (s && s.id === 'zrodla') toast('Do źródeł wklej adres strony albo wybierz stronę w zakładce Tablica.');
+        else if (s) wybierzStrefe(s.id, true);
+      }
+    }
   }
+  function edytujSezon() { pokazZakladke('tablica'); setTimeout(() => { $('nazwa').focus(); $('nazwa').select(); }, 50); }
   function startDwoma() {
     const [a, b] = [...palce.values()];
     let e = zazn && el(zazn);
@@ -753,9 +983,11 @@ header.pasek details.tablice{position:static;flex:none}
     return pole(kaskada++ % 36);
   }
   function dodaj(e) { T.el.push(e); zaznacz(e.id); zatwierdz(); rysuj(); }
-  async function importuj(pliki) {
+  // opcje (tablica trendów): {strefa, punkt}: strefa docelowa i punkt upuszczenia; bez nich strefa wybrana dotknięciem
+  async function importuj(pliki, opcje) {
     const lista = [...pliki].filter(Boolean); if (!lista.length) return;
     let dodane = 0;
+    const strefa = T.trendy ? (strefaId(opcje && opcje.strefa) || strefaId(strefaCel) || strefaId('obrazy')) : null;
     for (const f of lista) {
       if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name || '')) { toast('Ten plik to nie obraz. Wybierz PNG albo JPG.'); continue; }
       let bmp;
@@ -771,14 +1003,20 @@ header.pasek details.tablice{position:static;flex:none}
       catch (e) { toast('Brak miejsca na zdjęcie. Usuń stare tablice albo wyłącz zachowywanie oryginałów.'); continue; }
       obrazy.set(id, { src: zmniejsz(c, c.width, c.height, PODGLAD_BOK), w: c.width, h: c.height });
       c.width = c.height = 0;
-      const { W, H } = wym(); const s = Math.min(W * 0.38 / rek.w, H * 0.5 / rek.h);
-      const [x, y] = miejsce();
-      T.el.push({ id: noweId(), typ: 'obraz', img: id, x, y, w: Math.round(rek.w * s), h: Math.round(rek.h * s), rot: 0, ramka: false });
+      if (strefa) {
+        const [w, h] = rozmiarWStrefie(strefa, 'obraz', rek.w, rek.h), m = miejsceWStrefie(strefa, w, h, opcje && opcje.punkt);
+        T.el.push({ id: noweId(), typ: 'obraz', img: id, x: m.x, y: m.y, w: Math.round(w * m.k), h: Math.round(h * m.k), rot: 0, ramka: false });
+      } else {
+        const { W, H } = wym(); const s = Math.min(W * 0.38 / rek.w, H * 0.5 / rek.h);
+        const [x, y] = miejsce();
+        T.el.push({ id: noweId(), typ: 'obraz', img: id, x, y, w: Math.round(rek.w * s), h: Math.round(rek.h * s), rot: 0, ramka: false });
+      }
       dodane++;
     }
     if (dodane) {
       zaznacz(T.el[T.el.length - 1].id); zatwierdz(); rysuj();
-      toast(dodane === 1 ? 'Dodano zdjęcie' : 'Dodano zdjęcia: ' + dodane);
+      if (strefa) toast((dodane === 1 ? 'Dodano zdjęcie' : 'Dodano zdjęcia') + doStrefy(strefa, dodane));
+      else toast(dodane === 1 ? 'Dodano zdjęcie' : 'Dodano zdjęcia: ' + dodane);
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       pokazMiejsce();
     }
@@ -791,7 +1029,10 @@ header.pasek details.tablice{position:static;flex:none}
     if (!pl.length && dane.items) for (const it of dane.items) if (it.kind === 'file' && /^image\//.test(it.type)) { const f = it.getAsFile(); if (f) pl.push(f); }
     if (pl.length) { ev.preventDefault(); importuj(pl); return; }
     const t = dane.getData('text/plain');
-    if (t && t.trim()) { ev.preventDefault(); dodajTekst(t.trim().slice(0, 600)); }
+    if (t && t.trim()) {
+      ev.preventDefault();
+      if (T.trendy && /^https?:\/\/\S+$/i.test(t.trim())) dopiszZrodlo(krotkiAdres(t)); else dodajTekst(t.trim().slice(0, 600));
+    }
   });
   // „Wklej obraz” (np. warstwa skopiowana w Procreate); zdarzenie paste obsługuje kod wyżej
   if (window.Wklej) Wklej.podlacz({ przycisk: $('wklej'), sluchaj: false, naObrazy: pl => importuj(pl), toast });
@@ -799,17 +1040,43 @@ header.pasek details.tablice{position:static;flex:none}
   const scena = $('scena');
   scena.addEventListener('dragover', ev => { ev.preventDefault(); scena.classList.add('nad'); });
   scena.addEventListener('dragleave', () => scena.classList.remove('nad'));
-  scena.addEventListener('drop', ev => { ev.preventDefault(); scena.classList.remove('nad'); if (ev.dataTransfer && ev.dataTransfer.files.length) importuj(ev.dataTransfer.files); });
+  scena.addEventListener('drop', ev => {
+    ev.preventDefault(); scena.classList.remove('nad');
+    const dt = ev.dataTransfer; if (!dt) return;
+    // tablica trendów: obraz ląduje w strefie, nad którą go upuszczono, jak najbliżej palca
+    const p = punkt(ev), s = T.trendy ? strefaPunktu(p[0], p[1], true) : null, opcje = s ? { strefa: s.id, punkt: p } : null;
+    if (dt.files.length) { importuj(dt.files, opcje); return; }
+    const pl = window.Wklej ? Wklej.zZdarzenia(ev) : [];
+    if (pl.length) { importuj(pl, opcje); return; }
+    // sam adres: obrazu (Safari nie dało pliku) albo strony (na tablicy trendów trafia do źródeł)
+    const adres = ((dt.getData('text/uri-list') || '').split(/\r?\n/).find(l => l && l[0] !== '#') || dt.getData('text/plain') || '').trim();
+    if (!/^https?:\/\/\S+$/i.test(adres)) return;
+    if (/\.(jpe?g|png|webp|gif|avif|heic)([?#]|$)/i.test(adres)) toast('Safari przekazało tylko adres obrazu. Zrób zrzut ekranu albo skopiuj obraz i dotknij Wklej.');
+    else if (T.trendy) dopiszZrodlo(krotkiAdres(adres));
+  });
 
   function dodajTekst(t) {
+    if (T.trendy) {
+      // tablica trendów: hasło w strefie „Nastrój i hasła”, na całą szerokość strefy, kolejne pod spodem
+      const s = strefaId('nastroj'), r = tresc(s);
+      const e = { id: noweId(), typ: 'tekst', tekst: t || 'Hasło sezonu', kroj: KROJ_TEKSTU, wyr: 'left', rozmiar: 28, kolor: KOLOR_TEKSTU, x: 0, y: 0, w: r.w, h: 0, rot: 0 };
+      przeliczTekst(e); const m = miejsceWStrefie(s, e.w, e.h, null, true); e.x = m.x; e.y = m.y; dodaj(e); return;
+    }
     const [x, y] = miejsce();
     const e = { id: noweId(), typ: 'tekst', tekst: t || 'Twój tytuł', kroj: KROJ_TEKSTU, wyr: 'left', rozmiar: 56, kolor: KOLOR_TEKSTU, x, y, w: 420, h: 0, rot: 0 };
     przeliczTekst(e); dodaj(e);
   }
+  // element do swojej strefy tablicy trendów (kolor, tkanina); poza tablicą trendów zwykłe miejsce
+  function wStrefe(idStrefy, e) {
+    const s = strefaId(idStrefy), [w, h] = rozmiarWStrefie(s, e.typ), m = miejsceWStrefie(s, w, h);
+    e.x = m.x; e.y = m.y; e.w = w * m.k; e.h = h * m.k; return s;
+  }
   $('dodajTekst').onclick = () => { dodajTekst(); setTimeout(() => { $('tekst').focus(); $('tekst').select(); }, 60); };
   $('nowyKolor').addEventListener('change', ev => {
     const hex = norm(ev.target.value) || '#E8B4BC'; const [x, y] = miejsce();
-    dodaj({ id: noweId(), typ: 'kolor', hex, nazwa: nazwaKoloru(hex), x, y, w: 150, h: 195, rot: 0 }); toast('Dodano kolor');
+    const e = { id: noweId(), typ: 'kolor', hex, nazwa: nazwaKoloru(hex), x, y, w: 150, h: 195, rot: 0 };
+    const s = T.trendy ? wStrefe('kolory', e) : null;
+    dodaj(e); toast(s ? 'Dodano kolor' + doStrefy(s) : 'Dodano kolor');
   });
   let szpilkaKolor = SZPILKI[0][1];
   $('dodajSzpilke').onclick = () => { const [x, y] = miejsce(); dodaj({ id: noweId(), typ: 'szpilka', hex: SZPILKI.find(s => s[1] === szpilkaKolor)[0], x, y, w: 30, h: 30, rot: 0 }); };
@@ -824,8 +1091,9 @@ header.pasek details.tablice{position:static;flex:none}
       b.querySelector('span').textContent = nazwa;
       b.onclick = async () => {
         await wczytajTeksture(id); const [x, y] = miejsce();
-        dodaj({ id: noweId(), typ: 'tkanina', tekstura: id, kolor: kolorTkanin[id] || kol, podpis: nazwyTkanin[id] || nazwa, x, y, w: 200, h: 230, rot: 0 });
-        toast('Dodano tkaninę');
+        const e = { id: noweId(), typ: 'tkanina', tekstura: id, kolor: kolorTkanin[id] || kol, podpis: nazwyTkanin[id] || nazwa, x, y, w: 200, h: 230, rot: 0 };
+        const s = T.trendy ? wStrefe('tkaniny', e) : null;
+        dodaj(e); toast(s ? 'Dodano tkaninę' + doStrefy(s) : 'Dodano tkaninę');
       };
       p.appendChild(b);
     }
@@ -862,6 +1130,7 @@ header.pasek details.tablice{position:static;flex:none}
   });
   addEventListener('online', siecTrendow); addEventListener('offline', siecTrendow);
   siecTrendow();
+  $('trendyNowa').onclick = () => { $('tabliceMenu').open = true; pokazFormeTrendow(); };
 
   /* ---------- zaznaczenie i panel ---------- */
   // zakładki panelu; stan tylko w pamięci strony
@@ -878,7 +1147,7 @@ header.pasek details.tablice{position:static;flex:none}
   function seg(kont, v) { kont.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
   function rysujPanel() {
     const e = zazn && el(zazn);
-    $('elPusto').classList.toggle('ukryj', !!e); $('elTresc').classList.toggle('ukryj', !e);
+    $('elPusto').classList.toggle('ukryj', !!e); $('elTresc').classList.toggle('ukryj', !e); rysujStrefyWybor();
     $('elTytul').textContent = e ? NAZWY_TYPOW[e.typ] : 'Zaznaczony element';
     for (const [typ, box] of [['tekst', 'elTekst'], ['kolor', 'elKolor'], ['tkanina', 'elTkanina'], ['obraz', 'elObraz'], ['szpilka', 'elSzpilka']]) $(box).classList.toggle('ukryj', !e || e.typ !== typ);
     if (!e) return;
@@ -889,6 +1158,14 @@ header.pasek details.tablice{position:static;flex:none}
     if (e.typ === 'szpilka') rysujKoloryPrzyciskow($('kolorSzpilki'), SZPILKI, e.hex, hex => { e.hex = hex; szpilkaKolor = SZPILKI.find(s => s[0] === hex)[1]; zatwierdz(); rysuj(); rysujPanel(); });
     odswiezSuwaki();
   }
+  // tablica trendów, nic nie zaznaczone: wybór strefy dla nowych zdjęć (to samo co dotknięcie strefy na tablicy)
+  function rysujStrefyWybor() {
+    const box = $('strefyBox'); box.classList.toggle('ukryj', !T || !T.trendy); if (!T || !T.trendy) return;
+    const seg = $('strefaWybor');
+    if (!seg.children.length) for (const id of KOLEJNOSC_WYBORU) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = id; b.textContent = strefaId(id).krotka; seg.appendChild(b); }
+    seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === strefaCel)));
+  }
+  $('strefaWybor').onclick = ev => { const b = ev.target.closest('button'); if (b) wybierzStrefe(b.dataset.v, true); };
   function podpowiedzKoloru(hex) {
     const n = K && K.najblizszy(hex, 3);
     $('kolorPodpowiedz').textContent = n ? 'Najbliższe nazwy: ' + n.map(x => x.nazwa).join(', ') + '.' : '';
@@ -979,6 +1256,31 @@ header.pasek details.tablice{position:static;flex:none}
   }
 
   /* ---------- tablica: nazwa, format, tło, lista ---------- */
+  // zakładka Tablica: tablica trendów ma „Nazwę sezonu” zamiast nazwy, stały format A3 i własne ustawienia
+  function rysujUstTrendow() {
+    const tr = T.trendy;
+    $('nazwaEtykieta').textContent = tr ? 'Nazwa sezonu' : 'Nazwa';
+    $('nazwa').value = tr ? (tr.sezon || '') : T.nazwa;
+    $('nazwa').placeholder = tr ? 'np. Wiosna/Lato 2027' : '';
+    $('formatPole').hidden = !!tr; $('trendyUst').classList.toggle('ukryj', !tr);
+    $('paletaOpis').textContent = tr ? 'Kolory ze strefy „Kolory sezonu”: próbki co do odcienia, zdjęcia i tkaniny wyliczone. Gdy strefa jest pusta, z całej tablicy.'
+      : 'Kolory liczone ze wszystkiego, co leży na tablicy, bez tła.';
+    if (!tr) return;
+    $('podpisyStref').checked = tr.podpisy !== false;
+    rysujZrodlaTablicy();
+  }
+  function rysujZrodlaTablicy() {
+    if (!T.trendy) return;
+    const seg = $('zrodlaTablicy'), e = tekstZrodel(), juz = e ? wpisyZrodel(e) : [];
+    if (!seg.children.length) for (const [id, nazwa] of ZRODLA_TRENDOW) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = id; b.textContent = nazwa; seg.appendChild(b); }
+    seg.querySelectorAll('button').forEach(b => { const z = ZRODLA_TRENDOW.find(x => x[0] === b.dataset.v); b.setAttribute('aria-pressed', String(juz.some(x => x.includes(z[2])))); });
+  }
+  $('zrodlaTablicy').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b || !T.trendy) return;
+    const z = ZRODLA_TRENDOW.find(x => x[0] === b.dataset.v), wpis = z[1] + ' (' + z[2] + ')';
+    if (b.getAttribute('aria-pressed') === 'true') usunZrodlo(z[2], z[1]); else dopiszZrodlo(wpis);
+  };
+  $('podpisyStref').onchange = () => { if (!T.trendy) return; T.trendy.podpisy = $('podpisyStref').checked; rysuj(); zapiszPozniej(); };
   function rysujFormat() {
     for (const [kont, wartosc] of [[$('format'), T.szablon], [$('nowyFormat'), ust.format]]) {
       kont.innerHTML = '';
@@ -987,13 +1289,13 @@ header.pasek details.tablice{position:static;flex:none}
     pokazInfoEksportu();
   }
   $('format').onclick = ev => {
-    const b = ev.target.closest('button'); if (!b || b.dataset.v === T.szablon) return;
+    const b = ev.target.closest('button'); if (!b || b.dataset.v === T.szablon || T.trendy) return;
     const stare = wym(); T.szablon = b.dataset.v; const nowe = wym();
     for (const e of T.el) e.y = e.y * nowe.H / stare.H;  // elementy zostają w tych samych proporcjach wysokości
     zatwierdz(); rysujFormat(); ulozPlotno(); pokazStan(); toast('Format: ' + SZABLONY[T.szablon].nazwa);
   };
   // stan w pasku: nazwa i format bieżącej tablicy
-  function pokazStan() { if (!T) return; const t = T.nazwa + ', ' + (SZABLONY[T.szablon] ? SZABLONY[T.szablon].nazwa : ''); if (window.Arkusz) Arkusz.stan(t); else $('pasekStan').textContent = t; }
+  function pokazStan() { if (!T) return; const t = T.nazwa + ', ' + (T.trendy ? 'tablica trendów' : SZABLONY[T.szablon] ? SZABLONY[T.szablon].nazwa : ''); if (window.Arkusz) Arkusz.stan(t); else $('pasekStan').textContent = t; }
   $('nowyFormat').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; ust.format = b.dataset.v; pisz(LS_UST, ust); rysujFormat(); };
   function rysujTlo() {
     rysujKoloryPrzyciskow($('tlo'), TLA, T.tlo, hex => { T.tlo = hex; zatwierdz(); rysuj(); rysujTlo(); });
@@ -1001,7 +1303,12 @@ header.pasek details.tablice{position:static;flex:none}
     inp.oninput = () => { T.tlo = inp.value.toUpperCase(); rysuj(); }; inp.onchange = () => zatwierdz();
     $('tlo').appendChild(inp);
   }
-  $('nazwa').addEventListener('input', () => { T.nazwa = $('nazwa').value.trim() || 'Moodboard'; pokazStan(); zapiszPozniej(); });
+  $('nazwa').addEventListener('input', () => {
+    const v = $('nazwa').value.trim();
+    // tablica trendów: pole to nazwa sezonu na tablicy, a zarazem nazwa tablicy na liście i w nazwie pliku
+    if (T.trendy) { T.trendy.sezon = v.slice(0, 60); T.nazwa = v || 'Tablica trendów'; rysuj(); } else T.nazwa = v || 'Moodboard';
+    pokazStan(); zapiszPozniej();
+  });
   function rysujListe() {
     const box = $('tablice'); box.innerHTML = '';
     // kolejność stała (od najnowszej utworzonej), żeby kafle nie skakały przy każdej zmianie
@@ -1013,17 +1320,39 @@ header.pasek details.tablice{position:static;flex:none}
       const src = t.id === T.id ? T.miniatura : t.miniatura;
       if (src) { const img = document.createElement('img'); img.src = src; img.alt = ''; min.appendChild(img); }
       const n = document.createElement('span'); n.textContent = (t.id === T.id ? T.nazwa : t.nazwa);
-      const s = document.createElement('small'); s.textContent = SZABLONY[t.szablon] ? SZABLONY[t.szablon].nazwa : '';
+      const s = document.createElement('small'); s.textContent = t.trendy ? 'Tablica trendów' : SZABLONY[t.szablon] ? SZABLONY[t.szablon].nazwa : '';
       n.appendChild(document.createElement('br')); n.appendChild(s);
       b.append(min, n); b.onclick = () => { $('tabliceMenu').open = false; otworzTablice(t.id); };
       box.appendChild(b);
     }
     const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'tablica-kafel nowa';
     nb.innerHTML = '<span class="min">Nowa tablica</span><span>Wybierz format<br><small>A3, A4, Instagram, iPad</small></span>';
-    nb.onclick = () => { $('nowaForma').classList.toggle('ukryj'); };
+    nb.onclick = () => { $('nowaTrendy').classList.add('ukryj'); $('nowaForma').classList.toggle('ukryj'); };
     box.appendChild(nb);
+    const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'tablica-kafel nowa trendy-kafel'; tb.id = 'nowaTrendyKafel';
+    tb.innerHTML = '<span class="min"><img alt=""></span><span>Tablica trendów<br><small>A3, strefy jak w Pakiecie</small></span>';
+    const szkic = podgladSzablonu(); if (szkic) tb.querySelector('img').src = szkic; else tb.querySelector('img').remove();
+    tb.onclick = () => { if ($('nowaTrendy').classList.contains('ukryj')) pokazFormeTrendow(); else $('nowaTrendy').classList.add('ukryj'); };
+    box.appendChild(tb);
   }
   $('anulujNowa').onclick = () => $('nowaForma').classList.add('ukryj');
+  // Nazwa sezonu podpowiada najbliższy sezon z wybiegów: od września wiosna i lato następnego roku, od marca jesień i zima.
+  function podpowiedzSezonu() {
+    const d = new Date(), m = d.getMonth() + 1, r = d.getFullYear();
+    return m >= 9 ? 'Wiosna/Lato ' + (r + 1) : m >= 3 ? 'Jesień/Zima ' + r : 'Wiosna/Lato ' + r;
+  }
+  function pokazFormeTrendow() {
+    $('nowaForma').classList.add('ukryj'); $('nowaTrendy').classList.remove('ukryj');
+    $('sezonNowy').value = podpowiedzSezonu();
+    setTimeout(() => { $('sezonNowy').focus(); $('sezonNowy').select(); }, 50);
+  }
+  $('anulujTrendy').onclick = () => $('nowaTrendy').classList.add('ukryj');
+  $('sezonNowy').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('utworzTrendy').click(); } });
+  $('utworzTrendy').onclick = async () => {
+    await zapiszTeraz();
+    const t = nowaTablicaTrendow($('sezonNowy').value.trim().slice(0, 60)); tablice.push(t); await dbPut('tablice', t).catch(() => {});
+    $('nowaTrendy').classList.add('ukryj'); $('tabliceMenu').open = false; await otworzTablice(t.id); toast('Utworzono tablicę trendów');
+  };
   $('utworz').onclick = async () => {
     await zapiszTeraz();
     const t = nowaTablica(ust.format); tablice.push(t); await dbPut('tablice', t).catch(() => {});
@@ -1057,8 +1386,8 @@ header.pasek details.tablice{position:static;flex:none}
   async function otworzTablice(id) {
     if (T && T.id !== id && zapisT) await zapiszTeraz();  // zapis tylko, gdy czeka niezapisana zmiana
     const t = tablice.find(x => x.id === id); if (!t) return;
-    T = t; zazn = null; historia = []; przyszlosc = []; ostatnia = migawka(); bazowyRozmiar = null;
-    pisz(LS_BIEZACA, id); $('nazwa').value = T.nazwa;
+    T = t; zazn = null; historia = []; przyszlosc = []; ostatnia = migawka(); bazowyRozmiar = null; strefaCel = 'obrazy';
+    pisz(LS_BIEZACA, id); $('nazwa').value = T.nazwa; rysujUstTrendow();
     $('paletaWynik').classList.add('ukryj'); $('paletaKolekcjaLink').classList.add('ukryj');
     rysujFormat(); rysujTlo(); rysujPanel(); rysujWarstwy(); rysujListe(); odswiezHistorie(); ulozPlotno(); pokazStan();
     await Promise.all(T.el.map(e => e.typ === 'obraz' ? wczytajObraz(e.img) : e.typ === 'tkanina' ? wczytajTeksture(e.tekstura) : null));
@@ -1089,11 +1418,8 @@ header.pasek details.tablice{position:static;flex:none}
     return C.map((c, j) => ({ hex: '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase(), udzial: licz[j] / n })).filter(c => c.udzial > 0.01).sort((a, b) => b.udzial - a.udzial);
   }
   let paleta = [];
-  $('wyciagnij').onclick = () => {
-    if (!T.el.length) { toast('Najpierw dodaj coś na tablicę.'); return; }
-    const { W, H } = wym(); const c = document.createElement('canvas'); const s = 360 / Math.max(W, H);
-    c.width = Math.round(W * s); c.height = Math.round(H * s);
-    const ctx = c.getContext('2d', { willReadFrequently: true }); rysujWszystko(ctx, s, true);
+  // kolory wyliczone z płótna: Color Thief, a bez niego k-średnie
+  function kolorZPlotna(c, ctx) {
     let wynik = [];
     if (CT) {
       try { wynik = CT.getPaletteSync(c, { colorCount: 6, quality: 2, colorSpace: 'oklch' }).map(x => ({ hex: String(x.hex()).toUpperCase(), udzial: x.proportion || 0 })); } catch (e) { wynik = []; }
@@ -1103,10 +1429,40 @@ header.pasek details.tablice{position:static;flex:none}
       for (let i = 0; i < d.length; i += 8) if (d[i + 3] > 200) px.push(d[i], d[i + 1], d[i + 2]);
       wynik = kmeans(px, 6);
     }
-    // bez powtórek: kolory bliższe niż 0,04 w OKLab łączymy
-    const out = [];
+    return wynik;
+  }
+  // bez powtórek: kolory bliższe niż 0,04 w OKLab łączymy
+  function bezPowtorek(wynik, out) {
+    out = out || [];
     for (const k of wynik) { if (!norm(k.hex)) continue; if (K && out.some(o => K.deltaE(K.hexNaOklab(o.hex), K.hexNaOklab(k.hex)) < 0.04)) continue; out.push(k); }
-    paleta = out.slice(0, 6);
+    return out;
+  }
+  // Tablica trendów: próbki ze strefy „Kolory sezonu” dokładnie (kolejność jak na tablicy, wierszami), potem kolory
+  // wyliczone ze zdjęć i tkanin w tej strefie. Pusta strefa: [] i paleta liczy się z całej tablicy.
+  function paletaKolorowSezonu() {
+    const s = strefaId('kolory'), w = elementyStrefy(s), out = [];
+    const probki = w.filter(e => e.typ === 'kolor').sort((a, b) => Math.abs(a.y - b.y) > Math.min(a.h, b.h) / 2 ? a.y - b.y : a.x - b.x);
+    for (const e of probki) { const hex = norm(e.hex); if (hex && !out.some(o => o.hex === hex)) out.push({ hex, udzial: 1 }); }
+    const obrazowe = w.filter(e => e.typ === 'obraz' || e.typ === 'tkanina');
+    if (obrazowe.length) {
+      const sk = 360 / Math.max(s.w, s.h), c = document.createElement('canvas'); c.width = Math.round(s.w * sk); c.height = Math.round(s.h * sk);
+      const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.scale(sk, sk); ctx.translate(-s.x, -s.y);
+      for (const e of obrazowe) rysujElement(ctx, e, sk, zrodloPodgladu(e));
+      bezPowtorek(kolorZPlotna(c, ctx), out);
+      c.width = c.height = 0;
+    }
+    return out.slice(0, 12);
+  }
+  $('wyciagnij').onclick = () => {
+    if (!T.el.length) { toast('Najpierw dodaj coś na tablicę.'); return; }
+    const zSezonu = T.trendy ? paletaKolorowSezonu() : [];
+    if (zSezonu.length) paleta = zSezonu;
+    else {
+      const { W, H } = wym(); const c = document.createElement('canvas'); const s = 360 / Math.max(W, H);
+      c.width = Math.round(W * s); c.height = Math.round(H * s);
+      const ctx = c.getContext('2d', { willReadFrequently: true }); rysujWszystko(ctx, s, true);
+      paleta = bezPowtorek(kolorZPlotna(c, ctx)).slice(0, 6);
+    }
     if (!paleta.length) { toast('Na tablicy nie ma jeszcze kolorów do policzenia.'); return; }
     const box = $('paleta'); box.innerHTML = '';
     for (const k of paleta) {
@@ -1115,9 +1471,19 @@ header.pasek details.tablice{position:static;flex:none}
       box.appendChild(d);
     }
     $('paletaKolory').href = 'kolory.html?kolor=' + encodeURIComponent(paleta[0].hex);
-    $('paletaWynik').classList.remove('ukryj'); toast('Wyciągnięto paletę: ' + paleta.length + ' ' + (paleta.length === 1 ? 'kolor' : paleta.length % 10 >= 2 && paleta.length % 10 <= 4 && (paleta.length % 100 < 12 || paleta.length % 100 > 14) ? 'kolory' : 'kolorów'));
+    const ile = paleta.length + ' ' + (paleta.length === 1 ? 'kolor' : paleta.length % 10 >= 2 && paleta.length % 10 <= 4 && (paleta.length % 100 < 12 || paleta.length % 100 > 14) ? 'kolory' : 'kolorów');
+    $('paletaWynik').classList.remove('ukryj');
+    toast(!T.trendy ? 'Wyciągnięto paletę: ' + ile : zSezonu.length ? 'Wyciągnięto paletę z kolorów sezonu: ' + ile : 'Kolory sezonu są puste, więc paleta jest z całej tablicy: ' + ile);
   };
   $('paletaNaTablice').onclick = () => {
+    if (T.trendy) {
+      // tablica trendów: próbki do kolorów sezonu, bez tych, które już tam leżą
+      const s = strefaId('kolory'), juz = new Set(elementyStrefy(s).filter(e => e.typ === 'kolor').map(e => norm(e.hex)));
+      let n = 0;
+      for (const k of paleta) { if (juz.has(k.hex)) continue; const e = { id: noweId(), typ: 'kolor', hex: k.hex, nazwa: nazwaKoloru(k.hex), x: 0, y: 0, w: 0, h: 0, rot: 0 }; wStrefe('kolory', e); T.el.push(e); n++; }
+      zazn = null; zatwierdz(); rysujPanel(); rysuj(); toast(n ? 'Dodano próbki' + doStrefy(s) : 'Te kolory już są w kolorach sezonu');
+      return;
+    }
     const { W, H } = wym(); const w = 120, gap = 18, start = W / 2 - (paleta.length * (w + gap) - gap) / 2 + w / 2;
     paleta.forEach((k, i) => T.el.push({ id: noweId(), typ: 'kolor', hex: k.hex, nazwa: nazwaKoloru(k.hex), x: start + i * (w + gap), y: H - w * 0.65 - 30, w, h: w * 1.3, rot: 0 }));
     zazn = null; zatwierdz(); rysujPanel(); rysuj(); toast('Dodano próbki na tablicę');
@@ -1179,14 +1545,14 @@ header.pasek details.tablice{position:static;flex:none}
     if (!document.fonts) return;
     if (!fontySofia) fontySofia = window.FontFace ? Promise.all([['Sofia Sans', 'sofia-sans'], ['Sofia Sans Extra Condensed', 'sofia-sans-extra-condensed']]
       .map(([r, p]) => { const f = new FontFace(r, `url(fonty/${p}.woff2)`, { weight: '100 900' }); document.fonts.add(f); return f.load().catch(() => {}); })) : Promise.resolve();
-    await Promise.all([fontySofia, ...(document.fonts.load ? ['400 40px "Bodoni Moda"', 'italic 400 40px "Bodoni Moda"', '400 40px Jost', '500 40px Jost'].map(f => document.fonts.load(f, 'ĄąŻż').catch(() => {})) : [])]);
+    await Promise.all([fontySofia, ...(document.fonts.load ? ['400 40px "Bodoni Moda"', 'italic 400 40px "Bodoni Moda"', '400 40px Jost', '500 40px Jost'].map(f => document.fonts.load(f, 'AaĄąŻż').catch(() => {})) : [])]);
   }
   async function renderuj(w, h) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const ctx = c.getContext('2d'); if (!ctx) return null;
     const { W, H } = wym(); const k = w / W;
     ctx.imageSmoothingQuality = 'high';
-    ctx.save(); ctx.scale(k, k); ctx.fillStyle = T.tlo; ctx.fillRect(0, 0, W, H); ctx.restore();
+    ctx.save(); ctx.scale(k, k); ctx.fillStyle = T.tlo; ctx.fillRect(0, 0, W, H); if (T.trendy) rysujSzablon(ctx, 'plik', 1); ctx.restore();
     for (const e of T.el) {
       let src = zrodloPodgladu(e), wlasne = null;
       if (e.typ === 'obraz') {
@@ -1209,7 +1575,9 @@ header.pasek details.tablice{position:static;flex:none}
       // gdy iPadowi zabraknie pamięci, toBlob zwraca null; wtedy mniejszy plik
       for (let i = 0; !blob && i < 3; i++) { w = Math.round(w * 0.75); h = Math.round(h * 0.75); blob = await renderuj(w, h); }
       if (!blob) { toast('Brak pamięci na PNG. Zamknij inne karty albo wybierz „Lżejszy plik”.'); return null; }
-      return { blob, nazwa: slug(T.nazwa) + '-' + T.szablon + '-' + w + 'x' + h + '.png', meta: { wznow: 'moodboard.html#otworz=' + encodeURIComponent(T.id) } };
+      const meta = { wznow: 'moodboard.html#otworz=' + encodeURIComponent(T.id) };
+      if (T.trendy) { meta.opis = 'Tablica trendów' + (T.trendy.sezon ? ', ' + T.trendy.sezon : ''); meta.tagi = ['trendy']; }
+      return { blob, nazwa: slug(T.nazwa) + '-' + T.szablon + '-' + w + 'x' + h + '.png', meta };
     }
   }, { wyslij: 'Wyślij gotowy PNG', wynik: w => { const t = Aplikacje.komunikat(w, 'PNG'); if (t) toast(t); }, blad: e => { console.warn(e); toast('Nie udało się zrobić PNG. Spróbuj jeszcze raz.'); } });
   async function pokazMiejsce() {
@@ -1245,6 +1613,13 @@ header.pasek details.tablice{position:static;flex:none}
       tlo: /^#[0-9a-f]{6}$/i.test(t.tlo || '') ? t.tlo : '#FFFFFF', zmiana: +t.zmiana || 0,
       el: (Array.isArray(t.el) ? t.el : []).filter(e => e && typeof e === 'object' && ['obraz', 'tekst', 'kolor', 'tkanina', 'szpilka'].includes(e.typ)),
     }));
+    // tablica trendów: pole trendy sprowadzone do znanego kształtu, format zawsze A3; zły kształt = zwykła tablica
+    for (const t of tablice) {
+      if (t.trendy && typeof t.trendy === 'object' && !Array.isArray(t.trendy)) {
+        t.trendy = { v: Math.max(1, Math.floor(+t.trendy.v) || 1), sezon: String(t.trendy.sezon == null ? '' : t.trendy.sezon).slice(0, 60), podpisy: t.trendy.podpisy !== false };
+        t.szablon = 'a3';
+      } else delete t.trendy;
+    }
     if (!Object.prototype.hasOwnProperty.call(SZABLONY, ust.format)) ust.format = 'a3';
     if (!tablice.length) { const t = nowaTablica(ust.format, 'Moodboard 1'); tablice.push(t); await dbPut('tablice', t).catch(() => {}); }
     const zap = czytaj(LS_BIEZACA, null), zAdresu = idZAdresu();
@@ -1255,7 +1630,7 @@ header.pasek details.tablice{position:static;flex:none}
     await otworzTablice(id);
     pokazMiejsce();
     await fontyGotowe(); rysuj();
-    window.__moodboard = { stan: () => T, rozmiarEksportu, zaznaczony: () => zazn, skala: () => skala };
+    window.__moodboard = { stan: () => T, rozmiarEksportu, zaznaczony: () => zazn, skala: () => skala, strefy: () => STREFY, strefaCel: () => strefaCel, paleta: () => paleta };
   }
   // moodboard.html#otworz=<id>: otwiera tę tablicę (np. z Teczki) i czyści adres
   function idZAdresu() { const m = /^#otworz=(.+)$/.exec(location.hash || ''); if (!m) return null; try { return decodeURIComponent(m[1]); } catch (e) { return null; } }
@@ -1267,7 +1642,7 @@ header.pasek details.tablice{position:static;flex:none}
   // pasek dodawania zmienia wysokość (pas tkanin, pole „Wklej”, zawinięcie): płótno układa się od nowa
   if (window.ResizeObserver) { let poprz = ''; new ResizeObserver(() => { const k = $('narzedziaPas').offsetHeight + '|' + $('tkaninyPas').offsetHeight; if (k !== poprz) { poprz = k; if (T) ulozPlotno(); } }).observe($('narzedziaPas')); }
   // arkusz „Zmień tablicę”: zamknięty wraca do listy bez formularza nowej tablicy
-  $('tabliceMenu').addEventListener('toggle', () => { if (!$('tabliceMenu').open) $('nowaForma').classList.add('ukryj'); });
+  $('tabliceMenu').addEventListener('toggle', () => { if (!$('tabliceMenu').open) { $('nowaForma').classList.add('ukryj'); $('nowaTrendy').classList.add('ukryj'); } });
   start();
 })();
 </script>
