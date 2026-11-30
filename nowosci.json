@@ -1,5 +1,13 @@
 [
   {
+    "wersja": 47,
+    "data": "2026-11-30",
+    "tytul": "Trendy i tablica trendów sezonu w Moodboardzie",
+    "opis": "Przycisk Trendy otwiera w Safari Fashion Field Notes, WGSN, Tagwalk i T-Fashion. Obraz przeciągnij z Safari na tablicę na podzielonym ekranie albo dodaj zrzut przyciskiem Zdjęcie lub Wklej. Nowa tablica trendów sezonu ma strefy jak szablon A3 z Pakietu: kolory sezonu, sylwetki, tkaniny i faktury, detale, nastrój i hasła, źródła. Zdjęcie trafia do strefy, a paleta bierze kolory sezonu. Skróty potrzebują internetu, tablica działa bez niego.",
+    "link": "moodboard.html",
+    "linki": [{"tekst": "Moodboard", "href": "moodboard.html"}]
+  },
+  {
     "wersja": 45,
     "data": "2026-11-30",
     "tytul": "Palety do Procreate i Affinity przez Pliki",
