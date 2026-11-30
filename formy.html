@@ -891,7 +891,8 @@ function przygotujPdf(w){
   pdfGotowy = prom;
   return prom;
 }
-const nazwaPliku = r => `${r.id}-${FS.wzor(r.id).nazwaFs.toLowerCase()}`.replace(/^(\w+)-\1$/, '$1');
+// polska nazwa formy w nazwie pliku („spodnica-olowkowa-A4.pdf”), nie nazwa wzoru FreeSewing
+const nazwaPliku = r => FS.wzor(r.id).nazwa.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || r.id;
 const coPdf = p => `PDF na A4 (${odm(p.stron, 'strona', 'strony', 'stron')})`;
 
 /* ----- eksport: wysyłka zawsze synchronicznie z gotowym plikiem ----- */
