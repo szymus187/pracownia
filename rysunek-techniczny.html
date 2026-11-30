@@ -804,8 +804,9 @@
   }
   function wysylka(id, typ, zrob, nazwa, co, wyslij, przygotowuje) {
     const plik = (b) => ({blob: b, nazwa: nazwa(), meta: teczkaMeta()});
-    Aplikacje.przyciskWysylki($(id), async () => { await klatka(); return plik(await zrob()); }, {
-      wyslij, przygotowuje,
+    // nazwa i wpis Teczki z tego samego stanu co plik (liczone przed zrob); klucz: zmiana w trakcie = plik od nowa
+    Aplikacje.przyciskWysylki($(id), async () => { const n = nazwa(), m = teczkaMeta(); await klatka(); return {blob: await zrob(), nazwa: n, meta: m}; }, {
+      wyslij, przygotowuje, klucz,
       zawczasu: () => { const b = zGotowych(typ); return b ? plik(b) : null; },
       wynik: (w) => { const t = Aplikacje.komunikat(w, co); if (t) toast(t); },
       blad: (e) => toast((e && e.message) || String(e), true)});

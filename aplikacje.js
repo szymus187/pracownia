@@ -491,7 +491,7 @@
   }
   function przyciskWysylki(btn, przygotuj, opcje) {
     const o = opcje || {};
-    let gotowy = null, trwa = false, etykieta = btn.textContent;
+    let gotowy = null, trwa = false, etykieta = btn.textContent, zmiany = 0;
     const arkusz = mozeWyslac;
     // data-gotowy: plik czeka na drugie dotknięcie (arkusz.js nie zamyka wtedy menu „Więcej”)
     const zeruj = () => { if (!gotowy) return; gotowy = null; btn.removeAttribute("data-gotowy"); btn.textContent = etykieta; };
@@ -503,7 +503,15 @@
       if (o.zawczasu) { let z = null; try { z = o.zawczasu(); } catch (e) {} if (z && z.blob) { wyslijTeraz(z); return; } }
       trwa = true; etykieta = btn.textContent;
       btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = o.przygotowuje || "Przygotowuję…";
-      Promise.resolve().then(przygotuj).then((g) => {
+      // stan zmieniony w trakcie przygotowania (opcje.klucz albo dotknięcie i pole poza przyciskiem): plik od nowa,
+      // żeby nie wysłać pliku ze starego stanu z nazwą i wpisem Teczki z nowego; najwyżej trzy podejścia
+      const aktualny = async () => {
+        for (let proba = 0; ; proba++) {
+          const z0 = zmiany, k0 = o.klucz ? o.klucz() : null, g = await przygotuj();
+          if ((o.klucz ? o.klucz() === k0 : zmiany === z0) || proba >= 2) return g;
+        }
+      };
+      Promise.resolve().then(aktualny).then((g) => {
         btn.textContent = etykieta;
         if (!g || !g.blob) return;
         if (!arkusz()) return wyslijTeraz(g);
@@ -511,8 +519,12 @@
       }).catch((e) => { btn.textContent = etykieta; if (o.blad) o.blad(e); else { try { console.warn(e); } catch (_) {} } })
         .finally(() => { trwa = false; btn.disabled = false; btn.removeAttribute("aria-busy"); if (gotowy) btn.focus(); });
     });
-    const poza = (ev) => { if (gotowy && !(ev && ev.target && btn.contains(ev.target))) zeruj(); };
-    ["input", "change", "pointerdown"].forEach((t) => document.addEventListener(t, poza, true));
+    const poza = (ev) => {
+      const zewnatrz = !(ev && ev.target && btn.contains(ev.target));
+      if (trwa && zewnatrz && ev.type !== "pointerdown") zmiany++;
+      if (gotowy && zewnatrz) zeruj();
+    };
+    ["input", "change", "click", "pointerdown"].forEach((t) => document.addEventListener(t, poza, true));
     return { uniewaznij: zeruj };
   }
   // zgodne wstecz: true = arkusz się otworzył (udostępniono albo anulowano), false = pobrano

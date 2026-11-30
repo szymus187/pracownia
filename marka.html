@@ -382,6 +382,8 @@ const SVG_ATR = new Set(('id class style transform d x y x1 y1 x2 y2 cx cy r rx 
 // (image-set, cross-fade, image(), element(), paint(), env(), attr(), src(), var(), także z przedrostkiem -webkit-/-moz-),
 // bez „//”, data:, komentarzy i skryptów, bez znaków ucieczki CSS (u\72l( to też url()
 const ZLA_WARTOSC = /\\|\/\/|\/\*|\*\/|javascript:|vbscript:|data:|expression\s*\(|@import|-moz-binding|behavior\s*:|image-set|cross-fade|(image|element|paint|env|attr|src|var)\s*\(/i;
+// Figma zapisuje kolory jako var(--fill-0, #E30613): zostaje sama wartość zapasowa (var bez niej odpada niżej)
+function bezZmiennych(v) { let s = String(v), p; do { p = s; s = s.replace(/var\(\s*--[\w-]+\s*,\s*([^()]*?)\s*\)/gi, '$1'); } while (s !== p && s.length); return s; }
 const bezpiecznaWartosc = (v) => !ZLA_WARTOSC.test(v) && String(v).replace(/url\(\s*(["']?)#[\w.:-]+\1\s*\)/gi, '').search(/url\s*\(/i) < 0;
 // właściwości CSS, które zostają w style="" i z reguł <style>: tylko wygląd rysunku SVG i font-*
 // (bez mask-image, cursor, background, content i podobnych, które mogą pobrać obraz)
@@ -396,7 +398,7 @@ function deklaracjeCss(tekst) {
   for (const kawalek of String(tekst || '').replace(/\/\*[\s\S]*?\*\//g, '').split(';')) {
     const i = kawalek.indexOf(':'); if (i < 0) continue;
     const p = kawalek.slice(0, i).trim().toLowerCase(); let v = kawalek.slice(i + 1).trim();
-    const wazne = /!\s*important\s*$/i.test(v); v = v.replace(/!\s*important\s*$/i, '').trim();
+    const wazne = /!\s*important\s*$/i.test(v); v = bezZmiennych(v.replace(/!\s*important\s*$/i, '').trim());
     if (wlasciwoscCss(p) && v && bezpiecznaWartosc(v)) out.push([p, v, wazne]);
   }
   return out;
@@ -453,12 +455,13 @@ const czyszczenieSvg = (tekst) => {
   styleDoAtrybutow(svg);
   for (const n of [svg, ...svg.querySelectorAll('*')]) {
     for (const a of Array.from(n.attributes)) {
-      const nazwa = a.localName, v = a.value.trim();
+      const nazwa = a.localName, v = nazwa === 'href' || nazwa === 'style' ? a.value.trim() : bezZmiennych(a.value.trim());
       let ok;
       if (nazwa === 'href') ok = v.startsWith('#') ? /^#[\w.:-]+$/.test(v) : n.localName === 'image' && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=\s]+$/.test(v);
       else if (nazwa === 'style') ok = a.namespaceURI === null; // deklaracje sprawdzane niżej pojedynczo
       else ok = SVG_ATR.has(nazwa) && (a.namespaceURI === null || (nazwa === 'space' && a.namespaceURI === XML_NS)) && bezpiecznaWartosc(v);
       if (!ok) n.removeAttributeNS(a.namespaceURI, nazwa);
+      else if (v !== a.value.trim() && nazwa !== 'style') n.setAttributeNS(a.namespaceURI, a.name, v);
       else if (nazwa === 'style') { const d = deklaracjeCss(v); if (d.length) n.setAttribute('style', d.map(([p, w, i]) => p + ':' + w + (i ? '!important' : '')).join(';')); else n.removeAttribute('style'); }
     }
     if (n.localName === 'image' && !n.getAttributeNS(null, 'href') && !n.getAttributeNS(XLINK_NS, 'href')) n.remove();
