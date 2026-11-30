@@ -707,7 +707,7 @@
 
   /* ---------------- próby ręczne ---------------- */
   const RECZNE = [
-    { id: 'paleta', skrot: 'paleta', tytul: 'Paleta do Procreate', opis: 'Dotknij i w oknie wybierz Procreate. Paleta trafi do Kolory, Palety.', przycisk: 'Wyślij paletę', pytanie: 'Czy paleta „Test Pracowni” pojawiła się w Procreate?' },
+    { id: 'paleta', skrot: 'paleta', tytul: 'Paleta do Procreate', opis: 'Dotknij i w oknie wybierz Zachowaj w Plikach (Procreate nie ma palet w tym oknie). Potem dotknij pliku w Plikach, a Procreate doda paletę na koniec listy w Kolory, Palety.', przycisk: 'Wyślij paletę', pytanie: 'Czy paleta „Test Pracowni” pojawiła się w Procreate?' },
     { id: 'procreate', skrot: 'Procreate', tytul: 'Otwieranie Procreate', opis: 'Safari zapyta, czy otworzyć Procreate. Potem wróć tutaj.', przycisk: 'Otwórz Procreate', pytanie: 'Czy Procreate się otworzył?' },
     { id: 'png', skrot: 'PNG', tytul: 'Obraz PNG', opis: 'Dotknij i w oknie wybierz Zachowaj obraz albo Procreate.', przycisk: 'Wyślij obraz PNG', pytanie: 'Czy okno się otworzyło i obraz dało się zapisać?' },
     { id: 'wklej', skrot: 'wklejanie', tytul: 'Wklejanie obrazu', opis: 'W Procreate skopiuj warstwę (trzy palce w dół, Kopiuj). Wróć tutaj i dotknij Wklej obraz.', przycisk: 'Wklej obraz', pytanie: 'Czy obraz się wkleił?' },
@@ -898,7 +898,7 @@
       if (!window.Aplikacje || !Aplikacje.wyslijPlik) { toast('Brak aplikacje.js. Odśwież stronę.'); return; }
       // bez await przed wywołaniem: Safari otwiera okno udostępniania tylko w czasie stuknięcia
       Aplikacje.wyslijPlik(blob, nazwa, { teczka: false, punkty: false })
-        .then((w) => { odpowiedz(id, undefined, OPIS_WYSYLKI[w] || w); odswiezKarte(id); rysujRaport(); if (w === 'pobrano') toast('Pobieram: ' + nazwa); })
+        .then((w) => { odpowiedz(id, undefined, OPIS_WYSYLKI[w] || w); odswiezKarte(id); rysujRaport(); const t = Aplikacje.komunikat ? Aplikacje.komunikat(w, nazwa, nazwa) : ''; if (/\.(swatches|brush|brushset|ase)$/i.test(nazwa) && t) toast(t); else if (w === 'pobrano') toast('Pobieram: ' + nazwa); })
         .catch((e) => { odpowiedz(id, undefined, 'błąd: ' + komunikat(e)); odswiezKarte(id); rysujRaport(); });
     }
     // PNG do próby: gotowy przed stuknięciem
