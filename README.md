@@ -153,7 +153,7 @@ Zasady pracy i prywatności są w [CLAUDE.md](CLAUDE.md), mapa stron, pamięci i
 
 ## Źródła i licencje
 
-Kod i pliki zrobione dla Pracowni, także tekstury w `tekstury/` i Pakiet w `pakiet/`, są na licencji MIT ([LICENSE](LICENSE)). Cudze materiały mają własne licencje, a ich pełne teksty leżą obok plików. Dziękujemy autorkom i autorom bibliotek oraz fontów, a także muzeom, które otwierają swoje zbiory.
+Kod i pliki zrobione dla Pracowni, także tekstury w `tekstury/` i Pakiet w `pakiet/`, są na licencji MIT ([LICENSE](LICENSE)). Cudze materiały mają własne licencje, a ich pełne teksty leżą obok plików. Co jest cudze, wylicza plik [NOTICE](NOTICE), łącznie ze zrzutami iPadOS, Safari i Procreate w `instalacja/`. Dziękujemy autorkom i autorom bibliotek oraz fontów, a także muzeom, które otwierają swoje zbiory.
 
 ### Biblioteki
 
