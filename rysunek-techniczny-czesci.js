@@ -1049,19 +1049,28 @@
     W.czesc(72, new Sc(P(-4, t + 24)).L(P(4, t + 24)).L(P(4, t + 56)).Q(P(0, t + 62), P(-4, t + 56)).Z(), [], 'detale');
   }
 
+  // kotwice objaśnienia zapięcia: każdy guzik albo kilka punktów wzdłuż zamka, żeby linia odniesienia zawsze miała skąd wyjść
+  // (bez punktów pod paskiem w talii, który zasłania zapięcie)
+  function pozaPaskiem(pk, pas) {
+    var w = pk.filter(function (q) { return !pas || q[1] < pas[0] || q[1] > pas[1]; });
+    return w.length ? w : pk;
+  }
+  function kotwyZamka(dx, y0, y1, pas) { return pozaPaskiem([0.5, 0.32, 0.68, 0.16, 0.84].map(function (t) { return P(dx, y0 + (y1 - y0) * t); }), pas); }
+  function kotwyGuzikow(ys, pas) { return pozaPaskiem(ys.map(function (y) { return P(0, y); }), pas); }
+
   function zapiecieRysuj(W, g, zap, przod) {
     if (zap.typ === 'brak' || (zap.miejsce === 'przod') !== przod) return;
+    var pas = ma(g.o.detale, 'pasek') && g.hemDol > TALIA + 30 ? [1150, 1212] : null; // pasek w talii (pasekTalia) leży na zapięciu
     if (zap.pozycje && (zap.typ === 'guziki' || zap.typ === 'napy')) {
       W.czesc(70, new Sc(), [], 'detale').guziki = zap.pozycje.map(function (y) { return {c: P(0, y), r: zap.typ === 'napy' ? 9 : g.zak ? 8.7 : 7.4, napa: zap.typ === 'napy'}; });
-      W.obj(tekstZapiecia(zap, g.o) + (zap.listwa ? ', listwa' : ''),
-        [P(0, zap.pozycje[Math.min(1, zap.pozycje.length - 1)])], 10);
+      W.obj(tekstZapiecia(zap, g.o) + (zap.listwa ? ', listwa' : ''), kotwyGuzikow(zap.pozycje, pas), 10);
     }
     if (zap.typ === 'zamek-widoczny' && zap.zy1) {
       zamekWidoczny(W, zap.zy0, zap.zy1);
-      W.obj((zap.rozdzielczy ? 'Zamek rozdzielczy' : 'Zamek widoczny') + dlZamka(zap), [P(0, (zap.zy0 + zap.zy1) / 2)], 10);
+      W.obj((zap.rozdzielczy ? 'Zamek rozdzielczy' : 'Zamek widoczny') + dlZamka(zap), kotwyZamka(0, zap.zy0 + 30, zap.zy1 - 6, pas), 10);
     }
     if (zap.typ === 'zamek-kryty' && zap.zy1 && !zap.rozporek) {
-      W.obj('Zamek kryty' + dlZamka(zap), [P(0, (zap.zy0 + zap.zy1) / 2)], 10);
+      W.obj('Zamek kryty' + dlZamka(zap), kotwyZamka(0, zap.zy0 + 26, zap.zy1 - 4, pas), 10);
       W.czesc(70, new Sc(P(-3, zap.zy0 + 3)).L(P(3, zap.zy0 + 3)).L(P(3, zap.zy0 + 22)).Q(P(0, zap.zy0 + 26), P(-3, zap.zy0 + 22)).Z(), [], 'detale');
     }
   }
@@ -1209,20 +1218,20 @@
     }
     // zapięcie
     if (przod && zap.rozporek) {
-      W.obj('Rozporek, ' + (zap.zamek ? 'zamek' : 'guziki'), [P(42, 1390)], 10);
+      W.obj('Rozporek, ' + (zap.zamek ? 'zamek' : 'guziki'), kotwyZamka(42, PAS_D + 30, 1450), 10);
       if (!D('pasek')) W.czesc(70, new Sc(), [], 'detale').guziki = [{c: P(0, (PAS_G + PAS_D) / 2), r: 7}];
     } else if ((zap.miejsce === 'przod') === przod && zap.typ !== 'brak') {
       var dolL = o.baza === 'spodnie' ? 1560 : g.hemDol - 3;
       if (zap.listwa) {
-        W.obj(tekstZapiecia(zap, g.o) + ', listwa', [P(0, zap.pozycje[Math.min(1, zap.pozycje.length - 1)])], 10);
+        W.obj(tekstZapiecia(zap, g.o) + ', listwa', kotwyGuzikow(zap.pozycje.filter(function (y) { return !(D('pasek') && y < PAS_D + 4); })), 10);
         W.czesc(65, new Sc(), [{k: 'szew', pk: [P(16, PAS_D), P(16, dolL)]}, {k: 'steb', pk: [P(-14, PAS_D), P(-14, dolL)]}], 'detale');
         W.czesc(70, new Sc(), [], 'detale').guziki = zap.pozycje.filter(function (y) { return !(D('pasek') && y < PAS_D + 4); }).map(function (y) { return {c: P(0, y), r: zap.typ === 'napy' ? 9 : 7, napa: zap.typ === 'napy'}; });
       } else if (zap.typ === 'zamek-widoczny') {
         zamekWidoczny(W, PAS_G, zap.zy1 || PAS_G + 230);
-        W.obj('Zamek widoczny' + dlZamka(zap), [P(0, PAS_G + 120)], 10);
+        W.obj('Zamek widoczny' + dlZamka(zap), kotwyZamka(0, PAS_D + 20, (zap.zy1 || PAS_G + 230) - 6), 10);
       } else if (zap.typ === 'zamek-kryty') {
         W.czesc(70, new Sc(), [{k: 'detalLinia', pk: [P(-9, zap.zy1), P(9, zap.zy1)]}], 'detale');
-        W.obj('Zamek kryty' + dlZamka(zap), [P(0, (zap.zy0 + zap.zy1) / 2)], 10);
+        W.obj('Zamek kryty' + dlZamka(zap), kotwyZamka(0, PAS_D + 20, zap.zy1 - 4), 10);
       }
     }
     return W;

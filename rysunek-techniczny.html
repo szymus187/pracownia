@@ -259,7 +259,7 @@
   // karta
   ['model', 'kolekcja', 'rozmiar', 'tkanina', 'autor'].forEach((k) => {
     const i = $('k-' + k); i.value = st.karta[k] || '';
-    i.addEventListener('input', () => { st.karta[k] = i.value; $('ile-karta').textContent = st.karta.model.trim(); zwykleNapisy(); zapisz(); planuj(); });
+    i.addEventListener('input', () => { st.karta[k] = i.value; $('ile-karta').textContent = st.karta.model.trim(); zapisz(); planuj(); });
   });
 
   function odswiezKontrolki() {
@@ -313,7 +313,7 @@
   function zmiana(bezKontrolek) {
     st.o = R.popraw(st.o);
     if (!bezKontrolek) odswiezKontrolki(); else { odswiezKontrolki(); }
-    rysuj(); zapisz(); planuj(); zwykleNapisy();
+    rysuj(); zapisz(); planuj();
   }
 
   /* ---------- pliki ---------- */
@@ -352,15 +352,27 @@
   const POM = {r: 4.6, lit: 6.5};          // kółko z literą punktu pomiaru
   const akcent = () => Kolor.rgb(Kolor.plotno().fuksja).map((c) => c / 255);
 
-  // układ karty (punkty, y w dół) wspólny dla PDF i PNG; b = rysownik
-  function ukladKarty(b) {
-    const o = st.o, k = st.karta, M = 34, SZ = PT_W - 2 * M, AKC = akcent();
+  // geometria karty wspólna dla PDF i PNG: stan z chwili dotknięcia, tekst mierzony miarką (szersze z obu pism),
+  // więc obie wersje mają tę samą ramkę rysunku i ten sam plan. Pisma muszą być już wczytane (fontyKarty)
+  function geometriaKarty() {
+    const o = JSON.parse(JSON.stringify(st.o)), k = Object.assign({}, st.karta), M = 34, SZ = PT_W - 2 * M, y = 62 + 2 * 26 + 15;
+    const sc = R.scena(o, {widok: 'oba', warstwy: WARSTWY_KARTY});
+    // dół karty: tabela punktów pomiaru i materiały; ich wysokość wyznacza, ile miejsca zostaje na rysunek
+    const pomy = sc.pomiary, rhR = 15, tw = Math.round(SZ * 0.66), mx = M + tw + 16, mw = SZ - tw - 16;
+    const mat = R.materialy(o).map((m) => zawin(miarka, m.n + (m.i ? ', ' + m.i : '') + (m.n === 'Tkanina zasadnicza' && k.tkanina ? ': ' + k.tkanina : ''), 8, mw - 10));
+    const matH = mat.reduce((a, ls) => a + ls.length * 10 + 4, 4);
+    const ry = y + 2 * 11 + 2, ty = Math.max(ry + 330, PT_H - 46 - Math.max((pomy.length + 1) * rhR, matH));
+    return {o, k, M, SZ, y, sc, pomy, rhR, tw, mx, mw, mat, ty, rama: {x: M, y: ry, w: SZ, h: ty - 26 - ry}};
+  }
+  // układ karty (punkty, y w dół) wspólny dla PDF i PNG; b = rysownik, g = geometriaKarty(), plan = planRysunku(…)
+  function ukladKarty(b, g, plan) {
+    const {o, k, M, SZ, y, pomy, rhR, tw, mx, mat, ty, rama} = g, AKC = akcent();
     b.tekst('Karta techniczna', M, 50, 19, {gruby: true, kolor: CIEMNY});
     const dzis = new Date().toLocaleDateString('pl-PL', {day: 'numeric', month: 'long', year: 'numeric'});
     b.tekst('Pracownia, rysunek techniczny', PT_W - M, 50, 8, {wyrownaj: 'prawo', kolor: SZARY});
     // pola nagłówka
     const pola = [['Nazwa modelu', k.model], ['Kolekcja lub sezon', k.kolekcja], ['Data', dzis], ['Rozmiar bazowy', k.rozmiar], ['Tkanina', k.tkanina], ['Autor', k.autor]];
-    const kw = SZ / 3, kh = 26, y0 = 62;
+    const kw = SZ / 3, kh = 26, y0 = 62;                      // y (opis) = y0 + 2 · kh + 15, jak w geometriaKarty
     pola.forEach(([n, v], i) => {
       const x = M + (i % 3) * kw, y = y0 + Math.floor(i / 3) * kh;
       b.prost(x, y, kw, kh, {grubosc: 0.6, kolor: LINIA});
@@ -368,17 +380,9 @@
       b.tekst(przytnijTekst(b, String(v || ''), 9.5, kw - 10), x + 5, y + 21, 9.5, {kolor: CIEMNY});
     });
     // opis
-    const y = y0 + 2 * kh + 15;
     zawin(b, 'Opis: ' + R.opis(o) + '.', 8.5, SZ).slice(0, 2).forEach((l, i) => b.tekst(l, M, y + i * 11, 8.5, {kolor: CIEMNY}));
-    const sc = R.scena(o, {widok: 'oba', warstwy: WARSTWY_KARTY});
-    // dół karty: tabela punktów pomiaru i materiały; ich wysokość wyznacza, ile miejsca zostaje na rysunek
-    const pomy = sc.pomiary, rhR = 15, tw = Math.round(SZ * 0.66), mx = M + tw + 16, mw = SZ - tw - 16;
-    const mat = R.materialy(o).map((m) => zawin(b, m.n + (m.i ? ', ' + m.i : '') + (m.n === 'Tkanina zasadnicza' && k.tkanina ? ': ' + k.tkanina : ''), 8, mw - 10));
-    const matH = mat.reduce((a, ls) => a + ls.length * 10 + 4, 4);
-    const ry = y + 2 * 11 + 2, ty = Math.max(ry + 330, PT_H - 46 - Math.max((pomy.length + 1) * rhR, matH));
-    const rama = {x: M, y: ry, w: SZ, h: ty - 26 - ry};
     b.prost(rama.x, rama.y, rama.w, rama.h, {grubosc: 0.6, kolor: LINIA});
-    rysujPlan(b, planRysunku(b, sc, rama), AKC);
+    rysujPlan(b, plan, AKC);
     // tabela wymiarów: litera punktu z rysunku, opis, tolerancja i rozmiary XS–XL do wpisania (puste komórki)
     const kol = ['Punkt', 'Opis', 'Tol. ±', 'XS', 'S', 'M', 'L', 'XL'], kx = [0, 30, tw - 162];
     for (let i = 0; i < 6; i++) kx.push(tw - 130 + i * 26);
@@ -411,21 +415,53 @@
   // rysunek na karcie: przód i tył obok siebie w jednej skali, każdy na środku swojej połowy ramki. Sprawdza kilka skal
   // i bierze najlepszą: duży rysunek, wszystkie objaśnienia na miejscu, krótkie linie odniesienia, które mało biegną po rysunku
   // (gdy objaśnienia się nie mieszczą, rysunek maleje najwyżej do 88%, czyli nigdy poniżej dawnej karty, a jeśli i to nie wystarczy, odpadają najmniej ważne).
-  function planRysunku(b, sc, rama) {
-    let naj = null;
-    for (const f of [1, 0.94, 0.88]) {
-      const p = rozmiesc(b, sc, rama, f);
-      p.wynik = p.obj.reduce((a, e) => a + 60 * e.waga - e.koszt, 0) - (1 - f) * 1600;
-      if (!naj || p.wynik > naj.wynik) naj = p;
-    }
-    return naj;
+  // Plan liczy się raz na stan ubrania i ramkę: karta PDF i karta PNG biorą ten sam, a pisanie nazwy modelu go nie rusza.
+  // Liczy się kawałkami po ok. 16 ms i oddaje sterowanie przeglądarce, więc dotyk i napis „Przygotowuję…” nie czekają na cały plan.
+  const plany = new Map(), planyWToku = new Map();
+  function planRysunku(m, sc, rama) {
+    const k = JSON.stringify([sc.opcje, rama]);
+    if (plany.has(k)) return Promise.resolve(plany.get(k));
+    if (planyWToku.has(k)) return planyWToku.get(k);
+    const p = (async () => {
+      const czas = {do: performance.now() + 16};
+      let naj = null;
+      // mniejsza skala liczy się tylko tak długo, jak może jeszcze wygrać z najlepszym planem (wynik ten sam co przy liczeniu do końca)
+      for (const f of [1, 0.94, 0.88]) {
+        const q = await rozmiesc(m, sc, rama, f, naj ? naj.wynik : -Infinity, czas);
+        if (q && (!naj || q.wynik > naj.wynik)) naj = q;
+      }
+      plany.set(k, naj);
+      if (plany.size > 12) plany.delete(plany.keys().next().value);
+      return naj;
+    })();
+    const koniec = () => planyWToku.delete(k);
+    planyWToku.set(k, p); p.then(koniec, koniec);
+    return p;
+  }
+  // przerwa w liczeniu (woła się tylko po upływie czasu kawałka: performance.now() > czas.do)
+  async function oddaj(czas) { await new Promise((r) => setTimeout(r, 0)); czas.do = performance.now() + 16; }
+  // miara tekstu do planu: szersza z Helvetiki (PDF) i Jost (PNG), więc ten sam plan pasuje do obu plików
+  let miarkaKtx = null;
+  const miarka = {szer(t, r, g) {
+    const c = miarkaKtx || (miarkaKtx = document.createElement('canvas').getContext('2d'));
+    let w = 0;
+    ['Jost', 'Helvetica, Arial, sans-serif'].forEach((n) => { c.font = (g ? '600 ' : '400 ') + '100px ' + n; w = Math.max(w, c.measureText(t).width); });
+    return w * r / 100;
+  }};
+  let fontyP = null;
+  function fontyKarty() {
+    if (!fontyP) fontyP = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('20px Jost'), document.fonts.load('600 20px Jost')]).catch(() => {}) : Promise.resolve();
+    return fontyP;
   }
   function przecinaja(p1, p2, p3, p4) {
+    if (Math.max(p1[0], p2[0]) < Math.min(p3[0], p4[0]) || Math.min(p1[0], p2[0]) > Math.max(p3[0], p4[0]) ||
+        Math.max(p1[1], p2[1]) < Math.min(p3[1], p4[1]) || Math.min(p1[1], p2[1]) > Math.max(p3[1], p4[1])) return false;
     const d = (a, b2, c) => (b2[0] - a[0]) * (c[1] - a[1]) - (b2[1] - a[1]) * (c[0] - a[0]);
     const d1 = d(p3, p4, p1), d2 = d(p3, p4, p2), d3 = d(p1, p2, p3), d4 = d(p1, p2, p4);
     return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0)) && d1 && d2 && d3 && d4;
   }
   function odcinekWProst(a, c, r) { // czy odcinek a–c przechodzi przez prostokąt r = [x0, y0, x1, y1]
+    if (Math.max(a[0], c[0]) < r[0] || Math.min(a[0], c[0]) > r[2] || Math.max(a[1], c[1]) < r[1] || Math.min(a[1], c[1]) > r[3]) return false;
     const w = (p) => p[0] >= r[0] && p[0] <= r[2] && p[1] >= r[1] && p[1] <= r[3];
     if (w(a) || w(c)) return true;
     const n = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]];
@@ -436,7 +472,8 @@
     const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l2));
     return Math.hypot(a[0] + vx * t - p[0], a[1] + vy * t - p[1]);
   }
-  function rozmiesc(b, sc, rama, f) {
+  // prog: wynik, który plan musi przebić; gdy już nie może, liczenie się kończy (null); czas: kawałki liczenia (oddaj)
+  async function rozmiesc(m, sc, rama, f, prog, czas) {
     const pad = 8, gap = 12, podpis = 20, hw = (rama.w - 2 * pad - gap) / 2;
     let by0 = 1e9, by1 = -1e9, pol = 0;
     sc.widoki.forEach((v) => { by0 = Math.min(by0, v.bb[1]); by1 = Math.max(by1, v.bb[3]); pol = Math.max(pol, R.OS - v.bb[0], v.bb[2] - R.OS); });
@@ -445,92 +482,148 @@
     const podY = gora + wys + 15;
     const widoki = sc.widoki.map((v, i) => {
       const x = rama.x + pad + i * (hw + gap), cx = x + hw / 2;
-      return {v, s, cx, x0: cx - R.OS * s, y0: gora - by0 * s, pole: [rama.x + 3, rama.y + 3, rama.x + rama.w - 3, rama.y + rama.h - 3]}; // objaśnienie może stanąć także między widokami
+      return {v, s, cx, x0: cx - R.OS * s, y0: gora - by0 * s};
     });
+    // objaśnienie może stanąć w całej ramce, także między widokami
+    const P0 = rama.x + 3, P1 = rama.y + 3, P2 = rama.x + rama.w - 3, P3 = rama.y + rama.h - 3;
     const pt = (w, p) => [w.x0 + p[0] * s, w.y0 + p[1] * s];
-    // punkty pomiaru: kółko z literą na środku odcinka; gdy kółka zachodzą na siebie, przesuwa się wzdłuż, przy krótkim odcinku stoi obok
-    const pomy = [];
+    const lista = [];
+    widoki.forEach((w) => w.v.ob.forEach((c) => lista.push({c, w, kotwy: c.kotwy.map((k) => pt(w, k)).filter((A) => A[0] >= P0 && A[0] <= P2)})));
+    lista.sort((x, z) => z.c.waga - x.c.waga);
+    const kotwy = [].concat(...lista.map((e) => e.kotwy));
+    // punkty pomiaru: kółko z literą na odcinku, możliwie blisko środka. Kółko omija kotwice objaśnień (inaczej żadna linia
+    // odniesienia nie wyjdzie z detalu) i inne kółka, przesuwa się wzdłuż odcinka, przy krótkim stoi obok; zawsze w ramce
+    const pomy = [], rk = POM.r + 1;
+    const wRamce = (q) => [Math.max(rama.x + rk, Math.min(rama.x + rama.w - rk, q[0])), Math.max(rama.y + rk, Math.min(rama.y + rama.h - rk, q[1]))];
+    const kolizje = (q) => (pomy.some((r) => Math.hypot(r.c[0] - q[0], r.c[1] - q[1]) <= 2 * POM.r + 1.5) ? 2 : 0) + (kotwy.some((A) => Math.hypot(A[0] - q[0], A[1] - q[1]) <= POM.r + 3) ? 1 : 0);
     widoki.forEach((w) => w.v.pom.forEach((p) => {
       const a = pt(w, p.a), c = pt(w, p.b), L = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, n = [-(c[1] - a[1]) / L, (c[0] - a[0]) / L];
-      const kand = L > 5 * POM.r ? [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78].map((t) => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]) : [];
+      const kand = L > 5 * POM.r ? [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82].map((t) => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]) : [];
       [1, -1].forEach((z) => kand.push([(a[0] + c[0]) / 2 + n[0] * z * (POM.r + 2.5), (a[1] + c[1]) / 2 + n[1] * z * (POM.r + 2.5)]));
-      const o = kand.find((q) => pomy.every((r) => Math.hypot(r.c[0] - q[0], r.c[1] - q[1]) > 2 * POM.r + 1.5)) || kand[0];
+      let o = null, ko = 9;
+      for (const q0 of kand) { const q = wRamce(q0), kq = kolizje(q); if (kq < ko) { o = q; ko = kq; if (!kq) break; } }
       pomy.push({lit: p.lit, a, b: c, c: o});
     }));
-    // maska zajętego miejsca (2 px na punkt): ubranie z zapasem 3 pt, potem odcinki i kółka pomiarów oraz podpisy widoków
+    if (performance.now() > czas.do) await oddaj(czas);
+    // maska zajętego miejsca (2 px na punkt, jeden odczyt płótna): ubranie z zapasem 3 pt
     const MS = 2, W = Math.ceil(rama.w * MS), H = Math.ceil(rama.h * MS);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d', {willReadFrequently: true});
-    ctx.fillStyle = ctx.strokeStyle = '#000'; ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.fillStyle = ctx.strokeStyle = '#f00'; ctx.lineJoin = ctx.lineCap = 'round';
     widoki.forEach((w) => {
       ctx.setTransform(MS * s, 0, 0, MS * s, MS * (w.x0 - rama.x), MS * (w.y0 - rama.y));
       ctx.lineWidth = 6 / s;
       w.v.el.forEach((e) => { if (e.s === 'obrys') { const p = new Path2D(e.d); ctx.fill(p); ctx.stroke(p); } });
     });
-    const maskaU = ctx.getImageData(0, 0, W, H).data;
+    // odcinki i kółka pomiarów oraz podpisy widoków na niebiesko, dodawane do czerwieni ubrania („lighter”): piksel z czerwienią
+    // to ubranie (U), każdy niepusty jest zajęty; piksel, którego kształt choć trochę dotyka, liczy się
     ctx.setTransform(MS, 0, 0, MS, -MS * rama.x, -MS * rama.y);
-    ctx.lineWidth = 3;
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = ctx.strokeStyle = '#00f'; ctx.lineWidth = 3;
     pomy.forEach((p) => { ctx.beginPath(); ctx.moveTo(p.a[0], p.a[1]); ctx.lineTo(p.b[0], p.b[1]); ctx.stroke(); ctx.beginPath(); ctx.arc(p.c[0], p.c[1], POM.r + 1.5, 0, 7); ctx.fill(); });
-    const podpisy = widoki.map((w) => { const t = w.v.strona === 'przod' ? 'Przód' : 'Tył', sz = b.szer(t, 10, true); return {t, x: w.cx, r: [w.cx - sz / 2 - 12, podY - 11, w.cx + sz / 2 + 12, podY + 4]}; });
+    const podpisy = widoki.map((w) => { const t = w.v.strona === 'przod' ? 'Przód' : 'Tył', sz = m.szer(t, 10, true); return {t, x: w.cx, r: [w.cx - sz / 2 - 12, podY - 11, w.cx + sz / 2 + 12, podY + 4]}; });
     podpisy.forEach((p) => ctx.fillRect(p.r[0], p.r[1], p.r[2] - p.r[0], p.r[3] - p.r[1]));
-    const maska = ctx.getImageData(0, 0, W, H).data;
+    const dane = ctx.getImageData(0, 0, W, H).data, Z = new Uint32Array(dane.buffer);
     cv.width = cv.height = 0;
     const I = new Int32Array((W + 1) * (H + 1));
-    for (let yy = 0; yy < H; yy++) { let rz = 0; for (let xx = 0; xx < W; xx++) { rz += maska[(yy * W + xx) * 4 + 3] > 0 ? 1 : 0; I[(yy + 1) * (W + 1) + xx + 1] = I[yy * (W + 1) + xx + 1] + rz; } }
-    const zajete = (r) => {
-      const x0 = Math.max(0, Math.floor((r[0] - rama.x) * MS)), y0 = Math.max(0, Math.floor((r[1] - rama.y) * MS));
-      const x1 = Math.min(W, Math.ceil((r[2] - rama.x) * MS)), y1 = Math.min(H, Math.ceil((r[3] - rama.y) * MS));
+    for (let j = 0; j < H; j++) { let rz = 0; const a = j * (W + 1) + 1, b = a + W + 1, o = j * W; for (let i = 0; i < W; i++) { if (Z[o + i]) rz++; I[b + i] = I[a + i] + rz; } }
+    const zajete = (a0, a1, a2, a3) => {
+      const x0 = Math.max(0, Math.floor((a0 - rama.x) * MS)), y0 = Math.max(0, Math.floor((a1 - rama.y) * MS));
+      const x1 = Math.min(W, Math.ceil((a2 - rama.x) * MS)), y1 = Math.min(H, Math.ceil((a3 - rama.y) * MS));
       if (x1 <= x0 || y1 <= y0) return 0;
       return I[y1 * (W + 1) + x1] - I[y0 * (W + 1) + x1] - I[y1 * (W + 1) + x0] + I[y0 * (W + 1) + x0];
     };
-    const wUbraniu = (p) => { const xx = Math.floor((p[0] - rama.x) * MS), yy = Math.floor((p[1] - rama.y) * MS); return xx >= 0 && yy >= 0 && xx < W && yy < H && maskaU[(yy * W + xx) * 4 + 3] > 0; };
-    // objaśnienia od najważniejszych: każde szuka miejsca w swojej połowie, z możliwie krótką linią odniesienia,
-    // która nie przecina innych objaśnień ani kółek pomiarów i jak najkrócej biegnie po rysunku
-    const lista = [];
-    widoki.forEach((w) => w.v.ob.forEach((c) => lista.push({c, w})));
-    lista.sort((x, z) => z.c.waga - x.c.waga);
+    const wUbraniu = (px, py) => { const xx = Math.floor((px - rama.x) * MS), yy = Math.floor((py - rama.y) * MS); return xx >= 0 && yy >= 0 && xx < W && yy < H && dane[(yy * W + xx) * 4] > 0; };
+    // ile linii z kotwicy na pewno biegnie po rysunku: odległość do najbliższego piksela poza ubraniem (poza płótnem też),
+    // minus 1 pt na zaokrąglenia (napis stoi poza ubraniem, więc każda linia z tej kotwicy ma co najmniej tyle po rysunku)
+    const poRysunku = (A) => {
+      const cx = Math.floor((A[0] - rama.x) * MS), cy = Math.floor((A[1] - rama.y) * MS);
+      const U = (i) => dane[i * 4] > 0;
+      if (cx < 0 || cy < 0 || cx >= W || cy >= H || !U(cy * W + cx)) return 0;
+      let d = Math.min(cx + 1, cy + 1, W - cx, H - cy);
+      for (let r = 1; r < d; r++) {
+        const g = (cy - r) * W + cx, dl = (cy + r) * W + cx;
+        for (let i = -r; i <= r; i++) {
+          if (!U(g + i) || !U(dl + i) || !U((cy + i) * W + cx - r) || !U((cy + i) * W + cx + r)) { const e = Math.sqrt(i * i + r * r); if (e < d) d = e; }
+        }
+      }
+      return Math.max(0, d / MS - 1);
+    };
+    // objaśnienia od najważniejszych: każde szuka miejsca z możliwie krótką linią odniesienia, która nie przecina innych
+    // objaśnień ani kółek pomiarów i jak najkrócej biegnie po rysunku
     const ety = [], linie = [], obj = [], brak = [];
-    lista.forEach(({c, w}) => {
+    // koszt objaśnienia w miejscu (x, yy) albo null, gdy miejsce odpada lub nie jest tańsze niż B
+    const ocen = (K, x, yy, wr, B) => {
+      const A = K.A, r2 = x + wr.sz, r3 = yy + wr.h;
+      let tx, ty, wyr;
+      if (r2 + 2 < A[0]) { tx = r2 + 2; ty = yy + wr.h / 2; wyr = 'prawo'; }
+      else if (x - 2 > A[0]) { tx = x - 2; ty = yy + wr.h / 2; wyr = 'lewo'; }
+      else { tx = Math.max(x + 4, Math.min(r2 - 4, A[0])); ty = A[1] < yy ? yy - 2 : r3 + 2; wyr = 'srodek'; }
+      const dx = tx - A[0], dy = ty - A[1], L = Math.sqrt(dx * dx + dy * dy);
+      if (L < 6 || L + K.dol + 0.15 * Math.abs(dy) >= B) return null;
+      if (zajete(x - 1.5, yy - 1.5, r2 + 1.5, r3 + 1.5)) return null;
+      const rr = [x - 3, yy - 3, r2 + 3, r3 + 3], T = [tx, ty];
+      for (const e of ety) if (!(rr[2] < e[0] || rr[0] > e[2] || rr[3] < e[1] || rr[1] > e[3])) return null;
+      for (const l of linie) if (odcinekWProst(l[0], l[1], rr)) return null;
+      for (const e of ety) if (odcinekWProst(A, T, [e[0] - 1, e[1] - 1, e[2] + 1, e[3] + 1])) return null;
+      for (const l of linie) if (przecinaja(A, T, l[0], l[1]) || Math.hypot(l[0][0] - A[0], l[0][1] - A[1]) < 4) return null;
+      const lx0 = Math.min(A[0], tx) - POM.r - 1, lx1 = Math.max(A[0], tx) + POM.r + 1, ly0 = Math.min(A[1], ty) - POM.r - 1, ly1 = Math.max(A[1], ty) + POM.r + 1;
+      for (const p of pomy) if (p.c[0] > lx0 && p.c[0] < lx1 && p.c[1] > ly0 && p.c[1] < ly1 && odlOdcinka(p.c, A, T) < POM.r + 1) return null;
+      for (const p of podpisy) if (odcinekWProst(A, T, p.r)) return null;
+      let koszt = L + 0.15 * Math.abs(dy);
+      for (const p of pomy) if (przecinaja(A, T, p.a, p.b)) koszt += 8;
+      if (koszt + K.dol >= B) return null;
+      // każde 1,5 pt linii na rysunku kosztuje 2,5 raza więcej; pierwsze K.n próbek leży na rysunku na pewno
+      koszt += 3.75 * K.n;
+      for (let t = 1.5 * K.n; t <= L; t += 1.5) if (wUbraniu(A[0] + dx * t / L, A[1] + dy * t / L) && (koszt += 3.75) >= B) return null;
+      return {koszt, A, T, r: [x, yy, r2, r3], wyr, ls: wr.ls};
+    };
+    // najpierw zgrubnie co 9 pt, potem co 3 pt, ale tylko w oknie, z którego linia może wyjść tańsza od najlepszej dotąd
+    // (linia jest nie krótsza niż odległość kotwicy od napisu, a jej część po rysunku kosztuje co najmniej K.dol), więc wynik
+    // jest ten sam co przy pełnym przeszukaniu co 3 pt, także z napisem w wąskiej szczelinie między widokami
+    const szukaj = async (kotwyC, warianty, B0) => {
+      let naj = null, B = B0;
+      for (const k of [9, 3]) for (const K of kotwyC) for (const wr of warianty) {
+        const A = K.A;
+        for (let x = P0 + Math.ceil((Math.max(P0, A[0] - (B - K.dol) - wr.sz - 2) - P0) / k) * k; x + wr.sz <= P2 && x <= A[0] + B - K.dol + 2; x += k) {
+          if (performance.now() > czas.do) await oddaj(czas);
+          for (let yy = P1 + Math.ceil((Math.max(P1, A[1] - (B - K.dol) - wr.h - 2) - P1) / k) * k; yy + wr.h <= P3 && yy <= A[1] + B - K.dol + 2; yy += k) {
+            const e = ocen(K, x, yy, wr, B);
+            if (e) { naj = e; B = e.koszt; }
+          }
+        }
+      }
+      return naj;
+    };
+    // kotwice z zapasem po rysunku: n pewnych próbek, dol najmniejszy ich koszt; najpierw te bliżej brzegu ubrania
+    // dolny koszt objaśnienia: linia co najmniej 6 pt i co najmniej tyle, ile musi przejść po rysunku
+    lista.forEach((e) => {
+      e.K = e.kotwy.map((A) => { const d = poRysunku(A), n = d > 0 ? Math.ceil(d / 1.5) : 0; return {A, n, dol: 3.75 * n, min: Math.max(6, d) + 3.75 * n}; })
+        .sort((x, z) => x.min - z.min);
+      e.min = e.K.length ? e.K[0].min : 6;
+    });
+    // górna granica wyniku: każde objaśnienie najwyżej 60 × waga minus najmniejszy możliwy koszt, minus kara za mniejszą skalę
+    let gorny = lista.reduce((a, e) => a + 60 * e.c.waga - e.min, 0) - (1 - f) * 1600;
+    for (const {c, K: kc, min} of lista) {
+      if (gorny <= prog) return null;
       const warianty = [];
       [999, OBJ.szer, 58].forEach((mxw) => {
-        const ls = zawin(b, c.t, OBJ.r, mxw);
-        if (!warianty.some((v) => v.ls.length === ls.length)) warianty.push({ls, sz: Math.max(...ls.map((l) => b.szer(l, OBJ.r))), h: ls.length * OBJ.lh});
+        const ls = zawin(m, c.t, OBJ.r, mxw);
+        if (!warianty.some((v) => v.ls.length === ls.length)) warianty.push({ls, sz: Math.max(...ls.map((l) => m.szer(l, OBJ.r))), h: ls.length * OBJ.lh});
       });
-      let naj = null;
-      c.kotwy.forEach((k0) => {
-        const A = pt(w, k0);
-        if (A[0] < w.pole[0] || A[0] > w.pole[2]) return;
-        warianty.forEach((wr) => {
-          const ew = wr.sz, eh = wr.h;
-          for (let x = w.pole[0]; x + ew <= w.pole[2]; x += 3) for (let yy = w.pole[1]; yy + eh <= w.pole[3]; yy += 3) {
-            const r = [x, yy, x + ew, yy + eh];
-            let T, wyr;
-            if (r[2] + 2 < A[0]) { T = [r[2] + 2, yy + eh / 2]; wyr = 'prawo'; }
-            else if (r[0] - 2 > A[0]) { T = [r[0] - 2, yy + eh / 2]; wyr = 'lewo'; }
-            else { T = [Math.max(r[0] + 4, Math.min(r[2] - 4, A[0])), A[1] < yy ? yy - 2 : r[3] + 2]; wyr = 'srodek'; }
-            const L = Math.hypot(T[0] - A[0], T[1] - A[1]);
-            if (L < 6 || (naj && L >= naj.koszt)) continue;
-            if (zajete([r[0] - 1.5, r[1] - 1.5, r[2] + 1.5, r[3] + 1.5])) continue;
-            const rr = [r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3];
-            if (ety.some((e) => !(rr[2] < e[0] || rr[0] > e[2] || rr[3] < e[1] || rr[1] > e[3]))) continue;
-            if (linie.some((l) => odcinekWProst(l[0], l[1], rr))) continue;
-            if (ety.some((e) => odcinekWProst(A, T, [e[0] - 1, e[1] - 1, e[2] + 1, e[3] + 1]))) continue;
-            if (linie.some((l) => przecinaja(A, T, l[0], l[1]) || Math.hypot(l[0][0] - A[0], l[0][1] - A[1]) < 4)) continue;
-            if (pomy.some((p) => odlOdcinka(p.c, A, T) < POM.r + 1)) continue;
-            if (podpisy.some((p) => odcinekWProst(A, T, p.r))) continue;
-            let wew = 0;
-            for (let t = 0; t <= L; t += 1.5) if (wUbraniu([A[0] + (T[0] - A[0]) * t / L, A[1] + (T[1] - A[1]) * t / L])) wew += 1.5;
-            const krzyz = pomy.filter((p) => przecinaja(A, T, p.a, p.b)).length;
-            const koszt = L + 2.5 * wew + 0.15 * Math.abs(T[1] - A[1]) + 8 * krzyz;
-            if (!naj || koszt < naj.koszt) naj = {koszt, A, T, r, wyr, ls: wr.ls};
-          }
-        });
-      });
-      if (!naj) { brak.push(c); return; }
-      ety.push([naj.r[0], naj.r[1], naj.r[2], naj.r[3]]); linie.push([naj.A, naj.T]);
+      const lim = gorny + min - prog;                 // droższe objaśnienie nie da już planu lepszego od progu
+      let naj = await szukaj(kc, warianty, lim);
+      if (!naj && lim < Infinity) {
+        // nic tańszego niż lim: albo miejsca nie ma wcale (objaśnienie odpada), albo jest, ale plan i tak przegrywa
+        if (gorny - (60 * c.waga - min) <= prog || await szukaj(kc, warianty, Infinity)) return null;
+      }
+      if (!naj) { brak.push(c); gorny -= 60 * c.waga - min; continue; }
+      gorny += min - naj.koszt;
+      ety.push(naj.r); linie.push([naj.A, naj.T]);
       obj.push(Object.assign(naj, {waga: c.waga, t: c.t}));
-    });
-    return {widoki, pomy, obj, brak, podpisy, podY, s};
+    }
+    const wynik = obj.reduce((a, e) => a + 60 * e.waga - e.koszt, 0) - (1 - f) * 1600;
+    if (wynik <= prog) return null;
+    return {widoki, pomy, obj, brak, podpisy, podY, s, wynik};
   }
   function rysujPlan(b, plan, AKC) {
     b.rysunek(plan.widoki);
@@ -581,9 +674,11 @@
     return pdfLibGotowy.then(() => window.PDFLib);
   }
   async function zrobPdf() {
+    await fontyKarty();                                       // plan rysunku mierzy tekst także pismem Jost
+    const g = geometriaKarty(), plan = await planRysunku(miarka, g.sc, g.rama);
     const L = await pdfLib();
     const doc = await L.PDFDocument.create();
-    doc.setTitle('Karta techniczna: ' + (st.karta.model.trim() || R.opis(st.o)));
+    doc.setTitle('Karta techniczna: ' + (g.k.model.trim() || R.opis(g.o)));
     doc.setCreator('Pracownia, kreator rysunku technicznego'); doc.setProducer('Pracownia (pdf-lib)');
     const page = doc.addPage([PT_W, PT_H]);
     const miary = {z: await doc.embedFont(L.StandardFonts.Helvetica), g: await doc.embedFont(L.StandardFonts.HelveticaBold)};
@@ -629,11 +724,12 @@
         });
       }
     };
-    ukladKarty(b);
+    ukladKarty(b, g, plan);
     return new Blob([await doc.save()], {type: 'application/pdf'});
   }
   async function zrobKartePng() {
-    if (document.fonts && document.fonts.load) { try { await Promise.all([document.fonts.load('20px Jost'), document.fonts.load('600 20px Jost')]); } catch (e) {} }
+    await fontyKarty();
+    const g = geometriaKarty(), plan = await planRysunku(miarka, g.sc, g.rama);
     const SK = 2480 / PT_W, cv = document.createElement('canvas'); cv.width = 2480; cv.height = 3508;
     const ctx = cv.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
@@ -663,70 +759,73 @@
           {kreska: KRESKA * SK, przerwa: PRZERWA * SK});
       }
     };
-    ukladKarty(b);
+    ukladKarty(b, g, plan);
     return PngDpi.pngZDpi(await plotnoNaBlob(cv), 300);
   }
 
   /* ---------- pliki gotowe zawczasu (udostępnianie musi ruszyć w tym samym dotknięciu) ---------- */
-  const gotowe = {};
-  let planT = 0;
+  // PNG robi się po krótkiej przerwie w zmianach, karta PDF dopiero po sekundzie spokoju (nie w trakcie pisania)
+  // albo od razu, gdy otworzysz menu „Więcej formatów”; plan rysunku karty liczy się kawałkami, więc dotyk nie przepada
+  const gotowe = {}, wToku = {};
+  let planT = 0, kartaT = 0;
   function klucz() { return JSON.stringify([st.o, st.widok, st.warstwy, st.karta, Kolor.nazwa()]); } // karta ma litery w kolorze akcentu
-  function planuj() { clearTimeout(planT); planT = setTimeout(rozgrzej, 450); }
-  async function rozgrzej() {
-    const k = klucz();
-    try { const b = await zrobPng(); if (k === klucz()) gotowe.png = {k, b}; } catch (e) {}
-    try { const b = await zrobPdf(); if (k === klucz()) gotowe.pdf = {k, b}; } catch (e) {}
+  function planuj() {
+    clearTimeout(planT); clearTimeout(kartaT);
+    planT = setTimeout(() => pngZ().catch(() => {}), 450);
+    kartaT = setTimeout(() => pdfZ().catch(() => {}), 1000);
   }
   function zGotowych(typ) { const g = gotowe[typ]; return g && g.k === klucz() ? g.b : null; }
-  async function plik(typ, zrob) { return zGotowych(typ) || zrob(); }
   function zajety(btn, p) {
     if (btn.getAttribute('aria-busy')) return;
     btn.setAttribute('aria-busy', 'true');
     p.catch((e) => toast((e && e.message) || String(e), true)).then(() => btn.removeAttribute('aria-busy'));
   }
+  // zrób plik i zachowaj go jako gotowy, jeśli w międzyczasie nic się nie zmieniło; ten sam plik w drodze nie robi się drugi raz
+  function zrobIZachowaj(typ, zrob) {
+    return () => {
+      const k = klucz(), w = wToku[typ];
+      if (w && w.k === k) return w.p;
+      const p = zrob().then((b) => { if (k === klucz()) gotowe[typ] = {k, b}; return b; });
+      const koniec = () => { if (wToku[typ] && wToku[typ].p === p) delete wToku[typ]; };
+      wToku[typ] = {k, p}; p.then(koniec, koniec);
+      return p;
+    };
+  }
+  const pngZ = zrobIZachowaj('png', zrobPng), pdfZ = zrobIZachowaj('pdf', zrobPdf), kartaPngZ = zrobIZachowaj('kartaPng', zrobKartePng);
+  // zanim zacznie się liczenie, przeglądarka pokazuje „Przygotowuję…” (klatka obrazu, najdłużej 100 ms)
+  const klatka = () => new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 100); });
 
   /* ---------- wysyłka (pasek i menu „Więcej formatów”) ---------- */
-  // Safari otwiera arkusz udostępniania tylko w tym samym dotknięciu co gotowy plik. PNG i PDF robią się zawczasu
-  // po każdej zmianie. Gdy pliku jeszcze nie ma, pierwsze dotknięcie go przygotowuje, a z arkuszem drugie
-  // („Wyślij gotowy …”) wysyła; bez arkusza (komputer) plik pobiera się od razu.
-  function napis(btn, t) { btn.textContent = t; Aplikacje.etykiety(btn); }
-  let czeka = [];                                              // przyciski w stanie „Wyślij gotowy …”
-  function zwykleNapisy() { czeka.forEach(([b, t]) => { b.removeAttribute('data-gotowy'); napis(b, t); }); czeka = []; }
-  function przyciskPliku(btn, o) {
-    btn.addEventListener('click', () => {
-      if (btn.getAttribute('aria-busy')) return;
-      const hit = o.gotowy();
-      if (hit) { zwykleNapisy(); zajety(btn, o.wyslij(hit)); return; }   // synchronicznie w dotknięciu
-      toast(o.przygotowuje);
-      zajety(btn, o.zrob().then((b) => {
-        if (!Aplikacje.mozeWyslac()) return o.wyslij(b);
-        // data-gotowy: arkusz.js zostawia wtedy menu „Więcej formatów” otwarte na drugie dotknięcie
-        napis(btn, o.tGotowy); btn.setAttribute('data-gotowy', ''); czeka.push([btn, o.t]);
-        if (o.menu) o.menu.open = true;
-        btn.focus();
-        toast('Plik gotowy. Dotknij „' + o.tGotowy + '”.');
-      }));
-    });
-  }
+  // Safari otwiera arkusz udostępniania tylko w tym samym dotknięciu co gotowy plik. Aplikacje.przyciskWysylki: plik
+  // gotowy zawczasu idzie jednym dotknięciem; inaczej przycisk od razu mówi „Przygotowuję…” i jest zablokowany do gotowości,
+  // a z arkuszem drugie dotknięcie („Wyślij gotowy …”) wysyła; bez arkusza (komputer) plik pobiera się od razu.
   function wyslijTeraz(b, n, co) {
     return Aplikacje.wyslijPlik(b, n, teczkaMeta()).then((w) => { const t = Aplikacje.komunikat(w, co); if (t) toast(t); });
   }
-  // zrób plik i zachowaj go jako gotowy, jeśli w międzyczasie nic się nie zmieniło
-  function zrobIZachowaj(typ, zrob) {
-    return async () => { const k = klucz(), b = await zrob(); if (k === klucz()) gotowe[typ] = {k, b}; return b; };
+  function wysylka(id, typ, zrob, nazwa, co, wyslij, przygotowuje) {
+    const plik = (b) => ({blob: b, nazwa: nazwa(), meta: teczkaMeta()});
+    Aplikacje.przyciskWysylki($(id), async () => { await klatka(); return plik(await zrob()); }, {
+      wyslij, przygotowuje,
+      zawczasu: () => { const b = zGotowych(typ); return b ? plik(b) : null; },
+      wynik: (w) => { const t = Aplikacje.komunikat(w, co); if (t) toast(t); },
+      blad: (e) => toast((e && e.message) || String(e), true)});
   }
   const menuPliki = $('menu-pliki');
-  przyciskPliku($('png'), {gotowy: () => zGotowych('png'), zrob: zrobIZachowaj('png', zrobPng),
-    wyslij: (b) => wyslijTeraz(b, nazwaPliku('png'), 'PNG'),
-    t: 'Wyślij PNG', tGotowy: 'Wyślij gotowy PNG', przygotowuje: 'Przygotowuję PNG…'});
+  wysylka('png', 'png', pngZ, () => nazwaPliku('png'), 'PNG', 'Wyślij gotowy PNG', 'Przygotowuję PNG…');
   const svgBtn = $('svg');
   svgBtn.addEventListener('click', () => zajety(svgBtn, wyslijTeraz(zrobSvg(), nazwaPliku('svg'), 'SVG')));
-  przyciskPliku($('karta'), {gotowy: () => zGotowych('pdf'), zrob: zrobIZachowaj('pdf', zrobPdf), menu: menuPliki,
-    wyslij: (b) => wyslijTeraz(b, nazwaPliku('pdf', 'karta-techniczna'), 'kartę techniczną PDF'),
-    t: 'Wyślij kartę techniczną PDF', tGotowy: 'Wyślij gotową kartę techniczną PDF', przygotowuje: 'Przygotowuję kartę…'});
-  przyciskPliku($('karta-png'), {gotowy: () => zGotowych('kartaPng'), zrob: zrobIZachowaj('kartaPng', zrobKartePng), menu: menuPliki,
-    wyslij: (b) => wyslijTeraz(b, nazwaPliku('png', 'karta-techniczna'), 'kartę PNG'),
-    t: 'Wyślij kartę PNG', tGotowy: 'Wyślij gotową kartę PNG', przygotowuje: 'Przygotowuję kartę PNG…'});
+  wysylka('karta', 'pdf', pdfZ, () => nazwaPliku('pdf', 'karta-techniczna'), 'kartę techniczną PDF', 'Wyślij gotową kartę techniczną PDF', 'Przygotowuję kartę…');
+  wysylka('karta-png', 'kartaPng', kartaPngZ, () => nazwaPliku('png', 'karta-techniczna'), 'kartę PNG', 'Wyślij gotową kartę PNG', 'Przygotowuję kartę PNG…');
+  // menu otwarte, a karty PDF jeszcze nie ma: robi się od razu, a przycisk do tego czasu mówi „Przygotowuję kartę…”
+  // i jest zablokowany; potem jedno dotknięcie wysyła gotowy plik
+  menuPliki.addEventListener('toggle', () => {
+    const btn = $('karta');
+    if (!menuPliki.open || zGotowych('pdf') || btn.disabled || btn.hasAttribute('data-gotowy')) return;
+    clearTimeout(kartaT);
+    const t = btn.textContent;
+    btn.textContent = 'Przygotowuję kartę…'; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+    pdfZ().catch(() => {}).then(() => { btn.textContent = t; btn.disabled = false; btn.removeAttribute('aria-busy'); });
+  });
   // „Otwórz Procreate” i „Otwórz Affinity”: na urządzeniu dotykowym, w menu przed objaśnieniem
   if (navigator.maxTouchPoints > 0 && Aplikacje.LISTA) {
     ['procreate', 'affinity'].forEach((id) => {
