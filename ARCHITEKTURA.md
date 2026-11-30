@@ -324,10 +324,10 @@ Kto używa: `pomiary.html`, `formy.html` i `formy-fs.js` (przez `globalThis`), `
 
 ### 4.4 `swatches.js` — `window.Swatches` (palety do Procreate i Affinity)
 
-Kto używa: `kolory.html`, `kolekcja.html`, `moodboard.html` (przyciski „Wyślij paletę do Procreate” i „Wyślij paletę do Affinity”), `narzedzia.html` (`narzedzia-paleta.js`), `teczka.html` (tylko `crc32`).
+Kto używa: `kolory.html`, `kolekcja.html`, `moodboard.html` (przyciski „Wyślij paletę Procreate do Plików” i „Wyślij paletę Affinity do Plików”), `narzedzia.html` (`narzedzia-paleta.js`), `teczka.html` (tylko `crc32`).
 
 - `swatchesBlob(nazwa, hexy) → Blob` (`application/zip`): ZIP z jednym `Swatches.json`, **dokładnie 30 pól** (nadmiar ucięty, brak dopełniony `null`), HSB 0–1. Format sprawdzony importem w Procreate. Procreate nie czyta nazw kolorów.
-- `aseBlob([{hex, nazwa}]) → Blob`: ASE 1.0 (Affinity, Adobe), RGB, bez grup. **Procreate .ase nie importuje** (sprawdzone na iPadzie 5.4.15: „Nowa z pliku” ma .ase wyszarzone), więc ASE jest tylko dla Affinity.
+- `aseBlob([{hex, nazwa}]) → Blob`: ASE 1.0 (Affinity, Adobe), RGB, bez grup. Ani Procreate, ani Affinity 3 nie mają .ase w arkuszu udostępniania (iPadOS 27.2, 30.11). Dotknięty w Plikach .ase otwiera Procreate (5.4.15 zgłasza typ com.adobe.colorswatchesexchange) i ten dodaje paletę, choć „Nowa z pliku” w Procreate ma .ase wyszarzone. Affinity bierze .ase tylko z panelu Swatches (Import Palette…), więc przycisk to „Wyślij paletę Affinity do Plików”. ASE jest przeznaczone dla Affinity.
 - `uwagaLimitu(hexy) → string`: `„Paleta ma N kolorów, Procreate przyjmie pierwsze 30. Wszystkie są w palecie do Affinity.”` albo `''`, gdy kolorów jest najwyżej 30. `swatchesBlob` nadal tnie do 30 po cichu, więc strona dopisuje ten tekst do toastu po wysyłce `.swatches` (kolory, kolekcja, moodboard, narzędzia).  `generator-wzorow.html` tnie do 30 sam, ale ostrzega tym samym tekstem.
 - `zipStore([{nazwa, dane:Uint8Array}]) → Uint8Array`: ZIP STORE, stała data DOS (plik powtarzalny), flaga UTF-8 dla nazw spoza ASCII.
 - `swatchesBajty`, `swatchesJson`, `aseBajty`, `crc32(Uint8Array)`, `hexNaRgb`, `hexNaHsb`, `SLOTY = 30`.

@@ -92,13 +92,13 @@
 
   /* ---------- Procreate .swatches ---------- */
   // Procreate przyjmuje 30 kolorów w palecie. Ucięcie nie może być ciche: uwagaLimitu daje tekst toastu
-  // („Paleta ma 34 kolory, Procreate przyjmie pierwsze 30. Wszystkie są w palecie do Affinity.”) albo '' gdy mieści się w 30.
+  // („Paleta ma 34 kolory, Procreate przyjmie pierwsze 30. Wszystkie są w palecie Affinity.”) albo '' gdy mieści się w 30.
   // Strony dopisują go do toastu po wysyłce (toast przed arkuszem udostępniania by zniknął).
   function liczbaKolorow(hexy) { return (hexy || []).filter(h => hexNaRgb(h)).length; }
   function odmiana(n) { return n === 1 ? 'kolor' : (n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14)) ? 'kolory' : 'kolorów'; }
   function uwagaLimitu(hexy) {
     const n = liczbaKolorow(hexy);
-    return n > SLOTY ? 'Paleta ma ' + n + ' ' + odmiana(n) + ', Procreate przyjmie pierwsze ' + SLOTY + '. Wszystkie są w palecie do Affinity.' : '';
+    return n > SLOTY ? 'Paleta ma ' + n + ' ' + odmiana(n) + ', Procreate przyjmie pierwsze ' + SLOTY + '. Wszystkie są w palecie Affinity.' : '';
   }
   function swatchesJson(nazwa, hexy) {
     const sw = hexy.map(hexNaHsb).filter(Boolean).slice(0, SLOTY)

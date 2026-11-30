@@ -1,5 +1,13 @@
 [
   {
+    "wersja": 45,
+    "data": "2026-11-30",
+    "tytul": "Palety do Procreate i Affinity przez Pliki",
+    "opis": "Procreate i Affinity nie pokazują palet w oknie udostępniania, więc przyciski mówią teraz wprost: „Wyślij paletę Procreate do Plików” i „Wyślij paletę Affinity do Plików”. Paletę Procreate dotknij w Plikach, a Procreate doda ją na koniec listy palet. Paletę Affinity wczytasz w Affinity: panel Swatches, polecenie Import Palette…",
+    "link": "instalacja.html#palety",
+    "linki": [{"tekst": "Kolory", "href": "kolory.html"}, {"tekst": "Jak zainstalować palety", "href": "instalacja.html#palety"}]
+  },
+  {
     "wersja": 44,
     "data": "2026-11-30",
     "tytul": "Pędzle wgrywasz jednym dotknięciem",

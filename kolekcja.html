@@ -194,7 +194,7 @@
       <label class="pole" style="flex:1 1 220px;max-width:320px"><span class="sr">Wczytaj paletę z Kolorów</span><select id="zKolorow"><option value="">Wczytaj paletę z Kolorów</option></select></label>
       <button class="btn alt mala ukryj" type="button" id="zMoodboardu">Wczytaj paletę z moodboardu</button>
       <button class="btn alt mala" type="button" id="palSw" data-wyslij disabled>Wyślij paletę Procreate do Plików</button>
-      <button class="btn alt mala" type="button" id="palAse" data-wyslij disabled>Wyślij paletę do Affinity</button>
+      <button class="btn alt mala" type="button" id="palAse" data-wyslij disabled>Wyślij paletę Affinity do Plików</button>
       <a class="btn cichy mala" id="doKolorow" href="kolory.html">Otwórz Kolory</a>
     </div>
   </section>
@@ -451,7 +451,7 @@
     $('zMoodboardu').classList.toggle('ukryj', !(zt && Array.isArray(zt.kolory) && zt.kolory.length));
     if (zt && zt.z) $('zMoodboardu').textContent = 'Wczytaj paletę z moodboardu „' + zt.z + '”';
   }
-  // paleta do Procreate (.swatches) i do Affinity (.ase, z nazwami kolorów; Procreate .ase nie importuje)
+  // paleta do Procreate (.swatches) i do Affinity (.ase, z nazwami kolorów; .ase w Affinity tylko z panelu Swatches)
   function wyslijPalete(ase) {
     if (!C || !C.paleta.length) { toast('Najpierw dodaj kolory do palety.'); return; }
     const nazwa = C.nazwa || 'Paleta', hexy = C.paleta.slice();

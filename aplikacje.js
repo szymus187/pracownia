@@ -23,8 +23,9 @@
 //                                        po dorysowaniu przycisków. Słownik czasowników: DESIGN.md, „Teksty”.
 //   komunikat(wynik, co, plik?)        → tekst toastu po wysyłce: 'udostepniono' → „Wysłano {co}”,
 //                                        'pobrano' → „Pobieram {co}. Plik trafi do folderu Pobrane w Plikach.”, 'anulowano' → ''
-//                                        Z nazwą pliku .swatches, .brush albo .brushset toast mówi, że trzeba dotknąć pliku
-//                                        w Plikach: Procreate nie ma tych plików w arkuszu (iPadOS 27), a dotknięcie je wgrywa.
+//                                        Z nazwą pliku .swatches, .brush, .brushset albo .ase toast mówi, co zrobić w Plikach:
+//                                        Procreate i Affinity nie mają tych plików w arkuszu (iPadOS 27). Dotknięcie pliku Procreate
+//                                        wgrywa go; .ase Affinity bierze tylko z panelu Swatches (dotknięty .ase otworzy Procreate).
 //   zapiszDoTeczki(blob, nazwa, meta?) → Promise<id|null>  tylko zapis w Teczce, bez arkusza i bez pobrania
 //                                        (np. dla plików, które narzędzie pobiera samo). Nigdy nie rzuca.
 //   meta (wszystko opcjonalne):
@@ -484,16 +485,19 @@
       else n.nodeValue = n.nodeValue.replace(/^(\s*)Pobierz/, "$1Wyślij");
     }
   }
-  // pliki Procreate spoza arkusza udostępniania: [co, czym, co zrobi Procreate]
+  // pliki spoza arkusza udostępniania: [co, po zapisie w Plikach, po pobraniu do Pobranych]
+  const PROCREATE = (zaimek, robi) => ["Dotknij pliku w Plikach, a Procreate " + robi + ".", "Potem dotknij " + zaimek + " w Pobranych w Plikach, a Procreate " + robi + "."];
+  const AFFINITY = "W Affinity otwórz panel Swatches, polecenie Import Palette…, i wybierz ";
   const DO_PLIKOW = {
-    swatches: ["paletę", "jej", "doda ją na koniec listy palet"],
-    brush: ["pędzel", "go", "wgra go sam do zestawu Zaimportowane"],
-    brushset: ["zestaw pędzli", "go", "wgra go sam na górę listy zestawów"],
+    swatches: ["paletę", ...PROCREATE("jej", "doda ją na koniec listy palet")],
+    brush: ["pędzel", ...PROCREATE("go", "wgra go sam do zestawu Zaimportowane")],
+    brushset: ["zestaw pędzli", ...PROCREATE("go", "wgra go sam na górę listy zestawów")],
+    ase: ["paletę", AFFINITY + "zapisany plik.", "Potem " + AFFINITY.charAt(0).toLowerCase() + AFFINITY.slice(1) + "ją z Pobranych."],
   };
   function komunikat(wynik, co, plik) {
     const roz = String(plik || "").split(".").pop().toLowerCase(), d = plik && DO_PLIKOW[roz];
-    if (d && wynik === "udostepniono") return "Dotknij pliku w Plikach, a Procreate " + d[2] + ".";
-    if (d && wynik === "pobrano") return "Pobieram " + d[0] + ". Potem dotknij " + d[1] + " w Pobranych w Plikach, a Procreate " + d[2] + ".";
+    if (d && wynik === "udostepniono") return d[1];
+    if (d && wynik === "pobrano") return "Pobieram " + d[0] + ". " + d[2];
     const c = co ? " " + co : "";
     if (wynik === "udostepniono") return "Wysłano" + c;
     // Safari pyta jeszcze „Pobrać?”, więc toast nie twierdzi, że plik już jest

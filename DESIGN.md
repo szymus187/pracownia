@@ -452,10 +452,10 @@ Napis według celu: „Wyślij” + co + format albo „Wyślij do” + aplikacj
 |---|---|---|
 | obraz | „Wyślij PNG”, „Wyślij SVG” | `.png`, `.svg` |
 | Procreate, warstwy | „Wyślij PSD do Procreate” | `.psd` |
-| Procreate, paleta | jak pędzel: Procreate nie ma `.swatches` w arkuszu, plik idzie do Plików, a dotknięcie go tam dodaje paletę; toast z `Aplikacje.komunikat(w, co, plik)` | `.swatches` |
+| Procreate, paleta | „Wyślij paletę Procreate do Plików”, jak pędzel: Procreate nie ma `.swatches` w arkuszu, plik idzie do Plików, a dotknięcie go tam dodaje paletę; toast z `Aplikacje.komunikat(w, co, plik)` | `.swatches` |
 | pędzle (Pakiet) | „Wyślij do Plików”: Procreate nie ma pędzli w arkuszu, więc plik idzie do Plików, a dotknięcie go tam wgrywa pędzel do aktywnej biblioteki | `.brushset`, `.brush` |
 | Procreate, pędzel ze wzoru | „Wyślij pędzel do Plików” (w oknie Zachowaj w Plikach, potem dotknięcie pliku w Plikach) | `.brush` |
-| Affinity, Photoshop, paleta | „Wyślij paletę do Affinity” | `.ase` |
+| Affinity, Photoshop, paleta | „Wyślij paletę Affinity do Plików” (Affinity nie ma .ase w arkuszu; import w Affinity: Swatches, Import Palette…) | `.ase` |
 | druk w domu | „Wyślij PDF na A4” | `.pdf` |
 | drukarnia, ploter | „Wyślij PDF w jednym arkuszu” | `.pdf` |
 | Goodnotes (Pakiet, tylko planer) | „Wyślij do Goodnotes” | `.pdf` |
