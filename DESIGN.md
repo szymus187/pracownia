@@ -453,8 +453,8 @@ Napis według celu: „Wyślij” + co + format albo „Wyślij do” + aplikacj
 | obraz | „Wyślij PNG”, „Wyślij SVG” | `.png`, `.svg` |
 | Procreate, warstwy | „Wyślij PSD do Procreate” | `.psd` |
 | Procreate, paleta | „Wyślij paletę do Procreate” | `.swatches` |
-| pędzle (Pakiet) | „Wyślij do Plików”: import działa tylko z biblioteki pędzli w Procreate (+, Importuj z Plików), nie przez ikonę Procreate w arkuszu | `.brushset`, `.brush` |
-| Procreate, pędzel ze wzoru | „Wyślij pędzel do Procreate” (w oknie Zachowaj w Plikach, potem import z biblioteki pędzli) | `.brush` |
+| pędzle (Pakiet) | „Wyślij do Plików”: Procreate nie ma pędzli w arkuszu, więc plik idzie do Plików, a dotknięcie go tam wgrywa pędzel do aktywnej biblioteki | `.brushset`, `.brush` |
+| Procreate, pędzel ze wzoru | „Wyślij pędzel do Plików” (w oknie Zachowaj w Plikach, potem dotknięcie pliku w Plikach) | `.brush` |
 | Affinity, Photoshop, paleta | „Wyślij paletę do Affinity” | `.ase` |
 | druk w domu | „Wyślij PDF na A4” | `.pdf` |
 | drukarnia, ploter | „Wyślij PDF w jednym arkuszu” | `.pdf` |

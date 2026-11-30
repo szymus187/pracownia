@@ -1,5 +1,13 @@
 [
   {
+    "wersja": 44,
+    "data": "2026-11-30",
+    "tytul": "Pędzle wgrywasz jednym dotknięciem",
+    "opis": "Pędzle z Pakietu i ze Wzorów zachowaj w Plikach i dotknij pliku: Procreate otworzy się i wgra je sam, bez szukania w bibliotece pędzli. Pędzel ląduje w bibliotece, która jest otwarta. Nie widzisz go? Zsuń dwa palce na liście pędzli i wybierz drugą bibliotekę.",
+    "link": "instalacja.html#pedzle",
+    "linki": [{"tekst": "Jak zainstalować pędzle", "href": "instalacja.html#pedzle"}, {"tekst": "Wzory", "href": "generator-wzorow.html"}]
+  },
+  {
     "wersja": 32,
     "data": "2026-11-29",
     "tytul": "Metki: komplet oznaczeń marki do druku",

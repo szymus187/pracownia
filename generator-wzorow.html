@@ -164,8 +164,8 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
         <button type="button" id="svg" data-wyslij data-bib>Wyślij SVG</button>
         <button type="button" id="plachta" data-wyslij data-bib>Wyślij płachtę 4096 px</button>
         <button type="button" id="swatches" data-wyslij data-bib>Wyślij paletę do Procreate</button>
-        <button type="button" id="pedzel" data-wyslij>Wyślij pędzel do Procreate</button>
-        <p id="pedzelInstr">Pędzel zaimportujesz tylko z biblioteki pędzli. Zachowaj plik w Plikach. W Procreate dotknij pędzla, w bibliotece dotknij + w prawym górnym rogu, potem Importuj z Plików i wybierz plik. Dotknięcie pliku w Plikach go nie importuje. Ciemne miejsca wzoru to farba w kolorze pędzla, jasne zostają przezroczyste. Skalę wzoru zmienisz w Studiu pędzla: Tekstura, Skala.</p>
+        <button type="button" id="pedzel" data-wyslij>Wyślij pędzel do Plików</button>
+        <p id="pedzelInstr">W oknie wybierz Zachowaj w Plikach, potem dotknij pliku w Plikach: Procreate otworzy się i wgra pędzel sam, do zestawu Zaimportowane w otwartej bibliotece pędzli. Nie widzisz go? Zsuń dwa palce na liście pędzli i wybierz drugą bibliotekę (Biblioteka Klasyczne albo Biblioteka Procreate). Ciemne miejsca wzoru to farba w kolorze pędzla, jasne zostają przezroczyste. Skalę wzoru zmienisz w Studiu pędzla: Tekstura, Skala.</p>
         <button type="button" id="link" data-bib>Kopiuj link do wzoru</button>
       </div>
     </details>
@@ -990,7 +990,7 @@ function napis(b, t) { b.textContent = t; if (window.Aplikacje && Aplikacje.etyk
 // plik jest gotowy przed dotknięciem: wyslijPlik woła share() synchronicznie, przed swoim pierwszym await
 function wyslijGotowy(blob, name, co, meta, uwaga) {
   if (!window.Aplikacje || !Aplikacje.wyslijPlik) return;
-  Aplikacje.wyslijPlik(blob, name, meta || teczkaMeta()).then(w => { const t = Aplikacje.komunikat(w, co); if (t) toast(uwaga || t); });
+  Aplikacje.wyslijPlik(blob, name, meta || teczkaMeta()).then(w => { const t = Aplikacje.komunikat(w, co); if (t) toast((typeof uwaga === 'function' ? uwaga(w) : uwaga) || t); });
 }
 function opisEksportu() {
   const n = st.rozmiar, [w, h] = W.wymiar(st.k, par());
@@ -1090,7 +1090,9 @@ async function budujPedzel() {
 }
 const PLIKI_MENU = [
   { id: 'plachta', syg: () => JSON.stringify([st.k, kolory(), par(), st.plachta]), buduj: budujPlachte, napis: 'Wyślij płachtę 4096 px', czeka: 'Przygotowuję płachtę…', co: 'płachtę 4096 px' },
-  { id: 'pedzel', wlasny: true, buduj: budujPedzel, napis: 'Wyślij pędzel do Procreate', czeka: 'Przygotowuję pędzel…', co: 'pędzel do Procreate',
+  { id: 'pedzel', wlasny: true, buduj: budujPedzel, napis: 'Wyślij pędzel do Plików', czeka: 'Przygotowuję pędzel…', co: 'pędzel',
+    // Procreate nie ma pędzli w arkuszu udostępniania: plik idzie do Plików, a dotknięcie go tam wgrywa pędzel
+    uwaga: w => w === 'pobrano' ? 'Pobieram pędzel. Dotknij go potem w Pobranych w Plikach, a Procreate wgra go sam.' : 'Dotknij pliku pędzla w Plikach, a Procreate wgra go sam do zestawu Zaimportowane.',
     syg: () => zrodlo === 'wlasny' ? JSON.stringify(['wlasny', window.NZ && NZ.wzor ? NZ.wzor.klucz() : null]) : JSON.stringify([st.k, par(), kolory()]),
     brak: () => zrodlo === 'wlasny' && !(window.NZ && NZ.wzor && NZ.wzor.klucz()) ? 'Najpierw wybierz kafelek.' : '' },
 ];
@@ -1119,7 +1121,7 @@ function przygotujMenu() {
 $('menu').addEventListener('toggle', () => { if ($('menu').open) przygotujMenu(); });
 PLIKI_MENU.forEach(p => { $(p.id).onclick = () => {
   const g = plikMenu[p.id];
-  if (g && g.blob && g.sig === p.syg()) wyslijGotowy(g.blob, g.name, p.co, g.meta); else zaDuzy();
+  if (g && g.blob && g.sig === p.syg()) wyslijGotowy(g.blob, g.name, p.co, g.meta, p.uwaga); else zaDuzy();
 }; });
 
 // paleta Procreate .swatches: ZIP bez kompresji z plikiem Swatches.json

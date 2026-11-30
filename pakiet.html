@@ -133,7 +133,7 @@ footer .male{margin:0;font-size:var(--t-xs)}
   // aplikacja docelowa (pole „gdzie” w pakiet.json): [filtr #klucz, napis na przycisku, co wybrać w oknie, podpowiedź]
   const CELE = {
     Procreate: ["procreate", "do Procreate", "Procreate", "W oknie dotknij ikonę Procreate. Palety i szablony PSD instalują się same."],
-    "Pędzle": ["pedzle", "do Plików", "Zachowaj w Plikach", "W oknie dotknij Zachowaj w Plikach. W Procreate dotknij pędzla, w bibliotece + w prawym górnym rogu, potem Importuj z Plików i wybierz plik."],
+    "Pędzle": ["pedzle", "do Plików", "Zachowaj w Plikach", "W oknie dotknij Zachowaj w Plikach, potem dotknij pliku w Plikach. Procreate otworzy się i wgra pędzle sam."],
     Goodnotes: ["goodnotes", "do Goodnotes", "Goodnotes", "W oknie dotknij Goodnotes i wybierz import jako nowy notes (Import as New Document)."],
     Pliki: ["pliki", "do Plików", "Zachowaj w Plikach", "W oknie dotknij Zachowaj w Plikach. W Plikach dotknij ZIP, rozpakuje się do folderu."],
     "Zdjęcia": ["zdjecia", "do Zdjęć", "Zachowaj obraz", "W oknie dotknij Zachowaj obraz, potem Ustawienia, Tapeta, Dodaj nową tapetę."],
@@ -314,7 +314,7 @@ footer .male{margin:0;font-size:var(--t-xs)}
     obietnica.then((wynik) => {
       if (wynik === "anulowano") return;
       Pakiet.zapiszPobranie(p.id, p.wersja);
-      if (cel(p) === "Pędzle") toast((wynik === "pobrano" ? "Pobieram: " : "Zachowano: ") + p.nazwa + ". Teraz zaimportuj go w Procreate: pędzel, +, Importuj z Plików.");
+      if (cel(p) === "Pędzle") toast(wynik === "pobrano" ? "Pobieram: " + p.nazwa + ". Potem dotknij pliku w Pobranych w Plikach, a Procreate wgra go sam." : "Zachowano: " + p.nazwa + ". Dotknij pliku w Plikach, a Procreate wgra go sam.");
       else toast(wynik === "pobrano" ? "Pobieram: " + p.nazwa + ". Plik trafi do folderu Pobrane w Plikach." : "Wysłano: " + p.nazwa + ", wersja " + p.wersja);
       odswiezWszystko();
     }).catch((e) => { try { console.warn(e); } catch (_) {} });
