@@ -359,7 +359,7 @@ Aliasy (`.naglowek`, `.top`, `.lead`, `.eyebrow`, `.btn.ghost/.secondary/.quiet/
 
 `index.html` nie ma paska narzędzia ani belki reklamowej. Poziomo dwie kolumny: wąska (372 px, na iPadzie 1024 px 320 px) z dniem, szeroka ze spisem. Pionowo dzień leży w pasie u góry (do ok. 300 px), spis pod nim, a inspiracja dnia i zdanie o instalacji schodzą pod spis.
 
-**Pierwszy ekran.** W obu orientacjach 1180 × 820 i 820 × 1180 (także 1024 × 768) bez przewijania widać: wyzwanie dnia, pole szukania, całe „Wróć do pracy” (trzy wiersze albo zaproszenie), cztery przypięte narzędzia i co najmniej cztery wiersze spisu. Tego pilnuj przy każdej zmianie (test: `uklad-dowody\B8\test_b8.py`).
+**Pierwszy ekran.** W obu orientacjach 1180 × 820 i 820 × 1180 (także 1024 × 768) bez przewijania widać: wyzwanie dnia, pole szukania, całe „Wróć do pracy” (trzy wiersze albo zaproszenie), cztery przypięte narzędzia i co najmniej cztery wiersze spisu. Tego pilnuj przy każdej zmianie (test: `../pracownia-plany/uklad-dowody/B8/test_b8.py`, uruchamiany `../pracownia-plany/.venv/bin/python`).
 
 **Spis, od góry:**
 
@@ -387,7 +387,7 @@ Aliasy (`.naglowek`, `.top`, `.lead`, `.eyebrow`, `.btn.ghost/.secondary/.quiet/
   <span class="przypnij" aria-hidden="true"></span>
 </a>
 ```
-Wiersze składa skrypt spoza repo (`pracownia-plany\uklad-dowody\B8\buduj_index.py`); przy ręcznej zmianie `index.html` zachowaj ten kształt, bo na `data-id` i `data-probka` wiszą przypinanie, szukanie i wartości.
+Wiersze składa skrypt spoza repo (`../pracownia-plany/uklad-dowody/B8/buduj_index.py`); przy ręcznej zmianie `index.html` zachowaj ten kształt, bo na `data-id` i `data-probka` wiszą przypinanie, szukanie i wartości.
 
 **Lewa kolumna**, od góry: znak „Pracownia”, wyzwanie dnia (jedyna żółć na ekranie, kolor dnia jako pasek przy prawej krawędzi), plan na 30 dni z miarką, postępy (`Postepy.wstaw`), zdania tylko wtedy, gdy trzeba (kopia starsza niż 7 dni: `Kopia.przypomnienie`; nowości od ostatniej wizyty: `Nowosci.wstaw`, nigdy przy pierwszym uruchomieniu), najbliższe terminy (`Kalendarz.najblizsze`, 3 poziomo, 2 pionowo; poziomo skrypt zdejmuje terminy, dopóki rysunek wykroju ma mniej niż 72 px), inspiracja dnia, skróty „Otwórz w”, zdanie z linkiem „Jak zainstalować”, na dole rysunek wykroju.
 
