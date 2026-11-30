@@ -462,7 +462,7 @@
   const pustyLook = (l) => !l || (pustyTekst(l.nazwa) && !l.szkic && !(l.ubrania || []).length && !(l.tkaniny || []).length && !l.etap && pustyTekst(l.termin) && pustyTekst(l.notatka));
   const PUSTE_REKORDY = {
     'pracownia-kolekcja/kolekcje': (k) => k && pustyTekst(k.temat) && pustyTekst(k.sezon) && pustyTekst(k.termin) && !(k.paleta || []).length && (k.looki || []).every(pustyLook),
-    'pracownia-moodboard/tablice': (t) => t && !(t.el || []).length,
+    'pracownia-moodboard/tablice': (t) => t && !(t.el || []).length && !t.trendy,
     'pracownia-portfolio/portfolia': (p) => p && !(p.projekty || []).length && p.autor && ['imie', 'podtytul', 'omnie', 'umiejetnosci', 'kontakt'].every((f) => pustyTekst(p.autor[f]))
       && (p.strony || []).every((s) => pustyTekst(s.tytul) && pustyTekst(s.opis) && (s.sloty || []).every((x) => !x.obraz && pustyTekst(x.podpis))),
   };
