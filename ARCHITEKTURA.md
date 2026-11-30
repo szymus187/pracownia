@@ -203,7 +203,7 @@ Dane wpisuje się raz i inne narzędzia je czytają. Każdy przepływ poniżej i
 
 Sygnatury w zapisie `nazwa(arg, opcje?) → wynik`. „Kto używa” jest sprawdzone grepem po `<script src>` i `import`.
 
-### 4.1 `aplikacje.js` — `window.Aplikacje` (wysyłka, Teczka, punkty, skróty)
+### 4.1 `aplikacje.js`: `window.Aplikacje` (wysyłka, Teczka, punkty, skróty)
 
 Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `index.html` i `teczka.html`.
 
@@ -261,7 +261,7 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
 
 Plan kolekcji daje 25 punktów za lineup z looków i 10 za lineup z samych rysunków (`data-punkty="10"` na `#kolPng`); CSV i kopia JSON idą z `punkty: false` (kopia JSON także z `teczka: false`). Gości dawnych Narzędzi liczy strona-gospodarz (Wzory 10, Kolory 10, Wymiary 10). Plan, Słownik, Wyzwanie i Ilustracja liczą się z własnych kluczy (4.2). Gry dopisują same. Układ, Kalendarz, Teczka, Pakiet i Kopia nie mają wpisu, więc nie dają punktów.
 
-### 4.1a `arkusz.js` — `window.Arkusz` (potwierdzenia, notki, menu, kroki suwaka)
+### 4.1a `arkusz.js`: `window.Arkusz` (potwierdzenia, notki, menu, kroki suwaka)
 
 Kto używa: każda strona, także `index.html` (menu i spójność), zwykłym `<script src="arkusz.js">` przed linią rejestracji service workera. Bez zależności. Wygląd: `DESIGN.md`, „Komponenty”.
 
@@ -274,7 +274,7 @@ Kto używa: każda strona, także `index.html` (menu i spójność), zwykłym `<
 - `kroki(el?)`: przyciski `[data-krok="-1"|"1"]` w `.suwak-krok` zmieniają `input[type=range]` z tej samej ramki o `step` (z granicami `min`/`max`) i wysyłają `input` oraz `change`.
 - `zamknij()`: zamyka otwarte pytanie (odpowiedź „nie”) i menu.
 
-### 4.1b `kolor.js` — `window.Kolor` (kolor Pracowni na tym urządzeniu: róż albo tiffany)
+### 4.1b `kolor.js`: `window.Kolor` (kolor Pracowni na tym urządzeniu: róż albo tiffany)
 
 Kto ładuje: każda strona, synchronicznie w `<head>` zaraz po `pracownia.css` (szablon w `DESIGN.md`), więc kolor jest ustawiony przed pierwszym malowaniem. Bez zależności. Wygląd: `DESIGN.md`, „Kolor aplikacji”.
 
@@ -284,7 +284,7 @@ Kto ładuje: każda strona, synchronicznie w `<head>` zaraz po `pracownia.css` (
 - `rgb(hex) → [r,g,b]`, `rgba(hex, a) → 'rgba(r,g,b,a)'` (kropki papieru, przezroczysty tusz).
 - Kto rysuje kolorem Pracowni: plansza Kolorów (i pierwszy kolor bazowy Kolorów: fuksja `#D01F7A` albo akwamaryna `#81D8D0`, dopóki nie ma `pracownia-kolory-stan`), karta wyzwania, karta gry, lineup, plansze gości (`narzedzia-wspolne.js`, `motyw()`), Portfolio (style „Arkusz” i „Kalka nocą”), Układ, Skan (ramka kadru), Ilustracja (rysunki lekcji i arkusze), Tkaniny i Szwy (schematy), Wymiary (sylwetka), Sylwetka (prowadnice: przygaszony róż albo tiffany o tej samej jasności), Wzory i Inspiracje (przyciski na podglądzie). Wyjątki z różem jako treścią: `DESIGN.md`, „Kolor aplikacji”.
 
-### 4.2 `postepy.js` — `window.Postepy` (punkty, seria, poziomy, odznaki)
+### 4.2 `postepy.js`: `window.Postepy` (punkty, seria, poziomy, odznaki)
 
 Kto używa: `index.html`, `gry.html`; inne strony dostają go przez `aplikacje.js` (`nalicz`).
 
@@ -298,7 +298,7 @@ Kto używa: `index.html`, `gry.html`; inne strony dostają go przez `aplikacje.j
 - Cudze liczniki (tylko odczyt): `pracownia-plan30` 20 pkt/dzień, `pracownia-slownik-umiem` 2 pkt/słowo, `pracownia-wyzwania` 15 pkt/wpis, `pracownia-ilustracja-v1` 20 pkt/lekcja.
 - Pułapka: strony Planu, Słownika, Wyzwania i Ilustracji same nie ładują `postepy.js`, więc dzień pracy zalicza się do serii dopiero przy następnym otwarciu strony z modułem (zwykle startu), i to z datą tego otwarcia.
 
-### 4.2a `stan.js` — `window.Stan` (bezpieczny zapis i odczyt ustawień)
+### 4.2a `stan.js`: `window.Stan` (bezpieczny zapis i odczyt ustawień)
 
 Kto używa: Skan, Harmonie, Wycena, Wymiary (przez `PomiaryStore`), Plan na 30 dni.
 
@@ -307,7 +307,7 @@ Kto używa: Skan, Harmonie, Wycena, Wymiary (przez `PomiaryStore`), Plan na 30 d
 - Pomocnicze: `jeden(v, lista, dom)`, `liczba(v, min, max, dom)`, `kolor(v, dom)`, `obiekt(v)`.
 - Inne strony sprawdzają swój stan bez `Stan` (to samo zachowanie bez kopii zapasowej złego zapisu): `uklad.js` (`ustawieniaUkladu`), Formy (`pracownia-formy-fs`, `pracownia-formy`), Rysunek techniczny (`popraw` z nieznaną bazą), Moodboard (szablon i typy elementów tablicy), Portfolio (typy stron, projekty), Plan kolekcji (kolory, looki), Gry i `postepy.js`.
 
-### 4.3 `pomiary-store.js` — `window.PomiaryStore`
+### 4.3 `pomiary-store.js`: `window.PomiaryStore`
 
 Kto używa: `pomiary.html`, `formy.html` i `formy-fs.js` (przez `globalThis`), `uklad.html`/`uklad.js`, `generator-sylwetki.html`, `formy-fs-demo.html`.
 
@@ -322,7 +322,7 @@ Kto używa: `pomiary.html`, `formy.html` i `formy-fs.js` (przez `globalThis`), `
 - `subscribe(fn) → wypisz`: `fn()` bez argumentów po zapisie w tej karcie i po `storage` z innej.
 - Pułapki: błąd zapisu (brak miejsca) jest połykany. Pole `v` nie jest sprawdzane (brak migracji). Nieznane klucze są wycinane przy odczycie.
 
-### 4.4 `swatches.js` — `window.Swatches` (palety do Procreate i Affinity)
+### 4.4 `swatches.js`: `window.Swatches` (palety do Procreate i Affinity)
 
 Kto używa: `kolory.html`, `kolekcja.html`, `moodboard.html` (przyciski „Wyślij paletę Procreate do Plików” i „Wyślij paletę Affinity do Plików”), `narzedzia.html` (`narzedzia-paleta.js`), `teczka.html` (tylko `crc32`).
 
@@ -332,7 +332,7 @@ Kto używa: `kolory.html`, `kolekcja.html`, `moodboard.html` (przyciski „Wyśl
 - `zipStore([{nazwa, dane:Uint8Array}]) → Uint8Array`: ZIP STORE, stała data DOS (plik powtarzalny), flaga UTF-8 dla nazw spoza ASCII.
 - `swatchesBajty`, `swatchesJson`, `aseBajty`, `crc32(Uint8Array)`, `hexNaRgb`, `hexNaHsb`, `SLOTY = 30`.
 
-### 4.4a `pedzel.js` — `window.Pedzel` (pędzel `.brush` do Procreate, tekstura jak tkanina)
+### 4.4a `pedzel.js`: `window.Pedzel` (pędzel `.brush` do Procreate, tekstura jak tkanina)
 
 Zależy od `swatches.js` (CRC-32, ZIP STORE) i `pedzel-szablon.js` (dane: `Brush.archive` i `Shape.png` działającego pędzla wypełniającego z zestawu tkanin, sprawdzonego na iPadzie).
 - `Pedzel.zbuduj({nazwa, zrodlo, sw?, sh?, bok?})` → `Promise<Blob>`; `zbudujBajty` → `Uint8Array`. `zrodlo`: obraz albo canvas z jednym raportem w kolorach podglądu. Procreate bierze nazwę pędzla z nazwy pliku, więc plik nazywa się tak samo jak pędzel („Pracownia Paski równe.brush”, bez dwukropka).
@@ -341,7 +341,7 @@ Zależy od `swatches.js` (CRC-32, ZIP STORE) i `pedzel-szablon.js` (dane: `Brush
 - Plik: ZIP STORE `Grain.png`, `Brush.archive`, `Shape.png`, `QuickLook/Thumbnail.png`, bez komentarzy i ścieżek. Procreate nie ma pędzli w arkuszu udostępniania, więc przycisk to „Wyślij pędzel do Plików”. Dotknięcie pliku w Plikach otwiera Procreate i wgrywa pędzel bez pytania (okno „Importowanie”, sprawdzone 30.11 na iPadOS 27.2.1 i Procreate 5.4.15, także cudze pędzle). Pędzel trafia do zestawu „Zaimportowane” w AKTYWNEJ bibliotece pędzli (Procreate 5.4 ma dwie), a zestaw .brushset na górę jej listy. Wcześniejsze „nie importuje” wzięło się z zaglądania do drugiej biblioteki. Import z biblioteki pędzli (+, Importuj z Plików) też działa.
 - Własny kafelek: `NZ.wzor.jednostka(maxBok)` (`narzedzia-wzor.js`) składa raport z trybem, lustrem i obrotem 90°; 45° tylko dla raportu kwadratowego prostego.
 
-### 4.5 `psd.js` — `window.PSD` (PSD z warstwami do Procreate)
+### 4.5 `psd.js`: `window.PSD` (PSD z warstwami do Procreate)
 
 Kto używa: `generator-sylwetki.html`, `skan.html`.
 
@@ -356,7 +356,7 @@ Kto używa: `generator-sylwetki.html`, `skan.html`.
 
 Kto używa: `ilustracja-rysunki.js` (`arkuszPNG`), `generator-sylwetki.html`, `rysunek-techniczny.html` (PNG i karta PNG) i `skan.html` (300 dpi). `PngDpi.pngZDpi(blob, dpi) → Promise<Blob>` wstawia chunk `pHYs` zaraz po `IHDR` (usuwa istniejący) i wycina metadane `eXIf`, `tEXt`, `iTXt`, `zTXt`, `tIME`: WebKit dopisuje `eXIf` do PNG z płótna, a PNG z Pracowni ma być bez EXIF i tekstów. Reszta pliku bez zmian. Własnych kopii tej funkcji nie ma, nowe narzędzie ładuje `<script src="png-dpi.js">`.
 
-### 4.6 `wklej.js` — `window.Wklej` (wklejanie obrazów, np. z Procreate)
+### 4.6 `wklej.js`: `window.Wklej` (wklejanie obrazów, np. z Procreate)
 
 Kto używa: `moodboard.html`, `kolekcja.html`, `portfolio.html`, `skan.html`, `narzedzia.html` (i `narzedzia-*.js` przez `zZdarzenia`).
 
@@ -368,7 +368,7 @@ Kto używa: `moodboard.html`, `kolekcja.html`, `portfolio.html`, `skan.html`, `n
 - Pliki bez nazwy dostają `wklejony-RRRRMMDD-GGMMSS.<ext>`.
 - Pułapka: w Safari `clipboard.read()` wymaga gestu i pokazuje dymek „Wklej”. WebKit w Playwright odmawia dostępu, więc testy sprawdzają tylko ścieżkę zapasową.
 
-### 4.7 `kopia.js` — `window.Kopia` (kopia zapasowa całej pracy)
+### 4.7 `kopia.js`: `window.Kopia` (kopia zapasowa całej pracy)
 
 Kto używa: `kopia.html`, `index.html` (`przypomnienie`, `ostatnia`, `kiedyTekst`).
 
@@ -389,7 +389,7 @@ Kto używa: `kopia.html`, `index.html` (`przypomnienie`, `ostatnia`, `kiedyTekst
 - Format pliku: ZIP z `manifest.json`, `localStorage.json` i folderem na bazę (`<baza>/<magazyn>.json`, dane binarne jako osobne pliki `.bin`). Typy spoza JSON mają znacznik `{"$typ": …}` (ArrayBuffer, widoki, Blob, File, Date, Map, Set, NaN…).
 - Pułapka: `input[type=file]` na stronie nie ma `accept`, bo iOS wyszarza pliki o nieznanym rozszerzeniu `.pracownia`. Plik jest sprawdzany po treści.
 
-### 4.8 `pakiet.js` — `window.Pakiet` (pliki do pobrania: pędzle, palety, szablony)
+### 4.8 `pakiet.js`: `window.Pakiet` (pliki do pobrania: pędzle, palety, szablony)
 
 Kto używa: `pakiet.html`, `index.html`.
 
@@ -401,7 +401,7 @@ Kto używa: `pakiet.html`, `index.html`.
 - Planer (`planer-pracowni.pdf`, wersja 2): 130 stron, 3351 linków wewnętrznych (spis, zakładki działów na krawędzi, skróty miesięcy) i 141 zakładek PDF (Outline: okładka, spis, rok, 12 miesięcy, 52 tygodnie, plan zajęć, zajęcia, dzień, zadania, kolekcja, materiały, szkice, notatki w kropki, kratkę i linie). Zakładki i metadane (`Title`, `Creator`, `Producer`, pusty `Author`) dopisuje skrypt `zakladki_planer.py` na gotowym PDF-ie (poza repo, w źródłach Pakietu), bez zmiany wyglądu stron i linków. Przy ponownym generowaniu planera trzeba go uruchomić jeszcze raz.
 - `pakiet.json`: tablica 50 pozycji `{id, grupa, nazwa, opis, plik, rozmiar, sha256, typ, wersja, gdzie, wskazowka, instrukcja, zmiany}`. Plik jest pobierany jako `pakiet/<plik>?v=<wersja>`.
 
-### 4.9 `kolory-nazwy.js` — `window.KoloryNazwy`
+### 4.9 `kolory-nazwy.js`: `window.KoloryNazwy`
 
 Kto używa: `index.html`, `narzedzia.html`, `kolory.html`, `portfolio.html`, `kolekcja.html`, `moodboard.html`, `wyzwanie.html`, `gry.html`, `kalendarz.html` (przez `wyzwanie-dnia.js`). Działa też w Node.
 
@@ -410,7 +410,7 @@ Kto używa: `index.html`, `narzedzia.html`, `kolory.html`, `portfolio.html`, `ko
 - `wKolorze(k) → 'w kolorze <dopełniacz>'`.
 - `hexNaRgb` (0–1), `rgbNaHex`, `hexNaOklab`, `oklabNaHex`, `hexNaOklch → [L, C, H°]`, `oklchNaHex(L, C, H)` (poza sRGB zmniejsza C), `deltaE(p, q)`.
 
-### 4.10 `wyzwanie-dnia.js` — `window.WyzwanieDnia`
+### 4.10 `wyzwanie-dnia.js`: `window.WyzwanieDnia`
 
 Kto używa: `index.html`, `wyzwanie.html`, `kalendarz.html` (przez `kalendarz.js`). Przed nim musi stać `kolory-nazwy.js`, inaczej wychodzi inne zadanie (zapas 6 kolorów).
 
@@ -420,7 +420,7 @@ Kto używa: `index.html`, `wyzwanie.html`, `kalendarz.html` (przez `kalendarz.js
 - `wstaw(el, {href}) → wyzwanie|null`: karta na start (ma inline zaokrąglenie i cień, które `index.html` nadpisuje przez `!important`).
 - `dane`: listy `UBRANIA`, `TKANINY`, `INSPIRACJE`, `DETALE`, `OGRANICZENIA`, `OKAZJE`. Zmiana list zmienia też zadania z przeszłych dni (historia trzyma tekst, więc jest bezpieczna).
 
-### 4.11 `inspiracje-dnia.js` — moduł ES
+### 4.11 `inspiracje-dnia.js`: moduł ES
 
 Kto używa: `index.html` (`pokazInspiracjeDnia`), `inspiracje.html` (`wczytajInspiracje`, `wybierzNaDzien`).
 
@@ -429,7 +429,7 @@ Kto używa: `index.html` (`pokazInspiracjeDnia`), `inspiracje.html` (`wczytajIns
 - `inspiracjaDnia(data?, adres?)`, `pokazInspiracjeDnia(el, {adres, strona}) → Promise<obraz|null>`: karta z miniaturą z `inspiracje/min/`. Błędy tylko w `console.warn`.
 - Pułapka: miniatury nie są w precache. Offline przed pierwszym obejrzeniem karta ma pusty obrazek.
 
-### 4.12 `kalendarz.js` — `window.Kalendarz`
+### 4.12 `kalendarz.js`: `window.Kalendarz`
 
 Kto używa: `kalendarz.html`, `index.html` (`najblizsze(el, 3)`, wołane ponownie przy zmianie rozmiaru). Musi stać po `wyzwanie-dnia.js`.
 
@@ -441,7 +441,7 @@ Kto używa: `kalendarz.html`, `index.html` (`najblizsze(el, 3)`, wołane ponowni
 - `najblizsze(el, n=4, {href}) → Promise<lista>`: najpierw zaległe, potem 120 dni naprzód.
 - `czytaj()`, `zapisz(wpisy) → bool`, `popraw(w)`, `nowyWpis(typ)`, `koniecSemestru(s)`, pomocnicze daty i odmiana (`klucz`, `dzis`, `dodajDni`, `roznica`, `dzienTyg`, `odmiana`, `opisDni`, `dataDluga`…), stałe `TYPY`, `WLASNE`, `ETAPY` (kopia z `kolekcja.html`), `KLUCZ`, `STREFA`.
 
-### 4.13 `formy-fs.js` — moduł ES (FreeSewing)
+### 4.13 `formy-fs.js`: moduł ES (FreeSewing)
 
 Kto używa: `formy.html` (moduł), `uklad.js`, `formy-fs-demo.html`.
 
@@ -455,7 +455,7 @@ Kto używa: `formy.html` (moduł), `uklad.js`, `formy-fs-demo.html`.
 - `doKalkulatora(w) → [{n, w, l, q, f}]` (cm, tylko tkanina wierzchnia), `konturyCzesci(w, krok=4)` (dla Układu), `pobierz(blob, nazwa)` (zwykłe pobranie, bez Teczki), `PLIKI_OFFLINE`.
 - `vendor/freesewing/`: `wspolne.mjs` to wspólny kawałek esbuild z jednoliterowymi eksportami (nie jest API), `core.mjs` i pięć plików wzorów eksportują `{<Klasa>, about, i18n}`. Siedem plików trzeba przebudowywać razem. Serwer musi podawać `.mjs` jako `text/javascript`.
 
-### 4.14 `uklad.js` — moduł ES (Układ na tkaninie)
+### 4.14 `uklad.js`: moduł ES (Układ na tkaninie)
 
 Kto używa: `uklad.html` i `formy.html` (dynamiczny `import('./uklad.js')` przy „Policz materiał”). `start()` rusza tylko na stronie z `#tkWzor`, więc moduł da się zaimportować z innej strony; czysta geometria działa w Node.
 
@@ -466,7 +466,7 @@ Kto używa: `uklad.html` i `formy.html` (dynamiczny `import('./uklad.js')` przy 
 - `ustawieniaUkladu()` (sprawdzony `pracownia-uklad`), `ustUkladu(st)`, `zuzycieFormy(wynikDraft) → {metry, cm, ust, poza, pominiete, prostokaty, wylaczone, kompletne}` (to samo co „Ułóż automatycznie”), `zapiszZuzycie({m, opis, belka, zrodlo})`.
 - `kalkulatorForm(…)`, `stanForm()`, `wymiaryForm(s)`: **kopie** logiki z `formy.html` (zmiana kształtu `pracownia-formy-fs` w Formach musi pójść też tutaj).
 
-### 4.15 `przeliczniki-dane.js` — `window.Przeliczniki` (w Node `module.exports`)
+### 4.15 `przeliczniki-dane.js`: `window.Przeliczniki` (w Node `module.exports`)
 
 Kto używa: `przeliczniki.html`. Czyste funkcje, bez DOM.
 
@@ -475,7 +475,7 @@ Kto używa: `przeliczniki.html`. Czyste funkcje, bez DOM.
 - Tabele: `rozmiar(system, wartosc)`, `rozmiarDlaWymiaru(miara, cm, tabela)`, `butDlaStopy(cm)`, `przeliczSzerokosc`, `kolumnaSzer`, `przeliczTabela`, `dziurka(sr, gr, wypukly)`, `dobierzZamek(cm, rodzaj)`.
 - Dane: `ROZMIARY`, `BUTY`, `TABELA_SZER`, `IGLY`, `GUZIKI`, `ZAMKI_CALE`, `ZRODLA` i inne stałe.
 
-### 4.16 `narzedzia-*.js` — `window.NZ` (goście u stron-gospodarzy)
+### 4.16 `narzedzia-*.js`: `window.NZ` (goście u stron-gospodarzy)
 
 Od Zamknięcia `narzedzia.html` nie ładuje modułów: to strona przekierowująca (2.4). Każdy moduł działa jako gość jednej zakładki gospodarza: `narzedzia-wzor.js` we Wzorach (`#wlasny`), `narzedzia-paleta.js` w Kolorach (`#ze-zdjecia`), `narzedzia-kalk.js` w Przelicznikach (`#plotno`), `narzedzia-rozm.js` w Wymiarach (`#tabela`), `narzedzia-kol.js` w Planie kolekcji (`#lineup-rysunki`). Klucze `nzp.*` zostały bez zmian i bez migracji.
 
@@ -499,7 +499,7 @@ Od Zamknięcia `narzedzia.html` nie ładuje modułów: to strona przekierowując
   - `toast`, `esc`, `loadImg`, `slug`, `liczba`, `seg`, `segUstaw`, `wypelnij`, `MOTYWY`, `motyw`, `motywySeg`, `fonty()` (Bodoni Moda i Jost), `fitLine`, `SZERYF`, `BEZSZERYF`, `pokaz(t)` (zakładka, zdarzenie `nz-zakladka`), `aktywna()`, `start()`, `napisStrefy`.
 - Color Thief (`vendor/color-thief-3.5.0`): `ColorThief.getPaletteSync(imageData, {colorCount, quality, colorSpace:'oklch'})` i `getSwatchesSync`, zawsze za sprawdzeniem; bez biblioteki działa własny k-means.
 
-### 4.16a `ostatnie.js` — `window.Ostatnie` (tylko ekran startowy, tylko odczyt)
+### 4.16a `ostatnie.js`: `window.Ostatnie` (tylko ekran startowy, tylko odczyt)
 
 - `lista(n = 3) → Promise<[{nazwa, narzedzie, stan, kiedy, href, miniatura: Blob|dataURL|null, klucz}]>`: „Wróć do pracy”. Źródła: kolekcje (`pracownia-kolekcja`, `href` `kolekcja.html#otworz=<id>`, miniatura pierwszego szkicu), tablice (`pracownia-moodboard`, `miniatura` z rekordu), portfolia (`pracownia-portfolio`), wyceny (`pracownia-wycena.modele`), zapisane rysunki (`rysunek-techniczny-v1.projekty`, `href` z `#o=`), Metki (`pracownia-marka` z `zmiana`: nazwa marki, „Metki, <rodzaj>”, `href` `marka.html`, bez linku `#m=` z Teczki), a dla narzędzi bez własnych obiektów pierwsze wpisy Teczki (`wznow` albo strona; dawne Narzędzia → `narzedzia.html`). Malejąco po czasie, jeden wiersz na narzędzie.
 - `liczniki() → Promise<{kolekcja, moodboard, portfolio, wycena, wymiary, kolory, uklad, slownik, marka}>`: wartości w wierszach spisu; pole `null`, gdy nie ma danych (wiersz zostaje przy rysunku). Wymiary tylko, gdy profil ma biust, talię i biodra.

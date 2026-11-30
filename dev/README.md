@@ -1,4 +1,4 @@
-# dev/: sprawdzenia przed publikacją
+# Pracownia: sprawdzenia przed publikacją (dev/)
 
 Jedno polecenie mówi, czy drzewo można wypchnąć na GitHub Pages:
 
