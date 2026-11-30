@@ -155,8 +155,8 @@ header.pasek .tabs button{min-height:var(--dotyk)}
   <a class="wroc" href="./">Pracownia</a>
   <h1>Kolory</h1>
   <div class="pasek-akcje" id="pasekAkcje">
-    <button class="btn mala" type="button" id="doProcreate" data-wyslij data-dla="harmonie">Wyślij paletę do Procreate</button>
-    <button class="btn mala" type="button" id="palSw" data-wyslij data-dla="ze-zdjecia" disabled hidden>Wyślij paletę do Procreate</button>
+    <button class="btn mala" type="button" id="doProcreate" data-wyslij data-dla="harmonie">Wyślij paletę Procreate do Plików</button>
+    <button class="btn mala" type="button" id="palSw" data-wyslij data-dla="ze-zdjecia" disabled hidden>Wyślij paletę Procreate do Plików</button>
     <details class="menu">
       <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
       <div class="menu-lista">
@@ -166,8 +166,8 @@ header.pasek .tabs button{min-height:var(--dotyk)}
         <button type="button" id="palPng" data-wyslij data-dla="ze-zdjecia" disabled hidden>Wyślij planszę PNG</button>
         <button type="button" data-otworz="procreate">Otwórz Procreate</button>
         <button type="button" data-otworz="affinity">Otwórz Affinity</button>
-        <p data-dla="harmonie">Wysyłasz kolory bieżącej harmonii. W oknie wybierz aplikację albo Zachowaj w Plikach. Plik .ase wczytasz tylko w Affinity (Procreate go nie przyjmie, tam wyślij paletę do Procreate): panel Swatches, polecenie Import Palette…</p>
-        <p data-dla="ze-zdjecia" hidden>Wysyłasz kolory ze zdjęcia. W oknie wybierz aplikację albo Zachowaj w Plikach. Plik .ase wczytasz tylko w Affinity (Procreate go nie przyjmie, tam wyślij paletę do Procreate): panel Swatches, polecenie Import Palette…</p>
+        <p data-dla="harmonie">Wysyłasz kolory bieżącej harmonii. Paletę Procreate zachowaj w oknie w Plikach i dotknij pliku w Plikach: Procreate doda ją na koniec listy palet. Plik .ase wczytasz tylko w Affinity (Procreate go nie przyjmie): panel Swatches, polecenie Import Palette…</p>
+        <p data-dla="ze-zdjecia" hidden>Wysyłasz kolory ze zdjęcia. Paletę Procreate zachowaj w oknie w Plikach i dotknij pliku w Plikach: Procreate doda ją na koniec listy palet. Plik .ase wczytasz tylko w Affinity (Procreate go nie przyjmie): panel Swatches, polecenie Import Palette…</p>
       </div>
     </details>
   </div>
@@ -658,7 +658,7 @@ function rysujKontrast(){
 const plikSwatches = (nazwa, kolory) => Swatches.swatchesBlob(nazwa, kolory);
 const plikAse = kolory => Swatches.aseBlob(kolory.map(hex => ({hex, nazwa: hex + ' ' + K.najblizszy(hex).nazwa})));
 function wyslij(blob, plik, co, meta, uwaga){
-  Aplikacje.wyslijPlik(blob, plik, meta || metaHarmonii()).then(w => { const t = Aplikacje.komunikat(w, co); if (t) toast(uwaga || t); });
+  Aplikacje.wyslijPlik(blob, plik, meta || metaHarmonii()).then(w => { const t = Aplikacje.komunikat(w, co, plik); if (t) toast(uwaga ? uwaga + ' ' + t : t); });
 }
 function metaHarmonii(){
   const h = harmoniaZ(stan.harm), k = biezacaPaleta();
@@ -754,7 +754,7 @@ function rysujZapisane(){
   zapisane.forEach(z => {
     const w = document.createElement('div'); w.className = 'zap';
     w.innerHTML = `<button class="wczytaj" type="button"><b></b><small></small><span class="zap-pas">${z.kolory.map(h => `<i style="background:${h}"></i>`).join('')}</span></button>
-      <span class="przyciski zap-akcje"><button class="btn cichy mala" type="button" data-a="sw" data-wyslij>Wyślij paletę do Procreate</button><button class="btn cichy mala" type="button" data-a="usun">Usuń</button></span>`;
+      <span class="przyciski zap-akcje"><button class="btn cichy mala" type="button" data-a="sw" data-wyslij>Wyślij paletę Procreate do Plików</button><button class="btn cichy mala" type="button" data-a="usun">Usuń</button></span>`;
     w.querySelector('b').textContent = z.nazwa;
     w.querySelector('small').textContent = opisZapisanej(z);
     w.querySelector('.wczytaj').setAttribute('aria-label', 'Otwórz paletę „' + z.nazwa + '” w harmoniach');

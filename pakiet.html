@@ -132,7 +132,9 @@ footer .male{margin:0;font-size:var(--t-xs)}
   const START_OPIS = "Zestaw startowy to pięć plików: pędzle Ściegi Pracowni, paleta kolorów skóry, sylwetka PSD, karta techniczna i ściąga do Procreate.";
   // aplikacja docelowa (pole „gdzie” w pakiet.json): [filtr #klucz, napis na przycisku, co wybrać w oknie, podpowiedź]
   const CELE = {
-    Procreate: ["procreate", "do Procreate", "Procreate", "W oknie dotknij ikonę Procreate. Palety i szablony PSD instalują się same."],
+    Procreate: ["procreate", "do Procreate", "Procreate", "W oknie dotknij ikonę Procreate. Szablon PSD otworzy się jako nowe płótno z warstwami."],
+    // palety i pędzle: Procreate nie ma ich w arkuszu (iPadOS 27), ale dotknięcie pliku w Plikach je wgrywa
+    Palety: ["palety", "do Plików", "Zachowaj w Plikach", "W oknie dotknij Zachowaj w Plikach, potem dotknij pliku w Plikach. Procreate doda paletę na koniec listy palet."],
     "Pędzle": ["pedzle", "do Plików", "Zachowaj w Plikach", "W oknie dotknij Zachowaj w Plikach, potem dotknij pliku w Plikach. Procreate otworzy się i wgra pędzle sam."],
     Goodnotes: ["goodnotes", "do Goodnotes", "Goodnotes", "W oknie dotknij Goodnotes i wybierz import jako nowy notes (Import as New Document)."],
     Pliki: ["pliki", "do Plików", "Zachowaj w Plikach", "W oknie dotknij Zachowaj w Plikach. W Plikach dotknij ZIP, rozpakuje się do folderu."],
@@ -141,7 +143,7 @@ footer .male{margin:0;font-size:var(--t-xs)}
     Affinity: ["affinity", "do Affinity", "Zachowaj w Plikach", "Zachowaj w Plikach i rozpakuj. W Affinity: panel Swatches, menu panelu, Import Palette."],
   };
   // bez pola „gdzie”: aplikacja z rozszerzenia
-  const Z_ROZSZERZENIA = { pdf: "Pliki", psd: "Procreate", swatches: "Procreate", brush: "Pędzle", brushset: "Pędzle", ase: "Affinity", zip: "Pliki", jpg: "Zdjęcia", jpeg: "Zdjęcia", png: "Zdjęcia" };
+  const Z_ROZSZERZENIA = { pdf: "Pliki", psd: "Procreate", swatches: "Palety", brush: "Pędzle", brushset: "Pędzle", ase: "Affinity", zip: "Pliki", jpg: "Zdjęcia", jpeg: "Zdjęcia", png: "Zdjęcia" };
   const INSTRUKCJE = { palety: "Jak zainstalować palety", affinity: "Palety w Affinity", pedzle: "Jak zainstalować pędzle", psd: "Jak otworzyć PSD",
     "pdf-goodnotes": "Planer w Goodnotes", "pdf-czytanie": "PDF w Plikach i Książkach", naklejki: "Jak dodać naklejki", canva: "Szablon w Canvie", tapety: "Jak ustawić tapetę" };
 
@@ -314,7 +316,8 @@ footer .male{margin:0;font-size:var(--t-xs)}
     obietnica.then((wynik) => {
       if (wynik === "anulowano") return;
       Pakiet.zapiszPobranie(p.id, p.wersja);
-      if (cel(p) === "Pędzle") toast(wynik === "pobrano" ? "Pobieram: " + p.nazwa + ". Potem dotknij pliku w Pobranych w Plikach, a Procreate wgra go sam." : "Zachowano: " + p.nazwa + ". Dotknij pliku w Plikach, a Procreate wgra go sam.");
+      const sam = { "Pędzle": "Procreate wgra go sam", Palety: "Procreate doda ją do listy palet" }[cel(p)];
+      if (sam) toast(wynik === "pobrano" ? "Pobieram: " + p.nazwa + ". Potem dotknij pliku w Pobranych w Plikach, a " + sam + "." : "Zachowano: " + p.nazwa + ". Dotknij pliku w Plikach, a " + sam + ".");
       else toast(wynik === "pobrano" ? "Pobieram: " + p.nazwa + ". Plik trafi do folderu Pobrane w Plikach." : "Wysłano: " + p.nazwa + ", wersja " + p.wersja);
       odswiezWszystko();
     }).catch((e) => { try { console.warn(e); } catch (_) {} });
@@ -405,7 +408,7 @@ footer .male{margin:0;font-size:var(--t-xs)}
     }
     const dane = [format(p), rozmiar(p.rozmiar)];
     const kiedy = st.kiedy[p.id] ? data(st.kiedy[p.id]) : "";
-    if (pob) dane.push(pob < p.wersja ? "masz wersję " + pob + (kiedy ? " z " + kiedy : "") : (cel(p) === "Pędzle" ? "zachowano" : "wysłano") + (kiedy ? " " + kiedy : ""));
+    if (pob) dane.push(pob < p.wersja ? "masz wersję " + pob + (kiedy ? " z " + kiedy : "") : (cel(p) === "Pędzle" || cel(p) === "Palety" ? "zachowano" : "wysłano") + (kiedy ? " " + kiedy : ""));
     const tresc = akt && p.zmiany ? "Co nowego w wersji " + p.wersja + ": " + p.zmiany : (p.opis || "");
     if (s.stan === "blad") { opis.textContent = s.blad; opis.classList.add("blad"); }
     else if (s.stan === "gotowe" && s.poKliku) { opis.textContent = "Gotowe. Dotknij jeszcze raz i wybierz " + wOknie(p) + "."; opis.classList.add("gotowe"); }

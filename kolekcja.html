@@ -193,7 +193,7 @@
       <label class="btn alt mala wybierz-kolor">Dodaj kolor<input type="color" id="nowyKolor" value="#e8b4bc" aria-label="Kolor do palety"></label>
       <label class="pole" style="flex:1 1 220px;max-width:320px"><span class="sr">Wczytaj paletę z Kolorów</span><select id="zKolorow"><option value="">Wczytaj paletę z Kolorów</option></select></label>
       <button class="btn alt mala ukryj" type="button" id="zMoodboardu">Wczytaj paletę z moodboardu</button>
-      <button class="btn alt mala" type="button" id="palSw" data-wyslij disabled>Wyślij paletę do Procreate</button>
+      <button class="btn alt mala" type="button" id="palSw" data-wyslij disabled>Wyślij paletę Procreate do Plików</button>
       <button class="btn alt mala" type="button" id="palAse" data-wyslij disabled>Wyślij paletę do Affinity</button>
       <a class="btn cichy mala" id="doKolorow" href="kolory.html">Otwórz Kolory</a>
     </div>
@@ -457,8 +457,9 @@
     const nazwa = C.nazwa || 'Paleta', hexy = C.paleta.slice();
     const blob = ase ? Swatches.aseBlob(hexy.map(hex => ({ hex, nazwa: hex + ' ' + nazwaKoloru(hex) }))) : Swatches.swatchesBlob(nazwa, hexy);
     const uwaga = ase ? '' : Swatches.uwagaLimitu(hexy);
-    Aplikacje.wyslijPlik(blob, slug(nazwa) + '-paleta.' + (ase ? 'ase' : 'swatches'), { punkty: false, wznow: wznow() })
-      .then(w => { const t = Aplikacje.komunikat(w, ase ? 'paletę do Affinity' : 'paletę do Procreate'); if (t) toast(uwaga || t); });
+    const plik = slug(nazwa) + '-paleta.' + (ase ? 'ase' : 'swatches');
+    Aplikacje.wyslijPlik(blob, plik, { punkty: false, wznow: wznow() })
+      .then(w => { const t = Aplikacje.komunikat(w, ase ? 'paletę do Affinity' : 'paletę do Procreate', plik); if (t) toast(uwaga ? uwaga + ' ' + t : t); });
   }
   $('palSw').addEventListener('click', () => wyslijPalete(false));
   $('palAse').addEventListener('click', () => wyslijPalete(true));

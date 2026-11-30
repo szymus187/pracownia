@@ -198,7 +198,7 @@
   /* ---------- eksporty: bloby przygotowane z wyprzedzeniem ---------- */
   // Napisy według słownika (DESIGN.md, „Teksty”): „Wyślij …”, na komputerze bez arkusza Aplikacje.etykiety zmienia je na „Pobierz …”.
   // Plik powstaje zawczasu, przycisk czeka wyłączony (napis się nie zmienia, więc pasek u gospodarza nie skacze).
-  const PRZYC = { sw: ['#palSw', 'Wyślij paletę do Procreate'], png: ['#palPng', 'Wyślij planszę PNG'], ase: ['#palAse', 'Wyślij paletę do Affinity'] };
+  const PRZYC = { sw: ['#palSw', 'Wyślij paletę Procreate do Plików'], png: ['#palPng', 'Wyślij planszę PNG'], ase: ['#palAse', 'Wyślij paletę do Affinity'] };
   function napis(b, t) {
     b.textContent = t; b.setAttribute('data-wyslij', '');
     if (window.Aplikacje && Aplikacje.etykiety) Aplikacje.etykiety(b);

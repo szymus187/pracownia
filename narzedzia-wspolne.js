@@ -46,7 +46,7 @@
       if (opcjeStartu.wznow) meta.wznow = opcjeStartu.wznow;
       let wynik = 'pobrano';
       try { wynik = await g.Aplikacje.wyslijPlik(blob, name, meta); } catch (e) { saveBlob(blob, name); }
-      const t = g.Aplikacje.komunikat ? g.Aplikacje.komunikat(wynik, co) : '';
+      const t = g.Aplikacje.komunikat ? g.Aplikacje.komunikat(wynik, co, name) : '';
       if (t) toast(t);
       return;
     }

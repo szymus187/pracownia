@@ -256,7 +256,7 @@ header.pasek details.tablice{position:static;flex:none}
             <div id="paletaWynik" class="ukryj">
               <div class="paleta" id="paleta"></div>
               <div class="przyciski">
-                <button class="btn alt mala" type="button" id="paletaSw" data-wyslij>Wyślij paletę do Procreate</button>
+                <button class="btn alt mala" type="button" id="paletaSw" data-wyslij>Wyślij paletę Procreate do Plików</button>
                 <button class="btn alt mala" type="button" id="paletaAse" data-wyslij>Wyślij paletę do Affinity</button>
                 <button class="btn alt mala" type="button" id="paletaNaTablice">Dodaj próbki na tablicę</button>
                 <button class="btn cichy mala" type="button" id="paletaDoKolekcji">Przenieś do Planu kolekcji</button>
@@ -1074,8 +1074,9 @@ header.pasek details.tablice{position:static;flex:none}
     const hexy = paleta.map(k => k.hex), nazwa = T.nazwa || 'Moodboard';
     const blob = ase ? Swatches.aseBlob(hexy.map(hex => ({ hex, nazwa: hex + ' ' + nazwaKoloru(hex) }))) : Swatches.swatchesBlob(nazwa, hexy);
     const uwaga = ase ? '' : Swatches.uwagaLimitu(hexy);
-    Aplikacje.wyslijPlik(blob, slug(nazwa) + '-paleta.' + (ase ? 'ase' : 'swatches'), { punkty: false, wznow: 'moodboard.html#otworz=' + encodeURIComponent(T.id) })
-      .then(w => { const t = Aplikacje.komunikat(w, ase ? 'paletę do Affinity' : 'paletę do Procreate'); if (t) toast(uwaga || t); });
+    const plik = slug(nazwa) + '-paleta.' + (ase ? 'ase' : 'swatches');
+    Aplikacje.wyslijPlik(blob, plik, { punkty: false, wznow: 'moodboard.html#otworz=' + encodeURIComponent(T.id) })
+      .then(w => { const t = Aplikacje.komunikat(w, ase ? 'paletę do Affinity' : 'paletę do Procreate', plik); if (t) toast(uwaga ? uwaga + ' ' + t : t); });
   }
   $('paletaSw').onclick = () => wyslijPalete(false);
   $('paletaAse').onclick = () => wyslijPalete(true);

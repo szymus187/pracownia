@@ -21,8 +21,10 @@
 //   etykiety(korzen = document)        w przyciskach [data-wyslij] zamienia początkowe „Wyślij” na „Pobierz”, gdy arkusza
 //                                        nie ma (komputer). Woła się samo po DOMContentLoaded; strona woła je znowu
 //                                        po dorysowaniu przycisków. Słownik czasowników: DESIGN.md, „Teksty”.
-//   komunikat(wynik, co)               → tekst toastu po wysyłce: 'udostepniono' → „Wysłano {co}”,
+//   komunikat(wynik, co, plik?)        → tekst toastu po wysyłce: 'udostepniono' → „Wysłano {co}”,
 //                                        'pobrano' → „Pobieram {co}. Plik trafi do folderu Pobrane w Plikach.”, 'anulowano' → ''
+//                                        Z nazwą pliku .swatches, .brush albo .brushset toast mówi, że trzeba dotknąć pliku
+//                                        w Plikach: Procreate nie ma tych plików w arkuszu (iPadOS 27), a dotknięcie je wgrywa.
 //   zapiszDoTeczki(blob, nazwa, meta?) → Promise<id|null>  tylko zapis w Teczce, bez arkusza i bez pobrania
 //                                        (np. dla plików, które narzędzie pobiera samo). Nigdy nie rzuca.
 //   meta (wszystko opcjonalne):
@@ -482,7 +484,16 @@
       else n.nodeValue = n.nodeValue.replace(/^(\s*)Pobierz/, "$1Wyślij");
     }
   }
-  function komunikat(wynik, co) {
+  // pliki Procreate spoza arkusza udostępniania: [co, czym, co zrobi Procreate]
+  const DO_PLIKOW = {
+    swatches: ["paletę", "jej", "doda ją na koniec listy palet"],
+    brush: ["pędzel", "go", "wgra go sam do zestawu Zaimportowane"],
+    brushset: ["zestaw pędzli", "go", "wgra go sam na górę listy zestawów"],
+  };
+  function komunikat(wynik, co, plik) {
+    const roz = String(plik || "").split(".").pop().toLowerCase(), d = plik && DO_PLIKOW[roz];
+    if (d && wynik === "udostepniono") return "Dotknij pliku w Plikach, a Procreate " + d[2] + ".";
+    if (d && wynik === "pobrano") return "Pobieram " + d[0] + ". Potem dotknij " + d[1] + " w Pobranych w Plikach, a Procreate " + d[2] + ".";
     const c = co ? " " + co : "";
     if (wynik === "udostepniono") return "Wysłano" + c;
     // Safari pyta jeszcze „Pobrać?”, więc toast nie twierdzi, że plik już jest
