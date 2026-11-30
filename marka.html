@@ -18,7 +18,10 @@
 <script src="kolor.js"></script>
 <style>
 /* Tylko układ narzędzia. Kolory, kroje, przyciski, pasek, menu i .scena pochodzą z pracownia.css. */
-.panel{display:grid;gap:var(--o-2)}
+.panel{display:grid;gap:var(--o-2);grid-template-columns:minmax(0,1fr)}
+/* kolumna ustawień ma stałą szerokość: nic w środku (długa nazwa marki, próbki krojów) jej nie rozpycha */
+.panel>*,.panel details>*,.panel .pole{min-width:0}
+.panel .pole>span,.panel .male,.panel .podtytul{overflow-wrap:anywhere}
 .blok{padding:var(--o-3) 0 0;border-top:1px solid var(--nitka)}
 .blok:first-child{border-top:0;padding-top:0}
 .blok.grupa{padding-top:var(--o-1)}
@@ -40,9 +43,9 @@
 .kolory label{display:flex;align-items:center;gap:var(--o-2);font-weight:600;min-height:48px}
 .probki{display:flex;flex-wrap:wrap;gap:var(--o-2);margin-top:var(--o-2)}
 /* wybór kroju: próbka nazwy marki narysowana tym samym konturem, który trafi do pliku */
-.seg.kroje{display:grid;grid-template-columns:1fr 1fr}
-.seg.kroje button{min-height:52px;padding:6px 8px;display:grid;place-items:center}
-.seg.kroje svg{display:block;width:100%;height:24px;fill:currentColor}
+.seg.kroje{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.kroje button{min-width:0;min-height:52px;padding:6px 8px;display:grid;place-items:center;overflow:hidden}
+.seg.kroje svg{display:block;width:100%;max-width:100%;height:24px;fill:currentColor}
 .seg.symbole button{min-width:48px;padding:0 6px;flex:0 0 auto}
 .seg.symbole svg{display:block;width:30px;height:30px}
 .seg.rozmiary button{flex:0 0 auto;min-width:48px;padding:0 10px}
@@ -96,7 +99,7 @@
   .scena{gap:var(--o-1)}
   .komplet canvas{height:38px}
   .plotno{height:min(26dvh,320px)}
-  .panel{grid-template-columns:1fr}
+  .panel{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
@@ -375,16 +378,26 @@ const SVG_ATR = new Set(('id class style transform d x y x1 y1 x2 y2 cx cy r rx 
   'targetX targetY edgeMode preserveAlpha surfaceScale diffuseConstant specularConstant specularExponent kernelUnitLength azimuth elevation z pointsAtX ' +
   'pointsAtY pointsAtZ limitingConeAngle overflow vector-effect paint-order mix-blend-mode isolation shape-rendering text-rendering image-rendering ' +
   'marker-start marker-mid marker-end enable-background version space requiredFeatures requiredExtensions systemLanguage').split(' '));
-// wartość atrybutu albo deklaracji CSS: url() tylko do #id, bez skryptów, bez znaków ucieczki CSS (u\72l( to też url()
-const bezpiecznaWartosc = (v) => !/\\|javascript:|vbscript:|expression\s*\(|@import|-moz-binding|behavior\s*:/i.test(v) &&
-  String(v).replace(/url\(\s*(["']?)#[\w.:-]+\1\s*\)/gi, '').search(/url\s*\(/i) < 0;
+// wartość atrybutu albo deklaracji CSS: url() tylko do #id; bez funkcji, które ładują obraz albo biorą wartość z zewnątrz
+// (image-set, cross-fade, image(), element(), paint(), env(), attr(), src(), var(), także z przedrostkiem -webkit-/-moz-),
+// bez „//”, data:, komentarzy i skryptów, bez znaków ucieczki CSS (u\72l( to też url()
+const ZLA_WARTOSC = /\\|\/\/|\/\*|\*\/|javascript:|vbscript:|data:|expression\s*\(|@import|-moz-binding|behavior\s*:|image-set|cross-fade|(image|element|paint|env|attr|src|var)\s*\(/i;
+const bezpiecznaWartosc = (v) => !ZLA_WARTOSC.test(v) && String(v).replace(/url\(\s*(["']?)#[\w.:-]+\1\s*\)/gi, '').search(/url\s*\(/i) < 0;
+// właściwości CSS, które zostają w style="" i z reguł <style>: tylko wygląd rysunku SVG i font-*
+// (bez mask-image, cursor, background, content i podobnych, które mogą pobrać obraz)
+const CSS_WL = new Set(('fill fill-opacity fill-rule stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-miterlimit ' +
+  'stroke-dasharray stroke-dashoffset opacity clip-path clip-rule mask display visibility color stop-color stop-opacity text-anchor ' +
+  'text-decoration letter-spacing word-spacing dominant-baseline alignment-baseline baseline-shift writing-mode filter flood-color ' +
+  'flood-opacity lighting-color color-interpolation color-interpolation-filters overflow vector-effect paint-order mix-blend-mode isolation ' +
+  'shape-rendering text-rendering image-rendering marker marker-start marker-mid marker-end transform enable-background').split(' '));
+const wlasciwoscCss = (p) => CSS_WL.has(p) || /^font(-[a-z]+)*$/.test(p);
 function deklaracjeCss(tekst) {
   const out = [];
-  for (const kawalek of String(tekst || '').split(';')) {
+  for (const kawalek of String(tekst || '').replace(/\/\*[\s\S]*?\*\//g, '').split(';')) {
     const i = kawalek.indexOf(':'); if (i < 0) continue;
     const p = kawalek.slice(0, i).trim().toLowerCase(); let v = kawalek.slice(i + 1).trim();
     const wazne = /!\s*important\s*$/i.test(v); v = v.replace(/!\s*important\s*$/i, '').trim();
-    if (/^-?[a-z][a-z-]*$/.test(p) && v && bezpiecznaWartosc(v)) out.push([p, v, wazne]);
+    if (wlasciwoscCss(p) && v && bezpiecznaWartosc(v)) out.push([p, v, wazne]);
   }
   return out;
 }
@@ -555,7 +568,8 @@ function kontekstArkusza() { const M = kontekst(); M.t = Object.assign({}, M.t, 
 
 /* ---------- rysowanie ---------- */
 let klatka = 0, stronyArkusza = null;
-function rysuj() { if (!klatka) klatka = requestAnimationFrame(() => { klatka = 0; rysujTeraz(); }); }
+// po przerysowaniu w tej samej klatce: pole, w którym się pisze, zostaje w miejscu (trzymajPole przy klawiaturze)
+function rysuj() { if (!klatka) klatka = requestAnimationFrame(() => { klatka = 0; rysujTeraz(); if (kotwica) trzymajPole(); }); }
 function plotnoDla(cv, sw, sh, cssW, cssH) {
   const dpr = Math.min(2.5, window.devicePixelRatio || 1);
   let pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
@@ -736,8 +750,13 @@ const OPIS_ZLOZEN = {
 };
 // wymiar: presety drukarni i własny
 function grupaWymiaru(id, tytul, o = {}) {
-  const t = T(), pres = D.WYMIARY[id], klucz = (w, h) => w + 'x' + h;
-  const akt = pres.some(([w, h]) => w === t.w && h === t.h) && !t.wymWlasny ? klucz(t.w, t.h) : 'wlasny';
+  const t = T(), klucz = (w, h) => w + 'x' + h;
+  // koło ma tylko średnicę (wysokość = szerokość), więc z gotowych wymiarów zostaje jeden na średnicę, kwadratowy, jeśli jest
+  // (bez tego naklejka i hangtag miały dwa razy „ø 60”: 60 × 40 i 60 × 60)
+  let pres = D.WYMIARY[id];
+  if (o.kolo) { const m = new Map(); for (const [w, h] of pres) if (!m.has(w) || h === w) m.set(w, [w, h]); pres = [...m.values()]; }
+  const zgodny = !t.wymWlasny && pres.find(([w, h]) => w === t.w && (o.kolo || h === t.h));
+  const akt = zgodny ? klucz(zgodny[0], zgodny[1]) : 'wlasny';
   const opcje = pres.map(([w, h]) => [klucz(w, h), o.kolo ? 'ø ' + w : Mt.mmTxt(w) + ' × ' + Mt.mmTxt(h)]).concat([['wlasny', 'Własny']]);
   const s = seg('Wymiar w mm', opcje, akt, (v) => {
     if (v === 'wlasny') { t.wymWlasny = true; } else { const [w, h] = v.split('x').map(Number); t.w = w; t.h = h; t.wymWlasny = false; }
@@ -986,10 +1005,20 @@ function budujWidoki() {
 /* ---------- zestaw marki: pola ---------- */
 function budujKroje() {
   const s = $('kroje'); s.replaceChildren();
-  const probka = (String(S.nazwa || '').trim() || 'Nazwa marki').slice(0, 18);
+  const nazwa = (String(S.nazwa || '').trim() || 'Nazwa marki').slice(0, 60), em = 10, od = Math.min(S.od, 20);
+  // próbka w pełnej wysokości (24 px na 13 jednostek kroju); dłuższa nazwa kończy się wielokropkiem zamiast maleć albo urywać się
+  const px = Math.max(80, (s.clientWidth || $('panel').clientWidth || 320) / 2 - 18), miesci = px * 13 / 24 - 2;
   Mt.kroje().forEach((k) => {
     const b = el('button'); b.type = 'button'; b.dataset.v = k.id; b.setAttribute('aria-label', k.nazwa); b.title = k.nazwa;
-    const em = 10, w = Mt.szer(probka, k.id, em, Math.min(S.od, 20)), d = Mt.sciezka(probka, k.id, em, Math.min(S.od, 20), 0, 9.5);
+    const szer = (t) => Mt.szer(t, k.id, em, od);
+    let probka = nazwa;
+    if (szer(probka) > miesci) {
+      const kropki = Mt.brakujace('…', k.id).length ? '...' : '…';
+      let n = probka.length - 1;
+      while (n > 1 && szer(probka.slice(0, n).trimEnd() + kropki) > miesci) n--;
+      probka = probka.slice(0, n).trimEnd() + kropki;
+    }
+    const w = szer(probka), d = Mt.sciezka(probka, k.id, em, od, 0, 9.5);
     b.innerHTML = `<svg viewBox="-1 0 ${Math.max(1, w + 2).toFixed(2)} 13" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="${d}"/></svg>`;
     s.append(b);
   });
@@ -1170,22 +1199,57 @@ function polaZeStanu() { polaMarki(); budujPanelTypu(); budujWidoki(); rysuj(); 
 addEventListener('pageshow', (e) => { polaZeStanu(); if (e.persisted) setTimeout(polaZeStanu, 0); });
 
 // Klawiatura iPada zasłania dół okna, a układ (dvh, innerHeight) o niej nie wie: widać ją tylko w visualViewport.
-// 1) Aktywne pole zawsze stoi nad klawiaturą i pod przyklejonym paskiem (pionowo także pod przyklejonym podglądem):
-//    po fokusie, po zmianie widocznej części i po wpisaniu znaku strona przewija się o tyle, ile trzeba. Na czas klawiatury
-//    panel dostaje od dołu zapas jej wysokości, żeby dało się przewinąć także pola z samego dołu formularza.
-// 2) iPad poziomo (panel obok podglądu): nad podglądem chowa się pasek rodzajów i widoków, a płótno dostaje wysokość
+// Safari sam przewija do pola po pokazaniu klawiatury, jeśli pole nie stoi co najmniej 50 px nad nią: wtedy ustawia je
+// na środku widocznej części, a gdy strona jest za krótka, przesuwa sam widok poza koniec strony (visualViewport.offsetTop),
+// i przyklejony pasek z podglądem wyjeżdża w górę (podgląd znika). Dlatego:
+// 1) Przy stuknięciu w pole (focusin, zanim wysunie się klawiatura) panel dostaje od dołu zapas (klawiatura + pół okna),
+//    a strona przewija się tylko tyle, żeby pole stało 56 px nad przewidywaną klawiaturą: Safari nie ma już czego
+//    poprawiać i nie wypycha widoku poza stronę. Wysokość klawiatury jest mierzona przy pierwszym pokazaniu
+//    (osobno poziomo i pionowo), wcześniej szacowana.
+// 2) Po pokazaniu klawiatury i w czasie pisania strona przewija się tylko wtedy, gdy pole wyszło poza widoczną część
+//    (pod klawiaturę albo pod pasek; pionowo pod podgląd), i tylko o tyle, ile trzeba. Przy pisaniu sprawdzenie idzie
+//    150 ms po ostatnim znaku, żeby nie walczyć z przewijaniem Safari. Gdy po znaku zmieni się coś nad polem (pionowo
+//    podgląd nad panelem rośnie o uwagę), strona przewija się o tę zmianę i pole zostaje w miejscu (Safari nie ma
+//    zakotwiczenia przewijania, overflow-anchor).
+// 3) iPad poziomo (panel obok podglądu): nad podglądem chowa się pasek rodzajów i widoków, a płótno dostaje wysokość
 //    widocznej części okna, więc metka w „Dopasuj” mieści się nad klawiaturą.
-// Klawiatura sprzętowa zostawia tylko pasek skrótów (poniżej 120 px), więc wtedy zmienia się najwyżej przewinięcie.
-const VV = window.visualViewport, POZIOMO = matchMedia('(min-width:900px)');
-let klawiaturaKlatka = 0, klawiaturaByla = false;
+// Klawiatura sprzętowa zostawia tylko pasek skrótów (poniżej 120 px): wtedy zapamiętana wysokość to ten pasek.
+const VV = window.visualViewport, POZIOMO = matchMedia('(min-width:900px)'), DOTYK = navigator.maxTouchPoints > 0;
+const ODSTEP_KLAW = 56;
+let klawiaturaKlatka = 0, klawiaturaByla = false, pisanieTimer = 0, sprzetTimer = 0, zapasK = 0, kotwica = null;
+const klawZmierzona = {};
 const doPisania = (f) => !!f && $('panel').contains(f) && (f.tagName === 'TEXTAREA' || (f.tagName === 'INPUT' && !/^(checkbox|radio|range|color|file|button|submit)$/.test(f.type)));
+const wysOkna = () => document.documentElement.clientHeight;
 // wysokość klawiatury ekranowej (układ strony ma pełną wysokość okna, widoczna część jest niższa o klawiaturę)
-function zaslona() { return VV && Math.abs((VV.scale || 1) - 1) < 0.01 ? Math.max(0, document.documentElement.clientHeight - VV.height) : 0; }
+function zaslona() { return VV && Math.abs((VV.scale || 1) - 1) < 0.01 ? Math.max(0, wysOkna() - VV.height) : 0; }
+const klawPrzewidywana = () => klawZmierzona[POZIOMO.matches ? 'poziomo' : 'pionowo'] ?? Math.round(wysOkna() * (POZIOMO.matches ? 0.55 : 0.34));
+// zapas pod panelem w czasie pisania tylko rośnie (zmniejszony mógłby szarpnąć przewinięciem), znika po wyjściu z pól
+function ustawZapas(k) {
+  zapasK = k ? Math.max(zapasK, k) : 0;
+  const v = zapasK ? Math.round(zapasK + wysOkna() / 2) + 'px' : '';
+  if ($('panel').style.marginBottom !== v) $('panel').style.marginBottom = v;
+}
+// przewija o tyle, ile trzeba, żeby pole stało nad linią dol i pod przyklejonym paskiem (pionowo także pod podglądem)
+function przesunPole(f, dol) {
+  const fr = f.getBoundingClientRect();
+  let gora = (VV ? VV.offsetTop : 0) + 8;
+  for (const e of [document.querySelector('header.pasek'), $('scena')]) {
+    if (!e) continue;
+    const poz = getComputedStyle(e).position, r = e.getBoundingClientRect();
+    if ((poz === 'sticky' || poz === 'fixed') && r.right > fr.left && r.left < fr.right && r.bottom > gora && r.top < fr.top) gora = r.bottom + 8;
+  }
+  let dy = 0;
+  if (fr.bottom > dol) dy = fr.bottom - dol;
+  if (fr.top - dy < gora) dy = fr.top - gora;
+  if (Math.abs(dy) >= 1) window.scrollBy(0, Math.round(dy));
+}
+function poleNaWidoku(f) { przesunPole(f, (VV ? VV.offsetTop + VV.height : innerHeight) - 12); }
 function nadKlawiatura() {
   klawiaturaKlatka = 0;
-  const box = $('plotno'), sc = $('scena'), panel = $('panel'), f = document.activeElement, przed = box.style.height;
-  const pisze = doPisania(f), kl = pisze && zaslona() > 120;
-  panel.style.marginBottom = kl ? zaslona() + 'px' : '';
+  const box = $('plotno'), sc = $('scena'), f = document.activeElement, przed = box.style.height;
+  const pisze = doPisania(f), z = zaslona(), kl = pisze && z > 120;
+  if (kl) klawZmierzona[POZIOMO.matches ? 'poziomo' : 'pionowo'] = z;
+  ustawZapas(pisze && (kl || DOTYK) ? (kl ? z : klawPrzewidywana()) : 0);
   let h = '';
   const klaw = kl && POZIOMO.matches;
   sc.classList.toggle('klawiatura', klaw);
@@ -1199,24 +1263,36 @@ function nadKlawiatura() {
   if (przed !== h || klaw !== klawiaturaByla) { klawiaturaByla = klaw; rysuj(); }
   if (pisze) poleNaWidoku(f);
 }
-function poleNaWidoku(f) {
-  const vTop = VV ? VV.offsetTop : 0, vDol = vTop + (VV ? VV.height : innerHeight) - 12, fr = f.getBoundingClientRect();
-  let gora = vTop + 8;
-  for (const e of [document.querySelector('header.pasek'), $('scena')]) {
-    if (!e) continue;
-    const poz = getComputedStyle(e).position, r = e.getBoundingClientRect();
-    if ((poz === 'sticky' || poz === 'fixed') && r.right > fr.left && r.left < fr.right && r.bottom > gora && r.top < fr.top) gora = r.bottom + 8;
-  }
-  let dy = 0;
-  if (fr.bottom > vDol) dy = fr.bottom - vDol;
-  if (fr.top - dy < gora) dy = fr.top - gora;
-  if (Math.abs(dy) >= 1) window.scrollBy(0, Math.round(dy));
+// stuknięcie w pole: zapas i przewinięcie, zanim Safari policzy, gdzie pokazać pole nad klawiaturą
+function przedKlawiatura(e) {
+  const f = e.target;
+  if (!DOTYK || !doPisania(f)) return;
+  const z = zaslona(), k = z > 120 ? z : klawPrzewidywana();
+  ustawZapas(k);
+  przesunPole(f, (VV ? VV.offsetTop : 0) + wysOkna() - k - ODSTEP_KLAW);
+  clearTimeout(sprzetTimer);
+  // klawiatura sprzętowa: po chwili widać tylko pasek skrótów, więc następnym razem bez przewijania na zapas
+  sprzetTimer = setTimeout(() => { if (doPisania(document.activeElement) && zaslona() <= 120) { klawZmierzona[POZIOMO.matches ? 'poziomo' : 'pionowo'] = zaslona(); zaplanujKlawiature(); } }, 900);
 }
 function zaplanujKlawiature() { if (!klawiaturaKlatka) klawiaturaKlatka = requestAnimationFrame(nadKlawiatura); }
 if (VV) VV.addEventListener('resize', zaplanujKlawiature);
 addEventListener('resize', zaplanujKlawiature);
+addEventListener('focusin', przedKlawiatura);
 addEventListener('focusin', zaplanujKlawiature); addEventListener('focusout', zaplanujKlawiature);
-$('panel').addEventListener('input', (e) => { if (doPisania(e.target)) zaplanujKlawiature(); });
+function trzymajPole() {
+  const k = kotwica; kotwica = null;
+  if (!k || document.activeElement !== k.f || Math.abs(scrollY - k.y) >= 1 || Math.abs((VV ? VV.offsetTop : 0) - k.o) >= 1) return; // przewinął ktoś inny
+  const dy = k.f.getBoundingClientRect().top - k.top;
+  if (Math.abs(dy) >= 1) window.scrollBy(0, Math.round(dy));
+}
+$('panel').addEventListener('input', (e) => {
+  if (!doPisania(e.target)) return;
+  if (zaslona() > 120 && !kotwica) {
+    kotwica = {f: e.target, top: e.target.getBoundingClientRect().top, y: scrollY, o: VV ? VV.offsetTop : 0};
+    requestAnimationFrame(() => requestAnimationFrame(trzymajPole)); // po przerysowaniu podglądu (rysuj idzie w tej samej klatce)
+  }
+  clearTimeout(pisanieTimer); pisanieTimer = setTimeout(zaplanujKlawiature, 150);
+});
 POZIOMO.addEventListener('change', zaplanujKlawiature);
 // pdf-lib wczytany zawczasu, żeby pierwsze dotknięcie PDF nie czekało
 setTimeout(() => { pdfLib().catch(() => {}); }, 1500);
