@@ -1,5 +1,13 @@
 [
   {
+    "wersja": 48,
+    "data": "2026-12-03",
+    "tytul": "Pięć nowych form: T-shirt, koszula, sukienka, spódnica i spodnie",
+    "opis": "W Formach są teraz T-shirt, koszula na guziki, sukienka rozkloszowana oraz podstawowe formy spódnicy i spodni. Każdą liczysz z twoich wymiarów i drukujesz w skali 1:1 na kartkach A4. Do spodni potrzebne są nowe pomiary, dlatego w Wymiarach doszły Talia – udo, Obwód kroku i Krok z przodu.",
+    "link": "formy.html",
+    "linki": [{"tekst": "Formy", "href": "formy.html"}, {"tekst": "Wymiary", "href": "pomiary.html"}]
+  },
+  {
     "wersja": 47,
     "data": "2026-11-30",
     "tytul": "Trendy i tablica trendów sezonu w Moodboardzie",

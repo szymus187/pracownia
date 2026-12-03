@@ -1,5 +1,5 @@
 // Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
-const WERSJA = 'pracownia-v47';
+const WERSJA = 'pracownia-v48';
 const OBRAZY = 'pracownia-inspiracje-obrazy'; // bez wersji: przeżywa podbicie WERSJA
 const OBRAZY_LIMIT = 450;
 const PAKIET = 'pracownia-pakiet'; // pliki z pakiet/ (ok. 100 MB): bez wersji, tylko to, co pobrano, jedna kopia na ścieżkę
@@ -133,6 +133,15 @@ const PLIKI = [
   "vendor/freesewing/bella.mjs",
   "vendor/freesewing/waralee.mjs",
   "vendor/freesewing/breanna.mjs",
+  "vendor/freesewing/sarah.mjs",
+  "vendor/freesewing/titan.mjs",
+  "vendor/freesewing/teagan.mjs",
+  "vendor/freesewing/simone.mjs",
+  "vendor/freesewing/sasha.mjs",
+  "vendor/freesewing/wspolne-2.mjs",
+  "vendor/freesewing/wspolne-3.mjs",
+  "vendor/freesewing/wspolne-4.mjs",
+  "vendor/freesewing/wspolne-5.mjs",
   "vendor/color-thief-3.5.0/color-thief.global.js",
   "vendor/pdf-lib-2.11.1/pdf-lib.min.js",
   "vendor/pdfjs-6.5.438/pdf.min.mjs",

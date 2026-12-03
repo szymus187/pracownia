@@ -1,6 +1,6 @@
 # Pracownia: architektura
 
-Mapa aplikacji dla każdego, kto zmienia kod: co jest na której stronie, co gdzie się zapisuje, które moduły są wspólne i jak dane płyną między narzędziami. Wszystko jest wyprowadzone z kodu (stan: `sw.js` `pracownia-v47`, 30.11.2026). Gdy kod i ten plik się rozjadą, rację ma kod, a ten plik trzeba poprawić w tym samym commicie.
+Mapa aplikacji dla każdego, kto zmienia kod: co jest na której stronie, co gdzie się zapisuje, które moduły są wspólne i jak dane płyną między narzędziami. Wszystko jest wyprowadzone z kodu (stan: `sw.js` `pracownia-v48`, 3.12.2026). Gdy kod i ten plik się rozjadą, rację ma kod, a ten plik trzeba poprawić w tym samym commicie.
 
 Wygląd opisuje `DESIGN.md`, zasady pracy w repozytorium `CLAUDE.md`.
 
