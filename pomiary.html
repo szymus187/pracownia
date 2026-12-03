@@ -32,7 +32,7 @@
 .postep{display:grid;gap:var(--o-2);margin-top:var(--o-2)}
 .postep p{margin:0;font-size:var(--t-s);color:var(--atrament-2)}
 .postep p b{color:var(--atrament);font-weight:700}
-/* liczby miarki stoją na swoich kreskach (33 pola, nie 30) */
+/* liczby miarki stoją na swoich kreskach (36 pól, nie 30) */
 .postep .tasma-liczby i{position:absolute;bottom:0;justify-content:center;padding:0}
 .postep .tasma-liczby i:first-child{justify-content:flex-start;padding-left:3px}
 .postep .tasma-liczby i:last-child{left:auto!important;right:0;justify-content:flex-end;padding-right:3px}
@@ -64,7 +64,7 @@
   #cialo{max-height:calc(46vh - 40px);max-height:calc(46dvh - 40px)}
 }
 
-/* --- 33 pola wymiarów: wzorzec .pola, bez ramek wokół pól, zaznaczone na tiulu --- */
+/* --- 36 pól wymiarów: wzorzec .pola, bez ramek wokół pól, zaznaczone na tiulu --- */
 .grupa h3{margin:var(--o-5) 0 var(--o-1);font-size:var(--t-m)}
 .grupa:first-child h3{margin-top:0}
 .miary{gap:var(--o-1) var(--o-2)}
@@ -193,7 +193,7 @@ details.fs pre{margin:var(--o-2) 0 0;padding:var(--o-3) var(--o-4);background:va
           <button class="btn cichy mala" type="button" id="usun">Usuń</button>
         </div>
         <div class="postep">
-          <span class="tasma" id="tasma" role="progressbar" aria-valuemin="0" aria-valuemax="33" aria-label="Wpisane wymiary">
+          <span class="tasma" id="tasma" role="progressbar" aria-valuemin="0" aria-valuemax="36" aria-label="Wpisane wymiary">
             <span class="tasma-liczby" aria-hidden="true"></span>
             <span class="tasma-szpilka" aria-hidden="true"></span>
           </span>
@@ -365,6 +365,9 @@ var G = {
   shoulderSlope:{w:'p', k:true},
   waistToHips:{w:'p', w2:{x:100, y1:210, y2:232}},
   waistToSeat:{w:'t', w2:{x:100, y1:210, y2:262}},
+  waistToUpperLeg:{w:'p', l:{pts:[[127,210],[133,232],[140,262],[141,285],[139.5,305]], glad:true}},
+  crossSeam:{w:'p', l:{pts:[[100,210],[100,297]]}, tyl:'M100 297C110 290 108 232 106 210'},
+  crossSeamFront:{w:'p', l:{pts:[[100,210],[100,297]]}},
   crotchDepth:{w:'t', w2:{x:68, y1:210, y2:296, prowadnice:true}},
   waistToKnee:{w:'p', l:{pts:[[127,210],[133,232],[140,262],[141,285],[138,320],[130,390]], glad:true}},
   waistToFloor:{w:'t', l:{pts:[[127,210],[133,232],[140,262],[141,285],[138,320],[130,390],[131,430],[124,488],[125,515]], glad:true}},
@@ -389,6 +392,7 @@ function rysujMiare(k) {
   } else if (g.l) {
     widoczne = g.l.glad ? gladka(g.l.pts, false) : 'M' + g.l.pts.map(function (p) { return p.join(' '); }).join('L');
     konce = [g.l.pts[0], g.l.pts[g.l.pts.length - 1]];
+    if (g.tyl) tylne = g.tyl; // część taśmy z tyłu ciała
   } else if (g.k) {
     widoczne = 'M114 90L140 100';
     tylne = 'M114 90H152M131 90A17 17 0 0 1 129.9 96';
@@ -416,10 +420,10 @@ function svgCiala() {
     '<g transform="translate(240 0)">' + figura(true) + t + '<text class="podpis" x="100" y="534">tył</text></g>';
 }
 
-/* ---------- miarka: tyle działek, ile pól (33), liczby na swoich kreskach ---------- */
+/* ---------- miarka: tyle działek, ile pól (36), liczby na swoich kreskach ---------- */
 (function () {
   var n = F.length, h = '';
-  // liczba tuż przed końcem (30 przy 33) zlewałaby się z ostatnią, więc zostaje sama kreska
+  // liczba tuż przed końcem (35 przy 36) zlewałaby się z ostatnią, więc zostaje sama kreska
   for (var i = 0; i < n; i += 5) if (n - i >= 4) h += '<i style="left:' + (i / n * 100) + '%">' + i + '</i>';
   h += '<i>' + n + '</i>';
   $('tasma').style.setProperty('--dzialki', n);

@@ -26,7 +26,7 @@
      PomiaryStore.validate(wartosci)    -> { klucz: { poziom:"blad"|"uwaga", tekst } }
      PomiaryStore.subscribe(fn)         -> funkcja wypisania; fn() po każdej zmianie,
                                            także z innej karty (zdarzenie "storage")
-     PomiaryStore.FIELDS                -> opis pól (33): { klucz, nazwa, en, grupa, min, max, typ, jak, jedn }
+     PomiaryStore.FIELDS                -> opis pól (36): { klucz, nazwa, en, grupa, min, max, typ, jak, jedn }
      PomiaryStore.KEY                   -> "pracownia-pomiary"
 
    Przykład (Formy, spódnica Penelope):
@@ -84,8 +84,14 @@
       jak:'Na boku, pionowo od tasiemki w talii do linii bioder górnych.'},
     {klucz:'waistToSeat', nazwa:'Głębokość bioder', en:'waist to seat', grupa:'d', min:10, max:35, typ:[17, 25],
       jak:'Na boku, pionowo od talii do linii najszerszego miejsca bioder.'},
+    {klucz:'waistToUpperLeg', nazwa:'Talia – udo', en:'waist to upper leg', grupa:'d', min:15, max:45, typ:[23, 34],
+      jak:'Na boku, pionowo od talii do miejsca, w którym mierzysz obwód uda.'},
     {klucz:'crotchDepth', nazwa:'Wysokość siedzenia', en:'crotch depth', grupa:'d', min:15, max:40, typ:[23, 31],
       jak:'Usiądź prosto na twardym krześle i zmierz na boku od talii do siedziska.'},
+    {klucz:'crossSeam', nazwa:'Obwód kroku', en:'cross seam', grupa:'d', min:45, max:120, typ:[62, 88],
+      jak:'Od tasiemki w talii na środku przodu, między nogami, do tasiemki na środku tyłu.'},
+    {klucz:'crossSeamFront', nazwa:'Krok z przodu', en:'cross seam front', grupa:'d', min:20, max:65, typ:[30, 44],
+      jak:'Przednia część obwodu kroku: od talii do miejsca, w którym schodzą się szwy dopasowanych spodni.'},
     {klucz:'waistToKnee', nazwa:'Talia – kolano', en:'waist to knee', grupa:'d', min:40, max:75, typ:[52, 64],
       jak:'Na boku od talii do środka rzepki kolanowej.'},
     {klucz:'waistToFloor', nazwa:'Talia – podłoga', en:'waist to floor', grupa:'d', min:75, max:130, typ:[95, 115],
@@ -125,6 +131,9 @@
     ['hips', 'seat', 'Biodra górne zwykle są mniejsze niż obwód bioder w najszerszym miejscu.', 2],
     ['waistToHips', 'waistToSeat', 'Biodra górne leżą wyżej niż najszersze miejsce bioder.'],
     ['waistToSeat', 'waistToKnee', 'Linia bioder musi być wyżej niż kolano.'],
+    ['waistToSeat', 'waistToUpperLeg', 'Linia bioder leży wyżej niż udo.'],
+    ['waistToUpperLeg', 'waistToKnee', 'Udo mierzysz wyżej niż kolano.'],
+    ['crossSeamFront', 'crossSeam', 'Krok z przodu to tylko część obwodu kroku.'],
     ['waistToKnee', 'waistToFloor', 'Kolano musi być wyżej niż podłoga.'],
     ['inseam', 'waistToFloor', 'Długość wewnętrzna nogi jest krótsza niż talia – podłoga.'],
     ['waistToFloor', 'height', 'Talia – podłoga nie może być większa niż wzrost.'],

@@ -63,6 +63,54 @@ export const WZORY = [
     pomiaryOpcjonalne: [],
     opcje: ['primaryBustDart', 'secondaryBustDart', 'waistDart', 'shoulderDart', 'chestEase', 'waistEase', 'verticalEase', 'bicepsEase', 'cuffEase', 'sleeveLengthBonus'],
   },
+  {
+    id: 'sarah', klasa: 'Sarah', plik: 'sarah.mjs',
+    nazwa: 'Forma podstawowa spódnicy', nazwaFs: 'Sarah',
+    opis: 'Prosta spódnica z zaszewkami, bez paska. Podstawa do własnych modeli: klinów, fałd i rozszerzeń.',
+    autorzy: 'Timur Duehr', trudnosc: 2, kategoria: 'dół',
+    pomiary: ['waist', 'seat', 'hips', 'waistToHips', 'waistToSeat', 'waistToFloor'],
+    pomiaryOpcjonalne: [],
+    domyslne: {length: 55}, // FreeSewing domyślnie rysuje do podłogi
+    opcje: ['length', 'seatEase', 'waistEaseFront', 'waistEaseBack', 'centerBackSeam', 'centerFrontSeam', 'waistRise', 'frontDartLength', 'backInsideDartLength', 'backOutsideDartLength'],
+  },
+  {
+    id: 'titan', klasa: 'Titan', plik: 'titan.mjs',
+    nazwa: 'Forma podstawowa spodni', nazwaFs: 'Titan',
+    opis: 'Przód i tył spodni bez zaszewek, kieszeni i paska. Podstawa do własnych modeli spodni i szortów.',
+    autorzy: 'Debra Bean, Joost De Cock', trudnosc: 3, kategoria: 'dół',
+    pomiary: ['waist', 'waistBack', 'seat', 'seatBack', 'crossSeam', 'crossSeamFront', 'waistToHips', 'waistToSeat', 'waistToUpperLeg', 'waistToKnee', 'waistToFloor', 'knee'],
+    pomiaryOpcjonalne: [],
+    opcje: ['lengthBonus', 'waistHeight', 'seatEase', 'waistEase', 'fitKnee', 'kneeEase', 'crotchDrop', 'legBalance'],
+  },
+  {
+    id: 'teagan', klasa: 'Teagan', plik: 'teagan.mjs',
+    nazwa: 'T-shirt', nazwaFs: 'Teagan',
+    opis: 'Dopasowany T-shirt z dzianiny: przód, tył i krótki rękaw. Trzy elementy, dobry na pierwszą bluzkę.',
+    autorzy: 'Joost De Cock', trudnosc: 2, kategoria: 'góra',
+    pomiary: ['chest', 'waist', 'hips', 'neck', 'shoulderToShoulder', 'shoulderSlope', 'hpsToBust', 'hpsToWaistBack', 'waistToArmpit', 'waistToHips', 'biceps'],
+    pomiaryOpcjonalne: ['highBust'],
+    zbedne: ['shoulderToWrist', 'wrist'], // nie wpływają na formę
+    opcje: ['lengthBonus', 'sleeveLength', 'chestEase', 'hipsEase', 'fitWaist', 'waistEase', 'necklineDepth', 'necklineWidth', 'sleeveEase'],
+  },
+  {
+    id: 'simone', klasa: 'Simone', plik: 'simone.mjs',
+    nazwa: 'Koszula na guziki', nazwaFs: 'Simone',
+    opis: 'Koszula z zaszewką piersiową, karczkiem, kołnierzem na stójce i mankietami. Dużo elementów, dla osób z wprawą.',
+    autorzy: 'Joost De Cock', trudnosc: 4, kategoria: 'góra',
+    pomiary: ['chest', 'highBust', 'waist', 'hips', 'neck', 'bustSpan', 'shoulderToShoulder', 'shoulderSlope', 'hpsToBust', 'hpsToWaistBack', 'waistToArmpit', 'waistToHips', 'biceps', 'shoulderToWrist', 'wrist'],
+    pomiaryOpcjonalne: [],
+    opcje: ['lengthBonus', 'sleeveStyle', 'chestEase', 'waistEase', 'hipsEase', 'buttons', 'hemStyle', 'cuffStyle', 'frontDarts', 'boxPleat', 'splitYoke'],
+  },
+  {
+    id: 'sasha', klasa: 'Sasha', plik: 'sasha.mjs',
+    nazwa: 'Sukienka rozkloszowana', nazwaFs: 'Sasha',
+    opis: 'Sukienka z cięciami francuskimi, rozkloszowanym dołem, rękawem i kieszeniami w szwach.',
+    autorzy: 'Anna Puk', trudnosc: 3, kategoria: 'sukienka',
+    pomiary: ['chest', 'highBust', 'underbust', 'waist', 'waistBack', 'hips', 'bustSpan', 'neck', 'hpsToBust', 'hpsToWaistFront', 'hpsToWaistBack', 'shoulderToShoulder', 'shoulderSlope', 'waistToArmpit', 'waistToHips', 'waistToKnee', 'biceps', 'shoulderToWrist', 'wrist'],
+    pomiaryOpcjonalne: [],
+    zbedne: ['seat', 'waistToSeat', 'crossSeam', 'crossSeamFront'], // nie wpływają na formę
+    opcje: ['lengthBonus', 'skirtWidthBonus', 'chestEase', 'waistEase', 'necklineDepth', 'necklineWidth', 'necklineBend', 'withPocket', 'sleeveLengthBonus'],
+  },
 ];
 export const wzor = id => WZORY.find(w => w.id === id);
 
@@ -81,6 +129,10 @@ export const POMIARY = {
   waistToKnee:      {nazwa: 'Talia – kolano', jak: 'Z boku, pionowo od talii do środka kolana.', min: 40, max: 80},
   waistToFloor:     {nazwa: 'Talia – podłoga', jak: 'Z boku, od talii do podłogi, boso.', min: 75, max: 130},
   inseam:           {nazwa: 'Długość wewnętrzna nogi', jak: 'Po wewnętrznej stronie nogi, od kroku do podłogi, boso.', min: 55, max: 100},
+  waistToUpperLeg:  {nazwa: 'Talia – udo', jak: 'Z boku, pionowo od talii do miejsca, w którym mierzysz obwód uda (tuż pod krokiem).', min: 15, max: 45},
+  crossSeam:        {nazwa: 'Obwód kroku', jak: 'Od talii na środku przodu, między nogami, do talii na środku tyłu.', min: 45, max: 120},
+  crossSeamFront:   {nazwa: 'Krok z przodu', jak: 'Przednia część obwodu kroku: od talii do miejsca, w którym schodzą się szwy spodni.', min: 20, max: 65},
+  knee:             {nazwa: 'Obwód kolana', jak: 'Przez środek rzepki, noga wyprostowana.', min: 25, max: 60},
   crotchDepth:      {nazwa: 'Wysokość siedzenia', jak: 'Usiądź prosto na twardym krześle. Zmierz z boku od talii do siedziska.', min: 18, max: 40},
   chest:            {nazwa: 'Obwód biustu', jak: 'Poziomo przez najbardziej wystające punkty biustu, w biustonoszu noszonym pod ubraniem.', min: 65, max: 160},
   highBust:         {nazwa: 'Obwód nad biustem', jak: 'Wysoko pod pachami, ponad biustem; z tyłu taśma przez łopatki, poziomo.', min: 60, max: 150},
@@ -126,13 +178,13 @@ export const PRZYKLAD_EU38 = R('Przykład, rozmiar EU 38', {
   seat: 97, seatBack: 50, hips: 85, bustSpan: 15.5, neck: 32.5, hpsToBust: 26.5, hpsToWaistFront: 38.5,
   hpsToWaistBack: 38, shoulderToShoulder: 40, shoulderSlope: 13, waistToArmpit: 16.5, biceps: 25.5,
   shoulderToWrist: 58, wrist: 16, waistToHips: 12, waistToSeat: 21, waistToKnee: 58, waistToFloor: 103,
-  inseam: 76, crotchDepth: 26,
+  inseam: 76, crotchDepth: 26, waistToUpperLeg: 27.3, crossSeam: 71, crossSeamFront: 35.5, knee: 36.3,
 });
 export const PRZYKLADY = {
-  eu34: R('Przykład, rozmiar EU 34', {chest: 81.6, highBust: 76.3, highBustFront: 41.4, bustFront: 45.2, underbust: 68.8, waist: 66, waistBack: 33.5, seat: 91, seatBack: 47, hips: 79.4, bustSpan: 15.1, neck: 30, hpsToBust: 25.4, hpsToWaistFront: 36.9, hpsToWaistBack: 36.5, shoulderToShoulder: 38.3, shoulderSlope: 13, waistToArmpit: 15.7, biceps: 23.8, shoulderToWrist: 56.9, wrist: 15.5, waistToHips: 11.5, waistToSeat: 20, waistToKnee: 55.4, waistToFloor: 100.1, inseam: 74.3, crotchDepth: 24.9}),
+  eu34: R('Przykład, rozmiar EU 34', {chest: 81.6, highBust: 76.3, highBustFront: 41.4, bustFront: 45.2, underbust: 68.8, waist: 66, waistBack: 33.5, seat: 91, seatBack: 47, hips: 79.4, bustSpan: 15.1, neck: 30, hpsToBust: 25.4, hpsToWaistFront: 36.9, hpsToWaistBack: 36.5, shoulderToShoulder: 38.3, shoulderSlope: 13, waistToArmpit: 15.7, biceps: 23.8, shoulderToWrist: 56.9, wrist: 15.5, waistToHips: 11.5, waistToSeat: 20, waistToKnee: 55.4, waistToFloor: 100.1, inseam: 74.3, crotchDepth: 24.9, waistToUpperLeg: 25.4, crossSeam: 66.7, crossSeamFront: 33.4, knee: 33.9}),
   eu38: PRZYKLAD_EU38,
-  eu42: R('Przykład, rozmiar EU 42', {chest: 96, highBust: 89.5, highBustFront: 45, bustFront: 49, underbust: 81, waist: 80, waistBack: 40.5, seat: 104, seatBack: 53.5, hips: 92, bustSpan: 16.3, neck: 35, hpsToBust: 28, hpsToWaistFront: 41, hpsToWaistBack: 40.5, shoulderToShoulder: 42.5, shoulderSlope: 13, waistToArmpit: 17.4, biceps: 28, shoulderToWrist: 59.5, wrist: 16.8, waistToHips: 12.8, waistToSeat: 22, waistToKnee: 61, waistToFloor: 106, inseam: 77, crotchDepth: 27.5}),
-  eu46: R('Przykład, rozmiar EU 46', {chest: 106, highBust: 99, highBustFront: 47.5, bustFront: 52, underbust: 90, waist: 90, waistBack: 45.5, seat: 114, seatBack: 58.5, hips: 103, bustSpan: 17.2, neck: 38, hpsToBust: 30, hpsToWaistFront: 43.8, hpsToWaistBack: 43, shoulderToShoulder: 45.5, shoulderSlope: 14, waistToArmpit: 18.6, biceps: 32, shoulderToWrist: 61.5, wrist: 18, waistToHips: 13.5, waistToSeat: 23, waistToKnee: 64.6, waistToFloor: 109.9, inseam: 78.8, crotchDepth: 29.5}),
+  eu42: R('Przykład, rozmiar EU 42', {chest: 96, highBust: 89.5, highBustFront: 45, bustFront: 49, underbust: 81, waist: 80, waistBack: 40.5, seat: 104, seatBack: 53.5, hips: 92, bustSpan: 16.3, neck: 35, hpsToBust: 28, hpsToWaistFront: 41, hpsToWaistBack: 40.5, shoulderToShoulder: 42.5, shoulderSlope: 13, waistToArmpit: 17.4, biceps: 28, shoulderToWrist: 59.5, wrist: 16.8, waistToHips: 12.8, waistToSeat: 22, waistToKnee: 61, waistToFloor: 106, inseam: 77, crotchDepth: 27.5, waistToUpperLeg: 29.4, crossSeam: 76.2, crossSeamFront: 38.1, knee: 39.3}),
+  eu46: R('Przykład, rozmiar EU 46', {chest: 106, highBust: 99, highBustFront: 47.5, bustFront: 52, underbust: 90, waist: 90, waistBack: 45.5, seat: 114, seatBack: 58.5, hips: 103, bustSpan: 17.2, neck: 38, hpsToBust: 30, hpsToWaistFront: 43.8, hpsToWaistBack: 43, shoulderToShoulder: 45.5, shoulderSlope: 14, waistToArmpit: 18.6, biceps: 32, shoulderToWrist: 61.5, wrist: 18, waistToHips: 13.5, waistToSeat: 23, waistToKnee: 64.6, waistToFloor: 109.9, inseam: 78.8, crotchDepth: 29.5, waistToUpperLeg: 32.5, crossSeam: 83.5, crossSeamFront: 41.7, knee: 43.3}),
 };
 
 /* ------------------------------------------------------------------ */
@@ -144,6 +196,12 @@ export const OPCJE_WZORU = {
   sandy: {lengthBonus: {nazwa: 'Długość', opis: 'Procent odległości od talii do podłogi: 50% to mniej więcej do kolana, 100% do ziemi.'},
           waistbandWidth: {nazwa: 'Szerokość paska', opis: 'Procent odległości od talii do podłogi.'}},
   waralee: {waistbandWidth: {nazwa: 'Szerokość paska', opis: 'Procent długości nogi.'}, hemWidth: {nazwa: 'Szerokość podłożenia', opis: 'Procent długości nogi.'}},
+  titan: {lengthBonus: {nazwa: 'Długość', opis: '0% = do podłogi, ujemne krócej.'}},
+  teagan: {lengthBonus: {nazwa: 'Długość', opis: '0% = do bioder górnych, więcej = dłużej.'},
+           fitWaist: {nazwa: 'Taliowanie', opis: 'Dopasowuje boki w talii.'},
+           waistEase: {nazwa: 'Luz w talii', opis: 'Działa przy włączonym taliowaniu.'}},
+  simone: {lengthBonus: {nazwa: 'Długość', opis: '0% = do bioder górnych, więcej = dłużej.'}},
+  sasha: {lengthBonus: {nazwa: 'Długość spódnicy', opis: '0% = do kolana, ujemne krócej.'}},
 };
 export const OPCJE = {
   // Penelope
@@ -196,6 +254,38 @@ export const OPCJE = {
   backPocket:       {nazwa: 'Kieszeń tylna', opis: ''},
   separateWaistband:{nazwa: 'Osobny pasek', opis: ''},
   fitWaist:         {nazwa: 'Dopasuj do talii', opis: 'Używa obwodu talii, jeśli go podasz.'},
+  // Sarah
+  length:           {nazwa: 'Długość', opis: 'Procent odległości od talii do podłogi: 55% to mniej więcej do kolana.'},
+  waistEaseFront:   {nazwa: 'Luz w talii z przodu', opis: ''},
+  waistEaseBack:    {nazwa: 'Luz w talii z tyłu', opis: ''},
+  centerBackSeam:   {nazwa: 'Szew na środku tyłu', opis: 'Na przykład na zamek.'},
+  centerFrontSeam:  {nazwa: 'Szew na środku przodu', opis: ''},
+  waistRise:        {nazwa: 'Podniesienie talii po bokach', opis: ''},
+  frontDartLength:  {nazwa: 'Długość zaszewek przodu', opis: ''},
+  backInsideDartLength:  {nazwa: 'Długość zaszewek tyłu przy środku', opis: ''},
+  backOutsideDartLength: {nazwa: 'Długość zaszewek tyłu przy boku', opis: ''},
+  // Titan
+  waistHeight:      {nazwa: 'Wysokość stanu', opis: '100% = w talii, 0% = na biodrach.'},
+  fitKnee:          {nazwa: 'Dopasuj do kolana', opis: 'Nogawka liczona z obwodu kolana zamiast bioder.'},
+  kneeEase:         {nazwa: 'Luz w kolanie', opis: 'Procent obwodu kolana.'},
+  crotchDrop:       {nazwa: 'Obniżenie kroku', opis: 'Więcej = luźniejsze spodnie.'},
+  legBalance:       {nazwa: 'Podział nogawki', opis: 'Jaka część szerokości przypada na tył.'},
+  // Teagan / Simone / Sasha
+  sleeveLength:     {nazwa: 'Długość rękawa', opis: 'Więcej = dłuższy rękaw.'},
+  hipsEase:         {nazwa: 'Luz w biodrach', opis: 'Procent obwodu bioder górnych.'},
+  sleeveEase:       {nazwa: 'Luz w rękawie', opis: 'Procent obwodu ramienia.'},
+  necklineDepth:    {nazwa: 'Głębokość dekoltu', opis: ''},
+  necklineWidth:    {nazwa: 'Szerokość dekoltu', opis: ''},
+  necklineBend:     {nazwa: 'Kształt dekoltu', opis: 'Od szpica (0%) przez okrągły do prostokątnego.'},
+  sleeveStyle:      {nazwa: 'Rękaw', opis: '', wartosci: {long: 'długi', short: 'krótki'}},
+  buttons:          {nazwa: 'Liczba guzików', opis: 'Z przodu.'},
+  hemStyle:         {nazwa: 'Dół koszuli', opis: '', wartosci: {straight: 'prosty', baseball: 'zaokrąglony', slashed: 'z rozcięciem'}},
+  cuffStyle:        {nazwa: 'Mankiet', opis: '', wartosci: {roundedBarrelCuff: 'zaokrąglony', angledBarrelCuff: 'ścięty', straightBarrelCuff: 'prosty', roundedFrenchCuff: 'na spinki, zaokrąglony', angledFrenchCuff: 'na spinki, ścięty', straightFrenchCuff: 'na spinki, prosty'}},
+  frontDarts:       {nazwa: 'Zaszewki w talii z przodu', opis: ''},
+  boxPleat:         {nazwa: 'Kontrafałda na plecach', opis: ''},
+  splitYoke:        {nazwa: 'Karczek dzielony', opis: 'Z dwóch części ze szwem na środku.'},
+  skirtWidthBonus:  {nazwa: 'Szerokość dołu', opis: 'Więcej = mocniej rozkloszowany.'},
+  withPocket:       {nazwa: 'Kieszenie w szwach', opis: ''},
 };
 
 /* ------------------------------------------------------------------ */
@@ -217,10 +307,11 @@ export async function zaladuj(id){
 export async function opcjeWzoru(id){
   const {Design} = await zaladuj(id);
   const all = new Design({}).getConfig().options;
+  const dom = wzor(id).domyslne || {};
   return wzor(id).opcje.filter(k => all[k] && typeof all[k] === 'object').map(k => {
     const o = all[k], pl = {...(OPCJE[k] || {nazwa: k, opis: ''}), ...((OPCJE_WZORU[id] || {})[k] || {})};
     const base = {klucz: k, nazwa: pl.nazwa, opis: pl.opis};
-    if ('pct' in o) return {...base, typ: 'procent', min: o.min, max: o.max, domyslna: o.pct, krok: 0.5, jedn: '%'};
+    if ('pct' in o) return {...base, typ: 'procent', min: o.min, max: o.max, domyslna: dom[k] ?? o.pct, krok: 0.5, jedn: '%'};
     if ('deg' in o) return {...base, typ: 'liczba', min: o.min, max: o.max, domyslna: o.deg, krok: 0.5, jedn: '°'};
     if ('count' in o) return {...base, typ: 'liczba', min: o.min, max: o.max, domyslna: o.count, krok: 1, jedn: k === 'bustDartAngle' ? '°' : ''};
     if ('bool' in o) return {...base, typ: 'tak/nie', domyslna: o.bool};
@@ -235,7 +326,7 @@ export async function opcjeWzoru(id){
 /* ------------------------------------------------------------------ */
 
 /**
- * @param {string} id          'penelope' | 'sandy' | 'bella' | 'waralee' | 'breanna'
+ * @param {string} id          id z WZORY, np. 'penelope'
  * @param {object} wymiaryCm   pomiary w cm (shoulderSlope w stopniach), nazwy FreeSewing
  * @param {object} opcje       wartości jak w opcjeWzoru(): procenty jako liczby (np. 10 = 10%)
  * @param {number} zapasCm     zapas na szwy w cm (0 = bez zapasu)
@@ -257,13 +348,16 @@ export async function draft(id, wymiaryCm, opcje = {}, zapasCm = 1){
     if (v < P.min || v > P.max) warnings.push(`${P.nazwa}: ${fmt(v)} ${P.jedn || 'cm'} wygląda nietypowo (zwykle ${P.min}–${P.max}). Sprawdź jednostki — wpisuj w centymetrach.`);
     wymiaryMm[k] = STOPNIE.includes(k) ? v : v * 10;
   }
-  const brak = cfg.measurements.filter(k => !(k in wymiaryMm));
+  const brak = cfg.measurements.filter(k => !(k in wymiaryMm) && !(w.zbedne || []).includes(k));
   if (brak.length) throw Object.assign(new Error('Brak pomiarów: ' + brak.map(k => (POMIARY[k] || {nazwa: k}).nazwa).join(', ')), {warnings});
   sprawdzProporcje(wymiaryMm, warnings);
+  // pomiary, których FreeSewing żąda, choć nie zmieniają formy (zbedne): stała wartość tylko dla biblioteki
+  const dlaFs = {...wymiaryMm};
+  for (const k of w.zbedne || []) if (!(k in dlaFs)) dlaFs[k] = PRZYKLAD_EU38[k] * 10;
 
   // opcje: interfejs → FreeSewing
   const fsOpcje = {};
-  for (const [k, v] of Object.entries(opcje || {})){
+  for (const [k, v] of Object.entries({...w.domyslne, ...opcje})){
     const o = cfg.options[k];
     if (!o || typeof o !== 'object' || v === undefined || v === null || v === '') continue;
     if ('pct' in o){ let n = num(v); if (isNaN(n)) continue; n = klamra(n, o.min, o.max, k, warnings); fsOpcje[k] = n / 100; }
@@ -273,7 +367,7 @@ export async function draft(id, wymiaryCm, opcje = {}, zapasCm = 1){
   }
 
   const zapasMm = Math.max(0, num(zapasCm) || 0) * 10;
-  const pattern = new Design({measurements: wymiaryMm, options: fsOpcje, sa: zapasMm, units: 'metric', locale: 'en'}).use(theme);
+  const pattern = new Design({measurements: dlaFs, options: fsOpcje, sa: zapasMm, units: 'metric', locale: 'en'}).use(theme);
   try { pattern.draft(); }
   catch (e){ throw Object.assign(new Error('FreeSewing nie narysował formy: ' + e.message), {warnings}); }
 
@@ -327,6 +421,11 @@ const CZESCI = {
   pocket: 'Kieszeń', backPocket: 'Kieszeń tylna', frontFacing: 'Odszycie przodu', backFacing: 'Odszycie tyłu',
   facingFront: 'Odszycie przodu', facingBack: 'Odszycie tyłu', strapFront: 'Troczek przedni', strapBack: 'Troczek tylny',
   waistbandFront: 'Pasek przedni', waistbandBack: 'Pasek tylny', cutout: 'Wykrój', mini: 'Miniatura',
+  frontRight: 'Przód prawy', frontLeft: 'Przód lewy', yoke: 'Karczek', collar: 'Kołnierz', collarStand: 'Stójka', cuff: 'Mankiet',
+  buttonPlacket: 'Plisa z guzikami', buttonholePlacket: 'Plisa z dziurkami',
+  sleevePlacketOverlap: 'Plisa rękawa wierzchnia', sleevePlacketUnderlap: 'Plisa rękawa spodnia',
+  frontInside: 'Przód środkowy', frontOutside: 'Przód boczny', backInside: 'Tył środkowy', backOutside: 'Tył boczny',
+  frontOutsideAbove: 'Przód boczny, góra', frontOutsideBelow: 'Przód boczny, dół',
 };
 const SLOWA = {
   grainline: 'nitka prosta', cutOnFold: 'złożenie tkaniny', cutOnFoldAndGrainline: 'złożenie, nitka prosta',
@@ -334,6 +433,8 @@ const SLOWA = {
   lining: 'podszewki', interfacing: 'flizeliny', plastic: 'folii', ribbing: 'ściągacza', onBias: 'po skosie',
   and: 'i', fold: 'złożenie', cb: 'środek tyłu', cf: 'środek przodu', sa: 'zapas', hem: 'podłożenie',
   theWhiteInsideOfThisBoxShouldMeasure: 'Biały prostokąt ma mieć', x: '×', seamAllowance: 'zapas na szwy',
+  chestLine: 'linia biustu', waistLine: 'linia talii', matchHere: 'spasuj tutaj', flatFelledSeamAllowance: 'zapas na szew bieliźniany',
+  cutUndercollarSmaller: 'spodnią część kołnierza wytnij trochę mniejszą', collarAndUndercollar: 'Kołnierz wierzchni i spodni', 'pocket opening (do not cut)': 'wlot kieszeni (nie rozcinaj)',
   centerBack: 'środek tyłu', centerFront: 'środek przodu', buttonhole: 'dziurka', button: 'guzik',
 };
 function tlumacz(tok, en){
@@ -347,12 +448,16 @@ function tlumacz(tok, en){
 }
 function splaszcz(a, o = []){ (Array.isArray(a) ? a : [a]).forEach(x => Array.isArray(x) ? splaszcz(x, o) : o.push(x)); return o; }
 function tekstPunktu(lista, en){
-  const t = splaszcz(lista).filter(x => x !== '' && x !== undefined && x !== null);
+  let t = splaszcz(lista).filter(x => x !== '' && x !== undefined && x !== null);
+  // „banner” powtarza ten sam napis wzdłuż linii, rozdzielony twardymi spacjami: wystarczy raz
+  const odstep = x => /^(&#160;)+$/.test(x);
+  if (t.some(odstep)) t = [...new Set(t.filter(x => !odstep(x)))];
   const s = t.join(' ');
   if (/ephemeral|patrons|supportFreeSewing|BlackOutside|^FreeSewing$/i.test(s)) return null;
   if (/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*day\b|\b20\d\d\b/.test(s) && !/plugin/.test(s)) return null; // data
   if (/v\d+\.\d+\.\d+/.test(s)) return null; // „Penelope pencil skirt v4.10.2” z logo
-  return t.map(x => tlumacz(x, en)).join(' ').replace(/\s*\n\s*/g, '\n').replace(/ ,/g, ',').replace(/(\d)(cm|mm)\b/g, '$1 $2').trim();
+  if (/^1" x 1"$/.test(s)) return null; // calowy kwadrat kontrolny
+  return t.map(x => tlumacz(x, en)).join(' ').replace(/^2\.5 ?cm x 2\.5 ?cm$/, '2,5 × 2,5 cm').replace(/\s*\n\s*/g, '\n').replace(/ ,/g, ',').replace(/(\d)(cm|mm)\b/g, '$1 $2').trim();
 }
 
 /* ------------------------------------------------------------------ */
@@ -377,6 +482,11 @@ function macierz(lista){ // SVG transform → [a b c d e f]
     M = mul(M, T); return '';
   });
   return M;
+}
+// część z punktem „anchor” (koszula) jest w FreeSewing przesunięta o ten punkt
+function macierzCzesci(part){
+  const a = part.anchor || {x: 0, y: 0};
+  return mnoz(macierz(part.attributes && part.attributes.list && part.attributes.list.transform), [1, 0, 0, 1, -a.x, -a.y]);
 }
 const zastosuj = (M, p) => [M[0]*p.x + M[2]*p.y + M[4], M[1]*p.x + M[3]*p.y + M[5]];
 const katM = M => Math.atan2(M[1], M[0]) * 180 / Math.PI;
@@ -406,12 +516,12 @@ function zbierz(pattern, w, en){
     const Ms = macierz(st.attributes && st.attributes.list && st.attributes.list.transform);
     const bbN = pustyBB(), bbB = pustyBB();
     for (const part of st.parts){
-      const M = mnoz(Ms, macierz(part.attributes && part.attributes.list && part.attributes.list.transform));
+      const M = mnoz(Ms, macierzCzesci(part));
       // ścieżki
       for (const [kp, pa] of Object.entries(part.paths)){
         if (pa.hidden) continue;
         const at = pa.attributes.list || {};
-        const s = styl(splaszcz(at.class || []).join(' '));
+        const klasy = splaszcz(at.class || []).join(' '), s = styl(klasy), ukryta = /\bhidden\b/.test(klasy); // ukryta: tylko napis wzdłuż niej
         const d = [];
         for (const op of pa.ops){
           if (op.type === 'move') d.push(['M', zastosuj(M, op.to)]);
@@ -421,9 +531,11 @@ function zbierz(pattern, w, en){
         }
         if (d.length < 2) continue;
         const e = {t: 'path', d, ...s, id: kp};
-        el.push(e);
-        if (s.rodzaj === 'fabric' || s.rodzaj === 'lining') rozszerzBB(bbN, d);
-        if (s.rodzaj !== 'scalebox' && s.rodzaj !== 'note' && s.rodzaj !== 'help') rozszerzBB(bbB, d);
+        if (!ukryta){
+          el.push(e);
+          if (s.rodzaj === 'fabric' || s.rodzaj === 'lining') rozszerzBB(bbN, d);
+          if (s.rodzaj !== 'scalebox' && s.rodzaj !== 'note' && s.rodzaj !== 'help') rozszerzBB(bbB, d);
+        }
         if (at['marker-start']) strzalka(el, d, true, s);
         if (at['marker-end']) strzalka(el, d, false, s);
         if (at['data-text']){
@@ -477,6 +589,10 @@ function zbierz(pattern, w, en){
     const mat = cl.materials || {};
     const naZlozeniu = !!(cl.cutOnFold && cl.cutOnFold.length);
     const krojenie = Object.entries(mat).flatMap(([m, arr]) => arr.map(c => ({material: m, ile: c.cut || 1, naZlozeniu: naZlozeniu || !!c.onFold, poSkosie: !!c.onBias, para: !c.identical && (c.cut || 1) % 2 === 0})));
+    for (let i = krojenie.length - 1; i > 0; i--){ // kołnierz wierzchni i spodni: „2× z tkaniny”, nie dwa razy „1×”
+      const a = krojenie[i], b = krojenie.slice(0, i).find(x => x.material === a.material && x.naZlozeniu === a.naZlozeniu && x.poSkosie === a.poSkosie && x.para === a.para);
+      if (b){ b.ile += a.ile; krojenie.splice(i, 1); }
+    }
     if (!krojenie.length) krojenie.push({material: 'fabric', ile: 1, naZlozeniu, poSkosie: false, para: false});
     czesci.push({
       id: nazwaStosu, nr, nazwa: CZESCI[krotka] || krotka,
@@ -887,7 +1003,7 @@ export function konturyCzesci(wynik, krok = 4){
     const Ms = macierz(st.attributes && st.attributes.list && st.attributes.list.transform);
     let sa = null, szew = null, M0 = null; const linie = [];
     for (const part of st.parts){
-      const M = mnoz(Ms, macierz(part.attributes && part.attributes.list && part.attributes.list.transform));
+      const M = mnoz(Ms, macierzCzesci(part));
       M0 = M0 || M;
       for (const [kp, pa] of Object.entries(part.paths)){
         if (pa.hidden) continue;
@@ -923,4 +1039,4 @@ export function pobierz(blob, nazwa){
 }
 
 /** Lista plików do cache w sw.js */
-export const PLIKI_OFFLINE = ['formy-fs.js', 'vendor/pdf-lib-2.11.1/pdf-lib.min.js', ...['wspolne', 'core', 'penelope', 'sandy', 'bella', 'waralee', 'breanna'].map(n => `vendor/freesewing/${n}.mjs`)];
+export const PLIKI_OFFLINE = ['formy-fs.js', 'vendor/pdf-lib-2.11.1/pdf-lib.min.js', ...['wspolne', 'wspolne-2', 'wspolne-3', 'wspolne-4', 'wspolne-5', 'core', ...WZORY.map(w => w.id)].map(n => `vendor/freesewing/${n}.mjs`)];

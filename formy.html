@@ -39,7 +39,7 @@
 .zuzycie p{flex:1 1 260px;margin:0;font-size:var(--t-s);line-height:1.35}
 .zuzycie p b{font:800 var(--t-l)/1 var(--szeryf)}
 
-/* lista form: poziomo wiersze 56 px, pionowo rząd kafli przewijany w bok */
+/* lista form: poziomo dwie kolumny (pod listą widać już wymiary), pionowo rząd kafli przewijany w bok */
 .formy-lista{display:grid;border-top:1px solid var(--nitka)}
 .forma{display:grid;grid-template-columns:32px minmax(0,1fr);gap:var(--o-3);align-items:center;min-height:56px;margin:0;padding:0 var(--o-3) 0 calc(var(--o-3) - 3px);
   border:0;border-left:3px solid transparent;border-bottom:1px solid var(--nitka);border-radius:0;background:transparent;color:var(--atrament);
@@ -50,6 +50,12 @@
 .forma[aria-pressed="true"]{background:var(--tiul);border-left-color:var(--atrament)}
 @media (hover:hover){.forma:hover{background:var(--tiul)}}
 .forma-opis{margin:var(--o-2) 0 0}
+@media (min-width:900px){
+  .formy-lista{grid-template-columns:1fr 1fr}
+  .forma{grid-template-columns:28px minmax(0,1fr);gap:var(--o-2);min-height:60px;padding:var(--o-1) var(--o-1) var(--o-1) calc(var(--o-2) - 3px);font-size:var(--t-m)}
+  .forma svg{width:28px;height:28px}
+  .forma:nth-child(odd){border-right:1px solid var(--nitka)}
+}
 @media (max-width:899px){
   .formy-lista{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;border-left:1px solid var(--nitka);-webkit-overflow-scrolling:touch}
   .forma{flex:0 0 128px;grid-template-columns:1fr;grid-template-rows:32px auto;align-content:start;justify-items:start;gap:var(--o-2);
@@ -133,21 +139,41 @@
         <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M21 14h14l13 32q-20 6-40 0z"/><path d="M24 22l-6 24M32 22l6 24" stroke-dasharray="2 3"/><path class="r" d="M20 10h16v4H20z"/></svg>
         <span>Spódnica z koła</span>
       </button>
-      <button class="forma" type="button" aria-pressed="false" data-id="bella">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M16 13l8-5q4 5 8 0l8 5-2 11 2 23H16l2-23z"/><path class="r" d="M23 47l2-11M33 47l-2-11M18 26l8 3"/></svg>
-        <span>Forma podstawowa stanika</span>
+      <button class="forma" type="button" aria-pressed="false" data-id="sarah">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M19 10h18q4 7 4 16v22H15V26q0-9 4-16z"/><path class="r" d="M22 10l1 9M26 10l.5 6M30 10l-.5 6M34 10l-1 9"/></svg>
+        <span>Forma podstawowa spódnicy</span>
+      </button>
+      <button class="forma" type="button" aria-pressed="false" data-id="spodnica" data-tab="spodnica">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M17 10h22l3 38H14z"/><path class="r" d="M24 10l1 10M32 10l-1 10M14 22h28" stroke-dasharray="0"/></svg>
+        <span>Spódnica prosta</span>
       </button>
       <button class="forma" type="button" aria-pressed="false" data-id="waralee">
         <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M14 14h28l4 34H36l-8-24-8 24H10z"/><path class="r" d="M14 10h28v4M42 12l7 5M42 12l5 8"/></svg>
         <span>Spodnie kopertowe</span>
       </button>
+      <button class="forma" type="button" aria-pressed="false" data-id="titan">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M18 9h20l4 39H32l-4-25-4 25H14z"/><path class="r" d="M28 9v14"/></svg>
+        <span>Forma podstawowa spodni</span>
+      </button>
+      <button class="forma" type="button" aria-pressed="false" data-id="teagan">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M21 10l-11 6 4 10 5-2v24h18V24l5 2 4-10-11-6"/><path class="r" d="M21 10q7 7 14 0"/></svg>
+        <span>T-shirt</span>
+      </button>
+      <button class="forma" type="button" aria-pressed="false" data-id="simone">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M21 11l-9 5-4 26h6l4-15v21h20V27l4 15h6l-4-26-9-5"/><path class="r" d="M21 11l7 6 7-6-7-2zM28 17v31"/></svg>
+        <span>Koszula na guziki</span>
+      </button>
+      <button class="forma" type="button" aria-pressed="false" data-id="sasha">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M21 8l-5 4 4 14-9 20q17 5 34 0l-9-20 4-14-5-4q-7 8-14 0z"/><path class="r" d="M20 26h16M24 13l1 13M32 13l-1 13"/></svg>
+        <span>Sukienka rozkloszowana</span>
+      </button>
+      <button class="forma" type="button" aria-pressed="false" data-id="bella">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M16 13l8-5q4 5 8 0l8 5-2 11 2 23H16l2-23z"/><path class="r" d="M23 47l2-11M33 47l-2-11M18 26l8 3"/></svg>
+        <span>Forma podstawowa stanika</span>
+      </button>
       <button class="forma" type="button" aria-pressed="false" data-id="breanna">
         <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M16 13l8-5q4 5 8 0l8 5-2 11 2 23H16l2-23z"/><path class="r" d="M35 10l-5 17"/></svg>
         <span>Stanik z przenoszeniem zaszewki</span>
-      </button>
-      <button class="forma" type="button" aria-pressed="false" data-id="spodnica" data-tab="spodnica">
-        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M17 10h22l3 38H14z"/><path class="r" d="M24 10l1 10M32 10l-1 10M14 22h28" stroke-dasharray="0"/></svg>
-        <span>Spódnica prosta</span>
       </button>
     </div>
     <p class="male forma-opis" id="formaOpis"></p>
@@ -257,7 +283,7 @@ function wyslijPlik(blob, nazwa, co){
   return Aplikacje.wyslijPlik(blob, nazwa, meta).then(w => { toast(Aplikacje.komunikat(w, co)); return w; });
 }
 
-/* ---------- wybór formy: pięć form FreeSewing (moduł niżej) i spódnica prosta (ten skrypt) ----------
+/* ---------- wybór formy: formy FreeSewing (moduł niżej) i spódnica prosta (ten skrypt) ----------
    Adresy: #spodnica wybiera spódnicę prostą, #wzory nic nie zmienia (dawna zakładka), #zuzycie prowadzi do Układu. */
 const Formy = window.Formy = {
   wybor: location.hash === '#spodnica' ? 'spodnica' : 'fs',

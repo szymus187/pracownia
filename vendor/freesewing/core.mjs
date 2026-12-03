@@ -1,4 +1,4 @@
-import{A as W,B as X,C as Y,D as Z,E as p,F as ee,G as te,H as se,I as ne,J as ie,K as re,L as oe,M as ge,N as ae,O as fe,P as le,Q as $e,a as y,b,c as S,d as U,e as z,f as R,g as I,h as _,i as P,j as A,k as O,l as T,m as j,n as B,o as C,p as F,q as G,r as D,s as H,t as N,u as q,v as E,w as J,x as K,y as Q,z as V}from"./wspolne.mjs";var f={id:"plugin-theme",version:"4.10.2"};var w=t=>`
+import{A as V,B as W,C as X,D as Y,E as Z,F as p,G as ee,H as te,I as se,J as ne,K as ie,L as re,M as oe,N as ge,O as ae,P as fe,Q as le,R as $e,b as y,c as b,d as S,e as U,f as z,g as R,h as I,i as _,j as P,k as A,l as O,m as T,n as j,o as B,p as C,q as F,r as G,s as D,t as H,u as N,v as q,w as E,x as J,y as K,z as Q}from"./wspolne.mjs";var f={id:"plugin-theme",version:"4.10.2"};var w=t=>`
 ${t?"":"/* Paperless grid */"}
 ${t?"":"svg.freesewing "}path.grid {
   stroke: #555;

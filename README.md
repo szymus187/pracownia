@@ -42,7 +42,7 @@ Pracownia to szkicownik, krojownia i ściągi do projektowania ubioru w jednej a
     <td width="50%" valign="top">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/formy-ciemny.webp">
-        <img src="docs/formy.webp" alt="Formy: lista sześciu form i forma spódnicy ołówkowej, przód i tył, z wymiarów przykładowych EU 38" width="100%">
+        <img src="docs/formy.webp" alt="Formy: lista jedenastu form i forma spódnicy ołówkowej, przód i tył, z wymiarów przykładowych EU 38" width="100%">
       </picture>
       <br><b>Formy.</b> Spódnica ołówkowa z wymiarów EU 38, gotowa do druku 1:1 na kartkach A4.
     </td>
@@ -90,10 +90,10 @@ Ekran startowy ma 27 narzędzi w pięciu grupach i szukanie, które rozumie też
 
 ### Krój i szyj
 
-- **Formy.** 6 konstrukcji z twoich wymiarów (spódnice, staniki i spodnie), z wydrukiem 1:1 na kartkach A4.
+- **Formy.** 11 konstrukcji z twoich wymiarów (spódnice, spodnie, T-shirt, koszula, sukienka i staniki), z wydrukiem 1:1 na kartkach A4.
 - **Układ na tkaninie.** Elementy formy rozłożone na belce materiału, z długością tkaniny do kupienia.
 - **Druk wykroju na A4.** Duży PDF z wykrojem podzielony na kartki A4 w skali 1:1, ze znacznikami do sklejania.
-- **Wymiary.** Profile z 33 wymiarami, rysunek, gdzie mierzyć, i tabela rozmiarów z własnymi skokami.
+- **Wymiary.** Profile z 36 wymiarami, rysunek, gdzie mierzyć, i tabela rozmiarów z własnymi skokami.
 - **Tkaniny.** Atlas 65 tkanin i dzianin ze splotem, gramaturą, igłą i praniem.
 - **Szwy i wykończenia.** 31 technik z przekrojem warstw i kolejnością szycia.
 - **Przeliczniki.** Cale, rozmiary ubrań i butów, tkaniny, igły i nici, guziki, zamki oraz płótno i dpi.
@@ -161,7 +161,7 @@ Kod i pliki zrobione dla Pracowni, także tekstury w `tekstury/` i Pakiet w `pak
 |:---|:---|:---|
 | [pdf-lib](https://github.com/Hopding/pdf-lib) 2.11.1 | składanie PDF | MIT, © 2019 Andrew Dillon |
 | [pdf.js](https://github.com/mozilla/pdf.js) 6.5.438 | podgląd PDF i miniatury | Apache 2.0, © Mozilla Foundation |
-| [FreeSewing](https://freesewing.org) 4.10.2 | 5 z 6 konstrukcji w Formach: Penelope, Sandy, Bella, Waralee i Breanna | MIT, © 2017 Joost De Cock and contributors |
+| [FreeSewing](https://freesewing.org) 4.10.2 | 10 z 11 konstrukcji w Formach: Penelope, Sandy, Sarah, Waralee, Titan, Teagan, Simone, Sasha, Bella i Breanna | MIT, © 2017 Joost De Cock and contributors |
 | bezier-js 6.1.4, hooks 0.3.2, lodash 4 | zależności FreeSewing | MIT |
 | [Color Thief](https://github.com/lokesh/color-thief) 3.5.0 | paleta ze zdjęcia | MIT, © 2015 Lokesh Dhakar |
 
