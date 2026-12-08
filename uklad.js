@@ -589,7 +589,7 @@ function start(){
     lista = sztuki(elementy, u);
     podpis = JSON.stringify([u, lista.map(s => `${s.k}:${s.ksztalt}:${fmt(s.el.caly.w)}x${fmt(s.el.caly.h)}`)]);
     const zap = st.uklad;
-    if (!wymus && zap && zap.podpis === podpis && zap.poz.length === lista.length && zap.poz.every(p => lista.some(s => s.k === p.k))) poz = zap.poz.map(p => ({...p}));
+    if (!wymus && zap && zap.podpis === podpis && zap.poz.length === lista.length && zap.poz.every(p => lista.some(s => s.k === p.k))){ poz = zap.poz.map(p => ({...p})); ostatniU = JSON.stringify({podpis, poz}); }
     else ulozTeraz();
     rysuj();
   }
@@ -599,7 +599,25 @@ function start(){
     $('tkAutoInfo').textContent = lista.length ? `Sprawdzono ${r.proby} ${odmU(r.proby, 'układ', 'układy', 'układów')}, zostaje najkrótszy.` : '';
     zazn = null; zapiszUklad();
   }
-  function zapiszUklad(){ st.uklad = {podpis, poz}; zapisz(); }
+  /* cofanie ułożenia: stuknięcie dwoma palcami, ⌘Z; trzy palce, ⇧⌘Z ponawiają. Tylko w obrębie tej samej tkaniny i listy elementów. */
+  let histU = [], przyszU = [], ostatniU = null;
+  function zapiszUklad(){
+    const m = JSON.stringify({podpis, poz});
+    if (ostatniU && ostatniU !== m){
+      if (JSON.parse(ostatniU).podpis === podpis){ histU.push(ostatniU); if (histU.length > 60) histU.shift(); }
+      else histU = [];
+      przyszU = [];
+    }
+    ostatniU = m; st.uklad = {podpis, poz}; zapisz();
+  }
+  function przywrocU(m){
+    const o = JSON.parse(m);
+    if (o.podpis !== podpis){ histU = []; przyszU = []; return false; }
+    poz = o.poz.map(p => ({...p})); st.uklad = {podpis, poz}; ostatniU = JSON.stringify({podpis, poz}); zapisz(); rysuj(); return true;
+  }
+  function cofnijU(){ if (!histU.length) return; const m = histU.pop(), teraz = ostatniU; if (przywrocU(m)){ przyszU.push(teraz); toast('Cofnięto'); } }
+  function ponowU(){ if (!przyszU.length) return; const m = przyszU.pop(), teraz = ostatniU; if (przywrocU(m)){ histU.push(teraz); toast('Ponowiono'); } }
+  if (globalThis.Dotyk) Dotyk.skroty({cofnij: cofnijU, ponow: ponowU});
   $('tkAuto').onclick = () => { ulozTeraz(); rysuj(); toast('Ułożono automatycznie'); };
 
   /* ----- rysowanie ----- */
@@ -788,6 +806,7 @@ function start(){
     return poz.some(q => q.k !== k && !q.poza && nachodza(W, swiat(sztuka(q.k), q), b));
   }
   function podepnij(svg){
+    if (globalThis.Dotyk) Dotyk.chron(svg, {cofnij: cofnijU, ponow: ponowU});   // dłoń przy rysiku nie przesuwa elementów; dwa palce cofają
     svg.addEventListener('touchstart', e => { if (e.target.closest('.tk-el')) e.preventDefault(); }, {passive: false});
     let drag = null;
     svg.addEventListener('pointerdown', e => {

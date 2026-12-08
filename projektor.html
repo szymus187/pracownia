@@ -211,6 +211,7 @@
 
 <script src="pomiary-store.js"></script>
 <script src="arkusz.js"></script>
+<script src="dotyk.js"></script>
 <script type="module">
 'use strict';
 import * as G from './projektor-silnik.js';
@@ -295,7 +296,26 @@ const plikZBazy = id => tx('pliki', 'readonly', s => s.get(id));
 
 let projekt = null;          // bieżący wykrój (rekord bazy)
 let zapisCzas = null;
-function zapiszPozniej(){ clearTimeout(zapisCzas); zapisCzas = setTimeout(zapiszTeraz, 400); }
+function zapiszPozniej(){ zatwierdz(); clearTimeout(zapisCzas); zapisCzas = setTimeout(zapiszTeraz, 400); }
+
+/* ---------- cofanie: dwa palce cofają, trzy ponawiają, ⌘Z ---------- */
+let historia = [], przyszlosc = [], ostatnia = '';
+const migawka = () => projekt ? JSON.stringify({czesci: projekt.czesci, arkusz: projekt.arkusz, widok: projekt.widok}) : '';
+function nowaHistoria(){ historia = []; przyszlosc = []; ostatnia = migawka(); }
+function zatwierdz(){
+  const m = migawka(); if (!m || m === ostatnia) return;
+  if (ostatnia) historia.push(ostatnia);
+  if (historia.length > 80) historia.shift();
+  przyszlosc = []; ostatnia = m;
+}
+function przywroc(m){
+  const d = JSON.parse(m); projekt.czesci = d.czesci; projekt.arkusz = d.arkusz; projekt.widok = d.widok; ostatnia = m;
+  clearTimeout(zapisCzas); zapisCzas = setTimeout(zapiszTeraz, 400);
+  rysujListe(); rysujPodglad(); odswiezPrzyciski();
+  if (mataOtwarta){ pilnujAktywnej(); odswiezPasek(); rysujRzut(); }
+}
+function cofnij(){ if (!projekt || !historia.length) return; przyszlosc.push(ostatnia); przywroc(historia.pop()); toast('Cofnięto'); }
+function ponow(){ if (!projekt || !przyszlosc.length) return; historia.push(ostatnia); przywroc(przyszlosc.pop()); toast('Ponowiono'); }
 async function zapiszTeraz(){
   clearTimeout(zapisCzas); zapisCzas = null;
   if (!projekt) return;
@@ -568,10 +588,16 @@ new ResizeObserver(() => rysujPodglad()).observe($('podglad').parentElement);
 function punktPodgladu(e){ const r = $('podglad').getBoundingClientRect(); return [(e.clientX - r.left - pod.ox) / pod.skala, (e.clientY - r.top - pod.oy) / pod.skala]; }
 (() => {
   const cv = $('podglad'); let start = null, ruch = false;
-  cv.addEventListener('pointerdown', e => { if (!zr || !projekt) return; cv.setPointerCapture(e.pointerId); start = [e.clientX, e.clientY]; ruch = false; pod.lasso = [punktPodgladu(e)]; });
+  let lassoWolno = true;
+  cv.addEventListener('pointerdown', e => {
+    if (!zr || !projekt || start) return;
+    cv.setPointerCapture(e.pointerId); start = [e.clientX, e.clientY]; ruch = false; pod.lasso = [punktPodgladu(e)];
+    // z rysikiem obrysowuje rysik; palec tylko dotyka (dłoń nie zostawia śladu)
+    lassoWolno = e.pointerType !== 'touch' || !Dotyk.rysikUzyty();
+  });
   cv.addEventListener('pointermove', e => {
     if (!start) return;
-    if (!ruch && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 10) ruch = zr.typ === 'pdf';
+    if (!ruch && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 10) ruch = zr.typ === 'pdf' && lassoWolno;
     if (ruch){ pod.lasso.push(punktPodgladu(e)); rysujPodglad(); }
   });
   const koniec = e => {
@@ -764,7 +790,7 @@ $('strona').onchange = async ev => {
 };
 
 async function zaladujProjekt(){
-  zwolnijZrodlo();
+  zwolnijZrodlo(); nowaHistoria();
   wczytuje('Wczytuję wykrój…');
   try {
     if (projekt.zrodlo === 'pdf'){
@@ -1219,6 +1245,7 @@ window.Projektor = {
     rysujProjekty();
   }
   if (zakladka === 'forma') przygotujFormy();
+  Dotyk.chron($('mata'), {cofnij, ponow}); Dotyk.chron($('podglad'), {cofnij, ponow}); Dotyk.skroty({cofnij, ponow});
   try { if (location.hash === '#mata') history.replaceState(null, '', location.pathname); } catch (e) {}
 })();
 </script>
