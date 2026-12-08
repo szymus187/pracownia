@@ -1,0 +1,1228 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projektor</title>
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
+<style>
+/* ----- ustawienia ----- */
+.ust h3{margin:var(--o-5) 0 var(--o-2)}
+.ust h3:first-child{margin-top:0}
+.ust .seg{display:flex}
+.ust .przyciski{margin-top:var(--o-2)}
+#drop{min-height:150px}
+.plik{display:flex;justify-content:space-between;align-items:center;gap:var(--o-3);font-size:var(--t-s)}
+.plik b{font-weight:600;overflow-wrap:anywhere}
+.warstwy{display:grid;gap:0;margin-top:var(--o-2)}
+.warstwy label{font-size:var(--t-s)}
+.lista{list-style:none;margin:0;padding:0}
+.lista>li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:var(--o-2);min-height:56px;border-top:1px solid var(--nitka);padding:var(--o-1) 0}
+.lista>li:last-child{border-bottom:1px solid var(--nitka)}
+.lista .nr{font:800 24px/1 var(--szeryf);color:var(--roz-linia);text-align:center}
+.lista .mini svg{display:block;width:40px;height:40px;background:#fff;border:1px solid var(--nitka)}
+.lista .mini path{fill:var(--plotno-tiul);stroke:var(--plotno-linia);stroke-width:1;vector-effect:non-scaling-stroke}
+.lista .mini .r{fill:none;stroke:var(--plotno-linia);stroke-width:1;stroke-dasharray:3 3}
+.lista .opis{min-width:0}
+.lista .opis button{display:block;max-width:100%;min-height:var(--dotyk);padding:0;border:0;background:none;color:var(--atrament);font:600 var(--t-m)/1.2 var(--bezszeryf);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.lista .opis small{display:block;font-size:var(--t-xs);color:var(--atrament-2);line-height:1.3}
+.lista .akcje{display:flex;align-items:center;gap:var(--o-1)}
+.lista .ile{min-width:28px;text-align:center;font:800 24px/1 var(--szeryf)}
+.lista li.wycieta .nr{color:var(--zielen)}
+.lista li.biezacy{background:var(--tiul)}
+.lista li.wyl .opis button{color:var(--atrament-2);text-decoration:line-through}
+.btn.kwadrat.znak{font:700 var(--t-l)/1 var(--bezszeryf)}
+.kal-stan{margin:0 0 var(--o-2)}
+.projekty .tasma{margin-top:var(--o-1)}
+/* scena: podgląd wykroju */
+.uklad>.scena.pelna>.podglad{display:grid}
+#podglad{display:block;width:100%;height:100%;max-width:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#pustyPodglad{position:absolute;inset:var(--o-4)}
+.pod-pasek{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2);margin-bottom:var(--o-2)}
+.pod-pasek p{margin:0;flex:1 1 220px}
+#wczytuje{position:absolute;left:var(--o-3);bottom:var(--o-3);margin:0;padding:var(--o-2) var(--o-3);background:#fff;color:#141414;border:var(--linia) solid #141414;font-size:var(--t-s)}
+
+/* ----- projekcja na macie: czarne tło = projektor nie świeci ----- */
+#mata{position:fixed;inset:0;z-index:200;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#rzut{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;max-height:none;pointer-events:none}
+#nakladka{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#zgaszone{position:absolute;inset:0;z-index:5;background:#000}
+.mata-pasek{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2);
+  padding:var(--o-2) var(--o-3) calc(var(--o-2) + env(safe-area-inset-bottom));background:#000;border-top:var(--linia) solid var(--nitka)}
+.mata-pasek .seg{flex:none}
+.mata-pasek .grupa-m{display:flex;align-items:center;gap:var(--o-1);flex:none}
+.mata-pasek .kat{min-width:56px;text-align:center;font:800 24px/1 var(--szeryf);color:var(--atrament)}
+.mata-pasek .nazwa-cz{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 var(--t-m)/1.2 var(--waski);color:var(--atrament)}
+.mata-pasek .info{flex:1 1 100%;margin:0;font-size:var(--t-xs);color:var(--atrament-2);order:9}
+.mata-pasek .info:empty{display:none}
+.mata-pasek .odstep{flex:1 1 auto}
+.mata-pasek input[type=number]{width:84px;min-height:var(--dotyk)}
+.mata-pasek .zdanie{margin:0;font-size:var(--t-s);color:var(--atrament)}
+#pokazPanel{position:absolute;right:calc(var(--o-3) + env(safe-area-inset-right));bottom:calc(var(--o-3) + env(safe-area-inset-bottom));z-index:3}
+.strzalki{display:grid;grid-template-columns:repeat(3,var(--dotyk));grid-template-rows:repeat(2,var(--dotyk));gap:2px}
+.strzalki .btn{width:var(--dotyk);min-width:var(--dotyk);height:var(--dotyk);min-height:var(--dotyk);padding:0}
+.strzalki svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none}
+.strzalki [data-d="g"]{grid-column:2;grid-row:1}
+.strzalki [data-d="l"]{grid-column:1;grid-row:2}
+.strzalki [data-d="d"]{grid-column:2;grid-row:2}
+.strzalki [data-d="p"]{grid-column:3;grid-row:2}
+@media (max-width:700px){.mata-pasek .nazwa-cz{max-width:120px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="ustawienia">
+<header class="pasek">
+  <a class="wroc" href="./">Pracownia</a>
+  <h1>Projektor</h1>
+  <p class="pasek-stan" id="pasekStan"></p>
+  <div class="pasek-akcje">
+    <button class="btn mala" type="button" id="naMate" disabled>Wyświetl na macie</button>
+  </div>
+</header>
+<p class="wstep" data-wstep="projektor">Wykrój z PDF albo z Form wyświetlisz projektorem na macie w skali 1:1. Kroisz część po części i odhaczasz wycięte.</p>
+
+<div class="uklad">
+  <div class="card ust">
+    <h3>Wykrój</h3>
+    <div class="seg" role="group" aria-label="Skąd wykrój" id="zrodlo">
+      <button type="button" data-v="pdf" aria-pressed="true">Z pliku PDF</button><button type="button" data-v="forma" aria-pressed="false">Z Form</button>
+    </div>
+
+    <div id="blokPdf">
+      <div class="plik ukryj" id="pdfInfo" style="margin-top:var(--o-3)"><span><b id="pdfNazwa"></b><br><span class="male" id="pdfOpis"></span></span>
+        <button class="btn cichy mala" id="pdfZmien" type="button">Zmień plik</button></div>
+      <label class="drop" id="drop" style="margin-top:var(--o-3)">Dotknij, aby wybrać wykrój w PDF<small>Najlepiej wersja do projektora albo A0. Plik zostaje na tym iPadzie.</small>
+        <input type="file" id="plik" accept="application/pdf,.pdf"></label>
+      <label class="pole ukryj" id="stronaPole" style="margin-top:var(--o-3)"><span>Strona</span><select id="strona"></select></label>
+      <div id="warstwyBlok" class="ukryj">
+        <h3>Rozmiary i warstwy</h3>
+        <div class="warstwy" id="warstwy"></div>
+      </div>
+    </div>
+
+    <div id="blokForma" class="ukryj">
+      <label class="pole" style="margin-top:var(--o-3)"><span>Forma</span><select id="wzor"></select></label>
+      <p class="male" id="formaOpis"></p>
+      <div class="przyciski"><button class="btn alt mala" type="button" id="wczytajForme">Wczytaj formę</button></div>
+    </div>
+
+    <h3>Części</h3>
+    <p class="male" id="czesciPodpowiedz">Dotknij części na podglądzie, żeby ją dodać albo usunąć. Linia przerywana? Obrysuj część palcem.</p>
+    <div class="przyciski"><button class="btn alt mala" type="button" id="znajdz" disabled>Znajdź części</button></div>
+    <ul class="lista" id="listaCzesci"></ul>
+
+    <h3>Mata</h3>
+    <p class="kal-stan" id="kalStan"></p>
+    <div class="przyciski"><button class="btn alt mala" type="button" id="kalibruj">Kalibruj matę</button></div>
+
+    <h3>Linie na macie</h3>
+    <div class="seg" role="group" aria-label="Kolor linii" id="kolor">
+      <button type="button" data-v="bialy" aria-pressed="true">Białe</button><button type="button" data-v="zolty" aria-pressed="false">Żółte</button><button type="button" data-v="akcent" aria-pressed="false" id="kolorAkcent">Różowe</button>
+    </div>
+    <div class="seg" role="group" aria-label="Grubość linii" id="grubosc" style="margin-top:var(--o-2)">
+      <button type="button" data-v="0" aria-pressed="false">Cienkie</button><button type="button" data-v="1" aria-pressed="true">Średnie</button><button type="button" data-v="2" aria-pressed="false">Grube</button>
+    </div>
+    <label style="margin-top:var(--o-2)"><input type="checkbox" id="koloryPdf" checked><span>Kolorowe linie rozmiarów zostają w swoich kolorach</span></label>
+
+    <h3>Zapisane wykroje</h3>
+    <ul class="lista projekty" id="projekty"></ul>
+    <p class="male ukryj" id="brakProjektow">Tu pojawi się każdy wczytany wykrój razem z postępem krojenia.</p>
+  </div>
+
+  <div class="scena pelna">
+    <div class="pod-pasek"><p class="male" id="podpis">Podgląd wykroju</p></div>
+    <div class="podglad">
+      <canvas id="podglad" aria-label="Podgląd wykroju"></canvas>
+      <div class="pusto" id="pustyPodglad"><strong>Tu pojawi się wykrój</strong>Najpierw wybierz PDF albo wczytaj formę z Form.</div>
+      <p id="wczytuje" class="ukryj" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+
+<footer><span>Pracownia</span><span>Pliki nie opuszczają urządzenia</span></footer>
+</div>
+
+<section id="mata" hidden aria-label="Projekcja na macie">
+  <canvas id="rzut"></canvas>
+  <svg id="nakladka" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <div class="mata-pasek" id="pasekMaty">
+    <button class="btn alt mala" type="button" id="zakoncz">Zakończ</button>
+    <div class="seg" role="group" aria-label="Widok" id="widok">
+      <button type="button" data-v="czesci" aria-pressed="true">Części</button><button type="button" data-v="arkusz" aria-pressed="false">Cały arkusz</button>
+    </div>
+    <div class="grupa-m" id="nawigacja">
+      <button class="btn alt kwadrat znak" type="button" id="poprzednia" aria-label="Poprzednia część">‹</button>
+      <span class="nazwa-cz" id="nazwaCz"></span>
+      <button class="btn alt kwadrat znak" type="button" id="nastepna" aria-label="Następna część">›</button>
+      <button class="btn alt mala" type="button" id="tylkoTa" aria-pressed="true">Tylko ta część</button>
+    </div>
+    <div class="grupa-m">
+      <button class="btn alt kwadrat znak" type="button" id="obrotMinus" aria-label="Obróć o 1° w lewo">−</button>
+      <span class="kat" id="kat">0°</span>
+      <button class="btn alt kwadrat znak" type="button" id="obrotPlus" aria-label="Obróć o 1° w prawo">+</button>
+      <button class="btn alt mala" type="button" id="obrot90">90°</button>
+    </div>
+    <button class="btn alt mala" type="button" id="odbij">Odbij</button>
+    <button class="btn alt mala" type="button" id="rozloz">Rozłóż</button>
+    <button class="btn alt mala" type="button" id="wycieta">Wycięta</button>
+    <button class="btn alt mala" type="button" id="wysrodkuj">Na środek</button>
+    <span class="odstep"></span>
+    <button class="btn alt mala" type="button" id="siatka" aria-pressed="false">Siatka</button>
+    <button class="btn alt mala" type="button" id="kalibrujMata">Kalibruj</button>
+    <button class="btn alt mala" type="button" id="zgas">Zgaś</button>
+    <button class="btn cichy mala" type="button" id="schowaj">Schowaj panel</button>
+    <p class="info" id="info" aria-live="polite"></p>
+  </div>
+
+  <div class="mata-pasek" id="pasekKal" hidden>
+    <p class="zdanie">Przeciągnij rogi na punkty maty oddalone o</p>
+    <input type="number" id="kalSzer" inputmode="decimal" min="10" max="300" step="1" aria-label="Szerokość prostokąta w cm">
+    <p class="zdanie">×</p>
+    <input type="number" id="kalWys" inputmode="decimal" min="10" max="300" step="1" aria-label="Wysokość prostokąta w cm">
+    <p class="zdanie">cm.</p>
+    <div class="strzalki" role="group" aria-label="Przesuń wybrany róg o 1 piksel">
+      <button class="btn alt" type="button" data-d="g" aria-label="W górę"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button>
+      <button class="btn alt" type="button" data-d="l" aria-label="W lewo"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M15 9H3M8 4L3 9l5 5"/></svg></button>
+      <button class="btn alt" type="button" data-d="d" aria-label="W dół"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M4 10l5 5 5-5"/></svg></button>
+      <button class="btn alt" type="button" data-d="p" aria-label="W prawo"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12M10 4l5 5-5 5"/></svg></button>
+    </div>
+    <span class="odstep"></span>
+    <button class="btn cichy mala" type="button" id="kalEkran">1:1 na ekranie iPada</button>
+    <button class="btn alt mala" type="button" id="kalAnuluj">Anuluj</button>
+    <button class="btn mala" type="button" id="kalGotowe">Zapisz kalibrację</button>
+    <p class="info" id="kalInfo">Dotknij rogu, żeby go wybrać. Strzałki przesuwają wybrany róg o 1 piksel.</p>
+  </div>
+
+  <button class="btn alt mala" type="button" id="pokazPanel" hidden>Panel</button>
+  <div id="zgaszone" hidden></div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="pomiary-store.js"></script>
+<script src="arkusz.js"></script>
+<script type="module">
+'use strict';
+import * as G from './projektor-silnik.js';
+
+const PDFJS_SRC = 'vendor/pdfjs-6.5.438/pdf.min.mjs';
+const PDFJS_WORKER = 'vendor/pdfjs-6.5.438/pdf.worker.min.mjs';
+const KLUCZ_UST = 'pracownia-projektor-ust', KLUCZ_KAL = 'pracownia-projektor-kalibracja', BAZA = 'pracownia-projektor';
+const PT_MM = 25.4 / 72;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = (x, d = 0) => Number(x).toLocaleString('pl-PL', {maximumFractionDigits: d});
+const nowyId = p => p + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+function czytaj(k, d){ try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && typeof v === 'object' ? v : d; } catch (e){ return d; } }
+function pisz(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e){ return false; } }
+const liczba = (v, min, max, dom) => { const x = +v; return isFinite(x) && x >= min && x <= max ? x : dom; };
+function odmCzesci(n){ const d = n % 10, s = n % 100; return n === 1 ? 'część' : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? 'części' : 'części'; }
+const DATA = new Intl.DateTimeFormat('pl-PL', {day: 'numeric', month: 'long'});
+
+/* =================================================================== */
+/* Ustawienia linii i kalibracja (localStorage)                          */
+/* =================================================================== */
+const UST0 = {v: 1, kolor: 'bialy', grubosc: 1, koloryPdf: true, siatka: false};
+let ust = (() => { const z = czytaj(KLUCZ_UST, {}); return {...UST0, kolor: ['bialy', 'zolty', 'akcent'].includes(z.kolor) ? z.kolor : 'bialy',
+  grubosc: [0, 1, 2].includes(z.grubosc) ? z.grubosc : 1, koloryPdf: z.koloryPdf !== false, siatka: !!z.siatka}; })();
+const zapiszUst = () => pisz(KLUCZ_UST, ust);
+
+function czytajKal(){
+  const z = czytaj(KLUCZ_KAL, null);
+  if (!z || z.v !== 1 || !Array.isArray(z.rogi) || z.rogi.length !== 4 || !Array.isArray(z.ekran)) return null;
+  const rogi = z.rogi.map(r => Array.isArray(r) ? [+r[0], +r[1]] : [NaN, NaN]);
+  if (rogi.some(r => !isFinite(r[0]) || !isFinite(r[1])) || !G.wypukly(rogi)) return null;
+  return {v: 1, szer: liczba(z.szer, 100, 3000, 600), wys: liczba(z.wys, 100, 3000, 400), rogi, ekran: [+z.ekran[0] || 0, +z.ekran[1] || 0], kiedy: +z.kiedy || 0};
+}
+let kal = czytajKal();
+
+/** Piksele CSS na 1 mm na samym ekranie iPada (bez projektora): 264 ppi, iPad mini 326 ppi. */
+function ekranPxNaMm(){
+  const krotszy = Math.min(screen.width || 0, screen.height || 0) || 768;
+  const ppi = krotszy <= 744 ? 326 : 264;
+  return ppi / 25.4 / (window.devicePixelRatio || 2);
+}
+const rogiProstokata = (w, h) => [[0, 0], [w, 0], [w, h], [0, h]];
+function kalPasuje(k = kal){ return !!k && Math.abs(k.ekran[0] - innerWidth) < 2 && Math.abs(k.ekran[1] - innerHeight) < 2; }
+/** Macierz mata (mm) → ekran (px CSS). Bez kalibracji: 1:1 na ekranie iPada, środek ekranu = punkt (0, 0) maty. */
+function macierzEkranu(){
+  if (kalPasuje()){ const H = G.homografia(rogiProstokata(kal.szer, kal.wys), kal.rogi); if (H) return {H, kalibracja: true}; }
+  const s = ekranPxNaMm();
+  return {H: [s, 0, innerWidth / 2, 0, s, innerHeight / 2, 0, 0, 1], kalibracja: false, inneUlozenie: !!kal};
+}
+function opisKalibracji(){
+  if (!kal) return 'Bez kalibracji: wykrój ma prawdziwy rozmiar na samym ekranie iPada. Z projektorem skalibruj matę raz po ustawieniu sprzętu.';
+  const kiedy = kal.kiedy ? DATA.format(new Date(kal.kiedy)) : '';
+  const ul = kalPasuje() ? '' : ' Teraz ekran jest ułożony inaczej niż przy kalibracji: obróć iPada albo skalibruj od nowa.';
+  return `Skalibrowana${kiedy ? ' ' + kiedy : ''} na prostokącie ${fmt(kal.szer / 10, 1)} × ${fmt(kal.wys / 10, 1)} cm.${ul}`;
+}
+
+/* =================================================================== */
+/* Baza: projekty i pliki PDF (IndexedDB, ArrayBuffer zamiast Bloba)     */
+/* =================================================================== */
+let bazaP = null;
+function baza(){
+  if (!bazaP) bazaP = new Promise((ok, zle) => {
+    const r = indexedDB.open(BAZA, 1);
+    r.onupgradeneeded = () => { const db = r.result;
+      if (!db.objectStoreNames.contains('projekty')) db.createObjectStore('projekty', {keyPath: 'id'});
+      if (!db.objectStoreNames.contains('pliki')) db.createObjectStore('pliki', {keyPath: 'id'}); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => zle(r.error);
+  });
+  return bazaP;
+}
+async function tx(magazyn, tryb, fn){
+  const db = await baza();
+  return new Promise((ok, zle) => {
+    const t = db.transaction(magazyn, tryb), s = t.objectStore(magazyn); let wynik;
+    const r = fn(s); if (r) r.onsuccess = () => { wynik = r.result; };
+    t.oncomplete = () => ok(wynik); t.onerror = () => zle(t.error); t.onabort = () => zle(t.error);
+  });
+}
+const projektyWszystkie = () => tx('projekty', 'readonly', s => s.getAll()).then(l => (l || []).sort((a, b) => (b.zmiana || 0) - (a.zmiana || 0)));
+const plikZBazy = id => tx('pliki', 'readonly', s => s.get(id));
+
+let projekt = null;          // bieżący wykrój (rekord bazy)
+let zapisCzas = null;
+function zapiszPozniej(){ clearTimeout(zapisCzas); zapisCzas = setTimeout(zapiszTeraz, 400); }
+async function zapiszTeraz(){
+  clearTimeout(zapisCzas); zapisCzas = null;
+  if (!projekt) return;
+  projekt.zmiana = Date.now();
+  try { await tx('projekty', 'readwrite', s => s.put(projekt)); }
+  catch (e){ console.warn('zapis projektu', e); toast('Nie udało się zapisać postępu. Zwolnij miejsce na iPadzie.'); }
+}
+addEventListener('pagehide', () => { if (zapisCzas) zapiszTeraz(); });
+
+/* =================================================================== */
+/* Źródło w pamięci: PDF (obraz do projekcji, analiza) albo forma        */
+/* =================================================================== */
+let zr = null;   // {typ, wMm, hMm, obraz (płótno z liniami na przezroczystym tle), miniatura (płótno białe), an, doc, occ, warstwy}
+let pdfjsP = null;
+function pdfjs(){
+  if (!pdfjsP) pdfjsP = import('./' + PDFJS_SRC).then(m => { m.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; return m; });
+  return pdfjsP;
+}
+function zwolnij(c){ if (c && c.getContext){ c.width = c.height = 0; } }
+function zwolnijZrodlo(){
+  if (!zr) return;
+  zwolnij(zr.obraz); zwolnij(zr.miniatura);
+  try { zr.zadanie && zr.zadanie.destroy(); } catch (e) {}
+  zr = null;
+}
+function kolorAtramentu(){
+  if (ust.kolor === 'zolty') return [255, 225, 74];
+  if (ust.kolor === 'akcent') return Kolor.rgb(Kolor.plotno().nocLinia);
+  return [255, 255, 255];
+}
+const kolorCss = () => { const [r, g, b] = kolorAtramentu(); return `rgb(${r},${g},${b})`; };
+
+function wczytuje(t){ $('wczytuje').textContent = t || ''; $('wczytuje').classList.toggle('ukryj', !t); }
+
+async function otworzPdfZProjektu(p){
+  const rek = await plikZBazy(p.pdf.plik);
+  if (!rek || !rek.buf) throw new Error('brak pliku');
+  const lib = await pdfjs();
+  const zadanie = lib.getDocument({data: new Uint8Array(rek.buf.slice(0)), isEvalSupported: false, enableXfa: false});
+  const doc = await zadanie.promise;
+  let occ = null, warstwy = [];
+  try {
+    occ = await doc.getOptionalContentConfig();
+    if (occ) for (const [id, g] of occ) warstwy.push({id, nazwa: g.name || 'Warstwa', widoczna: g.visible});
+  } catch (e){ occ = null; warstwy = []; }
+  const zap = p.pdf.warstwy || {};
+  warstwy.forEach(w => { if (typeof zap[w.id] === 'boolean'){ w.widoczna = zap[w.id]; try { occ.setVisibility(w.id, w.widoczna); } catch (e) {} } });
+  return {doc, zadanie, occ, warstwy};
+}
+/** Renderuje stronę: białe tło do analizy i miniatury, potem linie jako światło na przezroczystym tle. */
+async function renderujStrone(){
+  const nr = projekt.pdf.strona;
+  const page = await zr.doc.getPage(nr + 1);
+  const v1 = page.getViewport({scale: 1});
+  const wMm = v1.width * PT_MM, hMm = v1.height * PT_MM;
+  const k = Math.min(4, Math.sqrt(8e6 / (wMm * hMm)));       // px na mm (płótno ≤ 8 MP)
+  const v = page.getViewport({scale: k * PT_MM});
+  const cv = document.createElement('canvas'); cv.width = Math.round(v.width); cv.height = Math.round(v.height);
+  const ctx = cv.getContext('2d', {willReadFrequently: true});
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  await page.render({canvasContext: ctx, viewport: v, background: '#ffffff', annotationMode: 0,
+    optionalContentConfigPromise: zr.occ ? Promise.resolve(zr.occ) : undefined}).promise;
+  page.cleanup();
+  // miniatura do podglądu (biała), najwyżej 1600 px
+  const sm = Math.min(1, 1600 / Math.max(cv.width, cv.height));
+  zwolnij(zr.miniatura);
+  const mini = document.createElement('canvas'); mini.width = Math.max(1, Math.round(cv.width * sm)); mini.height = Math.max(1, Math.round(cv.height * sm));
+  mini.getContext('2d').drawImage(cv, 0, 0, mini.width, mini.height);
+  zr.miniatura = mini;
+  // analiza: maska ok. 1 komórka na mm
+  const img = ctx.getImageData(0, 0, cv.width, cv.height);
+  const f = Math.max(1, Math.round(k));
+  const m = G.maskaLinii(img.data, cv.width, cv.height, f);
+  zr.an = G.analizuj(m.lin, m.W, m.H, k / f);
+  // dokładna maska (piksel obrazu) do przyciągania linii złożenia
+  zr.dokladna = f === 1 ? {lin: m.lin, W: m.W, H: m.H, ra: k} : (() => { const d = G.maskaLinii(img.data, cv.width, cv.height, 1); return {lin: d.lin, W: d.W, H: d.H, ra: k}; })();
+  zr.wMm = wMm; zr.hMm = hMm; zr.k = k;
+  // linie do projekcji
+  G.atrament(img.data, kolorAtramentu(), ust.koloryPdf);
+  ctx.putImageData(img, 0, 0);
+  zwolnij(zr.obraz);
+  zr.obraz = pogrubione(cv, ust.grubosc);
+  if (zr.obraz !== cv) zwolnij(cv);
+}
+/** Grubsze linie: obraz narysowany kilka razy z przesunięciem o 1–2 px (szybkie, na GPU). */
+function pogrubione(cv, g){
+  if (!g) return cv;
+  const o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height;
+  const c = o.getContext('2d');
+  const r = g === 1 ? 1 : 2;
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + 1) c.drawImage(cv, dx, dy);
+  return o;
+}
+async function przerysujLinie(){
+  if (!zr) return;
+  if (zr.typ === 'pdf'){
+    wczytuje('Przerysowuję linie…');
+    try { await renderujStrone(); } catch (e){ console.warn(e); toast('Nie udało się przerysować wykroju.'); }
+    wczytuje('');
+  }
+  rysujPodglad(); if (mataOtwarta) rysujRzut();
+}
+
+/* =================================================================== */
+/* Części: wspólny kształt dla PDF i Form                                */
+/* =================================================================== */
+// {id, nr, nazwa, ile, wyciete, kontur:[[x,y]] mm na stronie, szew?, linie?, zagiecie?, nitka?, opisKroju?, wl, dx, dy, rot, odbita, rozlozona, zgiecie?}
+const widoczne = () => projekt ? projekt.czesci.filter(c => c.wl !== false) : [];
+const zrobiona = c => (c.wyciete || 0) >= (c.ile || 1);
+const liniaZgiecia = c => c.zgiecie || c.zagiecie || null;
+function srodekCzesci(c){
+  const z = liniaZgiecia(c);
+  const pkt = c.rozlozona && z ? c.kontur.concat(c.kontur.map(p => G.odbij(p, z[0], z[1]))) : c.kontur;
+  const b = G.bbox(pkt); return [b.cx, b.cy];
+}
+function nowaCzesc(kontur, extra = {}){
+  return {id: nowyId('c'), nr: null, nazwa: '', ile: 1, wyciete: 0, kontur, wl: true, dx: 0, dy: 0, rot: 0, odbita: false, rozlozona: false, ...extra};
+}
+function numeruj(){
+  let n = 0; projekt.czesci.forEach(c => { if (c.wl !== false){ n++; if (!c.nazwa) c.nazwa = 'Część ' + n; } });
+}
+
+/* ---------- transformacje: strona → arkusz → mata ---------- */
+const obroc = ([x, y], st) => { const r = st * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [x * c - y * s, x * s + y * c]; };
+function arkusz(){ return projekt.arkusz || (projekt.arkusz = {x: 0, y: 0, rot: 0}); }
+function stronaNaMate(p){ const a = arkusz(), [x, y] = obroc([p[0] - zr.wMm / 2, p[1] - zr.hMm / 2], a.rot); return [x + a.x, y + a.y]; }
+function mataNaStrone(m){ const a = arkusz(), [x, y] = obroc([m[0] - a.x, m[1] - a.y], -a.rot); return [x + zr.wMm / 2, y + zr.hMm / 2]; }
+function czescNaStrone(p, c){ // punkt części (układ strony) → po przesunięciu i obrocie części
+  const s = srodekCzesci(c); let x = p[0] - s[0], y = p[1] - s[1]; if (c.odbita) x = -x;
+  const [a, b] = obroc([x, y], c.rot); return [a + s[0] + c.dx, b + s[1] + c.dy];
+}
+function stronaNaCzesc(q, c){
+  const s = srodekCzesci(c); let [x, y] = obroc([q[0] - s[0] - c.dx, q[1] - s[1] - c.dy], -c.rot); if (c.odbita) x = -x;
+  return [x + s[0], y + s[1]];
+}
+function trafia(c, p){ // p: punkt w układzie części
+  if (G.wSrodku(p, c.kontur)) return true;
+  const z = liniaZgiecia(c);
+  return !!(c.rozlozona && z && G.wSrodku(G.odbij(p, z[0], z[1]), c.kontur));
+}
+function transformacjaArkusza(ctx){ const a = arkusz(); ctx.translate(a.x, a.y); ctx.rotate(a.rot * Math.PI / 180); ctx.translate(-zr.wMm / 2, -zr.hMm / 2); }
+function transformacjaCzesci(ctx, c){
+  const s = srodekCzesci(c);
+  ctx.translate(s[0] + c.dx, s[1] + c.dy); ctx.rotate(c.rot * Math.PI / 180); if (c.odbita) ctx.scale(-1, 1); ctx.translate(-s[0], -s[1]);
+}
+function odbicie(ctx, a, b){
+  const t = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  ctx.translate(a[0], a[1]); ctx.rotate(t); ctx.scale(1, -1); ctx.rotate(-t); ctx.translate(-a[0], -a[1]);
+}
+
+/* =================================================================== */
+/* Rysowanie części (wspólne dla projekcji; jednostka: mm)               */
+/* =================================================================== */
+const sciezka = (ctx, pts, zamknij = true) => { ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); if (zamknij) ctx.closePath(); };
+function rysujTrescPdf(ctx, c, bezKrawedzi){
+  ctx.save(); ctx.beginPath(); sciezka(ctx, c.kontur);
+  const z = liniaZgiecia(c);
+  if (bezKrawedzi && z){ // pas wzdłuż złożenia wycięty z obszaru: wydrukowana linia złożenia nie świeci jak linia cięcia
+    const [a, b] = G.rozciagnij(z[0], z[1], c.kontur, 5), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * 1.6, ny = dx / l * 1.6;
+    ctx.moveTo(a[0] + nx, a[1] + ny); ctx.lineTo(b[0] + nx, b[1] + ny); ctx.lineTo(b[0] - nx, b[1] - ny); ctx.lineTo(a[0] - nx, a[1] - ny); ctx.closePath();
+    ctx.clip('evenodd');
+  } else ctx.clip();
+  ctx.drawImage(zr.obraz, 0, 0, zr.wMm, zr.hMm);
+  ctx.restore();
+}
+const GRUBOSC = [0.5, 0.9, 1.4];
+function rysujTrescFormy(ctx, c, bezKrawedzi, kolor, bezPodpisu = false){
+  const lw = GRUBOSC[ust.grubosc], z = bezKrawedzi ? liniaZgiecia(c) : null;
+  ctx.save(); ctx.strokeStyle = kolor; ctx.fillStyle = kolor; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const linieBez = poly => z ? G.bezKrawedzi(poly, z[0], z[1]) : [poly.concat([poly[0]])];
+  ctx.lineWidth = lw; ctx.setLineDash([]);
+  ctx.beginPath(); linieBez(c.kontur).forEach(l => sciezka(ctx, l, false)); ctx.stroke();
+  if (c.szew && c.szew !== c.kontur && c.szew.length > 2){
+    ctx.lineWidth = lw * 0.6; ctx.setLineDash([4, 3]); ctx.globalAlpha = 0.75;
+    ctx.beginPath(); linieBez(c.szew).forEach(l => sciezka(ctx, l, false)); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  if (c.linie && c.linie.length){
+    ctx.lineWidth = lw * 0.55; ctx.setLineDash([]); ctx.globalAlpha = 0.85;
+    ctx.beginPath(); c.linie.forEach(l => { if (l.length > 1) sciezka(ctx, l, false); }); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  // nitka prosta: strzałka przez środek
+  const b = G.bbox(c.kontur);
+  if (typeof c.nitka === 'number'){
+    const r = c.nitka * Math.PI / 180, dl = Math.min(b.h, b.w) > 60 ? Math.max(b.w, b.h) * 0.45 : 40;
+    const ux = Math.cos(r), uy = -Math.sin(r), x1 = b.cx - ux * dl / 2, y1 = b.cy - uy * dl / 2, x2 = b.cx + ux * dl / 2, y2 = b.cy + uy * dl / 2;
+    ctx.lineWidth = lw * 0.7; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    for (const [px, py, s] of [[x1, y1, 1], [x2, y2, -1]]){ const ax = ux * s * 8, ay = uy * s * 8; ctx.moveTo(px + ax - uy * 4, py + ay + ux * 4); ctx.lineTo(px, py); ctx.lineTo(px + ax + uy * 4, py + ay - ux * 4); }
+    ctx.stroke();
+  }
+  // podpis: numer, nazwa, ile sztuk (litery nie są lustrzane przy odbitej części); na odbitej połówce bez podpisu
+  if (bezPodpisu){ ctx.restore(); return; }
+  const h = Math.max(6, Math.min(12, Math.min(b.w, b.h) / 8));
+  ctx.save(); ctx.translate(b.cx, b.cy + h * 2.2); if (c.odbita) ctx.scale(-1, 1);
+  ctx.font = `700 ${h}px "Sofia Sans Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(`${c.nr != null ? c.nr + ' ' : ''}${c.nazwa}`, 0, 0);
+  ctx.font = `400 ${h * 0.75}px "Sofia Sans", sans-serif`;
+  ctx.fillText(c.opisKroju && c.ileZ === c.ile ? c.opisKroju : `${c.ile}×`, 0, h * 1.2);
+  ctx.restore();
+  ctx.restore();
+}
+function rysujLinieZgiecia(ctx, c, kolor){
+  const z = liniaZgiecia(c); if (!z) return;
+  const [a, b] = G.rozciagnij(z[0], z[1], c.kontur, 0);
+  ctx.save(); ctx.strokeStyle = kolor; ctx.lineWidth = GRUBOSC[ust.grubosc] * 0.6; ctx.setLineDash([10, 3, 1.5, 3]); ctx.globalAlpha = 0.8;
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore();
+}
+/** Część na macie: z przesunięciem, obrotem i rozłożeniem. */
+function rysujCzesc(ctx, c, alfa, kolor){
+  ctx.save(); ctx.globalAlpha = alfa;
+  transformacjaCzesci(ctx, c);
+  const otw = c.rozlozona && liniaZgiecia(c), tresc = zr.typ === 'pdf' ? (cc, b) => rysujTrescPdf(ctx, cc, b) : (cc, b, bp) => rysujTrescFormy(ctx, cc, b, kolor, bp);
+  tresc(c, !!otw, false);
+  if (otw){ const z = liniaZgiecia(c); ctx.save(); odbicie(ctx, z[0], z[1]); tresc(c, true, true); ctx.restore(); rysujLinieZgiecia(ctx, c, kolor); }
+  ctx.restore();
+}
+
+/* =================================================================== */
+/* Podgląd na ekranie ustawień (białe płótno)                            */
+/* =================================================================== */
+const pod = {skala: 1, ox: 0, oy: 0, lasso: null};
+function rysujPodglad(){
+  const cv = $('podglad'), box = cv.parentElement, dpr = window.devicePixelRatio || 1;
+  const cw = box.clientWidth, ch = box.clientHeight;
+  if (!cw || !ch) return;
+  if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)){ cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); }
+  const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  $('pustyPodglad').classList.toggle('ukryj', !!zr);
+  if (!zr) return;
+  const s = Math.min(cw / zr.wMm, ch / zr.hMm) * 0.96;
+  pod.skala = s; pod.ox = (cw - zr.wMm * s) / 2; pod.oy = (ch - zr.hMm * s) / 2;
+  ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * pod.ox, dpr * pod.oy);
+  const T = Kolor.plotno(), px = 1 / s;
+  if (zr.typ === 'pdf') ctx.drawImage(zr.miniatura, 0, 0, zr.wMm, zr.hMm);
+  else {
+    ctx.strokeStyle = '#141414'; ctx.lineWidth = 1.2 * px; ctx.lineJoin = 'round';
+    projekt.czesci.forEach(c => { ctx.beginPath(); sciezka(ctx, c.kontur); ctx.stroke();
+      if (c.szew && c.szew !== c.kontur){ ctx.save(); ctx.setLineDash([4 * px, 3 * px]); ctx.lineWidth = px; ctx.beginPath(); sciezka(ctx, c.szew); ctx.stroke(); ctx.restore(); } });
+  }
+  // kandydaci (PDF): przerywany obrys
+  if (zr.typ === 'pdf' && zr.an){
+    ctx.save(); ctx.strokeStyle = T.linia; ctx.lineWidth = 1.5 * px; ctx.setLineDash([6 * px, 5 * px]);
+    zr.an.czesci.forEach(k => { if (projekt.czesci.some(c => c.zrodloNr === k.nr)) return; ctx.beginPath(); sciezka(ctx, k.kontur); ctx.stroke(); });
+    ctx.restore();
+  }
+  // wybrane części
+  let n = 0;
+  projekt.czesci.forEach(c => {
+    if (c.wl === false) return; n++;
+    const zrob = zrobiona(c);
+    ctx.save(); ctx.beginPath(); sciezka(ctx, c.kontur);
+    ctx.globalAlpha = 0.35; ctx.fillStyle = zrob ? '#DDEFE4' : T.tiul; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = zrob ? '#2F6B4C' : T.linia; ctx.lineWidth = 2.5 * px; ctx.stroke();
+    const z = liniaZgiecia(c);
+    if (c.rozlozona && z){ const [a, b] = G.rozciagnij(z[0], z[1], c.kontur, 0); ctx.setLineDash([10 * px, 4 * px, 2 * px, 4 * px]); ctx.lineWidth = 2 * px; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    // numer na kwadracie
+    const b = G.bbox(c.kontur), r = 26 * px;
+    ctx.setLineDash([]); ctx.fillStyle = zrob ? '#2F6B4C' : T.fuksja; ctx.fillRect(b.x1, b.y1, r, r);
+    ctx.fillStyle = '#fff'; ctx.font = `700 ${16 * px}px "Sofia Sans", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(n), b.x1 + r / 2, b.y1 + r / 2 + px);
+    ctx.restore();
+  });
+  if (pod.lasso && pod.lasso.length > 1){
+    ctx.save(); ctx.strokeStyle = T.fuksja; ctx.lineWidth = 2 * px; ctx.setLineDash([]); ctx.beginPath(); sciezka(ctx, pod.lasso, false); ctx.stroke(); ctx.restore();
+  }
+}
+new ResizeObserver(() => rysujPodglad()).observe($('podglad').parentElement);
+
+function punktPodgladu(e){ const r = $('podglad').getBoundingClientRect(); return [(e.clientX - r.left - pod.ox) / pod.skala, (e.clientY - r.top - pod.oy) / pod.skala]; }
+(() => {
+  const cv = $('podglad'); let start = null, ruch = false;
+  cv.addEventListener('pointerdown', e => { if (!zr || !projekt) return; cv.setPointerCapture(e.pointerId); start = [e.clientX, e.clientY]; ruch = false; pod.lasso = [punktPodgladu(e)]; });
+  cv.addEventListener('pointermove', e => {
+    if (!start) return;
+    if (!ruch && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 10) ruch = zr.typ === 'pdf';
+    if (ruch){ pod.lasso.push(punktPodgladu(e)); rysujPodglad(); }
+  });
+  const koniec = e => {
+    if (!start) return; start = null;
+    const lasso = pod.lasso; pod.lasso = null;
+    if (ruch && lasso.length > 6){
+      const poly = G.uprosc(lasso, 1.5);
+      if (G.pole(poly) < 400){ toast('Obrys jest za mały. Obrysuj całą część.'); rysujPodglad(); return; }
+      projekt.czesci.push(nowaCzesc(poly)); numeruj(); zmienionoCzesci(); toast('Dodano część z obrysu');
+      return;
+    }
+    if (!ruch) dotknijPodglad(punktPodgladu(e));
+    rysujPodglad();
+  };
+  cv.addEventListener('pointerup', koniec); cv.addEventListener('pointercancel', () => { start = null; pod.lasso = null; rysujPodglad(); });
+})();
+function dotknijPodglad(p){
+  // już wybrana: przy Formach wyłącz, przy PDF usuń
+  const jest = [...projekt.czesci].reverse().find(c => G.wSrodku(p, c.kontur));
+  if (jest){
+    if (zr.typ === 'forma') jest.wl = jest.wl === false;
+    else projekt.czesci.splice(projekt.czesci.indexOf(jest), 1);
+    numeruj(); zmienionoCzesci(); return;
+  }
+  if (zr.typ !== 'pdf' || !zr.an) return;
+  const k = G.czescPod(zr.an, p);
+  if (!k){ toast('Tu nie ma zamkniętej linii. Obrysuj część palcem.'); return; }
+  projekt.czesci.push(nowaCzesc(k.kontur, {nr: null, zrodloNr: k.nr})); numeruj(); zmienionoCzesci();
+}
+function znajdzCzesci(){
+  if (!projekt || !zr) return;
+  if (zr.typ === 'forma'){ projekt.czesci.forEach(c => { c.wl = true; }); zmienionoCzesci(); toast(`Zaznaczono ${projekt.czesci.length} ${odmCzesci(projekt.czesci.length)}`); return; }
+  if (!zr.an) return;
+  let dodane = 0;
+  zr.an.czesci.forEach(k => {
+    if (projekt.czesci.some(c => c.zrodloNr === k.nr || G.wSrodku([k.bbox.cx, k.bbox.cy], c.kontur))) return;
+    projekt.czesci.push(nowaCzesc(k.kontur, {zrodloNr: k.nr})); dodane++;
+  });
+  numeruj(); zmienionoCzesci();
+  toast(dodane ? `Znaleziono ${dodane} ${odmCzesci(dodane)}` : zr.an.czesci.length ? 'Wszystkie znalezione części są już zaznaczone' : 'Nie znalazłam zamkniętych linii. Obrysuj części palcem.');
+}
+$('znajdz').onclick = znajdzCzesci;
+
+/* =================================================================== */
+/* Lista części i lista wykrojów                                         */
+/* =================================================================== */
+function zmienionoCzesci(){ rysujListe(); rysujPodglad(); odswiezPrzyciski(); zapiszPozniej(); if (mataOtwarta){ pilnujAktywnej(); odswiezPasek(); rysujRzut(); } }
+function rysujListe(){
+  const ul = $('listaCzesci'); ul.innerHTML = '';
+  if (!projekt) return;
+  let n = 0;
+  projekt.czesci.forEach(c => {
+    const wyl = c.wl === false; if (!wyl) n++;
+    const li = document.createElement('li'); li.className = (zrobiona(c) && !wyl ? 'wycieta' : '') + (wyl ? ' wyl' : '');
+    const stanTxt = wyl ? 'nie kroję' : zrobiona(c) ? (c.ile > 1 ? `wycięte ${c.ile} z ${c.ile}` : 'wycięta') : c.wyciete ? `wycięte ${c.wyciete} z ${c.ile}` : (c.opisKroju && c.ileZ === c.ile ? c.opisKroju : `do wycięcia ${c.ile}`);
+    li.innerHTML = `<span class="nr">${wyl ? '' : n}</span><span class="opis"><button type="button">${esc(c.nazwa || 'Część')}</button><small>${esc(stanTxt)}${c.rozlozona ? ', rozłożona' : ''}</small></span>` +
+      `<span class="akcje">${wyl ? '' : `<button class="btn alt kwadrat znak" type="button" data-a="-" aria-label="Mniej sztuk">−</button><span class="ile" aria-label="Sztuk">${c.ile}</span><button class="btn alt kwadrat znak" type="button" data-a="+" aria-label="Więcej sztuk">+</button>`}` +
+      `${zr && zr.typ === 'pdf' ? `<button class="btn alt kwadrat" type="button" data-a="x" aria-label="Usuń ${esc(c.nazwa)}"></button>` : `<button class="btn alt mala" type="button" data-a="wl">${wyl ? 'Kroję' : 'Pomiń'}</button>`}</span>`;
+    li.querySelector('.opis button').onclick = async ev => {
+      const nazwa = await Arkusz.zapytaj(ev.currentTarget, {pytanie: 'Nazwa części', wartosc: c.nazwa, maks: 60});
+      if (nazwa){ c.nazwa = nazwa; zmienionoCzesci(); }
+    };
+    li.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const a = b.dataset.a;
+      if (a === '-'){ c.ile = Math.max(1, (c.ile || 1) - 1); c.wyciete = Math.min(c.wyciete || 0, c.ile); }
+      else if (a === '+') c.ile = Math.min(99, (c.ile || 1) + 1);
+      else if (a === 'x') projekt.czesci.splice(projekt.czesci.indexOf(c), 1);
+      else if (a === 'wl') c.wl = c.wl === false;
+      numeruj(); zmienionoCzesci();
+    });
+    ul.appendChild(li);
+  });
+  const w = widoczne(), gotowe = w.filter(zrobiona).length;
+  Arkusz.stan(projekt ? `${projekt.nazwa}, wycięte ${gotowe} z ${w.length}` : '');
+}
+/** Mała miniatura wykroju: obrysy jego części (prawdziwy wynik zamiast ikony). */
+function miniatura(p){
+  const cz = (p.czesci || []).filter(c => c.wl !== false && c.kontur && c.kontur.length > 2);
+  if (!cz.length) return '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" class="r"/></svg>';
+  const b = G.bbox(cz.flatMap(c => c.kontur)), s = 34 / Math.max(b.w, b.h), ox = 20 - b.cx * s, oy = 20 - b.cy * s;
+  const d = cz.map(c => 'M' + G.uprosc(c.kontur, 2 / s).map(([x, y]) => `${(x * s + ox).toFixed(1)} ${(y * s + oy).toFixed(1)}`).join('L') + 'Z').join('');
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+async function rysujProjekty(){
+  let lista = [];
+  try { lista = await projektyWszystkie(); } catch (e){ console.warn(e); }
+  const ul = $('projekty'); ul.innerHTML = '';
+  $('brakProjektow').classList.toggle('ukryj', lista.length > 0);
+  lista.forEach(p => {
+    const w = (p.czesci || []).filter(c => c.wl !== false), g = w.filter(zrobiona).length;
+    const li = document.createElement('li'); if (projekt && p.id === projekt.id) li.className = 'biezacy';
+    li.innerHTML = `<span class="mini">${miniatura(p)}</span><span class="opis"><button type="button">${esc(p.nazwa)}</button>` +
+      `<small>${p.zrodlo === 'forma' ? 'Z Form' : 'PDF'}, ${w.length ? `wycięte ${g} z ${w.length}` : 'bez części'}, ${DATA.format(new Date(p.zmiana || p.utw || Date.now()))}</small>` +
+      (w.length ? `<span class="tasma" style="--wartosc:${(g / w.length).toFixed(3)};--dzialki:${Math.max(1, w.length)}" role="progressbar" aria-valuemin="0" aria-valuemax="${w.length}" aria-valuenow="${g}" aria-label="Wycięte części"><span class="tasma-szpilka" aria-hidden="true"></span></span>` : '') +
+      `</span><span class="akcje"><button class="btn alt kwadrat" type="button" aria-label="Usuń wykrój ${esc(p.nazwa)}"></button></span>`;
+    li.querySelector('.opis button').onclick = () => otworzProjekt(p.id);
+    li.querySelector('.kwadrat').onclick = async ev => {
+      if (!await Arkusz.potwierdz(ev.currentTarget, {pytanie: `Usunąć „${p.nazwa}” razem z postępem krojenia?`, tak: 'Usuń wykrój'})) return;
+      await usunProjekt(p);
+    };
+    ul.appendChild(li);
+  });
+}
+async function usunProjekt(p){
+  try {
+    await tx('projekty', 'readwrite', s => s.delete(p.id));
+    if (p.pdf && p.pdf.plik){ const inne = (await projektyWszystkie()).some(x => x.pdf && x.pdf.plik === p.pdf.plik); if (!inne) await tx('pliki', 'readwrite', s => s.delete(p.pdf.plik)); }
+  } catch (e){ toast('Nie udało się usunąć wykroju.'); return; }
+  if (projekt && projekt.id === p.id){ projekt = null; zwolnijZrodlo(); pokazZrodlo(); rysujListe(); rysujPodglad(); odswiezPrzyciski(); }
+  rysujProjekty(); toast('Usunięto wykrój');
+}
+function odswiezPrzyciski(){
+  $('naMate').disabled = !projekt || !zr;
+  $('znajdz').disabled = !projekt || !zr;
+  $('znajdz').textContent = zr && zr.typ === 'forma' ? 'Zaznacz wszystkie' : 'Znajdź części';
+  $('czesciPodpowiedz').textContent = zr && zr.typ === 'forma'
+    ? 'Dotknij części na podglądzie, żeby ją pominąć albo przywrócić.'
+    : 'Dotknij części na podglądzie, żeby ją dodać albo usunąć. Linia przerywana? Obrysuj część palcem.';
+  $('podpis').textContent = !projekt ? 'Podgląd wykroju' : zr && zr.typ === 'pdf' ? `${projekt.nazwa}, ${fmt(zr.wMm)} × ${fmt(zr.hMm)} mm` : projekt.nazwa;
+}
+
+/* =================================================================== */
+/* Wczytanie: PDF, forma, zapisany wykrój                                */
+/* =================================================================== */
+function pokazZrodlo(){
+  const typ = projekt ? projekt.zrodlo : zakladka;
+  document.querySelectorAll('#zrodlo button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === typ)));
+  $('blokPdf').classList.toggle('ukryj', typ !== 'pdf'); $('blokForma').classList.toggle('ukryj', typ !== 'forma');
+  const jestPdf = projekt && projekt.zrodlo === 'pdf';
+  $('pdfInfo').classList.toggle('ukryj', !jestPdf); $('drop').classList.toggle('ukryj', !!jestPdf);
+  if (jestPdf){ $('pdfNazwa').textContent = projekt.pdf.nazwaPliku || projekt.nazwa; $('pdfOpis').textContent = zr && zr.wMm ? `${fmt(zr.wMm)} × ${fmt(zr.hMm)} mm` : ''; }
+  // strony i warstwy
+  const strony = jestPdf && zr && zr.doc ? zr.doc.numPages : 0;
+  $('stronaPole').classList.toggle('ukryj', strony < 2);
+  if (strony > 1){ const s = $('strona'); s.innerHTML = ''; for (let i = 0; i < strony; i++){ const o = document.createElement('option'); o.value = i; o.textContent = `Strona ${i + 1}`; s.appendChild(o); } s.value = projekt.pdf.strona; }
+  const w = jestPdf && zr ? zr.warstwy : [];
+  $('warstwyBlok').classList.toggle('ukryj', !w.length);
+  const box = $('warstwy'); box.innerHTML = '';
+  w.forEach(wa => {
+    const l = document.createElement('label'); l.innerHTML = `<input type="checkbox"${wa.widoczna ? ' checked' : ''}><span>${esc(wa.nazwa)}</span>`;
+    l.querySelector('input').onchange = async ev => {
+      wa.widoczna = ev.target.checked; try { zr.occ.setVisibility(wa.id, wa.widoczna); } catch (e) {}
+      projekt.pdf.warstwy = Object.fromEntries(zr.warstwy.map(x => [x.id, x.widoczna])); zapiszPozniej();
+      await przerysujLinie(); rysujListe();
+    };
+    box.appendChild(l);
+  });
+}
+let zakladka = 'pdf';
+document.querySelectorAll('#zrodlo button').forEach(b => b.onclick = () => {
+  zakladka = b.dataset.v;
+  if (projekt && projekt.zrodlo !== zakladka){ zapiszTeraz(); projekt = null; zwolnijZrodlo(); rysujListe(); rysujPodglad(); odswiezPrzyciski(); rysujProjekty(); }
+  pokazZrodlo(); if (zakladka === 'forma') przygotujFormy();
+});
+
+async function wczytajPdf(plik){
+  if (!plik) return;
+  const bajty = new Uint8Array(await plik.arrayBuffer());
+  if (String.fromCharCode(...bajty.slice(0, 1024)).indexOf('%PDF') < 0){ toast('To nie jest PDF. Wybierz plik z wykrojem w PDF.'); return; }
+  wczytuje('Wczytuję wykrój…');
+  // strona domyślna: największa
+  let naj = 0, najPole = 0, z = null;
+  try {
+    const lib = await pdfjs(); z = lib.getDocument({data: bajty.slice(), isEvalSupported: false, enableXfa: false});
+    const doc = await z.promise;
+    for (let i = 0; i < doc.numPages; i++){ const p = await doc.getPage(i + 1); const v = p.getViewport({scale: 1}); if (v.width * v.height > najPole){ najPole = v.width * v.height; naj = i; } }
+  } catch (e){ wczytuje(''); toast(e && e.name === 'PasswordException' ? 'Ten PDF ma hasło. Zapisz go bez hasła i wybierz ponownie.' : 'Nie da się otworzyć tego PDF. Sprawdź, czy plik nie jest uszkodzony.'); return; }
+  finally { try { z && z.destroy(); } catch (e) {} }
+  const idPliku = nowyId('pdf-');
+  try { await tx('pliki', 'readwrite', s => s.put({id: idPliku, buf: bajty.buffer.slice(bajty.byteOffset, bajty.byteOffset + bajty.byteLength), typ: 'application/pdf', kiedy: Date.now()})); }
+  catch (e){ wczytuje(''); toast('Na iPadzie brakuje miejsca na ten PDF.'); return; }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  const nazwa = (plik.name || 'Wykrój').replace(/\.pdf$/i, '').slice(0, 80) || 'Wykrój';
+  const p = {id: nowyId('w'), nazwa, zrodlo: 'pdf', utw: Date.now(), zmiana: Date.now(), pdf: {plik: idPliku, strona: naj, warstwy: null, nazwaPliku: plik.name || ''},
+    forma: null, czesci: [], widok: 'czesci', arkusz: null, aktywna: null, tylkoTa: true};
+  await zapiszTeraz();
+  projekt = p; await zapiszTeraz();
+  await zaladujProjekt();
+}
+$('plik').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; wczytajPdf(f); });
+$('drop').addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('nad'); });
+$('drop').addEventListener('dragleave', () => $('drop').classList.remove('nad'));
+$('drop').addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('nad'); wczytajPdf(e.dataTransfer.files[0]); });
+$('pdfZmien').onclick = () => $('plik').click();
+$('strona').onchange = async ev => {
+  const nowa = +ev.target.value;
+  if (projekt.czesci.length && !await Arkusz.potwierdz(ev.target, {pytanie: 'Zmienić stronę? Zaznaczone części z tej strony znikną.', tak: 'Zmień stronę'})){ ev.target.value = projekt.pdf.strona; return; }
+  projekt.pdf.strona = nowa; projekt.czesci = []; projekt.arkusz = null; projekt.aktywna = null;
+  zapiszPozniej(); await przerysujLinie(); rysujListe(); odswiezPrzyciski();
+};
+
+async function zaladujProjekt(){
+  zwolnijZrodlo();
+  wczytuje('Wczytuję wykrój…');
+  try {
+    if (projekt.zrodlo === 'pdf'){
+      zr = {typ: 'pdf', ...(await otworzPdfZProjektu(projekt))};
+      await renderujStrone();
+    } else {
+      zr = {typ: 'forma', wMm: projekt.forma.wMm, hMm: projekt.forma.hMm};
+    }
+  } catch (e){
+    console.warn('wczytanie', e); zr = null;
+    toast(e && e.message === 'brak pliku' ? 'Plik tego wykroju zniknął z iPada. Wczytaj PDF jeszcze raz.' : 'Nie udało się wczytać wykroju.');
+  }
+  wczytuje('');
+  pokazZrodlo(); rysujListe(); rysujPodglad(); odswiezPrzyciski(); rysujProjekty(); odswiezKal();
+}
+async function otworzProjekt(id){
+  await zapiszTeraz();
+  const p = await tx('projekty', 'readonly', s => s.get(id));
+  if (!p) return;
+  projekt = p; zakladka = p.zrodlo;
+  await zaladujProjekt();
+}
+
+/* ---------- Formy (FreeSewing) ---------- */
+let modFormy = null;
+async function przygotujFormy(){
+  if (!modFormy){
+    try { const [FS, U] = await Promise.all([import('./formy-fs.js'), import('./uklad.js')]); modFormy = {FS, U}; }
+    catch (e){ console.warn(e); $('formaOpis').textContent = 'Nie udało się wczytać Form. Otwórz stronę raz przy włączonym internecie.'; return; }
+    const s = $('wzor');
+    modFormy.FS.WZORY.forEach(w => { const o = document.createElement('option'); o.value = w.id; o.textContent = `${w.nazwa} (${w.nazwaFs})`; s.appendChild(o); });
+    s.value = modFormy.U.stanForm().id;
+    s.onchange = opiszForme;
+  }
+  opiszForme();
+}
+function opiszForme(){
+  const {FS, U} = modFormy, s = U.stanForm(), id = $('wzor').value, m = U.wymiaryForm(s);
+  const zr0 = s.zrodlo === 'przyklad' ? 'wymiary przykładowe EU 38' : (() => { const p = window.PomiaryStore && PomiaryStore.getActiveProfile(); return p ? `profil „${p.nazwa}”` : 'wymiary z Form'; })();
+  const brak = FS.brakujacePomiary(id, m);
+  $('formaOpis').innerHTML = brak.length
+    ? `Brakuje ${brak.length === 1 ? 'pomiaru' : 'pomiarów'}: ${esc(brak.map(k => FS.opisPomiaru(k).nazwa).join(', '))}. Uzupełnij ${brak.length === 1 ? 'go' : 'je'} w <a href="formy.html#wzory">Formach</a>.`
+    : `Forma z ${esc(zr0)}, z opcjami i zapasem na szwy ustawionymi w Formach.`;
+  $('wczytajForme').disabled = brak.length > 0;
+}
+$('wczytajForme').onclick = async () => {
+  const {FS, U} = modFormy, s = U.stanForm(), id = $('wzor').value, w = FS.wzor(id), m = U.wymiaryForm(s);
+  wczytuje('Rysuję formę…');
+  let forma;
+  try { forma = await FS.draft(id, m, (s.opcje || {})[id] || {}, s.zapas); }
+  catch (e){ wczytuje(''); toast(`Nie da się narysować formy: ${e.message}`); return; }
+  const k = FS.konturyCzesci(forma);
+  if (!k.length){ wczytuje(''); toast('Ta forma nie ma części do krojenia.'); return; }
+  // przesunięcie: wszystkie części od (15, 15) mm
+  const wszystko = k.flatMap(c => c.kontur), b = G.bbox(wszystko), M = 15;
+  const prz = pts => pts && pts.map(([x, y]) => [x - b.x1 + M, y - b.y1 + M]);
+  const SL = {fabric: 'tkaniny', lining: 'podszewki', interfacing: 'flizeliny', plastic: 'folii', ribbing: 'ściągacza'};
+  const czesci = k.map(c => {
+    const ile = c.krojenie.reduce((s, x) => s + (x.ile || 1), 0) || 1;
+    const opis = c.krojenie.map(x => `${x.ile}× z ${SL[x.material] || x.material}${x.naZlozeniu && !x.para ? ', na złożeniu' : ''}${x.para ? ' (lewy i prawy)' : ''}`).join('; ');
+    return nowaCzesc(prz(c.kontur), {nr: c.nr, nazwa: c.nazwa, ile, ileZ: ile, opisKroju: opis, szew: c.szew === c.kontur ? null : prz(c.szew), linie: (c.linie || []).map(prz), zagiecie: prz(c.zagiecie), nitka: c.nitka});
+  });
+  const zrodlo = s.zrodlo === 'przyklad' ? 'EU 38' : ((window.PomiaryStore && PomiaryStore.getActiveProfile()) || {}).nazwa || 'Twoje wymiary';
+  await zapiszTeraz();
+  projekt = {id: nowyId('w'), nazwa: `${w.nazwa}, ${zrodlo}`.slice(0, 80), zrodlo: 'forma', utw: Date.now(), zmiana: Date.now(), pdf: null,
+    forma: {id, wMm: b.w + 2 * M, hMm: b.h + 2 * M}, czesci, widok: 'czesci', arkusz: null, aktywna: null, tylkoTa: true};
+  await zapiszTeraz();
+  await zaladujProjekt();
+  toast(`Wczytano ${czesci.length} ${odmCzesci(czesci.length)}`);
+};
+
+/* ---------- ustawienia linii ---------- */
+function ustawSeg(id, v){ document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v)))); }
+function odswiezUst(){
+  ustawSeg('kolor', ust.kolor); ustawSeg('grubosc', ust.grubosc); $('koloryPdf').checked = ust.koloryPdf;
+  $('kolorAkcent').textContent = Kolor.nazwa() === 'tiffany' ? 'Tiffany' : 'Różowe';
+}
+document.querySelectorAll('#kolor button').forEach(b => b.onclick = () => { ust.kolor = b.dataset.v; zapiszUst(); odswiezUst(); przerysujLinie(); });
+document.querySelectorAll('#grubosc button').forEach(b => b.onclick = () => { ust.grubosc = +b.dataset.v; zapiszUst(); odswiezUst(); przerysujLinie(); });
+$('koloryPdf').onchange = e => { ust.koloryPdf = e.target.checked; zapiszUst(); przerysujLinie(); };
+addEventListener('pracownia-kolor', () => { odswiezUst(); if (ust.kolor === 'akcent') przerysujLinie(); else rysujPodglad(); });
+function odswiezKal(){ $('kalStan').textContent = opisKalibracji(); }
+
+/* =================================================================== */
+/* Projekcja na macie                                                    */
+/* =================================================================== */
+let mataOtwarta = false, tryb = 'praca';     // 'praca' | 'kalibracja' | 'zgiecie'
+const rz = {H: null, Hi: null, k: 1, x0: 0, y0: 0, kalibracja: false};
+let blokada = null, motywPrzed = null;
+
+async function otworzMate(trybStartu = 'praca'){
+  if (trybStartu === 'praca' && (!projekt || !zr)) return;
+  mataOtwarta = true;
+  motywPrzed = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', 'dark');
+  document.documentElement.style.overflow = 'hidden';
+  $('mata').hidden = false;
+  if (history.state == null || !history.state.mata) history.pushState({mata: 1}, '', '#mata');
+  try { if (navigator.wakeLock) blokada = await navigator.wakeLock.request('screen'); } catch (e){ blokada = null; }
+  przygotujRzut();
+  pilnujAktywnej();
+  if (projekt && zr && !projekt.arkusz) wysrodkuj();
+  kalZUstawien = trybStartu === 'kalibracja';
+  if (kalZUstawien || !projekt || !zr) zacznijKalibracje(); else ustawTryb('praca');
+}
+function zamknijMate(zHistorii = false){
+  if (!mataOtwarta) return;
+  mataOtwarta = false; tryb = 'praca';
+  $('mata').hidden = true; $('zgaszone').hidden = true;
+  if (motywPrzed == null) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', motywPrzed);
+  document.documentElement.style.overflow = '';
+  try { blokada && blokada.release(); } catch (e) {}
+  blokada = null;
+  zwolnij($('rzut'));
+  zapiszTeraz(); rysujListe(); rysujPodglad(); rysujProjekty(); odswiezKal();
+  if (!zHistorii && history.state && history.state.mata) history.back();
+}
+addEventListener('popstate', () => { if (mataOtwarta) zamknijMate(true); });
+document.addEventListener('visibilitychange', async () => {
+  if (mataOtwarta && document.visibilityState === 'visible' && navigator.wakeLock){ try { blokada = await navigator.wakeLock.request('screen'); } catch (e) {} }
+});
+addEventListener('resize', () => { if (!mataOtwarta) return; if (tryb === 'kalibracja') { kalRysuj(); return; } przygotujRzut(); rysujRzut(); });
+$('naMate').onclick = () => otworzMate('praca');
+$('kalibruj').onclick = () => otworzMate('kalibracja');
+$('zakoncz').onclick = () => zamknijMate();
+
+/** Płótno projekcji w układzie maty: obejmuje widoczną część ekranu, CSS matrix3d przenosi je na ekran z perspektywą. */
+function przygotujRzut(){
+  const m = macierzEkranu(); rz.H = m.H; rz.Hi = G.odwroc(m.H); rz.kalibracja = m.kalibracja; rz.inneUlozenie = m.inneUlozenie;
+  const W = innerWidth, Hh = innerHeight, rogi = [[0, 0], [W, 0], [W, Hh], [0, Hh]];
+  let b;
+  if (rz.Hi && rogi.every(r => G.waga(rz.Hi, r) > 1e-9)) b = G.bbox(rogi.map(r => G.zastosuj(rz.Hi, r)));
+  else { const c = rz.Hi ? G.zastosuj(rz.Hi, [W / 2, Hh / 2]) : [0, 0]; b = G.bbox([[c[0] - 1500, c[1] - 1500], [c[0] + 1500, c[1] + 1500]]); }
+  const w = Math.min(b.w, 4000), h = Math.min(b.h, 4000), x0 = b.cx - w / 2, y0 = b.cy - h / 2;
+  const pxmm = G.skalaW(rz.H, [b.cx, b.cy]) * (window.devicePixelRatio || 1);
+  const k = Math.max(0.5, Math.min(pxmm, Math.sqrt(6e6 / (w * h))));
+  const cv = $('rzut'); cv.width = Math.ceil(w * k); cv.height = Math.ceil(h * k);
+  cv.style.width = cv.width + 'px'; cv.style.height = cv.height + 'px';
+  cv.style.transform = G.macierz3d(G.mnoz(rz.H, [1 / k, 0, x0, 0, 1 / k, y0, 0, 0, 1]));
+  rz.k = k; rz.x0 = x0; rz.y0 = y0;
+}
+const ekranNaMate = (x, y) => G.zastosuj(rz.Hi, [x, y]);
+function wysrodkuj(){
+  const c = ekranNaMate(innerWidth / 2, (innerHeight - $('pasekMaty').offsetHeight) / 2);
+  projekt.arkusz = {x: c[0], y: c[1], rot: arkusz().rot || 0};
+  // w widoku części: bieżąca część na środku
+  const a = aktywna();
+  if (a && projekt.widok === 'czesci'){
+    const s = srodekCzesci(a), p = stronaNaMate([s[0] + a.dx, s[1] + a.dy]);
+    projekt.arkusz.x += c[0] - p[0]; projekt.arkusz.y += c[1] - p[1];
+  }
+  zapiszPozniej();
+}
+
+function aktywna(){ return projekt && projekt.czesci.find(c => c.id === projekt.aktywna && c.wl !== false) || null; }
+function pilnujAktywnej(){
+  if (!projekt) return;
+  if (!aktywna()){ const w = widoczne(); const n = w.find(c => !zrobiona(c)) || w[0]; projekt.aktywna = n ? n.id : null; }
+}
+function rysujRzut(){
+  rysujNakladke();
+  const cv = $('rzut'); if (!cv.width) return;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  if (tryb === 'kalibracja' || !projekt || !zr) return;
+  ctx.setTransform(rz.k, 0, 0, rz.k, -rz.x0 * rz.k, -rz.y0 * rz.k);
+  const kolor = kolorCss();
+  ctx.save(); transformacjaArkusza(ctx);
+  if (projekt.widok === 'arkusz'){
+    if (zr.typ === 'pdf'){
+      ctx.drawImage(zr.obraz, 0, 0, zr.wMm, zr.hMm);
+      // wycięte części przygaszone
+      widoczne().filter(zrobiona).forEach(c => { ctx.save(); ctx.beginPath(); sciezka(ctx, c.kontur); ctx.clip(); ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 0.75; const b = G.bbox(c.kontur); ctx.fillRect(b.x1, b.y1, b.w, b.h); ctx.restore(); });
+    } else widoczne().forEach(c => rysujTrescFormy(ctx, c, false, zrobiona(c) ? `rgba(${kolorAtramentu().join(',')},.25)` : kolor));
+  } else {
+    const a = aktywna();
+    const lista = projekt.tylkoTa && a ? [a] : widoczne();
+    lista.forEach(c => rysujCzesc(ctx, c, zrobiona(c) ? 0.25 : 1, kolor));
+  }
+  ctx.restore();
+  if (tryb === 'zgiecie' && liniaPalca){ // linia rysowana palcem
+    ctx.save(); ctx.strokeStyle = kolor; ctx.lineWidth = 1.2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(liniaPalca[0][0], liniaPalca[0][1]); ctx.lineTo(liniaPalca[1][0], liniaPalca[1][1]); ctx.stroke(); ctx.restore();
+  }
+}
+let klatka = 0;
+const narysujZaChwile = () => { if (!klatka) klatka = requestAnimationFrame(() => { klatka = 0; rysujRzut(); }); };
+
+/* ---------- nakładka SVG: siatka 10 cm i kalibracja (proste zostają prostymi w homografii) ---------- */
+const SVG = 'http://www.w3.org/2000/svg';
+function el(n, a, r){ const e = document.createElementNS(SVG, n); for (const k in a) e.setAttribute(k, a[k]); if (r) r.appendChild(e); return e; }
+function linia(svg, H, a, b, styl){ const p = G.zastosuj(H, a), q = G.zastosuj(H, b); el('line', {x1: p[0], y1: p[1], x2: q[0], y2: q[1], ...styl}, svg); }
+function rysujNakladke(){
+  const svg = $('nakladka'); svg.innerHTML = '';
+  if (tryb === 'kalibracja'){ kalNakladka(svg); return; }
+  if (!ust.siatka || !rz.Hi) return;
+  const W = innerWidth, Hh = innerHeight, rogi = [[0, 0], [W, 0], [W, Hh], [0, Hh]];
+  if (!rogi.every(r => G.waga(rz.Hi, r) > 1e-9)) return;
+  const b = G.bbox(rogi.map(r => G.zastosuj(rz.Hi, r))), kolor = kolorCss();
+  const styl = {stroke: kolor, 'stroke-width': 1, 'stroke-opacity': 0.45};
+  for (let x = Math.ceil(b.x1 / 100) * 100; x <= b.x2; x += 100) linia(svg, rz.H, [x, b.y1], [x, b.y2], styl);
+  for (let y = Math.ceil(b.y1 / 100) * 100; y <= b.y2; y += 100) linia(svg, rz.H, [b.x1, y], [b.x2, y], styl);
+}
+
+/* ---------- kalibracja ---------- */
+let kalRogi = null, kalWybrany = 0, kalWym = [600, 400], kalZUstawien = false;
+function zacznijKalibracje(){
+  $('pasekMaty').hidden = true; $('pasekKal').hidden = false;
+  if (kalPasuje()){ kalRogi = kal.rogi.map(r => r.slice()); kalWym = [kal.szer, kal.wys]; }
+  else {
+    kalWym = kal ? [kal.szer, kal.wys] : [600, 400];
+    const W = innerWidth, Hh = innerHeight - $('pasekKal').offsetHeight, a = kalWym[0] / kalWym[1];
+    let w = W * 0.6, h = w / a; if (h > Hh * 0.6){ h = Hh * 0.6; w = h * a; }
+    const x = (W - w) / 2, y = (Hh - h) / 2; kalRogi = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  }
+  kalWybrany = 0;
+  ustawTryb('kalibracja');
+  $('kalSzer').value = fmt(kalWym[0] / 10, 1).replace(/\s/g, ''); $('kalWys').value = fmt(kalWym[1] / 10, 1).replace(/\s/g, '');
+  kalRysuj();
+}
+function kalRysuj(){ $('rzut').getContext('2d') && rysujRzut(); }
+function kalNakladka(svg){
+  const kolor = kolorCss(), H = G.homografia(rogiProstokata(kalWym[0], kalWym[1]), kalRogi);
+  const ok = H && G.wypukly(kalRogi);
+  // siatka 10 cm wewnątrz prostokąta
+  if (ok){
+    const st = {stroke: kolor, 'stroke-width': 1, 'stroke-opacity': 0.4};
+    for (let x = 100; x < kalWym[0] - 1; x += 100) linia(svg, H, [x, 0], [x, kalWym[1]], st);
+    for (let y = 100; y < kalWym[1] - 1; y += 100) linia(svg, H, [0, y], [kalWym[0], y], st);
+  }
+  el('polygon', {points: kalRogi.map(r => r.join(',')).join(' '), fill: 'none', stroke: ok ? kolor : 'var(--blad)', 'stroke-width': 2}, svg);
+  kalRogi.forEach((r, i) => {
+    const wyb = i === kalWybrany, d = wyb ? 40 : 26;
+    el('line', {x1: r[0] - d, y1: r[1], x2: r[0] + d, y2: r[1], stroke: kolor, 'stroke-width': wyb ? 2 : 1.5}, svg);
+    el('line', {x1: r[0], y1: r[1] - d, x2: r[0], y2: r[1] + d, stroke: kolor, 'stroke-width': wyb ? 2 : 1.5}, svg);
+    el('rect', {x: r[0] - 22, y: r[1] - 22, width: 44, height: 44, fill: 'none', stroke: kolor, 'stroke-width': wyb ? 2 : 1, 'stroke-dasharray': wyb ? '' : '4 4'}, svg);
+  });
+  const safari = navigator.standalone === false ? ' Otwórz Pracownię z ekranu początkowego: wtedy pasek Safari nie przesuwa obrazu i kalibracja się trzyma.' : '';
+  $('kalInfo').textContent = (ok ? 'Dotknij rogu, żeby go wybrać. Strzałki przesuwają wybrany róg o 1 piksel. Siatka w środku ma oczka po 10 cm.' : 'Rogi się przecinają. Przeciągnij je tak, żeby tworzyły prostokąt na macie.') + safari;
+  $('kalGotowe').disabled = !ok;
+}
+function kalWczytajWymiary(){
+  const s = parseFloat(String($('kalSzer').value).replace(',', '.')), w = parseFloat(String($('kalWys').value).replace(',', '.'));
+  kalWym = [liczba(s * 10, 100, 3000, kalWym[0]), liczba(w * 10, 100, 3000, kalWym[1])];
+  kalRysuj();
+}
+$('kalSzer').addEventListener('input', kalWczytajWymiary); $('kalWys').addEventListener('input', kalWczytajWymiary);
+document.querySelectorAll('.strzalki [data-d]').forEach(b => b.onclick = () => {
+  const d = {g: [0, -1], d: [0, 1], l: [-1, 0], p: [1, 0]}[b.dataset.d];
+  kalRogi[kalWybrany][0] += d[0]; kalRogi[kalWybrany][1] += d[1]; kalRysuj();
+});
+$('kalGotowe').onclick = () => {
+  if (!G.wypukly(kalRogi)) return;
+  kal = {v: 1, szer: kalWym[0], wys: kalWym[1], rogi: kalRogi.map(r => [Math.round(r[0] * 100) / 100, Math.round(r[1] * 100) / 100]), ekran: [innerWidth, innerHeight], kiedy: Date.now()};
+  if (!pisz(KLUCZ_KAL, kal)) toast('Nie udało się zapisać kalibracji. Zwolnij miejsce na iPadzie.');
+  else toast('Zapisano kalibrację');
+  odswiezKal(); konczKalibracje();
+};
+$('kalAnuluj').onclick = () => konczKalibracje();
+$('kalEkran').onclick = async ev => {
+  if (kal && !await Arkusz.potwierdz(ev.currentTarget, {pytanie: 'Usunąć kalibrację projektora? Wykrój będzie miał prawdziwy rozmiar na ekranie iPada.', tak: 'Usuń kalibrację'})) return;
+  kal = null; try { localStorage.removeItem(KLUCZ_KAL); } catch (e) {}
+  odswiezKal(); toast('Wykrój ma teraz prawdziwy rozmiar na ekranie iPada'); konczKalibracje();
+};
+function konczKalibracje(){
+  if (kalZUstawien || !projekt || !zr){ kalZUstawien = false; zamknijMate(); return; }
+  przygotujRzut(); ustawTryb('praca');
+}
+$('kalibrujMata').onclick = () => { kalZUstawien = false; zacznijKalibracje(); };
+
+/* ---------- pasek ---------- */
+function ustawTryb(t){
+  tryb = t;
+  $('pasekMaty').hidden = t === 'kalibracja' || $('pasekMaty').dataset.schowany === '1';
+  $('pasekKal').hidden = t !== 'kalibracja';
+  $('pokazPanel').hidden = t === 'kalibracja' || $('pasekMaty').dataset.schowany !== '1';
+  if (t !== 'kalibracja') odswiezPasek();
+  rysujRzut();
+}
+function info(t){ $('info').textContent = t || ''; }
+function odswiezPasek(){
+  if (!projekt) return;
+  const czesci = projekt.widok === 'czesci', a = aktywna(), w = widoczne();
+  ustawSeg('widok', projekt.widok);
+  $('nawigacja').hidden = !czesci;
+  ['odbij', 'rozloz', 'wycieta'].forEach(id => { $(id).hidden = !czesci; });
+  $('tylkoTa').setAttribute('aria-pressed', String(!!projekt.tylkoTa));
+  $('siatka').setAttribute('aria-pressed', String(!!ust.siatka));
+  if (czesci && a){
+    const i = w.indexOf(a);
+    $('nazwaCz').textContent = `${i + 1} z ${w.length}: ${a.nazwa}`;
+    $('kat').textContent = `${fmt(((a.rot % 360) + 540) % 360 - 180, 1)}°`;
+    const z = liniaZgiecia(a);
+    $('rozloz').textContent = a.rozlozona ? 'Złóż' : 'Rozłóż';
+    $('rozloz').disabled = zr.typ === 'forma' && !z;
+    $('rozloz').setAttribute('aria-pressed', String(tryb === 'zgiecie'));
+    $('odbij').setAttribute('aria-pressed', String(!!a.odbita));
+    $('wycieta').textContent = zrobiona(a) ? 'Przywróć' : a.ile > 1 ? `Wycięta ${(a.wyciete || 0) + 1} z ${a.ile}` : 'Wycięta';
+  } else if (czesci){
+    $('nazwaCz').textContent = 'Brak części'; $('kat').textContent = '0°';
+  } else $('kat').textContent = `${fmt(((arkusz().rot % 360) + 540) % 360 - 180, 1)}°`;
+  ['poprzednia', 'nastepna'].forEach(id => { $(id).disabled = w.length < 2; });
+  const ostrz = [];
+  if (!rz.kalibracja) ostrz.push(rz.inneUlozenie ? 'Kalibracja jest dla innego ułożenia ekranu: teraz wykrój ma rozmiar 1:1 na samym iPadzie.' : 'Bez kalibracji: rozmiar 1:1 na samym ekranie iPada.');
+  if (czesci && !w.length) ostrz.push('Nie ma zaznaczonych części. Wróć i dotknij części na podglądzie albo pokaż cały arkusz.');
+  if (tryb === 'zgiecie') ostrz.unshift('Przeciągnij palcem wzdłuż linii złożenia tej części.');
+  info(ostrz.join(' '));
+}
+document.querySelectorAll('#widok button').forEach(b => b.onclick = () => { projekt.widok = b.dataset.v; zapiszPozniej(); ustawTryb('praca'); });
+function skocz(o){ const w = widoczne(); if (!w.length) return; const i = w.indexOf(aktywna()); projekt.aktywna = w[(i + o + w.length) % w.length].id; zapiszPozniej(); odswiezPasek(); rysujRzut(); }
+$('poprzednia').onclick = () => skocz(-1); $('nastepna').onclick = () => skocz(1);
+$('tylkoTa').onclick = () => { projekt.tylkoTa = !projekt.tylkoTa; zapiszPozniej(); odswiezPasek(); rysujRzut(); };
+function obroc0(d){
+  if (projekt.widok === 'arkusz'){ arkusz().rot = (arkusz().rot || 0) + d; }
+  else { const a = aktywna(); if (!a) return; a.rot = (a.rot || 0) + d; }
+  zapiszPozniej(); odswiezPasek(); rysujRzut();
+}
+$('obrotMinus').onclick = () => obroc0(-1); $('obrotPlus').onclick = () => obroc0(1); $('obrot90').onclick = () => obroc0(90);
+$('odbij').onclick = () => { const a = aktywna(); if (!a) return; a.odbita = !a.odbita; zapiszPozniej(); odswiezPasek(); rysujRzut(); };
+$('rozloz').onclick = () => {
+  const a = aktywna(); if (!a) return;
+  if (a.rozlozona){ a.rozlozona = false; if (zr.typ === 'pdf') a.zgiecie = null; zapiszPozniej(); ustawTryb('praca'); return; }
+  if (zr.typ === 'forma'){ if (a.zagiecie){ a.rozlozona = true; zapiszPozniej(); ustawTryb('praca'); } return; }
+  ustawTryb(tryb === 'zgiecie' ? 'praca' : 'zgiecie');
+};
+$('wycieta').onclick = () => {
+  const a = aktywna(); if (!a) return;
+  if (zrobiona(a)) a.wyciete = 0;
+  else {
+    a.wyciete = (a.wyciete || 0) + 1;
+    if (zrobiona(a)){ // następna niewycięta
+      const w = widoczne(), i = w.indexOf(a), n = w.slice(i + 1).concat(w.slice(0, i)).find(c => !zrobiona(c));
+      if (n){ projekt.aktywna = n.id; toast(`Wycięta. Teraz: ${n.nazwa}`); }
+      else toast('Wszystkie części wycięte');
+    }
+  }
+  zapiszPozniej(); odswiezPasek(); rysujRzut();
+};
+$('wysrodkuj').onclick = () => { wysrodkuj(); rysujRzut(); };
+$('siatka').onclick = () => { ust.siatka = !ust.siatka; zapiszUst(); odswiezPasek(); rysujRzut(); };
+$('zgas').onclick = () => { $('zgaszone').hidden = false; };
+$('zgaszone').addEventListener('pointerup', () => { $('zgaszone').hidden = true; });
+$('schowaj').onclick = () => { $('pasekMaty').dataset.schowany = '1'; ustawTryb(tryb); };
+$('pokazPanel').onclick = () => { $('pasekMaty').dataset.schowany = ''; ustawTryb(tryb); };
+
+/* ---------- dotyk na macie ---------- */
+let liniaPalca = null;
+const palce = new Map();
+let gest = null;    // {rodzaj:'czesc'|'arkusz'|'rog'|'zgiecie', ...}
+for (const t of ['gesturestart', 'gesturechange']) $('mata').addEventListener(t, e => e.preventDefault());
+const naPasku = e => e.target.closest && e.target.closest('.mata-pasek, #pokazPanel, #zgaszone');
+function trafionaCzesc(m){
+  const q = mataNaStrone(m), a = aktywna();
+  const lista = projekt.tylkoTa && a ? [a] : widoczne().slice().reverse();
+  return lista.find(c => trafia(c, stronaNaCzesc(q, c))) || null;
+}
+$('mata').addEventListener('pointerdown', e => {
+  if (naPasku(e) || !mataOtwarta) return;
+  $('mata').setPointerCapture(e.pointerId);
+  palce.set(e.pointerId, [e.clientX, e.clientY]);
+  if (tryb === 'kalibracja'){
+    // najbliższy róg w promieniu 90 px
+    let naj = -1, d = 90;
+    kalRogi.forEach((r, i) => { const x = Math.hypot(r[0] - e.clientX, r[1] - e.clientY); if (x < d){ d = x; naj = i; } });
+    if (naj >= 0){ kalWybrany = naj; gest = {rodzaj: 'rog', i: naj, ost: [e.clientX, e.clientY]}; kalRysuj(); }
+    return;
+  }
+  if (!projekt || !zr) return;
+  const m = ekranNaMate(e.clientX, e.clientY);
+  if (tryb === 'zgiecie'){ gest = {rodzaj: 'zgiecie', start: m}; liniaPalca = [m, m]; return; }
+  if (palce.size === 2 && gest && gest.rodzaj !== 'rog'){ // obrót dwoma palcami
+    const [p1, p2] = [...palce.values()].map(p => ekranNaMate(p[0], p[1]));
+    gest = {...gest, obrot: true, kat0: Math.atan2(p2[1] - p1[1], p2[0] - p1[0])};
+    return;
+  }
+  if (projekt.widok === 'arkusz'){ gest = {rodzaj: 'arkusz', ost: m}; return; }
+  const c = trafionaCzesc(m);
+  if (c){ if (projekt.aktywna !== c.id){ projekt.aktywna = c.id; odswiezPasek(); } gest = {rodzaj: 'czesc', c, ost: m}; }
+  else gest = {rodzaj: 'nic', c: aktywna()};
+});
+$('mata').addEventListener('pointermove', e => {
+  if (!palce.has(e.pointerId) || !gest) return;
+  palce.set(e.pointerId, [e.clientX, e.clientY]);
+  if (gest.rodzaj === 'rog'){
+    const r = kalRogi[gest.i]; r[0] += e.clientX - gest.ost[0]; r[1] += e.clientY - gest.ost[1]; gest.ost = [e.clientX, e.clientY]; kalRysuj(); return;
+  }
+  const m = ekranNaMate(e.clientX, e.clientY);
+  if (gest.rodzaj === 'zgiecie'){ liniaPalca = [gest.start, m]; narysujZaChwile(); return; }
+  if (gest.obrot && palce.size >= 2){
+    const [p1, p2] = [...palce.values()].slice(0, 2).map(p => ekranNaMate(p[0], p[1]));
+    const k = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]), d = (k - gest.kat0) * 180 / Math.PI; gest.kat0 = k;
+    if (gest.rodzaj === 'arkusz') arkusz().rot += d; else if (gest.c) gest.c.rot += d;
+    odswiezPasek(); narysujZaChwile(); return;
+  }
+  if (gest.rodzaj === 'arkusz'){ const a = arkusz(); a.x += m[0] - gest.ost[0]; a.y += m[1] - gest.ost[1]; gest.ost = m; narysujZaChwile(); return; }
+  if (gest.rodzaj === 'czesc'){
+    // przesunięcie na macie → przesunięcie w układzie strony (arkusz może być obrócony)
+    const [dx, dy] = obroc([m[0] - gest.ost[0], m[1] - gest.ost[1]], -arkusz().rot);
+    gest.c.dx += dx; gest.c.dy += dy; gest.ost = m; narysujZaChwile();
+  }
+});
+function puscPalec(e){
+  if (!palce.has(e.pointerId)) return;
+  palce.delete(e.pointerId);
+  if (!gest) return;
+  if (gest.rodzaj === 'zgiecie' && liniaPalca){ zakonczZgiecie(liniaPalca); liniaPalca = null; gest = null; return; }
+  if (palce.size === 0){ if (gest.rodzaj !== 'rog') zapiszPozniej(); gest = null; }
+  else if (gest.obrot){ gest.obrot = false; const reszta = [...palce.values()][0]; gest.ost = ekranNaMate(reszta[0], reszta[1]); }
+}
+$('mata').addEventListener('pointerup', puscPalec);
+$('mata').addEventListener('pointercancel', puscPalec);
+
+function zakonczZgiecie([m1, m2]){
+  const c = aktywna(); if (!c){ ustawTryb('praca'); return; }
+  const p1 = stronaNaCzesc(mataNaStrone(m1), c), p2 = stronaNaCzesc(mataNaStrone(m2), c);
+  if (Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) < 20){ toast('Linia jest za krótka. Przeciągnij palcem wzdłuż całego złożenia.'); rysujRzut(); return; }
+  const s = zr.dokladna ? G.przyciagnijZgiecie(p1, p2, zr.dokladna) : {a: p1, b: p2, trafienie: 0};
+  const [a, b] = G.rozciagnij(s.a, s.b, c.kontur, 0);
+  // krawędź złożenia musi leżeć na brzegu części: po jednej stronie prawie cały obrys
+  const strony = c.kontur.map(p => G.strona(p, a, b)), plus = strony.filter(x => x > 0).length, minus = strony.filter(x => x < 0).length;
+  if (Math.min(plus, minus) > 0.25 * c.kontur.length) toast('Ta linia przecina część. Złożenie zwykle leży na jej prostym brzegu.');
+  c.zgiecie = [a, b]; c.rozlozona = true;
+  toast(s.trafienie >= 0.55 ? 'Rozłożono: linia przyciągnięta do wykroju' : 'Rozłożono wzdłuż linii palca: na wykroju nie ma tu prostej linii');
+  zapiszPozniej(); ustawTryb('praca'); rysujListe();
+}
+
+/* Haczyk testowy (tylko odczyt): stan i przeliczenie punktu strony na ekran. */
+window.Projektor = {
+  stan: () => ({projekt: projekt && JSON.parse(JSON.stringify(projekt)), tryb, mata: mataOtwarta, H: rz.H && rz.H.slice(), kalibracja: rz.kalibracja,
+    zrodlo: zr && {typ: zr.typ, wMm: zr.wMm, hMm: zr.hMm, kandydaci: zr.an ? zr.an.czesci.map(c => ({nr: c.nr, bbox: c.bbox})) : null}}),
+  naEkran(p, idCzesci){
+    const c = idCzesci && projekt.czesci.find(x => x.id === idCzesci);
+    const q = c && projekt.widok === 'czesci' ? czescNaStrone(p, c) : p;
+    return G.zastosuj(rz.H, stronaNaMate(q));
+  },
+};
+
+/* =================================================================== */
+/* Start                                                                  */
+/* =================================================================== */
+(async () => {
+  odswiezUst(); odswiezKal(); pokazZrodlo(); odswiezPrzyciski();
+  // fonty na płótnie
+  if (window.FontFace && document.fonts) for (const [r, p] of [['Sofia Sans', 'sofia-sans'], ['Sofia Sans Condensed', 'sofia-sans-condensed']]){
+    try { const f = new FontFace(r, `url(fonty/${p}.woff2)`, {weight: '100 900'}); document.fonts.add(f); f.load().then(() => { rysujPodglad(); if (mataOtwarta) rysujRzut(); }).catch(() => {}); } catch (e) {}
+  }
+  let lista = [];
+  try { lista = await projektyWszystkie(); } catch (e){ console.warn('baza', e); }
+  if (lista.length){ projekt = lista[0]; zakladka = projekt.zrodlo; await zaladujProjekt(); }
+  else {
+    try { if (localStorage.getItem('pracownia-formy-fs')){ zakladka = 'forma'; pokazZrodlo(); przygotujFormy(); } } catch (e) {}
+    rysujProjekty();
+  }
+  if (zakladka === 'forma') przygotujFormy();
+  if (location.hash === '#mata') history.replaceState(null, '', location.pathname);
+})();
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+<script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
+</body>
+</html>
