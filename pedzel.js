@@ -6,6 +6,7 @@
    Pedzel.archiwum(nazwa, skala)  → Uint8Array  Brush.archive z szablonu: zmienia tylko nazwę i textureScale
    Pedzel.uklad(sw, sh)  → { a, b, szer, wys, p }  jak raport układa się w ziarnie (kwadrat z a × b powtórzeń)
    Pedzel.bplist = { czytaj, pisz }  czytnik i zapis binarnego plistu (dict, array, UID, int, real, bool, string, data, null)
+   Pedzel.png(w, h, kanaly, dane) → Promise<Uint8Array>  PNG szary (1 kanał) albo szary z alfą (2), 8 bitów (też stemple.js)
 
    Przepis jest 1:1 z działającego zestawu tkanin (patrz pedzel-szablon.js). Ziarno: szary PNG tylko z bieli (farba) i czerni (pusto), bez pośrednich tonów, żeby zakładka dwóch pociągnięć nie ciemniała; tony pośrednie wzoru (3 i więcej tonów) to ukośne paski z bieli i czerni.
    Zależy od swatches.js (CRC-32 i ZIP STORE) i pedzel-szablon.js. Bez komentarzy i ścieżek w pliku. */
@@ -294,6 +295,6 @@
   }
   async function zbuduj(o) { return new Blob([await zbudujBajty(o)], { type: 'application/octet-stream' }); }
 
-  const Pedzel = { zbuduj, zbudujBajty, archiwum, uklad, tekstura, bplist: { czytaj, pisz }, bezKompresji: false };
+  const Pedzel = { zbuduj, zbudujBajty, archiwum, uklad, tekstura, bplist: { czytaj, pisz }, png, bezKompresji: false };
   g.Pedzel = Pedzel;
 })(window);

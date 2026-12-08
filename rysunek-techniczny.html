@@ -78,7 +78,8 @@
           <button type="button" id="kopiujPng" hidden>Kopiuj PNG</button>
           <button type="button" id="karta" data-wyslij>Wyślij kartę techniczną PDF</button>
           <button type="button" id="karta-png" data-wyslij>Wyślij kartę PNG</button>
-          <p id="menu-opis">PNG: A4, 300 dpi, przezroczyste tło. SVG: warstwy Kontur, Szwy, Stębnówka, Detale. Karta: A4 z przodem i tyłem, opisanymi detalami, punktami pomiaru i materiałami. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+          <button type="button" id="stemple" data-wyslij>Wyślij stemple do Plików</button>
+          <p id="menu-opis">PNG: A4, 300 dpi, przezroczyste tło. SVG: warstwy Kontur, Szwy, Stębnówka, Detale. Karta: A4 z przodem i tyłem, opisanymi detalami, punktami pomiaru i materiałami. Stemple: 10 pędzli do Procreate (guziki, napa, nit, oczko, suwak zamka, kieszenie, patka, szlufka), jedno dotknięcie Pencilem stawia jeden detal; po zapisie dotknij pliku w Plikach. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
         </div>
       </details>
     </div>
@@ -820,6 +821,18 @@
   const menuPliki = $('menu-pliki');
   Przenies.kopiuj($('kopiujPng'), () => pngZ(), {toast: (t) => toast(t)});
   const uchwytRysunku = Przenies.uchwyt($('przeniesRysunek'), {nazwa: () => nazwaPliku('png')});
+  // stemple do Procreate: skrypty dociągane przy pierwszym użyciu (są w pamięci offline)
+  const wczytajSkrypt = (src) => new Promise((ok, zle) => {
+    if (document.querySelector('script[src="' + src + '"]')) return ok();
+    const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => zle(new Error('Nie udało się wczytać pędzli. Otwórz stronę raz przy włączonym internecie.')); document.head.appendChild(s);
+  });
+  const PLIK_STEMPLI = 'Stemple-Pracowni.brushset';
+  Aplikacje.przyciskWysylki($('stemple'), async () => {
+    for (const src of ['swatches.js', 'pedzel.js', 'stemple-szablon.js', 'stemple.js']) await wczytajSkrypt(src);
+    return {blob: await Stemple.zbuduj(), nazwa: PLIK_STEMPLI, meta: {opis: 'Stemple do Procreate: guziki, zamki, kieszenie', tagi: ['procreate', 'pędzle']}};
+  }, {wyslij: 'Wyślij gotowe stemple do Plików', przygotowuje: 'Przygotowuję stemple…',
+    wynik: (w) => { const t = Aplikacje.komunikat(w, 'stemple', PLIK_STEMPLI); if (t) toast(t); },
+    blad: (e) => toast((e && e.message) || 'Nie udało się zrobić stempli.', true)});
   { const b = zGotowych('png'); if (b) uchwytRysunku.ustaw(b); }
   wysylka('png', 'png', pngZ, () => nazwaPliku('png'), 'PNG', 'Wyślij gotowy PNG', 'Przygotowuję PNG…');
   const svgBtn = $('svg');

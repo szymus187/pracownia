@@ -81,6 +81,8 @@ const PLIKI = [
   "rysunek-techniczny-czesci.js",
   "skan.js",
   "stan.js",
+  "stemple-szablon.js",
+  "stemple.js",
   "swatches.js",
   "uklad.js",
   "wklej.js",
