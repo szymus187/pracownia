@@ -862,7 +862,7 @@ async function otworzMate(trybStartu = 'praca'){
   document.documentElement.setAttribute('data-theme', 'dark');
   document.documentElement.style.overflow = 'hidden';
   $('mata').hidden = false;
-  if (history.state == null || !history.state.mata) history.pushState({mata: 1}, '', '#mata');
+  try { if (history.state == null || !history.state.mata) history.pushState({mata: 1}, '', '#mata'); } catch (e) {}
   try { if (navigator.wakeLock) blokada = await navigator.wakeLock.request('screen'); } catch (e){ blokada = null; }
   przygotujRzut();
   pilnujAktywnej();
@@ -880,7 +880,7 @@ function zamknijMate(zHistorii = false){
   blokada = null;
   zwolnij($('rzut'));
   zapiszTeraz(); rysujListe(); rysujPodglad(); rysujProjekty(); odswiezKal();
-  if (!zHistorii && history.state && history.state.mata) history.back();
+  try { if (!zHistorii && history.state && history.state.mata) history.back(); } catch (e) {}
 }
 addEventListener('popstate', () => { if (mataOtwarta) zamknijMate(true); });
 document.addEventListener('visibilitychange', async () => {
@@ -1219,7 +1219,7 @@ window.Projektor = {
     rysujProjekty();
   }
   if (zakladka === 'forma') przygotujFormy();
-  if (location.hash === '#mata') history.replaceState(null, '', location.pathname);
+  try { if (location.hash === '#mata') history.replaceState(null, '', location.pathname); } catch (e) {}
 })();
 </script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
