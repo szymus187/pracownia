@@ -378,8 +378,9 @@ Zależy od `swatches.js` (CRC-32, ZIP STORE) i `pedzel-szablon.js` (dane: `Brush
 Kto używa: `generator-sylwetki.html`, `skan.html`.
 
 - `zapisz({width, height, warstwy, dpi}) → Blob` (`image/vnd.adobe.photoshop`), **synchronicznie**. `dpi` (domyślnie 300, `0` = bez zasobu) trafia do zasobu obrazu `8BIM` 0x03ED (ResolutionInfo, poziomo i pionowo, Fixed 16.16, jednostka: piksele na cal). Photoshop i `psd-tools` go czytają; czy robi to Procreate, sprawdza się na iPadzie.
-- Warstwa może mieć `zablokowana: true` (blok `lspf`, „zablokuj wszystko”); czy Procreate to respektuje, nie wiadomo. Używa tego `ilustracja.html` („Linie pomocnicze”). Sylwetka podaje `dpi: 300`, Skan swoje `r.dpi`.
-- `warstwy` od dołu: `{nazwa, canvas | imageData | obraz | kolor:'#hex' | nic (pusta), krycie:0–255, ukryta, x, y}`.
+- Warstwa może mieć `zablokowana: true` (blok `lspf`, „zablokuj wszystko”); instrukcja Procreate mówi, że import PSD zachowuje zablokowane warstwy, grupy i tryby mieszania (na iPadzie do potwierdzenia). Używa tego `ilustracja.html` („Linie pomocnicze”), Sylwetka (Papier, Siatka, Sylwetka) i Skan (Papier). Sylwetka podaje `dpi: 300`, Skan swoje `r.dpi`.
+- `warstwy` od dołu: `{nazwa, canvas | imageData | obraz | kolor:'#hex' | nic (pusta), krycie:0–255, ukryta, x, y, tryb}`; `tryb`: `'normalny'` (domyślny), `'pomnoz'`, `'ekran'`, `'nakladka'`, `'jasniejszy'`, `'ciemniejszy'` (w obrazie scalonym ten sam tryb `globalCompositeOperation`).
+- Grupa: `{grupa: nazwa, warstwy: […od dołu…], zamknieta?, ukryta?, krycie?, zablokowana?}`, może się zagnieżdżać. W pliku: znacznik końca (`lsct` 3, nazwa `</Layer group>`), warstwy, nagłówek (`lsct` 1 otwarta albo 2 zamknięta, tryb `pass`); rekordy grup mają zerowy prostokąt i 4 puste kanały bez kompresji. Ukryta grupa nie trafia do obrazu scalonego. Sylwetka: grupa Ubranie (Kolor, Cienie w trybie Pomnóż, Szkic); Skan: warstwa Cienie (Pomnóż) między Kolorem a Szkicem. Sprawdzone `psd-tools` (`psd-dowody/test_psd.py`).
 - RGB 8 bit, RLE PackBits, **bez masek** (Procreate źle je czytał), nazwy w Latin-1 i w bloku `luni` (UTF-16). Obraz scalony: biel i widoczne warstwy.
 - Rzuca `Error('PSD: zły rozmiar płótna.')`, gdy bok poza 1..30000. Limitu 16,7 MP **nie** sprawdza: pilnuje go wołający.
 - Pamięć: tworzy płótno scalone W × H obok płócien warstw wołającego.

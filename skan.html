@@ -121,7 +121,7 @@
 
       <div class="card">
         <h2>Pliki</h2>
-        <p class="male">PNG z przezroczystym tłem. PSD z warstwami Szkic, Kolor (pusta, pod linią) i Papier (biała, ukryta). Wysyłasz je z paska u góry.</p>
+        <p class="male">PNG z przezroczystym tłem. PSD z warstwami Szkic, Cienie (tryb Pomnóż), Kolor (pusta, pod linią) i Papier (biała, ukryta, zablokowana). Wysyłasz je z paska u góry.</p>
         <p class="male stan-plikow" id="stan-plikow" aria-live="polite">Najpierw zrób zdjęcie kartki.</p>
         <div id="przenies-skan"></div>
         <div class="uwaga"><b>W Procreate.</b> PSD otwórz przez Galeria, Importuj albo ikonę Procreate w oknie wysyłania, wtedy zostają warstwy. „Wstaw plik” na otwartym płótnie spłaszcza PSD. Warstwa Kolor leży pod linią, więc malujesz pod szkicem. PNG wstawisz do otwartej pracy: Czynności, Dodaj, Wstaw plik.</div>
@@ -713,14 +713,15 @@ async function przygotujPliki(btn) {
     if (!surowy) throw new Error('PNG');
     const png = await PngDpi.pngZDpi(surowy, r.dpi);
     const psd = PSD.zapisz({ width: r.W, height: r.H, dpi: r.dpi, warstwy: [
-      { nazwa: 'Papier', kolor: '#ffffff', ukryta: true },
+      { nazwa: 'Papier', kolor: '#ffffff', ukryta: true, zablokowana: true },
       { nazwa: 'Kolor' },
+      { nazwa: 'Cienie', tryb: 'pomnoz' },
       { nazwa: 'Szkic', imageData: id },
     ] });
     pliki = { png, psd, nazwa: nazwaPliku('png').replace(/\.png$/, ''), W: r.W, H: r.H };
     uchwytSkanu.ustaw(png);
     stan.przygotowane++; stan.czasPelny = Math.round(performance.now() - t0);
-    $('stan-plikow').textContent = 'Gotowe: PNG ' + r.W + ' × ' + r.H + ' px, ' + r.dpi + ' dpi (' + mb(png.size) + '), PSD z 3 warstwami (' + mb(psd.size) + ').';
+    $('stan-plikow').textContent = 'Gotowe: PNG ' + r.W + ' × ' + r.H + ' px, ' + r.dpi + ' dpi (' + mb(png.size) + '), PSD z 4 warstwami (' + mb(psd.size) + ').';
     ok = true;
   } catch (e) {
     try { console.error(e); } catch (_) {}

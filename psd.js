@@ -18,7 +18,12 @@
    Warstwa: canvas | imageData (albo „obraz”: canvas lub ImageData) | kolor | nic (pusta).
    krycie 0–255 (domyślnie 255), ukryta: true chowa warstwę (i nie trafia do obrazu scalonego),
    x, y: przesunięcie warstwy (domyślnie 0, 0).
-   zablokowana: true dopisuje blok „lspf” (Photoshop: zablokuj wszystko); czy Procreate go respektuje, nie wiadomo.
+   zablokowana: true dopisuje blok „lspf” (Photoshop: zablokuj wszystko). Procreate według swojej instrukcji zachowuje
+     z PSD zablokowane warstwy, grupy i tryby mieszania (sprawdzone na iPadzie: do potwierdzenia).
+   tryb: tryb mieszania warstwy: 'normalny' (domyślny), 'pomnoz' (cienie), 'ekran', 'nakladka', 'jasniejszy', 'ciemniejszy'.
+   Grupa: { grupa: 'Ubranie', warstwy: [ … od dołu do góry … ], zamknieta?: true, ukryta?: true, krycie? }.
+     W pliku: znacznik końca grupy („lsct” 3), warstwy grupy, nagłówek grupy („lsct” 1 albo 2, tryb „przepuść”).
+     Grupy mogą się zagnieżdżać; w obrazie scalonym liczy się tylko ukrycie całej grupy.
    dpi (opcja pliku, domyślnie 300): zasób obrazu 0x03ED (ResolutionInfo), poziomo i pionowo, w pikselach na cal.
      Photoshop i psd-tools czytają go na pewno; Procreate: do sprawdzenia na iPadzie (dpi: 0 pomija zasób).
    ===================================================================== */
@@ -133,8 +138,30 @@
     throw new Error('PSD: warstwa „' + L.nazwa + '” musi mieć canvas albo ImageData.');
   }
 
+  const TRYBY = { normalny: 'norm', pomnoz: 'mul ', ekran: 'scrn', nakladka: 'over', jasniejszy: 'lite', ciemniejszy: 'dark' };
+  // blok „lsct”: typ sekcji (1 otwarta grupa, 2 zamknięta, 3 znacznik końca); nagłówek grupy z trybem „pass” (przepuść)
+  function lsct(typ) {
+    const naglowek = typ === 1 || typ === 2, b = new Uint8Array(naglowek ? 24 : 16), v = new DataView(b.buffer);
+    b.set([56, 66, 73, 77, 108, 115, 99, 116], 0);   // 8BIM lsct
+    v.setUint32(8, naglowek ? 12 : 4); v.setUint32(12, typ);
+    if (naglowek) b.set([56, 66, 73, 77, 112, 97, 115, 115], 16);   // 8BIM pass
+    return b;
+  }
+  // drzewo warstw (z grupami) → płaska lista rekordów od dołu do góry, z ukryciem dziedziczonym po grupie
+  function splaszcz(lista, ukrytaWyzej, out) {
+    for (const L of lista) {
+      if (L && Array.isArray(L.warstwy) && L.grupa != null) {
+        const ukr = ukrytaWyzej || !!L.ukryta;
+        out.push({ sekcja: 3, nazwa: '</Layer group>' });
+        splaszcz(L.warstwy, ukr, out);
+        out.push({ sekcja: L.zamknieta ? 2 : 1, nazwa: String(L.grupa), ukryta: !!L.ukryta, krycie: L.krycie, zablokowana: L.zablokowana });
+      } else out.push(Object.assign({}, L, { _ukrytaGrupa: ukrytaWyzej }));
+    }
+    return out;
+  }
+
   function zapisz(o) {
-    const W = o.width | 0, H = o.height | 0, warstwy = o.warstwy || [];
+    const W = o.width | 0, H = o.height | 0, warstwy = splaszcz(o.warstwy || [], false, []);
     if (!(W > 0 && H > 0 && W <= 30000 && H <= 30000)) throw new Error('PSD: zły rozmiar płótna.');
     // obraz scalony rysuję na płótnie: białe tło, potem widoczne warstwy z kryciem
     const sc = document.createElement('canvas'); sc.width = W; sc.height = H;
@@ -144,15 +171,27 @@
     const rekordy = new Pisarz(), kanaly = new Pisarz();
     for (const L of warstwy) {
       const nazwa = String(L.nazwa == null ? 'Warstwa' : L.nazwa);
+      if (L.sekcja) {   // nagłówek albo koniec grupy: rekord bez pikseli, 4 puste kanały (bez kompresji)
+        const krycieG = L.krycie == null ? 255 : Math.max(0, Math.min(255, Math.round(L.krycie)));
+        rekordy.i32(0).i32(0).i32(0).i32(0).u16(4);
+        [-1, 0, 1, 2].forEach((cid) => rekordy.i16(cid).u32(2));
+        const pn = pascal(nazwa), lu = luni(nazwa), ls = lsct(L.sekcja), lk = L.zablokowana ? lspf() : new Uint8Array(0);
+        rekordy.ascii(L.sekcja === 3 ? '8BIMnorm' : '8BIMpass').u8(krycieG).u8(0).u8(8 | (L.ukryta ? 2 : 0)).u8(0)
+          .u32(4 + 4 + pn.length + lu.length + ls.length + lk.length).u32(0).u32(0).bajty(pn).bajty(lu).bajty(ls).bajty(lk);
+        for (let k = 0; k < 4; k++) kanaly.u16(0);
+        continue;
+      }
       const krycie = L.krycie == null ? 255 : Math.max(0, Math.min(255, Math.round(L.krycie)));
-      const ukryta = !!L.ukryta, x0 = L.x | 0, y0 = L.y | 0;
+      const ukryta = !!L.ukryta, x0 = L.x | 0, y0 = L.y | 0, wScalonym = !ukryta && !L._ukrytaGrupa;
+      const tryb = TRYBY[L.tryb] || 'norm';
       let ch, lw, lh;
       const id = daneObrazu(L, W, H);
       if (id) {
         lw = id.width; lh = id.height;
         ch = [3, 0, 1, 2].map(p => kanal(id.data, p, lw, lh));
-        if (!ukryta && krycie) {
+        if (wScalonym && krycie) {
           sx.globalAlpha = krycie / 255;
+          sx.globalCompositeOperation = { 'mul ': 'multiply', scrn: 'screen', over: 'overlay', lite: 'lighten', dark: 'darken' }[tryb] || 'source-over';
           const zr = L.canvas || (L.obraz && L.obraz.getContext ? L.obraz : null);
           if (zr) sx.drawImage(zr, 0, 0, lw, lh, x0, y0, lw, lh);
           else {
@@ -160,14 +199,14 @@
             tymczasowe.getContext('2d').putImageData(id, 0, 0);
             sx.drawImage(tymczasowe, x0, y0);
           }
-          sx.globalAlpha = 1;
+          sx.globalAlpha = 1; sx.globalCompositeOperation = 'source-over';
         }
       } else {
         lw = L.width || W; lh = L.height || H;
         if (L.kolor) {
           const [r, gg, b] = hexNaRgb(L.kolor);
           ch = [kanalStaly(255, lw, lh), kanalStaly(r, lw, lh), kanalStaly(gg, lw, lh), kanalStaly(b, lw, lh)];
-          if (!ukryta && krycie) { sx.globalAlpha = krycie / 255; sx.fillStyle = 'rgb(' + r + ',' + gg + ',' + b + ')'; sx.fillRect(x0, y0, lw, lh); sx.globalAlpha = 1; }
+          if (wScalonym && krycie) { sx.globalAlpha = krycie / 255; sx.fillStyle = 'rgb(' + r + ',' + gg + ',' + b + ')'; sx.fillRect(x0, y0, lw, lh); sx.globalAlpha = 1; }
         } else {
           const z = kanalStaly(0, lw, lh);
           ch = [z, z, z, z];
@@ -177,7 +216,7 @@
       rekordy.i32(y0).i32(x0).i32(y0 + lh).i32(x0 + lw).u16(4);
       [-1, 0, 1, 2].forEach((cid, k) => rekordy.i16(cid).u32(2 + ch[k].liczniki.length + ch[k].dane.length));
       const pn = pascal(nazwa), lu = luni(nazwa), lk = L.zablokowana ? lspf() : new Uint8Array(0);
-      rekordy.ascii('8BIMnorm').u8(krycie).u8(0).u8(8 | (ukryta ? 2 : 0)).u8(0)
+      rekordy.ascii('8BIM' + tryb).u8(krycie).u8(0).u8(8 | (ukryta ? 2 : 0)).u8(0)
         .u32(4 + 4 + pn.length + lu.length + lk.length)
         .u32(0)          // dane maski: brak
         .u32(0)          // zakresy mieszania: brak

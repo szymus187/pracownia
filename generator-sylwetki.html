@@ -154,7 +154,7 @@ body{min-height:100dvh}
         <button type="button" id="svg" data-wyslij>Wyślij SVG</button>
         <button type="button" id="psd" data-wyslij>Wyślij PSD do Procreate</button>
         <button type="button" id="kopiuj" hidden>Kopiuj PNG</button>
-        <p id="menu-opis">W oknie wybierz aplikację albo Zachowaj w Plikach. PSD otwiera się w Procreate z warstwami Papier, Siatka, Sylwetka i Ubranie.</p>
+        <p id="menu-opis">W oknie wybierz aplikację albo Zachowaj w Plikach. PSD otwiera się w Procreate z zablokowanymi warstwami Papier, Siatka i Sylwetka oraz grupą Ubranie: Kolor, Cienie (tryb Pomnóż) i Szkic.</p>
       </div>
     </details>
   </div>
@@ -198,7 +198,7 @@ body{min-height:100dvh}
             <li>Zmniejsz krycie warstwy do około 30% i zablokuj ją. Albo zaznacz „Jasna linia w pliku”, wtedy nie musisz zmieniać krycia.</li>
             <li>Rysuj ubranie na nowej warstwie powyżej.</li>
           </ol>
-          <p>„Wyślij PSD do Procreate” (w menu Więcej formatów) daje pracę z warstwami Papier, Siatka, Sylwetka i Ubranie. Siatka i sylwetka są już przygaszone, rysuj na warstwie Ubranie. Otwórz PSD w Procreate przez Galeria, Importuj albo ikonę Procreate w oknie wysyłania: warstwy zostają. „Wstaw plik” na otwartym płótnie złączy je w jedną.</p>
+          <p>„Wyślij PSD do Procreate” (w menu Więcej formatów) daje pracę z warstwami Papier, Siatka i Sylwetka (przygaszone i zablokowane, więc ich nie zamażesz) oraz grupą Ubranie z warstwami Kolor, Cienie (tryb Pomnóż, cień kładziesz zwykłym szarym) i Szkic. Rysuj na warstwie Szkic, koloruj pod nią. Otwórz PSD w Procreate przez Galeria, Importuj albo ikonę Procreate w oknie wysyłania: warstwy zostają. „Wstaw plik” na otwartym płótnie złączy je w jedną.</p>
           <p>Płótno A4 300 dpi (2480 × 3508 px) pasuje 1:1. Kilka sylwetek trafia na A4 poziomo (3508 × 2480 px). Strona działa bez internetu.</p>
         </details>
       </section>
@@ -996,7 +996,7 @@ body{min-height:100dvh}
   }
 
   /* ---------- PSD z warstwami do Procreate ---------- */
-  // Te same warstwy co sprawdzone szablony: Papier (biel), Siatka (59%), Sylwetka (40%), Ubranie (pusta).
+  // Papier (biel), Siatka (59%), Sylwetka (40%) zablokowane, jak w sprawdzonych szablonach; nad nimi grupa Ubranie: Kolor, Cienie (Pomnóż), Szkic.
   // Siatka bez kreski sylwetki: z rysunku z siatką wycinam sylwetkę poszerzoną o 3 px.
   function svgNaCanvas(svg) {
     var m = /viewBox="0 0 (\d+) (\d+)"/.exec(svg), W = +m[1], H = +m[2];
@@ -1047,10 +1047,10 @@ body{min-height:100dvh}
       sx.putImageData(gd, 0, 0);
       gd = null; m = pm = null;
       var blob = PSD.zapisz({ width: W, height: H, dpi: 300, warstwy: [
-        { nazwa: 'Papier', kolor: '#ffffff' },
-        { nazwa: 'Siatka', canvas: siatka, krycie: 150, ukryta: !st.gridExport },
-        { nazwa: 'Sylwetka', canvas: syl, krycie: 102 },
-        { nazwa: 'Ubranie' }
+        { nazwa: 'Papier', kolor: '#ffffff', zablokowana: true },
+        { nazwa: 'Siatka', canvas: siatka, krycie: 150, ukryta: !st.gridExport, zablokowana: true },
+        { nazwa: 'Sylwetka', canvas: syl, krycie: 102, zablokowana: true },
+        { grupa: 'Ubranie', warstwy: [{ nazwa: 'Kolor' }, { nazwa: 'Cienie', tryb: 'pomnoz' }, { nazwa: 'Szkic' }] }
       ] });
       siatka.width = siatka.height = syl.width = syl.height = 0; // zwolnij pamięć (iPad)
       return blob;
@@ -1071,7 +1071,7 @@ body{min-height:100dvh}
   }
   function wyslijPsd(b) {
     return wyslijTeraz(b, psdNazwa(), { opis: 'PSD do Procreate, ' + stanTekst() }, 'PSD', function (w) {
-      if (w === 'udostepniono') return 'Wysłano PSD. W Procreate rysuj na warstwie Ubranie.';
+      if (w === 'udostepniono') return 'Wysłano PSD. W Procreate rysuj na warstwie Szkic w grupie Ubranie.';
       if (w === 'pobrano') return Aplikacje.komunikat(w, 'PSD') + ' W Procreate: Galeria, Importuj.';
       return '';
     });
