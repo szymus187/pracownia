@@ -41,7 +41,7 @@
   const KLUCZE_DOKLADNE = ['wzory'];
   const czyKluczAplikacji = (k) => !/^pracownia-kopia-/.test(k) && (KLUCZE_DOKLADNE.includes(k) || PRZEDROSTKI.some((p) => k.startsWith(p)));
   // Bazy tej aplikacji. indexedDB.databases() znajdzie też nowe „pracownia-…”; ta lista to zapas dla przeglądarek bez databases().
-  const BAZY_ZNANE = ['pracownia-teczka', 'pracownia-moodboard', 'pracownia-kolekcja', 'pracownia-portfolio', 'pracownia-metki'];
+  const BAZY_ZNANE = ['pracownia-teczka', 'pracownia-moodboard', 'pracownia-kolekcja', 'pracownia-portfolio', 'pracownia-metki', 'pracownia-projektor'];
   const czyBazaAplikacji = (n) => typeof n === 'string' && n.startsWith('pracownia-');
 
   /* ---------------- nazwy do wyświetlenia ---------------- */
@@ -51,10 +51,11 @@
     'pracownia-kolekcja': ['Plan kolekcji', { kolekcje: ['kolekcja', 'kolekcje', 'kolekcji'], obrazy: ['szkic', 'szkice', 'szkiców'] }],
     'pracownia-portfolio': ['Portfolio', { portfolia: ['portfolio', 'portfolia', 'portfoliów'], obrazy: ['obraz', 'obrazy', 'obrazów'], miniatury: ['miniatura', 'miniatury', 'miniatur'] }],
     'pracownia-metki': ['Metki', { pliki: ['logo', 'logo', 'logo'] }],
+    'pracownia-projektor': ['Projektor', { projekty: ['wykrój', 'wykroje', 'wykrojów'], pliki: ['plik PDF', 'pliki PDF', 'plików PDF'] }],
   };
   // nazwy jak wiersze ekranu startowego; klucze nzp.* (dawne Narzędzia projektantki) pod stronami-gospodarzami
   const NAZWY_KLUCZY = [
-    [/^pracownia-zuzycie/, 'Układ na tkaninie'], [/^pracownia-formy/, 'Formy'], [/^pracownia-start/, 'Ekran startowy'], [/^pracownia-kolor$/, 'Ekran startowy'],
+    [/^pracownia-zuzycie/, 'Układ na tkaninie'], [/^pracownia-formy/, 'Formy'], [/^pracownia-start/, 'Ekran startowy'], [/^pracownia-(kolor|reka)$/, 'Ekran startowy'], [/^pracownia-projektor/, 'Projektor'],
     [/^pracownia-pakiet/, 'Pakiet na iPada'], [/^pracownia-diagnostyka/, 'Diagnostyka'], [/^pracownia-nowosci/, 'Nowości'], [/^generator-sylwetki-/, 'Sylwetka'], [/^wzory/, 'Wzory'],
     [/^pracownia-gry/, 'Gry'], [/^pracownia-ilustracja/, 'Ilustracja modowa'], [/^pracownia-kolekcja/, 'Plan kolekcji'],
     [/^pracownia-kolory/, 'Kolory'], [/^pracownia-marka/, 'Metki'], [/^pracownia-moodboard/, 'Moodboard'],
@@ -503,11 +504,11 @@
     [/^pracownia-gry$/, { rodzaj: 'gry' }],
     [/^pracownia-ilustracja-v1$/, { rodzaj: 'ilustracja' }],
     [/^pracownia-zuzycie$/, { rodzaj: 'nowszy' }],
-    [/^pracownia-(pakiet|diagnostyka|nowosci|kolor)$/, { rodzaj: 'urzadzenie' }],
+    [/^pracownia-(pakiet|diagnostyka|nowosci|kolor|reka|rysik|projektor-kalibracja)$/, { rodzaj: 'urzadzenie' }],
     [/^rysunek-techniczny-v1$/, { rodzaj: 'ustawienie', listy: { projekty: 40 } }],
     [/^wzory-v2$/, { rodzaj: 'ustawienie', listy: { ulub: 24, palety: 12 } }],
     [/^(przeliczniki-|pracownia-teczka-widok$)/, { rodzaj: 'ustawienie', tekst: true }],
-    [/^(nzp\.|generator-sylwetki-(v1|wymiary-v1)$|wzory$|pracownia-(start|formy|formy-fs|uklad|marka|skan-v1|kolory-stan|kalendarz-widok|wyzwanie-losowe|moodboard-(biezaca|ust)|kolekcja-(biezaca|ust|paleta-z-tablicy)|portfolio-(biezace|ust))$)/, { rodzaj: 'ustawienie' }],
+    [/^(nzp\.|generator-sylwetki-(v1|wymiary-v1)$|wzory$|pracownia-(start|formy|formy-fs|uklad|marka|skan-v1|kolory-stan|kalendarz-widok|wyzwanie-losowe|moodboard-(biezaca|ust)|kolekcja-(biezaca|ust|paleta-z-tablicy)|portfolio-(biezace|ust)|projektor-ust)$)/, { rodzaj: 'ustawienie' }],
   ];
   const strategia = (k) => { for (const [r, s] of STRATEGIE) if (r.test(k)) return s; return { rodzaj: 'nieznany' }; };
   // czy wartość z kopii ma kształt, którego oczekuje narzędzie (A3: uszkodzona albo obca wartość nie trafia do pamięci)

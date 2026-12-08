@@ -1,5 +1,69 @@
 [
   {
+    "wersja": 49,
+    "data": "2026-12-09",
+    "tytul": "Projektor: wykrój na macie w skali 1:1",
+    "opis": "Nowe narzędzie w grupie Krój i szyj. Wykrój z pliku PDF albo z Form wyświetlasz projektorem prosto na macie do krojenia, bez drukowania i sklejania kartek. Projektor podłącz do iPada jako lustrzane odbicie ekranu. Raz skalibruj: dotknij Kalibruj, przeciągnij cztery rogi na rogi prostokąta narysowanego na macie, wpisz jego wymiary i dotknij Zapisz kalibrację. Części przesuwasz, obracasz i odbijasz, a część krojoną na złożeniu rozkładasz przyciskiem Rozłóż. Po wycięciu dotknij Wycięta, a lista pokaże, ile zostało.",
+    "link": "projektor.html",
+    "linki": [{"tekst": "Projektor", "href": "projektor.html"}, {"tekst": "Formy", "href": "formy.html"}]
+  },
+  {
+    "wersja": 49,
+    "data": "2026-12-09",
+    "tytul": "Rysik i palce na płótnach",
+    "opis": "Dłoń oparta o ekran przy rysowaniu Pencilem nic nie przesuwa. Stuknięcie dwoma palcami cofa ostatni ruch, trzema ponawia. Z klawiaturą działają ⌘Z i ⇧⌘Z, a ⌘Enter wysyła główny plik strony. Działa w Moodboardzie, Wzorach, Układzie na tkaninie, Skanie szkicu i Projektorze. Rysujesz lewą ręką? Na ekranie startowym, w stopce spisu, wybierz Ręka z rysikiem: Lewa, a panel narzędzi, który stał po lewej, przejdzie na prawą stronę.",
+    "link": "moodboard.html",
+    "linki": [{"tekst": "Moodboard", "href": "moodboard.html"}, {"tekst": "Wzory", "href": "generator-wzorow.html"}]
+  },
+  {
+    "wersja": 49,
+    "data": "2026-12-09",
+    "tytul": "Skan szkicu: poprawki rysikiem",
+    "opis": "Nowa zakładka Poprawki. Gumką ścierasz plamy i cienie z kartki, Pędzlem dorysowujesz przerwane linie, a mocniejszy nacisk Pencila daje grubszą kreskę. Dwoma palcami przybliżasz i przesuwasz. Poprawki trafiają do PNG i PSD 300 dpi, a PSD ma teraz cztery warstwy: Papier, Kolor, Cienie i Szkic.",
+    "link": "skan.html",
+    "linki": [{"tekst": "Skan szkicu", "href": "skan.html"}]
+  },
+  {
+    "wersja": 49,
+    "data": "2026-12-09",
+    "tytul": "Do Procreate bez zapisywania pliku",
+    "opis": "Przycisk Kopiuj PNG doszedł we Wzorach, Rysunku technicznym, Skanie szkicu, Moodboardzie i Układzie na tkaninie. Skopiuj obraz, w Procreate przesuń trzema palcami w dół i wybierz Wklej. Na podzielonym ekranie możesz też przeciągnąć miniaturę gotowego PNG z Sylwetki, Wzorów, Rysunku technicznego albo Skanu prosto na płótno Procreate.",
+    "link": "generator-wzorow.html",
+    "linki": [{"tekst": "Wzory", "href": "generator-wzorow.html"}, {"tekst": "Rysunek techniczny", "href": "rysunek-techniczny.html"}]
+  },
+  {
+    "wersja": 49,
+    "data": "2026-12-09",
+    "tytul": "Pliki Procreate w Moodboardzie, Portfolio i Planie kolekcji",
+    "opis": "Plik .procreate dodasz tak samo jak zdjęcie: w Moodboardzie przyciskiem Zdjęcie, w Portfolio jako obraz, a w Planie kolekcji jako szkic looku albo rysunek do zestawienia. Rysunek wchodzi spłaszczony, w pełnym rozmiarze. Gdy pliku nie da się odczytać w całości, wchodzi mniejszy podgląd z Procreate, a komunikat mówi, jak wysłać pełny PNG.",
+    "link": "moodboard.html",
+    "linki": [{"tekst": "Moodboard", "href": "moodboard.html"}, {"tekst": "Portfolio", "href": "portfolio.html"}, {"tekst": "Plan kolekcji", "href": "kolekcja.html"}]
+  },
+  {
+    "wersja": 49,
+    "data": "2026-12-09",
+    "tytul": "Stemple do rysunku technicznego",
+    "opis": "W Rysunku technicznym, w menu Więcej, jest Wyślij stemple do Plików: zestaw 10 pędzli do Procreate. Są w nim guziki z czterema i z dwiema dziurkami, napa, nit, oczko, suwak zamka, kieszeń nakładana i wpuszczana, patka z guzikiem i szlufka. Dotknij pliku w Plikach, a Procreate wgra zestaw sam. Jedno dotknięcie Pencilem stawia jeden detal.",
+    "link": "rysunek-techniczny.html",
+    "linki": [{"tekst": "Rysunek techniczny", "href": "rysunek-techniczny.html"}, {"tekst": "Jak zainstalować pędzle", "href": "instalacja.html#pedzle"}]
+  },
+  {
+    "wersja": 49,
+    "data": "2026-12-09",
+    "tytul": "PSD z grupą warstw",
+    "opis": "PSD z Sylwetki ma teraz warstwy Papier, Siatka i Sylwetka oraz grupę Ubranie z warstwami Kolor, Cienie w trybie Pomnóż i Szkic. Po otwarciu w Procreate rysujesz od razu na warstwie Szkic, a cienie kładziesz na osobnej warstwie.",
+    "link": "generator-sylwetki.html",
+    "linki": [{"tekst": "Sylwetka", "href": "generator-sylwetki.html"}]
+  },
+  {
+    "wersja": 49,
+    "data": "2026-12-09",
+    "tytul": "Pełny podgląd w Formach i Rysunku technicznym",
+    "opis": "Przycisk Pełny podgląd otwiera formę albo rysunek na cały ekran. Dwoma palcami przybliżasz do 8 razy, dwukrotne dotknięcie przybliża albo wraca do całości, a linie zostają ostre przy każdym powiększeniu.",
+    "link": "formy.html",
+    "linki": [{"tekst": "Formy", "href": "formy.html"}, {"tekst": "Rysunek techniczny", "href": "rysunek-techniczny.html"}]
+  },
+  {
     "wersja": 48,
     "data": "2026-12-03",
     "tytul": "Pięć nowych form: T-shirt, koszula, sukienka, spódnica i spodnie",

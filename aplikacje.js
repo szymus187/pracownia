@@ -67,7 +67,7 @@
     pomiary: "Wymiary", przeliczniki: "Przeliczniki", tkaniny: "Tkaniny", szwy: "Szwy i wykończenia",
     inspiracje: "Inspiracje", "plan-30-dni": "Plan na 30 dni", index: "Pracownia", teczka: "Teczka",
     kalendarz: "Kalendarz", uklad: "Układ na tkaninie", skan: "Skan szkicu", pakiet: "Pakiet na iPada", instalacja: "Jak zainstalować",
-    gry: "Gry", kopia: "Kopia zapasowa", diagnostyka: "Diagnostyka",
+    gry: "Gry", kopia: "Kopia zapasowa", diagnostyka: "Diagnostyka", projektor: "Projektor",
   };
   const BAZA = (document.currentScript && document.currentScript.src) || document.baseURI;
 
