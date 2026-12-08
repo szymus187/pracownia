@@ -51,6 +51,13 @@
 .kolor-lin.oryg{background:#fff;border-style:dashed}
 .stan-plikow{margin:var(--o-2) 0 0}
 .pusto .drop{margin-top:var(--o-3);min-height:96px;width:min(100%,360px)}
+/* poprawki rysikiem: biała kartka w ramce, przybliżanie dwoma palcami (transformacja płótna) */
+.poprawki-pasek{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-3);margin:0 auto var(--o-3);max-width:min(100%, calc(max(360px, 100vh - 280px) * var(--ar, .7)))}
+.poprawki-pasek .suwak{flex:1 1 200px;margin:0}
+.poprawki-pasek .historia{display:flex;gap:var(--o-1)}
+.kadr-poprawki{position:relative;width:min(100%, calc(max(360px, 100vh - 280px) * var(--ar, .7)));margin:0 auto;aspect-ratio:var(--ar, .7);background:#fff;overflow:hidden;
+  border:1px solid var(--nitka);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.kadr-poprawki canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;transform-origin:0 0;max-width:none;background:#fff}
 @media (max-width:899px){
   .uklad>.praca{order:-1}
 }
@@ -128,6 +135,7 @@
       <div class="tabs ukryj" role="tablist" id="zakladki">
         <button role="tab" aria-selected="true" id="tab-rogi" aria-controls="etap-rogi">Rogi kartki</button>
         <button role="tab" aria-selected="false" id="tab-wynik" aria-controls="etap-wynik">Wynik</button>
+        <button role="tab" aria-selected="false" id="tab-poprawki" aria-controls="etap-poprawki">Poprawki</button>
       </div>
 
       <div class="pusto" id="pusto">
@@ -164,6 +172,25 @@
           <input type="range" id="porownaj" min="0" max="100" step="1" value="50"></label>
         <p class="male" id="wynik-info" style="text-align:center">Podgląd jest zmniejszony. Pliki powstają w pełnej rozdzielczości.</p>
       </section>
+
+      <section id="etap-poprawki" role="tabpanel" aria-labelledby="tab-poprawki" class="ukryj">
+        <div class="poprawki-pasek">
+          <div class="seg" role="group" aria-label="Narzędzie" id="narzedzie">
+            <button aria-pressed="true" data-n="gumka">Gumka</button><button aria-pressed="false" data-n="pedzel">Pędzel</button>
+          </div>
+          <label class="suwak"><span>Rozmiar <output id="rozmiar-w">3 mm</output></span>
+            <input type="range" id="rozmiar" min="0.5" max="15" step="0.5" value="3"></label>
+          <span class="historia"><button class="btn cichy mala" id="cofnij" type="button" disabled>Cofnij</button><button class="btn cichy mala" id="ponow" type="button" disabled>Ponów</button></span>
+        </div>
+        <div class="kadr-poprawki" id="poprawki-kadr"><canvas id="poprawki" aria-label="Skan do poprawek. Rysuj, żeby ścierać albo dorysować linię."></canvas></div>
+        <div class="pod-scena">
+          <p class="male" id="poprawki-info" style="margin:0">Rysikiem ścierasz plamy i dorysowujesz przerwane linie, nacisk zmienia grubość. Dwa palce przybliżają, stuknięcie dwoma palcami cofa.</p>
+          <div class="przyciski">
+            <button class="btn cichy mala" id="widok-caly" type="button">Cały rysunek</button>
+            <button class="btn cichy mala" id="wyczysc-poprawki" type="button" disabled>Wyczyść poprawki</button>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -185,14 +212,15 @@ const FORMATY = { A4: [210, 297], A5: [148, 210], A3: [297, 420] };
 const KOLORY = { czarny: [20, 20, 20], sliwka: [75, 28, 63], roz: [255, 46, 147], oryginal: null };
 const PODGLAD = 1100;   // dłuższy bok podglądu w px
 
-let ust = { format: 'A4', orient: 'pion', szer: 20, wys: 25, tryb: 'olowek', sila: 50, grubosc: 0, drobinki: 3, kolor: 'czarny' };
+let ust = { format: 'A4', orient: 'pion', szer: 20, wys: 25, tryb: 'olowek', sila: 50, grubosc: 0, drobinki: 3, kolor: 'czarny', narzedzie: 'gumka', gumka: 3, pedzel: 1 };
 // zapis z nowszej wersji albo uszkodzony: każde pole sprawdzone, zły zapis zostaje pod „…-uszkodzone”
 ust = Stan.czytaj(KLUCZ, ust, (v, d) => {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
   return { format: Stan.jeden(v.format, [...Object.keys(FORMATY), 'wlasny'], d.format), orient: Stan.jeden(v.orient, ['pion', 'poziom'], d.orient),
     szer: Stan.liczba(v.szer, 5, 60, d.szer), wys: Stan.liczba(v.wys, 5, 60, d.wys), tryb: Stan.jeden(v.tryb, ['olowek', 'kreska'], d.tryb),
     sila: Stan.liczba(v.sila, 0, 100, d.sila), grubosc: Stan.liczba(v.grubosc, -1, 3, d.grubosc), drobinki: Stan.liczba(v.drobinki, 0, 10, d.drobinki),
-    kolor: Object.prototype.hasOwnProperty.call(KOLORY, v.kolor) ? v.kolor : d.kolor };
+    kolor: Object.prototype.hasOwnProperty.call(KOLORY, v.kolor) ? v.kolor : d.kolor,
+    narzedzie: Stan.jeden(v.narzedzie, ['gumka', 'pedzel'], d.narzedzie), gumka: Stan.liczba(v.gumka, 0.5, 15, d.gumka), pedzel: Stan.liczba(v.pedzel, 0.5, 15, d.pedzel) };
 });
 const zapiszUst = () => Stan.zapisz(KLUCZ, ust);
 
@@ -290,7 +318,7 @@ function napisy(gotowe) {
 function czern() {
   const gotowe = !!pliki;
   $('zrodla').firstElementChild.classList.toggle('alt', stan.etap !== 'brak');
-  $('wyslij-png').classList.toggle('alt', !(stan.etap === 'wynik' || gotowe));
+  $('wyslij-png').classList.toggle('alt', !(stan.etap === 'wynik' || stan.etap === 'poprawki' || gotowe));
   $('wyprostuj').classList.toggle('alt', gotowe);
 }
 function uniewaznijPliki() {
@@ -298,11 +326,11 @@ function uniewaznijPliki() {
   napisy(false); czern();
   if (rogi) $('stan-plikow').textContent = 'Ustawienia gotowe. Pliki w pełnej rozdzielczości powstaną po dotknięciu „Wyślij PNG”.';
 }
-function zmianaFormatu() { pokazRozmiar(); uniewaznijPliki(); if (stan.etap === 'wynik') odswiezPodglad(); }
+function zmianaFormatu() { wyczyscPoprawki('format'); pokazRozmiar(); uniewaznijPliki(); if (stan.etap === 'wynik' || stan.etap === 'poprawki') odswiezPodglad(); }
 let tCz = 0;
 function zmianaCzyszczenia() {
   uniewaznijPliki();
-  if (stan.etap !== 'wynik') return;
+  if (stan.etap !== 'wynik' && stan.etap !== 'poprawki') return;
   clearTimeout(tCz); tCz = setTimeout(odswiezPodglad, 120);
 }
 
@@ -322,6 +350,7 @@ async function wczytaj(plik) {
   const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
   URL.revokeObjectURL(url);
   zdj = { w, h, canvas: c };
+  wyczyscPoprawki();
   const dane = x.getImageData(0, 0, w, h);
   $('stan-plikow').textContent = 'Szukam kartki na zdjęciu.';
   stan.etap = 'rogi';
@@ -336,6 +365,7 @@ async function wykryjKartke() {
   $('rogi-info').textContent = 'Szukam kartki…';
   wykrycie = await praca('wykryj', {});
   rogi = wykrycie.rogi.map(p => p.slice());
+  wyczyscPoprawki('rogi');
   autoOrient();
   const slabe = wykrycie.pewnosc < 0.35;
   $('rogi-info').textContent = slabe ? 'Brzegi kartki są słabo widoczne. Przeciągnij rogi na rogi kartki.' : 'Kartka znaleziona. Popraw rogi, jeśli trzeba.';
@@ -359,17 +389,21 @@ function pokazEtap(e) {
   stan.etap = e;
   $('tab-rogi').setAttribute('aria-selected', String(e === 'rogi'));
   $('tab-wynik').setAttribute('aria-selected', String(e === 'wynik'));
+  $('tab-poprawki').setAttribute('aria-selected', String(e === 'poprawki'));
   $('etap-rogi').classList.toggle('ukryj', e !== 'rogi');
   $('etap-wynik').classList.toggle('ukryj', e !== 'wynik');
+  $('etap-poprawki').classList.toggle('ukryj', e !== 'poprawki');
   czern();
   if (e === 'rogi') requestAnimationFrame(rysujScene);
+  if (e === 'poprawki') requestAnimationFrame(pokazPoprawki);
 }
 $('tab-rogi').addEventListener('click', () => zdj && pokazEtap('rogi'));
 $('tab-wynik').addEventListener('click', () => { if (zdj) { pokazEtap('wynik'); odswiezPodglad(); } });
+$('tab-poprawki').addEventListener('click', () => { if (zdj && rogi) { pokazEtap('poprawki'); odswiezPodglad(); } });
 $('wyprostuj').addEventListener('click', () => { pokazEtap('wynik'); odswiezPodglad(); });
 $('wykryj').addEventListener('click', wykryjKartke);
-$('cale').addEventListener('click', () => { if (!zdj) return; rogi = [[0, 0], [zdj.w, 0], [zdj.w, zdj.h], [0, zdj.h]]; autoOrient(); uniewaznijPliki(); rysujScene(); });
-$('obroc').addEventListener('click', () => { if (!rogi) return; rogi = [rogi[3], rogi[0], rogi[1], rogi[2]]; autoOrient(); uniewaznijPliki(); rysujScene(); toast('Obrócono o 90°'); });
+$('cale').addEventListener('click', () => { if (!zdj) return; rogi = [[0, 0], [zdj.w, 0], [zdj.w, zdj.h], [0, zdj.h]]; wyczyscPoprawki('rogi'); autoOrient(); uniewaznijPliki(); rysujScene(); });
+$('obroc').addEventListener('click', () => { if (!rogi) return; rogi = [rogi[3], rogi[0], rogi[1], rogi[2]]; wyczyscPoprawki('rogi'); autoOrient(); uniewaznijPliki(); rysujScene(); toast('Obrócono o 90°'); });
 
 /* ---------- edytor rogów ---------- */
 const scena = $('scena'), plotno = $('plotno'), lupa = $('lupa');
@@ -424,7 +458,7 @@ plotno.addEventListener('pointermove', (e) => {
 });
 const pusc = (e) => {
   if (!chwyt || e.pointerId !== chwyt.id) return;
-  chwyt = null; lupa.classList.add('ukryj'); uniewaznijPliki(); rysujScene();
+  chwyt = null; lupa.classList.add('ukryj'); wyczyscPoprawki('rogi'); uniewaznijPliki(); rysujScene();
 };
 plotno.addEventListener('pointerup', pusc); plotno.addEventListener('pointercancel', pusc);
 function rysujLupe(e) {
@@ -472,6 +506,7 @@ async function odswiezPodglad() {
     po.width = p.W; po.height = p.H;
     po.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(wynik.po), p.W, p.H), 0, 0);
     stan.podgladGotowy = nr;
+    przebudujWarstwe();
     if (!pliki) $('stan-plikow').textContent = 'Podgląd gotowy. Pliki w pełnej rozdzielczości powstaną po dotknięciu „Wyślij PNG”.';
   } catch (e) {
     toast('Nie udało się przygotować podglądu. Spróbuj mniejszego zdjęcia.');
@@ -496,6 +531,151 @@ $('porownaj').addEventListener('input', (e) => ustawPodzial(+e.target.value));
 }
 ustawPodzial(50);
 
+/* ---------- poprawki rysikiem ---------- */
+// ślad: {n: 'gumka'|'pedzel', d: średnica w mm, pts: [[x mm, y mm, nacisk 0–1]], rysik}; mm kartki, więc ten sam ślad trafia do podglądu i do pliku 300 dpi
+let poprawki = [], cofniete = [];
+const pkadr = $('poprawki-kadr'), pcv = $('poprawki');
+let warstwa = null;                    // czysty skan z podglądu + poprawki, przezroczyste tło
+const pw = { s: 1, x: 0, y: 0 };       // przybliżenie płótna (px CSS)
+function kolorPedzla() { const k = KOLORY[ust.kolor] || [20, 20, 20]; return 'rgb(' + k[0] + ',' + k[1] + ',' + k[2] + ')'; }
+const grubosc = (sl, p) => sl.rysik ? sl.d * (0.3 + 0.7 * p) : sl.d;
+function rysujSlad(x, sl, k, od) {
+  const P = sl.pts; if (!P.length) return;
+  x.save();
+  x.globalCompositeOperation = sl.n === 'gumka' ? 'destination-out' : 'source-over';
+  x.strokeStyle = x.fillStyle = sl.n === 'gumka' ? '#000' : kolorPedzla();
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  if (!od) { x.beginPath(); x.arc(P[0][0] * k, P[0][1] * k, Math.max(0.5, grubosc(sl, P[0][2]) * k / 2), 0, Math.PI * 2); x.fill(); }
+  for (let i = Math.max(1, od || 0); i < P.length; i++) {
+    const a = P[i - 1], b = P[i];
+    x.lineWidth = Math.max(1, grubosc(sl, (a[2] + b[2]) / 2) * k);
+    x.beginPath(); x.moveTo(a[0] * k, a[1] * k); x.lineTo(b[0] * k, b[1] * k); x.stroke();
+  }
+  x.restore();
+}
+const kPodgladu = () => warstwa.width / mmFormatu()[0];
+function przebudujWarstwe() {
+  const po = $('po'); if (!po.width) return;
+  if (!warstwa) warstwa = document.createElement('canvas');
+  if (warstwa.width !== po.width || warstwa.height !== po.height) { warstwa.width = po.width; warstwa.height = po.height; }
+  const x = warstwa.getContext('2d');
+  x.clearRect(0, 0, warstwa.width, warstwa.height); x.drawImage(po, 0, 0);
+  const k = kPodgladu();
+  poprawki.forEach(sl => rysujSlad(x, sl, k));
+  pokazPoprawki();
+}
+function pokazPoprawki() {
+  odswiezHistoriePoprawek();
+  if (stan.etap !== 'poprawki' || !warstwa) return;
+  $('etap-poprawki').style.setProperty('--ar', warstwa.width / warstwa.height);
+  if (pcv.width !== warstwa.width || pcv.height !== warstwa.height) { pcv.width = warstwa.width; pcv.height = warstwa.height; }
+  const x = pcv.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, pcv.width, pcv.height); x.drawImage(warstwa, 0, 0);
+  pcv.style.transform = 'translate(' + pw.x + 'px,' + pw.y + 'px) scale(' + pw.s + ')';
+}
+function odswiezHistoriePoprawek() {
+  $('cofnij').disabled = !poprawki.length; $('ponow').disabled = !cofniete.length; $('wyczysc-poprawki').disabled = !poprawki.length;
+}
+function wyczyscPoprawki(powod) {
+  if (!poprawki.length && !cofniete.length) return;
+  const byly = poprawki.length;
+  poprawki = []; cofniete = [];
+  if (warstwa) przebudujWarstwe(); else odswiezHistoriePoprawek();
+  if (byly && powod) toast(powod === 'rogi' ? 'Poprawki wyczyszczone, bo zmieniły się rogi kartki.' : 'Poprawki wyczyszczone, bo zmienił się format kartki.');
+}
+function cofnijPoprawke() { if (stan.etap !== 'poprawki' || !poprawki.length) return; cofniete.push(poprawki.pop()); przebudujWarstwe(); uniewaznijPliki(); toast('Cofnięto'); }
+function ponowPoprawke() { if (stan.etap !== 'poprawki' || !cofniete.length) return; poprawki.push(cofniete.pop()); przebudujWarstwe(); uniewaznijPliki(); toast('Ponowiono'); }
+$('cofnij').addEventListener('click', cofnijPoprawke);
+$('ponow').addEventListener('click', ponowPoprawke);
+$('wyczysc-poprawki').addEventListener('click', async (e) => {
+  if (!await Arkusz.potwierdz(e.currentTarget, { pytanie: 'Usunąć wszystkie poprawki rysikiem?', tak: 'Wyczyść poprawki' })) return;
+  wyczyscPoprawki(); uniewaznijPliki();
+});
+function ograniczWidok() {
+  const cw = pkadr.clientWidth, ch = pkadr.clientHeight;
+  pw.s = Math.max(1, Math.min(6, pw.s));
+  pw.x = Math.min(0, Math.max(cw - cw * pw.s, pw.x)); pw.y = Math.min(0, Math.max(ch - ch * pw.s, pw.y));
+}
+$('widok-caly').addEventListener('click', () => { pw.s = 1; pw.x = pw.y = 0; pokazPoprawki(); });
+{
+  const seg = $('narzedzie'), r = $('rozmiar'), o = $('rozmiar-w');
+  const pokaz = () => {
+    seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.n === ust.narzedzie)));
+    r.value = ust[ust.narzedzie]; o.textContent = liczba(+r.value, 1) + ' mm'; wypelnij(r);
+  };
+  seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; ust.narzedzie = b.dataset.n; zapiszUst(); pokaz(); });
+  r.addEventListener('input', () => { ust[ust.narzedzie] = +r.value; pokaz(); });
+  r.addEventListener('change', zapiszUst);
+  pokaz();
+}
+{
+  const palce = new Map();
+  let slad = null, gest = null;
+  const mm = (e) => { const b = pcv.getBoundingClientRect(), [W, H] = mmFormatu(); return [(e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * H]; };
+  const nacisk = (e) => e.pointerType === 'pen' ? (e.pressure > 0 ? e.pressure : 0.5) : 1;
+  function zacznijSlad(e) {
+    if (!warstwa) return;
+    const [x, y] = mm(e);
+    slad = { n: ust.narzedzie, d: ust[ust.narzedzie], pts: [[x, y, nacisk(e)]], rysik: e.pointerType === 'pen', id: e.pointerId, palec: e.pointerType === 'touch' };
+    poprawki.push(slad); cofniete = [];
+    rysujSlad(warstwa.getContext('2d'), slad, kPodgladu()); pokazPoprawki();
+  }
+  function dodajPunkt(e) {
+    const lista = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    const x = warstwa.getContext('2d'), k = kPodgladu();
+    for (const ev of (lista.length ? lista : [e])) {
+      const [px, py] = mm(ev), ost = slad.pts[slad.pts.length - 1];
+      if (Math.hypot(px - ost[0], py - ost[1]) < 0.15) continue;
+      slad.pts.push([Math.round(px * 100) / 100, Math.round(py * 100) / 100, nacisk(ev)]);
+      rysujSlad(x, slad, k, slad.pts.length - 1);
+    }
+    pokazPoprawki();
+  }
+  function zacznijGest() {
+    const [a, b] = [...palce.values()];
+    if (slad && slad.palec) { poprawki.pop(); slad = null; przebudujWarstwe(); }   // pierwszy palec nie rysował: to było przybliżanie
+    const sr = b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a, r = pkadr.getBoundingClientRect();
+    gest = { d0: b ? Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])) : 0, s0: pw.s, x0: pw.x, y0: pw.y, sr0: [sr[0] - r.left, sr[1] - r.top] };
+  }
+  pkadr.addEventListener('pointerdown', (e) => {
+    if (stan.etap !== 'poprawki') return;
+    e.preventDefault(); try { pkadr.setPointerCapture(e.pointerId); } catch (_) {}
+    if (e.pointerType === 'touch') {
+      palce.set(e.pointerId, [e.clientX, e.clientY]);
+      if (palce.size >= 2) { zacznijGest(); return; }
+      if (!Dotyk.rysikUzyty() && !slad) zacznijSlad(e);   // bez rysika palec rysuje
+      else zacznijGest();                                   // z rysikiem palec przesuwa przybliżony rysunek
+      return;
+    }
+    if (!slad) zacznijSlad(e);
+  });
+  pkadr.addEventListener('pointermove', (e) => {
+    if (slad && e.pointerId === slad.id) { dodajPunkt(e); return; }
+    if (!palce.has(e.pointerId)) return;
+    palce.set(e.pointerId, [e.clientX, e.clientY]);
+    if (!gest) return;
+    const r = pkadr.getBoundingClientRect(), [a, b] = [...palce.values()];
+    if (b && gest.d0) {
+      const sr = [(a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top];
+      const s = Math.max(1, Math.min(6, gest.s0 * Math.hypot(b[0] - a[0], b[1] - a[1]) / gest.d0));
+      const cx = (gest.sr0[0] - gest.x0) / gest.s0, cy = (gest.sr0[1] - gest.y0) / gest.s0;   // punkt rysunku pod palcami na starcie
+      pw.s = s; pw.x = sr[0] - cx * s; pw.y = sr[1] - cy * s;
+    } else if (!b) { pw.x = gest.x0 + (a[0] - r.left) - gest.sr0[0]; pw.y = gest.y0 + (a[1] - r.top) - gest.sr0[1]; }
+    ograniczWidok(); pokazPoprawki();
+  });
+  const koniec = (e) => {
+    if (slad && e.pointerId === slad.id) { slad = null; uniewaznijPliki(); odswiezHistoriePoprawek(); }
+    if (palce.delete(e.pointerId)) { if (palce.size) zacznijGest(); else gest = null; }
+  };
+  pkadr.addEventListener('pointerup', koniec);
+  pkadr.addEventListener('pointercancel', (e) => {
+    if (slad && e.pointerId === slad.id) { poprawki.pop(); slad = null; przebudujWarstwe(); }   // dłoń odrzucona albo gest systemowy: ślad znika
+    if (palce.delete(e.pointerId)) { if (palce.size) zacznijGest(); else gest = null; }
+  });
+  for (const t of ['gesturestart', 'gesturechange']) pkadr.addEventListener(t, (e) => e.preventDefault());
+  addEventListener('resize', () => { ograniczWidok(); pokazPoprawki(); });
+}
+
 /* ---------- pliki ---------- */
 function nazwaPliku(roz) {
   const d = new Date(), p = (n) => String(n).padStart(2, '0');
@@ -515,9 +695,15 @@ async function przygotujPliki(btn) {
   try {
     const t0 = performance.now();
     const w = await praca('pelny', { rogi, W: r.W, H: r.H, opcje: opcje(1) });
-    const id = new ImageData(new Uint8ClampedArray(w.po), r.W, r.H);
+    let id = new ImageData(new Uint8ClampedArray(w.po), r.W, r.H);
     const c = document.createElement('canvas'); c.width = r.W; c.height = r.H;
-    c.getContext('2d').putImageData(id, 0, 0);
+    const cx = c.getContext('2d', { willReadFrequently: true });
+    cx.putImageData(id, 0, 0);
+    if (poprawki.length) {   // poprawki rysikiem w pełnej rozdzielczości (zapisane w mm kartki)
+      const k = r.W / mmFormatu()[0];
+      poprawki.forEach(sz => rysujSlad(cx, sz, k));
+      id = cx.getImageData(0, 0, r.W, r.H);
+    }
     const surowy = await new Promise((res) => c.toBlob(res, 'image/png'));
     c.width = c.height = 0;
     if (!surowy) throw new Error('PNG');
@@ -563,12 +749,13 @@ czern();
 window.__skan = {
   stan, get rogi() { return rogi && rogi.map(p => p.slice()); }, get wykrycie() { return wykrycie; },
   ustawRogi(r) { rogi = r.map(p => p.slice()); uniewaznijPliki(); rysujScene(); },
-  get pliki() { return pliki; }, ust: () => Object.assign({}, ust), rozmiarWyj,
+  get pliki() { return pliki; }, ust: () => Object.assign({}, ust), rozmiarWyj, get poprawki() { return poprawki; },
 };
 </script>
 <script src="arkusz.js"></script>
 <script src="dotyk.js"></script>
-<script>Dotyk.chron(document.getElementById('plotno')); Dotyk.chron(document.getElementById('porownanie'));</script>
+<script>Dotyk.chron(document.getElementById('plotno')); Dotyk.chron(document.getElementById('porownanie'));
+Dotyk.chron(document.getElementById('poprawki-kadr'), { cofnij: cofnijPoprawke, ponow: ponowPoprawke }); Dotyk.skroty({ cofnij: cofnijPoprawke, ponow: ponowPoprawke });</script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>
