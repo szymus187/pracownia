@@ -129,6 +129,7 @@
     odswiez();
   }
   NZ.PLIKI.kol = async files => {
+    if (window.Procreate) files = await Procreate.zamien(files, { uwaga: toast });   // .procreate → PNG
     let zle = 0;
     for (const f of files) {
       try {

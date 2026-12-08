@@ -166,7 +166,7 @@ header.pasek details.tablice{position:static;flex:none}
   <div class="uklad prawy mb">
     <section class="scena" id="scenaKom" aria-label="Tablica">
       <div class="narzedzia-pas" id="narzedziaPas" role="toolbar" aria-label="Dodaj na tablicę">
-        <label class="btn alt mala plik-btn">Zdjęcie<input id="plik" type="file" accept="image/*" multiple aria-label="Dodaj zdjęcie"></label>
+        <label class="btn alt mala plik-btn">Zdjęcie<input id="plik" type="file" accept="image/*,.procreate" multiple aria-label="Dodaj zdjęcie"></label>
         <button class="btn alt mala" id="wklej" type="button" aria-label="Wklej obraz">Wklej</button>
         <button class="btn alt mala" id="dodajTekst" type="button" aria-label="Dodaj tekst">Tekst</button>
         <label class="btn alt mala plik-btn">Kolor<input id="nowyKolor" type="color" value="#E8B4BC" aria-label="Dodaj kolor"></label>
@@ -987,7 +987,8 @@ header.pasek details.tablice{position:static;flex:none}
   function dodaj(e) { T.el.push(e); zaznacz(e.id); zatwierdz(); rysuj(); }
   // opcje (tablica trendów): {strefa, punkt}: strefa docelowa i punkt upuszczenia; bez nich strefa wybrana dotknięciem
   async function importuj(pliki, opcje) {
-    const lista = [...pliki].filter(Boolean); if (!lista.length) return;
+    // plik .procreate staje się PNG (spłaszczony rysunek albo podgląd Procreate)
+    const lista = await Procreate.zamien([...pliki].filter(Boolean), {uwaga: toast}); if (!lista.length) return;
     let dodane = 0;
     const strefa = T.trendy ? (strefaId(opcje && opcje.strefa) || strefaId(strefaCel) || strefaId('obrazy')) : null;
     for (const f of lista) {
@@ -1653,6 +1654,7 @@ header.pasek details.tablice{position:static;flex:none}
 </script>
 <script src="arkusz.js"></script>
 <script src="dotyk.js"></script>
+<script src="procreate.js"></script>
 <script>Dotyk.chron(document.getElementById('plotno'), {cofnij: () => { const b = document.getElementById('cofnij'); if (b && !b.disabled && !b.hidden) b.click(); }, ponow: () => { const b = document.getElementById('ponow'); if (b && !b.disabled && !b.hidden) b.click(); }});</script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>

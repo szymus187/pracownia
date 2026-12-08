@@ -173,7 +173,7 @@
   function pokazany() { if (opcjeStartu.tylko) document.dispatchEvent(new CustomEvent('nz-zakladka', { detail: opcjeStartu.tylko })); }
 
   /* ---------- przeciągnij i upuść, wklej ---------- */
-  const obrazy = list => [...(list || [])].filter(f => f && /^image\//.test(f.type));
+  const obrazy = list => [...(list || [])].filter(f => f && (/^image\//.test(f.type) || /\.procreate$/i.test(f.name || '')));
   function strefa(drop, tab) {
     let licz = 0;
     const off = () => { licz = 0; drop.classList.remove('nad'); };

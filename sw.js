@@ -74,6 +74,7 @@ const PLIKI = [
   "png-dpi.js",
   "pomiary-store.js",
   "postepy.js",
+  "procreate.js",
   "projektor-silnik.js",
   "przeliczniki-dane.js",
   "przenies.js",

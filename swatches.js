@@ -6,6 +6,9 @@
      Swatches.swatchesBlob('Jesień', ['#E8B4BC', '#6D0F25'])   → Blob application/zip
      Swatches.aseBlob([{hex:'#E8B4BC', nazwa:'#E8B4BC pudrowy róż'}]) → Blob
      Niżej: crc32, zipStore, hexNaHsb, swatchesJson, swatchesBajty, aseBajty.
+     Czytanie ZIP (np. .procreate, .brushset): spis = await Swatches.zipSpis(blob) → Map(nazwa → wpis),
+       bajty = await Swatches.zipWpis(blob, spis, nazwa) → Uint8Array (STORE albo deflate, CRC sprawdzane).
+       Czyta tylko potrzebne kawałki pliku (Blob.slice), bez ZIP64.
    Format .swatches (sprawdzony importem w Procreate na iPadzie):
      zip z jednym plikiem Swatches.json =
      [{"name": "…", "swatches": [{hue, saturation, brightness, alpha:1, colorSpace:0} | null — dokładnie 30]}]
@@ -137,5 +140,48 @@
   }
   const aseBlob = kolory => new Blob([aseBajty(kolory)], { type: 'application/octet-stream' });
 
-  g.Swatches = { SLOTY, uwagaLimitu, crc32, zipStore, hexNaRgb, hexNaHsb, swatchesJson, swatchesBajty, swatchesBlob, aseBajty, aseBlob };
+  /* ---------- czytanie ZIP ----------
+     Błędy mają pole kod: 'nie-zip' (to nie ZIP), 'uszkodzony' (ucięty, zły CRC, nieznana metoda). */
+  const blad = (kod, tekst) => Object.assign(new Error(tekst), { kod });
+  const bajtyZ = async (plik, od, ile) => new Uint8Array(await plik.slice(od, od + ile).arrayBuffer());
+  async function zipSpis(plik) {
+    if (plik.size < 22) throw blad('nie-zip', 'To nie jest plik ZIP.');
+    const od = Math.max(0, plik.size - 22 - 65535), ogon = await bajtyZ(plik, od, plik.size - od);
+    let p = -1;
+    for (let i = ogon.length - 22; i >= 0; i--) if (ogon[i] === 0x50 && ogon[i + 1] === 0x4b && ogon[i + 2] === 5 && ogon[i + 3] === 6) { p = i; break; }
+    if (p < 0) throw blad('nie-zip', 'To nie jest plik ZIP albo plik jest ucięty.');
+    const e = new DataView(ogon.buffer, ogon.byteOffset + p, 22);
+    const ile = e.getUint16(10, true), rozmiarCD = e.getUint32(12, true), offsetCD = e.getUint32(16, true);
+    if (offsetCD + rozmiarCD > plik.size) throw blad('uszkodzony', 'Plik jest ucięty.');
+    const cd = await bajtyZ(plik, offsetCD, rozmiarCD), v = new DataView(cd.buffer, cd.byteOffset, cd.length), dec = new TextDecoder();
+    const spis = new Map();
+    let q = 0;
+    for (let i = 0; i < ile; i++) {
+      if (q + 46 > cd.length || v.getUint32(q, true) !== 0x02014b50) throw blad('uszkodzony', 'Spis plików w ZIP jest uszkodzony.');
+      const ln = v.getUint16(q + 28, true), le = v.getUint16(q + 30, true), lk = v.getUint16(q + 32, true);
+      spis.set(dec.decode(cd.subarray(q + 46, q + 46 + ln)), {
+        metoda: v.getUint16(q + 10, true), crc: v.getUint32(q + 16, true), spakowany: v.getUint32(q + 20, true),
+        rozmiar: v.getUint32(q + 24, true), offset: v.getUint32(q + 42, true) });
+      q += 46 + ln + le + lk;
+    }
+    return spis;
+  }
+  async function zipWpis(plik, spis, nazwa) {
+    const w = spis.get(nazwa);
+    if (!w) throw blad('uszkodzony', 'W pliku brakuje ' + nazwa + '.');
+    const lh = await bajtyZ(plik, w.offset, 30), v = new DataView(lh.buffer);
+    if (lh.length < 30 || v.getUint32(0, true) !== 0x04034b50) throw blad('uszkodzony', 'Plik ZIP jest uszkodzony.');
+    const start = w.offset + 30 + v.getUint16(26, true) + v.getUint16(28, true);
+    let dane = await bajtyZ(plik, start, w.spakowany);
+    if (dane.length !== w.spakowany) throw blad('uszkodzony', 'Plik jest ucięty.');
+    if (w.metoda === 8) {
+      if (typeof DecompressionStream === 'undefined') throw blad('uszkodzony', 'Ta przeglądarka nie rozpakuje tego pliku. Zaktualizuj iPadOS.');
+      const s = new Blob([dane]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      dane = new Uint8Array(await new Response(s).arrayBuffer());
+    } else if (w.metoda !== 0) throw blad('uszkodzony', 'Plik jest spakowany nieznaną metodą (' + w.metoda + ').');
+    if (dane.length !== w.rozmiar || crc32(dane) !== w.crc) throw blad('uszkodzony', 'Plik jest uszkodzony (' + nazwa + ').');
+    return dane;
+  }
+
+  g.Swatches = { zipSpis, zipWpis, SLOTY, uwagaLimitu, crc32, zipStore, hexNaRgb, hexNaHsb, swatchesJson, swatchesBajty, swatchesBlob, aseBajty, aseBlob };
 })(typeof window !== 'undefined' ? window : globalThis);

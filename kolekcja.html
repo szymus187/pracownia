@@ -221,8 +221,8 @@
         <!-- gość: dawne „Zestawienie kolekcji” z Narzędzi (narzedzia-kol.js, stan nzp.kol) -->
         <div id="kol" class="tryb-rysunki">
           <p class="male">Same rysunki, bez looków z planu: dodaj je i podpisz. Lista nie zapisuje się, podpisy tak.</p>
-          <label class="drop" id="kolDrop"><span data-napis>Dotknij, przeciągnij z Plików lub Zdjęć albo wklej</span><small>Rysunki PNG lub JPG, możesz wybrać kilka naraz</small>
-            <input type="file" id="kolFile" accept="image/*" multiple></label>
+          <label class="drop" id="kolDrop"><span data-napis>Dotknij, przeciągnij z Plików lub Zdjęć albo wklej</span><small>Rysunki PNG, JPG albo z Procreate, możesz wybrać kilka naraz</small>
+            <input type="file" id="kolFile" accept="image/*,.procreate" multiple></label>
           <div class="pola">
             <label class="pole"><span>Tytuł planszy</span><input type="text" id="kolTitle" placeholder="np. Kolekcja dyplomowa"></label>
             <label class="pole"><span>Autorka</span><input type="text" id="kolAuthor" placeholder="imię i nazwisko"></label>
@@ -274,6 +274,7 @@
 <script src="wklej.js"></script>
 <script src="swatches.js"></script>
 <script src="narzedzia-wspolne.js"></script>
+<script src="procreate.js"></script>
 <script src="narzedzia-kol.js"></script>
 <script>if (window.NZ) NZ.start({ tylko: 'kol', narzedzie: 'kolekcja', wznow: 'kolekcja.html#lineup-rysunki' });</script>
 <script>
@@ -496,7 +497,7 @@
             </div></details></div>
         <div class="look-srodek">
           <div class="look-szkic">
-            <label class="szkic${l.szkic ? ' ma' : ''}" data-a="szkic">${l.szkic ? '<img alt="Szkic looku ' + (i + 1) + '">' : 'Dotknij, aby dodać szkic'}<input type="file" accept="image/*" aria-label="Szkic looku ${i + 1}"></label>
+            <label class="szkic${l.szkic ? ' ma' : ''}" data-a="szkic">${l.szkic ? '<img alt="Szkic looku ' + (i + 1) + '">' : 'Dotknij, aby dodać szkic'}<input type="file" accept="image/*,.procreate" aria-label="Szkic looku ${i + 1}"></label>
             <button class="btn cichy mala" type="button" data-a="wklej">Wklej obraz</button>
           </div>
           <div class="look-kol">
@@ -557,6 +558,7 @@
     if (window.Arkusz) Arkusz.menu(box);
   }
   async function ustawSzkic(l, f) {
+    [f] = await Procreate.zamien([f], {uwaga: toast}); if (!f) return;   // .procreate → PNG
     const id = await zapiszSzkic(f); if (!id) return;
     const stary = l.szkic; l.szkic = id; await zapiszTeraz(); if (stary) await sprzatnij(); odswiezWidoki(); toast('Dodano szkic');
   }

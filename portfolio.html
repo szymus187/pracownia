@@ -239,7 +239,7 @@ header.pasek #pasekStan{flex:0 1 auto}
           </div>
           <div class="materialy" id="materialy"></div>
           <label class="drop" id="dropStrona">Dotknij, aby dodać obrazy<small>Moodboard zapisany jako PNG, szkice, rysunki techniczne, zdjęcia. PNG albo JPG, zostają na iPadzie</small>
-            <input type="file" id="plikStrona" accept="image/*" multiple></label>
+            <input type="file" id="plikStrona" accept="image/*,.procreate" multiple></label>
           <details class="kadr" id="kadr">
             <summary>Kadr</summary>
             <div class="slot-ust" id="kadrUst"></div>
@@ -415,6 +415,7 @@ header.pasek #pasekStan{flex:0 1 auto}
     return id;
   }
   async function dodajPliki(pliki, projekt) {
+    pliki = await Procreate.zamien(pliki, {uwaga: toast});   // .procreate → PNG
     let n = 0, zle = 0; const ids = [];
     for (const f of pliki) {
       if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name || '')) { zle++; continue; }
@@ -1142,7 +1143,7 @@ header.pasek #pasekStan{flex:0 1 auto}
         <h3>Paleta</h3><div class="paleta-kol" data-paleta="${esc(pr.id)}"></div>
         <h3>Obrazy kolekcji</h3>
         <div class="mat-lista">${mats.map(r => `<figure><i><img alt="" src="${esc(adres(r.id))}"></i><figcaption>${esc(r.nazwa)}</figcaption><button class="btn cichy mala" type="button" data-usun="${r.id}">Usuń</button></figure>`).join('') || '<p class="male" style="grid-column:1/-1">Jeszcze bez obrazów.</p>'}</div>
-        <label class="drop">Dotknij, aby dodać obrazy kolekcji<small>Moodboard zapisany jako PNG, szkice, rysunki techniczne, zdjęcia</small><input type="file" accept="image/*" multiple></label>
+        <label class="drop">Dotknij, aby dodać obrazy kolekcji<small>Moodboard zapisany jako PNG, szkice, rysunki techniczne, zdjęcia, pliki Procreate</small><input type="file" accept="image/*,.procreate" multiple></label>
         <div class="przyciski"><button class="btn alt mala" type="button" data-a="brakujace">Dodaj brakujące strony</button><button class="btn cichy mala" type="button" data-a="usun">Usuń kolekcję</button></div>`;
       a.querySelectorAll('[data-pole]').forEach(el => el.addEventListener('input', () => { pr[el.dataset.pole] = el.value; zmiana('tekst'); if (el.dataset.pole === 'tytul') { a.querySelector('h2').textContent = 'Kolekcja ' + (i + 1) + (pr.tytul ? ': ' + pr.tytul : ''); } }));
       a.querySelectorAll('[data-pole]').forEach(el => el.addEventListener('change', () => { rysujListe(); rysujEdytor(); }));
@@ -1559,6 +1560,7 @@ header.pasek #pasekStan{flex:0 1 auto}
 </script>
 <script src="arkusz.js"></script>
 <script src="dotyk.js"></script>
+<script src="procreate.js"></script>
 <script>Dotyk.chron(document.getElementById('podglad'));</script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
