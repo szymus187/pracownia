@@ -242,6 +242,7 @@
     <div class="scena-dol">
       <p class="scena-info" id="scenaInfo" aria-live="polite"></p>
       <div class="scena-akcje">
+        <button class="btn cichy mala" type="button" id="pelnyPodglad">Pełny podgląd</button>
         <a class="btn alt mala" href="uklad.html" id="ulozLink" data-tab="zuzycie">Ułóż na tkaninie</a>
         <button class="btn cichy mala" type="button" id="liczMaterial" disabled>Policz materiał</button>
       </div>
@@ -260,6 +261,15 @@
 <script src="pomiary-store.js"></script>
 <script src="aplikacje.js"></script>
 <script src="arkusz.js"></script>
+<script src="dotyk.js"></script>
+<script src="pelny-podglad.js"></script>
+<script>
+// pełny podgląd formy: przybliżanie dwoma palcami, SVG zostaje ostre
+PelnyPodglad.podepnij(document.getElementById('pelnyPodglad'), () => {
+  const sp = !document.getElementById('spPodglad').hidden;
+  return sp ? document.getElementById('rysunek') : document.querySelector('#fsPodglad svg');
+}, { tytul: () => { const s = document.querySelector('.pasek-stan'); return (s && s.textContent.trim()) || 'Forma'; } });
+</script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);

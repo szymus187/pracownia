@@ -346,6 +346,11 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:var(--fokus)}
   .uklad>.scena{order:-1;position:sticky;top:var(--pod-paskiem);z-index:5;max-height:46vh;max-height:46dvh;
     background:var(--papier);border-bottom:var(--linia) solid var(--roz-linia)}
 }
+/* ręka z rysikiem: lewa (kolor.js, data-reka) przenosi panel zwykłego .uklad na prawą stronę; .prawy i .trzy zostają */
+@media (min-width:900px){
+  :root[data-reka="lewa"] .uklad:not(.prawy):not(.trzy){direction:rtl;background-position:calc(100% - 344px) 0}
+  :root[data-reka="lewa"] .uklad:not(.prawy):not(.trzy)>*{direction:ltr}
+}
 /* wysoka treść sceny (mapa kilku kartek, długi rysunek) przewija się w scenie, nie nachodzi na panel */
 .uklad>.scena{min-width:0;overflow:auto;overscroll-behavior:contain}
 /* .scena.pelna: scena ma prawdziwą wysokość (do dołu okna poziomo, 46% pionowo), a .podglad wypełnia ją do końca */

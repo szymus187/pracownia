@@ -70,6 +70,7 @@ const PLIKI = [
   "pakiet.js",
   "pedzel-szablon.js",
   "pedzel.js",
+  "pelny-podglad.js",
   "png-dpi.js",
   "pomiary-store.js",
   "postepy.js",

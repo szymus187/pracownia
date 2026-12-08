@@ -95,3 +95,37 @@
     plotno: plotno, rgb: rgb, rgba: rgba
   };
 })();
+
+// Ręka z rysikiem na tym urządzeniu. 'lewa': panel ustawień w .uklad (zwykle po lewej) przechodzi na prawą stronę,
+// żeby lewa dłoń z Pencilem go nie zasłaniała. Panele już po prawej (.uklad.prawy) i układy trzykolumnowe zostają.
+//   localStorage['pracownia-reka']  'lewa' | 'prawa' | brak = prawa. Ustawienie urządzenia.
+//   ?reka=lewa / ?reka=prawa        ustawia i zapamiętuje wybór, potem znika z paska adresu.
+//   window.Reka: nazwa() 'prawa'|'lewa', ustaw(n); zdarzenie 'pracownia-reka' na window
+(function () {
+  'use strict';
+  var KLUCZ = 'pracownia-reka', html = document.documentElement;
+  function czytaj() { try { return localStorage.getItem(KLUCZ) === 'lewa' ? 'lewa' : 'prawa'; } catch (e) { return 'prawa'; } }
+  function zastosuj(r) { if (r === 'lewa') html.setAttribute('data-reka', 'lewa'); else html.removeAttribute('data-reka'); }
+  var biezaca = czytaj();
+  try {
+    var p = new URLSearchParams(location.search), z = p.get('reka');
+    if (z === 'lewa' || z === 'prawa') {
+      biezaca = z; try { localStorage.setItem(KLUCZ, z); } catch (e) {}
+      p.delete('reka'); var q = p.toString();
+      history.replaceState(history.state, '', location.pathname + (q ? '?' + q : '') + location.hash);
+    }
+  } catch (e) {}
+  zastosuj(biezaca);
+  function odswiez() { var r = czytaj(); if (r !== biezaca) { biezaca = r; zastosuj(r); dispatchEvent(new CustomEvent('pracownia-reka', { detail: r })); } }
+  addEventListener('storage', function (e) { if (e.key === KLUCZ) odswiez(); });
+  addEventListener('pageshow', function (e) { if (e.persisted) odswiez(); });
+  window.Reka = {
+    nazwa: function () { return biezaca; },
+    ustaw: function (r) {
+      r = r === 'lewa' ? 'lewa' : 'prawa';
+      try { localStorage.setItem(KLUCZ, r); } catch (e) {}
+      if (r === biezaca) return;
+      biezaca = r; zastosuj(r); dispatchEvent(new CustomEvent('pracownia-reka', { detail: r }));
+    }
+  };
+})();

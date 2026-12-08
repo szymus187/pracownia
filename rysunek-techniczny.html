@@ -54,6 +54,8 @@
 .wrap{padding-bottom:var(--o-5)}
 .kartka{aspect-ratio:210/297;width:min(100%, calc((100dvh - var(--pod-paskiem) - var(--o-3) - var(--o-5)) * 0.7071));margin:0 auto}
 .kartka svg{display:block;width:100%;height:100%}
+.scena{position:relative}
+.pelny-btn{position:absolute;top:var(--o-2);right:var(--o-2);z-index:1}
 /* iPad pionowo i telefon: kartka przypięta u góry (.scena), ustawienia przewijają się pod nią */
 @media (max-width:899px){
   .scena{padding:var(--o-2) 0}
@@ -155,6 +157,7 @@
 
     <main class="scena">
       <div class="kartka podglad" id="kartka" role="img" aria-label="Podgląd rysunku technicznego na kartce A4"></div>
+      <button class="btn na-podgladzie mala pelny-btn" type="button" id="pelnyPodglad">Pełny podgląd</button>
     </main>
   </div>
 </div>
@@ -877,6 +880,9 @@
 })();
 </script>
 <script src="arkusz.js"></script>
+<script src="dotyk.js"></script>
+<script src="pelny-podglad.js"></script>
+<script>PelnyPodglad.podepnij(document.getElementById('pelnyPodglad'), () => document.querySelector('#kartka svg'), { tytul: () => { const s = document.getElementById('pasekStan'); return (s && s.textContent.trim()) || 'Rysunek techniczny'; } });</script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>
