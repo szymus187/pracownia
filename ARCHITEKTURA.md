@@ -24,7 +24,7 @@ Wygląd opisuje `DESIGN.md`, zasady pracy w repozytorium `CLAUDE.md`.
 - Brak serwera i kont. Cała praca zostaje w przeglądarce na iPadzie (localStorage, IndexedDB). Pliki wychodzą przez arkusz udostępniania iOS (Procreate, Goodnotes, Pliki) albo zwykłe pobranie.
 - Offline: `sw.js` trzyma wszystkie pliki aplikacji w Cache Storage (rozdział 6).
 - Dwa rodzaje modułów:
-  - **klasyczne skrypty** (IIFE), które wystawiają obiekt na `window`: `Kolor`, `Aplikacje`, `Arkusz`, `Dotyk`, `Postepy`, `PomiaryStore`, `Swatches`, `PSD`, `Wklej`, `Kopia`, `Pakiet`, `KoloryNazwy`, `WyzwanieDnia`, `Kalendarz`, `Przeliczniki`, `RysunekCzesci`, `IlustracjaRysunki`, `Skan`, `NZ`;
+  - **klasyczne skrypty** (IIFE), które wystawiają obiekt na `window`: `Kolor`, `Aplikacje`, `Arkusz`, `Dotyk`, `Przenies`, `Postepy`, `PomiaryStore`, `Swatches`, `PSD`, `Wklej`, `Kopia`, `Pakiet`, `KoloryNazwy`, `WyzwanieDnia`, `Kalendarz`, `Przeliczniki`, `RysunekCzesci`, `IlustracjaRysunki`, `Skan`, `NZ`;
   - **moduły ES** (`import`): `formy-fs.js`, `uklad.js`, `inspiracje-dnia.js`, `projektor-silnik.js`, `vendor/freesewing/*.mjs`, `vendor/pdfjs-6.5.438/*.mjs`.
 - Biblioteki w `vendor/` (lokalnie, bez CDN): pdf-lib 2.11.1, pdf.js 6.5.438, FreeSewing 4.10.2 (zbudowany esbuildem do ESM), Color Thief 3.5.0. Fonty w `fonty/` (Sofia Sans, Bodoni Moda, Jost; woff2).
 - Duże zasoby poza pamięcią instalacji: `inspiracje/` (201 obrazów + 201 miniatur, ok. 47 MB) i `pakiet/` (50 plików, ok. 95 MB). Mają własne pamięci w `sw.js` i pobierają się dopiero przy użyciu.
@@ -35,7 +35,7 @@ Wygląd opisuje `DESIGN.md`, zasady pracy w repozytorium `CLAUDE.md`.
 |---|---|
 | Strona startowa | `index.html` |
 | Strony (32) | `generator-sylwetki`, `generator-wzorow`, `rysunek-techniczny`, `formy`, `pakiet`, `teczka`, `moodboard`, `kolekcja`, `kalendarz`, `portfolio`, `narzedzia` (od Zamknięcia tylko przekierowanie), `kolory`, `pomiary`, `wykroje-a4`, `uklad`, `przeliczniki`, `tkaniny`, `szwy`, `wycena`, `ilustracja`, `skan`, `plan-30-dni`, `wyzwanie`, `inspiracje`, `slownik`, `gry`, `marka`, `kopia`, `instalacja`, `nowosci`, `diagnostyka`, `projektor` (`.html`) |
-| Moduły wspólne | `kolor.js` (w `<head>` każdej strony, 4.1b), `aplikacje.js`, `arkusz.js`, `dotyk.js` (4.1c), `postepy.js`, `pomiary-store.js`, `swatches.js`, `pedzel.js` (+ dane `pedzel-szablon.js`), `psd.js`, `wklej.js`, `kopia.js`, `pakiet.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `inspiracje-dnia.js`, `kalendarz.js` |
+| Moduły wspólne | `kolor.js` (w `<head>` każdej strony, 4.1b), `aplikacje.js`, `arkusz.js`, `dotyk.js` (4.1c), `przenies.js` (4.1d), `postepy.js`, `pomiary-store.js`, `swatches.js`, `pedzel.js` (+ dane `pedzel-szablon.js`), `psd.js`, `wklej.js`, `kopia.js`, `pakiet.js`, `kolory-nazwy.js`, `wyzwanie-dnia.js`, `inspiracje-dnia.js`, `kalendarz.js` |
 | Moduły jednej strony | `ostatnie.js` (tylko start, 4.16a), `nowosci.js`, `diagnostyka.js`, `formy-fs.js` (Formy, Układ), `uklad.js`, `przeliczniki-dane.js`, `narzedzia-*.js` (6, goście u gospodarzy), `skan.js` (też Web Worker), `rysunek-techniczny-czesci.js`, `ilustracja-rysunki.js` (plik generowany, patrz 4.17), `metki-kroje.js` (plik generowany), `metki-dane.js`, `metki-silnik.js` (Metki), `projektor-silnik.js` (Projektor, 4.17) |
 | Dane | `inspiracje.json`, `tkaniny.json`, `szwy.json`, `pakiet/pakiet.json` |
 | Styl i PWA | `pracownia.css`, `manifest.webmanifest`, `sw.js`, `ikony/`, `fonty/`, `tekstury/` (10 próbek tkanin), `instalacja/` (7 zrzutów do instrukcji) |
@@ -299,6 +299,14 @@ Kto używa: Moodboard (`#plotno`), Wzory (`#scena`), Skan (`#plotno`, `#porownan
 - `rodzaj(ev) → 'rysik'|'palec'|'mysz'`, `rysikUzyty()` (klucz `pracownia-rysik`). Projektor: obrys palcem na podglądzie tylko wtedy, gdy na urządzeniu nie użyto jeszcze rysika.
 - Cofanie w Układzie na tkaninie (`uklad.js`): historia ułożenia `{podpis, poz}` do 60 kroków przy każdym `zapiszUklad`, tylko dla tej samej tkaniny i listy elementów (zmiana ustawień czyści historię). W Projektorze: historia `{czesci, arkusz, widok}` do 80 kroków przy każdym zapisie wykroju.
 - Niesprawdzone na iPadzie: czy iPadOS sam anuluje dotyk dłoni przy Pencilu, czy Safari podaje `width`/`height` śladu i czy stuknięcie trzema palcami nie otwiera systemowego paska edycji.
+
+### 4.1d `przenies.js`: `window.Przenies` (obraz prosto do Procreate)
+
+Kto używa: Sylwetka (miniatura; „Kopiuj PNG” miała już własne), Wzory, Rysunek techniczny, Skan (miniatura i „Kopiuj PNG”), Moodboard, Układ („Kopiuj PNG” w menu). Ładowany zwykłym `<script>` zaraz po `aplikacje.js`.
+
+- `kopiuj(btn, zrob, {toast, co})`: `ClipboardItem` z obietnicą powstaje w tym samym dotknięciu, więc `zrob()` może liczyć plik po `await` (Moodboard: `zrobEksport()`, ta sama funkcja co „Wyślij PNG”; Skan: `przygotujPliki`, gdy plików jeszcze nie ma). Bez schowka obrazów przycisk zostaje `hidden`. Toast: „Skopiowano PNG. W Procreate: trzy palce w dół i Wklej albo Czynności, Dodaj, Wklej.”
+- `uchwyt(miejsce, {podpis, nazwa})` → `{ustaw(blob|null)}`: miniatura 72 px prawdziwego pliku (`<img draggable>` z adresem `blob:` całego PNG) do przytrzymania i przeciągnięcia do Procreate w Split View albo do Plików; na komputerze `dragstart` dokłada plik. Strona ustawia ją z pliku liczonego zawczasu (Sylwetka `warm`/`getPng`, Wzory `przygotuj`, Rysunek `zrobIZachowaj('png')`, Skan po „Wyślij PNG”) i chowa po zmianie.
+- Niesprawdzone na iPadzie: przeciąganie obrazu `blob:` z Safari do Procreate i wklejanie z `ClipboardItem` z obietnicą w Procreate.
 
 ### 4.2 `postepy.js`: `window.Postepy` (punkty, seria, poziomy, odznaki)
 

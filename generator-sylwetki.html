@@ -189,6 +189,7 @@ body{min-height:100dvh}
           <label class="check" title="Plik na białym tle, do druku"><input id="white" type="checkbox"> Białe tło w pliku</label>
           <label class="check" id="flip-l"><input id="flip" type="checkbox"> Profil w lewo</label>
         </div>
+        <div id="przenies-sylwetka"></div>
         <details class="male" id="jak">
           <summary>Jak użyć w Procreate</summary>
           <ol>
@@ -559,6 +560,7 @@ body{min-height:100dvh}
 </script>
 <script src="pomiary-store.js"></script>
 <script src="aplikacje.js"></script>
+<script src="przenies.js"></script>
 <script src="psd.js"></script>
 <script src="png-dpi.js"></script>
 <script>
@@ -901,20 +903,22 @@ body{min-height:100dvh}
   }
   var cache = null, warmT = 0, warming = null;
   function exportKey() { return JSON.stringify([opts(true), st.zestaw]); }
-  function scheduleBlob() { clearTimeout(warmT); warmT = setTimeout(warm, 500); }
+  function scheduleBlob() { clearTimeout(warmT); warmT = setTimeout(warm, 500); if (uchwyt && !cachedPng()) uchwyt.ustaw(null); }
   function warm() {
     var k = exportKey();
     if (cache && cache.key === k) return;
     if (warming) { scheduleBlob(); return; }
-    warming = makePng().then(function (b) { if (exportKey() === k) cache = { key: k, blob: b }; })
+    warming = makePng().then(function (b) { if (exportKey() === k) { cache = { key: k, blob: b }; if (uchwyt) uchwyt.ustaw(b); } })
       .catch(function () {}).then(function () { warming = null; });
   }
   function cachedPng() { var k = exportKey(); return cache && cache.key === k ? cache.blob : null; }
   function getPng() {
     var hit = cachedPng(); if (hit) return Promise.resolve(hit);
     var k = exportKey();
-    return makePng().then(function (b) { if (exportKey() === k) cache = { key: k, blob: b }; return b; });
+    return makePng().then(function (b) { if (exportKey() === k) { cache = { key: k, blob: b }; if (uchwyt) uchwyt.ustaw(b); } return b; });
   }
+  // miniatura gotowego PNG do przeciągnięcia do Procreate obok (Split View); znika, gdy sylwetka się zmieni
+  var uchwyt = window.Przenies ? Przenies.uchwyt($('przenies-sylwetka'), { nazwa: function () { return fileName('png'); } }) : null;
 
   /* ---------- wysyłka (pasek i menu „Więcej formatów”) ---------- */
   // Safari otwiera arkusz udostępniania tylko w tym samym dotknięciu co gotowy plik. PNG i PSD robią się zawczasu

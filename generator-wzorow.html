@@ -132,7 +132,7 @@ header.pasek{margin:0;padding:0 max(var(--o-4),env(safe-area-inset-right)) 0 max
 .wz-defs{position:absolute;width:0;height:0;overflow:hidden}
 /* źródło (body[data-zrodlo]): biblioteka albo własny kafelek; pasek pokazuje eksport aktywnego źródła */
 body:not([data-zrodlo="wlasny"]) :is(#patPng,#wlScena,#wlWidok),
-body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-lista [data-bib]){display:none!important}
+body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-lista [data-bib],#przeniesWzor){display:none!important}
 .chipy{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:center;padding:2px}
 .chipy input[type=color]{width:var(--dotyk);height:var(--dotyk);padding:2px}
 .app .grupa{margin-top:var(--o-4)}
@@ -162,6 +162,7 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
       <div class="menu-lista">
         <p>W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
         <button type="button" id="svg" data-wyslij data-bib>Wyślij SVG</button>
+        <button type="button" id="kopiujPng" data-bib hidden>Kopiuj PNG</button>
         <button type="button" id="plachta" data-wyslij data-bib>Wyślij płachtę 4096 px</button>
         <button type="button" id="swatches" data-wyslij data-bib>Wyślij paletę Procreate do Plików</button>
         <button type="button" id="pedzel" data-wyslij>Wyślij pędzel do Plików</button>
@@ -240,6 +241,7 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
       <button type="button" aria-pressed="false" data-v="1024">1024</button><button type="button" aria-pressed="true" data-v="2048">2048</button><button type="button" aria-pressed="false" data-v="4096">4096</button>
     </div>
     <p class="male" id="eksportTxt"></p>
+    <div id="przeniesWzor" data-bib></div>
     <span class="etykieta" id="plachtaEt">Płachta 4096 px: powtórzeń wzdłuż boku</span>
     <div class="seg" role="group" aria-labelledby="plachtaEt" id="plachtaN">
       <button type="button" aria-pressed="false" data-v="2">2</button><button type="button" aria-pressed="true" data-v="4">4</button><button type="button" aria-pressed="false" data-v="8">8</button><button type="button" aria-pressed="false" data-v="16">16</button>
@@ -302,6 +304,7 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="aplikacje.js"></script>
+<script src="przenies.js"></script>
 <script src="swatches.js"></script>
 <script src="pedzel-szablon.js"></script>
 <script src="pedzel.js"></script>
@@ -1035,7 +1038,7 @@ function przygotuj() {
   if (gotowy && gotowy.sig === sig) return Promise.resolve(gotowy);
   if (liczy) return liczy.then(() => przygotuj());
   const n = st.rozmiar, name = nazwaPliku('wzor', 'png', rozmiarTxt(n).replace(' × ', 'x'));
-  liczy = pngKafelek(n).then(b => { liczy = null; gotowy = b ? { sig, blob: b, name, co: 'PNG ' + rozmiarTxt(n) } : null; etykietaPng(); return gotowy; },
+  liczy = pngKafelek(n).then(b => { liczy = null; gotowy = b ? { sig, blob: b, name, co: 'PNG ' + rozmiarTxt(n) } : null; etykietaPng(); uchwytWzoru.ustaw(gotowy && gotowy.blob); return gotowy; },
     () => { liczy = null; etykietaPng(); return null; });
   return liczy;
 }
@@ -1051,6 +1054,9 @@ $('png').onclick = () => {
     etykietaPng(); b.focus();
   });
 };
+// do Procreate bez pliku: schowek i przeciągnięcie gotowego kafelka (Split View)
+const uchwytWzoru = Przenies.uchwyt($('przeniesWzor'), {nazwa: () => gotowy ? gotowy.name : 'wzor.png'});
+Przenies.kopiuj($('kopiujPng'), () => przygotuj().then(g => g && g.blob), {toast});
 $('svg').onclick = () => {
   const svgB = new Blob([W.svg(st.k, kolory(), 2048, par())], { type: 'image/svg+xml' });
   wyslijGotowy(svgB, nazwaPliku('wzor', 'svg'), 'SVG');

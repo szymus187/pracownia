@@ -73,6 +73,7 @@
         <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
         <div class="menu-lista" id="menu-lista">
           <button type="button" id="svg" data-wyslij>Wyślij SVG</button>
+          <button type="button" id="kopiujPng" hidden>Kopiuj PNG</button>
           <button type="button" id="karta" data-wyslij>Wyślij kartę techniczną PDF</button>
           <button type="button" id="karta-png" data-wyslij>Wyślij kartę PNG</button>
           <p id="menu-opis">PNG: A4, 300 dpi, przezroczyste tło. SVG: warstwy Kontur, Szwy, Stębnówka, Detale. Karta: A4 z przodem i tyłem, opisanymi detalami, punktami pomiaru i materiałami. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
@@ -126,6 +127,7 @@
         </div>
         <div class="opcje" id="warstwy" style="margin-top:var(--o-2)"></div>
         <p class="male" style="margin:var(--o-1) 0 0">Sam przód albo sam tył leży w skali 1:1 na sylwetce z Sylwetki.</p>
+        <div id="przeniesRysunek"></div>
       </details>
       <details class="blok grupa" id="b-karta">
         <summary>Karta techniczna<span class="ile" id="ile-karta"></span></summary>
@@ -159,6 +161,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="aplikacje.js"></script>
+<script src="przenies.js"></script>
 <script src="png-dpi.js"></script>
 <script src="rysunek-techniczny-czesci.js"></script>
 <script>
@@ -785,7 +788,7 @@
     return () => {
       const k = klucz(), w = wToku[typ];
       if (w && w.k === k) return w.p;
-      const p = zrob().then((b) => { if (k === klucz()) gotowe[typ] = {k, b}; return b; });
+      const p = zrob().then((b) => { if (k === klucz()){ gotowe[typ] = {k, b}; if (typ === 'png') uchwytRysunku.ustaw(b); } return b; });
       const koniec = () => { if (wToku[typ] && wToku[typ].p === p) delete wToku[typ]; };
       wToku[typ] = {k, p}; p.then(koniec, koniec);
       return p;
@@ -812,6 +815,9 @@
       blad: (e) => toast((e && e.message) || String(e), true)});
   }
   const menuPliki = $('menu-pliki');
+  Przenies.kopiuj($('kopiujPng'), () => pngZ(), {toast: (t) => toast(t)});
+  const uchwytRysunku = Przenies.uchwyt($('przeniesRysunek'), {nazwa: () => nazwaPliku('png')});
+  { const b = zGotowych('png'); if (b) uchwytRysunku.ustaw(b); }
   wysylka('png', 'png', pngZ, () => nazwaPliku('png'), 'PNG', 'Wyślij gotowy PNG', 'Przygotowuję PNG…');
   const svgBtn = $('svg');
   svgBtn.addEventListener('click', () => zajety(svgBtn, wyslijTeraz(zrobSvg(), nazwaPliku('svg'), 'SVG')));

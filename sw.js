@@ -75,6 +75,7 @@ const PLIKI = [
   "postepy.js",
   "projektor-silnik.js",
   "przeliczniki-dane.js",
+  "przenies.js",
   "psd.js",
   "rysunek-techniczny-czesci.js",
   "skan.js",

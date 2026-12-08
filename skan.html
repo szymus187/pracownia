@@ -74,6 +74,7 @@
         <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
         <div class="menu-lista">
           <button type="button" id="wyslij-psd" data-wyslij disabled>Wyślij PSD do Procreate</button>
+          <button type="button" id="kopiuj-png" hidden>Kopiuj PNG</button>
           <button type="button" id="otworz-procreate">Otwórz Procreate</button>
           <p>Pierwsze dotknięcie przygotowuje plik w pełnej rozdzielczości, drugie go wysyła. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
         </div>
@@ -122,6 +123,7 @@
         <h2>Pliki</h2>
         <p class="male">PNG z przezroczystym tłem. PSD z warstwami Szkic, Kolor (pusta, pod linią) i Papier (biała, ukryta). Wysyłasz je z paska u góry.</p>
         <p class="male stan-plikow" id="stan-plikow" aria-live="polite">Najpierw zrób zdjęcie kartki.</p>
+        <div id="przenies-skan"></div>
         <div class="uwaga"><b>W Procreate.</b> PSD otwórz przez Galeria, Importuj albo ikonę Procreate w oknie wysyłania, wtedy zostają warstwy. „Wstaw plik” na otwartym płótnie spłaszcza PSD. Warstwa Kolor leży pod linią, więc malujesz pod szkicem. PNG wstawisz do otwartej pracy: Czynności, Dodaj, Wstaw plik.</div>
       </div>
     </div>
@@ -200,6 +202,7 @@
 
 <script src="stan.js"></script>
 <script src="aplikacje.js"></script>
+<script src="przenies.js"></script>
 <script src="wklej.js"></script>
 <script src="psd.js"></script>
 <script src="png-dpi.js"></script>
@@ -323,6 +326,7 @@ function czern() {
 }
 function uniewaznijPliki() {
   pliki = null;
+  if (typeof uchwytSkanu !== 'undefined') uchwytSkanu.ustaw(null);
   napisy(false); czern();
   if (rogi) $('stan-plikow').textContent = 'Ustawienia gotowe. Pliki w pełnej rozdzielczości powstaną po dotknięciu „Wyślij PNG”.';
 }
@@ -714,6 +718,7 @@ async function przygotujPliki(btn) {
       { nazwa: 'Szkic', imageData: id },
     ] });
     pliki = { png, psd, nazwa: nazwaPliku('png').replace(/\.png$/, ''), W: r.W, H: r.H };
+    uchwytSkanu.ustaw(png);
     stan.przygotowane++; stan.czasPelny = Math.round(performance.now() - t0);
     $('stan-plikow').textContent = 'Gotowe: PNG ' + r.W + ' × ' + r.H + ' px, ' + r.dpi + ' dpi (' + mb(png.size) + '), PSD z 3 warstwami (' + mb(psd.size) + ').';
     ok = true;
@@ -743,6 +748,9 @@ function dotknieto(rodzaj) {
 $('wyslij-png').addEventListener('click', () => dotknieto('png'));
 $('wyslij-psd').addEventListener('click', () => dotknieto('psd'));
 $('otworz-procreate').addEventListener('click', () => Aplikacje.otworz('procreate'));
+// do Procreate bez pliku: schowek (plik liczy się w tym samym dotknięciu) i miniatura do przeciągnięcia w Split View
+var uchwytSkanu = Przenies.uchwyt($('przenies-skan'), { nazwa: () => (pliki ? pliki.nazwa : 'skan-szkicu') + '.png' });
+Przenies.kopiuj($('kopiuj-png'), async () => { if (!pliki && !(await przygotujPliki($('wyslij-png')))) return null; return pliki && pliki.png; }, { toast });
 czern();
 
 /* ---------- do testów ---------- */

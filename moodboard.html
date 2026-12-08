@@ -153,6 +153,7 @@ header.pasek details.tablice{position:static;flex:none}
         <div class="menu-lista" id="menuEksport">
           <button type="button" data-jakosc="druk" aria-pressed="true">Do druku</button>
           <button type="button" data-jakosc="ekran" aria-pressed="false">Lżejszy plik</button>
+          <button type="button" id="kopiujPng" hidden>Kopiuj PNG</button>
           <label><input type="checkbox" id="oryginaly"> Zachowuj oryginały zdjęć</label>
           <p><span id="eksportInfo"></span> Oryginały zdjęć dają ostrzejszy druk, ale zajmują więcej miejsca. <span id="miejsce"></span></p>
           <p>W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
@@ -329,6 +330,7 @@ header.pasek details.tablice{position:static;flex:none}
 <script src="kolory-nazwy.js"></script>
 <script src="vendor/color-thief-3.5.0/color-thief.global.js"></script>
 <script src="aplikacje.js"></script>
+<script src="przenies.js"></script>
 <script src="wklej.js"></script>
 <script src="swatches.js"></script>
 <script>
@@ -1568,7 +1570,7 @@ header.pasek details.tablice{position:static;flex:none}
     return blob;
   }
   // PNG powstaje po await (zapis, fonty, toBlob), więc arkusz udostępniania otwiera drugie dotknięcie (ARCHITEKTURA.md, rozdział 7)
-  Aplikacje.przyciskWysylki($('eksport'), async () => {
+  async function zrobEksport() {
     {
       await zapiszTeraz(); await fontyGotowe();
       let { w, h } = rozmiarEksportu(); let blob = await renderuj(w, h);
@@ -1579,7 +1581,10 @@ header.pasek details.tablice{position:static;flex:none}
       if (T.trendy) { meta.opis = 'Tablica trendów' + (T.trendy.sezon ? ', ' + T.trendy.sezon : ''); meta.tagi = ['trendy']; }
       return { blob, nazwa: slug(T.nazwa) + '-' + T.szablon + '-' + w + 'x' + h + '.png', meta };
     }
-  }, { wyslij: 'Wyślij gotowy PNG', wynik: w => { const t = Aplikacje.komunikat(w, 'PNG'); if (t) toast(t); }, blad: e => { console.warn(e); toast('Nie udało się zrobić PNG. Spróbuj jeszcze raz.'); } });
+  }
+  // schowek: tablica jako PNG prosto do Procreate (trzy palce w dół, Wklej)
+  Przenies.kopiuj($('kopiujPng'), () => zrobEksport().then(r => r && r.blob), { toast });
+  Aplikacje.przyciskWysylki($('eksport'), zrobEksport, { wyslij: 'Wyślij gotowy PNG', wynik: w => { const t = Aplikacje.komunikat(w, 'PNG'); if (t) toast(t); }, blad: e => { console.warn(e); toast('Nie udało się zrobić PNG. Spróbuj jeszcze raz.'); } });
   async function pokazMiejsce() {
     if (!navigator.storage || !navigator.storage.estimate) return;
     try { const e = await navigator.storage.estimate(); $('miejsce').textContent = 'Zajęte na iPadzie: ' + (e.usage / 1048576).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + ' MB.'; } catch (x) {}

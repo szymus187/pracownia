@@ -1076,6 +1076,7 @@ function start(){
       const b = await zrobPng(); if (!b){ zamknijMenu(); if (lista.length) toast('Brak pamięci na PNG. Zamknij inne karty i spróbuj jeszcze raz.'); return null; }
       return {blob: b, nazwa: nazwaPliku() + '.png', meta: metaWysylki()};
     }, {wyslij: 'Wyślij gotowy PNG', wynik: poWysylce('PNG', true), blad: e => { zamknijMenu(); console.error(e); toast('Nie udało się zrobić PNG. Spróbuj jeszcze raz.'); }});
+    if (globalThis.Przenies) Przenies.kopiuj($('tkKopiuj'), () => zrobPng(), {toast: t => { zamknijMenu(); toast(t); }});
     Aplikacje.przyciskWysylki($('tkPdf'), async () => {
       const b = await zrobPdf(); if (!b) return null;
       return {blob: b, nazwa: nazwaPliku() + '.pdf', meta: metaWysylki()};
