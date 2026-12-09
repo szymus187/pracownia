@@ -48,6 +48,17 @@
 .zapisz input{min-height:44px;width:100%}
 #projekty-pusto{min-height:0;padding:var(--o-4)}
 .pasek-akcje .btn[aria-busy="true"],.menu-lista>button[aria-busy="true"]{cursor:progress;opacity:.7}
+/* wzór tkaniny: miniatury prawdziwych raportów (jak we Wzorach), zaznaczona z czarnym obrysem */
+.wz-siatka{display:grid;grid-template-columns:repeat(auto-fill,72px);gap:var(--o-2);margin:var(--o-1) 0 var(--o-2)}
+.wz-siatka button{display:grid;gap:2px;justify-items:center;align-content:start;width:72px;min-height:72px;padding:0;border:0;border-radius:0;
+  background:transparent;color:var(--atrament);font:600 var(--t-xs)/1.15 var(--bezszeryf);cursor:pointer}
+.wz-siatka i{display:block;width:72px;height:72px;border:var(--linia) solid var(--nitka);background:#fff center/50% 50% repeat}
+.wz-siatka button[aria-pressed="true"] i{border-color:var(--atrament);outline:2px solid var(--atrament);outline-offset:2px}
+.wz-siatka button:active i{border-color:var(--fuksja)}
+.wz-etykieta{display:block;margin:var(--o-3) 0 0;font:700 var(--t-s)/1.2 var(--bezszeryf)}
+#wzorUst .suwak-krok{margin-bottom:var(--o-2)}
+#wzorUst .przyciski{margin:var(--o-2) 0 0}
+@media (hover:hover){.wz-siatka button:hover i{border-color:var(--fuksja)}}
 /* kartka A4 w scenie: cała widoczna pod paskiem */
 .scena{display:flex;justify-content:center}
 /* pod kolumną mały margines: przyklejona scena dochodzi do końca kolumny i nie ucieka w górę przy dnie strony */
@@ -123,6 +134,28 @@
         <summary>Detale<span class="ile" id="ile-detale"></span></summary>
         <div class="opcje" id="detale"></div>
       </details>
+      <details class="blok grupa" id="b-wzor" data-zakladka="wlasny">
+        <summary>Wzór tkaniny<span class="ile" id="ile-wzor"></span></summary>
+        <div class="wz-siatka" id="wzoryWybor" role="group" aria-label="Wzór na ubraniu"></div>
+        <span class="wz-etykieta" id="wzUlubEt">Ulubione we Wzorach</span>
+        <div class="wz-siatka" id="wzoryUlub" role="group" aria-labelledby="wzUlubEt"></div>
+        <p class="male" id="wzorOpis" style="margin:var(--o-1) 0 var(--o-2)"></p>
+        <div id="wzorUst" hidden>
+          <label class="suwak" for="wzorCm"><span>Raport na ubraniu <output id="wzorCmWyj">10 cm</output></span></label>
+          <div class="suwak-krok">
+            <button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Mniejszy raport"></button>
+            <input type="range" id="wzorCm" min="2" max="60" step="0.5" value="10" aria-label="Raport na ubraniu w centymetrach">
+            <button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Większy raport"></button>
+          </div>
+          <label class="suwak" for="wzorObr"><span>Obrót wzoru <output id="wzorObrWyj">0°</output></span></label>
+          <div class="suwak-krok">
+            <button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Obróć wzór w lewo"></button>
+            <input type="range" id="wzorObr" min="-180" max="180" step="1" value="0" aria-label="Obrót wzoru w stopniach">
+            <button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Obróć wzór w prawo"></button>
+          </div>
+          <div class="przyciski"><a class="btn cichy mala" id="wzorWroc" href="generator-wzorow.html">Otwórz we Wzorach</a></div>
+        </div>
+      </details>
       <details class="blok grupa" id="b-kartka">
         <summary>Na kartce<span class="ile" id="ile-kartka"></span></summary>
         <div class="seg" role="group" aria-label="Widoki na kartce" id="widok">
@@ -168,10 +201,11 @@
 <script src="przenies.js"></script>
 <script src="png-dpi.js"></script>
 <script src="rysunek-techniczny-czesci.js"></script>
+<script src="wzory-rysuj.js"></script>
 <script>
 'use strict';
 (function () {
-  const R = window.RysunekCzesci, O = R.OPCJE;
+  const R = window.RysunekCzesci, O = R.OPCJE, WR = window.WzoryRysuj;
   const $ = (id) => document.getElementById(id);
   const KLUCZ = 'rysunek-techniczny-v1';
   const PDFLIB_SRC = 'vendor/pdf-lib-2.11.1/pdf-lib.min.js';
@@ -182,26 +216,140 @@
     return {};
   }
   const zap = wczytajStan();
-  // „Otwórz ponownie” z Teczki: #o=<opcje JSON>&w=<widok>; R.popraw odrzuca wartości spoza list
-  let zHasha = null;
+  // „Otwórz ponownie” z Teczki: #o=<opcje JSON>&w=<widok>, z wzorem tkaniny jak w adresie Wzorów (k, c, p) albo kf=<kafelek z bazy>,
+  // do tego cm i obr; R.popraw odrzuca wartości spoza list. „Użyj w Rysunku technicznym” we Wzorach: #k=…&c=…&p=… (wzór biblioteki)
+  // albo #wlasny (własny kafelek z nzp.wzKafel): ubranie zostaje, zmienia się tylko wzór.
+  let zHasha = null, zWzorow = null;
   try {
-    if (/^#o=/.test(location.hash)) {
-      const h = new URLSearchParams(location.hash.slice(1));
-      zHasha = {opcje: JSON.parse(h.get('o')), widok: h.get('w')};
-      history.replaceState(null, '', location.pathname + location.search);
-    }
+    const hh = location.hash;
+    if (/^#o=/.test(hh)) {
+      const h = new URLSearchParams(hh.slice(1));
+      zHasha = {opcje: JSON.parse(h.get('o')), widok: h.get('w'), wyp: wypelnienieZAdresu(h)};
+    } else if (/^#k=/.test(hh)) zWzorow = WR ? WR.zHasha(hh) : null;
+    else if (hh === '#wlasny') zWzorow = 'wlasny';
+    if (/^#(o=|k=|wlasny$)/.test(hh)) history.replaceState(null, '', location.pathname + location.search);
   } catch (e) { zHasha = null; }
-  if (zHasha && zHasha.opcje && typeof zHasha.opcje === 'object') { zap.opcje = zHasha.opcje; if (zHasha.widok) zap.widok = zHasha.widok; } else zHasha = null;
+  if (zHasha && zHasha.opcje && typeof zHasha.opcje === 'object') { zap.opcje = zHasha.opcje; if (zHasha.widok) zap.widok = zHasha.widok; zap.wypelnienie = zHasha.wyp; } else zHasha = null;
   const st = {
     o: R.popraw(zap.opcje || R.domyslne('sukienka')),
     widok: ['oba', 'przod', 'tyl'].includes(zap.widok) ? zap.widok : 'oba',
     warstwy: Object.assign({croquis: false, kontur: true, szwy: true, stebnowka: true, detale: true, os: false, opisy: true}, zap.warstwy || {}),
     karta: Object.assign({model: '', kolekcja: '', rozmiar: '', tkanina: '', autor: ''}, zap.karta || {}),
-    projekty: Array.isArray(zap.projekty) ? zap.projekty.filter((p) => p && p.opcje && p.nazwa) : []
+    projekty: Array.isArray(zap.projekty) ? zap.projekty.filter((p) => p && p.opcje && p.nazwa) : [],
+    wzor: poprawWypelnienie(zap.wypelnienie)
   };
+  if (zWzorow && zWzorow !== 'wlasny') st.wzor = poprawWypelnienie({wzor: zWzorow, cm: st.wzor ? st.wzor.cm : WR.CM, obr: st.wzor ? st.wzor.obr : 0});
   function zapisz() {
-    try { localStorage.setItem(KLUCZ, JSON.stringify({opcje: st.o, widok: st.widok, warstwy: st.warstwy, karta: st.karta, projekty: st.projekty})); } catch (e) {}
+    try { localStorage.setItem(KLUCZ, JSON.stringify({opcje: st.o, widok: st.widok, warstwy: st.warstwy, karta: st.karta, projekty: st.projekty, wypelnienie: st.wzor})); } catch (e) {}
   }
+
+  /* ---------- wzór tkaniny: części z tkaniny wypełnione wzorem z Wzorów ---------- */
+  // st.wzor: null | {wzor:{k, kol, par}, cm, obr} | {kafel:{id, nazwa, mode, mirror, bg}, cm, obr}. Wzór biblioteki zapisuje się
+  // parametrami (jak ulubione we Wzorach), własny kafelek obrazem w bazie pracownia-rysunek/kafle ({id, buf, typ, w, h, nazwa, kiedy}).
+  // cm: jeden raport na ubraniu w skali rysunku (R.CM_NA_PX), obr: obrót w stopniach; wzór zaczepiony na osi przodu i tyłu.
+  function poprawWypelnienie(x) {
+    const wr = window.WzoryRysuj;
+    if (!x || typeof x !== 'object' || !wr) return null;
+    const cm = Math.round(Math.min(60, Math.max(2, +x.cm || wr.CM)) * 2) / 2, obr = Math.round(Math.min(180, Math.max(-180, +x.obr || 0)));
+    if (x.wzor) { const w = wr.poprawny(x.wzor); return w ? {wzor: w, cm, obr} : null; }
+    if (x.kafel && typeof x.kafel === 'object' && typeof x.kafel.id === 'string' && /^[\w-]{1,40}$/.test(x.kafel.id)) return {kafel: Object.assign({id: x.kafel.id}, wr.poprawnyKafel(x.kafel)), cm, obr};
+    return null;
+  }
+  function wypelnienieZAdresu(h) {
+    const cm = parseFloat(h.get('cm')), obr = parseFloat(h.get('obr')), wr = window.WzoryRysuj;
+    if (h.get('k') && wr) return poprawWypelnienie({wzor: wr.zHasha('#' + h.toString()), cm, obr});
+    if (h.get('kf')) { try { return poprawWypelnienie({kafel: JSON.parse(h.get('kf')), cm, obr}); } catch (e) { return null; } }
+    return null;
+  }
+  // własne kafelki: baza otwierana dopiero wtedy, gdy rysunek ma kafelek (samo otwarcie Rysunku niczego nie zakłada)
+  const BAZA = 'pracownia-rysunek';
+  let bazaP = null;
+  function baza() {
+    if (!bazaP) bazaP = new Promise((res, rej) => {
+      if (!window.indexedDB) return rej(new Error('brak IndexedDB'));
+      const r = indexedDB.open(BAZA, 1);
+      r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('kafle')) r.result.createObjectStore('kafle', {keyPath: 'id'}); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }).catch((e) => { bazaP = null; throw e; });
+    return bazaP;
+  }
+  function opKafle(tryb, fn) {
+    return baza().then((db) => new Promise((res, rej) => {
+      const tx = db.transaction('kafle', tryb), q = fn(tx.objectStore('kafle'));
+      tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    }));
+  }
+  const obrazyKafli = new Map();   // id → obraz kafelka (zdekodowany)
+  async function obrazKafla(id) {
+    if (obrazyKafli.has(id)) return obrazyKafli.get(id);
+    const r = await opKafle('readonly', (s) => s.get(id)).catch(() => null);
+    if (!r || !r.buf) return null;
+    const u = URL.createObjectURL(new Blob([r.buf], {type: r.typ || 'image/png'}));
+    try { const img = await WR.ladujObraz(u); obrazyKafli.set(id, img); return img; } catch (e) { return null; } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); }
+  }
+  // własny kafelek z Wzorów (nzp.wzKafel, najwyżej 512 px) przechodzi do bazy Rysunku: rysunek się nie zmieni, gdy we Wzorach
+  // wgrasz inny kafelek. Ten sam kafelek drugi raz nie zajmuje miejsca (id z treści obrazu).
+  async function kafelZWzorow() {
+    const wl = WR.zrodla().wlasny; if (!wl) return null;
+    const b = WR.bajty(wl.du); if (!b) return null;
+    const img = await WR.ladujObraz(wl.du);
+    await opKafle('readwrite', (s) => s.put({id: wl.klucz, buf: b.buf, typ: b.typ, w: img.naturalWidth, h: img.naturalHeight, nazwa: wl.nazwa, kiedy: Date.now()}));
+    obrazyKafli.set(wl.klucz, img);
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    return {kafel: {id: wl.klucz, nazwa: wl.nazwa, mode: wl.mode, mirror: wl.mirror, bg: wl.bg}, cm: wl.cm, obr: wl.angle};
+  }
+  // kafelki, których nie używa ani rysunek, ani zapisane rysunki, znikają (12 najnowszych zostaje dla linków z Teczki)
+  async function sprzatnijKafle() {
+    if (!bazaP) return;
+    const uzyte = new Set([st.wzor].concat(st.projekty.map((p) => p.wypelnienie)).filter((w) => w && w.kafel).map((w) => w.kafel.id));
+    const wsz = await opKafle('readonly', (s) => s.getAll()).catch(() => null); if (!wsz) return;
+    const zostaja = new Set(wsz.slice().sort((a, b) => (b.kiedy || 0) - (a.kiedy || 0)).slice(0, 12).map((r) => r.id));
+    const zbedne = wsz.filter((r) => !uzyte.has(r.id) && !zostaja.has(r.id)).map((r) => r.id);
+    if (zbedne.length) await opKafle('readwrite', (s) => zbedne.forEach((id) => s.delete(id))).catch(() => {});
+  }
+  // raport własnego kafelka z kolorem tkaniny pod spodem: płótno (do PNG i karty), blob: (podgląd) i data: (plik SVG)
+  const jednostki = new Map();
+  const kluczJednostki = (w) => JSON.stringify([w.kafel.id, w.kafel.mode, w.kafel.mirror, w.kafel.bg]);
+  async function jednostkaKafla(w) {
+    const k = kluczJednostki(w);
+    if (jednostki.has(k)) return jednostki.get(k);
+    const img = await obrazKafla(w.kafel.id); if (!img) return null;
+    const u = WR.jednostka(img, {mode: w.kafel.mode, mirror: w.kafel.mirror, angle: 0}, 1024), tw = u.tw;
+    const c = document.createElement('canvas'); c.width = u.width; c.height = u.height;
+    const x = c.getContext('2d'); x.fillStyle = w.kafel.bg; x.fillRect(0, 0, c.width, c.height); x.drawImage(u, 0, 0); u.width = u.height = 0;
+    const surowy = await new Promise((r) => c.toBlob(r, 'image/png')); if (!surowy) return null;
+    const blob = await PngDpi.pngZDpi(surowy, 72);   // bez EXIF i tekstów (WebKit dopisuje eXIf)
+    const dataUrl = await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.onerror = () => r(''); f.readAsDataURL(blob); });
+    const j = {plotno: c, tw, w: c.width, h: c.height, blobUrl: URL.createObjectURL(blob), dataUrl};
+    jednostki.set(k, j);
+    while (jednostki.size > 3) { const [k0, j0] = jednostki.entries().next().value; jednostki.delete(k0); URL.revokeObjectURL(j0.blobUrl); j0.plotno.width = j0.plotno.height = 0; }
+    return j;
+  }
+  // raster wzoru do płótna; gestosc: pikseli płótna na jednostkę widoku (PNG: k sceny, karta: skala widoku × piksele na punkt)
+  async function rasterWzoru(w, gestosc) {
+    if (!w) return null;
+    const cmJ = w.cm / R.CM_NA_PX;
+    if (w.wzor) {
+      const px = Math.max(8, Math.min(1024, Math.round(cmJ * gestosc)));
+      const c = await WR.kafel(w.wzor, px); if (!c) return null;
+      return {plotno: c, u: cmJ / px, obr: w.obr, zwolnij: true};
+    }
+    const j = await jednostkaKafla(w); if (!j) return null;
+    return {plotno: j.plotno, u: cmJ / j.tw, obr: w.obr, zwolnij: false};
+  }
+  // <pattern> do SVG: wektorowy raport biblioteki albo obraz własnego kafelka (do pliku jako data:, na podglądzie blob:)
+  const ID_WZORU = 'wzor-tkaniny';
+  const transformWzoru = (w, szer) => 'translate(' + R.OS + ' 0) rotate(' + w.obr + ') scale(' + (+(w.cm / R.CM_NA_PX / szer).toFixed(6)) + ')';
+  function defsWzoru(w, doPliku) {
+    if (!w || !WR) return null;
+    if (w.wzor) return {id: ID_WZORU, defs: WR.wzorzecSvg(w.wzor, ID_WZORU, transformWzoru(w, WR.T)), szer: WR.T};
+    const j = jednostki.get(kluczJednostki(w)); if (!j) return null;
+    const h = doPliku ? j.dataUrl : j.blobUrl;
+    return {id: ID_WZORU, szer: j.tw, defs: '<pattern id="' + ID_WZORU + '" patternUnits="userSpaceOnUse" width="' + j.w + '" height="' + j.h + '" patternTransform="' + transformWzoru(w, j.tw) +
+      '"><image width="' + j.w + '" height="' + j.h + '" preserveAspectRatio="none" href="' + h + '" xlink:href="' + h + '"/></pattern>'};
+  }
+  const nazwaWzoru = (w) => !w ? 'bez wzoru' : w.wzor ? WR.nazwa(w.wzor) : 'własny kafelek';
+  const liczbaPl = (v) => String(v).replace('.', ',');
 
   function toast(t, blad) {
     const el = $('toast'); el.textContent = t; el.classList.add('on');
@@ -315,13 +463,99 @@
   function ustawienia() { return {widok: st.widok, warstwy: st.warstwy}; }
   function rysuj() {
     scena = R.scena(st.o, ustawienia());
-    $('kartka').innerHTML = R.svg(scena);
+    $('kartka').innerHTML = R.svg(scena, {wzor: defsWzoru(st.wzor, false)});
   }
   function zmiana(bezKontrolek) {
     st.o = R.popraw(st.o);
     if (!bezKontrolek) odswiezKontrolki(); else { odswiezKontrolki(); }
     rysuj(); zapisz(); planuj();
   }
+
+  /* ---------- wzór tkaniny: wybór i ustawienia w panelu ---------- */
+  // Źródła z Wzorów (tylko odczyt): bieżący wzór (wzory-v2), własny kafelek (nzp.wzKafel), ulubione; miniatury to prawdziwe raporty.
+  function przyciskWzoru(kont, opis, podpis, tlo, wybrany, fn) {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', opis); b.title = opis;
+    b.setAttribute('aria-pressed', String(!!wybrany));
+    const i = document.createElement('i');
+    if (tlo) { i.style.backgroundImage = tlo.img; i.style.backgroundSize = tlo.size; }
+    b.append(i); if (podpis) b.append(podpis);
+    b.addEventListener('click', fn); kont.append(b);
+    return b;
+  }
+  function tloKafla(w) {
+    const j = w && w.kafel ? jednostki.get(kluczJednostki(w)) : null;
+    return j ? {img: 'url("' + j.blobUrl + '")', size: j.w > j.h ? '100% 50%' : '50% 50%'} : null;
+  }
+  function rysujWzory() {
+    if (!WR) return;
+    const z = WR.zrodla(), w = st.wzor, kl = w && w.wzor ? WR.klucz(w.wzor) : null;
+    const box = $('wzoryWybor'), ul = $('wzoryUlub');
+    box.textContent = ''; ul.textContent = '';
+    przyciskWzoru(box, 'Bez wzoru', 'Bez wzoru', null, !w, () => ustawWzor(null));
+    // wzór z rysunku, którego nie ma już we Wzorach (inny bieżący, usunięty z ulubionych, starszy kafelek)
+    if (w && w.wzor && ![z.biezacy].concat(z.ulubione).some((u) => WR.klucz(u) === kl)) przyciskWzoru(box, 'Na rysunku: ' + WR.nazwa(w.wzor), 'Na rysunku', WR.tlo(w.wzor, 72), true, () => {});
+    if (w && w.kafel && !(z.wlasny && z.wlasny.klucz === w.kafel.id)) przyciskWzoru(box, 'Na rysunku: własny kafelek ' + w.kafel.nazwa, 'Na rysunku', tloKafla(w), true, () => {});
+    przyciskWzoru(box, 'Bieżący wzór we Wzorach: ' + WR.nazwa(z.biezacy), 'Bieżący', WR.tlo(z.biezacy, 72), kl === WR.klucz(z.biezacy), () => ustawWzor({wzor: z.biezacy}));
+    if (z.wlasny) przyciskWzoru(box, 'Własny kafelek: ' + z.wlasny.nazwa, 'Własny', {img: 'url("' + z.wlasny.du + '")', size: '50% 50%'}, !!(w && w.kafel && w.kafel.id === z.wlasny.klucz), wezWlasny);
+    z.ulubione.forEach((u) => przyciskWzoru(ul, 'Ulubiony: ' + WR.nazwa(u), '', WR.tlo(u, 72), kl === WR.klucz(u), () => ustawWzor({wzor: u})));
+    if (!z.ulubione.length) { const p = document.createElement('p'); p.className = 'male'; p.style.margin = '0'; p.textContent = 'Dotknij serca przy wzorze we Wzorach, a wzór pojawi się tutaj.'; ul.append(p); }
+    ul.style.gridTemplateColumns = z.ulubione.length ? '' : '1fr';
+  }
+  function odswiezWzor() {
+    const w = st.wzor;
+    $('ile-wzor').textContent = nazwaWzoru(w);
+    $('wzorUst').hidden = !w;
+    $('wzorOpis').textContent = w ? 'Raport to jeden kafel wzoru na ubraniu w skali rysunku. Wzór jest na podglądzie, w PNG, SVG i na karcie.'
+      : 'Wzór wypełni ubranie, kieszenie, patki i pasek na podglądzie, w PNG, SVG i na karcie technicznej.';
+    if (w) {
+      $('wzorCm').value = w.cm; $('wzorCmWyj').textContent = liczbaPl(w.cm) + ' cm';
+      $('wzorObr').value = w.obr; $('wzorObrWyj').textContent = w.obr + '°';
+      ['wzorCm', 'wzorObr'].forEach((id) => { const r = $(id); r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); });
+      $('wzorWroc').hidden = !w.wzor;
+      if (w.wzor) $('wzorWroc').href = WR.adres(w.wzor);
+    }
+    rysujWzory();
+  }
+  // każda zmiana wzoru: panel, podgląd, zapis i pliki zawczasu; własny kafelek najpierw wczytuje się z bazy
+  function zmianaWzoru() {
+    odswiezWzor(); rysuj(); zapisz(); planuj();
+    if (st.wzor && st.wzor.kafel) {
+      const w = st.wzor;
+      jednostkaKafla(w).then((j) => {
+        if (st.wzor !== w) return;
+        if (j) { rysuj(); rysujWzory(); planuj(); }
+        else { st.wzor = null; zmianaWzoru(); toast('Nie ma już tego kafelka na iPadzie. Wybierz wzór jeszcze raz.', true); }
+      }).catch(() => {});
+    }
+  }
+  function ustawWzor(nowe) {
+    const stary = st.wzor;
+    st.wzor = nowe ? poprawWypelnienie(Object.assign({cm: stary ? stary.cm : WR.CM, obr: stary ? stary.obr : 0}, nowe)) : null;
+    zmianaWzoru(); sprzatnijKafle();
+  }
+  function wezWlasny() {
+    kafelZWzorow().then((w) => {
+      if (!w) { toast('Najpierw wybierz własny kafelek we Wzorach.', true); return; }
+      ustawWzor(w);
+    }).catch(() => toast('Nie udało się zapisać kafelka. Zwolnij miejsce na iPadzie i spróbuj jeszcze raz.', true));
+  }
+  // suwaki: w trakcie przesuwania zmienia się tylko transformacja wzoru na podglądzie, rysunek liczy się po puszczeniu
+  function suwakWzoru(id, pole, wyj, format) {
+    $(id).addEventListener('input', () => {
+      if (!st.wzor) return;
+      st.wzor[pole] = +$(id).value; $(wyj).textContent = format(st.wzor[pole]);
+      const r = $(id); r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+      const d = defsWzoru(st.wzor, false), p = document.querySelector('#kartka pattern#' + ID_WZORU);
+      if (p && d) p.setAttribute('patternTransform', transformWzoru(st.wzor, d.szer));
+    });
+    $(id).addEventListener('change', () => { if (st.wzor) { rysuj(); zapisz(); planuj(); } });
+  }
+  suwakWzoru('wzorCm', 'cm', 'wzorCmWyj', (v) => liczbaPl(v) + ' cm');
+  suwakWzoru('wzorObr', 'obr', 'wzorObrWyj', (v) => v + '°');
+  // we Wzorach mogło się coś zmienić (inna karta, powrót gestem): miniatury od nowa
+  addEventListener('storage', (e) => { if (!e.key || /^(wzory-v2|nzp\.wz)/.test(e.key)) rysujWzory(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) rysujWzory(); });
+  $('b-wzor').addEventListener('toggle', () => { if ($('b-wzor').open) rysujWzory(); });
 
   /* ---------- pliki ---------- */
   function slug(t) {
@@ -331,7 +565,11 @@
   // dla Teczki: adres, który otwiera ten sam rysunek (#o=opcje&w=widok)
   function teczkaMeta() {
     const h = new URLSearchParams({o: JSON.stringify(st.o), w: st.widok});
-    return {wznow: location.origin + location.pathname + '#' + h.toString(), opis: R.opis(st.o)};
+    if (st.wzor) {
+      if (st.wzor.wzor) new URLSearchParams(WR.parametryAdresu(st.wzor.wzor)).forEach((v, k) => h.set(k, v)); else h.set('kf', JSON.stringify(st.wzor.kafel));
+      h.set('cm', String(st.wzor.cm)); h.set('obr', String(st.wzor.obr));
+    }
+    return {wznow: location.origin + location.pathname + '#' + h.toString(), opis: R.opis(st.o) + (st.wzor ? ', wzór ' + nazwaWzoru(st.wzor) : '')};
   }
   function nazwaPliku(ext, przed) {
     const n = st.karta.model.trim() || ({top: 'top', koszula: 'koszula', sukienka: 'sukienka', spodnica: 'spodnica', spodnie: 'spodnie', zakiet: 'zakiet'})[st.o.baza];
@@ -342,11 +580,15 @@
   }
   async function zrobPng() {
     if (document.fonts && document.fonts.load) { try { await document.fonts.load('46px Jost'); } catch (e) {} }
+    const w = st.wzor ? JSON.parse(JSON.stringify(st.wzor)) : null, sc = R.scena(st.o, ustawienia());
+    const wz = await rasterWzoru(w, sc.k);   // raport w pikselach pliku (300 dpi)
     const cv = document.createElement('canvas'); cv.width = 2480; cv.height = 3508;
-    R.rysujNaPlotnie(cv.getContext('2d'), R.scena(st.o, ustawienia()));
+    R.rysujNaPlotnie(cv.getContext('2d'), sc, {wzor: wz});
+    if (wz && wz.zwolnij) wz.plotno.width = wz.plotno.height = 0;
     return PngDpi.pngZDpi(await plotnoNaBlob(cv), 300);
   }
-  function zrobSvg() { return new Blob([R.svg(R.scena(st.o, ustawienia()))], {type: 'image/svg+xml'}); }
+  // SVG: wzór jako <pattern> w <defs> (raport biblioteki wektorowo, własny kafelek jako obraz PNG w pliku)
+  function zrobSvg() { return new Blob([R.svg(R.scena(st.o, ustawienia()), {wzor: defsWzoru(st.wzor, true)})], {type: 'image/svg+xml'}); }
 
   /* ---------- karta techniczna ---------- */
   const PT_W = 595.28, PT_H = 841.89;
@@ -363,13 +605,15 @@
   // więc obie wersje mają tę samą ramkę rysunku i ten sam plan. Pisma muszą być już wczytane (fontyKarty)
   function geometriaKarty() {
     const o = JSON.parse(JSON.stringify(st.o)), k = Object.assign({}, st.karta), M = 34, SZ = PT_W - 2 * M, y = 62 + 2 * 26 + 15;
+    const wz = st.wzor ? JSON.parse(JSON.stringify(st.wzor)) : null;
+    const opisTkaniny = (k.tkanina ? ': ' + k.tkanina : '') + (wz ? (k.tkanina ? ', ' : ': ') + 'wzór ' + nazwaWzoru(wz) + ', raport ' + liczbaPl(wz.cm) + ' cm' : '');
     const sc = R.scena(o, {widok: 'oba', warstwy: WARSTWY_KARTY});
     // dół karty: tabela punktów pomiaru i materiały; ich wysokość wyznacza, ile miejsca zostaje na rysunek
     const pomy = sc.pomiary, rhR = 15, tw = Math.round(SZ * 0.66), mx = M + tw + 16, mw = SZ - tw - 16;
-    const mat = R.materialy(o).map((m) => zawin(miarka, m.n + (m.i ? ', ' + m.i : '') + (m.n === 'Tkanina zasadnicza' && k.tkanina ? ': ' + k.tkanina : ''), 8, mw - 10));
+    const mat = R.materialy(o).map((m) => zawin(miarka, m.n + (m.i ? ', ' + m.i : '') + (m.n === 'Tkanina zasadnicza' ? opisTkaniny : ''), 8, mw - 10));
     const matH = mat.reduce((a, ls) => a + ls.length * 10 + 4, 4);
     const ry = y + 2 * 11 + 2, ty = Math.max(ry + 330, PT_H - 46 - Math.max((pomy.length + 1) * rhR, matH));
-    return {o, k, M, SZ, y, sc, pomy, rhR, tw, mx, mw, mat, ty, rama: {x: M, y: ry, w: SZ, h: ty - 26 - ry}};
+    return {o, k, wz, M, SZ, y, sc, pomy, rhR, tw, mx, mw, mat, ty, rama: {x: M, y: ry, w: SZ, h: ty - 26 - ry}};
   }
   // układ karty (punkty, y w dół) wspólny dla PDF i PNG; b = rysownik, g = geometriaKarty(), plan = planRysunku(…)
   function ukladKarty(b, g, plan) {
@@ -692,6 +936,27 @@
     const font = (baza) => doc.context.register(doc.context.obj({Type: 'Font', Subtype: 'Type1', BaseFont: baza,
       Encoding: doc.context.obj({Type: 'Encoding', BaseEncoding: 'WinAnsiEncoding', Differences: ROZNICE})}));
     const kZ = page.node.newFontDictionary('Helv', font('Helvetica')), kG = page.node.newFontDictionary('HelvB', font('Helvetica-Bold'));
+    // wzór tkaniny: raport jako obraz PNG we wzorcu kafelkowym PDF (PatternType 1), jeden wzorzec na widok (macierz wzorca liczy się
+    // w układzie strony: oś widoku, skala widoku, obrót); części z tkaniny wypełnia operator scn z tym wzorcem
+    let wzoryPdf = null;
+    if (g.wz && plan.widoki.length) {
+      const wzR = await rasterWzoru(g.wz, plan.widoki[0].s * 300 / 72);
+      if (wzR) {
+        const png = await new Promise((r) => wzR.plotno.toBlob(r, 'image/png'));
+        if (png) {
+          const obraz = await doc.embedPng(new Uint8Array(await png.arrayBuffer()));
+          const W0 = wzR.plotno.width, H0 = wzR.plotno.height, rad = (wzR.obr || 0) * Math.PI / 180, cs = Math.cos(rad), sn = Math.sin(rad);
+          const slownik = doc.context.obj({}); page.node.Resources().set(L.PDFName.of('Pattern'), slownik);
+          wzoryPdf = plan.widoki.map((w, i) => {
+            const m = w.s * wzR.u, nazwa = 'Wz' + i;
+            slownik.set(L.PDFName.of(nazwa), doc.context.register(doc.context.stream('q ' + W0 + ' 0 0 ' + H0 + ' 0 0 cm /Im0 Do Q', {Type: 'Pattern', PatternType: 1, PaintType: 1, TilingType: 1,
+              BBox: [0, 0, W0, H0], XStep: W0, YStep: H0, Resources: {XObject: {Im0: obraz.ref}}, Matrix: [m * cs, -m * sn, m * sn, m * cs, w.x0 + w.s * R.OS, PT_H - w.y0]})));
+            return nazwa;
+          });
+        }
+        if (wzR.zwolnij) wzR.plotno.width = wzR.plotno.height = 0;
+      }
+    }
     const ascii = (t) => t.replace(/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/g, (z) => PL_BAZA[z]).replace(/[^\x20-\x7E\xA0-\xFF€‚„…‘’“”•–—™]/g, '?');
     const Y = (y) => PT_H - y;
     page.pushOperators(L.setLineJoin(L.LineJoinStyle.Round));
@@ -715,11 +980,19 @@
       wielokat(pk, kol) { page.drawSvgPath('M ' + pk.map((q) => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join(' L ') + ' Z', {x: 0, y: PT_H, color: L.rgb(...kol)}); },
       rysunek(widoki) {
         const S = R.STYL;
-        widoki.forEach((w) => {
+        widoki.forEach((w, i) => {
           ['kontur', 'szwy', 'stebnowka', 'detale'].forEach((gr) => w.v.el.forEach((e) => {
             if (e.g !== gr) return;
             const st2 = S[e.s], opc = {x: w.x0, y: Y(w.y0), scale: w.s};
-            if (st2.f) opc.color = st2.f === '#000' ? L.rgb(0, 0, 0) : L.rgb(1, 1, 1);
+            const wz = wzoryPdf && e.tk && st2.f ? wzoryPdf[i] : null;
+            if (wz) {
+              // ta sama ścieżka co niżej, wypełniona wzorcem zamiast bieli
+              const ops = L.drawSvgPath(e.d, {x: w.x0, y: Y(w.y0), scale: w.s, color: L.rgb(1, 1, 1)}), j = ops.findIndex((op) => op.name === 'rg');
+              if (j >= 0) {
+                ops.splice(j, 1, L.PDFOperator.of(L.PDFOperatorNames.NonStrokingColorspace, [L.PDFName.of('Pattern')]), L.PDFOperator.of(L.PDFOperatorNames.NonStrokingColorN, [L.PDFName.of(wz)]));
+                page.pushOperators(...ops);
+              }
+            } else if (st2.f) opc.color = st2.f === '#000' ? L.rgb(0, 0, 0) : L.rgb(1, 1, 1);
             if (st2.s) {
               // grubość i kreski w jednostkach ścieżki, pdf-lib mnoży je przez skalę
               opc.borderColor = L.rgb(0, 0, 0); opc.borderWidth = st2.w * KRESKA / w.s;
@@ -738,6 +1011,7 @@
     await fontyKarty();
     const g = geometriaKarty(), plan = await planRysunku(miarka, g.sc, g.rama);
     const SK = 2480 / PT_W, cv = document.createElement('canvas'); cv.width = 2480; cv.height = 3508;
+    const wzR = g.wz && plan.widoki.length ? await rasterWzoru(g.wz, plan.widoki[0].s * SK) : null;
     const ctx = cv.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
     const rgb = (k) => 'rgb(' + k.map((v) => Math.round(v * 255)).join(',') + ')';
@@ -763,10 +1037,11 @@
       rysunek(widoki) {
         // widoki w pikselach karty, rysowane tym samym kodem co PNG rysunku, ze stałą grubością linii
         R.rysujNaPlotnie(ctx, {warstwy: WARSTWY_KARTY, widoki: widoki.map((w) => Object.assign({}, w.v, {tx: w.x0 * SK, ty: w.y0 * SK, k: w.s * SK}))},
-          {kreska: KRESKA * SK, przerwa: PRZERWA * SK});
+          {kreska: KRESKA * SK, przerwa: PRZERWA * SK, wzor: wzR});
       }
     };
     ukladKarty(b, g, plan);
+    if (wzR && wzR.zwolnij) wzR.plotno.width = wzR.plotno.height = 0;
     return PngDpi.pngZDpi(await plotnoNaBlob(cv), 300);
   }
 
@@ -775,7 +1050,7 @@
   // albo od razu, gdy otworzysz menu „Więcej formatów”; plan rysunku karty liczy się kawałkami, więc dotyk nie przepada
   const gotowe = {}, wToku = {};
   let planT = 0, kartaT = 0;
-  function klucz() { return JSON.stringify([st.o, st.widok, st.warstwy, st.karta, Kolor.nazwa()]); } // karta ma litery w kolorze akcentu
+  function klucz() { return JSON.stringify([st.o, st.widok, st.warstwy, st.karta, Kolor.nazwa(), st.wzor]); } // karta ma litery w kolorze akcentu
   function planuj() {
     clearTimeout(planT); clearTimeout(kartaT);
     planT = setTimeout(() => pngZ().catch(() => {}), 450);
@@ -836,7 +1111,10 @@
   { const b = zGotowych('png'); if (b) uchwytRysunku.ustaw(b); }
   wysylka('png', 'png', pngZ, () => nazwaPliku('png'), 'PNG', 'Wyślij gotowy PNG', 'Przygotowuję PNG…');
   const svgBtn = $('svg');
-  svgBtn.addEventListener('click', () => zajety(svgBtn, wyslijTeraz(zrobSvg(), nazwaPliku('svg'), 'SVG')));
+  svgBtn.addEventListener('click', () => {
+    if (st.wzor && st.wzor.kafel && !defsWzoru(st.wzor, true)) { toast('Kafelek jeszcze się wczytuje. Dotknij jeszcze raz za chwilę.'); return; }
+    zajety(svgBtn, wyslijTeraz(zrobSvg(), nazwaPliku('svg'), 'SVG'));
+  });
   wysylka('karta', 'pdf', pdfZ, () => nazwaPliku('pdf', 'karta-techniczna'), 'kartę techniczną PDF', 'Wyślij gotową kartę techniczną PDF', 'Przygotowuję kartę…');
   wysylka('karta-png', 'kartaPng', kartaPngZ, () => nazwaPliku('png', 'karta-techniczna'), 'kartę PNG', 'Wyślij gotową kartę PNG', 'Przygotowuję kartę PNG…');
   // menu otwarte, a karty PDF jeszcze nie ma: robi się od razu, a przycisk do tego czasu mówi „Przygotowuję kartę…”
@@ -865,12 +1143,12 @@
     $('ile-zapisane').textContent = st.projekty.length ? String(st.projekty.length) : '';
     st.projekty.forEach((p) => {
       const li = document.createElement('li');
-      li.innerHTML = '<span>' + esc(p.nazwa) + '<small>' + esc(R.opis(p.opcje)) + '</small></span>';
+      li.innerHTML = '<span>' + esc(p.nazwa) + '<small>' + esc(R.opis(p.opcje) + (p.wypelnienie ? ', wzór ' + nazwaWzoru(poprawWypelnienie(p.wypelnienie)) : '')) + '</small></span>';
       const w = document.createElement('button'); w.type = 'button'; w.className = 'btn cichy mala'; w.textContent = 'Wczytaj';
-      w.addEventListener('click', () => { st.o = R.popraw(p.opcje); if (p.karta) Object.assign(st.karta, p.karta); ['model', 'kolekcja', 'rozmiar', 'tkanina', 'autor'].forEach((k) => { $('k-' + k).value = st.karta[k] || ''; }); zmiana(); toast('Wczytano rysunek „' + p.nazwa + '”'); });
+      w.addEventListener('click', () => { st.o = R.popraw(p.opcje); if (p.karta) Object.assign(st.karta, p.karta); st.wzor = poprawWypelnienie(p.wypelnienie); odswiezWzor(); ['model', 'kolekcja', 'rozmiar', 'tkanina', 'autor'].forEach((k) => { $('k-' + k).value = st.karta[k] || ''; }); zmiana(); toast('Wczytano rysunek „' + p.nazwa + '”'); });
       const u = document.createElement('button'); u.type = 'button'; u.className = 'btn cichy mala'; u.textContent = 'Usuń';
       u.setAttribute('aria-label', 'Usuń rysunek ' + p.nazwa);
-      u.addEventListener('click', () => { st.projekty = st.projekty.filter((x) => x !== p); zapisz(); rysujProjekty(); toast('Usunięto rysunek „' + p.nazwa + '”'); });
+      u.addEventListener('click', () => { st.projekty = st.projekty.filter((x) => x !== p); zapisz(); rysujProjekty(); sprzatnijKafle(); toast('Usunięto rysunek „' + p.nazwa + '”'); });
       li.append(w, u); ul.appendChild(li);
     });
   }
@@ -878,7 +1156,7 @@
     e.preventDefault();
     const n = $('nazwa-projektu').value.trim() || st.karta.model.trim() || R.opis(st.o).split(',')[0];
     const ist = st.projekty.find((p) => p.nazwa === n);
-    const wpis = {nazwa: n, data: Date.now(), opcje: JSON.parse(JSON.stringify(st.o)), karta: Object.assign({}, st.karta)};
+    const wpis = {nazwa: n, data: Date.now(), opcje: JSON.parse(JSON.stringify(st.o)), karta: Object.assign({}, st.karta), wypelnienie: st.wzor ? JSON.parse(JSON.stringify(st.wzor)) : null};
     if (ist) Object.assign(ist, wpis); else st.projekty.unshift(wpis);
     st.projekty = st.projekty.slice(0, 40);
     zapisz(); rysujProjekty(); $('nazwa-projektu').value = '';
@@ -886,10 +1164,21 @@
   });
 
   // dla testów i dla innych stron
-  window.KreatorRysunku = {stan: st, zmiana, zrobPng, zrobPdf, zrobKartePng, zrobSvg};
+  window.KreatorRysunku = {stan: st, zmiana, zrobPng, zrobPdf, zrobKartePng, zrobSvg, ustawWzor, defsWzoru: () => defsWzoru(st.wzor, true)};
 
-  odswiezKontrolki(); rysuj(); rysujProjekty(); planuj();
+  odswiezKontrolki(); odswiezWzor(); rysuj(); rysujProjekty(); planuj();
+  if (st.wzor && st.wzor.kafel) zmianaWzoru();
   if (zHasha) { zapisz(); toast('Otworzono rysunek z Teczki'); }
+  // z Wzorów („Użyj w Rysunku technicznym”): grupa Wzór tkaniny otwarta i widoczna
+  if (zWzorow) {
+    $('b-wzor').open = true;
+    const pokaz = () => { try { $('b-wzor').scrollIntoView({block: 'nearest'}); } catch (e) {} };
+    if (zWzorow === 'wlasny') kafelZWzorow().then((w) => {
+      if (!w) { toast('Najpierw wybierz własny kafelek we Wzorach.', true); return; }
+      ustawWzor(w); pokaz(); toast('Własny kafelek wypełnia rysunek');
+    }).catch(() => toast('Nie udało się zapisać kafelka. Zwolnij miejsce na iPadzie i spróbuj jeszcze raz.', true));
+    else if (st.wzor) { zapisz(); pokaz(); toast('Wzór „' + nazwaWzoru(st.wzor) + '” wypełnia rysunek'); }
+  }
 })();
 </script>
 <script src="arkusz.js"></script>

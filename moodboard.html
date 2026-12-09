@@ -50,6 +50,12 @@ header.pasek details.tablice{position:static;flex:none}
   background:var(--biel);color:var(--atrament);font:600 var(--t-xs)/1.2 var(--bezszeryf);cursor:pointer}
 .tkanina-btn:active{background:var(--tiul)}
 .tkanina-btn i{display:block;width:56px;height:56px;background-size:cover;background-color:#fff}
+/* pas „Wzór”: miniatury prawdziwych raportów z Wzorów (2 × 2 powtórzenia), nazwa pod spodem */
+.wzor-btn i{background-size:50% 50%;background-repeat:repeat;border:1px solid var(--nitka)}
+.wzor-btn span{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wzory-pas-link{flex:0 0 auto;align-self:center}
+.wzor-nazwa{margin:0 0 var(--o-2);font:700 var(--t-m)/1.25 var(--bezszeryf)}
+#elWzor .przyciski{margin-top:var(--o-3)}
 /* ramka = krawędź tablicy: tyle, ile płótno */
 .tablica-ramka{position:relative;flex:none;align-self:center;line-height:0}
 .tablica-ramka.nad{outline:2px solid var(--fuksja);outline-offset:2px}
@@ -173,6 +179,7 @@ header.pasek details.tablice{position:static;flex:none}
         <button class="btn alt mala" id="dodajTekst" type="button" aria-label="Dodaj tekst">Tekst</button>
         <label class="btn alt mala plik-btn">Kolor<input id="nowyKolor" type="color" value="#E8B4BC" aria-label="Dodaj kolor"></label>
         <button class="btn alt mala" id="dodajTkanine" type="button" aria-label="Dodaj tkaninę" aria-expanded="false" aria-controls="tkaninyPas">Tkanina</button>
+        <button class="btn alt mala" id="dodajWzor" type="button" aria-label="Dodaj wzór z Wzorów" aria-expanded="false" aria-controls="wzoryPas">Wzór</button>
         <button class="btn alt mala" id="dodajSzpilke" type="button" aria-label="Dodaj szpilkę">Szpilka</button>
         <details class="menu trendy" id="trendyMenu">
           <summary class="btn alt mala">Trendy</summary>
@@ -196,6 +203,7 @@ header.pasek details.tablice{position:static;flex:none}
         </span>
       </div>
       <div class="tkaniny-pas ukryj" id="tkaninyPas" aria-label="Próbki tkanin"></div>
+      <div class="tkaniny-pas ukryj" id="wzoryPas" aria-label="Wzory z Wzorów"></div>
       <div class="tablica-ramka podglad" id="scena">
         <canvas id="plotno" aria-label="Tablica moodboardu" role="img"></canvas>
         <div class="pusto" id="pusto"><strong>Tu powstanie moodboard</strong>Dodaj zdjęcie, tekst, kolor albo tkaninę. Zdjęcie możesz też wkleić albo przeciągnąć na tablicę.</div>
@@ -256,6 +264,18 @@ header.pasek details.tablice{position:static;flex:none}
                 <p class="male" id="zrodloOpis"></p>
                 <a class="btn alt mala" id="zrodloLink" href="inspiracje.html">Otwórz w Inspiracjach</a>
               </div>
+            </div>
+            <div id="elWzor" class="ukryj">
+              <p class="wzor-nazwa" id="wzorNazwa"></p>
+              <div class="kolory-wybor" id="wzorKolory" role="group" aria-label="Kolory wzoru"></div>
+              <p class="male" id="wzorOpis" style="margin:var(--o-2) 0 var(--o-3)"></p>
+              <label class="suwak" for="wzorGest"><span>Raportów w szerokości <output id="wzorGestWyj">2</output></span></label>
+              <div class="suwak-krok">
+                <button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Mniej raportów"></button>
+                <input type="range" id="wzorGest" min="1" max="12" step="0.5" value="2" aria-label="Raportów w szerokości">
+                <button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Więcej raportów"></button>
+              </div>
+              <div class="przyciski"><a class="btn alt mala" id="wzorLink" href="generator-wzorow.html">Otwórz we Wzorach</a></div>
             </div>
             <div id="elSzpilka" class="ukryj">
               <div class="kolory-wybor" id="kolorSzpilki" role="group" aria-label="Kolor łebka"></div>
@@ -339,11 +359,13 @@ header.pasek details.tablice{position:static;flex:none}
 <script src="przenies.js"></script>
 <script src="wklej.js"></script>
 <script src="swatches.js"></script>
+<script src="wzory-rysuj.js"></script>
 <script>
 'use strict';
 (function () {
   const $ = id => document.getElementById(id);
   const K = window.KoloryNazwy || null;
+  const WR = window.WzoryRysuj || null;
   const CT = (window.ColorThief && typeof window.ColorThief.getPaletteSync === 'function') ? window.ColorThief : null;
 
   /* ---------- stałe ---------- */
@@ -505,7 +527,7 @@ header.pasek details.tablice{position:static;flex:none}
   function rozmiarWStrefie(s, typ, w0, h0) {
     const r = tresc(s), g = s.odstep || 10;
     if (typ === 'kolor') { const w = Math.min(150, (r.w - 2 * g) / 3); return [w, w * 1.3]; }
-    if (typ === 'tkanina') { const w = Math.min(200, (r.w - 3 * g) / 4); return [w, w * 1.15]; }
+    if (typ === 'tkanina' || typ === 'wzor') { const w = Math.min(200, (r.w - 3 * g) / 4); return [w, w * (typ === 'wzor' ? 1.18 : 1.15)]; }
     const duze = s.id === 'obrazy' && !elementyStrefy(s).length;  // pierwsze zdjęcie w pustych „Zdjęciach i zrzutach” jest większe
     const ow = duze ? r.w * 0.66 : (r.w - g * (s.kol - 1)) / s.kol, oh = duze ? r.h * 0.6 : (r.h - g * (s.rz - 1)) / s.rz;
     const k = Math.min(ow / w0, oh / h0); return [w0 * k, h0 * k];
@@ -658,6 +680,22 @@ header.pasek details.tablice{position:static;flex:none}
         ctx.fillStyle = '#141414'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         tekstWPasie(ctx, e.podpis, 0, -h / 2 + zh + h * 0.09, w * 0.86, r => `600 ${r}px ${SOFIA}`, w * 0.085);
       }
+    } else if (e.typ === 'wzor') {
+      // karta jak próbka koloru: raport powielony w prostokącie, pod nim nazwa wzoru i jego kolory
+      const p = w * 0.06, lab = h * 0.2, pw = w - 2 * p, ph = h - p - lab, x0 = -w / 2 + p, y0 = -h / 2 + p;
+      cien(ctx, k, 10, 3, 0.18); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-w / 2, -h / 2, w, h); bezCienia(ctx);
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, pw, ph); ctx.clip();
+      const kol = koloryWzoru(e);
+      ctx.fillStyle = kol[0] || '#EDE6EA'; ctx.fillRect(x0, y0, pw, ph);
+      if (zrodlo && zrodlo.tPx) {
+        const sk = pw / (e.gest || 2) / zrodlo.tPx, pat = ctx.createPattern(zrodlo, 'repeat');
+        if (pat) { ctx.translate(x0, y0); ctx.scale(sk, sk); ctx.fillStyle = pat; ctx.fillRect(0, 0, pw / sk, ph / sk); }
+      }
+      ctx.restore();
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = '#141414';
+      tekstWPasie(ctx, e.nazwa || 'Wzór', x0, y0 + ph + lab * 0.4, pw, r => `600 ${r}px ${SOFIA}`, w * 0.075);
+      const kw = Math.min(lab * 0.3, w * 0.075), ky = y0 + ph + lab * 0.53;
+      kol.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x0 + i * kw * 1.3, ky, kw, kw); ctx.strokeStyle = '#D9D4D6'; ctx.lineWidth = Math.max(0.5, w * 0.003); ctx.strokeRect(x0 + i * kw * 1.3, ky, kw, kw); });
     } else if (e.typ === 'szpilka') {
       const r = w / 2;
       cien(ctx, k, 4, 2, 0.3);
@@ -669,17 +707,83 @@ header.pasek details.tablice{position:static;flex:none}
     }
     ctx.restore();
   }
-  function zrodloPodgladu(e) {
+  // k: pikseli płótna na jednostkę tablicy (raport wzoru rysuje się z rastra w tej gęstości)
+  function zrodloPodgladu(e, k) {
     if (e.typ === 'obraz') { const o = obrazy.get(e.img); return o ? o.src : null; }
     if (e.typ === 'tkanina') return tekstury.get(e.tekstura) || null;
+    if (e.typ === 'wzor') return rasterWzoru(e, k || 1, false);
     return null;
+  }
+  // obraz, tekstura albo obraz własnego kafelka potrzebny elementowi (przed pierwszym rysowaniem)
+  function wczytajZrodlo(e) {
+    if (e.typ === 'obraz') return wczytajObraz(e.img);
+    if (e.typ === 'tkanina') return wczytajTeksture(e.tekstura);
+    if (e.typ === 'wzor' && e.kafel) return wczytajObraz(e.kafel.img);
+    return null;
+  }
+
+  /* ---------- wzór z Wzorów (element „wzor”) ---------- */
+  // Wzór biblioteki: {wzor:{k, kol, par}} (parametry, jak ulubione we Wzorach), własny kafelek: {kafel:{img, nazwa, mode, mirror, bg, klucz}}
+  // z obrazem w magazynie obrazy. gest: raportów na szerokość prostokąta (wzór rośnie razem z elementem).
+  const koloryWzoru = e => e.wzor ? e.wzor.kol : e.kafel ? [e.kafel.bg] : [];
+  const kluczWzoru = e => e.wzor ? WR.klucz(e.wzor) : 'kafel|' + e.kafel.img + '|' + e.kafel.mode + '|' + e.kafel.mirror + '|' + e.kafel.bg;
+  const rastry = new Map();   // klucz|piksele → płótno raportu z polem tPx (piksele na bok raportu albo szerokość kafelka)
+  const wToku = new Map();    // klucz|piksele → obietnica rastra w drodze (jedna na raster, także przy wielu klatkach)
+  // Raster raportu w gęstości k. Gdy go nie ma, liczy się w tle (podgląd dostaje najbliższy gotowy i odświeża się po chwili);
+  // czekaj = true: obietnica rastra w tej gęstości (PNG tablicy).
+  function rasterWzoru(e, k, czekaj) {
+    if (!WR) return czekaj ? Promise.resolve(null) : null;
+    const kl = kluczWzoru(e), szer = e.w * 0.88 / (e.gest || 2) * k;
+    const px = e.wzor ? Math.min(2048, Math.pow(2, Math.ceil(Math.log2(Math.max(16, szer))))) : 0, id = kl + '|' + px;
+    const gotowy = rastry.get(id);
+    if (gotowy) return czekaj ? Promise.resolve(gotowy) : gotowy;
+    let p = wToku.get(id);
+    if (!p) p = (async () => {
+      let c = null;
+      if (e.wzor) { c = await WR.kafel(e.wzor, px); if (c) c.tPx = px; }
+      else {
+        const o = await wczytajObraz(e.kafel.img); if (!o) return null;
+        const u = WR.jednostka(o.src, { mode: e.kafel.mode, mirror: e.kafel.mirror, angle: 0 }, 1024);
+        c = document.createElement('canvas'); c.width = u.width; c.height = u.height;
+        const x = c.getContext('2d'); x.fillStyle = e.kafel.bg; x.fillRect(0, 0, c.width, c.height); x.drawImage(u, 0, 0); c.tPx = u.tw; u.width = u.height = 0;
+      }
+      if (c) { rastry.set(id, c); while (rastry.size > 24) { const [k0, c0] = rastry.entries().next().value; rastry.delete(k0); c0.width = c0.height = 0; } }
+      return c;
+    })();
+    if (!wToku.has(id)) { wToku.set(id, p); p.then(c => { wToku.delete(id); if (c) rysuj(); }, () => wToku.delete(id)); }
+    if (czekaj) return p;
+    // na razie najbliższy gotowy raster tego samego wzoru
+    for (const [kk, c] of rastry) if (kk.startsWith(kl + '|')) return c;
+    return null;
+  }
+  // element z wzoru z Wzorów; własny kafelek kopiuje obraz do magazynu obrazy (tablica nie zmieni się, gdy we Wzorach będzie inny)
+  async function elementWzoru(z) {
+    const e = { id: noweId(), typ: 'wzor', x: 0, y: 0, w: 220, h: 260, rot: 0, gest: 2 };
+    if (z.wzor) { e.wzor = WR.poprawny(z.wzor); e.nazwa = WR.nazwa(e.wzor); return e; }
+    const wl = z.wlasny, b = WR.bajty(wl.du); if (!b) return null;
+    const img = await WR.ladujObraz(wl.du), id = noweId();
+    const rek = { id, buf: b.buf, typ: b.typ, w: img.naturalWidth, h: img.naturalHeight, kiedy: Date.now() };
+    if (db) await dbPut('obrazy', rek); else pamiecObrazow.set(id, rek);
+    e.kafel = { img: id, nazwa: wl.nazwa, mode: wl.mode, mirror: wl.mirror, bg: wl.bg, klucz: wl.klucz }; e.nazwa = 'Własny kafelek';
+    return e;
+  }
+  // element z zewnątrz (inna karta, kopia): wzór przez WzoryRysuj.poprawny, kafelek z id obrazu; inaczej null (element znika)
+  function poprawWzor(e) {
+    if (e.wzor) { const w = WR && WR.poprawny(e.wzor); if (!w) return null; e.wzor = w; delete e.kafel; e.nazwa = WR.nazwa(w); }
+    else if (e.kafel && typeof e.kafel === 'object' && typeof e.kafel.img === 'string') {
+      const k = WR ? WR.poprawnyKafel(e.kafel) : null; if (!k) return null;
+      e.kafel = { img: e.kafel.img, nazwa: k.nazwa, mode: k.mode, mirror: k.mirror, bg: k.bg, klucz: typeof e.kafel.klucz === 'string' ? e.kafel.klucz.slice(0, 40) : '' };
+      e.nazwa = 'Własny kafelek';
+    } else return null;
+    e.gest = Math.min(12, Math.max(1, +e.gest || 2));
+    return e;
   }
   // tryb 'ekran': z prowadnicami stref i podpowiedziami; bez trybu: jak w PNG (miniatura). bezTla: tylko elementy (paleta).
   function rysujWszystko(ctx, k, bezTla, tryb) {
     const { W, H } = wym();
     ctx.save(); ctx.scale(k, k);
     if (!bezTla) { ctx.fillStyle = T.tlo; ctx.fillRect(0, 0, W, H); if (T.trendy) rysujSzablon(ctx, tryb || 'plik', 1 / skala); }
-    for (const e of T.el) rysujElement(ctx, e, k, zrodloPodgladu(e));
+    for (const e of T.el) rysujElement(ctx, e, k, zrodloPodgladu(e, k));
     ctx.restore();
   }
   // Kolory szablonu zależą od tła tablicy: na jasnym nazwa sezonu atramentem, podpisy i miarka tuszem Pracowni (róż albo tiffany).
@@ -950,7 +1054,7 @@ header.pasek details.tablice{position:static;flex:none}
   function przywroc(m) {
     const d = JSON.parse(m); T.el = d.el; T.tlo = d.tlo; T.szablon = d.szablon; ostatnia = m;
     if (zazn && !el(zazn)) zazn = null;
-    Promise.all(T.el.map(e => e.typ === 'obraz' ? wczytajObraz(e.img) : e.typ === 'tkanina' ? wczytajTeksture(e.tekstura) : null)).then(rysuj);
+    Promise.all(T.el.map(wczytajZrodlo)).then(rysuj);
     ulozPlotno(); rysujPanel(); rysujWarstwy(); rysujFormat(); rysujTlo(); odswiezHistorie(); zapiszPozniej();
   }
   function cofnij() { if (!historia.length) return; przyszlosc.push(ostatnia); przywroc(historia.pop()); toast('Cofnięto'); }
@@ -994,7 +1098,10 @@ header.pasek details.tablice{position:static;flex:none}
     delete e.uloz;
     if (!(e.w > 0 && e.h > 0)) return;
     const i = T.el.indexOf(e); if (i >= 0) T.el.splice(i, 1);
-    if (T.trendy) {
+    if (e.typ === 'wzor') {
+      // wzór z Wzorów: jak próbka tkaniny (na tablicy trendów w strefie „Tkaniny i faktury”)
+      if (T.trendy) wStrefe('tkaniny', e); else { const [x, y] = miejsce(); Object.assign(e, { x, y, w: 220, h: 260 }); }
+    } else if (T.trendy) {
       const s = strefaId('obrazy'), [w, h] = rozmiarWStrefie(s, 'obraz', e.w, e.h), m = miejsceWStrefie(s, w, h);
       Object.assign(e, { x: m.x, y: m.y, w: Math.round(w * m.k), h: Math.round(h * m.k) });
     } else {
@@ -1024,10 +1131,11 @@ header.pasek details.tablice{position:static;flex:none}
       }
     }
     if (dodane.length) {
-      await Promise.all(dodane.map(e => e.typ === 'obraz' ? wczytajObraz(e.img) : e.typ === 'tkanina' ? wczytajTeksture(e.tekstura) : null));
+      await Promise.all(dodane.map(wczytajZrodlo));
       zatwierdz(); rysujPanel(); rysuj();
-      const zIns = dodane.filter(e => zInspiracji(e)).length;
-      toast(zIns === dodane.length ? (zIns === 1 ? 'Dodano obraz z Inspiracji' : 'Dodano obrazy z Inspiracji: ' + zIns) : 'Tablica zmieniła się w innej karcie');
+      const zIns = dodane.filter(e => zInspiracji(e)).length, zWz = dodane.filter(e => e.typ === 'wzor').length;
+      toast(zIns === dodane.length ? (zIns === 1 ? 'Dodano obraz z Inspiracji' : 'Dodano obrazy z Inspiracji: ' + zIns)
+        : zWz === dodane.length ? (zWz === 1 ? 'Dodano wzór z Wzorów' : 'Dodano wzory z Wzorów: ' + zWz) : 'Tablica zmieniła się w innej karcie');
     }
     if (lista || dodane.length) rysujListe();
   }
@@ -1161,7 +1269,41 @@ header.pasek details.tablice{position:static;flex:none}
   });
   let szpilkaKolor = SZPILKI[0][1];
   $('dodajSzpilke').onclick = () => { const [x, y] = miejsce(); dodaj({ id: noweId(), typ: 'szpilka', hex: SZPILKI.find(s => s[1] === szpilkaKolor)[0], x, y, w: 30, h: 30, rot: 0 }); };
-  $('dodajTkanine').onclick = () => { const p = $('tkaninyPas'); const ukr = p.classList.toggle('ukryj'); $('dodajTkanine').setAttribute('aria-expanded', String(!ukr)); ulozPlotno(); };
+  // pasy Tkanina i Wzór: otwarty jest najwyżej jeden
+  function pokazPas(id, btn) {
+    const p = $(id), ukr = p.classList.toggle('ukryj'); btn.setAttribute('aria-expanded', String(!ukr));
+    for (const [inny, b] of [['tkaninyPas', 'dodajTkanine'], ['wzoryPas', 'dodajWzor']]) if (inny !== id && !ukr) { $(inny).classList.add('ukryj'); $(b).setAttribute('aria-expanded', 'false'); }
+    if (!ukr && id === 'wzoryPas') rysujWzoryPas();
+    ulozPlotno();
+  }
+  $('dodajTkanine').onclick = () => pokazPas('tkaninyPas', $('dodajTkanine'));
+  $('dodajWzor').onclick = () => pokazPas('wzoryPas', $('dodajWzor'));
+  // Wzory z Wzorów (tylko odczyt): bieżący wzór, własny kafelek i ulubione; miniatura to prawdziwy raport
+  function rysujWzoryPas() {
+    const p = $('wzoryPas'); p.textContent = '';
+    if (!WR) return;
+    const z = WR.zrodla(), lista = [{ wzor: z.biezacy, opis: 'Bieżący' }].concat(z.wlasny ? [{ wlasny: z.wlasny, opis: 'Własny kafelek' }] : [], z.ulubione.map(u => ({ wzor: u, opis: 'Ulubiony' })));
+    for (const poz of lista) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tkanina-btn wzor-btn';
+      const i = document.createElement('i'), sp = document.createElement('span');
+      if (poz.wzor) { const t = WR.tlo(poz.wzor, 56); i.style.backgroundImage = t.img; i.style.backgroundSize = t.size; sp.textContent = WR.nazwa(poz.wzor); }
+      else { i.style.backgroundImage = 'url("' + poz.wlasny.du + '")'; i.style.backgroundColor = poz.wlasny.bg; sp.textContent = 'Własny kafelek'; }
+      const opis = poz.opis + ': ' + sp.textContent; b.title = opis; b.setAttribute('aria-label', 'Dodaj wzór. ' + opis);
+      b.append(i, sp);
+      b.onclick = async () => {
+        let e = null;
+        try { e = await elementWzoru(poz); } catch (x) { e = null; }
+        if (!e) { toast('Nie udało się dodać kafelka. Zwolnij miejsce na iPadzie i spróbuj jeszcze raz.'); return; }
+        const [x, y] = miejsce(); Object.assign(e, { x, y });
+        const s = T.trendy ? wStrefe('tkaniny', e) : null;
+        dodaj(e); toast(s ? 'Dodano wzór' + doStrefy(s) : 'Dodano wzór');
+      };
+      p.appendChild(b);
+    }
+    const a = document.createElement('a'); a.className = 'btn cichy mala wzory-pas-link'; a.href = 'generator-wzorow.html'; a.textContent = 'Otwórz Wzory';
+    p.appendChild(a);
+  }
+  addEventListener('storage', ev => { if ((!ev.key || /^(wzory-v2|nzp\.wz)/.test(ev.key)) && !$('wzoryPas').classList.contains('ukryj')) rysujWzoryPas(); });
   let nazwyTkanin = {}, kolorTkanin = {};
   function rysujTkaninyPas() {
     const p = $('tkaninyPas'); p.innerHTML = '';
@@ -1224,7 +1366,7 @@ header.pasek details.tablice{position:static;flex:none}
   document.querySelector('.panel .tabs').addEventListener('click', ev => { const b = ev.target.closest('[role=tab]'); if (b) pokazZakladke(b.id.slice(4)); });
   // zaznaczenie na tablicy przenosi z „Tablicy” do „Elementu” (lista warstw zostaje otwarta)
   function zaznacz(id) { zazn = id; if (id && zakladka === 'tablica') pokazZakladke('element'); rysujPanel(); rysujWarstwy(); rysuj(); }
-  const NAZWY_TYPOW = { obraz: 'Zdjęcie', tekst: 'Tekst', kolor: 'Próbka koloru', tkanina: 'Próbka tkaniny', szpilka: 'Szpilka' };
+  const NAZWY_TYPOW = { obraz: 'Zdjęcie', tekst: 'Tekst', kolor: 'Próbka koloru', tkanina: 'Próbka tkaniny', szpilka: 'Szpilka', wzor: 'Wzór' };
   function seg(kont, v) { kont.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
   // obraz dodany w Inspiracjach („Dodaj do tablicy”) ma zrodlo {typ:'inspiracje', id, tytul, data, tworca, muzeum, licencja, …};
   // dane mogą przyjść z kopii, więc tylko tekst i id w adresie przez encodeURIComponent
@@ -1242,12 +1384,13 @@ header.pasek details.tablice{position:static;flex:none}
     $('elPusto').classList.toggle('ukryj', !!e); $('elTresc').classList.toggle('ukryj', !e); rysujStrefyWybor();
     $('elTytul').textContent = e ? (zInspiracji(e) ? 'Obraz z Inspiracji' : NAZWY_TYPOW[e.typ]) : 'Zaznaczony element';
     rysujZrodlo(e);
-    for (const [typ, box] of [['tekst', 'elTekst'], ['kolor', 'elKolor'], ['tkanina', 'elTkanina'], ['obraz', 'elObraz'], ['szpilka', 'elSzpilka']]) $(box).classList.toggle('ukryj', !e || e.typ !== typ);
+    for (const [typ, box] of [['tekst', 'elTekst'], ['kolor', 'elKolor'], ['tkanina', 'elTkanina'], ['obraz', 'elObraz'], ['szpilka', 'elSzpilka'], ['wzor', 'elWzor']]) $(box).classList.toggle('ukryj', !e || e.typ !== typ);
     if (!e) return;
     if (e.typ === 'tekst') { if (document.activeElement !== $('tekst')) $('tekst').value = e.tekst; seg($('kroj'), e.kroj); seg($('wyrownanie'), e.wyr); rysujKoloryTekstu(e); }
     if (e.typ === 'kolor') { $('kolorHex').value = e.hex; $('kolorWybor').value = e.hex.toLowerCase(); if (document.activeElement !== $('kolorNazwa')) $('kolorNazwa').value = e.nazwa; podpowiedzKoloru(e.hex); }
     if (e.typ === 'tkanina') { if (document.activeElement !== $('tkaninaPodpis')) $('tkaninaPodpis').value = e.podpis || ''; $('tkaninaKolor').value = (e.kolor || '#DDDDDD').toLowerCase(); }
     if (e.typ === 'obraz') $('ramka').checked = !!e.ramka;
+    if (e.typ === 'wzor') rysujPanelWzoru(e);
     if (e.typ === 'szpilka') rysujKoloryPrzyciskow($('kolorSzpilki'), SZPILKI, e.hex, hex => { e.hex = hex; szpilkaKolor = SZPILKI.find(s => s[0] === hex)[1]; zatwierdz(); rysuj(); rysujPanel(); });
     odswiezSuwaki();
   }
@@ -1259,6 +1402,18 @@ header.pasek details.tablice{position:static;flex:none}
     seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === strefaCel)));
   }
   $('strefaWybor').onclick = ev => { const b = ev.target.closest('button'); if (b) wybierzStrefe(b.dataset.v, true); };
+  // panel wzoru: nazwa, kolory (próbki do oglądania), gęstość raportu, powrót do Wzorów z tym samym wzorem
+  function rysujPanelWzoru(e) {
+    $('wzorNazwa').textContent = e.nazwa || 'Wzór';
+    const box = $('wzorKolory'); box.textContent = '';
+    const kol = koloryWzoru(e), nazwy = e.wzor ? ['Tło', 'Kolor 2', 'Kolor 3'] : ['Tkanina pod kafelkiem'];
+    kol.forEach((c, i) => { const p = document.createElement('i'); p.className = 'kolor'; p.style.background = c; const t = nazwy[i] + ': ' + nazwaKoloru(c.toUpperCase()) + ' ' + c.toUpperCase(); p.title = t; p.setAttribute('aria-label', t); box.append(p); });
+    $('wzorOpis').textContent = e.wzor ? kol.map((c, i) => nazwy[i] + ' ' + nazwaKoloru(c.toUpperCase()) + ' ' + c.toUpperCase()).join(', ') + '.'
+      : 'Własny kafelek „' + (e.kafel.nazwa || 'kafelek') + '” jest zapisany na tablicy. Inny kafelek wybierzesz we Wzorach.';
+    $('wzorGest').value = e.gest || 2; $('wzorGestWyj').textContent = String(e.gest || 2).replace('.', ','); wypelnij($('wzorGest'));
+    $('wzorLink').parentNode.hidden = !e.wzor;
+    if (e.wzor) $('wzorLink').href = WR.adres(e.wzor);
+  }
   function podpowiedzKoloru(hex) {
     const n = K && K.najblizszy(hex, 3);
     $('kolorPodpowiedz').textContent = n ? 'Najbliższe nazwy: ' + n.map(x => x.nazwa).join(', ') + '.' : '';
@@ -1317,6 +1472,8 @@ header.pasek details.tablice{position:static;flex:none}
   $('tkaninaKolor').addEventListener('input', () => { const e = el(zazn); if (e) { e.kolor = $('tkaninaKolor').value.toUpperCase(); rysuj(); } });
   $('tkaninaKolor').addEventListener('change', () => zatwierdz());
   $('ramka').addEventListener('change', () => { const e = el(zazn); if (e) { e.ramka = $('ramka').checked; zatwierdz(); rysuj(); } });
+  $('wzorGest').addEventListener('input', () => { const e = el(zazn); if (!e || e.typ !== 'wzor') return; e.gest = +$('wzorGest').value; $('wzorGestWyj').textContent = String(e.gest).replace('.', ','); wypelnij($('wzorGest')); rysuj(); });
+  $('wzorGest').addEventListener('change', () => zatwierdz());
   document.querySelectorAll('[data-warstwa]').forEach(b => b.onclick = () => {
     const e = el(zazn); if (!e) return; const i = T.el.indexOf(e); T.el.splice(i, 1);
     const j = { wierzch: T.el.length, spod: 0, wyzej: Math.min(T.el.length, i + 1), nizej: Math.max(0, i - 1) }[b.dataset.warstwa];
@@ -1335,8 +1492,10 @@ header.pasek details.tablice{position:static;flex:none}
       if (e.typ === 'kolor' || e.typ === 'szpilka') ik.style.background = e.hex;
       if (e.typ === 'tkanina') { const t = TEKSTURY.find(x => x[0] === e.tekstura); if (t) { ik.style.backgroundImage = `url('tekstury/${t[1]}')`; ik.style.backgroundColor = e.kolor || t[3]; ik.style.backgroundBlendMode = { multiply: 'multiply', screen: 'screen' }[trybTekstury(t[0])] || 'normal'; } }
       if (e.typ === 'obraz') { const o = obrazy.get(e.img); if (o) { try { ik.style.backgroundImage = `url('${miniObrazu(e.img, o)}')`; } catch (x) {} } }
+      if (e.typ === 'wzor' && e.wzor) { const t = WR.tlo(e.wzor, 24); ik.style.backgroundImage = t.img; ik.style.backgroundSize = t.size; ik.style.backgroundRepeat = 'repeat'; }
+      if (e.typ === 'wzor' && e.kafel) { const o = obrazy.get(e.kafel.img); ik.style.backgroundColor = e.kafel.bg; if (o) { try { ik.style.backgroundImage = `url('${miniObrazu(e.kafel.img, o)}')`; } catch (x) {} } }
       if (e.typ === 'tekst') { ik.className = 't'; ik.style.background = T.tlo; ik.style.color = (parseInt(T.tlo.slice(1, 3), 16) > 140) ? '#141414' : '#FFFFFF'; ik.textContent = 'T'; }
-      sp.textContent = e.typ === 'tekst' ? (e.tekst || '').split('\n')[0].slice(0, 40) || 'Tekst' : e.typ === 'kolor' ? (e.nazwa || e.hex) : e.typ === 'tkanina' ? (e.podpis || 'Tkanina')
+      sp.textContent = e.typ === 'tekst' ? (e.tekst || '').split('\n')[0].slice(0, 40) || 'Tekst' : e.typ === 'kolor' ? (e.nazwa || e.hex) : e.typ === 'tkanina' ? (e.podpis || 'Tkanina') : e.typ === 'wzor' ? 'Wzór: ' + (e.nazwa || 'wzór')
         : zInspiracji(e) ? (tekstPola(zInspiracji(e).tytul).slice(0, 60) || NAZWY_TYPOW[e.typ]) : NAZWY_TYPOW[e.typ];
       b.append(ik, sp); if (e.id === zazn) b.setAttribute('aria-current', 'true');
       b.onclick = () => zaznacz(e.id);
@@ -1478,7 +1637,10 @@ header.pasek details.tablice{position:static;flex:none}
     const zBazy = await dbAll('tablice').catch(() => null);
     if (!zBazy) return;  // bez odczytu tablic z bazy nic nie usuwamy
     const uzyte = new Set();
-    for (const t of tablice.concat(zBazy)) for (const e of (t && Array.isArray(t.el) ? t.el : [])) if (e && e.typ === 'obraz') uzyte.add(e.img);
+    for (const t of tablice.concat(zBazy)) for (const e of (t && Array.isArray(t.el) ? t.el : [])) {
+      if (e && e.typ === 'obraz') uzyte.add(e.img);
+      if (e && e.typ === 'wzor' && e.kafel && typeof e.kafel.img === 'string') uzyte.add(e.kafel.img);   // obraz własnego kafelka
+    }
     for (const k of keys || []) if (!uzyte.has(k)) { await dbDel('obrazy', k).catch(() => {}); obrazy.delete(k); }
     pokazMiejsce();
   }
@@ -1493,7 +1655,7 @@ header.pasek details.tablice{position:static;flex:none}
     pisz(LS_BIEZACA, id); $('nazwa').value = T.nazwa; rysujUstTrendow();
     $('paletaWynik').classList.add('ukryj'); $('paletaKolekcjaLink').classList.add('ukryj');
     rysujFormat(); rysujTlo(); rysujPanel(); rysujWarstwy(); rysujListe(); odswiezHistorie(); ulozPlotno(); pokazStan();
-    await Promise.all(T.el.map(e => e.typ === 'obraz' ? wczytajObraz(e.img) : e.typ === 'tkanina' ? wczytajTeksture(e.tekstura) : null));
+    await Promise.all(T.el.map(wczytajZrodlo));
     rysuj(); rysujWarstwy();
   }
 
@@ -1546,11 +1708,11 @@ header.pasek details.tablice{position:static;flex:none}
     const s = strefaId('kolory'), w = elementyStrefy(s), out = [];
     const probki = w.filter(e => e.typ === 'kolor').sort((a, b) => Math.abs(a.y - b.y) > Math.min(a.h, b.h) / 2 ? a.y - b.y : a.x - b.x);
     for (const e of probki) { const hex = norm(e.hex); if (hex && !out.some(o => o.hex === hex)) out.push({ hex, udzial: 1 }); }
-    const obrazowe = w.filter(e => e.typ === 'obraz' || e.typ === 'tkanina');
+    const obrazowe = w.filter(e => e.typ === 'obraz' || e.typ === 'tkanina' || e.typ === 'wzor');
     if (obrazowe.length) {
       const sk = 360 / Math.max(s.w, s.h), c = document.createElement('canvas'); c.width = Math.round(s.w * sk); c.height = Math.round(s.h * sk);
       const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.scale(sk, sk); ctx.translate(-s.x, -s.y);
-      for (const e of obrazowe) rysujElement(ctx, e, sk, zrodloPodgladu(e));
+      for (const e of obrazowe) rysujElement(ctx, e, sk, zrodloPodgladu(e, sk));
       bezPowtorek(kolorZPlotna(c, ctx), out);
       c.width = c.height = 0;
     }
@@ -1657,7 +1819,7 @@ header.pasek details.tablice{position:static;flex:none}
     ctx.imageSmoothingQuality = 'high';
     ctx.save(); ctx.scale(k, k); ctx.fillStyle = T.tlo; ctx.fillRect(0, 0, W, H); if (T.trendy) rysujSzablon(ctx, 'plik', 1); ctx.restore();
     for (const e of T.el) {
-      let src = zrodloPodgladu(e), wlasne = null;
+      let src = e.typ === 'wzor' ? await rasterWzoru(e, k, true) : zrodloPodgladu(e, k), wlasne = null;
       if (e.typ === 'obraz') {
         // do druku: pełne zdjęcie (oryginał, jeśli jest), dekodowane po jednym, żeby nie zabrakło pamięci
         const r = await zapisanyObraz(e.img);
@@ -1716,7 +1878,7 @@ header.pasek details.tablice{position:static;flex:none}
     Object.assign(t, {
       szablon: Object.prototype.hasOwnProperty.call(SZABLONY, t.szablon) ? t.szablon : 'a3', nazwa: String(t.nazwa || 'Moodboard'),
       tlo: /^#[0-9a-f]{6}$/i.test(t.tlo || '') ? t.tlo : '#FFFFFF', zmiana: +t.zmiana || 0,
-      el: (Array.isArray(t.el) ? t.el : []).filter(e => e && typeof e === 'object' && ['obraz', 'tekst', 'kolor', 'tkanina', 'szpilka'].includes(e.typ)),
+      el: (Array.isArray(t.el) ? t.el : []).filter(e => e && typeof e === 'object' && ['obraz', 'tekst', 'kolor', 'tkanina', 'szpilka', 'wzor'].includes(e.typ) && (e.typ !== 'wzor' || poprawWzor(e))),
     });
     if (t.trendy && typeof t.trendy === 'object' && !Array.isArray(t.trendy)) {
       t.trendy = { v: Math.max(1, Math.floor(+t.trendy.v) || 1), sezon: String(t.trendy.sezon == null ? '' : t.trendy.sezon).slice(0, 60), podpisy: t.trendy.podpisy !== false };

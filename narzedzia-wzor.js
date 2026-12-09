@@ -204,26 +204,10 @@
   NZ.wzor = {
     klucz: () => pat.img ? JSON.stringify([pat.url, ust.mode, ust.angle, ust.mirror]) : '',
     // canvas z jednym powtarzalnym raportem, dłuższy bok kafelka najwyżej maxBok px; 45° tylko dla kwadratowego raportu prostego
+    // (wspólny kod z Rysunkiem technicznym i Moodboardem: WzoryRysuj.jednostka w wzory-rysuj.js)
     jednostka(maxBok) {
-      if (!pat.img) return null;
-      const img = pat.img, iw = img.naturalWidth, ih = img.naturalHeight, s = Math.min(1, maxBok / Math.max(iw, ih));
-      const tw = Math.max(1, Math.round(iw * s)), th = Math.max(1, Math.round(ih * s));
-      const nowy = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-      let u = ust.mode === 'drop' ? nowy(2 * tw, th) : ust.mode === 'brick' ? nowy(tw, 2 * th) : nowy(tw, th);
-      const x = u.getContext('2d');
-      if (ust.mode === 'drop') { x.drawImage(img, 0, 0, tw, th); x.drawImage(img, tw, th / 2, tw, th); x.drawImage(img, tw, -th / 2, tw, th); }
-      else if (ust.mode === 'brick') { x.drawImage(img, 0, 0, tw, th); x.drawImage(img, tw / 2, th, tw, th); x.drawImage(img, -tw / 2, th, tw, th); }
-      else x.drawImage(img, 0, 0, tw, th);
-      const przez = (w, h, ruch) => { const c = nowy(w, h), cx = c.getContext('2d'); ruch(cx); cx.drawImage(u, 0, 0); u.width = u.height = 0; u = c; };
-      if (ust.mirror) przez(u.width, u.height, cx => { cx.translate(u.width, 0); cx.scale(-1, 1); });
-      if (ust.angle === 90) przez(u.height, u.width, cx => { cx.translate(u.height, 0); cx.rotate(Math.PI / 2); });
-      else if (ust.angle === 45 && u.width === u.height) {
-        const bok = Math.round(u.width * Math.SQRT2), c = nowy(bok, bok), cx = c.getContext('2d');
-        cx.translate(bok / 2, bok / 2); cx.rotate(Math.PI / 4);
-        cx.fillStyle = cx.createPattern(u, 'repeat'); cx.fillRect(-bok, -bok, 2 * bok, 2 * bok);
-        u.width = u.height = 0; u = c;
-      }
-      return u;
+      if (!pat.img || !window.WzoryRysuj) return null;
+      return WzoryRysuj.jednostka(pat.img, ust, maxBok);
     },
   };
 
