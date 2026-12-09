@@ -1,5 +1,29 @@
 [
   {
+    "wersja": 53,
+    "data": "2026-12-09",
+    "tytul": "Pliki z Pakietu tam, gdzie ich potrzebujesz",
+    "opis": "Przy dniach Planu na 30 dni, w Sylwetce jako gotowe pozy dobrane do widoku na kartce, w lekcji rysowania tkanin i przy wyzwaniu dnia są pliki z Pakietu z miniaturą. Jedno dotknięcie wysyła plik do Procreate albo do Plików.",
+    "link": "plan-30-dni.html",
+    "linki": [{"tekst": "Plan na 30 dni", "href": "plan-30-dni.html"}, {"tekst": "Sylwetka", "href": "generator-sylwetki.html"}, {"tekst": "Wyzwanie dnia", "href": "wyzwanie.html"}]
+  },
+  {
+    "wersja": 53,
+    "data": "2026-12-09",
+    "tytul": "Tkaniny, Szwy i Słownik prowadzą do siebie",
+    "opis": "Przy szwie dotknij tkaninę z listy materiałów, przy tkaninie zobacz szwy do niej, a hasło w Słowniku mody otwiera kartę w Tkaninach albo w Szwach. Wstecz wraca na ten sam wiersz słownika.",
+    "link": "tkaniny.html",
+    "linki": [{"tekst": "Tkaniny", "href": "tkaniny.html"}, {"tekst": "Szwy", "href": "szwy.html"}, {"tekst": "Słownik mody", "href": "slownik.html"}]
+  },
+  {
+    "wersja": 53,
+    "data": "2026-12-09",
+    "tytul": "Obraz z Inspiracji prosto na tablicę",
+    "opis": "W powiększeniu obrazu w Inspiracjach jest „Dodaj do tablicy”: obraz trafia na tablicę w Moodboardzie razem z tytułem, muzeum i licencją. Z tablicy „Otwórz w Inspiracjach” wraca do tego obrazu.",
+    "link": "inspiracje.html",
+    "linki": [{"tekst": "Inspiracje", "href": "inspiracje.html"}, {"tekst": "Moodboard", "href": "moodboard.html"}]
+  },
+  {
     "wersja": 52,
     "data": "2026-12-09",
     "tytul": "Manekin 3D do malowania w Procreate",
