@@ -1,5 +1,37 @@
 [
   {
+    "wersja": 51,
+    "data": "2026-12-09",
+    "tytul": "Manekin 3D w Pakiecie",
+    "opis": "32 szablony PSD z jednego modelu 3D: dziewięć póz, widoki z przodu, z boku, z tyłu i w trzech czwartych oraz figury petite, wysoka i męska. Na każdym są linie krawieckie jak na manekinie: środek przodu, dekolt, biust, talia, biodra, cięcia, kolano i kostka. Rysujesz na warstwie Szkic w grupie Ubranie. Dotychczasowe szablony sylwetki i póz dostały nową wersję.",
+    "link": "pakiet.html#g-pozy",
+    "linki": [{"tekst": "Pakiet na iPada", "href": "pakiet.html#g-pozy"}]
+  },
+  {
+    "wersja": 51,
+    "data": "2026-12-09",
+    "tytul": "Diagnostyka sprawdza rysik i Procreate",
+    "opis": "Nowa grupa prób: dłoń przy rysiku, gesty dwoma i trzema palcami, nacisk w Skanie, kopiowanie i przeciąganie do Procreate, PSD z grupą, stemple, plik .procreate i projektor. Każdą próbę zaznaczasz jako zadziałało, nie zadziałało albo nie dotyczy. Test automatyczny sprawdza też trwałą pamięć i wybór miejsca zapisu.",
+    "link": "diagnostyka.html#reczne-v50",
+    "linki": [{"tekst": "Diagnostyka", "href": "diagnostyka.html#reczne-v50"}]
+  },
+  {
+    "wersja": 51,
+    "data": "2026-12-09",
+    "tytul": "Kopia przypomina się po 15 plikach",
+    "opis": "Przypomnienie o kopii zapasowej pojawia się na ekranie startowym także wtedy, gdy od ostatniej kopii wysłano 15 plików, a nie tylko po tygodniu.",
+    "link": "kopia.html",
+    "linki": [{"tekst": "Kopia zapasowa", "href": "kopia.html"}]
+  },
+  {
+    "wersja": 51,
+    "data": "2026-12-09",
+    "tytul": "Ostrzeżenie, gdy kończy się miejsce",
+    "opis": "Gdy na iPadzie zostaje mało miejsca dla Pracowni, ekran startowy to pokaże i podpowie: najpierw kopia, potem porządki w Teczce.",
+    "link": "kopia.html",
+    "linki": [{"tekst": "Kopia zapasowa", "href": "kopia.html"}, {"tekst": "Teczka", "href": "teczka.html"}]
+  },
+  {
     "wersja": 50,
     "data": "2026-12-09",
     "tytul": "Poziomy w Grach to etapy szycia",

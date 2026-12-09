@@ -759,7 +759,7 @@
   const ODP_RAPORT = { tak: 'zadziałało', nie: 'nie zadziałało', pomin: 'nie dotyczy' };
   const ODP_KROTKO = { tak: 'tak', nie: 'nie', pomin: 'nie dotyczy' };   // krotko() i sekcja „Rysik i Procreate”
   const PEDZLE = ['A', 'B', 'C'];
-  const OPIS_PEDZLA = { tak: 'tak', nie: 'nie', 'nie-zaimportowal': 'nie zaimportował się', 'nie-sprawdzalam': 'nie sprawdzałam' };
+  const OPIS_PEDZLA = { tak: 'tak', nie: 'nie', 'nie-zaimportowal': 'nie zaimportował się', 'nie-sprawdzalam': 'nie sprawdzono' };
   function odpowiedz(id, wartosc, szczegol) {
     return zmien((s) => {
       const o = s.odpowiedzi[id] || {};
