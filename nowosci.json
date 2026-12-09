@@ -1,5 +1,13 @@
 [
   {
+    "wersja": 56,
+    "data": "2026-12-09",
+    "tytul": "Diagnostyka: krótkie próby nowości",
+    "opis": "W Diagnostyce jest nowa grupa 15 prób rzeczy z wersji 52–55: model 3D w Procreate i w AR, pliki z Pakietu jednym dotknięciem, PSD z Sylwetki, tablica z wzorami, Słownik i szukanie z powrotem gestem, wzór w SVG i na karcie PDF. Każdą zaznaczasz jako działa, nie działa albo nie wiem, dopisujesz, co było inaczej, i wysyłasz jeden raport. Całość zajmuje 10–15 minut.",
+    "link": "diagnostyka.html#nowe-v55",
+    "linki": [{"tekst": "Diagnostyka", "href": "diagnostyka.html#nowe-v55"}]
+  },
+  {
     "wersja": 54,
     "data": "2026-12-09",
     "tytul": "Szukanie znajduje też zasoby",
