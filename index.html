@@ -636,6 +636,8 @@ pokazInspiracjeDnia(document.getElementById('inspiracja-dnia'));
   function kopia() {
     if (!window.Kopia) return;
     try { Kopia.przypomnienie($('kopiaPrzypomnienie')); } catch (e) {}
+    // kończące się miejsce jest pilniejsze: nadpisuje to samo zdanie, gdy navigator.storage.estimate() odpowie
+    try { Kopia.przypomnienieMiejsca($('kopiaPrzypomnienie')).catch(function () {}); } catch (e) {}
     try { var o = Kopia.ostatnia(); tekst('kopia', o ? Kopia.kiedyTekst(o.kiedy) : 'brak kopii'); } catch (e) {}
   }
   function gry() { try { var n = Postepy.stan().punkty; if (n > 0) tekst('gry', n + ' pkt'); } catch (e) {} }

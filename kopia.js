@@ -28,6 +28,9 @@
 //                                    (albo nie było jej, a Pracownia jest używana od ponad 7 dni), a przy młodszej kopii
 //                                    „Od ostatniej kopii wysłano 15 plików. Zrób kopię”, gdy od kopii wyszło PROG_ZMIAN plików
 //                                    z pracy (licznik 'pracownia-kopia-zmiany' z Aplikacje.wyslijPlik). W innym razie el.hidden = true.
+//   przypomnienieMiejsca(el)       → Promise<bool>. Gdy zajęte jest co najmniej 80% przydziału albo wolne mniej niż 300 MB,
+//                                    nadpisuje el zdaniem „Na iPadzie kończy się miejsce dla Pracowni. Zrób kopię Potem usuń
+//                                    stare pliki w Teczce.” i pokazuje go. Bez estimate(), przy błędzie albo quota 0 nie rusza el.
 //   trwalosc(prosic)               → Promise<{wspierane, trwala}> navigator.storage.persisted()/persist()
 //   miejsce()                      → Promise<{zajete, przydzial} | null> navigator.storage.estimate()
 (function () {
@@ -1005,9 +1008,23 @@
     try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); return { zajete: e.usage || 0, przydzial: e.quota || 0 }; } } catch (e) {}
     return null;
   }
+  // Ostrzeżenie na starcie, gdy Pracowni kończy się miejsce: zajęte co najmniej 80% przydziału albo wolne mniej niż 300 MB.
+  // Nadpisuje zdanie z przypomnienie() (miejsce jest pilniejsze). Bez danych o miejscu nie rusza el.
+  const PROG_MIEJSCA = 0.8, MIN_WOLNE = 300 * 1024 * 1024;
+  async function przypomnienieMiejsca(el, opcje) {
+    if (!el) return false;
+    const m = await miejsce();
+    if (!m || !(m.przydzial > 0)) return false;
+    if (!(m.zajete / m.przydzial >= PROG_MIEJSCA || m.przydzial - m.zajete < MIN_WOLNE)) return false;
+    const a = document.createElement('a'); a.href = (opcje && opcje.adres) || 'kopia.html'; a.textContent = 'Zrób kopię';
+    el.textContent = '';
+    el.append('Na iPadzie kończy się miejsce dla Pracowni. ', a, ' Potem usuń stare pliki w Teczce.');
+    el.hidden = false;
+    return true;
+  }
 
   window.Kopia = {
-    FORMAT, WERSJA, PROG_ZMIAN, przeglad, zrob, wyslij, wczytaj, przywroc, ostatnia, przypomnienie, trwalosc, miejsce, kiedyTekst,
+    FORMAT, WERSJA, PROG_ZMIAN, przeglad, zrob, wyslij, wczytaj, przywroc, ostatnia, przypomnienie, przypomnienieMiejsca, trwalosc, miejsce, kiedyTekst,
     czyKluczAplikacji, narzedzieKlucza, nazwaBazy, opisMagazynu, odm, zapamietaj, planScalania, WERSJE_BAZ,
     _wew: { koduj, dekoduj, czytajSpis, crc32: (b) => crcKoniec(crc32(b)), listaBaz, decyzjaKlucza, strategia },
   };
