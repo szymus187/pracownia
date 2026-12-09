@@ -63,6 +63,7 @@
     // te same nazwy co wiersze ekranu startowego; „narzedzia” zostaje dla starych wpisów Teczki (sprzed rozbioru Narzędzi)
     "generator-sylwetki": "Sylwetka", "generator-wzorow": "Wzory", formy: "Formy",
     "rysunek-techniczny": "Rysunek techniczny", ilustracja: "Ilustracja modowa", kolory: "Kolory",
+    przymierzalnia: "Przymierzalnia 3D",
     moodboard: "Moodboard", kolekcja: "Plan kolekcji", portfolio: "Portfolio", "wykroje-a4": "Druk wykroju na A4",
     narzedzia: "Narzędzia", wyzwanie: "Wyzwanie dnia", marka: "Metki", wycena: "Wycena modelu",
     pomiary: "Wymiary", przeliczniki: "Przeliczniki", tkaniny: "Tkaniny", szwy: "Szwy i wykończenia",
@@ -446,6 +447,7 @@
     "generator-sylwetki": ["sylwetka", 20, "Sylwetka z generatora"],
     "generator-wzorow": ["wzor", 10, "Wzór z generatora"],
     "rysunek-techniczny": ["rysunek-techniczny", 20, "Rysunek techniczny"],
+    przymierzalnia: ["przymierzalnia", 20, "Przymierzalnia 3D"],
     "formy": ["forma", 25, "Forma z wymiarów"],
     "wykroje-a4": ["wykroj", 15, "Druk wykroju na A4"],
     "moodboard": ["moodboard", 20, "Moodboard"],

@@ -1,5 +1,21 @@
 [
   {
+    "wersja": 57,
+    "data": "2026-12-09",
+    "tytul": "Przymierzalnia 3D",
+    "opis": "Spódnica z koła albo ołówkowa z Form szyje się na manekinie liczonym z twoich wymiarów. Wybierasz tkaninę z Atlasu tkanin i wzór z Wzorów, a mapa dopasowania pokazuje kolorem, gdzie jest za ciasno. Gotowe ujęcie wysyłasz jako PNG.",
+    "link": "przymierzalnia.html",
+    "linki": [{"tekst": "Przymierzalnia 3D", "href": "przymierzalnia.html"}, {"tekst": "Wymiary", "href": "pomiary.html"}]
+  },
+  {
+    "wersja": 57,
+    "data": "2026-12-09",
+    "tytul": "Równe szwy boczne spódnicy ołówkowej",
+    "opis": "W Formach szwy boczne przodu i tyłu spódnicy ołówkowej mają teraz równą długość. Wcześniej różniły się o 2–4 mm, co na wydruku było mało widoczne, ale przy szyciu boki się nie schodziły.",
+    "link": "formy.html",
+    "linki": [{"tekst": "Formy", "href": "formy.html"}]
+  },
+  {
     "wersja": 56,
     "data": "2026-12-09",
     "tytul": "Diagnostyka: krótkie próby nowości",
