@@ -47,6 +47,7 @@ const PLIKI = [
   // skrypty
   "aplikacje.js",
   "arkusz.js",
+  "awatar.js",
   "diagnostyka.js",
   "dotyk.js",
   "formy-fs.js",
@@ -99,6 +100,8 @@ const PLIKI = [
   "slownik.json",
   "szwy.json",
   "tkaniny.json",
+  // dane binarne (siatka awatara Przymierzalni)
+  "awatar.bin",
   // ikony
   "ikony/favicon-32-tiffany.png",
   "ikony/favicon-32.png",
