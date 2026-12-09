@@ -1262,7 +1262,9 @@
     var kol = W.k.slice().sort(function (a, b) { return a.z - b.z; });
     kol.forEach(function (c) {
       var det = c.warstwa === 'detale';
-      if (c.sc.s.length) el.push({g: det ? 'detale' : 'kontur', s: det ? 'detal' : 'kontur', d: dTekst(c.sc)});
+      // tk: część z tkaniny zasadniczej (wypełnienie wzorem): wszystkie części konturu, a z detali kieszenie, patki, pasek
+      // i szlufki; bez zamka (70–72), klamry (83, 84) i guzików
+      if (c.sc.s.length) el.push({g: det ? 'detale' : 'kontur', s: det ? 'detal' : 'kontur', d: dTekst(c.sc), tk: !det || c.z < 70 || c.z === 80 || c.z === 81});
       var wew = c.sc.s.length ? (c.w || wielokat(c.sc)) : null;
       var nad = det ? [] : kontury.filter(function (k) { return k.z > c.z; }).map(function (k) { return k.w; });
       c.linie.forEach(function (l) {
@@ -1356,14 +1358,16 @@
   function grubosc(styl, k) { return styl.w / Math.pow(k, 0.5); }
   var PODPISY = {przod: 'przód', tyl: 'tył'};
 
+  // opc.wzor: {id, defs}: wzór tkaniny jako <pattern> w <defs> (w jednostkach widoku); części z tkaniny (tk) mają fill="url(#id)"
   function svg(sc, opc) {
     opc = opc || {};
-    var w = sc.warstwy, out = [];
-    out.push('<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="210mm" height="297mm" viewBox="0 0 2480 3508">');
+    var w = sc.warstwy, out = [], wz = opc.wzor && opc.wzor.id && opc.wzor.defs ? opc.wzor : null;
+    out.push('<svg xmlns="http://www.w3.org/2000/svg"' + (wz ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : '') + ' xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="210mm" height="297mm" viewBox="0 0 2480 3508">');
     out.push('<title>' + esc(opc.tytul || opis(sc.opcje)) + '</title>');
-    function atr(st, k) {
+    if (wz) out.push('<defs>' + wz.defs + '</defs>');
+    function atr(st, k, tk) {
       var s = STYL[st], a = [];
-      a.push('fill="' + (s.f || 'none') + '"');
+      a.push('fill="' + (tk && wz && s.f ? 'url(#' + wz.id + ')' : s.f || 'none') + '"');
       if (s.s) a.push('stroke="' + s.s + '" stroke-width="' + f1(grubosc(s, k)) + '"');
       if (s.dash) a.push('stroke-dasharray="' + s.dash.map(function (v) { return f1(v / Math.pow(k, 0.5)); }).join(' ') + '"');
       if (s.c) a.push('stroke-linecap="' + s.c + '"');
@@ -1386,7 +1390,7 @@
       grupa(gr[0], gr[1], function () {
         sc.widoki.forEach(function (v) {
           out.push('<g' + tr(v) + '>');
-          v.el.forEach(function (e) { if (e.g === gr[0]) out.push('<path d="' + e.d + '" ' + atr(e.s, v.k) + '/>'); });
+          v.el.forEach(function (e) { if (e.g === gr[0]) out.push('<path d="' + e.d + '" ' + atr(e.s, v.k, e.tk) + '/>'); });
           out.push('</g>');
         });
       });
@@ -1407,12 +1411,20 @@
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
 
   // rysowanie na płótnie (PNG): ctx w układzie kartki 2480 × 3508; opc.mnoznik pocienia linie
+  // opc.wzor: {plotno (raster raportu), u (jednostek widoku na piksel rastra), obr (stopnie)}: części z tkaniny (tk) wypełnia wzór
+  // zaczepiony na osi sylwetki (x = OS, y = 0) w układzie widoku, więc przód i tył mają ten sam wzór w tym samym miejscu
   function rysujNaPlotnie(ctx, sc, opc) {
     opc = opc || {};
-    var w = sc.warstwy, mnz = opc.mnoznik || 1;
-    function maluj(d, st, k) {
+    var w = sc.warstwy, mnz = opc.mnoznik || 1, wz = opc.wzor && opc.wzor.plotno && opc.wzor.u > 0 ? opc.wzor : null, wzorzec = null;
+    function maluj(d, st, k, tk) {
       var s = STYL[st], p = new Path2D(d);
-      if (s.f) { ctx.fillStyle = s.f; ctx.fill(p); }
+      if (s.f && tk && wz) {
+        if (!wzorzec) wzorzec = ctx.createPattern(wz.plotno, 'repeat');
+        ctx.fillStyle = s.f; ctx.fill(p);
+        ctx.save(); ctx.clip(p); ctx.translate(OS, 0); ctx.rotate((wz.obr || 0) * Math.PI / 180); ctx.scale(wz.u, wz.u);
+        var z = 2 * Math.max(STRONA_W, STRONA_H) / wz.u;
+        ctx.fillStyle = wzorzec || s.f; ctx.fillRect(-z, -z, 2 * z, 2 * z); ctx.restore();
+      } else if (s.f) { ctx.fillStyle = s.f; ctx.fill(p); }
       if (s.s) {
         ctx.globalAlpha = s.o || 1;
         // opc.kreska: stała grubość (px na jednostkę STYL.w niezależnie od skali widoku), np. na karcie technicznej
@@ -1426,7 +1438,7 @@
     if (w.croquis) sc.widoki.forEach(function (v) { wWidoku(v, function () { maluj(CROQUIS_Z, 'croquis', v.k); if (v.strona === 'przod') maluj(CROQUIS_D, 'croquis', v.k); }); });
     ['kontur', 'szwy', 'stebnowka', 'detale'].forEach(function (gr) {
       if (!w[gr]) return;
-      sc.widoki.forEach(function (v) { wWidoku(v, function () { v.el.forEach(function (e) { if (e.g === gr) maluj(e.d, e.s, v.k); }); }); });
+      sc.widoki.forEach(function (v) { wWidoku(v, function () { v.el.forEach(function (e) { if (e.g === gr) maluj(e.d, e.s, v.k, e.tk); }); }); });
     });
     if (w.os) sc.widoki.forEach(function (v) { wWidoku(v, function () { maluj('M ' + OS + ' ' + (v.bb[1] - 60) + ' L ' + OS + ' ' + (v.bb[3] + 60), 'os', v.k); }); });
     if (w.opisy) {

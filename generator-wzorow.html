@@ -138,6 +138,21 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
 .app .grupa{margin-top:var(--o-4)}
 .app .grupa>.etykieta{margin-top:0}
 
+/* wzór dalej: Moodboard i Rysunek techniczny; lista tablic jak w Inspiracjach (wyrównana do lewej krawędzi przycisku) */
+.dalej .przyciski{margin:var(--o-3) 0 0;gap:var(--o-2)}
+.dalej p.male{margin:var(--o-2) 0 0}
+.dalej p.male a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
+#naTabliceMenu.bez-wyboru>summary::after{display:none}
+#naTabliceMenu .menu-lista{left:0;right:auto;width:340px;max-width:calc(100vw - 32px)}
+.tablice-lista>button{gap:var(--o-3);min-height:64px;padding:var(--o-2) var(--o-4);white-space:normal}
+.tablice-lista .min{flex:0 0 64px;height:48px;display:grid;place-items:center}
+.tablice-lista .min img{display:block;max-width:64px;max-height:48px;background:#fff;border:1px solid var(--nitka)}
+.tablice-lista .min i{display:block;height:100%;max-width:100%;background:#fff;border:1px solid var(--nitka)}
+.tablice-lista .min.nowa{border:var(--linia) dashed var(--roz-linia)}
+.tablice-lista .opis-tablicy{display:grid;gap:2px;min-width:0}
+.tablice-lista b{font:600 var(--t-m)/1.2 var(--bezszeryf);overflow-wrap:anywhere}
+.tablice-lista small{font:400 var(--t-xs)/1.3 var(--bezszeryf);color:var(--atrament-2)}
+#panelWl .dalej{margin-bottom:var(--o-3)}
 @media (hover:hover){
   .paleta:hover{border-color:var(--fuksja);background:var(--tiul)}
   .usun:hover{color:var(--blad);background:var(--tiul)}
@@ -192,6 +207,16 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
     <div class="nazwa-rzad">
       <div class="nazwa" id="nazwa"></div>
       <button class="ikona" id="serce" type="button" aria-label="Dodaj do ulubionych" title="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.4-4.5-9.2-9C1.5 8 3.4 4.6 6.9 4.6c2 0 3.6 1.1 5.1 3 1.5-1.9 3.1-3 5.1-3 3.5 0 5.4 3.4 4.1 6.7-1.8 4.5-9.2 9-9.2 9z"/></svg></button>
+    </div>
+    <div class="dalej" id="dalej">
+      <div class="przyciski">
+        <details class="menu bez-wyboru" id="naTabliceMenu">
+          <summary class="btn alt mala" id="naTablice">Dodaj do tablicy</summary>
+          <div class="menu-lista tablice-lista" id="tabliceLista" role="group" aria-label="Tablice w Moodboardzie"></div>
+        </details>
+        <a class="btn alt mala" id="doRysunku" href="rysunek-techniczny.html">Użyj w Rysunku technicznym</a>
+      </div>
+      <p class="male" id="naTablicy" hidden></p>
     </div>
     <span class="etykieta" id="miniEt">Kolory miniatur</span>
     <div class="seg" role="group" aria-labelledby="miniEt" id="miniSeg">
@@ -308,298 +333,10 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
 <script src="swatches.js"></script>
 <script src="pedzel-szablon.js"></script>
 <script src="pedzel.js"></script>
-<script>
-// ===================== Wzory =====================
-// Każdy wzór rysuje kafelek W x H jednostek (W = 240 albo 480 przy half-drop, H = 240) i zwraca znaczniki SVG.
-// Bezszwowość z konstrukcji: wszystkie parametry to „ile powtórzeń na kafelek” i przyjmują tylko wartości,
-// dla których okres dzieli T. Co przecina krawędź, rysujemy jeszcze raz przesunięte o ±W / ±T.
-(function (root) {
-  const T = 240;
-  const f = v => +(+v).toFixed(3);
-  const r = (x, y, w, h, c, extra = '') => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${c}"${extra}/>`;
-  const DZ = [1, 2, 3, 4, 5, 6, 8];           // dzielniki 240 dla suwaków „ile na kafelek”
-
-  // siatka motywów: n w rzędzie, half-drop = co druga kolumna niżej o pół komórki
-  function siatka(n, hd, W, motyw) {
-    const c = T / n, cols = Math.round(W / c), R = c;
-    let s = '';
-    for (let i = 0; i < cols; i++) for (let j = 0; j < n; j++) {
-      const cx = c / 2 + i * c, cy = c / 2 + j * c + (hd && i % 2 ? c / 2 : 0);
-      for (const dx of [-W, 0, W]) for (const dy of [-T, 0, T]) {
-        const x = cx + dx, y = cy + dy;
-        if (x + R <= 0 || x - R >= W || y + R <= 0 || y - R >= T) continue;
-        s += motyw(x, y, c, i, j);
-      }
-    }
-    return s;
-  }
-  const uzyj = (id, x, y, s, fill) => `<use xlink:href="#${id}" transform="translate(${f(x)} ${f(y)}) scale(${f(s)})" fill="${fill}"/>`;
-
-  // ---- tartan: sett w notacji Scottish Register
-  const TAB = { K: '#141414', W: '#F4F2EC', R: '#B0182A', G: '#1F5A3A', B: '#1C2A5A', Y: '#E2B528', N: '#808080', T: '#6B4A2B',
-    P: '#5B2A6E', LB: '#7FB2DC', DG: '#123D26', O: '#E07A1F', PK: '#F29CB8' };
-  function sett(txt) {
-    const s = String(txt || '').toUpperCase().replace(/\//g, ' ').trim();
-    if (!s || s.length > 200) return null;
-    if (!/^(\s*[A-Z]{1,2}\s*\d+\s*)+$/.test(s)) return null;
-    const toks = [...s.matchAll(/([A-Z]{1,2})\s*(\d+)/g)].map(m => [m[1], +m[2]]);
-    if (toks.length < 2 || toks.some(([l, n]) => !TAB[l] || n < 1)) return null;
-    const full = toks.concat(toks.slice(1, -1).reverse());
-    const N = full.reduce((a, t) => a + t[1], 0);
-    if (N > 480) return null;
-    const litery = [...new Set(full.map(t => t[0]))];
-    return { full, N, litery };
-  }
-  const SETTY = [
-    { nazwa: 'Black Watch', sett: 'B24 K4 B4 K4 B4 K20 G24 K6 G24 K20 B22 K4 B4' },
-    { nazwa: 'Różowy', sett: 'PK24 W4 PK24 K4 PK8 K4' },
-    { nazwa: 'Czerwony', sett: 'K4 R24 K24 Y4' },
-  ];
-
-  // ---- kształty motywów (jednostka: -1..1)
-  const SERCE = 'M0 .86C-.3 .62-1 .16-1-.3C-1-.68-.72-.92-.42-.92C-.22-.92-.08-.8 0-.62C.08-.8.22-.92.42-.92C.72-.92 1-.68 1-.3C1 .16.3 .62 0 .86Z';
-  const KOKARDA = 'M0 0C-.22-.46-.94-.64-.98-.14C-1.02 .36-.32 .4 0 0ZM0 0C.22-.46.94-.64.98-.14C1.02 .36.32 .4 0 0Z' +
-    'M-.05 .06L-.4 .78L-.22 .74L-.12 .9L.08 .12ZM.05 .06L.4 .78L.22 .74L.12 .9L-.08 .12Z';
-  const PLATKI = [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-.52" rx=".3" ry=".46" transform="rotate(${a})"/>`).join('');
-
-  const KIER = n => ({ id: 'kier', nazwa: 'Kierunek', typ: 'wybor', opcje: [['poz', 'Poziomo'], ['pion', 'Pionowo']], dom: n });
-  const RAPORT = { id: 'raport', nazwa: 'Raport', typ: 'wybor', opcje: [['prosty', 'Prosty'], ['hd', 'Pół w dół']], dom: 'prosty' };
-  const lista = (id, nazwa, wartosci, dom, pokaz) => ({ id, nazwa, typ: 'lista', wartosci, dom, pokaz });
-  const zakres = (id, nazwa, min, max, krok, dom, jedn = '%') => ({ id, nazwa, typ: 'zakres', min, max, krok, dom, jedn });
-  const motywowy = (n, wiel) => [lista('n', 'Motywów w rzędzie', [2, 3, 4, 5, 6, 8], n), zakres('wiel', 'Wielkość motywu', 30, 95, 1, wiel), RAPORT];
-  const wymiarMotyw = q => (q.raport === 'hd' && q.n % 2 ? [2 * T, T] : [T, T]);
-  const okresMotyw = q => (q.raport === 'hd' ? [2 * T / q.n, T / q.n] : [T / q.n, T / q.n]);
-
-  const P = {};
-
-  P['paski-rowne'] = {
-    nazwa: 'Paski równe', kolory: ['#ffffff', '#1f3a5f'], liczba: 2, obrot: 'poz',
-    param: [lista('n', 'Par pasków na kafelek', DZ, 2), zakres('szer', 'Szerokość koloru 2', 20, 80, 5, 50)],
-    okres: q => [T / q.n, T / q.n],
-    rysuj: ([a, b], q) => { const c = T / q.n; let s = r(0, 0, T, T, a); for (let j = 0; j < q.n; j++) s += r(0, j * c, T, c * q.szer / 100, b); return s; },
-  };
-
-  P['paski-marynarskie'] = {
-    nazwa: 'Paski marynarskie', kolory: ['#f7f4ec', '#1b2a4a'], liczba: 2, obrot: 'poz',
-    param: [lista('n', 'Pasków na kafelek', [2, 3, 4, 5, 6], 3), zakres('szer', 'Szerokość paska', 10, 50, 1, 30)],
-    okres: q => [T / q.n, T / q.n],
-    rysuj: ([a, b], q) => { const c = T / q.n, h = c * q.szer / 100; let s = r(0, 0, T, T, a);
-      for (let j = 0; j < q.n; j++) s += r(0, j * c + (c - h) / 2, T, h, b); return s; },
-  };
-
-  P['prazek'] = {
-    nazwa: 'Prążek', kolory: ['#2b2f36', '#d9d9d9'], liczba: 2, obrot: 'pion',
-    param: [lista('n', 'Prążków na kafelek', [4, 5, 6, 8, 10, 12], 6), zakres('grub', 'Grubość prążka', 1, 10, 1, 4, '')],
-    okres: q => [T / q.n, T / q.n],
-    rysuj: ([a, b], q) => { const c = T / q.n, g = q.grub; let s = r(0, 0, T, T, a);
-      for (let i = 0; i < q.n; i++) s += r(i * c + (c - g) / 2, 0, g, T, b); return s; },
-  };
-
-  P['kratka-vichy'] = {
-    nazwa: 'Kratka vichy', kolory: ['#ffffff', '#c8323c'], liczba: 2,
-    param: [lista('n', 'Kratek na kafelek', [1, 2, 3, 4], 2, v => String(v * 2))],
-    okres: q => [T / q.n, T / q.n],
-    rysuj: ([a, b], q) => { const k = T / (2 * q.n); let s = r(0, 0, T, T, a);
-      for (let j = 0; j < q.n; j++) { const v = j * 2 * k; s += r(0, v, T, k, b, ' opacity="0.5"') + r(v, 0, k, T, b, ' opacity="0.5"'); } return s; },
-  };
-
-  P['kratka-okienna'] = {
-    nazwa: 'Kratka okienna', kolory: ['#e9e4d8', '#3b4a5a'], liczba: 2,
-    param: [lista('n', 'Okien na kafelek', [1, 2, 3], 1, v => v + ' × ' + v), zakres('grub', 'Grubość linii', 2, 12, 1, 6, '')],
-    okres: q => [T / q.n, T / q.n],
-    rysuj: ([a, b], q) => { const c = T / q.n, g = q.grub; let s = r(0, 0, T, T, a);
-      for (let j = 0; j < q.n; j++) { const v = j * c + c / 2 - g / 2; s += r(0, v, T, g, b) + r(v, 0, g, T, b); } return s; },
-  };
-
-  P['tartan'] = {
-    nazwa: 'Tartan', kolory: ['#1d4d3a', '#1c2541', '#c9a227'], liczba: 3,
-    param: [{ id: 'sett', nazwa: 'Sett (liczba nitek)', typ: 'sett', dom: '' }],
-    okres: () => [T, T],
-    ostre: q => !!sett(q.sett),
-    rysuj: ([a, b, c], q) => {
-      const st = sett(q.sett);
-      if (!st) { // wygląd domyślny
-        let s = r(0, 0, T, T, a);
-        s += r(0, 40, T, 80, b, ' opacity="0.6"') + r(40, 0, 80, T, b, ' opacity="0.6"');
-        s += r(0, 168, T, 24, b, ' opacity="0.45"') + r(168, 0, 24, T, b, ' opacity="0.45"');
-        for (const v of [78, 208]) s += r(0, v, T, 4, c, ' opacity="0.85"') + r(v, 0, 4, T, c, ' opacity="0.85"');
-        return s;
-      }
-      const moje = [a, b, c], kol = {};
-      st.litery.forEach((l, i) => { kol[l] = i < 3 ? moje[i] : TAB[l]; });
-      const u = T / st.N; let pos = 0, poz = '', pion = '';
-      for (const [l, n] of st.full) {
-        const y0 = pos * u, y1 = (pos + n) * u; pos += n;
-        poz += r(0, y0, T, y1 - y0, kol[l]);                       // osnowa: pasy poziome kryjące
-        pion += r(y0, 0, y1 - y0, T, kol[l], ' opacity="0.5"');     // wątek: pionowe, półprzezroczyste
-      }
-      return r(0, 0, T, T, kol[st.full[0][0]]) + poz + pion;
-    },
-  };
-
-  P['pepitka'] = {
-    nazwa: 'Pepitka', kolory: ['#f4f1ea', '#1a1a1a'], liczba: 2, ostre: () => true,
-    param: [{ id: 'n', nazwa: 'Wielkość', typ: 'wybor', opcje: [[24, 'Mała'], [16, 'Średnia'], [8, 'Duża']], dom: 16 }],
-    okres: q => [8 * T / q.n, 8 * T / q.n],
-    rysuj: ([a, b], q) => {
-      let s = r(0, 0, T, T, a); const n = q.n, c = T / n;
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-        const warpUp = ((x - y) % 4 + 4) % 4 < 2;
-        const dark = warpUp ? (x % 8) < 4 : (y % 8) < 4;
-        if (dark) s += r(x * c, y * c, c + 0.3, c + 0.3, b);
-      }
-      return s;
-    },
-  };
-
-  P['jodelka'] = {
-    nazwa: 'Jodełka', kolory: ['#d8d2c4', '#4a4a4a'], liczba: 2, obrot: 'pion',
-    param: [{ id: 'kol', nazwa: 'Kolumny', typ: 'wybor', opcje: [[2, '2'], [4, '4'], [6, '6'], [8, '8']], dom: 4 }],
-    okres: q => [2 * T / q.kol, T / q.kol / 2],
-    rysuj: ([a, b], q) => {
-      let s = r(0, 0, T, T, a), defs = '<defs>';
-      const cw = T / q.kol, step = cw / 2, sw = f(cw * 11 / 60);
-      // kolumny przesunięte o pół szerokości: krawędź kafelka wypada w środku kolumny, nie na styku kolumn
-      for (let i = 0; i <= q.kol; i++) {
-        const xs = i * cw - cw / 2;
-        defs += `<clipPath id="j${i}"><rect x="${f(xs)}" y="0" width="${f(cw)}" height="${T}"/></clipPath>`;
-        const off = (i % 2) * step / 2, x0 = f(xs), x1 = f(xs + cw);
-        let g = '';
-        for (let k = -cw - step; k <= T + step; k += step) {
-          const y = k + off;
-          g += i % 2 === 0
-            ? `<line x1="${x0}" y1="${f(y + cw)}" x2="${x1}" y2="${f(y)}"/>`
-            : `<line x1="${x0}" y1="${f(y)}" x2="${x1}" y2="${f(y + cw)}"/>`;
-        }
-        s += `<g clip-path="url(#j${i})" stroke="${b}" stroke-width="${sw}">${g}</g>`;
-      }
-      return defs + '</defs>' + s;
-    },
-  };
-
-  const grochy = (nazwa, kolory, n, rp) => ({
-    nazwa, kolory, liczba: 2,
-    param: [lista('n', 'Grochów w rzędzie', [2, 3, 4, 5, 6, 8], n), zakres('r', 'Wielkość grochu', 10, 35, 1, rp), Object.assign({}, RAPORT, { dom: 'hd' })],
-    okres: q => [T / q.n, T / q.n],
-    rysuj: ([a, b], q) => {
-      const c = T / q.n, rad = f(c * q.r / 100); let s = r(0, 0, T, T, a);
-      const kolo = (x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="${rad}" fill="${b}"/>`;
-      for (let i = 0; i < q.n; i++) for (let j = 0; j < q.n; j++) {
-        s += kolo(c / 2 + i * c, c / 2 + j * c);
-        if (q.raport === 'hd') for (const dx of [0, T]) for (const dy of [0, T]) {
-          const x = i * c + dx, y = j * c + dy;
-          if (x - rad < T && y - rad < T) s += kolo(x, y);
-        }
-      }
-      return s;
-    },
-  });
-  P['grochy-male'] = grochy('Grochy małe', ['#1f3a5f', '#ffffff'], 4, 15);
-  P['grochy-duze'] = grochy('Grochy duże', ['#c8323c', '#ffffff'], 2, 25);
-
-  P['romby'] = {
-    nazwa: 'Romby', kolory: ['#e8dcc8', '#7a2e3a', '#2f4858'], liczba: 3,
-    param: [lista('n', 'Par rombów w rzędzie', [1, 2, 3, 4], 1), zakres('wiel', 'Wielkość rombu', 50, 100, 1, 100), RAPORT],
-    okres: q => [T / q.n, T / q.n],
-    rysuj: ([a, b, c], q) => r(0, 0, T, T, a) + siatka(2 * q.n, q.raport === 'hd', T, (x, y, k, i, j) => {
-      const h = k / 2 * q.wiel / 100;
-      return `<polygon points="${f(x)},${f(y - h)} ${f(x + h)},${f(y)} ${f(x)},${f(y + h)} ${f(x - h)},${f(y)}" fill="${(i + j) % 2 ? c : b}"/>`;
-    }),
-  };
-
-  P['zygzak'] = {
-    nazwa: 'Zygzak', kolory: ['#f2e8d5', '#2f6f73'], liczba: 2, obrot: 'poz',
-    param: [lista('n', 'Fal na kafelek', [1, 2, 3, 4], 2), zakres('ampl', 'Wysokość fali', 20, 60, 1, 100 / 3), zakres('grub', 'Grubość pasa', 15, 80, 1, 50)],
-    okres: q => [T / q.n, T / q.n / 2],
-    rysuj: ([a, b], q) => {
-      const Pd = T / q.n, s0 = Pd / 2, A = Pd * q.ampl / 100, th = s0 * q.grub / 100;
-      let s = r(0, 0, T, T, a); const xs = [];
-      for (let k = 0; k <= 2 * q.n; k++) xs.push(k * s0);
-      const fx = k => (k % 2 ? A : 0);
-      for (let y0 = -Math.ceil((A + th) / s0 + 1) * s0; y0 <= T; y0 += s0) {
-        const top = xs.map((x, k) => `${f(x)},${f(y0 + fx(k))}`);
-        const bot = xs.map((x, k) => `${f(x)},${f(y0 + fx(k) + th)}`).reverse();
-        s += `<polygon points="${top.concat(bot).join(' ')}" fill="${b}"/>`;
-      }
-      return s;
-    },
-  };
-
-  P['ukosne-paski'] = {
-    nazwa: 'Ukośne paski', kolory: ['#ffffff', '#f06595'], liczba: 2, obrot: 'poz',
-    param: [lista('n', 'Pasków na kafelek', [2, 3, 4, 5, 6, 8, 10, 12], 6), zakres('szer', 'Szerokość paska', 20, 80, 5, 50)],
-    okres: q => [T / q.n, T / q.n],
-    rysuj: ([a, b], q) => {
-      const c = T / q.n, w = c * q.szer / 100; let s = r(0, 0, T, T, a);
-      for (let k = -q.n - 1; k <= q.n; k++) { const x = k * c;
-        s += `<polygon points="${f(x)},0 ${f(x + w)},0 ${f(x + w + T)},${T} ${f(x + T)},${T}" fill="${b}"/>`; }
-      return s;
-    },
-  };
-
-  P['serduszka'] = {
-    nazwa: 'Serduszka', kolory: ['#fff0f5', '#e0218a', '#f7a1c4'], liczba: 3,
-    param: motywowy(4, 62), wymiar: wymiarMotyw, okres: okresMotyw,
-    rysuj: ([a, b, c], q, W) => `<defs><path id="s" d="${SERCE}"/></defs>` + r(0, 0, W, T, a) +
-      siatka(q.n, q.raport === 'hd', W, (x, y, k) => { const s = k / 2 * q.wiel / 100, o = q.raport === 'hd' ? [k / 2, 0] : [k / 2, k / 2];
-        return uzyj('s', x, y, s, b) + uzyj('s', x + o[0], y + o[1], s * .38, c); }),
-  };
-
-  P['stokrotki'] = {
-    nazwa: 'Stokrotki', kolory: ['#f7c6d9', '#ffffff', '#f2b134'], liczba: 3,
-    param: motywowy(3, 70), wymiar: wymiarMotyw, okres: okresMotyw,
-    rysuj: ([a, b, c], q, W) => `<defs><g id="p">${PLATKI}</g><circle id="o" r=".27"/></defs>` + r(0, 0, W, T, a) +
-      siatka(q.n, q.raport === 'hd', W, (x, y, k) => { const s = k / 2 * q.wiel / 100, o = q.raport === 'hd' ? [k / 2, 0] : [k / 2, k / 2];
-        return uzyj('p', x, y, s, b) + uzyj('o', x, y, s, c) + uzyj('p', x + o[0], y + o[1], s * .45, b) + uzyj('o', x + o[0], y + o[1], s * .45, c); }),
-  };
-
-  P['kokardki'] = {
-    nazwa: 'Kokardki', kolory: ['#fff5f8', '#c2255c', '#f4a6b8'], liczba: 3,
-    param: motywowy(3, 72), wymiar: wymiarMotyw, okres: okresMotyw,
-    rysuj: ([a, b, c], q, W) => `<defs><path id="k" d="${KOKARDA}"/><ellipse id="w" rx=".17" ry=".2"/></defs>` + r(0, 0, W, T, a) +
-      siatka(q.n, q.raport === 'hd', W, (x, y, k) => { const s = k / 2 * q.wiel / 100, o = q.raport === 'hd' ? [k / 2, 0] : [k / 2, k / 2];
-        return uzyj('k', x, y, s, b) + uzyj('w', x, y, s, c) + uzyj('w', x + o[0], y + o[1], s * .5, b); }),
-  };
-
-  // ---- parametry: definicje, walidacja, uzupełnienie wartościami domyślnymi
-  function parametry(key) {
-    const d = P[key]; if (!d) return [];
-    return (d.param || []).concat(d.obrot ? [KIER(d.obrot)] : []);
-  }
-  function poprawna(pd, v) {
-    if (pd.typ === 'zakres') return typeof v === 'number' && isFinite(v) && v >= pd.min && v <= pd.max;
-    if (pd.typ === 'lista') return pd.wartosci.includes(v);
-    if (pd.typ === 'wybor') return pd.opcje.some(o => o[0] === v);
-    if (pd.typ === 'sett') return typeof v === 'string' && v.length <= 200 && (v.trim() === '' || !!sett(v));
-    return false;
-  }
-  function pelne(key, p) {
-    const out = {};
-    for (const pd of parametry(key)) out[pd.id] = p && poprawna(pd, p[pd.id]) ? p[pd.id] : pd.dom;
-    return out;
-  }
-  const obrocony = (key, q) => !!P[key].obrot && q.kier !== P[key].obrot;
-  function wymiar(key, p) { const d = P[key], q = pelne(key, p); return d.wymiar ? d.wymiar(q) : [T, T]; }
-  function okres(key, p) {
-    const q = pelne(key, p), o = P[key].okres(q);
-    return obrocony(key, q) ? [o[1], o[0]] : o;
-  }
-
-  function svg(key, kolory, size, p) {
-    const d = P[key], q = pelne(key, p), k = kolory || d.kolory;
-    const [w, h] = wymiar(key, q);
-    let body = d.rysuj(k, q, w, h);
-    if (obrocony(key, q)) body = `<g transform="rotate(90 ${T / 2} ${T / 2})">${body}</g>`;
-    const sz = size || T, ostre = d.ostre && d.ostre(q);
-    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${f(sz * w / T)}" height="${f(sz * h / T)}" viewBox="0 0 ${w} ${h}"${ostre ? ' shape-rendering="crispEdges"' : ''}>${body}</svg>`;
-  }
-
-  root.WZORY = { T, P, svg, parametry, pelne, poprawna, wymiar, okres, sett, SETTY, TAB };
-})(window);
-</script>
+<script src="wzory-rysuj.js"></script>
 <script>
 // ===================== Aplikacja =====================
-const W = window.WZORY, keys = Object.keys(W.P), T = W.T;
+const W = window.WZORY, WR = window.WzoryRysuj, keys = Object.keys(W.P), T = W.T;
 const $ = id => document.getElementById(id);
 const HEX = /^#[0-9a-f]{6}$/i;
 const KLUCZ = 'wzory-v2';
@@ -902,6 +639,7 @@ function odswiez() {
   odswiezPodglad();
   if (st.mini) odswiezMiniatury(); else odswiezMiniature(st.k);
   opisEksportu(); serce(); zapisz(); przygotujPozniej();
+  odswiezDalej();
 }
 function render() {
   const p = W.P[st.k];
@@ -976,6 +714,9 @@ function pokazZrodlo(z, hash) {
   document.body.dataset.zrodlo = zrodlo;
   $('zrodlo').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === zrodlo)));
   $('panelBib').hidden = wl; $('panelWl').hidden = !wl;
+  // „Dodaj do tablicy” i „Użyj w Rysunku technicznym” stoją przy wzorze: w bibliotece pod nazwą, przy własnym kafelku pod wyborem pliku
+  if (wl) $('patDrop').after($('dalej')); else $('nazwa').parentNode.after($('dalej'));
+  odswiezDalej();
   if (hash) { try { history.replaceState(null, '', location.pathname + location.search + (wl ? '#wlasny' : '')); } catch (e) {} }
   stanPaska();
   if (wl && window.NZ) NZ.pokazany();
@@ -1183,6 +924,205 @@ $('link').onclick = async () => {
   ['procreate', 'affinity', 'canva'].forEach(id => { if (!L[id]) return; const a = document.createElement('a'); a.href = L[id].url; a.textContent = 'Otwórz ' + L[id].nazwa; ml.append(a); });
 })();
 
+// ---------- wzór dalej: Moodboard („Dodaj do tablicy”) i Rysunek techniczny („Użyj w Rysunku technicznym”)
+// Ten sam wzorzec co w Inspiracjach: element trafia prosto do bazy Moodboardu (pracownia-moodboard) w jednej transakcji, która czyta
+// tablicę i zapisuje ją z nowym elementem (zmiany z innej karty zostają). Element wzoru niesie parametry {k, kol, par} (adres
+// powrotny to generator-wzorow.html#k=…), własny kafelek obraz w magazynie obrazy. uloz: true każe Moodboardowi dać mu miejsce
+// jak nowej próbce tkaniny. Rysunek dostaje wzór w adresie (#k=…&c=…&p=…) albo #wlasny (kafelek czyta sam z nzp.wzKafel).
+const BAZA_MB = 'pracownia-moodboard';
+const SZABLONY_MB = { a3: ['A3 poziomo', 420 / 297], a4: ['A4 pion', 210 / 297], ig: ['Instagram 4:5', 4 / 5], ipad: ['iPad', 2360 / 1640] };
+const szablonMb = s => (Object.prototype.hasOwnProperty.call(SZABLONY_MB, s) ? SZABLONY_MB[s] : SZABLONY_MB.a3);
+const noweId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const odm = (n, a, b, c) => { n = Math.abs(n); if (n === 1) return a; const d = n % 10, x = n % 100; return d >= 2 && d <= 4 && (x < 12 || x > 14) ? b : c; };
+const nazwaTablicy = t => '„' + String(t.nazwa || 'Moodboard') + '”';
+const bladKod = kod => Object.assign(new Error(kod), { kod });
+const BLEDY_MB = {
+  kafel: 'Najpierw wybierz kafelek PNG albo JPG.',
+  duzy: 'Ten kafelek jest za duży, żeby go przenieść. Wybierz mniejszy plik.',
+  baza: 'Tablice nie zapiszą się w tym trybie przeglądania. Wyłącz tryb prywatny.',
+  wersja: 'Tablice zapisała nowsza wersja Pracowni. Odśwież stronę i spróbuj jeszcze raz.',
+  miejsce: 'Brak miejsca na wzór. Usuń stare tablice w Moodboardzie albo stare pliki w Teczce.',
+  zniknela: 'Tej tablicy już nie ma. Dotknij „Dodaj do tablicy” i wybierz inną.',
+  zapis: 'Nie udało się zapisać wzoru na tablicy. Spróbuj jeszcze raz.',
+};
+// co idzie dalej: wzór biblioteki z bieżącymi kolorami i ustawieniami albo własny kafelek (z nzp.wzKafel); null, gdy kafelka brak
+function wzorDalej() {
+  if (zrodlo !== 'wlasny') return { wzor: WR.poprawny({ k: st.k, kol: kolory(), par: par() }) };
+  const wl = WR.zrodla().wlasny;
+  return wl ? { wlasny: wl } : null;
+}
+function jestNaTablicy(t, z) {
+  const kl = z.wzor ? WR.klucz(z.wzor) : null;
+  const k = z.wlasny, takiSam = f => f.klucz === k.klucz && f.mode === k.mode && f.mirror === k.mirror && f.bg === k.bg;
+  return t.el.some(e => e && e.typ === 'wzor' && (z.wzor ? !!e.wzor && (w => !!w && WR.klucz(w) === kl)(WR.poprawny(e.wzor)) : !!e.kafel && takiSam(e.kafel)));
+}
+// odczyt bez wersji i bez zakładania bazy (samo oglądanie Wzorów niczego nie tworzy); brak bazy = brak tablic
+function bazaMbOdczyt() {
+  return new Promise(res => {
+    let r; try { r = indexedDB.open(BAZA_MB); } catch (e) { return res(null); }
+    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };
+    r.onerror = ev => { if (ev && ev.preventDefault) ev.preventDefault(); res(null); };
+    r.onsuccess = () => { const db = r.result; if (db.objectStoreNames.contains('tablice')) res(db); else { db.close(); res(null); } };
+  });
+}
+// zapis: jawna wersja 1 i te same magazyny co w moodboard.html
+function bazaMbZapis() {
+  return new Promise((res, rej) => {
+    let r; try { r = indexedDB.open(BAZA_MB, 1); } catch (e) { return rej(bladKod('baza')); }
+    r.onupgradeneeded = () => { for (const n of ['tablice', 'obrazy']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id' }); };
+    r.onerror = ev => { if (ev && ev.preventDefault) ev.preventDefault(); rej(bladKod(r.error && r.error.name === 'VersionError' ? 'wersja' : 'baza')); };
+    r.onsuccess = () => res(r.result);
+  });
+}
+async function listaTablic() {
+  const db = window.indexedDB ? await bazaMbOdczyt() : null; if (!db) return [];
+  try {
+    const l = await new Promise((res, rej) => { const q = db.transaction('tablice', 'readonly').objectStore('tablice').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); });
+    return l.filter(t => t && typeof t === 'object' && typeof t.id === 'string' && Array.isArray(t.el)).sort((a, b) => (+b.zmiana || 0) - (+a.zmiana || 0));
+  } catch (e) { return []; } finally { db.close(); }
+}
+function formatNowej() {
+  try { const u = JSON.parse(localStorage.getItem('pracownia-moodboard-ust') || 'null'); if (u && Object.prototype.hasOwnProperty.call(SZABLONY_MB, u.format)) return u.format; } catch (e) {}
+  return 'a3';
+}
+// element tablicy; miejsce tymczasowe na środku, Moodboard układa go od nowa (uloz)
+function elementWzoru(z, idObrazu, szablon) {
+  const W0 = 1200, H0 = Math.round(W0 / szablonMb(szablon)[1]);
+  const e = { id: noweId(), typ: 'wzor', x: W0 / 2, y: H0 / 2, w: 220, h: 260, rot: 0, gest: 2, uloz: true };
+  if (z.wzor) { e.wzor = z.wzor; e.nazwa = WR.nazwa(z.wzor); }
+  else { const k = z.wlasny; e.kafel = { img: idObrazu, nazwa: k.nazwa, mode: k.mode, mirror: k.mirror, bg: k.bg, klucz: k.klucz }; e.nazwa = 'Własny kafelek'; }
+  return e;
+}
+// jedna transakcja na tablice i obrazy; cel: id tablicy albo null (nowa). Wynik {tablica, juz, element} albo błąd z .kod
+async function zapiszNaTablicy(z, cel, obraz) {
+  const db = await bazaMbZapis();
+  try {
+    return await new Promise((res, rej) => {
+      const tx = db.transaction(['tablice', 'obrazy'], 'readwrite'), mt = tx.objectStore('tablice'), mo = tx.objectStore('obrazy');
+      let wynik = { brak: true };
+      const dopisz = t => {
+        if (!t || typeof t !== 'object' || !Array.isArray(t.el)) return;
+        if (jestNaTablicy(t, z)) { wynik = { tablica: t, juz: true }; return; }
+        let idObrazu = null;
+        if (obraz) { idObrazu = noweId(); mo.put(Object.assign({ id: idObrazu, kiedy: Date.now() }, obraz)); }
+        const e = elementWzoru(z, idObrazu, t.szablon);
+        t.el.push(e); t.zmiana = Date.now(); mt.put(t);
+        wynik = { tablica: t, juz: false, element: e.id };
+      };
+      if (cel) { const q = mt.get(cel); q.onsuccess = () => dopisz(q.result); }
+      else {
+        const q = mt.count();
+        q.onsuccess = () => { const teraz = Date.now(); dopisz({ id: noweId(), nazwa: 'Moodboard ' + (q.result + 1), szablon: formatNowej(), tlo: '#FFFFFF', el: [], zmiana: teraz, utw: teraz, miniatura: '' }); };
+      }
+      tx.oncomplete = () => (wynik.brak ? rej(bladKod('zniknela')) : res(wynik));
+      tx.onabort = () => rej(bladKod(tx.error && tx.error.name === 'QuotaExceededError' ? 'miejsce' : 'zapis'));
+    });
+  } finally { db.close(); }
+}
+let kanalMb = null;
+function powiadomMoodboard(w) {
+  try { if (!kanalMb && window.BroadcastChannel) kanalMb = new BroadcastChannel('pracownia-moodboard'); if (kanalMb) kanalMb.postMessage({ dodano: { tablica: w.tablica.id, element: w.element } }); } catch (e) {}
+}
+// pod przyciskami: na których tablicach już jest ten wzór, z linkiem do ostatnio zmienionej
+function liniaTablic(tekst, t) {
+  const p = $('naTablicy'); p.textContent = tekst; p.hidden = !tekst;
+  if (!t) return;
+  const a = document.createElement('a'); a.href = 'moodboard.html#otworz=' + encodeURIComponent(t.id); a.textContent = 'Otwórz tablicę';
+  p.append(' ', a);
+}
+let naTablicyT = 0, naTablicyNr = 0;
+function odswiezNaTablicy(teraz) {
+  clearTimeout(naTablicyT);
+  naTablicyT = setTimeout(async () => {
+    const nr = ++naTablicyNr, z = wzorDalej();
+    if (!z) { liniaTablic('', null); return; }
+    const l = await listaTablic();
+    if (nr !== naTablicyNr) return;   // w międzyczasie inny wzór
+    $('naTabliceMenu').classList.toggle('bez-wyboru', l.length < 2);
+    const na = l.filter(t => jestNaTablicy(t, z));
+    liniaTablic(na.length ? (na.length === 1 ? 'Jest na tablicy ' : 'Jest na tablicach ') + na.map(nazwaTablicy).join(', ') + '.' : '', na[0] || null);
+  }, teraz ? 0 : 400);
+}
+async function dodajNa(z, cel) {
+  let obraz = null;
+  if (z.wlasny) {
+    const b = WR.bajty(z.wlasny.du); if (!b) throw bladKod('kafel');
+    const img = await WR.ladujObraz(z.wlasny.du);
+    obraz = { buf: b.buf, typ: b.typ, w: img.naturalWidth, h: img.naturalHeight };
+  }
+  const w = await zapiszNaTablicy(z, cel, obraz);
+  if (w.juz) toast('Ten wzór już jest na tablicy ' + nazwaTablicy(w.tablica) + '.');
+  else {
+    toast('Dodano do tablicy ' + nazwaTablicy(w.tablica));
+    powiadomMoodboard(w);
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  }
+  odswiezNaTablicy(true);
+}
+function rysujListeTablic(l, z) {
+  const box = $('tabliceLista'); box.textContent = '';
+  const pozycja = (min, nazwa, opis) => {
+    const b = document.createElement('button'); b.type = 'button';
+    const t = document.createElement('span'); t.className = 'opis-tablicy';
+    const n = document.createElement('b'), m = document.createElement('small'); n.textContent = nazwa; m.textContent = opis;
+    t.append(n, m); b.append(min, t); box.append(b); return b;
+  };
+  for (const t of l) {
+    const min = document.createElement('span'); min.className = 'min';
+    if (typeof t.miniatura === 'string' && /^data:image\//.test(t.miniatura)) { const img = new Image(); img.alt = ''; img.src = t.miniatura; min.append(img); }
+    else { const r = szablonMb(t.szablon)[1], i = document.createElement('i'), w = Math.min(64, 48 * r); i.style.width = Math.round(w) + 'px'; i.style.height = Math.round(w / r) + 'px'; min.append(i); }
+    const juz = jestNaTablicy(t, z);
+    const b = pozycja(min, String(t.nazwa || 'Moodboard'), juz ? 'Ten wzór już tu jest'
+      : (t.trendy ? 'Tablica trendów' : szablonMb(t.szablon)[0]) + ', ' + t.el.length + ' ' + odm(t.el.length, 'element', 'elementy', 'elementów'));
+    b.dataset.id = t.id; b.disabled = juz;
+  }
+  const min = document.createElement('span'); min.className = 'min nowa';
+  pozycja(min, 'Nowa tablica', szablonMb(formatNowej())[0]).dataset.nowa = '1';
+}
+let zajetyMb = false;
+async function wykonajMb(fn) {
+  if (zajetyMb) return;
+  zajetyMb = true; $('naTablice').setAttribute('aria-busy', 'true');
+  try { await fn(); }
+  catch (e) { if (!e || !e.kod) console.warn(e); toast(BLEDY_MB[e && e.kod] || BLEDY_MB.zapis); }
+  finally { zajetyMb = false; $('naTablice').removeAttribute('aria-busy'); }
+}
+// Jedna tablica albo żadna: dodaje od razu (żadnej: zakłada „Moodboard 1”). Kilka: lista tablic do wyboru.
+$('naTablice').addEventListener('click', ev => {
+  ev.preventDefault();   // menu otwiera skrypt, dopiero gdy wiadomo, że tablic jest kilka
+  const d = $('naTabliceMenu');
+  if (d.open) { d.open = false; return; }
+  const z = wzorDalej();
+  if (!z) { toast(zrodlo === 'wlasny' && window.NZ && NZ.wzor && NZ.wzor.klucz() ? BLEDY_MB.duzy : BLEDY_MB.kafel); return; }
+  wykonajMb(async () => {
+    const l = await listaTablic();
+    d.classList.toggle('bez-wyboru', l.length < 2);
+    if (l.length < 2) return dodajNa(z, l.length ? l[0].id : null);
+    rysujListeTablic(l, z); d.open = true;
+    // lista pod przyciskiem bywa pod dolną krawędzią ekranu (pionowo panel jest pod podglądem): strona przewija się do niej
+    try { $('tabliceLista').scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    const p = $('tabliceLista').querySelector('button:not(:disabled)'); if (p) p.focus({ preventScroll: true });
+  });
+});
+$('tabliceLista').addEventListener('click', ev => {
+  const b = ev.target.closest('button'), z = wzorDalej(); if (!b || b.disabled || !z) return;
+  wykonajMb(() => dodajNa(z, b.dataset.nowa ? null : b.dataset.id));
+});
+// Rysunek techniczny: wzór biblioteki w adresie, własny kafelek przez #wlasny (gdy jest zapamiętany)
+function odswiezDalej() {
+  const z = wzorDalej(), a = $('doRysunku');
+  $('dalej').hidden = zrodlo === 'wlasny' && !(window.NZ && NZ.wzor && NZ.wzor.klucz());
+  a.href = z && z.wzor ? WR.adres(z.wzor, 'rysunek-techniczny.html') : 'rysunek-techniczny.html#wlasny';
+  odswiezNaTablicy();
+}
+$('doRysunku').addEventListener('click', ev => {
+  if (wzorDalej()) return;
+  ev.preventDefault(); toast(zrodlo === 'wlasny' && window.NZ && NZ.wzor && NZ.wzor.klucz() ? BLEDY_MB.duzy : BLEDY_MB.kafel);
+});
+// powrót z Moodboardu gestem wstecz albo z innej karty: wzór mógł zniknąć z tablicy albo na nią trafić
+addEventListener('pageshow', e => { if (e.persisted) odswiezNaTablicy(true); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') odswiezNaTablicy(true); });
+
 // ---------- start
 ustawSeg($('rozmiar'), st.rozmiar); ustawSeg($('plachtaN'), st.plachta); ustawSeg($('widok'), st.widok); ustawSeg($('miniSeg'), st.mini);
 lista(); ulubione(); palety(); opisSkali(); budujSylwetke(); render();
@@ -1212,7 +1152,11 @@ pokazZrodlo(START_WLASNY ? 'wlasny' : 'biblioteka', false);
   pokaz('raport');
   // obraz wklejony albo upuszczony, gdy widać bibliotekę: przejdź do własnego kafelka, żeby było widać, co się stało
   const wczytaj = NZ.PLIKI.wzor;
-  if (wczytaj) NZ.PLIKI.wzor = f => { if (zrodlo !== 'wlasny') pokazZrodlo('wlasny', true); return wczytaj(f); };
+  if (wczytaj) NZ.PLIKI.wzor = f => { if (zrodlo !== 'wlasny') pokazZrodlo('wlasny', true); return Promise.resolve(wczytaj(f)).then(() => odswiezDalej()); };
+  // „Dodaj do tablicy” i „Użyj w Rysunku technicznym” pokazują się, gdy kafelek jest wczytany (także zapamiętany, po starcie);
+  // zmiana trybu, lustra albo koloru tkaniny zmienia też linię „Jest na tablicy”
+  new MutationObserver(() => odswiezDalej()).observe($('wzor'), { attributes: true, attributeFilter: ['data-kafel'] });
+  ['click', 'change'].forEach(t => $('panelWl').addEventListener(t, () => odswiezNaTablicy()));
 })();
 </script>
 <script src="arkusz.js"></script>
