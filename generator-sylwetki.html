@@ -1145,6 +1145,12 @@ body{min-height:100dvh}
   }
   window.addEventListener('resize', zmierzGore);
 
+  // generator-sylwetki.html#pozy-pakietu (Diagnostyka, próby gotowych póz): grupa „Gotowe pozy z Pakietu” otwarta i na górze
+  // panelu (panel przewija się sam, więc przewijamy go skryptem po wczytaniu), a widoczne kafle pobierają pliki zawczasu
+  if (location.hash === '#pozy-pakietu') {
+    $('pozy-pakietu').open = true;
+    window.addEventListener('load', function () { try { $('pozy-pakietu').scrollIntoView({ block: 'start' }); } catch (e) {} });
+  }
   render();
   zmierzGore();
 })();

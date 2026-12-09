@@ -15,18 +15,22 @@
      sprawdz({postep})   → Promise<przebieg> testy automatyczne (urządzenie + wszystkie TESTY), zapisuje wynik
      urzadzenie()        → Promise<{grupy:[{nazwa, pary:[[klucz, wartość]]}], skrot}> sama część „Urządzenie i aplikacja”
      raport()            → string, pełny raport tekstowy (to samo, co „Kopiuj raport”)
-     odpowiedz(id, stan, szczegol)  zapis odpowiedzi z próby ręcznej ('tak' | 'nie' | 'pomin' | null; 'pomin' w raporcie
-                         to „nie dotyczy”); stan undefined zostawia odpowiedź i zapisuje tylko szczegół
+     odpowiedz(id, stan, szczegol, uwaga)  zapis odpowiedzi z próby ręcznej ('tak' | 'nie' | 'nie-wiem' | 'pomin' | null;
+                         'pomin' w raporcie to „nie dotyczy”, w grupie v55 napis z pola pomin); stan undefined zostawia
+                         odpowiedź i zapisuje tylko szczegół; uwaga (grupa v55) to tekst z pola „Co było inaczej?”
      pedzel(lit, stan)   zapis odpowiedzi o pędzlu testowym ('A'|'B'|'C', 'tak'|'nie'|'nie-zaimportowal'|'nie-sprawdzalam')
      stan()              → zapisany stan (kopia)
      strona()            uruchamia stronę diagnostyka.html
      TESTY, RECZNE       definicje testów automatycznych i prób ręcznych. Karta RECZNE: {id, skrot, tytul, opis, pytanie,
-                         grupa: 'podstawy' | 'v50', przycisk?, link?: {href, tekst}, typ?: 'kopiuj' | 'uchwyt' | 'plik',
-                         pomin?: tekst trzeciej odpowiedzi („nie dotyczy”)}
+                         grupa: 'podstawy' | 'v50' | 'v55', przycisk?, link?: {href, tekst}, typ?: 'kopiuj' | 'uchwyt' | 'plik',
+                         akcja?: 'procreate' | 'tablica', pomin?: tekst dodatkowej odpowiedzi („nie dotyczy”),
+                         aplikacja?: true (próba ma sens tylko w Pracowni z ekranu początkowego)}
 
    localStorage 'pracownia-diagnostyka':
      {wersja:1, pamiecWersja, ostatni:{kiedy, ms, urz, testy:[{id, grupa, nazwa, stan, wartosc, ms}]},
-      odpowiedzi:{id:{stan, kiedy, szczegol}}, pedzle:{A,B,C}, uwagi, raporty:[{id, kiedy, wersja, licz, tekst, wyslano}]}
+      odpowiedzi:{id:{stan, kiedy, szczegol, kiedySzczegol, uwaga?, zEkranu?}}, pedzle:{A,B,C}, uwagi,
+      raporty:[{id, kiedy, wersja, licz, tekst, wyslano}], tablicaProby?: id tablicy próbnej w pracownia-moodboard}
+     zEkranu: czy odpowiedź w grupie v55 padła w Pracowni otwartej z ekranu początkowego (trybOkna().zEkranu).
    Próbna baza IndexedDB 'diagnostyka-proba' powstaje tylko na czas testu i jest od razu usuwana.
    Nazwa nie zaczyna się od „pracownia-”, więc Kopia zapasowa jej nie zabierze, gdyby została.
    ===================================================================== */
@@ -754,17 +758,44 @@
     { id: 'stemple', grupa: 'v50', skrot: 'stemple', tytul: 'Stemple do Procreate', opis: 'Dotknij, zachowaj zestaw w Plikach i dotknij pliku w Plikach. W Procreate wybierz pędzel „Guzik, 4 dziurki” z zestawu Stemple Pracowni i raz dotknij płótna Pencilem.', przycisk: 'Wyślij stemple', pytanie: 'Czy jedno dotknięcie postawiło jeden guzik?' },
     { id: 'procreate-plik', grupa: 'v50', skrot: 'plik .procreate', tytul: 'Plik Procreate w Pracowni', opis: 'Dotknij i wybierz w Plikach dowolny rysunek .procreate. Jeśli plik jest szary i nie da się go wybrać, przeciągnij go z Plików na to pole. Ten sam plik przyda się do zapisu w formacie Procreate, więc wyślij go razem z raportem.', typ: 'plik', pytanie: 'Czy podgląd poniżej wygląda jak rysunek w Procreate?' },
     { id: 'projektor', grupa: 'v50', skrot: 'projektor', tytul: 'Projektor i mata', opis: 'Podłącz projektor do iPada jako lustrzane odbicie ekranu, otwórz Projektor, wczytaj dowolny wykrój i dotknij Kalibruj. Zostaw obraz na 5 minut.', link: { href: 'projektor.html', tekst: 'Otwórz Projektor' }, pytanie: 'Czy wykrój był na macie, a ekran nie zgasł przez 5 minut?', pomin: 'Nie mam projektora' },
+    // Nowe w wersjach 52–55: rzeczy, których nikt nie sprawdził na iPadzie. Jedno zdanie, co zrobić; przycisk otwiera narzędzie
+    // dokładnie w miejscu próby (pakiet.html#p-<id>, plan-30-dni.html#d<N>, slownik.html#haslo=…, rysunek z wzorem w adresie…).
+    // Kolejność idzie po narzędziach, żeby jak najmniej skakać między aplikacjami. Odpowiedź: Działa, Nie działa, Nie wiem.
+    { id: 'model-3d', grupa: 'v55', skrot: 'model 3D w oknie', tytul: 'Model 3D w oknie udostępniania', opis: 'W Pakiecie dotknij Wyślij przy modelu Bazowa: A-poza, a gdy w oknie nie ma Procreate, wybierz Zachowaj w Plikach i zaimportuj plik w Galerii Procreate.', link: { href: 'pakiet.html#p-3d-bazowa-a-poza', tekst: 'Otwórz model w Pakiecie' }, pytanie: 'Czy Procreate był w oknie udostępniania?' },
+    { id: 'model-3d-malowanie', grupa: 'v55', skrot: 'malowanie na modelu', tytul: 'Malowanie na modelu 3D', opis: 'Otwórz model w Procreate, dotknij manekina, dodaj warstwę, narysuj kreskę na tułowiu i obróć model jednym palcem.', przycisk: 'Otwórz Procreate', akcja: 'procreate', pytanie: 'Czy kreska została na tułowiu po obróceniu modelu?' },
+    { id: 'model-3d-ar', grupa: 'v55', skrot: 'model w AR', tytul: 'Model 3D w AR', opis: 'Na otwartym modelu w Procreate dotknij Czynności, 3D, View in AR i skieruj iPada na podłogę.', przycisk: 'Otwórz Procreate', akcja: 'procreate', pytanie: 'Czy manekin stanął na podłodze?' },
+    { id: 'pakiet-plan', grupa: 'v55', skrot: 'Pakiet w Planie na 30 dni', tytul: 'Plik z Pakietu w Planie na 30 dni', opis: 'Przy dniu 4 dotknij Wyślij przy pliku Chód, przód, gdy wiersz jest już na ekranie.', link: { href: 'plan-30-dni.html#d4', tekst: 'Otwórz dzień 4' }, pytanie: 'Czy okno udostępniania otworzyło się po pierwszym dotknięciu?' },
+    { id: 'pakiet-sylwetka', grupa: 'v55', skrot: 'gotowe pozy w Sylwetce', tytul: 'Gotowe pozy w Sylwetce', opis: 'W Sylwetce dotknij pierwszej miniatury w Gotowych pozach z Pakietu.', link: { href: 'generator-sylwetki.html#pozy-pakietu', tekst: 'Otwórz gotowe pozy' }, pytanie: 'Czy okno udostępniania otworzyło się po pierwszym dotknięciu?' },
+    { id: 'psd-sylwetka', grupa: 'v55', skrot: 'PSD z Sylwetki w Procreate', tytul: 'PSD z Sylwetki w Procreate', opis: 'Wyślij pierwszą gotową pozę z Sylwetki do Procreate i otwórz w niej panel Warstwy.', link: { href: 'generator-sylwetki.html#pozy-pakietu', tekst: 'Otwórz gotowe pozy' }, pytanie: 'Czy jest grupa Ubranie z warstwami Kolor, Cienie i Szkic, a pod nią warstwy manekina?' },
+    { id: 'pakiet-wyzwanie', grupa: 'v55', skrot: 'Pakiet przy wyzwaniu', tytul: 'Plik z Pakietu przy wyzwaniu', opis: 'Pod wyzwaniem dnia, w Plikach z Pakietu, dotknij Wyślij przy pierwszym pliku.', link: { href: 'wyzwanie.html#pliki-wyzwania', tekst: 'Otwórz wyzwanie dnia' }, pytanie: 'Czy okno udostępniania otworzyło się po pierwszym dotknięciu?' },
+    { id: 'moodboard-png', grupa: 'v55', skrot: 'PNG tablicy ze wzorami', tytul: 'PNG tablicy z sześcioma wzorami', opis: 'Diagnostyka dopisze do Moodboardu tablicę „Próba z Diagnostyki” z sześcioma wzorami, a ty wyślij z niej PNG i potem możesz ją usunąć.', przycisk: 'Otwórz tablicę próbną', akcja: 'tablica', pytanie: 'Czy PNG tablicy się wysłał i widać na nim wszystkie wzory?' },
+    { id: 'inspiracje-tablica', grupa: 'v55', skrot: 'Inspiracje na tablicę', tytul: 'Obraz z Inspiracji na tablicę', opis: 'Dotknij Dodaj do tablicy, wybierz tablicę z listy (lista jest, gdy masz co najmniej dwie tablice) i dotknij Otwórz tablicę.', link: { href: 'inspiracje.html#obraz=met-170006', tekst: 'Otwórz obraz w Inspiracjach' }, pytanie: 'Czy obraz jest na wybranej tablicy?' },
+    { id: 'rysunek-pdf', grupa: 'v55', skrot: 'karta PDF ze wzorem', tytul: 'Karta PDF ze wzorem', opis: 'Rysunek otworzy się z pepitką: w menu Więcej formatów dotknij Wyślij kartę techniczną PDF, zachowaj ją w Plikach i otwórz ją tam.', link: { href: 'rysunek-techniczny.html#k=pepitka', tekst: 'Otwórz rysunek z pepitką' }, pytanie: 'Czy na karcie ubranie ma pepitkę, a w materiałach jest jej raport?' },
+    { id: 'rysunek-svg', grupa: 'v55', skrot: 'wzór w SVG w Affinity', tytul: 'Wzór z rysunku w SVG', opis: 'W menu Więcej formatów dotknij Wyślij SVG, zachowaj plik w Plikach i otwórz go w Affinity.', link: { href: 'rysunek-techniczny.html#k=pepitka', tekst: 'Otwórz rysunek z pepitką' }, pytanie: 'Czy ubranie w Affinity jest wypełnione pepitką?', pomin: 'Nie mam Affinity' },
+    { id: 'svg-affinity', grupa: 'v55', skrot: 'szablony SVG w Affinity', tytul: 'Szablony SVG w Affinity', opis: 'W Pakiecie wyślij ZIP z szablonami SVG do Plików, dotknij go tam, żeby się rozpakował, i otwórz jeden szablon w Affinity.', link: { href: 'pakiet.html#p-manekin-3d-svg', tekst: 'Otwórz ZIP w Pakiecie' }, pytanie: 'Czy szablon otworzył się w Affinity, a linie są ostre po przybliżeniu?', pomin: 'Nie mam Affinity' },
+    { id: 'slownik-wstecz', grupa: 'v55', skrot: 'Słownik i powrót gestem', tytul: 'Ze Słownika do Tkanin i z powrotem', opis: 'Przy haśle flizelina dotknij Wkład klejowy w Tkaninach, a potem wróć, przesuwając palcem od lewej krawędzi ekranu.', link: { href: 'slownik.html#haslo=flizelina', tekst: 'Otwórz hasło flizelina' }, pytanie: 'Czy powrót pokazał wiersz flizeliny?', aplikacja: true },
+    { id: 'szukanie', grupa: 'v55', skrot: 'szukanie na starcie', tytul: 'Szukanie na starcie', opis: 'Wpisz w pole Szukaj słowo flizelina, dotknij Szukaj na klawiaturze, potem wyniku Wkład klejowy z Tkanin i wróć, przesuwając palcem od lewej krawędzi.', link: { href: 'index.html', tekst: 'Otwórz ekran startowy' }, pytanie: 'Czy otworzyła się karta Wkład klejowy, a powrót pokazał te same wyniki?', aplikacja: true },
+    { id: 'ilustracja-ramka', grupa: 'v55', skrot: 'tytuł lekcji bez ramki', tytul: 'Lekcja w Ilustracji', opis: 'Na liście lekcji dotknij dowolnej lekcji.', link: { href: 'ilustracja.html', tekst: 'Otwórz Ilustrację' }, pytanie: 'Czy tytuł lekcji jest bez różowej ramki?' },
   ];
-  // odpowiedź w próbie ręcznej: 'tak', 'nie', 'pomin' (karta z polem pomin, np. „Nie mam projektora”) albo null
-  const ODP_RAPORT = { tak: 'zadziałało', nie: 'nie zadziałało', pomin: 'nie dotyczy' };
-  const ODP_KROTKO = { tak: 'tak', nie: 'nie', pomin: 'nie dotyczy' };   // krotko() i sekcja „Rysik i Procreate”
+  // odpowiedź w próbie ręcznej: 'tak', 'nie', 'nie-wiem' (grupa v55), 'pomin' (karta z polem pomin, np. „Nie mam projektora”) albo null
+  const ODP_RAPORT = { tak: 'zadziałało', nie: 'nie zadziałało', 'nie-wiem': 'nie wiem', pomin: 'nie dotyczy' };
+  const ODP_KROTKO = { tak: 'tak', nie: 'nie', 'nie-wiem': 'nie wiem', pomin: 'nie dotyczy' };   // krotko() i sekcja „Rysik i Procreate”
+  const ODP_V55 = { tak: 'działa', nie: 'nie działa', 'nie-wiem': 'nie wiem' };                  // sekcja „Nowe w wersjach 52–55”
+  const GRUPA_V55 = 'Nowe w wersjach 52–55';
+  const MAKS_UWAGI = 300;
   const PEDZLE = ['A', 'B', 'C'];
   const OPIS_PEDZLA = { tak: 'tak', nie: 'nie', 'nie-zaimportowal': 'nie zaimportował się', 'nie-sprawdzalam': 'nie sprawdzono' };
-  function odpowiedz(id, wartosc, szczegol) {
+  const v55 = (id) => RECZNE.some((r) => r.id === id && r.grupa === 'v55');
+  function odpowiedz(id, wartosc, szczegol, uwaga) {
     return zmien((s) => {
       const o = s.odpowiedzi[id] || {};
-      if (wartosc !== undefined) { o.stan = wartosc; o.kiedy = Date.now(); }
+      if (wartosc !== undefined) {
+        o.stan = wartosc; o.kiedy = Date.now();
+        // próby z gestem wstecz zależą od trybu: zapamiętaj, gdzie padła odpowiedź
+        if (v55(id)) { if (wartosc) o.zEkranu = trybOkna().zEkranu; else delete o.zEkranu; }
+      }
       if (szczegol !== undefined) { o.szczegol = szczegol; o.kiedySzczegol = Date.now(); }
+      if (uwaga !== undefined) { const t = String(uwaga || '').replace(/\s+/g, ' ').trim().slice(0, MAKS_UWAGI); if (t) o.uwaga = t; else delete o.uwaga; }
       s.odpowiedzi[id] = o;
       odswiezBiezacy(s);
     });
@@ -779,6 +810,31 @@
 
   /* ---------------- raport ---------------- */
   const STAN_PL = { PASS: 'działa', FAIL: 'nie działa', WARN: 'uwaga' };
+  // WERSJA z sw.js na serwerze, gdy strona ją sprawdziła (urzadzenie() przy otwarciu Diagnostyki); bez zapisu w stanie
+  let wersjaSerwera = null;
+  // Wersja do raportu: ta, która działa (pamięć offline service workera), a bez niej WERSJA z sw.js na serwerze.
+  function opisWersji(s) {
+    const sk = (s.ostatni && s.ostatni.urz && s.ostatni.urz.skrot) || {};
+    const pamiec = s.pamiecWersja || sk.wersja || null, serwer = wersjaSerwera || sk.wersjaSerwera || null;
+    if (pamiec) return pamiec + ' (pamięć offline)' + (serwer && serwer !== pamiec ? ', na serwerze ' + serwer : '');
+    return serwer ? serwer + ' (z serwera, strona nie jest w pamięci offline)' : 'nieznana';
+  }
+  // Sekcja „Nowe w wersjach 52–55”: wersja, tryb okna i jeden wiersz na próbę (skrot: odpowiedź (szczegół; tryb; uwaga))
+  function sekcjaV55(s) {
+    const tr = trybOkna(), L = [GRUPA_V55];
+    L.push('  Wersja: ' + opisWersji(s));
+    L.push('  Uruchomiona: ' + tr.opis + ' (navigator.standalone: ' + (tr.st === undefined ? 'brak' : String(tr.st)) + ', display-mode: ' + tr.dm + ')');
+    RECZNE.filter((r) => r.grupa === 'v55').forEach((r) => {
+      const a = (s.odpowiedzi || {})[r.id] || {};
+      const pomin = r.pomin || 'nie dotyczy', st = a.stan === 'pomin' ? pomin.charAt(0).toLowerCase() + pomin.slice(1) : ODP_V55[a.stan] || 'bez odpowiedzi';
+      const dop = [a.szczegol || ''];
+      if (r.aplikacja && a.stan && typeof a.zEkranu === 'boolean') dop.push(a.zEkranu ? 'z ekranu głównego' : 'w karcie przeglądarki');
+      if (a.uwaga) dop.push('uwaga: ' + a.uwaga);
+      const d = dop.filter(Boolean).join('; ');
+      L.push('  ' + r.skrot + ': ' + st + (d ? ' (' + d + ')' : ''));
+    });
+    return L;
+  }
   function raport(sx) {
     const s = sx || stan(), o = s.ostatni, L = [];
     L.push('Pracownia, raport diagnostyki');
@@ -797,6 +853,8 @@
         L.push('  Okno udostępniania: ' + (!przyj.length && !odrz.length ? 'brak w tej przeglądarce, pliki się pobierają' : 'przyjmuje ' + (przyj.join(', ') || 'nic') + (odrz.length ? '; odrzuca ' + odrz.join(', ') : '')));
       }
     }
+    // nowe próby na górze raportu: to je czyta się najpierw, a testy automatyczne bywają długie
+    L.push(''); sekcjaV55(s).forEach((x) => L.push(x));
     if (o && o.urz) {
       o.urz.grupy.forEach((g) => { L.push(''); L.push(g.nazwa); g.pary.forEach(([k, v]) => L.push('  ' + k + ': ' + v)); });
     } else {
@@ -909,7 +967,13 @@
     rysujTesty(pokazany && pokazany.testy);
     rysujPodsumowanie(pokazany);
     if (pokazany && pokazany.urz) rysujUrzadzenie(pokazany.urz);
-    urzadzenie().then((u2) => { if (!trwa) rysujUrzadzenie(u2); }).catch(() => {});
+    urzadzenie().then((u2) => {
+      if (!trwa) rysujUrzadzenie(u2);
+      // wersja do sekcji „Nowe w wersjach 52–55”, także bez testu automatycznego
+      wersjaSerwera = (u2.skrot && u2.skrot.wersjaSerwera) || null;
+      if (u2.skrot && u2.skrot.wersja && stan().pamiecWersja !== u2.skrot.wersja) zmien((s) => { s.pamiecWersja = u2.skrot.wersja; });
+      rysujRaport();
+    }).catch(() => {});
     if (pokazany) $('sprawdz').textContent = 'Sprawdź jeszcze raz';
     $('postep').textContent = pokazany ? 'Wynik zapisany na tym iPadzie. Po aktualizacji Pracowni sprawdź jeszcze raz.' : ile(TESTY.length, ['test', 'testy', 'testów']) + '. Wynik zostanie na tym iPadzie.';
 
@@ -1031,21 +1095,28 @@
       const blok = r.typ === 'uchwyt' ? '<div class="uchwyt-proby"></div>'
         : r.typ === 'plik' ? '<label class="drop">Dotknij, aby wybrać plik .procreate<small>Albo przeciągnij go tutaj z Plików.</small><input type="file" accept="image/*,.procreate"></label>'
           : '<div class="przyciski">' + akcja + '</div>';
-      const odp = [['tak', 'Zadziałało'], ['nie', 'Nie zadziałało']].concat(r.pomin ? [['pomin', r.pomin]] : [])
+      // grupa v55: Działa, Nie działa, Nie wiem (i pomin) oraz pole „Co było inaczej?” zapisywane razem z odpowiedzią
+      const nowa = r.grupa === 'v55';
+      const odp = (nowa ? [['tak', 'Działa'], ['nie', 'Nie działa'], ['nie-wiem', 'Nie wiem']] : [['tak', 'Zadziałało'], ['nie', 'Nie zadziałało']])
+        .concat(r.pomin ? [['pomin', r.pomin]] : [])
         .map(([v, t]) => '<button type="button" aria-pressed="false" data-odp="' + v + '">' + esc(t) + '</button>').join('');
+      const uwagaProby = nowa ? '<label class="pole uwaga-proby"><span>Co było inaczej?</span><input type="text" maxlength="' + MAKS_UWAGI + '" autocomplete="off" enterkeyhint="done" data-uwaga></label>' : '';
       return '<div class="card reczna" data-id="' + r.id + '"><h3>' + esc(r.tytul) + '</h3><p class="male">' + esc(r.opis) + '</p>' +
         blok + '<div class="proba-podglad ukryj"></div><p class="male szczegol" aria-live="polite"></p>' +
         '<p class="pytanie">' + esc(r.pytanie) + '</p>' +
-        '<div class="seg" role="group" aria-label="' + esc(r.pytanie) + '">' + odp + '</div></div>';
+        '<div class="seg" role="group" aria-label="' + esc(r.pytanie) + '">' + odp + '</div>' + uwagaProby + '</div>';
     }
-    const karty = $('reczne'), kartyV50 = $('reczne-v50');
-    [[karty, 'podstawy'], [kartyV50, 'v50']].forEach(([el, g]) => { if (el) el.innerHTML = RECZNE.filter((r) => r.grupa === g).map(kartaHtml).join(''); });
+    const karty = $('reczne'), kartyV50 = $('reczne-v50'), kartyV55 = $('reczne-v55');
+    [[karty, 'podstawy'], [kartyV50, 'v50'], [kartyV55, 'v55']].forEach(([el, g]) => { if (el) el.innerHTML = RECZNE.filter((r) => r.grupa === g).map(kartaHtml).join(''); });
     const karta = (id) => document.querySelector('.reczna[data-id="' + id + '"]');
     function odswiezKarte(id) {
       const el = karta(id), a = stan().odpowiedzi[id] || {};
       if (!el) return;
       el.querySelectorAll('[data-odp]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.odp === a.stan)));
       el.querySelector('.szczegol').textContent = a.szczegol ? 'Wynik: ' + String(a.szczegol).replace(/\.$/, '') + '.' : '';
+      // pole uwagi: nie nadpisuj tekstu, który ktoś właśnie pisze
+      const u = el.querySelector('[data-uwaga]');
+      if (u && document.activeElement !== u) u.value = a.uwaga || '';
     }
     RECZNE.forEach((r) => odswiezKarte(r.id));
     const klikKarty = (e) => {
@@ -1058,8 +1129,12 @@
       }
       const b = e.target.closest('[data-akcja]');
       if (!b) return;
-      const id = b.dataset.akcja;
-      if (id === 'paleta') {
+      const id = b.dataset.akcja, r = RECZNE.find((x) => x.id === id) || {};
+      if (r.akcja === 'procreate') {
+        if (window.Aplikacje) Aplikacje.otworz('procreate');
+      } else if (r.akcja === 'tablica') {
+        otworzTabliceProby(b, id);
+      } else if (id === 'paleta') {
         if (!window.Swatches) { toast('Brak swatches.js. Odśwież stronę.'); return; }
         wyslijProbe('paleta', Swatches.swatchesBlob('Test Pracowni', ['#FF2E93', '#D6006E', '#FFE1EF', '#141414', '#5B5B5B', '#FFE14A', '#2F6B4C', '#FFFFFF']), 'Test-Pracowni.swatches');
       } else if (id === 'png') {
@@ -1077,7 +1152,67 @@
         });
       }
     };
-    [karty, kartyV50].forEach((el) => { if (el) el.addEventListener('click', klikKarty); });
+    [karty, kartyV50, kartyV55].forEach((el) => { if (el) el.addEventListener('click', klikKarty); });
+    // pole „Co było inaczej?” w grupie v55: zapis po chwili od ostatniej litery, od razu przy zmianie i przy wyjściu ze strony
+    const czasyUwag = {};
+    const zapiszUwage = (u) => { const id = u.closest('.reczna').dataset.id; clearTimeout(czasyUwag[id]); delete czasyUwag[id]; odpowiedz(id, undefined, undefined, u.value); rysujRaport(); };
+    if (kartyV55) {
+      kartyV55.addEventListener('input', (e) => {
+        const u = e.target.closest('[data-uwaga]'); if (!u) return;
+        const id = u.closest('.reczna').dataset.id;
+        clearTimeout(czasyUwag[id]); czasyUwag[id] = setTimeout(() => zapiszUwage(u), 400);
+      });
+      kartyV55.addEventListener('change', (e) => { const u = e.target.closest('[data-uwaga]'); if (u) zapiszUwage(u); });
+      kartyV55.addEventListener('keydown', (e) => { const u = e.target.closest('[data-uwaga]'); if (u && e.key === 'Enter') { e.preventDefault(); u.blur(); } });
+      addEventListener('pagehide', () => kartyV55.querySelectorAll('[data-uwaga]').forEach((u) => { const id = u.closest('.reczna').dataset.id; if (czasyUwag[id]) zapiszUwage(u); }));
+    }
+    // Pracownia z ekranu początkowego albo w karcie Safari: próby z gestem wstecz mają sens tylko w pierwszym trybie
+    const trybEl = $('tryb-v55');
+    if (trybEl) {
+      const tr = trybOkna(), nazwy = RECZNE.filter((x) => x.grupa === 'v55' && x.aplikacja).map((x) => '„' + x.tytul + '”');
+      trybEl.className = tr.zEkranu ? 'male tryb-v55' : 'uwaga tryb-v55';
+      trybEl.textContent = tr.zEkranu ? 'Pracownia jest otwarta z ekranu początkowego, tak jak trzeba do prób z powrotem gestem.'
+        : 'Pracownia jest otwarta w karcie przeglądarki. Próby ' + nazwy.join(' i ') + ' zrób w Pracowni otwartej z ikony na ekranie początkowym.';
+    }
+    /* ---- tablica próbna w Moodboardzie: sześć wzorów z biblioteki Wzorów, zapis przez tablica-dodaj.js ---- */
+    const WZORY_PROBY = ['pepitka', 'kratka-vichy', 'tartan', 'grochy-male', 'jodelka', 'stokrotki'];
+    const NAZWA_TABLICY = 'Próba z Diagnostyki';
+    // element jak „Dodaj do tablicy” we Wzorach (generator-wzorow.html, elementWzoru): miejsce tymczasowe, Moodboard układa go sam (uloz)
+    function elementWzoru(w, szablon) {
+      const W0 = 1200, H0 = Math.round(W0 / TablicaDodaj.szablon(szablon)[1]);
+      return { id: TablicaDodaj.noweId(), typ: 'wzor', x: W0 / 2, y: H0 / 2, w: 220, h: 260, rot: 0, gest: 2, uloz: true, wzor: w, nazwa: WzoryRysuj.nazwa(w) };
+    }
+    async function tablicaProby() {
+      await wczytajSkrypt('tablica-dodaj.js'); await wczytajSkrypt('wzory-rysuj.js');
+      const bylo = stan().tablicaProby;
+      if (bylo && (await TablicaDodaj.lista()).some((t) => t.id === bylo)) return { id: bylo, nowa: false };
+      let id = null;
+      for (const k of WZORY_PROBY) {
+        const w = WzoryRysuj.poprawny({ k });
+        if (!w) continue;
+        const wyn = await TablicaDodaj.zapisz(id, { nazwa: NAZWA_TABLICY, jest: () => false, obraz: null, element: (_, szablon) => elementWzoru(w, szablon) });
+        id = wyn.tablica.id;
+      }
+      if (!id) throw new Error('Nie udało się zrobić tablicy próbnej.');
+      zmien((s) => { s.tablicaProby = id; });
+      return { id, nowa: true };
+    }
+    const BLEDY_TABLICY = { miejsce: 'Brak miejsca na tablicę próbną. Usuń stare tablice w Moodboardzie albo stare pliki w Teczce.', zapis: 'Nie udało się zapisać tablicy próbnej. Spróbuj jeszcze raz.' };
+    let robiTablice = false;
+    async function otworzTabliceProby(b, id) {
+      if (robiTablice) return;
+      robiTablice = true; b.setAttribute('aria-busy', 'true');
+      try {
+        const t = await tablicaProby();
+        odpowiedz(id, undefined, t.nowa ? 'tablica próbna z ' + WZORY_PROBY.length + ' wzorami' : 'tablica próbna była już w Moodboardzie');
+        odswiezKarte(id); rysujRaport();
+        location.href = 'moodboard.html#otworz=' + encodeURIComponent(t.id);
+      } catch (e) {
+        // kody z tablica-dodaj.js: miejsce i zapis mówią tu o tablicy próbnej, baza, wersja i zniknela są wspólne
+        const kod = e && e.kod, t = BLEDY_TABLICY[kod] || (kod && window.TablicaDodaj && TablicaDodaj.BLEDY && TablicaDodaj.BLEDY[kod]) || (kod ? BLEDY_TABLICY.zapis : (e && e.message) || BLEDY_TABLICY.zapis);
+        odpowiedz(id, undefined, 'błąd: ' + t); odswiezKarte(id); rysujRaport(); toast(t);
+      } finally { robiTablice = false; b.removeAttribute('aria-busy'); }
+    }
     // Pakiet: pobieranie zaczyna się przy dotknięciu, zanim palec puści przycisk
     const bPakiet = karty.querySelector('[data-akcja="pakiet"]');
     ['pointerdown', 'touchstart', 'focus'].forEach((ev) => bPakiet.addEventListener(ev, () => { przygotujPakiet(); }, { passive: true }));
