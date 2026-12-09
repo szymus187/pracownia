@@ -42,31 +42,11 @@
 @media (max-width:699px){.grupa{grid-template-columns:minmax(0,1fr)}.grupa>.wiersze{grid-column:1}
   .grupa>.etykieta{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--o-4);padding-bottom:0}
   .grupa>.etykieta .linki{display:flex;column-gap:var(--o-4)}.grupa>.etykieta .uwaga{flex-basis:100%}}
-/* wiersz pliku: miniatura, nazwa i opis, przycisk */
-.poz{display:grid;grid-template-columns:48px minmax(0,1fr) 184px;column-gap:var(--o-3);align-items:center;
-  min-height:64px;padding:7px 0;border-bottom:1px solid var(--nitka);scroll-margin-top:calc(52px + var(--o-2))}
+/* wiersz pliku: pracownia.css, 8g; tu tylko przewinięcie pod pasek i filtr oraz koniec grupy */
+.poz{scroll-margin-top:calc(52px + var(--o-2))}
 .poz:last-child{border-bottom:0}
-.poz[hidden]{display:none}
 /* plik z adresu pakiet.html#p-<id> (np. z szukania na starcie): tło jak wskazane hasło w Słowniku, bez animacji */
 .poz.wskazana{background:var(--tiul);margin-inline:calc(-1 * var(--o-2));padding-inline:var(--o-2)}
-.poz .min{width:48px;height:48px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--nitka-mocna);
-  font:700 var(--t-xs)/1 var(--waski);color:var(--atrament-2);text-transform:uppercase}
-.poz .min.probki{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;place-items:stretch;background:#fff}
-.poz .min.obraz{background:#fff}
-.poz .min img{width:100%;height:100%;object-fit:cover;display:block}
-.poz .info{min-width:0}
-.poz h3{display:flex;align-items:center;gap:var(--o-2);margin:0;font:700 var(--t-m)/1.25 var(--bezszeryf)}
-.poz h3 .nazwa{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.poz h3 .znaczek{flex:none;min-height:22px}
-.poz .opis{margin:2px 0 0;font-size:var(--t-xs);line-height:1.35;color:var(--atrament-2);
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
-.poz .opis .dane{color:var(--atrament);font-variant-numeric:tabular-nums}
-.poz .opis.gotowe{color:var(--fuksja);font-weight:700}
-.poz .opis.blad{color:var(--blad)}
-.poz .akcja .btn{width:100%}
-.poz .akcja .btn[data-stan="laduje"]{font-variant-numeric:tabular-nums}
-@media (max-width:899px){.poz{grid-template-columns:48px minmax(0,1fr) 180px}}
-@media (max-width:519px){.poz{grid-template-columns:48px minmax(0,1fr)}.poz .akcja{grid-column:1 / -1;margin-top:var(--o-2)}}
 #aktualizacje{margin-bottom:var(--o-5)}
 footer{margin-top:var(--o-2);border-top:2px solid var(--atrament);padding-top:var(--o-2);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--o-4)}
 footer .male{margin:0;font-size:var(--t-xs)}

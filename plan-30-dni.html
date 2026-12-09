@@ -38,29 +38,12 @@
 .nr{font:700 var(--t-l)/1 var(--waski);color:var(--fuksja)}
 .dzien h3{margin:2px 0 4px;font-size:var(--t-l);font-weight:700}
 .dzien p{margin:0;max-width:68ch}
-/* pliki dnia z Pakietu (Pakiet.wstaw): ten sam wiersz co w Pakiecie na iPada, a pod nim link do grupy */
+/* pliki dnia z Pakietu (Pakiet.wstaw; wiersz pliku: pracownia.css, 8g), a pod nimi link do grupy */
 .pliki-dnia{margin-top:var(--o-3);max-width:68ch;border-top:1px solid var(--nitka)}
 .pliki-dnia:empty{display:none}
 .w-pakiecie{margin:var(--o-1) 0 0;font-size:var(--t-xs);color:var(--atrament-2)}
 .w-pakiecie a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .dzien.zrobione .w-pakiecie a{color:var(--atrament-2)}
-.poz{display:grid;grid-template-columns:48px minmax(0,1fr) 184px;column-gap:var(--o-3);align-items:center;min-height:64px;padding:7px 0;border-bottom:1px solid var(--nitka)}
-.poz .min{width:48px;height:48px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--nitka-mocna);font:700 var(--t-xs)/1 var(--waski);color:var(--atrament-2)}
-.poz .min.probki{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;place-items:stretch;background:#fff}
-.poz .min.obraz{background:#fff}
-.poz .min img{width:100%;height:100%;object-fit:cover;display:block}
-.poz .info{min-width:0}
-.poz .tytul{display:flex;align-items:center;gap:var(--o-2);margin:0;padding:0;border:0;font:700 var(--t-m)/1.25 var(--bezszeryf);color:inherit}
-.poz .tytul .nazwa{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.poz .tytul .znaczek{flex:none;min-height:22px}
-.poz .opis{margin:2px 0 0;font-size:var(--t-xs);line-height:1.35;color:var(--atrament-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
-.poz .opis .dane{color:var(--atrament);font-variant-numeric:tabular-nums}
-.poz .opis.gotowe{color:var(--fuksja);font-weight:700}
-.poz .opis.blad{color:var(--blad)}
-.poz .akcja .btn{width:100%}
-.poz .akcja .btn[data-stan="laduje"]{font-variant-numeric:tabular-nums}
-@media (max-width:899px){.poz{grid-template-columns:48px minmax(0,1fr) 180px}}
-@media (max-width:519px){.poz{grid-template-columns:48px minmax(0,1fr)}.poz .akcja{grid-column:1 / -1;margin-top:var(--o-2)}}
 </style>
 </head>
 <body>

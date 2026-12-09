@@ -416,7 +416,7 @@
       const img = new Image(); img.alt = ""; img.decoding = "async"; img.src = mi.url; m.append(img);
     } else if (ma !== "format") {
       m.className = "min"; m.dataset.ma = "format";
-      m.textContent = /^brush(set)?$/.test(rozszerzenie(p)) ? "pędzel" : format(p);
+      m.textContent = /^brush(set)?$/.test(rozszerzenie(p)) ? "Pędzel" : format(p);   // format jak w danych (PSD, PDF); pędzel słowem, bez wersalików
     }
   }
 
