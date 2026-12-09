@@ -292,7 +292,7 @@ function szczegol(s) {
   <div class="pasek-nawig">${pop ? `<a class="btn alt mala" href="#${pop.id}">Poprzedni: ${esc(pop.pl)}</a>` : '<span></span>'}${nast ? `<a class="btn alt mala" href="#${nast.id}">Następny: ${esc(nast.pl)}</a>` : ''}</div>`;
   wstaw(document.getElementById('r-przekroj'), przekroj(s.przekroj), 'Przekrój warstw: ' + s.pl);
   wstaw(document.getElementById('r-gora'), gora(s.gora), 'Widok z góry: ' + s.pl, [0, 0, 360, 150]);
-  document.title = s.pl + ' — Szwy i wykończenia';
+  document.title = 'Szwy i wykończenia: ' + s.pl;
   scrollTo(0, 0);
 }
 

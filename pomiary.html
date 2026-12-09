@@ -52,7 +52,7 @@
 #cialo g.mi.on .m{opacity:1;stroke-width:2.6}
 #cialo g.mi.on .halo{opacity:.9}
 #cialo g.mi.on .kon{opacity:1}
-.jak{background:var(--tiul);border-left:3px solid var(--roz-linia);padding:var(--o-3) var(--o-4)}
+.jak{background:var(--tiul);padding:var(--o-3) var(--o-4)}
 .jak .widok{margin:0 0 var(--o-1);font-size:var(--t-xs);color:var(--atrament-2)}
 .jak h3{margin:0 0 var(--o-1);font-size:var(--t-m)}
 .jak p{margin:0 0 var(--o-2);font-size:var(--t-s);line-height:1.45}
@@ -587,7 +587,7 @@ function karta() {
     h += '<h2>' + gr[1] + '</h2><table><tbody>';
     F.filter(function (f) { return f.grupa === gr[0]; }).forEach(function (f) {
       var v = p.wartosci[f.klucz];
-      h += '<tr><td>' + esc(f.nazwa) + '</td><td class="e">' + esc(f.en) + '</td><td class="w' + (v == null ? ' puste' : '') + '">' + (v == null ? '—' : fmt(v) + (f.jedn === '°' ? '°' : ' ' + f.jedn)) + '</td></tr>';
+      h += '<tr><td>' + esc(f.nazwa) + '</td><td class="e">' + esc(f.en) + '</td><td class="w' + (v == null ? ' puste' : '') + '">' + (v == null ? '–' : fmt(v) + (f.jedn === '°' ? '°' : ' ' + f.jedn)) + '</td></tr>';
     });
     h += '</tbody></table>';
   });

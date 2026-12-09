@@ -30,7 +30,7 @@ export const WZORY = [
   {
     id: 'sandy', klasa: 'Sandy', plik: 'sandy.mjs',
     nazwa: 'Spódnica z koła', nazwaFs: 'Sandy',
-    opis: 'Rozkloszowana spódnica: od ćwierci koła do pełnego koła, z paskiem prostym albo wyprofilowanym. Pełne koło to duży arkusz — sporo kartek A4.',
+    opis: 'Rozkloszowana spódnica: od ćwierci koła do pełnego koła, z paskiem prostym albo wyprofilowanym. Pełne koło to duży arkusz, zajmie sporo kartek A4.',
     autorzy: 'Erica Alcusa Sáez, Joost De Cock', trudnosc: 3, kategoria: 'dół',
     pomiary: ['waist', 'waistToFloor', 'waistToHips', 'hips'],
     pomiaryOpcjonalne: [],
@@ -345,7 +345,7 @@ export async function draft(id, wymiaryCm, opcje = {}, zapasCm = 1){
     const opt = w.pomiaryOpcjonalne.includes(k);
     const P = opisPomiaru(k);
     if (!(v > 0)){ if (!opt) warnings.push(`Brak pomiaru: ${P.nazwa}.`); continue; }
-    if (v < P.min || v > P.max) warnings.push(`${P.nazwa}: ${fmt(v)} ${P.jedn || 'cm'} wygląda nietypowo (zwykle ${P.min}–${P.max}). Sprawdź jednostki — wpisuj w centymetrach.`);
+    if (v < P.min || v > P.max) warnings.push(`${P.nazwa}: ${fmt(v)} ${P.jedn || 'cm'} wygląda nietypowo (zwykle ${P.min}–${P.max}). Sprawdź jednostki: wpisuj w centymetrach.`);
     wymiaryMm[k] = STOPNIE.includes(k) ? v : v * 10;
   }
   const brak = cfg.measurements.filter(k => !(k in wymiaryMm) && !(w.zbedne || []).includes(k));
@@ -386,7 +386,7 @@ export async function draft(id, wymiaryCm, opcje = {}, zapasCm = 1){
 
   if (techniczne) warnings.push('Z tych wymiarów nie da się narysować części formy. Sprawdź wymiary, zwłaszcza głębokości i wysokości, i spróbuj jeszcze raz.');
   const forma = zbierz(pattern, w, en);
-  if (!forma.czesci.length) warnings.push('FreeSewing nie zwrócił żadnego elementu — sprawdź pomiary.');
+  if (!forma.czesci.length) warnings.push('FreeSewing nie zwrócił żadnego elementu. Sprawdź pomiary.');
   const svg = doSvg(forma, {klasy: true});
   return {
     id, nazwa: w.nazwa, svg, pieces: forma.czesci, warnings,
@@ -397,11 +397,11 @@ export async function draft(id, wymiaryCm, opcje = {}, zapasCm = 1){
 }
 
 function sprawdzProporcje(m, warnings){
-  if (m.seat && m.waist && m.seat < m.waist) warnings.push('Obwód bioder mniejszy niż talii — sprawdź, czy wymiary nie są zamienione.');
-  if (m.hips && m.seat && m.hips > m.seat * 1.05) warnings.push('Obwód bioder górnych większy niż obwód bioder — biodra górne mierzy się wyżej, na kościach biodrowych.');
+  if (m.seat && m.waist && m.seat < m.waist) warnings.push('Obwód bioder mniejszy niż talii. Sprawdź, czy wymiary nie są zamienione.');
+  if (m.hips && m.seat && m.hips > m.seat * 1.05) warnings.push('Obwód bioder górnych większy niż obwód bioder. Biodra górne mierzy się wyżej, na kościach biodrowych.');
   if (m.waistToSeat && m.waistToHips && m.waistToSeat <= m.waistToHips) warnings.push('„Głębokość bioder” powinna być dłuższa niż „Talia – biodra górne”.');
-  if (m.chest && m.underbust && m.underbust > m.chest) warnings.push('Obwód pod biustem większy niż biustu — sprawdź wymiary.');
-  if (m.chest && m.waist && m.waist > m.chest * 1.15) warnings.push('Talia dużo szersza niż biust — forma stanika może wyjść zniekształcona.');
+  if (m.chest && m.underbust && m.underbust > m.chest) warnings.push('Obwód pod biustem większy niż biustu. Sprawdź wymiary.');
+  if (m.chest && m.waist && m.waist > m.chest * 1.15) warnings.push('Talia dużo szersza niż biust. Forma stanika może wyjść zniekształcona.');
 }
 function klamra(n, min, max, k, warnings){
   if (min !== undefined && n < min){ warnings.push(`${(OPCJE[k] || {}).nazwa || k}: najmniej ${min}, ustawiono ${min}.`); return min; }
@@ -851,7 +851,7 @@ function planA4(wynik, o = {}){
   const puste = kartki.filter(k => k.pusta).length;
   s += txt(20, y, `Kartek z formą: ${drukowane.length} (+ ta strona).${puste ? ` Pominięte puste: ${puste} (szare na mapie).` : ''}`, 10); y += 7;
   s += txt(20, y, 'Elementy:', 10, 1); y += 5;
-  wynik.pieces.forEach(p => { if (y < 270){ s += txt(22, y, `${p.nr}. ${p.nazwa} — ${p.opisKroju}`, 9); y += 4.6; } });
+  wynik.pieces.forEach(p => { if (y < 270){ s += txt(22, y, `${p.nr}. ${p.nazwa}: ${p.opisKroju}`, 9); y += 4.6; } });
   s += g(0.35) + txt(20, 283, `Konstrukcja: FreeSewing ${WERSJA_FREESEWING} „${w.nazwaFs}” (${w.autorzy}), licencja MIT, freesewing.eu`, 7.5);
   s += txt(20, 287, 'Forma do nauki: przed krojeniem dobrej tkaniny uszyj próbę z płótna i sprawdź ją z prowadzącą.', 7.5);
   const drukowaneId = new Set(drukowane.map(k => k.id));

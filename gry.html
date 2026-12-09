@@ -423,7 +423,7 @@ const GRY = {
             el.insertAdjacentHTML('beforeend', `<div class="duza-probka" role="img" aria-label="Próbka materiału do rozpoznania" style="${stylProbki(t)}"></div>
               <dl class="fakty">${fakty.map(f => `<dt>${f[0]}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>`);
           },
-          podpowiedz(el) { el.insertAdjacentHTML('beforeend', `<div class="uwaga podpowiedz"><b>Warto wiedzieć.</b> ${esc(maskuj(t.rozpoznasz, t.pl))}</div>`); },
+          podpowiedz(el) { el.insertAdjacentHTML('beforeend', `<div class="uwaga podpowiedz"><b>Jak rozpoznać.</b> ${esc(maskuj(t.rozpoznasz, t.pl))}</div>`); },
           odpowiedzi: odp.map(k => esc(k.pl)), ok: odp.indexOf(t),
           info: ok => `<b>${esc(t.pl)}</b>, po angielsku ${esc(t.en)}, po francusku ${esc(t.fr)}. ${esc(t.rozpoznasz)}`,
           powtorka: {styl: stylProbki(t, 24), tytul: t.pl, opis: t.rozpoznasz},

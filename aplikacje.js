@@ -63,7 +63,7 @@
     "generator-sylwetki": "Sylwetka", "generator-wzorow": "Wzory", formy: "Formy",
     "rysunek-techniczny": "Rysunek techniczny", ilustracja: "Ilustracja modowa", kolory: "Kolory",
     moodboard: "Moodboard", kolekcja: "Plan kolekcji", portfolio: "Portfolio", "wykroje-a4": "Druk wykroju na A4",
-    narzedzia: "Narzędzia projektantki", wyzwanie: "Wyzwanie dnia", marka: "Metki", wycena: "Wycena modelu",
+    narzedzia: "Narzędzia", wyzwanie: "Wyzwanie dnia", marka: "Metki", wycena: "Wycena modelu",
     pomiary: "Wymiary", przeliczniki: "Przeliczniki", tkaniny: "Tkaniny", szwy: "Szwy i wykończenia",
     inspiracje: "Inspiracje", "plan-30-dni": "Plan na 30 dni", index: "Pracownia", teczka: "Teczka",
     kalendarz: "Kalendarz", uklad: "Układ na tkaninie", skan: "Skan szkicu", pakiet: "Pakiet na iPada", instalacja: "Jak zainstalować",

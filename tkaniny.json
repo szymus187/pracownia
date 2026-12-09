@@ -23,7 +23,7 @@
    "drape_opis": "trzyma kształt, lekko chrupiąca, nie lgnie do ciała",
    "polysk": 2,
    "rozciagliwosc": 0,
-   "rozciagliwosc_opis": "brak — tylko w skosie; wersja z elastanem lekko w poprzek",
+   "rozciagliwosc_opis": "brak: tylko w skosie; wersja z elastanem lekko w poprzek",
    "zastosowania": [
     "koszule",
     "bluzki",
@@ -36,7 +36,7 @@
     "spodnice"
    ],
    "trudnosc": 1,
-   "trudnosc_opis": "dobra na pierwsze projekty — nie ślizga się i świetnie się prasuje",
+   "trudnosc_opis": "dobra na pierwsze projekty: nie ślizga się i dobrze się prasuje",
    "kroj": "Kładź po nitce prostej, krój w dwóch warstwach złożonych prawą do prawej. Brzegi się nie strzępią mocno.",
    "szycie": "Szwy wykończ szwem francuskim albo owerlokiem; kołnierz i mankiety podklej cienką flizeliną klejową.",
    "igla": "uniwersalna 70/10–80/12",
@@ -45,7 +45,7 @@
    "szerokosc": "140–150 cm",
    "tekstura": "",
    "kolor": "#EEF1F6",
-   "rozpoznasz": "Gładka, sucha w dotyku, z delikatnym połyskiem — klasyczna tkanina koszulowa."
+   "rozpoznasz": "Gładka, sucha w dotyku, z delikatnym połyskiem. Klasyczna tkanina koszulowa."
   },
   {
    "id": "batyst",
@@ -83,7 +83,7 @@
     "sukienki"
    ],
    "trudnosc": 2,
-   "trudnosc_opis": "cienki i lekko śliski — wymaga cienkiej igły i drobnego ściegu",
+   "trudnosc_opis": "cienki i lekko śliski: wymaga cienkiej igły i drobnego ściegu",
    "kroj": "Krój na papierze lub macie nożem krążkowym; przypnij gęsto cienkimi szpilkami (do jedwabiu).",
    "szycie": "Najładniej szwem francuskim; podwinięcia wąskie, rolowane. Ustaw mniejszy docisk stopki.",
    "igla": "uniwersalna lub microtex 60/8–70/10",
@@ -92,7 +92,7 @@
    "szerokosc": "140–150 cm",
    "tekstura": "",
    "kolor": "#FBF7F0",
-   "rozpoznasz": "Pod światło prześwituje, a mimo to jest gładki i zwarty — cieńszy od popeliny."
+   "rozpoznasz": "Pod światło prześwituje, a mimo to jest gładki i zwarty, cieńszy od popeliny."
   },
   {
    "id": "perkal",
@@ -128,8 +128,8 @@
     "sukienki"
    ],
    "trudnosc": 1,
-   "trudnosc_opis": "łatwy — stabilny, nie ślizga się",
-   "kroj": "Krój po nitce prostej, dwuwarstwowo. Przed krojeniem upierz — może się kurczyć.",
+   "trudnosc_opis": "łatwy: stabilny, nie ślizga się",
+   "kroj": "Krój po nitce prostej, dwuwarstwowo. Przed krojeniem upierz, bo może się kurczyć.",
    "szycie": "Szwy francuskie lub owerlok; dobrze trzyma kant po prasowaniu.",
    "igla": "uniwersalna 70/10–80/12",
    "scieg": "prosty 2,5 mm",
@@ -137,7 +137,7 @@
    "szerokosc": "150–280 cm (szerokie belki pościelowe)",
    "tekstura": "",
    "kolor": "#F2EEE6",
-   "rozpoznasz": "Matowy i chłodny, „chrzęści” cicho w dłoni — w przeciwieństwie do błyszczącej satyny pościelowej."
+   "rozpoznasz": "Matowy i chłodny, „chrzęści” cicho w dłoni, w przeciwieństwie do błyszczącej satyny pościelowej."
   },
   {
    "id": "muslin",
@@ -151,7 +151,7 @@
    "sklad": "100% bawełna",
    "rodzaj": "tkanina",
    "splot": "plocienny",
-   "splot_opis": "płócienny, luźny i rzadki — widać prześwity między nitkami",
+   "splot_opis": "płócienny, luźny i rzadki: widać prześwity między nitkami",
    "gramatura": [
     40,
     80
@@ -174,7 +174,7 @@
     "koszule"
    ],
    "trudnosc": 2,
-   "trudnosc_opis": "strzępi się i ucieka spod nożyczek — trzeba gęściej przypinać",
+   "trudnosc_opis": "strzępi się i ucieka spod nożyczek: trzeba gęściej przypinać",
    "kroj": "Przed krojeniem upierz i wyprostuj nitkę (wyciągnij jedną nitkę wątku i tnij po śladzie).",
    "szycie": "Szwy francuskie; brzegi od razu obrzuć. Przy podwinięciach używaj krochmalu w sprayu.",
    "igla": "uniwersalna 70/10",
@@ -244,7 +244,7 @@
    "sklad": "100% bawełna lub z 1–3% elastanu (stretch denim)",
    "rodzaj": "tkanina",
    "splot": "skosny31",
-   "splot_opis": "skośny osnowowy 3/1 (albo 2/1); osnowa barwiona indygo, wątek biały — stąd jasna lewa strona",
+   "splot_opis": "skośny osnowowy 3/1 (albo 2/1); osnowa barwiona indygo, wątek biały, stąd jasna lewa strona",
    "gramatura": [
     250,
     450
@@ -268,7 +268,7 @@
     "plaszcze"
    ],
    "trudnosc": 2,
-   "trudnosc_opis": "gruby na łączeniach — szwy wielowarstwowe wymagają mocnej igły",
+   "trudnosc_opis": "gruby na łączeniach: szwy wielowarstwowe wymagają mocnej igły",
    "kroj": "Upierz przed krojeniem (kurczy się 2–5%). Wszystkie elementy układaj w jednym kierunku.",
    "szycie": "Szwy bieliźniane (dżinsowe); stębnówka nicią grubszą 3–3,5 mm. Grube miejsca rozbij młotkiem.",
    "igla": "jeans 90/14–110/18",
@@ -313,7 +313,7 @@
     "plaszcze"
    ],
    "trudnosc": 2,
-   "trudnosc_opis": "gruby, ale stabilny — łatwy w kroju, trudniejszy na grubych zgięciach",
+   "trudnosc_opis": "gruby, ale stabilny: łatwy w kroju, trudniejszy na grubych zgięciach",
    "kroj": "Krój dwuwarstwowo, nitka prosta. Upierz wcześniej, bo się kurczy.",
    "szycie": "Szwy bieliźniane lub owerlok + stębnówka; mocne nici.",
    "igla": "jeans 90/14–100/16",
@@ -407,7 +407,7 @@
     "spodnice"
    ],
    "trudnosc": 2,
-   "trudnosc_opis": "bardzo grube — trudne na zgięciach, wymaga mocnej igły",
+   "trudnosc_opis": "bardzo grube: trudne na zgięciach, wymaga mocnej igły",
    "kroj": "Krój po nitce prostej; kreda krawiecka zamiast szpilek (szpilki się gną).",
    "szycie": "Szwy obrzucone owerlokiem + stębnówka lub bieliźniane; spinaj klipsami zamiast szpilkami.",
    "igla": "jeans 100/16–110/18",
@@ -431,7 +431,7 @@
    "sklad": "100% bawełna lub z 2% elastanu",
    "rodzaj": "tkanina",
    "splot": "sztruks",
-   "splot_opis": "runowy wątkowy: dodatkowy wątek tworzy długie przeploty, które rozcina się wzdłuż — powstają prążki (żebra)",
+   "splot_opis": "runowy wątkowy: dodatkowy wątek tworzy długie przeploty, które rozcina się wzdłuż i tak powstają prążki (żebra)",
    "gramatura": [
     250,
     380
@@ -454,8 +454,8 @@
     "zakiety"
    ],
    "trudnosc": 2,
-   "trudnosc_opis": "ma kierunek włosa — wszystkie elementy muszą leżeć w tę samą stronę",
-   "kroj": "Krój w jednym kierunku (włos ku górze daje głębszy kolor). Układ „z kierunkiem” — kup ok. 10–15% więcej.",
+   "trudnosc_opis": "ma kierunek włosa: wszystkie elementy muszą leżeć w tę samą stronę",
+   "kroj": "Krój w jednym kierunku (włos ku górze daje głębszy kolor). Przy układzie „z kierunkiem” kup ok. 10–15% więcej.",
    "szycie": "Szyj stopką kroczącą, żeby warstwy się nie przesuwały; prasuj od lewej na ręczniku, nie dociskaj żelazka.",
    "igla": "uniwersalna lub jeans 90/14",
    "scieg": "prosty 2,5–3 mm",
@@ -510,7 +510,7 @@
    "szerokosc": "140 cm",
    "tekstura": "",
    "kolor": "#4B3A6B",
-   "rozpoznasz": "Welwet ma włos z wątku (wątkowy), aksamit — z osnowy (osnowowy); welwet ma krótszy włos i jest sztywniejszy."
+   "rozpoznasz": "Welwet ma włos z wątku (wątkowy), aksamit z osnowy (osnowowy); welwet ma krótszy włos i jest sztywniejszy."
   },
   {
    "id": "flanela",
@@ -547,7 +547,7 @@
    ],
    "trudnosc": 1,
    "trudnosc_opis": "łatwa, nie ślizga się",
-   "kroj": "Upierz przed krojeniem (mocno się kurczy). Kratę dopasuj na szwach — krój jednowarstwowo.",
+   "kroj": "Upierz przed krojeniem (mocno się kurczy). Kratę dopasuj na szwach, krój jednowarstwowo.",
    "szycie": "Szwy bieliźniane albo owerlok; prasuj z parą.",
    "igla": "uniwersalna 80/12",
    "scieg": "prosty 2,5 mm",
@@ -579,7 +579,7 @@
    "drape_opis": "sztywnawa, trzyma formę, „chrupiąca”",
    "polysk": 1,
    "rozciagliwosc": 0,
-   "rozciagliwosc_opis": "brak (pika dzianinowa — średnia)",
+   "rozciagliwosc_opis": "brak (pika dzianinowa: średnia)",
    "zastosowania": [
     "bluzki",
     "sukienki letnie",
@@ -593,7 +593,7 @@
    ],
    "trudnosc": 1,
    "trudnosc_opis": "łatwa, stabilna",
-   "kroj": "Wzór reliefu ma kierunek — kładź elementy jednolicie i dopasuj prążki na szwach.",
+   "kroj": "Wzór reliefu ma kierunek: kładź elementy jednolicie i dopasuj prążki na szwach.",
    "szycie": "Prasuj od lewej na miękkim podkładzie, by nie spłaszczyć reliefu; szwy owerlok.",
    "igla": "uniwersalna 80/12",
    "scieg": "prosty 2,5 mm",
@@ -615,7 +615,7 @@
    "sklad": "100% bawełna lub bawełna z poliestrem",
    "rodzaj": "tkanina",
    "splot": "panama",
-   "splot_opis": "koszykowy (panama) 2/1 lub 2/2 — po dwie nitki osnowy pracują razem; często barwna osnowa i biały wątek",
+   "splot_opis": "koszykowy (panama) 2/1 lub 2/2: po dwie nitki osnowy pracują razem; często barwna osnowa i biały wątek",
    "gramatura": [
     110,
     150
@@ -636,7 +636,7 @@
    ],
    "trudnosc": 1,
    "trudnosc_opis": "łatwy, dobrze się prasuje",
-   "kroj": "Krój dwuwarstwowo po nitce prostej; w paski — dopasuj wzór.",
+   "kroj": "Krój dwuwarstwowo po nitce prostej; przy paskach dopasuj wzór.",
    "szycie": "Szwy bieliźniane (klasyczna koszula) lub francuskie.",
    "igla": "uniwersalna 80/12",
    "scieg": "prosty 2,5 mm",
@@ -644,7 +644,7 @@
    "szerokosc": "145–150 cm",
    "tekstura": "",
    "kolor": "#BCD0E6",
-   "rozpoznasz": "Z bliska widać drobną „kratkę” i melanż dwóch kolorów — grubszy niż popelina."
+   "rozpoznasz": "Z bliska widać drobną „kratkę” i melanż dwóch kolorów. Grubszy niż popelina."
   },
   {
    "id": "chambray",
@@ -658,7 +658,7 @@
    "sklad": "100% bawełna lub z lnem",
    "rodzaj": "tkanina",
    "splot": "plocienny",
-   "splot_opis": "płócienny: barwna osnowa (zwykle indygo) i biały wątek — efekt lekkiego denimu bez skosu",
+   "splot_opis": "płócienny: barwna osnowa (zwykle indygo) i biały wątek, przez co wygląda jak lekki denim bez skosu",
    "gramatura": [
     110,
     150
@@ -704,7 +704,7 @@
    "sklad": "100% bawełna lub z 2–3% elastanu",
    "rodzaj": "tkanina",
    "splot": "satyna",
-   "splot_opis": "splot satynowy (wątkowy) — na prawej stronie dominują długie przeploty wątku, stąd miękki połysk",
+   "splot_opis": "splot satynowy (wątkowy): na prawej stronie dominują długie przeploty wątku, stąd miękki połysk",
    "gramatura": [
     120,
     220
@@ -828,7 +828,7 @@
    "szerokosc": "140–150 cm",
    "tekstura": "len",
    "kolor": "#C9B89A",
-   "rozpoznasz": "Półlen to mieszanka lnu z bawełną (zwykle len w wątku) — gniecie się mniej."
+   "rozpoznasz": "Półlen to mieszanka lnu z bawełną (zwykle len w wątku), więc gniecie się mniej."
   },
   {
    "id": "tweed",
@@ -842,7 +842,7 @@
    "sklad": "100% wełna (zgrzebna) lub z domieszką poliamidu, jedwabiu, bawełny",
    "rodzaj": "tkanina",
    "splot": "skosny22",
-   "splot_opis": "zwykle skośny 2/2 lub jodełka, z przędzy zgrzebnej — melanż kolorów i chropowata powierzchnia",
+   "splot_opis": "zwykle skośny 2/2 lub jodełka, z przędzy zgrzebnej: melanż kolorów i chropowata powierzchnia",
    "gramatura": [
     300,
     550
@@ -866,7 +866,7 @@
    ],
    "trudnosc": 2,
    "trudnosc_opis": "gruby i strzępiący się; wzory (krata, jodełka) trzeba dopasować",
-   "kroj": "Zdekatyzuj (prasowanie parą przez wilgotną zaparzaczkę). Krata — krój jednowarstwowo.",
+   "kroj": "Zdekatyzuj (prasowanie parą przez wilgotną zaparzaczkę). Kratę krój jednowarstwowo.",
    "szycie": "Zapasy obrzuć lub lamówka typu Hongkong; flizelina klejowa do wełny; prasuj przez zaparzaczkę.",
    "igla": "uniwersalna 90/14",
    "scieg": "prosty 2,5–3 mm",
@@ -935,7 +935,7 @@
    "sklad": "100% wełna lub wełna z elastanem",
    "rodzaj": "tkanina",
    "splot": "plocienny",
-   "splot_opis": "płócienny (lub krepowy) z mocno skręconej przędzy — ziarnista, matowa powierzchnia",
+   "splot_opis": "płócienny (lub krepowy) z mocno skręconej przędzy: ziarnista, matowa powierzchnia",
    "gramatura": [
     180,
     280
@@ -982,7 +982,7 @@
    "sklad": "wełna lub wełna z poliamidem/poliestrem, czasem z kaszmirem",
    "rodzaj": "tkanina",
    "splot": "skosny22",
-   "splot_opis": "gruba tkanina płaszczowa (często podwójna), drapana — puszysty, miękki włos na powierzchni",
+   "splot_opis": "gruba tkanina płaszczowa (często podwójna), drapana: puszysty, miękki włos na powierzchni",
    "gramatura": [
     400,
     700
@@ -1011,7 +1011,7 @@
    "szerokosc": "150 cm",
    "tekstura": "",
    "kolor": "#B08C6A",
-   "rozpoznasz": "Nazwa z niem. Flausch — miękki, puszysty materiał płaszczowy, tkany zwykle podwójnie."
+   "rozpoznasz": "Nazwa z niem. Flausch, czyli miękki, puszysty materiał płaszczowy, tkany zwykle podwójnie."
   },
   {
    "id": "boucle",
@@ -1027,7 +1027,7 @@
    "sklad": "wełna, często z poliamidem, bawełną lub akrylem",
    "rodzaj": "tkanina",
    "splot": "boucle",
-   "splot_opis": "płócienny lub skośny z przędzy pętelkowej (bouclé) — powierzchnia z drobnych pętelek",
+   "splot_opis": "płócienny lub skośny z przędzy pętelkowej (bouclé): powierzchnia z drobnych pętelek",
    "gramatura": [
     300,
     550
@@ -1058,7 +1058,7 @@
    "szerokosc": "140–150 cm",
    "tekstura": "tweed",
    "kolor": "#EDE3D3",
-   "rozpoznasz": "Wyraźne pętelki widoczne gołym okiem — zaczepiają o paznokieć."
+   "rozpoznasz": "Wyraźne pętelki widoczne gołym okiem, zaczepiają o paznokieć."
   },
   {
    "id": "jersey-welniany",
@@ -1120,7 +1120,7 @@
    "sklad": "100% kaszmir (wełna kóz kaszmirskich) lub wełna z kaszmirem",
    "rodzaj": "tkanina",
    "splot": "skosny22",
-   "splot_opis": "skośny lub płócienny, często drapany — bardzo miękki włos",
+   "splot_opis": "skośny lub płócienny, często drapany: bardzo miękki włos",
    "gramatura": [
     250,
     450
@@ -1130,7 +1130,7 @@
    "drape_opis": "miękki, ciepły, płynnie się układa",
    "polysk": 2,
    "rozciagliwosc": 0,
-   "rozciagliwosc_opis": "brak w tkaninie (dzianina kaszmirowa — duża)",
+   "rozciagliwosc_opis": "brak w tkaninie (dzianina kaszmirowa: duża)",
    "zastosowania": [
     "płaszcze",
     "szale",
@@ -1142,7 +1142,7 @@
    ],
    "trudnosc": 3,
    "trudnosc_opis": "delikatny i drogi; włos łatwo zgnieść i wybłyszczyć",
-   "kroj": "Krój jednowarstwowo, w jednym kierunku włosa; ostrożnie ze szpilkami — używaj obciążników.",
+   "kroj": "Krój jednowarstwowo, w jednym kierunku włosa; ostrożnie ze szpilkami, lepiej użyj obciążników.",
    "szycie": "Prasuj tylko przez zaparzaczkę, bez docisku. Zapasy wykończ lamówką lub zaszyj podszewką.",
    "igla": "uniwersalna 80/12",
    "scieg": "prosty 2,5–3 mm",
@@ -1164,7 +1164,7 @@
    "sklad": "wełna lub wełna z poliamidem",
    "rodzaj": "tkanina",
    "splot": "plocienny",
-   "splot_opis": "tkany (zwykle płócienny, czasem skośny), potem mocno spilśniony (folowany) — splotu prawie nie widać",
+   "splot_opis": "tkany (zwykle płócienny, czasem skośny), potem mocno spilśniony (folowany): splotu prawie nie widać",
    "gramatura": [
     400,
     700
@@ -1186,7 +1186,7 @@
     "zakiety"
    ],
    "trudnosc": 2,
-   "trudnosc_opis": "gruby, ale się nie strzępi — brzegi można zostawić surowe",
+   "trudnosc_opis": "gruby, ale się nie strzępi: brzegi można zostawić surowe",
    "kroj": "Krój jednowarstwowo; nitka prosta zachowana, mimo że splot jest niewidoczny.",
    "szycie": "Szwy mogą być zakładkowe (na zakładkę, z surowym brzegiem). Ścieniuj zapasy, prasuj przez zaparzaczkę.",
    "igla": "uniwersalna 90/14–100/16",
@@ -1195,7 +1195,7 @@
    "szerokosc": "150 cm",
    "tekstura": "",
    "kolor": "#2D3A4F",
-   "rozpoznasz": "Gładki jak filc, ale ma pod spodem tkaninę — nie rwie się jak filc."
+   "rozpoznasz": "Gładki jak filc, ale ma pod spodem tkaninę: nie rwie się jak filc."
   },
   {
    "id": "tropik",
@@ -1242,7 +1242,7 @@
    "szerokosc": "150 cm",
    "tekstura": "",
    "kolor": "#6B6E73",
-   "rozpoznasz": "Lekka garniturowa wełna na lato — zgnieciona w dłoni szybko się prostuje."
+   "rozpoznasz": "Lekka garniturowa wełna na lato. Zgnieciona w dłoni szybko się prostuje."
   },
   {
    "id": "flanela-welniana",
@@ -1256,7 +1256,7 @@
    "sklad": "100% wełna (zgrzebna lub czesankowa)",
    "rodzaj": "tkanina",
    "splot": "skosny22",
-   "splot_opis": "skośny 2/2 lub płócienny, lekko drapany (spilśniony) — splot ledwo widoczny",
+   "splot_opis": "skośny 2/2 lub płócienny, lekko drapany (spilśniony): splot ledwo widoczny",
    "gramatura": [
     250,
     400
@@ -1288,7 +1288,7 @@
    "szerokosc": "150 cm",
    "tekstura": "",
    "kolor": "#8A8C8E",
-   "rozpoznasz": "Miękka, matowa, z delikatnym meszkiem — klasyczne szare spodnie garniturowe."
+   "rozpoznasz": "Miękka, matowa, z delikatnym meszkiem, jak w klasycznych szarych spodniach garniturowych."
   },
   {
    "id": "szyfon",
@@ -1303,7 +1303,7 @@
    "sklad": "jedwab 100% lub poliester",
    "rodzaj": "tkanina",
    "splot": "plocienny",
-   "splot_opis": "płócienny, rzadki, z mocno skręconej przędzy — bardzo przezroczysty",
+   "splot_opis": "płócienny, rzadki, z mocno skręconej przędzy: bardzo przezroczysty",
    "gramatura": [
     25,
     45
@@ -1326,7 +1326,7 @@
     "koszule"
    ],
    "trudnosc": 3,
-   "trudnosc_opis": "ślizga się, przesuwa, strzępi — jedna z najtrudniejszych tkanin",
+   "trudnosc_opis": "ślizga się, przesuwa, strzępi: jedna z najtrudniejszych tkanin",
    "kroj": "Krój jednowarstwowo na papierze (papier + tkanina razem), nożem krążkowym. Przed krojeniem możesz usztywnić żelatyną/krochmalem.",
    "szycie": "Szwy francuskie, podwinięcia rolowane. Cienka igła, mniejszy docisk, szyj z papierem pod spodem.",
    "igla": "microtex 60/8–70/10",
@@ -1350,7 +1350,7 @@
    "sklad": "jedwab 100% lub poliester",
    "rodzaj": "tkanina",
    "splot": "plocienny",
-   "splot_opis": "płócienny, wątek z przędzy krepowej (mocno skręconej) — matowa, lekko ziarnista powierzchnia",
+   "splot_opis": "płócienny, wątek z przędzy krepowej (mocno skręconej): matowa, lekko ziarnista powierzchnia",
    "gramatura": [
     50,
     90
@@ -1407,7 +1407,7 @@
    "drape_opis": "bardzo lejąca, przylega do ciała",
    "polysk": 5,
    "rozciagliwosc": 1,
-   "rozciagliwosc_opis": "lekka, w skosie bardzo duża — świetna na kroje ze skosu",
+   "rozciagliwosc_opis": "lekka, w skosie bardzo duża, dobra na kroje ze skosu",
    "zastosowania": [
     "suknie ze skosu",
     "bielizna",
@@ -1446,7 +1446,7 @@
    "sklad": "jedwab, poliester lub acetat",
    "rodzaj": "tkanina",
    "splot": "atlas",
-   "splot_opis": "atłasowy (osnowowy) — długie przeploty osnowy na prawej stronie; gęsty i ciężki",
+   "splot_opis": "atłasowy (osnowowy): długie przeploty osnowy na prawej stronie; gęsty i ciężki",
    "gramatura": [
     150,
     250
@@ -1516,7 +1516,7 @@
    ],
    "trudnosc": 2,
    "trudnosc_opis": "zostają ślady szpilek i igły, gniecie się w zagięcia",
-   "kroj": "Krój jednowarstwowo; szpilki tylko w zapasach. Nie składaj na ostro — zostają kanty.",
+   "kroj": "Krój jednowarstwowo; szpilki tylko w zapasach. Nie składaj na ostro, bo zostają kanty.",
    "szycie": "Szwy francuskie lub lamówka; ostra cienka igła; prasuj w średniej temperaturze bez pary.",
    "igla": "microtex 70/10",
    "scieg": "prosty 2–2,5 mm",
@@ -1539,7 +1539,7 @@
    "sklad": "jedwab lub poliester",
    "rodzaj": "tkanina",
    "splot": "plocienny",
-   "splot_opis": "płócienny, rzadki, z bardzo cienkiej, mocno skręconej przędzy — przezroczysta i sztywna",
+   "splot_opis": "płócienny, rzadki, z bardzo cienkiej, mocno skręconej przędzy: przezroczysta i sztywna",
    "gramatura": [
     25,
     45
@@ -1585,7 +1585,7 @@
    "sklad": "jedwab lub poliester",
    "rodzaj": "tkanina",
    "splot": "plocienny",
-   "splot_opis": "płócienny z przędzy krepowej w osnowie i wątku — ziarnista, półprzezroczysta",
+   "splot_opis": "płócienny z przędzy krepowej w osnowie i wątku: ziarnista, półprzezroczysta",
    "gramatura": [
     40,
     80
@@ -1631,7 +1631,7 @@
    "sklad": "100% jedwab (z podwójnych kokonów)",
    "rodzaj": "tkanina",
    "splot": "plocienny",
-   "splot_opis": "płócienny, wątek z nierównej przędzy z podwójnych kokonów — wyraźne zgrubienia (ang. slub)",
+   "splot_opis": "płócienny, wątek z nierównej przędzy z podwójnych kokonów: wyraźne zgrubienia (ang. slub)",
    "gramatura": [
     70,
     120
@@ -1656,14 +1656,14 @@
    "trudnosc": 2,
    "trudnosc_opis": "strzępi się bardzo mocno, ale się nie ślizga",
    "kroj": "Krój w jednym kierunku (mieni się); od razu obrzuć brzegi.",
-   "szycie": "Zapasy obrzuć lub lamówka typu Hongkong; podklej flizeliną do jedwabiu; prasuj bez pary — woda zostawia plamy.",
+   "szycie": "Zapasy obrzuć lub lamówka typu Hongkong; podklej flizeliną do jedwabiu; prasuj bez pary, bo woda zostawia plamy.",
    "igla": "microtex 70/10–80/12",
    "scieg": "prosty 2,5 mm",
    "pielegnacja": "czyszczenie chemiczne",
    "szerokosc": "110–140 cm",
    "tekstura": "",
    "kolor": "#B8873A",
-   "rozpoznasz": "Nieregularne zgrubienia w poprzek i mocny połysk — tańsza imitacja to poliestrowy „dupion”."
+   "rozpoznasz": "Nieregularne zgrubienia w poprzek i mocny połysk. Tańsza imitacja to poliestrowy „dupion”."
   },
   {
    "id": "szantung",
@@ -1757,7 +1757,7 @@
    "szerokosc": "150–180 cm, często rękaw (rura) 2× 80–90 cm",
    "tekstura": "dzianina-gladka",
    "kolor": "#E5E7EB",
-   "rozpoznasz": "Pociągnij brzeg w poprzek — zwinie się na prawą stronę; z przodu widać rządki „V”."
+   "rozpoznasz": "Pociągnij brzeg w poprzek, a zwinie się na prawą stronę; z przodu widać rządki „V”."
   },
   {
    "id": "interlok",
@@ -1772,7 +1772,7 @@
    "sklad": "bawełna, czasem z elastanem",
    "rodzaj": "dzianina",
    "splot": "interlok",
-   "splot_opis": "dzianina dwuprawa (dwie przeplecione warstwy oczek) — z obu stron wygląda jak prawa strona jerseyu",
+   "splot_opis": "dzianina dwuprawa (dwie przeplecione warstwy oczek): z obu stron wygląda jak prawa strona jerseyu",
    "gramatura": [
     180,
     260
@@ -1794,7 +1794,7 @@
     "bielizna"
    ],
    "trudnosc": 1,
-   "trudnosc_opis": "łatwiejszy od jerseyu — brzegi się nie zwijają",
+   "trudnosc_opis": "łatwiejszy od jerseyu: brzegi się nie zwijają",
    "kroj": "Krój na płasko, kierunek oczek wzdłuż.",
    "szycie": "Owerlok 4-nitkowy; podwinięcia renderką; dekolt ze ściągaczem.",
    "igla": "jersey (kulkowa) 75/11–80/12",
@@ -1803,7 +1803,7 @@
    "szerokosc": "150–180 cm",
    "tekstura": "dzianina-gladka",
    "kolor": "#D9E4DD",
-   "rozpoznasz": "Obie strony identyczne i gładkie — można pomylić prawą z lewą."
+   "rozpoznasz": "Obie strony identyczne i gładkie, można pomylić prawą z lewą."
   },
   {
    "id": "sciagacz",
@@ -1818,7 +1818,7 @@
    "sklad": "bawełna z 5–10% elastanu",
    "rodzaj": "dzianina",
    "splot": "sciagacz11",
-   "splot_opis": "dzianina dwulicowa prążkowana 1×1 lub 2×2 — na przemian kolumny oczek prawych i lewych",
+   "splot_opis": "dzianina dwulicowa prążkowana 1×1 lub 2×2: na przemian kolumny oczek prawych i lewych",
    "gramatura": [
     220,
     350
@@ -1849,7 +1849,7 @@
    "szerokosc": "często rękaw (rura) 2× 35–50 cm",
    "tekstura": "",
    "kolor": "#B85C6E",
-   "rozpoznasz": "Rozciągnij w poprzek — zobaczysz naprzemienne prążki, które same się ściągają."
+   "rozpoznasz": "Rozciągnij w poprzek, a zobaczysz naprzemienne prążki, które same się ściągają."
   },
   {
    "id": "dresowka",
@@ -1887,7 +1887,7 @@
    ],
    "trudnosc": 1,
    "trudnosc_opis": "łatwa, stabilna",
-   "kroj": "Krój na płasko, kierunek oczek wzdłuż; często ma kierunek drapania — zachowaj jeden kierunek.",
+   "kroj": "Krój na płasko, kierunek oczek wzdłuż; często ma kierunek drapania, więc zachowaj jeden kierunek.",
    "szycie": "Owerlok 4-nitkowy; ściągacze w mankietach i dole; podwinięcia renderką.",
    "igla": "jersey 80/12–90/14",
    "scieg": "owerlok 4-nitkowy",
@@ -1895,7 +1895,7 @@
    "szerokosc": "160–185 cm",
    "tekstura": "",
    "kolor": "#9AA3AE",
-   "rozpoznasz": "Prawa strona gładka, lewa puszysta i ciepła — cieplejsza od pętelki."
+   "rozpoznasz": "Prawa strona gładka, lewa puszysta i ciepła, cieplejsza od pętelki."
   },
   {
    "id": "petelka",
@@ -1910,7 +1910,7 @@
    "sklad": "bawełna, często z elastanem",
    "rodzaj": "dzianina",
    "splot": "petelka",
-   "splot_opis": "jak dresówka, ale pętelki od spodu zostają nierozczesane — lewa strona ma drobne pętelki",
+   "splot_opis": "jak dresówka, ale pętelki od spodu zostają nierozczesane: lewa strona ma drobne pętelki",
    "gramatura": [
     220,
     330
@@ -1942,7 +1942,7 @@
    "szerokosc": "160–185 cm",
    "tekstura": "",
    "kolor": "#C7B8A6",
-   "rozpoznasz": "Odwróć — na lewej stronie zobaczysz rządki drobnych pętelek (jak ręcznik, ale płaskie)."
+   "rozpoznasz": "Odwróć, a na lewej stronie zobaczysz rządki drobnych pętelek (jak ręcznik, ale płaskie)."
   },
   {
    "id": "prazek",
@@ -1981,7 +1981,7 @@
     "sukienki"
    ],
    "trudnosc": 2,
-   "trudnosc_opis": "bardzo elastyczna — łatwo rozciągnąć przy szyciu",
+   "trudnosc_opis": "bardzo elastyczna: łatwo rozciągnąć przy szyciu",
    "kroj": "Krój na płasko, prążki dokładnie pionowo (sprawdź, czy kolumna nie skręca).",
    "szycie": "Owerlok 4-nitkowy bez rozciągania; podwinięcia igłą podwójną lub renderką.",
    "igla": "stretch lub jersey 75/11",
@@ -2006,7 +2006,7 @@
    "sklad": "wiskoza, poliester i elastan (np. 65/30/5)",
    "rodzaj": "dzianina",
    "splot": "interlok",
-   "splot_opis": "dzianina dwuprawa o gęstym, zwartym splocie (pochodna interloku) — stabilna jak tkanina",
+   "splot_opis": "dzianina dwuprawa o gęstym, zwartym splocie (pochodna interloku): stabilna jak tkanina",
    "gramatura": [
     260,
     350
@@ -2030,7 +2030,7 @@
     "spodnie"
    ],
    "trudnosc": 1,
-   "trudnosc_opis": "bardzo łatwa — prawie jak tkanina",
+   "trudnosc_opis": "bardzo łatwa: prawie jak tkanina",
    "kroj": "Krój na płasko, kierunek oczek wzdłuż, dwuwarstwowo.",
    "szycie": "Owerlok lub ścieg prosty 3 mm z lekkim rozciągnięciem; podwinięcia kryte lub igłą podwójną.",
    "igla": "stretch 75/11–90/14",
@@ -2039,7 +2039,7 @@
    "szerokosc": "150–160 cm",
    "tekstura": "",
    "kolor": "#2E2B3A",
-   "rozpoznasz": "Gruba, gładka z obu stron dzianina z poziomymi rządkami — „dzianina dla krawców”."
+   "rozpoznasz": "Gruba, gładka z obu stron dzianina z poziomymi rządkami, „dzianina dla krawców”."
   },
   {
    "id": "wiskoza",
@@ -2082,11 +2082,11 @@
    "szycie": "Szwy francuskie lub owerlok; łuki ustabilizuj; nie rozciągaj przy szyciu.",
    "igla": "microtex lub uniwersalna 70/10",
    "scieg": "prosty 2–2,5 mm",
-   "pielegnacja": "pranie 30 °C delikatnie, nie wykręcać — mokra jest słaba",
+   "pielegnacja": "pranie 30 °C delikatnie, nie wykręcać, bo mokra jest słaba",
    "szerokosc": "140–150 cm",
    "tekstura": "",
    "kolor": "#9EC2B5",
-   "rozpoznasz": "Mokra traci nawet połowę wytrzymałości — dlatego pierz ją delikatnie."
+   "rozpoznasz": "Mokra traci nawet połowę wytrzymałości, dlatego pierz ją delikatnie."
   },
   {
    "id": "lyocell",
@@ -2100,7 +2100,7 @@
    "sklad": "100% lyocell lub z bawełną/lnem",
    "rodzaj": "tkanina",
    "splot": "skosny21",
-   "splot_opis": "płócienny lub skośny, często „brzoskwiniowy” (szlifowany) — miękka, matowa powierzchnia",
+   "splot_opis": "płócienny lub skośny, często „brzoskwiniowy” (szlifowany): miękka, matowa powierzchnia",
    "gramatura": [
     110,
     220
@@ -2110,7 +2110,7 @@
    "drape_opis": "lejący, ciężki w opadzie",
    "polysk": 2,
    "rozciagliwosc": 0,
-   "rozciagliwosc_opis": "brak (dzianina lyocellowa — średnia)",
+   "rozciagliwosc_opis": "brak (dzianina lyocellowa: średnia)",
    "zastosowania": [
     "koszule",
     "spodnie",
@@ -2223,7 +2223,7 @@
    "szerokosc": "140–150 cm",
    "tekstura": "",
    "kolor": "#C1A9C9",
-   "rozpoznasz": "Najlepsza „oddychająca” podszewka — antystatyczna, w dotyku jak jedwab."
+   "rozpoznasz": "Najlepsza „oddychająca” podszewka: antystatyczna, w dotyku jak jedwab."
   },
   {
    "id": "acetat",
@@ -2261,14 +2261,14 @@
    "trudnosc": 3,
    "trudnosc_opis": "bardzo śliski, strzępi się",
    "kroj": "Krój jednowarstwowo, nożem krążkowym; podszewka zwykle o 1–2 cm krótsza od wierzchu.",
-   "szycie": "Owerlok; zakładka swobody na plecach (w środku tyłu); żelazko na niską temperaturę — topi się.",
+   "szycie": "Owerlok; zakładka swobody na plecach (w środku tyłu); żelazko na niską temperaturę, bo się topi.",
    "igla": "microtex 70/10",
    "scieg": "prosty 2,2 mm",
    "pielegnacja": "czyszczenie chemiczne; prasowanie w niskiej temperaturze, aceton rozpuszcza acetat",
    "szerokosc": "140–150 cm",
    "tekstura": "",
    "kolor": "#7B2D43",
-   "rozpoznasz": "Nie dotykaj go zmywaczem do paznokci — acetat rozpuszcza się w acetonie."
+   "rozpoznasz": "Nie dotykaj go zmywaczem do paznokci: acetat rozpuszcza się w acetonie."
   },
   {
    "id": "aksamit",
@@ -2294,7 +2294,7 @@
    "drape_opis": "miękko spada, „ciężki” w ruchu",
    "polysk": 4,
    "rozciagliwosc": 0,
-   "rozciagliwosc_opis": "brak (wersja stretch — w poprzek)",
+   "rozciagliwosc_opis": "brak (wersja stretch: w poprzek)",
    "zastosowania": [
     "suknie wieczorowe",
     "żakiety",
@@ -2308,7 +2308,7 @@
    ],
    "trudnosc": 3,
    "trudnosc_opis": "włos się przesuwa, ślady prasowania zostają na zawsze",
-   "kroj": "Krój jednowarstwowo, wszystkie elementy z włosem w górę (głębszy kolor) lub w dół — ale jednakowo.",
+   "kroj": "Krój jednowarstwowo, wszystkie elementy z włosem w górę (głębszy kolor) lub w dół, ale jednakowo.",
    "szycie": "Stopka krocząca, fastrygowanie ręczne; prasuj tylko od lewej na igielnicy lub ręczniku, parą bez docisku.",
    "igla": "microtex 70/10–80/12",
    "scieg": "prosty 2,5 mm",
@@ -2362,7 +2362,7 @@
    "szerokosc": "145–150 cm",
    "tekstura": "",
    "kolor": "#3F5E8C",
-   "rozpoznasz": "Nie gniecie się i szybko schnie, ale nie oddycha — w lecie bywa „duszny”."
+   "rozpoznasz": "Nie gniecie się i szybko schnie, ale nie oddycha, więc latem bywa „duszny”."
   },
   {
    "id": "nylon",
@@ -2421,7 +2421,7 @@
    "sklad": "100% poliester (często z recyklingu)",
    "rodzaj": "dzianina",
    "splot": "polar",
-   "splot_opis": "dzianina drapana obustronnie i strzyżona — gęsty, puszysty włos",
+   "splot_opis": "dzianina drapana obustronnie i strzyżona: gęsty, puszysty włos",
    "gramatura": [
     180,
     350
@@ -2444,7 +2444,7 @@
     "plaszcze"
    ],
    "trudnosc": 1,
-   "trudnosc_opis": "bardzo łatwy — nie strzępi się",
+   "trudnosc_opis": "bardzo łatwy: nie strzępi się",
    "kroj": "Krój w jednym kierunku (ma lekki włos); brzegi można zostawić surowe.",
    "szycie": "Owerlok lub zygzak; stopka krocząca; nie prasuj (topi się).",
    "igla": "jersey lub uniwersalna 80/12–90/14",
@@ -2453,7 +2453,7 @@
    "szerokosc": "150–160 cm",
    "tekstura": "",
    "kolor": "#4F7CAC",
-   "rozpoznasz": "Tańszy niż wełna, ale gubi mikrowłókna w praniu — pierz w worku ochronnym."
+   "rozpoznasz": "Tańszy niż wełna, ale gubi mikrowłókna w praniu. Pierz w worku ochronnym."
   },
   {
    "id": "softshell",
@@ -2498,7 +2498,7 @@
    "szerokosc": "145–150 cm",
    "tekstura": "",
    "kolor": "#41505E",
-   "rozpoznasz": "Z wierzchu gładki, od spodu meszek polaru — w przekroju trzy warstwy."
+   "rozpoznasz": "Z wierzchu gładki, od spodu meszek polaru, w przekroju trzy warstwy."
   },
   {
    "id": "neopren",
@@ -2538,7 +2538,7 @@
    ],
    "trudnosc": 2,
    "trudnosc_opis": "gruby; szwy mogą być sztywne i grube",
-   "kroj": "Krój nożem krążkowym, brzegi się nie strzępią — można je zostawić surowe.",
+   "kroj": "Krój nożem krążkowym, brzegi się nie strzępią, można je zostawić surowe.",
    "szycie": "Szwy rozprasowane i przestębnowane po obu stronach albo owerlok; ścieg elastyczny lub prosty 3 mm. Prasowanie niska temp. przez zaparzaczkę.",
    "igla": "stretch 90/14",
    "scieg": "prosty 3 mm lub zygzak wąski",
@@ -2559,7 +2559,7 @@
     "poliester",
     "jedwab"
    ],
-   "sklad": "poliamid lub poliester; luksusowy — jedwab",
+   "sklad": "poliamid lub poliester; luksusowy: jedwab",
    "rodzaj": "dzianina",
    "splot": "siatka",
    "splot_opis": "dzianina osnowowa w drobne sześciokątne oczka (siatka)",
@@ -2610,7 +2610,7 @@
    "sklad": "poliamid lub poliester z elastanem",
    "rodzaj": "dzianina",
    "splot": "osnowowa",
-   "splot_opis": "dzianina osnowowa z regularnymi otworami; power mesh — gęsta i bardzo sprężysta",
+   "splot_opis": "dzianina osnowowa z regularnymi otworami; power mesh: gęsta i bardzo sprężysta",
    "gramatura": [
     60,
     160
@@ -2620,7 +2620,7 @@
    "drape_opis": "miękka, przylega",
    "polysk": 2,
    "rozciagliwosc": 3,
-   "rozciagliwosc_opis": "duża (power mesh — z dużą siłą powrotu)",
+   "rozciagliwosc_opis": "duża (power mesh: z dużą siłą powrotu)",
    "zastosowania": [
     "podszewki sportowe",
     "wstawki w odzieży sportowej",
@@ -2668,7 +2668,7 @@
    "drape_opis": "zależnie od rodzaju: od miękkiej (Chantilly) po sztywną (gipiura)",
    "polysk": 2,
    "rozciagliwosc": 1,
-   "rozciagliwosc_opis": "zwykle lekka; koronka elastyczna — duża",
+   "rozciagliwosc_opis": "zwykle lekka; koronka elastyczna: duża",
    "zastosowania": [
     "suknie ślubne i wieczorowe",
     "bielizna",
@@ -2690,7 +2690,7 @@
    "szerokosc": "90–150 cm (taśmy koronkowe od kilku cm)",
    "tekstura": "koronka",
    "kolor": "#F3EAE0",
-   "rozpoznasz": "Gipiura to koronka bez tła siatki — motywy połączone łącznikami."
+   "rozpoznasz": "Gipiura to koronka bez tła siatki: motywy połączone łącznikami."
   },
   {
    "id": "skora",
@@ -2704,7 +2704,7 @@
    "sklad": "skóra zwierzęca (jagnięca, kozia, cielęca), garbowana",
    "rodzaj": "inne",
    "splot": "skora",
-   "splot_opis": "brak splotu — materiał ciągły; lico (prawa strona) gładkie, mizdra (lewa) zamszowa",
+   "splot_opis": "brak splotu: materiał ciągły; lico (prawa strona) gładkie, mizdra (lewa) zamszowa",
    "gramatura": null,
    "gramatura_uw": "grubość 0,6–1,2 mm (odzieżowa)",
    "drape": 2,
@@ -2725,12 +2725,12 @@
    ],
    "trudnosc": 3,
    "trudnosc_opis": "każde przebicie zostaje na stałe; nie da się wypruć",
-   "kroj": "Krój jednowarstwowo na lewej stronie (mizdrze), szablonem i nożem; omijaj wady skóry. Zamiast szpilek — klipsy lub taśma.",
+   "kroj": "Krój jednowarstwowo na lewej stronie (mizdrze), szablonem i nożem; omijaj wady skóry. Zamiast szpilek klipsy lub taśma.",
    "szycie": "Igła skórzana (ostrze tnące), dłuższy ścieg 3–4 mm, stopka teflonowa lub krocząca; zapasy przyklej klejem do skóry i rozbij młotkiem.",
    "igla": "skórzana (leather) 90/14–100/16",
    "scieg": "prosty 3–4 mm",
    "pielegnacja": "czyszczenie specjalistyczne; impregnacja",
-   "szerokosc": "sprzedawana w skórach (płatach) — ok. 0,5–1 m² jagnięca, 3–5 m² bydlęca",
+   "szerokosc": "sprzedawana w skórach (płatach): ok. 0,5–1 m² jagnięca, 3–5 m² bydlęca",
    "tekstura": "skora",
    "kolor": "#5B3A29",
    "rozpoznasz": "Skóry kupuje się na sztuki, a ich powierzchnię podaje się w stopach kwadratowych lub dm²."
@@ -2758,7 +2758,7 @@
    "drape_opis": "zależnie od podłoża; na dzianinie miękka",
    "polysk": 3,
    "rozciagliwosc": 1,
-   "rozciagliwosc_opis": "lekka (na dzianinie — średnia)",
+   "rozciagliwosc_opis": "lekka (na dzianinie: średnia)",
    "zastosowania": [
     "spódnice",
     "spodnie",
@@ -2773,14 +2773,14 @@
    "trudnosc": 2,
    "trudnosc_opis": "dziurki po igle zostają, powłoka klei się do stopki",
    "kroj": "Krój jednowarstwowo, klipsy zamiast szpilek; zaznaczaj od lewej długopisem.",
-   "szycie": "Igła ostra (microtex) zamiast skórzanej — skórzana tnie podłoże i osłabia szew. Stopka teflonowa lub krocząca, ścieg 3–3,5 mm. Nie prasuj od prawej.",
+   "szycie": "Igła ostra (microtex) zamiast skórzanej, bo skórzana tnie podłoże i osłabia szew. Stopka teflonowa lub krocząca, ścieg 3–3,5 mm. Nie prasuj od prawej.",
    "igla": "microtex lub ostra 80/12–90/14",
    "scieg": "prosty 3–3,5 mm",
    "pielegnacja": "przecierać wilgotną ściereczką; prać ręcznie 30 °C, nie prasować",
    "szerokosc": "140 cm",
    "tekstura": "skora",
    "kolor": "#1F1A1C",
-   "rozpoznasz": "Od spodu widać dzianinę lub tkaninę — prawdziwa skóra ma zamszową mizdrę."
+   "rozpoznasz": "Od spodu widać dzianinę lub tkaninę, a prawdziwa skóra ma zamszową mizdrę."
   },
   {
    "id": "zamsz",
@@ -2795,7 +2795,7 @@
    "sklad": "zamsz naturalny: szlifowana skóra; mikrozamsz: mikrofibra poliestrowa",
    "rodzaj": "inne",
    "splot": "skora",
-   "splot_opis": "zamsz — skóra szlifowana do aksamitnego włosa; mikrozamsz — tkanina lub dzianina z mikrowłókien, szlifowana",
+   "splot_opis": "zamsz: skóra szlifowana do aksamitnego włosa; mikrozamsz: tkanina lub dzianina z mikrowłókien, szlifowana",
    "gramatura": [
     180,
     320
@@ -2805,7 +2805,7 @@
    "drape_opis": "miękki, układa się ładnie",
    "polysk": 1,
    "rozciagliwosc": 1,
-   "rozciagliwosc_opis": "lekka (mikrozamsz na dzianinie — średnia)",
+   "rozciagliwosc_opis": "lekka (mikrozamsz na dzianinie: średnia)",
    "zastosowania": [
     "spódnice",
     "kurtki",
@@ -2820,14 +2820,14 @@
    "trudnosc": 2,
    "trudnosc_opis": "ma włos (kierunek), ślady igły zostają",
    "kroj": "Krój w jednym kierunku włosa, od lewej; klipsy zamiast szpilek.",
-   "szycie": "Zamsz naturalny — igła skórzana; mikrozamsz — microtex. Stopka teflonowa, ścieg 3 mm.",
+   "szycie": "Zamsz naturalny: igła skórzana; mikrozamsz: microtex. Stopka teflonowa, ścieg 3 mm.",
    "igla": "skórzana 90/14 (zamsz) / microtex 80/12 (mikrozamsz)",
    "scieg": "prosty 3 mm",
    "pielegnacja": "zamsz: czyszczenie specjalistyczne, szczotka; mikrozamsz: pranie 30 °C",
    "szerokosc": "zamsz w skórach; mikrozamsz 140–150 cm",
    "tekstura": "",
    "kolor": "#A8704A",
-   "rozpoznasz": "Przeciągnij palcem — włos zmienia odcień; mikrozamsz ma od spodu tkaninę."
+   "rozpoznasz": "Przeciągnij palcem, a włos zmieni odcień; mikrozamsz ma od spodu tkaninę."
   },
   {
    "id": "futro-sztuczne",
@@ -2872,7 +2872,7 @@
    "szerokosc": "150 cm",
    "tekstura": "futro",
    "kolor": "#D8C7B3",
-   "rozpoznasz": "Kiedy kroisz nożyczkami od góry, włos się tnie — zawsze tnij tylko podłoże od spodu."
+   "rozpoznasz": "Kiedy kroisz nożyczkami od góry, włos się tnie, dlatego tnij tylko podłoże od spodu."
   },
   {
    "id": "filc",
@@ -2887,7 +2887,7 @@
    "sklad": "wełna 100% (filc wełniany) lub poliester/akryl",
    "rodzaj": "inne",
    "splot": "wloknina",
-   "splot_opis": "brak splotu — włókna spilśnione (wełna) lub sprasowane i igłowane (syntetyk)",
+   "splot_opis": "brak splotu: włókna spilśnione (wełna) lub sprasowane i igłowane (syntetyk)",
    "gramatura": [
     150,
     1000
@@ -2908,7 +2908,7 @@
     "prototypy"
    ],
    "trudnosc": 1,
-   "trudnosc_opis": "łatwy — nie strzępi się, brzegi mogą zostać surowe",
+   "trudnosc_opis": "łatwy: nie strzępi się, brzegi mogą zostać surowe",
    "kroj": "Krój w dowolnym kierunku (brak nitki prostej).",
    "szycie": "Szwy na zakładkę lub stykowe zygzakiem; filc wełniany formuje się parą (kapelusze).",
    "igla": "uniwersalna 80/12–90/14",
@@ -2940,10 +2940,10 @@
    ],
    "gramatura_uw": "",
    "drape": 1,
-   "drape_opis": "usztywnia — wybieraj lżejszą od tkaniny wierzchniej",
+   "drape_opis": "usztywnia: wybieraj lżejszą od tkaniny wierzchniej",
    "polysk": 1,
    "rozciagliwosc": 1,
-   "rozciagliwosc_opis": "włóknina brak; dzianinowa (tricot) — średnia",
+   "rozciagliwosc_opis": "włóknina brak; dzianinowa (tricot): średnia",
    "zastosowania": [
     "kołnierze i mankiety",
     "odszycia",
@@ -2959,20 +2959,20 @@
    ],
    "trudnosc": 1,
    "trudnosc_opis": "łatwa, ale trzeba ją dobrać i dobrze wprasować",
-   "kroj": "Krój jak element, który podklejasz (bez zapasów w grubych tkaninach). Tkaną/dzianinową — na tej samej nitce co tkanina.",
+   "kroj": "Krój jak element, który podklejasz (bez zapasów w grubych tkaninach). Tkaną/dzianinową: na tej samej nitce co tkanina.",
    "szycie": "Wprasuj według instrukcji producenta: jedne wkłady na sucho ok. 8 s, inne przez wilgotną zaparzaczkę ok. 12 s w każdym miejscu, nie przesuwając żelazka. Odczekaj, aż ostygnie.",
-   "igla": "—",
-   "scieg": "—",
+   "igla": "–",
+   "scieg": "–",
    "pielegnacja": "zgodnie z tkaniną wierzchnią",
    "szerokosc": "90–150 cm",
    "tekstura": "",
    "kolor": "#EFEFEA",
-   "rozpoznasz": "Klej czujesz palcem jako szorstkie kropeczki — to strona, którą kładziesz na lewą stronę tkaniny."
+   "rozpoznasz": "Klej czujesz palcem jako szorstkie kropeczki. To strona, którą kładziesz na lewą stronę tkaniny."
   },
   {
    "id": "toile",
    "pl": "Surówka bawełniana (płótno surowe; niem. Nessel)",
-   "en": "Calico (UK), muslin (US) — toile fabric",
+   "en": "Calico (UK), muslin (US), toile fabric",
    "fr": "la toile à patron",
    "grupa": "specjalne",
    "wlokno": [
@@ -2981,14 +2981,14 @@
    "sklad": "100% surowa bawełna, niebielona",
    "rodzaj": "tkanina",
    "splot": "plocienny",
-   "splot_opis": "płócienny, surowy (niebielony) — dostępny w kilku gramaturach, by udawać docelową tkaninę",
+   "splot_opis": "płócienny, surowy (niebielony): dostępny w kilku gramaturach, by udawać docelową tkaninę",
    "gramatura": [
     100,
     250
    ],
    "gramatura_uw": "",
    "drape": 2,
-   "drape_opis": "zależnie od gramatury; lekki udaje wiskozę słabo — do lejących użyj tańszej tkaniny lejącej",
+   "drape_opis": "zależnie od gramatury; lekki udaje wiskozę słabo, do lejących użyj tańszej tkaniny lejącej",
    "polysk": 1,
    "rozciagliwosc": 0,
    "rozciagliwosc_opis": "brak",
@@ -3001,12 +3001,12 @@
     "prototypy"
    ],
    "trudnosc": 1,
-   "trudnosc_opis": "najłatwiejsza — po to jest",
-   "kroj": "Nanieś na nią nitkę prostą, linię talii, biustu i bioder ołówkiem — ułatwi przymiarkę.",
+   "trudnosc_opis": "najłatwiejsza, po to jest",
+   "kroj": "Nanieś na nią nitkę prostą, linię talii, biustu i bioder ołówkiem, to ułatwi przymiarkę.",
    "szycie": "Szyj dłuższym ściegiem (łatwo wypruć); zaznaczenia przenoś markerem i po przymiarce na formę.",
    "igla": "uniwersalna 80/12",
    "scieg": "prosty 3–4 mm",
-   "pielegnacja": "nie wymaga — po przymiarce zostaje wzorem",
+   "pielegnacja": "nie wymaga, po przymiarce zostaje wzorem",
    "szerokosc": "150–160 cm",
    "tekstura": "",
    "kolor": "#EDE3CF",

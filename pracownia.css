@@ -185,7 +185,7 @@ header.pasek h1{flex:0 1 auto;min-width:0;margin:0;padding:6px 0 4px var(--o-4);
    Wisi pod linią paska; po schowaniu treść zaczyna się zaraz pod paskiem. */
 .wstep[data-wstep]{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;column-gap:var(--o-4);row-gap:0;
   margin:calc(-1 * var(--o-4)) 0 var(--o-3);padding:var(--o-2) var(--o-2) var(--o-2) var(--o-4);
-  background:var(--tiul);border-left:3px solid var(--roz-linia);
+  background:var(--tiul);
   font-size:var(--t-m);line-height:1.35;color:var(--atrament)}
 .wstep[data-wstep]>.wstep-tekst{flex:1 1 auto;min-width:0}
 .wstep[data-wstep]>.wstep-ok{flex:none;margin-left:auto}
@@ -307,7 +307,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:var(--fokus)}
 /* karta to nie pudełko: panel odróżnia się czarną linią u góry */
 .card{background:transparent;border:0;border-top:2px solid var(--atrament);border-radius:0;box-shadow:none;padding:var(--o-4) 0 0}
 .card>h2:first-child,.card>h3:first-child{margin-top:0;border-top:0;padding-top:0}
-.uwaga{background:var(--tiul);border-radius:0;border-left:3px solid var(--roz-linia);padding:var(--o-3) var(--o-4);margin:var(--o-4) 0;font-size:var(--t-s);line-height:1.5;color:var(--atrament)}
+.uwaga{background:var(--tiul);border-radius:0;padding:var(--o-3) var(--o-4);margin:var(--o-4) 0;font-size:var(--t-s);line-height:1.5;color:var(--atrament)}
 .uwaga b{color:var(--atrament);font-weight:700}
 .uklad{display:grid;gap:var(--o-5)}
 @media (min-width:900px){

@@ -491,7 +491,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       else c = P.caleNaCm(L(cal.value));
       const blad = (skad === 'in' ? cal : skad === 'mm' ? mm : cm).value.trim() !== '' && !isFinite(c);
       $('#dlBlad').textContent = blad ? 'Tego nie da się przeliczyć. Wpisz liczbę, np. 1,5 albo 1 5/8.' : '';
-      if (!isFinite(c)) { if (skad !== 'cm') cm.value = ''; if (skad !== 'mm') mm.value = ''; if (skad !== 'in') cal.value = ''; $('#dlWynUl').textContent = '—'; $('#dlWynUlOpis').textContent = ''; $('#dlWynCm').textContent = ''; DO_KOPII.dlKopUl = DO_KOPII.dlKopCm = ''; return; }
+      if (!isFinite(c)) { if (skad !== 'cm') cm.value = ''; if (skad !== 'mm') mm.value = ''; if (skad !== 'in') cal.value = ''; $('#dlWynUl').textContent = '–'; $('#dlWynUlOpis').textContent = ''; $('#dlWynCm').textContent = ''; DO_KOPII.dlKopUl = DO_KOPII.dlKopCm = ''; return; }
       const cale = P.cmNaCale(c);
       if (skad !== 'cm') cm.value = pl(c, 3);
       if (skad !== 'mm') mm.value = pl(c * 10, 2);
@@ -616,12 +616,12 @@ tr.on>td,tr.on>th{background:var(--tiul)}
   function tkaniny() {
     para('#grGsm', '#grOz', v => pl(P.gsmNaOz(v), 2), v => pl(P.ozNaGsm(v), 1), () => {
       const g = L($('#grGsm').value);
-      $('#grWynik').textContent = isFinite(g) ? pl(g, 1) + ' g/m² = ' + pl(P.gsmNaOz(g), 2) + ' oz/yd²' : '—';
+      $('#grWynik').textContent = isFinite(g) ? pl(g, 1) + ' g/m² = ' + pl(P.gsmNaOz(g), 2) + ' oz/yd²' : '–';
       DO_KOPII.grKop = isFinite(g) ? $('#grWynik').textContent : '';
     });
     const szPo = () => {
       const c = L($('#szCm').value);
-      $('#szWynik').textContent = isFinite(c) ? pl(c, 1) + ' cm = ' + pl(P.cmNaCale(c), 1) + '"' : '—';
+      $('#szWynik').textContent = isFinite(c) ? pl(c, 1) + ' cm = ' + pl(P.cmNaCale(c), 1) + '"' : '–';
       DO_KOPII.szKop = isFinite(c) ? $('#szWynik').textContent : '';
       $$('#szGotowe button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.cm === c ? 'true' : 'false'));
     };
@@ -630,7 +630,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
     seg($('#szGotowe'), b => { $('#szCm').value = b.dataset.cm; $('#szIn').value = pl(P.cmNaCale(+b.dataset.cm), 2); szPo(); });
     para('#mjM', '#mjJd', v => pl(P.mNaJd(v), 3), v => pl(P.jdNaM(v), 3), () => {
       const m = L($('#mjM').value);
-      if (!isFinite(m)) { $('#mjWynik').textContent = '—'; DO_KOPII.mjKop = ''; $('#mjOpis').textContent = ''; return; }
+      if (!isFinite(m)) { $('#mjWynik').textContent = '–'; DO_KOPII.mjKop = ''; $('#mjOpis').textContent = ''; return; }
       const jd = P.mNaJd(m);
       $('#mjWynik').textContent = pl(m, 2) + ' m = ' + pl(jd, 2) + ' yd';
       // jardy w sklepie kroi się zwykle co 1/8 jarda
@@ -655,7 +655,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
       $('#izOdL').textContent = 'Szerokość z wykroju, ' + (tryb === 'cm' ? 'cm' : 'cale');
       $('#izDoL').textContent = 'Twoja belka, ' + (tryb === 'in' ? 'cale' : 'cm');
       if (!(il > 0 && od > 0 && doo > 0)) {
-        $('#izWyniki').innerHTML = '<div class="wiersz-wyniku"><span class="maly-wynik">—</span><span></span><span class="opis">Wpisz ilość i obie szerokości, np. 2 1/4 jarda, 45 cali, 150 cm.</span></div>';
+        $('#izWyniki').innerHTML = '<div class="wiersz-wyniku"><span class="maly-wynik">–</span><span></span><span class="opis">Wpisz ilość i obie szerokości, np. 2 1/4 jarda, 45 cali, 150 cm.</span></div>';
         tabela(-1, -1, -1); DO_KOPII.izKop = ''; return;
       }
       const pow = P.przeliczSzerokosc(il, odCale, doCale);
@@ -700,7 +700,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
     const N = P.NICI;
     function nici() {
       const v = L($('#ncWartosc').value), j = $('#ncJedn').value;
-      if (!(v > 0)) { $('#ncWyniki').innerHTML = '<div class="wiersz-wyniku"><span class="maly-wynik">—</span><span></span><span class="opis">Wpisz liczbę większą od zera, np. 30.</span></div>'; return; }
+      if (!(v > 0)) { $('#ncWyniki').innerHTML = '<div class="wiersz-wyniku"><span class="maly-wynik">–</span><span></span><span class="opis">Wpisz liczbę większą od zera, np. 30.</span></div>'; return; }
       const tex = j === 'tex' ? v : j === 'nm' ? N.nmNaTex(v) : j === 'dtex' ? v / 10 : j === 'den' ? N.denNaTex(v) : N.ticketNaTex(v);
       const wiersze = [['tex', pl(tex, 1)], ['Nm', pl(N.texNaNm(tex), 1)], ['dtex', pl(N.texNaDtex(tex), 0)], ['denier', pl(N.texNaDen(tex), 0)], ['numer (ticket)', pl(N.texNaTicket(tex), 0)]];
       const tekst = wiersze.map(w => w[0] + ' ' + w[1]).join(', ');
@@ -720,7 +720,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
     };
     para('#gzL', '#gzMm', v => pl(P.linieNaMm(v), 2), v => pl(P.mmNaLinie(v), 1), () => {
       const l = L($('#gzL').value);
-      if (!isFinite(l)) { $('#gzWynik').textContent = '—'; $('#gzOpis').textContent = ''; DO_KOPII.gzKop = ''; tab(); return; }
+      if (!isFinite(l)) { $('#gzWynik').textContent = '–'; $('#gzOpis').textContent = ''; DO_KOPII.gzKop = ''; tab(); return; }
       const mm = P.linieNaMm(l);
       $('#gzWynik').textContent = pl(l, 1) + ' L = ' + pl(mm, 1) + ' mm';
       const g = P.GUZIKI.slice().sort((a, b) => Math.abs(a.L - l) - Math.abs(b.L - l))[0];
@@ -730,7 +730,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
     });
     function dz() {
       const d = P.dziurka(L($('#dzSr').value), L($('#dzGr').value), $('#dzWyp').checked);
-      $('#dzWynik').textContent = isFinite(d) ? pl(d, 1) + ' mm' : '—';
+      $('#dzWynik').textContent = isFinite(d) ? pl(d, 1) + ' mm' : '–';
       DO_KOPII.dzKop = isFinite(d) ? 'dziurka ' + pl(d, 1) + ' mm' : '';
     }
     ['#dzSr', '#dzGr'].forEach(s => $(s).addEventListener('input', dz)); $('#dzWyp').addEventListener('change', dz); dz();
@@ -743,7 +743,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
     function licz() {
       const r = L($('#zmRoz').value);
       const z = P.dobierzZamek(r, typ);
-      if (!z) { $('#zmWynik').textContent = '—'; $('#zmOpis').textContent = 'Wpisz długość rozcięcia w centymetrach.'; DO_KOPII.zmKop = ''; return; }
+      if (!z) { $('#zmWynik').textContent = '–'; $('#zmOpis').textContent = 'Wpisz długość rozcięcia w centymetrach.'; DO_KOPII.zmKop = ''; return; }
       if (!z.dlugosc) { $('#zmWynik').textContent = 'od ' + pl(z.min, 1) + ' cm'; $('#zmOpis').textContent = 'Dłuższe niż 80 cm: kup zamek na metry albo dwusuwakowy.'; DO_KOPII.zmKop = 'zamek od ' + pl(z.min, 1) + ' cm'; return; }
       $('#zmWynik').textContent = z.dlugosc + ' cm';
       $('#zmOpis').textContent = `Najkrótszy pasujący z typowych długości. Wychodzi co najmniej ${pl(Math.max(z.min, 0), 1)} cm (${z.uwaga}). W calach: ${pl(P.cmNaCale(z.dlugosc), 1)}".`;
@@ -754,7 +754,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
     licz();
     para('#zcIn', '#zcCm', v => pl(P.caleNaCm(v), 1), v => pl(P.cmNaCale(v), 2), () => {
       const c = L($('#zcIn').value);
-      $('#zcWynik').textContent = isFinite(c) ? pl(c, 2) + '" = ' + pl(P.caleNaCm(c), 1) + ' cm' : '—';
+      $('#zcWynik').textContent = isFinite(c) ? pl(c, 2) + '" = ' + pl(P.caleNaCm(c), 1) + ' cm' : '–';
       DO_KOPII.zcKop = isFinite(c) ? $('#zcWynik').textContent : '';
     });
     $('#tabZamki tbody').innerHTML = P.RODZAJE_ZAMKOW.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');

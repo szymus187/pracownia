@@ -48,17 +48,17 @@
       const cells = L.map((_, i) => {
         const o = sz.over[ri + ':' + i];
         if (o != null && o !== '') return { v: o, over: true, x: num(o) };
-        if (v == null) return { v: '—', x: null };
+        if (v == null) return { v: '–', x: null };
         const x = i < b ? v - dn * (b - i) : v + up * (i - b); return { v: fmt(x), x };
       });
       out.push({ n: r.n, cells, brak: v == null, ri });
-      if (sz.half && czyObwod(r.n)) out.push({ n: r.n + ' (½)', cells: cells.map(c => ({ v: c.x == null ? '—' : fmt(c.x / 2) })), polowa: true });
+      if (sz.half && czyObwod(r.n)) out.push({ n: r.n + ' (½)', cells: cells.map(c => ({ v: c.x == null ? '–' : fmt(c.x / 2) })), polowa: true });
     });
     return out;
   }
   function table() {
     const L = sizes();
-    return [['Wymiar (' + $('#szUnit').value + ')', ...L], ...wiersze().map(w => [w.n, ...w.cells.map(c => c.v === '—' ? '' : c.v)])];
+    return [['Wymiar (' + $('#szUnit').value + ')', ...L], ...wiersze().map(w => [w.n, ...w.cells.map(c => c.v === '–' ? '' : c.v)])];
   }
   function renderSzOut() {
     const L = sizes(), b = sz.base;
@@ -113,7 +113,7 @@
   $('#sizeOut').addEventListener('dblclick', e => { const td = e.target.closest('td[data-r]'); if (td) edytuj(td); });
   function edytuj(td) {
     if (td.querySelector('input')) return;
-    const k = td.dataset.r + ':' + td.dataset.c, stara = td.textContent === '—' ? '' : td.textContent;
+    const k = td.dataset.r + ':' + td.dataset.c, stara = td.textContent === '–' ? '' : td.textContent;
     td.innerHTML = `<input type="text" inputmode="decimal" value="${esc(stara)}" aria-label="Własna wartość">`;
     const inp = td.querySelector('input'); inp.focus(); inp.select();
     const koniec = zapisz => {

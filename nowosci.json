@@ -114,8 +114,8 @@
   {
     "wersja": 30,
     "data": "2026-11-29",
-    "tytul": "Nowy ekran startowy i narzędzia w jednym miejscu",
-    "opis": "Na starcie jest szukanie (wpisz na przykład „croquis”, „dpi” albo „hangtag”), „Wróć do pracy” z trzema ostatnimi kolekcjami, tablicami i plikami oraz cztery narzędzia, które sama przypinasz przyciskiem „Ułóż spis”. Spis ma pięć grup, a przy każdym narzędziu stoi prawdziwy stan twojej pracy albo jego rysunek. Pięć dawnych Narzędzi projektantki mieszka teraz tam, gdzie pasują: podgląd własnego kafelka we Wzorach, paleta ze zdjęcia w Kolorach, kalkulator płótna w Przelicznikach, tabela rozmiarów w Wymiarach, zestawienie rysunków w Planie kolekcji. Zapisane ustawienia są na miejscu, a stare zakładki prowadzą do nowych miejsc. Każde narzędzie ma u góry ten sam niski pasek z wysyłką pliku.",
+    "tytul": "Nowy ekran startowy i wszystkie narzędzia na nim",
+    "opis": "Na starcie jest szukanie (wpisz na przykład „croquis”, „dpi” albo „hangtag”), „Wróć do pracy” z trzema ostatnimi kolekcjami, tablicami i plikami oraz cztery narzędzia, które przypinasz przyciskiem „Ułóż spis”. Spis ma pięć grup, a przy każdym narzędziu stoi prawdziwy stan twojej pracy albo jego rysunek. Pięć dawnych Narzędzi projektantki mieszka teraz tam, gdzie pasują: podgląd własnego kafelka we Wzorach, paleta ze zdjęcia w Kolorach, kalkulator płótna w Przelicznikach, tabela rozmiarów w Wymiarach, zestawienie rysunków w Planie kolekcji. Zapisane ustawienia są na miejscu, a stare zakładki prowadzą do nowych miejsc. Każde narzędzie ma u góry ten sam niski pasek z wysyłką pliku.",
     "link": "./",
     "linki": [{"tekst": "Wzory", "href": "generator-wzorow.html#wlasny"}, {"tekst": "Kolory", "href": "kolory.html#ze-zdjecia"}, {"tekst": "Przeliczniki", "href": "przeliczniki.html#plotno"}, {"tekst": "Wymiary", "href": "pomiary.html#tabela"}, {"tekst": "Plan kolekcji", "href": "kolekcja.html#lineup-rysunki"}]
   },
@@ -155,7 +155,7 @@
     "wersja": 20,
     "data": "2026-11-29",
     "tytul": "Pakiet: pędzle, palety i szablony bez kabla",
-    "opis": "Pędzle, palety, szablony PSD, planer i ściągi PDF pobierasz prosto z Pracowni: dotknij przycisk i wybierz w oknie aplikację albo Zachowaj w Plikach. Pędzle importujesz potem z biblioteki pędzli w Procreate. Gdy plik dostanie nową wersję, Pakiet ją pokaże. Strona „Jak zainstalować” prowadzi krok po kroku do Procreate, Goodnotes, Canvy i Affinity. W grupie „Test pędzli” są trzy pędzle, A, B i C, do sprawdzenia, które rysują.",
+    "opis": "Pędzle, palety, szablony PSD, planer i ściągi PDF pobierasz prosto z Pracowni: dotknij przycisk i wybierz w oknie aplikację albo Zachowaj w Plikach. Pędzle importujesz potem z biblioteki pędzli w Procreate. Gdy plik dostanie nową wersję, Pakiet ją pokaże. Strona „Jak zainstalować” prowadzi po kolei do Procreate, Goodnotes, Canvy i Affinity. W grupie „Test pędzli” są trzy pędzle, A, B i C, do sprawdzenia, które rysują.",
     "link": "pakiet.html",
     "linki": [{"tekst": "Pakiet", "href": "pakiet.html"}, {"tekst": "Jak zainstalować", "href": "instalacja.html"}]
   },
@@ -163,7 +163,7 @@
     "wersja": 20,
     "data": "2026-11-29",
     "tytul": "Kalendarz",
-    "opis": "Zajęcia, oddania i terminy kolekcji w jednym miejscu. Trzy najbliższe widzisz na ekranie startowym, a terminy wyślesz do Kalendarza na iPadzie.",
+    "opis": "Zajęcia, oddania i terminy kolekcji. Trzy najbliższe widzisz na ekranie startowym, a terminy wyślesz do Kalendarza na iPadzie.",
     "link": "kalendarz.html",
     "linki": [{"tekst": "Kalendarz", "href": "kalendarz.html"}]
   },

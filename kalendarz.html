@@ -42,9 +42,8 @@ fieldset.przyp legend{padding:0;margin-bottom:var(--o-1);font:700 var(--t-s)/1.2
 #doFormularza{margin-bottom:var(--o-2)}
 .widok{padding-top:var(--o-5)}
 
-.liczby{display:flex;flex-wrap:wrap;gap:var(--o-3) var(--o-7);margin:0 0 var(--o-2)}
-.liczby div{display:grid;gap:2px}
-.liczby .po .wynik{color:var(--roz-linia)}
+.podsumowanie{margin:0 0 var(--o-2);font-size:var(--t-m);line-height:1.4}
+.podsumowanie .po{color:var(--fuksja)}
 
 .widok h2{display:flex;flex-wrap:wrap;gap:var(--o-1) var(--o-3);align-items:baseline;margin:var(--o-6) 0 0}
 .widok h2:first-child{margin-top:0}
@@ -55,9 +54,10 @@ fieldset.przyp legend{padding:0;margin-bottom:var(--o-1);font:700 var(--t-s)/1.2
 .terminy{list-style:none;margin:0;padding:0}
 .wiersz{position:relative;display:grid;min-height:var(--dotyk);grid-template-columns:104px minmax(0,1fr) auto;gap:var(--o-1) var(--o-4);align-items:start;
   padding:var(--o-3) 0 var(--o-3) var(--o-4);border-bottom:1px solid var(--nitka)}
-.wiersz::before{content:"";position:absolute;left:0;top:var(--o-3);bottom:var(--o-3);border-left:3px solid var(--roz-linia)}
-.wiersz.t-zajecia::before,.wiersz.t-inne::before{border-left-color:var(--atrament)}
-.wiersz.t-zakupy::before{border-left-style:dashed}
+/* rodzaj terminu: kwadracik przed wierszem (róż: oddania i przeglądy, czerń: zajęcia i inne, kontur: zakupy) */
+.wiersz::before{content:"";position:absolute;left:0;top:calc(var(--o-3) + 5px);width:10px;height:10px;box-sizing:border-box;background:var(--roz-linia)}
+.wiersz.t-zajecia::before,.wiersz.t-inne::before{background:var(--atrament)}
+.wiersz.t-zakupy::before{background:none;border:1.5px dashed var(--atrament)}
 .wiersz.propozycja::before{border-left:3px dotted var(--atrament-2)}
 .wiersz.zrobione::before{border-left-color:var(--zielen)}
 .wiersz.po{background:var(--tiul)}
@@ -127,7 +127,7 @@ span.tytul{text-decoration:none;cursor:default}
       <button class="btn alt mala" type="button" id="eWszystko" data-wyslij>Wyślij wszystko do Kalendarza</button>
     </div>
   </header>
-  <p class="wstep" data-wstep="kalendarz">Zajęcia, oddania, przeglądy i egzaminy w jednym miejscu, razem z terminami z Planu kolekcji. Wyślesz je do Kalendarza na iPadzie z przypomnieniami.</p>
+  <p class="wstep" data-wstep="kalendarz">Zajęcia, oddania, przeglądy i egzaminy razem z terminami z Planu kolekcji. Wyślesz je do Kalendarza na iPadzie z przypomnieniami.</p>
 
   <div class="uklad">
     <aside class="panel" id="panel" aria-labelledby="fNaglowek">
@@ -170,7 +170,7 @@ span.tytul{text-decoration:none;cursor:default}
           <li>W oknie wybierz <b>Zachowaj w Plikach</b>. Otwórz plik w aplikacji Pliki i dotknij <b>Dodaj do Kalendarza</b> (przy kilku terminach: <b>Dodaj wszystkie</b>).</li>
           <li>Wybierz kalendarz, np. „Uczelnia”. Zajęcia co tydzień wejdą jako jedna seria do końca semestru.</li>
         </ol>
-        <p class="male">Zmieniłaś termin, który już jest w Kalendarzu? Usuń tam stary wpis i wyślij ten jeden jeszcze raz, bo iPad może go dodać drugi raz.</p>
+        <p class="male">Termin się zmienił, a stary jest już w Kalendarzu? Usuń tam stary wpis i wyślij ten jeden jeszcze raz, bo iPad może go dodać drugi raz.</p>
         <label class="check"><input type="checkbox" id="eKolekcja" checked>Z terminami z Planu kolekcji</label>
         <p class="male" id="eOpis" aria-live="polite"></p>
       </section>
@@ -281,9 +281,9 @@ span.tytul{text-decoration:none;cursor:default}
     const tydz = K.wystapienia(dane.wpisy, jutro, nd);
     const nast = K.wystapienia(dane.wpisy, K.dodajDni(nd, 1), K.dodajDni(nd, 7));
     const ileTydz = K.wystapienia(dane.wpisy, d, nd).length;
-    let h = `<div class="liczby"><div><span class="wynik">${dzisL.length}</span><span class="male">${K.odmiana(dzisL.length, 'termin', 'terminy', 'terminów')} dziś</span></div>
-      <div><span class="wynik">${ileTydz}</span><span class="male">do niedzieli</span></div>
-      <div class="${po.length ? 'po' : ''}"><span class="wynik">${po.length}</span><span class="male">po terminie</span></div></div>`;
+    // jedno zdanie zamiast trzech dużych liczb: przy zerach mówi „nic”, a nie „0”
+    const ile = n => n + ' ' + K.odmiana(n, 'termin', 'terminy', 'terminów');
+    let h = dane.wpisy.length ? `<p class="podsumowanie">${dzisL.length ? 'Dziś ' + ile(dzisL.length) : 'Dziś bez terminów'}, do niedzieli ${ileTydz ? ile(ileTydz) : 'nic'}${po.length ? `, <b class="po">${ile(po.length)} po terminie</b>` : ''}.</p>` : '';
     if (po.length) h += `<h2 class="po-terminie">Po terminie <small>odhacz albo przesuń datę</small></h2>` + lista(po);
     h += `<h2>Dziś <small>${esc(dzienPelny(d))}</small></h2>`;
     h += `<ul class="terminy">${dzisL.map(w => wiersz(w, { bezDaty: true })).join('')}${propozycje()}</ul>`;

@@ -128,7 +128,7 @@
 
   <section aria-labelledby="zrodla-tytul">
     <h2 id="zrodla-tytul">Źródła i licencje</h2>
-    <p>Każdy obraz pochodzi z otwartych zbiorów muzealnych i ma sprawdzoną licencję zapisaną przy obrazie. Muzea nie wymagają podpisu przy domenie publicznej, ale go podajemy, bo to uczciwe i pomaga wrócić do źródła.</p>
+    <p>Każdy obraz pochodzi z otwartych zbiorów muzealnych i ma sprawdzoną licencję zapisaną przy obrazie. Muzea nie wymagają podpisu przy domenie publicznej. Podajemy go, żeby dało się wrócić do źródła.</p>
     <dl class="zrodla">
       <dt>The Metropolitan Museum of Art, Nowy Jork</dt>
       <dd>Program Open Access. Bierzemy tylko obiekty, które API muzeum oznacza jako domenę publiczną (isPublicDomain), udostępnione na zasadach CC0 1.0 (przekazanie do domeny publicznej). <a href="https://www.metmuseum.org/hubs/open-access" target="_blank" rel="noopener">Met Open Access</a></dd>
@@ -404,7 +404,7 @@ Aplikacje.przyciskWysylki($('lb-zapisz'), async () => {
   wyslij: 'Wyślij gotowy obraz',
   zawczasu: () => { const o = lista[poz], w = o && obrazy.get(o.id); return w && w.blob ? plikObrazu(o, w.blob) : null; },
   wynik: (w) => { const t = Aplikacje.komunikat(w, 'obraz'); if (t) toast(t); },
-  blad: () => toast('Nie udało się wczytać obrazu. Bez internetu zapiszesz tylko obrazy, które już oglądałaś.'),
+  blad: () => toast('Nie udało się wczytać obrazu. Bez internetu zapiszesz tylko obrazy już raz otwarte.'),
 });
 
 /* ---------- start ---------- */

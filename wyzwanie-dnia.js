@@ -124,7 +124,7 @@
   const OGRANICZENIA = [
     ['Użyj najwyżej trzech kolorów.', 'najwyżej 3 kolory'],
     ['Projekt ma być asymetryczny.', 'asymetria'],
-    ['Bez guzików — wymyśl inne zapięcie.', 'bez guzików'],
+    ['Bez guzików: wymyśl inne zapięcie.', 'bez guzików'],
     ['Cały projekt w jednym kolorze, za to w trzech różnych fakturach.', 'jeden kolor, trzy faktury', 'k'],
     ['Konstrukcja zero waste: same prostokąty i kwadraty.', 'zero waste'],
     ['Na szkic masz tylko 15 minut.', '15 minut'],
@@ -133,7 +133,7 @@
     ['Projekt ma mieć linię X.', 'linia X'],
     ['Projekt ma mieć linię A.', 'linia A'],
     ['Narysuj też widok z tyłu.', 'widok z tyłu'],
-    ['Same linie proste — żadnych zaokrągleń.', 'tylko linie proste'],
+    ['Same linie proste, bez zaokrągleń.', 'tylko linie proste'],
     ['Ma pasować i do pracy, i na wieczór.', 'dzień i wieczór'],
     ['Połącz dwie zupełnie różne tkaniny.', 'dwie różne tkaniny'],
     ['Wszystkie zapięcia mają być widoczne i ozdobne.', 'ozdobne zapięcia'],

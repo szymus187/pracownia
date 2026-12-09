@@ -324,11 +324,11 @@ function szczegol(t) {
     <div class="sekcja"><h3>Szycie</h3><p>${esc(t.szycie)}</p>
      <dl class="fakty"><dt>Igła</dt><dd>${esc(t.igla)}</dd><dt>Ścieg</dt><dd>${esc(t.scieg)}</dd></dl></div>
     <div class="sekcja"><h3>Pielęgnacja</h3><p>${esc(t.pielegnacja)}</p></div>
-    ${t.rozpoznasz ? `<div class="uwaga"><b>Warto wiedzieć.</b> ${esc(t.rozpoznasz)}</div>` : ''}
+    ${t.rozpoznasz ? `<div class="uwaga"><b>Jak rozpoznać.</b> ${esc(t.rozpoznasz)}</div>` : ''}
    </div>
   </div>
   <div class="pasek-nawig">${pop ? `<a class="btn alt mala" href="#${pop.id}">Poprzednia: ${esc(pop.pl)}</a>` : '<span></span>'}${nast ? `<a class="btn alt mala" href="#${nast.id}">Następna: ${esc(nast.pl)}</a>` : ''}</div>`;
-  document.title = t.pl + ' — Tkaniny';
+  document.title = 'Tkaniny: ' + t.pl;
   scrollTo(0, 0);
 }
 
@@ -358,7 +358,7 @@ function druk() {
   document.body.classList.add('druk'); document.documentElement.style.background = '#fff';
   document.querySelectorAll('header.pasek,.wstep[data-wstep]').forEach(e => e.remove()); document.querySelector('.tabs').remove(); document.querySelector('footer').remove();
   const uzyte = Object.keys(SPLOTY).filter(k => DANE.some(t => t.splot === k));
-  let h = `<section class="d-okladka"><h1>Tkaniny — ściąga</h1><p>${DANE.length} tkanin i dzianin: nazwy po polsku, angielsku i francusku, skład, splot, gramatura, układanie się, igła, ścieg i pielęgnacja. Gramatura i szerokość belki to typowe zakresy; zawsze sprawdź metkę. Igła, ścieg i pielęgnacja to wskazówki: zrób próbę na ścinku.</p></section>
+  let h = `<section class="d-okladka"><h1>Tkaniny: ściąga</h1><p>${DANE.length} tkanin i dzianin: nazwy po polsku, angielsku i francusku, skład, splot, gramatura, układanie się, igła, ścieg i pielęgnacja. Gramatura i szerokość belki to typowe zakresy; zawsze sprawdź metkę. Igła, ścieg i pielęgnacja to wskazówki: zrób próbę na ścinku.</p></section>
    <section class="d-sploty"><h2>Sploty i dzianiny</h2><div class="sploty">${uzyte.map(k => `<div class="splot"><div class="s">${splotSVG(k)}</div><div><b>${esc(SPLOTY[k][0])}</b><p>${esc(SPLOTY[k][2])}</p></div></div>`).join('')}</div>
    <p class="d-objasnienie">Na schematach tkanin fuksja to osnowa (wzdłuż belki), jasny róż to wątek (w poprzek). Skale: układanie się od 1 (sztywna) do 5 (bardzo lejąca); połysk od 1 (mat) do 5 (lustrzany); rozciągliwość od 0 (brak) do 3 (duża).</p></section>`;
   for (const [g, n] of Object.entries(GRUPY)) {

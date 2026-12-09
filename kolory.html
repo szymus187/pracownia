@@ -644,7 +644,7 @@ function rysujKontrast(){
   const ocena = [['zwykły tekst', c >= 4.5], ['duży napis', c >= 3]];
   $('kOcena').innerHTML = '';
   ocena.forEach(([co, ok]) => { const s = document.createElement('span'); s.className = 'znaczek' + (ok ? ' ok' : ''); s.textContent = co + ': ' + (ok ? 'czytelne' : 'za słabe'); $('kOcena').appendChild(s); });
-  $('kRada').textContent = c >= 7 ? 'Świetnie czytelne, nawet drobnym drukiem na metce.'
+  $('kRada').textContent = c >= 7 ? 'Bardzo czytelne, nawet drobnym drukiem na metce.'
     : c >= 4.5 ? 'Czytelne dla zwykłego tekstu.'
     : c >= 3 ? 'Wystarczy na duże nagłówki i logo, za słabe na drobny tekst.'
     : 'Za mały kontrast, napis zginie. Wybierz jaśniejszy albo ciemniejszy kolor tekstu.';

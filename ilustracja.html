@@ -214,7 +214,7 @@ function widokListy() {
 function widokLekcji(n) {
   pokaz(n);
   const L = LEK[n];
-  document.title = L.tytul + ' — Ilustracja modowa';
+  document.title = 'Ilustracja modowa: ' + L.tytul;
   $('wroc').textContent = 'Lekcje'; $('wroc').href = 'ilustracja.html';
   $('tytul').textContent = L.tytul;
   $('pasek-stan').textContent = `${n + 1} z ${LEK.length}`;

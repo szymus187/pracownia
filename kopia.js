@@ -24,7 +24,7 @@
 //                                  → Promise<{tryb, bazy, localStorage}>. Przy błędzie wszystko wraca do stanu sprzed
 //                                    przywracania i leci Error (z .kod)
 //   ostatnia()                     → {kiedy, rozmiar, nazwa, bezOryginalow} | null
-//   przypomnienie(el)              → bool. Wpisuje w el „Ostatnia kopia: 9 dni temu — zrób kopię”, gdy kopia ma ponad 7 dni
+//   przypomnienie(el)              → bool. Wpisuje w el „Ostatnia kopia: 9 dni temu. Zrób kopię”, gdy kopia ma ponad 7 dni
 //                                    (albo nie było jej, a Pracownia jest używana od ponad 7 dni). W innym razie el.hidden = true.
 //   trwalosc(prosic)               → Promise<{wspierane, trwala}> navigator.storage.persisted()/persist()
 //   miejsce()                      → Promise<{zajete, przydzial} | null> navigator.storage.estimate()
@@ -971,16 +971,16 @@
     const adres = (opcje && opcje.adres) || 'kopia.html';
     let tekst = null;
     const o = ostatnia();
-    if (o) { if (dniOd(o.kiedy) > DNI_PRZYPOMNIENIA) tekst = 'Ostatnia kopia: ' + kiedyTekst(o.kiedy) + ' — '; }
+    if (o) { if (dniOd(o.kiedy) > DNI_PRZYPOMNIENIA) tekst = 'Ostatnia kopia: ' + kiedyTekst(o.kiedy) + '. '; }
     else {
       let pierwsze = 0;
       try { pierwsze = +localStorage.getItem(LS_PIERWSZE) || 0; if (!pierwsze) { pierwsze = Date.now(); localStorage.setItem(LS_PIERWSZE, String(pierwsze)); } } catch (e) {}
-      if (pierwsze && dniOd(pierwsze) > DNI_PRZYPOMNIENIA && kluczeLS().some((k) => strategia(k).rodzaj !== 'urzadzenie')) tekst = 'Nie masz jeszcze kopii zapasowej — ';
+      if (pierwsze && dniOd(pierwsze) > DNI_PRZYPOMNIENIA && kluczeLS().some((k) => strategia(k).rodzaj !== 'urzadzenie')) tekst = 'Nie masz jeszcze kopii zapasowej. ';
     }
     el.textContent = '';
     if (!tekst) { el.hidden = true; return false; }
     el.append(tekst);
-    const a = document.createElement('a'); a.href = adres; a.textContent = 'zrób kopię';
+    const a = document.createElement('a'); a.href = adres; a.textContent = 'Zrób kopię';
     el.append(a);
     el.hidden = false;
     return true;

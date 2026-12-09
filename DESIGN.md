@@ -158,7 +158,7 @@ Jeden niski pasek na każdej stronie poza ekranem startowym: 56 px, przyklejony 
 ```html
 <p class="wstep" data-wstep="formy">Wybierz model, wpisz wymiary i wyślij formę na A4.</p>
 ```
-Stoi zaraz pod paskiem i wisi pod jego linią (blady róż, różowa krawędź z lewej, tekst 17 px). `arkusz.js` dopisuje „Rozumiem”; dotknięcie zapisuje `{id: czas}` w `pracownia-wstepy` i chowa notkę na stałe. „O tym narzędziu” pokazuje ją znowu: ostatnia pozycja menu w pasku albo cichy przycisk w stopce. Jedno lub dwa zdania, najwyżej dwa wiersze przy 1180 px. Bez JS to zwykły akapit.
+Stoi zaraz pod paskiem i wisi pod jego linią (blade różowe tło bez obramowania, tekst 17 px). `arkusz.js` dopisuje „Rozumiem”; dotknięcie zapisuje `{id: czas}` w `pracownia-wstepy` i chowa notkę na stałe. „O tym narzędziu” pokazuje ją znowu: ostatnia pozycja menu w pasku albo cichy przycisk w stopce. Jedno lub dwa zdania, najwyżej dwa wiersze przy 1180 px. Bez JS to zwykły akapit.
 
 ### Pasek eksportu i menu
 ```html
@@ -280,7 +280,7 @@ Zwykły tekst Condensed 19 px, pod całością różowa linia. Aktywna zakładka
 ### Karta, kafel, notatka, układ
 ```html
 <div class="card">…</div>                  <!-- panel: czarna linia u góry, bez tła i ramki -->
-<div class="uwaga"><b>Uwaga.</b> …</div>   <!-- notka: blady róż, różowa krawędź z lewej -->
+<div class="uwaga"><b>Uwaga.</b> …</div>   <!-- notka: blade różowe tło, bez paska z boku -->
 <div class="uklad">panel | podgląd</div>   <!-- od 900 px: ustawienia 320 px | praca, między nimi różowa linia -->
 <div class="kafle">
   <a class="kafel" href="…"><svg …/><span><b>Tytuł</b><small>Co robi, jednym zdaniem.</small></span></a>
@@ -413,6 +413,7 @@ Tak:
 
 Nie:
 - Żadnych gradientów (także „satyny”), cieni i zaokrągleń.
+- Żadnego paska z jednej strony pola (gruby `border-left` przy notce, karcie, wybranej pozycji menu): wyróżnia tło `--tiul`, pełna linia albo słowo. Kreska oddzielająca nazwę w pasku to linia podziału, nie pasek.
 - Żadnej żółci w więcej niż jednym miejscu na ekranie.
 - Żadnych etykiet WIELKIMI LITERAMI z rozstrzelonymi literami nad nagłówkami. Skróty formatów (PNG, PDF) to nie etykiety.
 - Żadnych ciągów „A · B · C” w interfejsie. Pisz zdaniem albo przecinkami.
