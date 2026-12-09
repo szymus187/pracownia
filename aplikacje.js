@@ -17,6 +17,7 @@
 //       toast(ok ? 'Zapisano' : 'Pobrano'), nie mogą po zamknięciu arkusza twierdzić, że plik się pobrał.
 //       Strona, która chce milczeć po anulowaniu, sprawdza: if (Aplikacje.ostatniWynik === 'anulowano') return;
 //   wyslijPlik(blob, nazwa, meta?)     → Promise<'udostepniono'|'anulowano'|'pobrano'>  (to samo, wynik tekstem)
+//       Poza anulowaniem dolicza punkty i podbija licznik plików od ostatniej kopii ('pracownia-kopia-zmiany').
 //   mozeWyslac()                       → boolean  czy jest arkusz udostępniania (to samo sprawdzenie co przyciskWysylki)
 //   etykiety(korzen = document)        w przyciskach [data-wyslij] zamienia początkowe „Wyślij” na „Pobierz”, gdy arkusza
 //                                        nie ma (komputer). Woła się samo po DOMContentLoaded; strona woła je znowu
@@ -421,8 +422,22 @@
       catch (e) { if (e && e.name === "AbortError") wynik = "anulowano"; else pobierz(p, nazwaPliku); }
     }
     api.ostatniWynik = wynik;
-    if (wynik !== "anulowano") nalicz(meta);
+    if (wynik !== "anulowano") { nalicz(meta); policzDoKopii(nazwaPliku, meta); }
     return wynik;
+  }
+
+  // Licznik plików z pracy od ostatniej kopii zapasowej (localStorage, poza kopią). Czyta go Kopia.przypomnienie
+  // (od 15 plików), zeruje kopia.js przy nowej kopii. Nie liczą się pliki bez Teczki (sama kopia, „Wyślij ponownie”,
+  // raporty Diagnostyki), pliki Pakietu i Diagnostyki ani pliki .pracownia.
+  const LS_ZMIANY = "pracownia-kopia-zmiany";
+  function policzDoKopii(nazwaPliku, meta) {
+    if (meta && meta.teczka === false) return;
+    const n = narzedzieStrony(meta).id;
+    if (n === "pakiet" || n === "diagnostyka" || /\.pracownia$/i.test(String(nazwaPliku || ""))) return;
+    try {
+      const ile = parseInt(localStorage.getItem(LS_ZMIANY), 10);
+      localStorage.setItem(LS_ZMIANY, String((ile > 0 ? ile : 0) + 1));
+    } catch (e) {}
   }
 
   // Punkty do wspólnych postępów (postepy.js) za każdy zapisany lub wysłany plik.
