@@ -281,7 +281,7 @@ function przelaczDzwiek() { USTAW.dzwiek = !USTAW.dzwiek; zapiszUstaw(); documen
 $('dzwiekSpis').dataset.dzwiek = '1'; $('dzwiekSpis').onclick = przelaczDzwiek; ustawPrzyciskDzwieku($('dzwiekSpis'));
 
 /* ---------- dane: tylko odczyt plików innych narzędzi ---------- */
-// Kod rysunków i listę słówek bierzemy wprost ze stron (te same pliki są w pamięci offline),
+// Kod rysunków bierzemy wprost ze stron, a słówka z slownik.json (te same pliki są w pamięci offline),
 // żeby gra pokazywała dokładnie to samo co tkaniny.html, szwy.html i slownik.html.
 async function wytnij(url, od, doZnacznika, zwroc, przed = '', po = '') {
   const t = await (await fetch(url)).text();
@@ -315,7 +315,7 @@ function laduj(co) {
         if (DANE.obrazy.length < 10) throw Object.assign(new Error('za mało obrazów offline'), {kod: 'offline-obrazy'});
       }
     },
-    slowka: async () => { DANE.slowka = await wytnij('slownik.html', 'const S = [', '\n];', 'S', '', '\n];'); },
+    slowka: async () => { DANE.slowka = (await (await fetch('slownik.json')).json()).hasla; },
     szwy: async () => {
       const j = await (await fetch('szwy.json')).json();
       DANE.szwy = j.szwy; DANE.grupySzwow = j.grupy;
@@ -749,8 +749,8 @@ async function dalej() {
 /* ---------- słówka na czas ---------- */
 const CZAS_SLOWEK = 60;
 function startSlowka(st) {
-  const [a, b] = {'pl-en': [0, 1], 'pl-fr': [0, 2], 'en-fr': [1, 2]}[st.op.para] || [0, 1];
-  const nazwyJ = ['Polski', 'Angielski', 'Francuski'];
+  const [a, b] = {'pl-en': ['pl', 'en'], 'pl-fr': ['pl', 'fr'], 'en-fr': ['en', 'fr']}[st.op.para] || ['pl', 'en'];
+  const nazwyJ = {pl: 'Polski', en: 'Angielski', fr: 'Francuski'};
   st.jezyki = [nazwyJ[a], nazwyJ[b]];
   st.pula = DANE.slowka.map((w, i) => ({i, l: w[a], p: w[b]})).filter(o => o.l && o.p && norm(o.l) !== norm(o.p) && o.l.length <= 34 && o.p.length <= 34);
   st.kolejka = tasuj(st.pula); st.pary = 0; st.plansza = 0; st.liczba = 0; st.dopasowane = [];
