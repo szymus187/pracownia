@@ -37,6 +37,9 @@ from _wspolne import KORZEN, Wynik, konsola_utf8  # noqa: E402
 
 PRZYMIOTNIKI = {'cienka', 'cienki', 'cienkie', 'lekka', 'lekki', 'lekkie', 'gruba', 'gruby', 'grube', 'koszulowa'}
 RX_ART = re.compile(r"^(le|la|les|l')\s*")
+# Powiązania hasło słownika → karta zatwierdzone ręcznie, gdy nazwy się nie zgadzają (XII 2026).
+# --pisz je zachowuje, sprawdzenie traktuje je jak dopasowanie po nazwach.
+ZATWIERDZONE = {('tkaniny', 'flizelina'): 'flizelina', ('tkaniny', 'flanela'): 'flanela'}
 
 
 def norm(s):
@@ -151,6 +154,12 @@ def hasla(S, CT, CS):
         if len(h) > 1:
             del przypisane[klucz]
             luki.append((' / '.join(h), f'kilka haseł do {klucz[0]}:{klucz[1]}'))
+    hasla_s = {x[0] for x in S}
+    ids = {(c['rodzaj'], c['id']) for c in CT + CS}
+    for klucz, h in ZATWIERDZONE.items():
+        if h in hasla_s and klucz in ids:
+            przypisane[klucz] = h
+            luki = [l for l in luki if l[0] != h]
     return przypisane, luki
 
 

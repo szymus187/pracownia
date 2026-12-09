@@ -520,6 +520,7 @@
    "pl": "Flanela bawełniana",
    "en": "Cotton flannel",
    "fr": "la flanelle de coton",
+   "slownik": "flanela",
    "grupa": "bawelna",
    "wlokno": [
     "bawelna"
@@ -2942,6 +2943,7 @@
    "pl": "Wkład klejowy (flizelina, klejonka)",
    "en": "Fusible interfacing",
    "fr": "l'entoilage thermocollant (m)",
+   "slownik": "flizelina",
    "grupa": "specjalne",
    "wlokno": [
     "poliester",

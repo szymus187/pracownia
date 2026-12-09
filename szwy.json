@@ -249,12 +249,13 @@
    "fr": "la couture anglaise",
    "trudnosc": 2,
    "kiedy": "Do tkanin cienkich i prześwitujących, gdzie obrzucony brzeg byłoby widać: szyfon, batyst, organza, bluzki jedwabne, bielizna. Proste szwy boczne i ramion.",
-   "tkaniny": "Szyfon, żorżeta, krepdeszyn, batyst, muślin, organza, cienka wiskoza. Nie do grubych tkanin ani mocnych łuków.",
+   "tkaniny": "Szyfon, żorżeta, krepdeszyn, batyst, muślin bawełniany, organza, cienka wiskoza. Nie do grubych tkanin ani mocnych łuków.",
    "tkaniny_id": [
     "szyfon",
     "zorzeta",
     "krepdeszyn",
     "batyst",
+    "muslin",
     "organza",
     "wiskoza"
    ],
@@ -500,11 +501,12 @@
    "fr": "la couture surpiquée",
    "trudnosc": 1,
    "kiedy": "Gdy szew ma być widoczny i płaski: karczki, szwy spodni, kurtki, torby. Stębnówka przytrzymuje zapasy i podkreśla linię.",
-   "tkaniny": "Denim, drelich, gabardyna, grube płótno (canvas), skóra ekologiczna, softshell, len.",
+   "tkaniny": "Denim, drelich, gabardyna, grube płótno (canvas), ekoskóra, softshell, len.",
    "tkaniny_id": [
     "denim",
     "drelich",
     "plotno",
+    "ekoskora",
     "softshell"
    ],
    "kroki": [
@@ -600,8 +602,10 @@
    "fr": "la couture passepoilée",
    "trudnosc": 2,
    "kiedy": "Ozdobny wąski wałek w szwie: cięcia modelujące, karczki, brzegi kołnierzy, kieszenie, poduszki i torby.",
-   "tkaniny": "Tkaniny średnie i grube: bawełna, len, wełna, satyna, skóra ekologiczna. Wypustka z paska skośnego.",
-   "tkaniny_id": [],
+   "tkaniny": "Tkaniny średnie i grube: bawełna, len, wełna, satyna, ekoskóra. Wypustka z paska skośnego.",
+   "tkaniny_id": [
+    "ekoskora"
+   ],
    "kroki": [
     "Wytnij pasek ze skosu szerokości 3–4 cm, złóż go wokół sznurka i przeszyj stopką do zamka tuż przy sznurku.",
     "Przypnij wypustkę do prawej strony elementu A tak, żeby linia jej przeszycia leżała na linii szwu elementu.",
@@ -1041,11 +1045,13 @@
    "fr": "la couture pour maille",
    "trudnosc": 2,
    "kiedy": "Każdy szew w dzianinie, który musi się rozciągać razem z nią: T-shirty, legginsy, sukienki dzianinowe, dresy.",
-   "tkaniny": "Single jersey, interlok, prążek, dresówka, pętelka, jersey wełniany, dzianiny z elastanem.",
+   "tkaniny": "Single jersey, interlok, prążek, dresówka drapana, dresówka pętelka, jersey wełniany, dzianiny z elastanem.",
    "tkaniny_id": [
     "single-jersey",
     "interlok",
     "prazek",
+    "dresowka",
+    "petelka",
     "jersey-welniany"
    ],
    "kroki": [
@@ -3165,13 +3171,14 @@
    "slownik": "listwa zapięcia",
    "trudnosc": 2,
    "kiedy": "Brzeg przodu koszuli, bluzki koszulowej, sukienki koszulowej i kardiganu z tkaniny, na którym są guziki i dziurki.",
-   "tkaniny": "Popelina, oxford, batyst, len, chambray, wiskoza, flanela.",
+   "tkaniny": "Popelina, oxford, batyst, len, chambray, wiskoza, flanela bawełniana.",
    "tkaniny_id": [
     "popelina",
     "oxford",
     "batyst",
     "chambray",
-    "wiskoza"
+    "wiskoza",
+    "flanela"
    ],
    "kroki": [
     "Zaznacz na przodzie szerokość listwy (np. 3 cm) i podklej flizeliną pas dwa razy szerszy.",
