@@ -30,6 +30,7 @@ GRUPY = [
     ('styl i manifest', lambda p: '/' not in p and (p.endswith('.css') or p.endswith('.webmanifest'))),
     ('skrypty', lambda p: '/' not in p and p.endswith('.js') and p != 'sw.js'),
     ('dane', lambda p: '/' not in p and p.endswith('.json')),
+    ('dane binarne (siatka awatara Przymierzalni)', lambda p: '/' not in p and p.endswith('.bin')),
     ('ikony', lambda p: fnmatch.fnmatchcase(p, 'ikony/*') and '/' not in p[6:]),
     ('fonty (Bodoni Moda i Jost: tylko do eksportu PNG na canvas, nie do interfejsu)',
      lambda p: fnmatch.fnmatchcase(p, 'fonty/*.woff2') and '/' not in p[6:]),

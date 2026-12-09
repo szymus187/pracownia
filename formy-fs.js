@@ -299,7 +299,16 @@ export async function zaladuj(id){
   if (!cache[id]) cache[id] = Promise.all([
     import(VENDOR + w.plik),
     import(VENDOR + 'core.mjs'),
-  ]).then(([m, core]) => ({Design: m[w.klasa], i18n: m.i18n, about: m.about, theme: core.pluginTheme}));
+  ]).then(([m, core]) => {
+    // Penelope: FreeSewing rysuje tył przed przodem, więc szew boczny tyłu nie jest wyrównany do przodu (2–4 mm).
+    // Tył po przodzie daje boki równe co do 1 mm (sprawdzone w wykroj-3d.js, który pilnuje szwów co do 2 mm).
+    if (id === 'penelope') {
+      const cz = (m[w.klasa].designConfig || {}).parts || [];
+      const tyl = cz.find(p => p.name === 'penelope.back'), przod = cz.find(p => p.name === 'penelope.front');
+      if (tyl && przod && !tyl.after) tyl.after = przod;
+    }
+    return {Design: m[w.klasa], i18n: m.i18n, about: m.about, theme: core.pluginTheme};
+  });
   return cache[id];
 }
 
