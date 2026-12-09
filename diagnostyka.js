@@ -740,6 +740,7 @@
     { id: 'przeciagnij', grupa: 'v50', skrot: 'przeciąganie', tytul: 'Przeciąganie do Procreate', opis: 'Otwórz Procreate obok Pracowni na podzielonym ekranie. Przytrzymaj miniaturę i przeciągnij ją na płótno Procreate.', typ: 'uchwyt', pytanie: 'Czy obraz pojawił się w Procreate?' },
     { id: 'psd-grupy', grupa: 'v50', skrot: 'PSD z grupą', tytul: 'PSD z grupą i kłódkami', opis: 'Dotknij i w oknie wybierz Procreate. W panelu Warstwy powinna być grupa Ubranie z warstwami Kolor, Cienie i Szkic, a warstwy Papier i Siatka z kłódką.', przycisk: 'Wyślij PSD', pytanie: 'Czy grupa i kłódki są w Procreate?' },
     { id: 'stemple', grupa: 'v50', skrot: 'stemple', tytul: 'Stemple do Procreate', opis: 'Dotknij, zachowaj zestaw w Plikach i dotknij pliku w Plikach. W Procreate wybierz pędzel „Guzik, 4 dziurki” z zestawu Stemple Pracowni i raz dotknij płótna Pencilem.', przycisk: 'Wyślij stemple', pytanie: 'Czy jedno dotknięcie postawiło jeden guzik?' },
+    { id: 'procreate-plik', grupa: 'v50', skrot: 'plik .procreate', tytul: 'Plik Procreate w Pracowni', opis: 'Dotknij i wybierz w Plikach dowolny rysunek .procreate. Jeśli plik jest szary i nie da się go wybrać, przeciągnij go z Plików na to pole. Ten sam plik przyda się do zapisu w formacie Procreate, więc wyślij go razem z raportem.', typ: 'plik', pytanie: 'Czy podgląd poniżej wygląda jak rysunek w Procreate?' },
   ];
   // odpowiedź w próbie ręcznej: 'tak', 'nie', 'pomin' (karta z polem pomin, np. „Nie mam projektora”) albo null
   const ODP_RAPORT = { tak: 'zadziałało', nie: 'nie zadziałało', pomin: 'nie dotyczy' };
@@ -1007,7 +1008,10 @@
       else if (r.link) akcja = '<a class="btn alt" href="' + esc(r.link.href) + '">' + esc(r.link.tekst) + '</a>';
       else akcja = '<button class="btn alt" type="button" data-akcja="' + r.id + '"' + (/^Wyślij/.test(r.przycisk) ? ' data-wyslij' : '') + '>' + esc(r.przycisk) + '</button>';
       // typ 'uchwyt': zamiast przycisku miniatura prawdziwego pliku do przeciągnięcia (Przenies.uchwyt)
-      const blok = r.typ === 'uchwyt' ? '<div class="uchwyt-proby"></div>' : '<div class="przyciski">' + akcja + '</div>';
+      // typ 'plik': pole wyboru pliku i strefa upuszczania w jednym (iPadOS potrafi wyszarzyć .procreate w wyborze)
+      const blok = r.typ === 'uchwyt' ? '<div class="uchwyt-proby"></div>'
+        : r.typ === 'plik' ? '<label class="drop">Dotknij, aby wybrać plik .procreate<small>Albo przeciągnij go tutaj z Plików.</small><input type="file" accept="image/*,.procreate"></label>'
+          : '<div class="przyciski">' + akcja + '</div>';
       const odp = [['tak', 'Zadziałało'], ['nie', 'Nie zadziałało']].concat(r.pomin ? [['pomin', r.pomin]] : [])
         .map(([v, t]) => '<button type="button" aria-pressed="false" data-odp="' + v + '">' + esc(t) + '</button>').join('');
       return '<div class="card reczna" data-id="' + r.id + '"><h3>' + esc(r.tytul) + '</h3><p class="male">' + esc(r.opis) + '</p>' +
@@ -1095,6 +1099,58 @@
     }
     wysylkaProby('psd-grupy', psdProby, 'PSD', 'test-pracowni-grupy.psd', 'Wyślij gotowy PSD');
     wysylkaProby('stemple', stempleProby, 'stemple', 'Stemple-Pracowni.brushset', 'Wyślij gotowe stemple');
+
+    /* ---- plik .procreate: podgląd i szczegóły do raportu ---- */
+    // szczegół: „kompozyt, 2480×3508, ułożenie: odbicie w pionie, obrót 0°, różnica 2,1”, „miniatura (powód)” albo treść błędu
+    function opisProcreate(o, dok) {
+      if (o.zrodlo !== 'kompozyt') return 'miniatura (' + (o.powod || 'bez powodu') + ')';
+      const p = o.przeksztalcenie || { pion: false, k: 0 };
+      return 'kompozyt, ' + (dok ? dok.szer + '×' + dok.wys : o.canvas.width + '×' + o.canvas.height) +
+        ', ułożenie: ' + (p.pion ? 'odbicie w pionie' : 'bez odbicia') + ', obrót ' + ((p.k || 0) * 90) + '°, ' +
+        (o.roznica == null ? 'bez miniatury do porównania' : 'różnica ' + o.roznica.toFixed(1).replace('.', ','));
+    }
+    function podgladProcreate(el, zr) {
+      const s = Math.min(280 / zr.width, 420 / zr.height), c = plotno(Math.max(1, Math.round(zr.width * s)), Math.max(1, Math.round(zr.height * s)));
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(zr, 0, 0, c.width, c.height);
+      c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Podgląd rysunku z pliku Procreate');
+      el.querySelectorAll('canvas').forEach(zwolnij);
+      el.innerHTML = ''; el.appendChild(c); el.classList.remove('ukryj');
+    }
+    const kartaPliku = karta('procreate-plik');
+    let plikNr = 0;
+    async function plikProcreate(f) {
+      if (!f || !kartaPliku) return;
+      const nr = ++plikNr, el = kartaPliku.querySelector('.proba-podglad');
+      kartaPliku.querySelector('.szczegol').textContent = 'Czytam ' + (f.name || 'plik') + '…';
+      let opis, c = null;
+      try {
+        await wczytajSkrypt('procreate.js');
+        const o = await Procreate.obraz(f, { maks: 1200 });
+        c = o.canvas;
+        let dok = null;
+        if (o.zrodlo === 'kompozyt') { try { dok = await Procreate.czytaj(f); } catch (e) {} }
+        opis = opisProcreate(o, dok);
+        if (nr === plikNr) podgladProcreate(el, c);
+      } catch (e) {
+        opis = (e && e.message) || String(e);
+        if (nr === plikNr) { el.querySelectorAll('canvas').forEach(zwolnij); el.innerHTML = ''; el.classList.add('ukryj'); }
+      } finally { zwolnij(c); }
+      if (nr !== plikNr) return;   // w międzyczasie wybrano inny plik
+      odpowiedz('procreate-plik', undefined, opis); odswiezKarte('procreate-plik'); rysujRaport();
+    }
+    const strefa = kartaPliku && kartaPliku.querySelector('.drop');
+    if (strefa) {
+      const pole = strefa.querySelector('input');
+      pole.addEventListener('change', () => { const f = pole.files && pole.files[0]; pole.value = ''; plikProcreate(f); });
+      strefa.addEventListener('dragover', (e) => { e.preventDefault(); strefa.classList.add('nad'); });
+      strefa.addEventListener('dragleave', () => strefa.classList.remove('nad'));
+      strefa.addEventListener('drop', (e) => {
+        e.preventDefault(); strefa.classList.remove('nad');
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) plikProcreate(f); else toast('Upuść plik .procreate z Plików.');
+      });
+    }
 
     /* ---- pędzle ---- */
     const pedzleEl = $('pedzle');
