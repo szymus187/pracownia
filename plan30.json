@@ -1,0 +1,47 @@
+{
+ "wersja": 1,
+ "uwaga": "Numer dnia to jego miejsce na liście: od 1 do 30, przez wszystkie tygodnie po kolei, i tak samo jest w polu dzien. pracownia-plan30 zapamiętuje odhaczone dni po tych numerach, więc dni nie przestawiaj, nie usuwaj i nie dopisuj, bo postęp przesunąłby się na inne zadania. Treść dnia możesz poprawiać. pliki: id z pakiet/pakiet.json, pokazane przy dniu przez Pakiet.wstaw. grupy: grupy Pakietu pod dniem (link pakiet.html#g-<grupa>), ich nazwy są w nazwy_grup.",
+ "nazwy_grup": {"procreate": "Szablony do Procreate", "wzory": "Wzory", "szablony": "Karta techniczna i plansze", "palety": "Palety", "pozy": "Pozy i typy figury", "flaty": "Rysunki techniczne", "pedzle": "Pędzle", "tkaniny": "Tekstury tkanin"},
+ "tygodnie": [
+  {"nazwa": "Tydzień 1: sylwetka", "dni": [
+   {"dzien": 1, "tytul": "Pierwszy szablon w Procreate", "opis": "Zaimportuj szablon-sylwetka-przod.psd. Na warstwie „Szkic” w grupie „Ubranie” obrysuj sylwetkę trzy razy, za każdym razem trochę szybciej. Na koniec ukryj warstwy „Sylwetka” i „Linie krawieckie” i zobacz, co zostało.", "pliki": ["psd-sylwetka-przod"], "grupy": ["procreate"]},
+   {"dzien": 2, "tytul": "Proporcje 9 głów", "opis": "Na pustym płótnie zaznacz 9 równych odcinków i narysuj sylwetkę z pamięci. Potem połóż na nią PNG z siatką i zaznacz kolorem, gdzie się rozjechało.", "pliki": ["psd-sylwetka-przod"], "grupy": ["procreate"]},
+   {"dzien": 3, "tytul": "Tył i bok", "opis": "Obrysuj szablon tyłu i boku. Kolorem zaznacz linie ramion, talii i bioder. Sprawdź, że w obu widokach są na tej samej wysokości.", "pliki": ["psd-sylwetka-tyl", "psd-sylwetka-bok"], "grupy": ["procreate"]},
+   {"dzien": 4, "tytul": "Linia równowagi", "opis": "Weź pozę „chód” z siatką. Narysuj linię równowagi od dołka szyi do stopy, na której stoi postać, oraz pochylenie ramion i bioder. Odrysuj pozę dwa razy.", "pliki": ["psd-poza-chod"], "grupy": ["pozy"]},
+   {"dzien": 5, "tytul": "Dłonie i stopy", "opis": "Dziesięć szybkich szkiców dłoni i stóp jako prostych brył, po 2 minuty. Bez detali, liczy się kształt i kierunek.", "pliki": [], "grupy": []},
+   {"dzien": 6, "tytul": "Różne figury", "opis": "Ta sama prosta sukienka na trzech figurach: petite, plus size i wysokiej. Zwróć uwagę, gdzie tkanina się napina, a gdzie zostaje luz.", "pliki": ["psd-figura-petite", "psd-figura-plus-size", "psd-figura-wysoka"], "grupy": ["pozy"]},
+   {"dzien": 7, "tytul": "Sprawdzian tygodnia", "opis": "Narysuj sylwetkę od zera w 10 minut bez szablonu. Potem nałóż szablon i porównaj. Zapisz dwie rzeczy, które już wychodzą.", "pliki": ["psd-sylwetka-przod"], "grupy": ["procreate"]}
+  ]},
+  {"nazwa": "Tydzień 2: ubrania i rysunek techniczny", "dni": [
+   {"dzien": 8, "tytul": "T-shirt na płasko", "opis": "Przerysuj rysunek techniczny T-shirtu, przód i tył. Potem zmień dekolt i długość rękawa i narysuj swoją wersję.", "pliki": ["flaty-katalog"], "grupy": ["flaty"]},
+   {"dzien": 9, "tytul": "Trzy spódnice", "opis": "Spódnica ołówkowa, rozkloszowana i plisowana na sylwetce. Zobacz, jak każda zachowuje się w biodrach i na dole.", "pliki": ["flaty-katalog", "psd-sylwetka-przod"], "grupy": ["procreate", "flaty"]},
+   {"dzien": 10, "tytul": "Spodnie i dżinsy", "opis": "Rysunek techniczny spodni prostych i dżinsów: karczek, rozporek, 5 kieszeni, nity. Przód i tył.", "pliki": ["flaty-katalog", "pedzle-sciegi"], "grupy": ["flaty", "pedzle"]},
+   {"dzien": 11, "tytul": "Koszula", "opis": "Koszula na płasko: stójka, kołnierz, listwa, mankiety, karczek z tyłu. Potem ta sama koszula na sylwetce.", "pliki": ["flaty-katalog", "psd-sylwetka-przod"], "grupy": ["flaty"]},
+   {"dzien": 12, "tytul": "Miksowanie detali", "opis": "Z arkuszy detali wybierz 3 kołnierze i 3 rękawy i zaprojektuj z nich 3 bluzki.", "pliki": ["flaty-katalog"], "grupy": ["flaty"]},
+   {"dzien": 13, "tytul": "Żakiet i ściegi", "opis": "Żakiet z klapą i kieszeniami z patką. Szwy dorysuj pędzlem Stebnówka albo Stebnówka podwójna.", "pliki": ["flaty-katalog", "pedzle-sciegi"], "grupy": ["flaty", "pedzle"]},
+   {"dzien": 14, "tytul": "Pierwsza karta techniczna", "opis": "Wybierz jeden projekt z tygodnia i wypełnij kartę techniczną: rysunek przód i tył, wymiary, materiały, szwy.", "pliki": ["karta-techniczna"], "grupy": ["szablony"]}
+  ]},
+  {"nazwa": "Tydzień 3: kolor i tkaniny", "dni": [
+   {"dzien": 15, "tytul": "Warianty kolorystyczne", "opis": "Pokoloruj jedną sukienkę w trzech wariantach z gotowych palet w Procreate.", "pliki": ["paleta-pastele", "paleta-jesien", "paleta-neutralne-beze"], "grupy": ["palety"]},
+   {"dzien": 16, "tytul": "Skóra i cień", "opis": "Pokoloruj sylwetkę paletą „Kolory skóry”. Dodaj jedną warstwę cienia w trybie Mnożenie.", "pliki": ["paleta-kolory-skory", "tkaniny-renderowanie"], "grupy": ["palety", "tkaniny"]},
+   {"dzien": 17, "tytul": "Denim", "opis": "Kurtka albo spódnica dżinsowa: tekstura denimu przez maskę przycinającą i kontrastowa stębnówka podwójna.", "pliki": ["tkaniny-tekstury", "pedzle-sciegi", "tkaniny-renderowanie"], "grupy": ["tkaniny", "pedzle"]},
+   {"dzien": 18, "tytul": "Dzianina", "opis": "Sweter z warkoczem: tekstura warkocza, ściągacze na dole i w mankietach.", "pliki": ["tkaniny-tekstury", "tkaniny-renderowanie"], "grupy": ["tkaniny"]},
+   {"dzien": 19, "tytul": "Satyna", "opis": "Sukienka z satyny. Blaski ostre i jasne, cienie miękkie. Zajrzyj do ściągi rysowania tkanin.", "pliki": ["tkaniny-renderowanie", "tkaniny-tekstury"], "grupy": ["tkaniny"]},
+   {"dzien": 20, "tytul": "Przezroczystość", "opis": "Spódnica z tiulu albo szyfonu: krycie warstwy 30–50%, pod spodem widoczne nogi.", "pliki": ["tkaniny-renderowanie", "tkaniny-tekstury"], "grupy": ["tkaniny"]},
+   {"dzien": 21, "tytul": "Wzór na ubraniu", "opis": "Wybierz wzór (grochy, kratka, paski) i połóż go na spódnicy. Dopasuj skalę do wielkości sylwetki.", "pliki": ["wzory-png"], "grupy": ["wzory"]}
+  ]},
+  {"nazwa": "Tydzień 4: mała kolekcja", "dni": [
+   {"dzien": 22, "tytul": "Moodboard", "opis": "Plansza moodboardu: 8–12 obrazów i jedna myśl przewodnia. Paletę wyciągnij narzędziem „Paleta ze zdjęcia”.", "pliki": ["plansza-moodboard"], "grupy": ["szablony"]},
+   {"dzien": 23, "tytul": "12 miniaturek", "opis": "Dwanaście małych sylwetek, po 2–3 minuty każda. Różne pomysły, bez poprawiania.", "pliki": ["psd-sylwetka-przod"], "grupy": ["procreate"]},
+   {"dzien": 24, "tytul": "Wybór 6 looków", "opis": "Wybierz 6 miniaturek, które pasują do siebie. Ujednolić paletę i tkaniny, żeby wyglądały jak jedna kolekcja.", "pliki": [], "grupy": []},
+   {"dzien": 25, "tytul": "Look 1 i 2", "opis": "Dwa looki w kolorze, z tkaninami i detalami.", "pliki": ["psd-sylwetka-przod", "tkaniny-tekstury"], "grupy": ["procreate", "tkaniny"]},
+   {"dzien": 26, "tytul": "Look 3 i 4", "opis": "Kolejne dwa looki. Pilnuj, żeby proporcje i paleta zgadzały się z pierwszymi.", "pliki": ["psd-sylwetka-przod"], "grupy": ["procreate"]},
+   {"dzien": 27, "tytul": "Look 5 i 6", "opis": "Ostatnie dwa looki. Na koniec ustaw wszystkie sześć obok siebie i popraw to, co odstaje.", "pliki": ["psd-sylwetka-przod"], "grupy": ["procreate"]},
+   {"dzien": 28, "tytul": "Plansza kolekcji", "opis": "Złóż kolekcję na planszy A3 albo w narzędziu „Zestawienie kolekcji”.", "pliki": ["plansza-kolekcja"], "grupy": ["szablony"]}
+  ]},
+  {"nazwa": "Finał", "dni": [
+   {"dzien": 29, "tytul": "Rysunki techniczne kolekcji", "opis": "Do każdego z 6 looków dorysuj rysunek techniczny przodu i tyłu.", "pliki": ["flaty-katalog"], "grupy": ["flaty"]},
+   {"dzien": 30, "tytul": "Prezentacja", "opis": "Karta techniczna ulubionego looku, eksport PDF i plansza kolekcji. Zapisz trzy rzeczy, które umiesz teraz, a miesiąc temu jeszcze nie.", "pliki": ["karta-techniczna", "plansza-kolekcja"], "grupy": ["szablony"]}
+  ]}
+ ]
+}
