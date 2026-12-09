@@ -947,23 +947,30 @@
       toast(id === 'wklej' ? 'Wklejono obraz' : 'Zdjęcie dotarło');
     }
 
-    const karty = $('reczne');
-    karty.innerHTML = RECZNE.map((r) => {
-      const akcja = r.id === 'aparat'
-        ? '<label class="btn alt plik-btn">' + esc(r.przycisk) + '<input type="file" accept="image/*" capture="environment" id="aparat-plik"></label>'
-        : '<button class="btn alt" type="button" data-akcja="' + r.id + '"' + (/^Wyślij/.test(r.przycisk) ? ' data-wyslij' : '') + '>' + esc(r.przycisk) + '</button>';
+    // karty w dwóch sekcjach: „Sprawdź ręcznie” (grupa podstawy) i „Rysik i Procreate” (grupa v50)
+    function kartaHtml(r) {
+      let akcja;
+      if (r.id === 'aparat') akcja = '<label class="btn alt plik-btn">' + esc(r.przycisk) + '<input type="file" accept="image/*" capture="environment" id="aparat-plik"></label>';
+      else if (r.link) akcja = '<a class="btn alt" href="' + esc(r.link.href) + '">' + esc(r.link.tekst) + '</a>';
+      else akcja = '<button class="btn alt" type="button" data-akcja="' + r.id + '"' + (/^Wyślij/.test(r.przycisk) ? ' data-wyslij' : '') + '>' + esc(r.przycisk) + '</button>';
+      const odp = [['tak', 'Zadziałało'], ['nie', 'Nie zadziałało']].concat(r.pomin ? [['pomin', r.pomin]] : [])
+        .map(([v, t]) => '<button type="button" aria-pressed="false" data-odp="' + v + '">' + esc(t) + '</button>').join('');
       return '<div class="card reczna" data-id="' + r.id + '"><h3>' + esc(r.tytul) + '</h3><p class="male">' + esc(r.opis) + '</p>' +
         '<div class="przyciski">' + akcja + '</div><div class="proba-podglad ukryj"></div><p class="male szczegol" aria-live="polite"></p>' +
         '<p class="pytanie">' + esc(r.pytanie) + '</p>' +
-        '<div class="seg" role="group" aria-label="' + esc(r.pytanie) + '"><button type="button" aria-pressed="false" data-odp="tak">Zadziałało</button><button type="button" aria-pressed="false" data-odp="nie">Nie zadziałało</button></div></div>';
-    }).join('');
+        '<div class="seg" role="group" aria-label="' + esc(r.pytanie) + '">' + odp + '</div></div>';
+    }
+    const karty = $('reczne'), kartyV50 = $('reczne-v50');
+    [[karty, 'podstawy'], [kartyV50, 'v50']].forEach(([el, g]) => { if (el) el.innerHTML = RECZNE.filter((r) => r.grupa === g).map(kartaHtml).join(''); });
+    const karta = (id) => document.querySelector('.reczna[data-id="' + id + '"]');
     function odswiezKarte(id) {
-      const el = karty.querySelector('.reczna[data-id="' + id + '"]'), a = stan().odpowiedzi[id] || {};
+      const el = karta(id), a = stan().odpowiedzi[id] || {};
+      if (!el) return;
       el.querySelectorAll('[data-odp]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.odp === a.stan)));
-      el.querySelector('.szczegol').textContent = a.szczegol ? 'Wynik: ' + a.szczegol + '.' : '';
+      el.querySelector('.szczegol').textContent = a.szczegol ? 'Wynik: ' + String(a.szczegol).replace(/\.$/, '') + '.' : '';
     }
     RECZNE.forEach((r) => odswiezKarte(r.id));
-    karty.addEventListener('click', (e) => {
+    const klikKarty = (e) => {
       const odp = e.target.closest('[data-odp]');
       if (odp) {
         const id = odp.closest('.reczna').dataset.id, a = stan().odpowiedzi[id] || {};
@@ -991,7 +998,8 @@
           odpowiedz('pakiet', undefined, p.blob ? 'plik gotowy: ' + p.opis : p.opis); odswiezKarte('pakiet'); rysujRaport();
         });
       }
-    });
+    };
+    [karty, kartyV50].forEach((el) => { if (el) el.addEventListener('click', klikKarty); });
     // Pakiet: pobieranie zaczyna się przy dotknięciu, zanim palec puści przycisk
     const bPakiet = karty.querySelector('[data-akcja="pakiet"]');
     ['pointerdown', 'touchstart', 'focus'].forEach((ev) => bPakiet.addEventListener(ev, () => { przygotujPakiet(); }, { passive: true }));
