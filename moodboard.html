@@ -90,6 +90,8 @@ header.pasek details.tablice{position:static;flex:none}
   #elTresc>.el-blok+.el-blok{margin-top:0}
 }
 .tablica-kol>.kol+.kol{margin-top:var(--o-5)}
+#elZrodlo{margin-top:var(--o-3)}
+#elZrodlo .male{margin:0 0 var(--o-2)}
 @media (min-width:600px) and (max-width:899px){.tablica-kol>.kol+.kol{margin-top:0}}
 
 /* menu „Więcej”: jakość PNG (wybrana z różową kreską) i pole wyboru */
@@ -250,6 +252,10 @@ header.pasek details.tablice{position:static;flex:none}
             </div>
             <div id="elObraz" class="ukryj">
               <label><input type="checkbox" id="ramka"> Biała ramka z cieniem</label>
+              <div id="elZrodlo" class="ukryj">
+                <p class="male" id="zrodloOpis"></p>
+                <a class="btn alt mala" id="zrodloLink" href="inspiracje.html">Otwórz w Inspiracjach</a>
+              </div>
             </div>
             <div id="elSzpilka" class="ukryj">
               <div class="kolory-wybor" id="kolorSzpilki" role="group" aria-label="Kolor łebka"></div>
@@ -936,6 +942,7 @@ header.pasek details.tablice{position:static;flex:none}
   const migawka = () => JSON.stringify({ el: T.el, tlo: T.tlo, szablon: T.szablon });
   let ostatnia = '';
   function zatwierdz() {
+    zapamietajZnane();
     const m = migawka(); if (m === ostatnia) return;
     historia.push(ostatnia); if (historia.length > 60) historia.shift(); przyszlosc = []; ostatnia = m;
     odswiezHistorie(); zapiszPozniej(); rysujWarstwy();
@@ -956,8 +963,79 @@ header.pasek details.tablice{position:static;flex:none}
   async function zapiszTeraz() {
     clearTimeout(zapisT); zapisT = 0; if (!T) return;
     T.zmiana = Date.now(); T.miniatura = miniatura();
-    try { await dbPut('tablice', JSON.parse(JSON.stringify(T))); } catch (e) { toast('Nie udało się zapisać tablicy. Zwolnij miejsce na iPadzie.'); }
+    let obce = [];
+    try { obce = await zapiszTablice(JSON.parse(JSON.stringify(T))); } catch (e) { toast('Nie udało się zapisać tablicy. Zwolnij miejsce na iPadzie.'); }
     rysujListe();
+    if (obce.length) przyjmijZBazy();  // element dopisany w innej karcie został w bazie; teraz trafia też na ekran
+  }
+
+  /* ---------- zmiany z innych kart: Inspiracje („Dodaj do tablicy”) dopisują obraz prosto do bazy ---------- */
+  // Strona trzyma tablice w pamięci i zapisuje całą bieżącą. Żeby zapis nie zgubił elementu dopisanego w innej karcie,
+  // karta pamięta id elementów, które widziała na każdej tablicy (usunięte tutaj nie wracają), a zapis czyta rekord
+  // w tej samej transakcji i zostawia w nim elementy, których ta karta nie znała.
+  const znane = new Map();  // id tablicy → Set id elementów widzianych w tej karcie
+  function zapamietajZnane() { if (!T) return; let s = znane.get(T.id); if (!s) znane.set(T.id, (s = new Set())); for (const e of T.el) s.add(e.id); }
+  function zapiszTablice(kopia) {
+    return new Promise((res, rej) => {
+      if (!db) return res([]);
+      const s = znane.get(kopia.id) || new Set(), obce = [];
+      const tx = db.transaction('tablice', 'readwrite'), st = tx.objectStore('tablice'), q = st.get(kopia.id);
+      q.onsuccess = () => {
+        const r = q.result;
+        if (r && Array.isArray(r.el)) for (const e of r.el) if (e && typeof e === 'object' && typeof e.id === 'string' && !s.has(e.id) && !kopia.el.some(x => x.id === e.id)) { obce.push(e); kopia.el.push(e); }
+        st.put(kopia);
+      };
+      tx.oncomplete = () => res(obce); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+  }
+  // Element z uloz: true (z Inspiracji) ma tymczasowe miejsce na środku; tu dostaje miejsce jak każde nowe zdjęcie:
+  // na tablicy trendów w strefie „Zdjęcia i zrzuty”, na zwykłej w wolnym polu kaskady.
+  function ulozDopisany(e) {
+    delete e.uloz;
+    if (!(e.w > 0 && e.h > 0)) return;
+    const i = T.el.indexOf(e); if (i >= 0) T.el.splice(i, 1);
+    if (T.trendy) {
+      const s = strefaId('obrazy'), [w, h] = rozmiarWStrefie(s, 'obraz', e.w, e.h), m = miejsceWStrefie(s, w, h);
+      Object.assign(e, { x: m.x, y: m.y, w: Math.round(w * m.k), h: Math.round(h * m.k) });
+    } else {
+      const { W, H } = wym(), k = Math.min(W * 0.38 / e.w, H * 0.5 / e.h), [x, y] = miejsce();
+      Object.assign(e, { x, y, w: Math.round(e.w * k), h: Math.round(e.h * k) });
+    }
+    T.el.push(e);
+  }
+  // Czyta bazę i przyjmuje zmiany z innych kart: nowe i nowsze tablice na liście, a na bieżącej elementy, których karta nie znała.
+  async function przyjmij() {
+    if (!db || !T) return;
+    const zBazy = await dbAll('tablice').catch(() => null); if (!zBazy || !T) return;
+    let lista = false; const dodane = [];
+    for (const r of zBazy) {
+      if (!r || typeof r !== 'object' || typeof r.id !== 'string') continue;
+      const i = tablice.findIndex(t => t.id === r.id);
+      if (i < 0) { tablice.push(popraw(r)); lista = true; continue; }
+      if (tablice[i] !== T) {
+        // inne tablice ta karta tylko trzyma w pamięci (przed przełączeniem zapisuje bieżącą), więc nowszy rekord z bazy jest pewny
+        if ((+r.zmiana || 0) > (+tablice[i].zmiana || 0)) { tablice[i] = popraw(r); lista = true; }
+        continue;
+      }
+      const s = znane.get(T.id) || new Set();
+      for (const e of popraw(r).el) {
+        if (s.has(e.id) || el(e.id)) continue;
+        T.el.push(e); if (e.uloz) ulozDopisany(e); dodane.push(e);
+      }
+    }
+    if (dodane.length) {
+      await Promise.all(dodane.map(e => e.typ === 'obraz' ? wczytajObraz(e.img) : e.typ === 'tkanina' ? wczytajTeksture(e.tekstura) : null));
+      zatwierdz(); rysujPanel(); rysuj();
+      const zIns = dodane.filter(e => zInspiracji(e)).length;
+      toast(zIns === dodane.length ? (zIns === 1 ? 'Dodano obraz z Inspiracji' : 'Dodano obrazy z Inspiracji: ' + zIns) : 'Tablica zmieniła się w innej karcie');
+    }
+    if (lista || dodane.length) rysujListe();
+  }
+  let przyjmujeT = null, przyjmijZnowu = false;
+  function przyjmijZBazy() {
+    if (przyjmujeT) { przyjmijZnowu = true; return przyjmujeT; }
+    przyjmujeT = (async () => { do { przyjmijZnowu = false; await przyjmij(); } while (przyjmijZnowu); })().catch(e => console.warn(e)).finally(() => { przyjmujeT = null; });
+    return przyjmujeT;
   }
   function miniatura() {
     const { W, H } = wym(); const c = document.createElement('canvas'); const s = 280 / Math.max(W, H);
@@ -1148,10 +1226,22 @@ header.pasek details.tablice{position:static;flex:none}
   function zaznacz(id) { zazn = id; if (id && zakladka === 'tablica') pokazZakladke('element'); rysujPanel(); rysujWarstwy(); rysuj(); }
   const NAZWY_TYPOW = { obraz: 'Zdjęcie', tekst: 'Tekst', kolor: 'Próbka koloru', tkanina: 'Próbka tkaniny', szpilka: 'Szpilka' };
   function seg(kont, v) { kont.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
+  // obraz dodany w Inspiracjach („Dodaj do tablicy”) ma zrodlo {typ:'inspiracje', id, tytul, data, tworca, muzeum, licencja, …};
+  // dane mogą przyjść z kopii, więc tylko tekst i id w adresie przez encodeURIComponent
+  const zInspiracji = e => (e && e.typ === 'obraz' && e.zrodlo && typeof e.zrodlo === 'object' && e.zrodlo.typ === 'inspiracje' && typeof e.zrodlo.id === 'string') ? e.zrodlo : null;
+  const tekstPola = v => (typeof v === 'string' || typeof v === 'number') ? String(v).trim().slice(0, 300) : '';
+  function rysujZrodlo(e) {
+    const z = zInspiracji(e); $('elZrodlo').classList.toggle('ukryj', !z); if (!z) return;
+    const opis = [tekstPola(z.tytul), tekstPola(z.data), tekstPola(z.muzeum)].filter(Boolean).join(', ');
+    const lic = tekstPola(z.licencja);
+    $('zrodloOpis').textContent = 'Z Inspiracji' + (opis ? ': ' + opis + '.' : '.') + (lic ? ' Licencja: ' + lic + '.' : '');
+    $('zrodloLink').href = 'inspiracje.html#obraz=' + encodeURIComponent(z.id);
+  }
   function rysujPanel() {
     const e = zazn && el(zazn);
     $('elPusto').classList.toggle('ukryj', !!e); $('elTresc').classList.toggle('ukryj', !e); rysujStrefyWybor();
-    $('elTytul').textContent = e ? NAZWY_TYPOW[e.typ] : 'Zaznaczony element';
+    $('elTytul').textContent = e ? (zInspiracji(e) ? 'Obraz z Inspiracji' : NAZWY_TYPOW[e.typ]) : 'Zaznaczony element';
+    rysujZrodlo(e);
     for (const [typ, box] of [['tekst', 'elTekst'], ['kolor', 'elKolor'], ['tkanina', 'elTkanina'], ['obraz', 'elObraz'], ['szpilka', 'elSzpilka']]) $(box).classList.toggle('ukryj', !e || e.typ !== typ);
     if (!e) return;
     if (e.typ === 'tekst') { if (document.activeElement !== $('tekst')) $('tekst').value = e.tekst; seg($('kroj'), e.kroj); seg($('wyrownanie'), e.wyr); rysujKoloryTekstu(e); }
@@ -1246,7 +1336,8 @@ header.pasek details.tablice{position:static;flex:none}
       if (e.typ === 'tkanina') { const t = TEKSTURY.find(x => x[0] === e.tekstura); if (t) { ik.style.backgroundImage = `url('tekstury/${t[1]}')`; ik.style.backgroundColor = e.kolor || t[3]; ik.style.backgroundBlendMode = { multiply: 'multiply', screen: 'screen' }[trybTekstury(t[0])] || 'normal'; } }
       if (e.typ === 'obraz') { const o = obrazy.get(e.img); if (o) { try { ik.style.backgroundImage = `url('${miniObrazu(e.img, o)}')`; } catch (x) {} } }
       if (e.typ === 'tekst') { ik.className = 't'; ik.style.background = T.tlo; ik.style.color = (parseInt(T.tlo.slice(1, 3), 16) > 140) ? '#141414' : '#FFFFFF'; ik.textContent = 'T'; }
-      sp.textContent = e.typ === 'tekst' ? (e.tekst || '').split('\n')[0].slice(0, 40) || 'Tekst' : e.typ === 'kolor' ? (e.nazwa || e.hex) : e.typ === 'tkanina' ? (e.podpis || 'Tkanina') : NAZWY_TYPOW[e.typ];
+      sp.textContent = e.typ === 'tekst' ? (e.tekst || '').split('\n')[0].slice(0, 40) || 'Tekst' : e.typ === 'kolor' ? (e.nazwa || e.hex) : e.typ === 'tkanina' ? (e.podpis || 'Tkanina')
+        : zInspiracji(e) ? (tekstPola(zInspiracji(e).tytul).slice(0, 60) || NAZWY_TYPOW[e.typ]) : NAZWY_TYPOW[e.typ];
       b.append(ik, sp); if (e.id === zazn) b.setAttribute('aria-current', 'true');
       b.onclick = () => zaznacz(e.id);
       li.appendChild(b); ol.appendChild(li);
@@ -1381,15 +1472,24 @@ header.pasek details.tablice{position:static;flex:none}
   async function sprzatnijObrazy() {
     // zdjęcie, którego nie używa żadna tablica, znika z urządzenia
     if (!db) return;
-    const uzyte = new Set(); for (const t of tablice) for (const e of t.el) if (e.typ === 'obraz') uzyte.add(e.img);
+    // klucze przed tablicami z bazy: obraz dopisany w innej karcie (Inspiracje) przychodzi razem ze swoim elementem w jednej
+    // transakcji, więc albo nie ma go wśród kluczy, albo jego tablica z bazy już go używa
     const keys = await op('obrazy', 'readonly', s => s.getAllKeys()).catch(() => []);
+    const zBazy = await dbAll('tablice').catch(() => null);
+    if (!zBazy) return;  // bez odczytu tablic z bazy nic nie usuwamy
+    const uzyte = new Set();
+    for (const t of tablice.concat(zBazy)) for (const e of (t && Array.isArray(t.el) ? t.el : [])) if (e && e.typ === 'obraz') uzyte.add(e.img);
     for (const k of keys || []) if (!uzyte.has(k)) { await dbDel('obrazy', k).catch(() => {}); obrazy.delete(k); }
     pokazMiejsce();
   }
   async function otworzTablice(id) {
     if (T && T.id !== id && zapisT) await zapiszTeraz();  // zapis tylko, gdy czeka niezapisana zmiana
     const t = tablice.find(x => x.id === id); if (!t) return;
-    T = t; zazn = null; historia = []; przyszlosc = []; ostatnia = migawka(); bazowyRozmiar = null; strefaCel = 'obrazy';
+    T = t; zazn = null; historia = []; przyszlosc = [];
+    // obrazy dodane w Inspiracjach, gdy tablica była zamknięta: miejsce jak dla nowego zdjęcia, zapis bez kroku w historii
+    const dopisane = T.el.filter(e => e.uloz); for (const e of dopisane) ulozDopisany(e);
+    if (dopisane.length) zapiszPozniej();
+    zapamietajZnane(); ostatnia = migawka(); bazowyRozmiar = null; strefaCel = 'obrazy';
     pisz(LS_BIEZACA, id); $('nazwa').value = T.nazwa; rysujUstTrendow();
     $('paletaWynik').classList.add('ukryj'); $('paletaKolekcjaLink').classList.add('ukryj');
     rysujFormat(); rysujTlo(); rysujPanel(); rysujWarstwy(); rysujListe(); odswiezHistorie(); ulozPlotno(); pokazStan();
@@ -1610,22 +1710,24 @@ header.pasek details.tablice{position:static;flex:none}
   let ukladT = 0;
   addEventListener('resize', () => { clearTimeout(ukladT); ukladT = setTimeout(() => { ulozPlotno(); ulozTrendy(); }, 80); });
   window.matchMedia && matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rysuj);
-  async function start() {
-    try { db = await otworzBaze(); } catch (e) { db = null; toast('Tablice nie zapiszą się w tym trybie przeglądania. Wyłącz tryb prywatny.'); }
-    tablice = (await dbAll('tablice').catch(() => [])) || [];
-    // tablica z kopii albo z nowszej wersji: nieznany szablon i zły element nie wywracają strony
-    tablice = tablice.filter(t => t && typeof t === 'object' && typeof t.id === 'string').map(t => Object.assign(t, {
+  // tablica z kopii, z nowszej wersji albo z innej karty: nieznany szablon i zły element nie wywracają strony;
+  // pole trendy sprowadzone do znanego kształtu, format zawsze A3; zły kształt = zwykła tablica
+  function popraw(t) {
+    Object.assign(t, {
       szablon: Object.prototype.hasOwnProperty.call(SZABLONY, t.szablon) ? t.szablon : 'a3', nazwa: String(t.nazwa || 'Moodboard'),
       tlo: /^#[0-9a-f]{6}$/i.test(t.tlo || '') ? t.tlo : '#FFFFFF', zmiana: +t.zmiana || 0,
       el: (Array.isArray(t.el) ? t.el : []).filter(e => e && typeof e === 'object' && ['obraz', 'tekst', 'kolor', 'tkanina', 'szpilka'].includes(e.typ)),
-    }));
-    // tablica trendów: pole trendy sprowadzone do znanego kształtu, format zawsze A3; zły kształt = zwykła tablica
-    for (const t of tablice) {
-      if (t.trendy && typeof t.trendy === 'object' && !Array.isArray(t.trendy)) {
-        t.trendy = { v: Math.max(1, Math.floor(+t.trendy.v) || 1), sezon: String(t.trendy.sezon == null ? '' : t.trendy.sezon).slice(0, 60), podpisy: t.trendy.podpisy !== false };
-        t.szablon = 'a3';
-      } else delete t.trendy;
-    }
+    });
+    if (t.trendy && typeof t.trendy === 'object' && !Array.isArray(t.trendy)) {
+      t.trendy = { v: Math.max(1, Math.floor(+t.trendy.v) || 1), sezon: String(t.trendy.sezon == null ? '' : t.trendy.sezon).slice(0, 60), podpisy: t.trendy.podpisy !== false };
+      t.szablon = 'a3';
+    } else delete t.trendy;
+    return t;
+  }
+  async function start() {
+    try { db = await otworzBaze(); } catch (e) { db = null; toast('Tablice nie zapiszą się w tym trybie przeglądania. Wyłącz tryb prywatny.'); }
+    tablice = (await dbAll('tablice').catch(() => [])) || [];
+    tablice = tablice.filter(t => t && typeof t === 'object' && typeof t.id === 'string').map(popraw);
     if (!Object.prototype.hasOwnProperty.call(SZABLONY, ust.format)) ust.format = 'a3';
     if (!tablice.length) { const t = nowaTablica(ust.format, 'Moodboard 1'); tablice.push(t); await dbPut('tablice', t).catch(() => {}); }
     const zap = czytaj(LS_BIEZACA, null), zAdresu = idZAdresu();
@@ -1638,11 +1740,17 @@ header.pasek details.tablice{position:static;flex:none}
     await fontyGotowe(); rysuj();
     window.__moodboard = { stan: () => T, rozmiarEksportu, zaznaczony: () => zazn, skala: () => skala, strefy: () => STREFY, strefaCel: () => strefaCel, paleta: () => paleta };
   }
+  // Inspiracje dają znać na kanale po dopisaniu obrazu; po powrocie do karty (inna karta, gest wstecz) baza mogła się zmienić bez wiadomości
+  let kanal = null;
+  try { if (window.BroadcastChannel) { kanal = new BroadcastChannel('pracownia-moodboard'); kanal.onmessage = ev => { if (ev.data && ev.data.dodano) przyjmijZBazy(); }; } } catch (e) {}
+  addEventListener('pageshow', ev => { if (ev.persisted) przyjmijZBazy(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') przyjmijZBazy(); });
   // moodboard.html#otworz=<id>: otwiera tę tablicę (np. z Teczki) i czyści adres
   function idZAdresu() { const m = /^#otworz=(.+)$/.exec(location.hash || ''); if (!m) return null; try { return decodeURIComponent(m[1]); } catch (e) { return null; } }
   function wyczyscAdres() { if (/^#otworz=/.test(location.hash || '')) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
-  addEventListener('hashchange', () => {
+  addEventListener('hashchange', async () => {
     const id = idZAdresu(); if (!id) return; wyczyscAdres();
+    if (T && !tablice.some(t => t.id === id)) await przyjmijZBazy();  // tablica założona w Inspiracjach, gdy ta karta była otwarta
     if (T && tablice.some(t => t.id === id) && id !== T.id) otworzTablice(id);
   });
   // pasek dodawania zmienia wysokość (pas tkanin, pole „Wklej”, zawinięcie): płótno układa się od nowa
