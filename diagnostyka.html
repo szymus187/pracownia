@@ -52,6 +52,9 @@
 .plik-btn:focus-within{box-shadow:var(--fokus)}
 .proba-podglad{margin:0 0 var(--o-2)}
 .proba-podglad img{display:block;max-width:100%;max-height:160px;background:#fff;border:1px solid var(--nitka)}
+.proba-podglad canvas{display:block;max-width:100%;height:auto;background:#fff;border:1px solid var(--nitka)}
+.reczna .drop{margin:var(--o-3) 0 var(--o-2)}
+.uchwyt-proby{margin:0 0 var(--o-2)}
 .szczegol{margin:0}
 .szczegol:empty{display:none}
 .pytanie{margin:auto 0 var(--o-2);padding-top:var(--o-3);font:700 var(--t-s)/1.35 var(--bezszeryf)}
@@ -110,6 +113,10 @@ td.wart{overflow-wrap:anywhere}
       <p class="male opis-sekcji">Każda próba idzie tą samą drogą co narzędzia. Po próbie zaznacz, czy zadziałało.</p>
       <div class="reczne" id="reczne"></div>
 
+      <h2>Rysik i Procreate</h2>
+      <p class="male opis-sekcji">Rzeczy z wersji 48–50, których nie da się sprawdzić poza iPadem. Całość zajmuje około 30 minut. Odpowiedzi trafiają do raportu na dole strony.</p>
+      <div class="reczne" id="reczne-v50"></div>
+
       <h2>Pędzle</h2>
       <div class="uwaga"><b>Test pędzli.</b> W Pakiecie, w grupie Test pędzli, wyślij pędzle A, B i C i wybierz w oknie Zachowaj w Plikach. W Plikach dotknij każdego pliku, a Procreate wgra go sam do zestawu Zaimportowane. Narysuj kreskę każdym na pustym płótnie i zaznacz tutaj, które rysują. Pędzla nie ma w Zaimportowanych? Zsuń dwa palce na liście pędzli i sprawdź drugą bibliotekę. Jeśli tam też go nie ma, zaznacz „Nie zaimportował się”.</div>
       <div class="przyciski"><a class="btn alt" href="pakiet.html#g-pedzle-test">Otwórz test pędzli</a><a class="btn cichy" href="instalacja.html#pedzle">Jak zainstalować pędzle</a></div>
@@ -135,6 +142,7 @@ td.wart{overflow-wrap:anywhere}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="aplikacje.js"></script>
+<script src="przenies.js"></script>
 <script src="swatches.js"></script>
 <script src="wklej.js"></script>
 <script src="pakiet.js"></script>

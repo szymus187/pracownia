@@ -3,7 +3,7 @@
    dopóki ktoś go sam nie skopiuje albo nie wyśle.
 
    Użycie na diagnostyka.html:
-     <script src="aplikacje.js"></script> <script src="swatches.js"></script>
+     <script src="aplikacje.js"></script> <script src="przenies.js"></script> <script src="swatches.js"></script>
      <script src="wklej.js"></script> <script src="pakiet.js"></script>
      <script src="diagnostyka.js"></script> <script>Diagnostyka.strona()</script>
    Na innej stronie (np. „Zgłoś uwagę”) wystarczy sam diagnostyka.js:
@@ -15,11 +15,14 @@
      sprawdz({postep})   → Promise<przebieg> testy automatyczne (urządzenie + wszystkie TESTY), zapisuje wynik
      urzadzenie()        → Promise<{grupy:[{nazwa, pary:[[klucz, wartość]]}], skrot}> sama część „Urządzenie i aplikacja”
      raport()            → string, pełny raport tekstowy (to samo, co „Kopiuj raport”)
-     odpowiedz(id, stan, szczegol)  zapis odpowiedzi z próby ręcznej ('tak' | 'nie' | null)
+     odpowiedz(id, stan, szczegol)  zapis odpowiedzi z próby ręcznej ('tak' | 'nie' | 'pomin' | null; 'pomin' w raporcie
+                         to „nie dotyczy”); stan undefined zostawia odpowiedź i zapisuje tylko szczegół
      pedzel(lit, stan)   zapis odpowiedzi o pędzlu testowym ('A'|'B'|'C', 'tak'|'nie'|'nie-zaimportowal'|'nie-sprawdzalam')
      stan()              → zapisany stan (kopia)
      strona()            uruchamia stronę diagnostyka.html
-     TESTY, RECZNE       definicje testów automatycznych i prób ręcznych
+     TESTY, RECZNE       definicje testów automatycznych i prób ręcznych. Karta RECZNE: {id, skrot, tytul, opis, pytanie,
+                         grupa: 'podstawy' | 'v50', przycisk?, link?: {href, tekst}, typ?: 'kopiuj' | 'uchwyt' | 'plik',
+                         pomin?: tekst trzeciej odpowiedzi („nie dotyczy”)}
 
    localStorage 'pracownia-diagnostyka':
      {wersja:1, pamiecWersja, ostatni:{kiedy, ms, urz, testy:[{id, grupa, nazwa, stan, wartosc, ms}]},
@@ -65,6 +68,20 @@
       s.onerror = () => rej(new Error('nie wczytano ' + src));
       document.head.appendChild(s);
     });
+  }
+  // skrypt dociągany przy pierwszym użyciu (psd.js, stemple.js, procreate.js…); pomija skrypt, który już jest na stronie
+  const wczytywane = {};
+  function wczytajSkrypt(src) {
+    const adres = u(src);
+    if (wczytywane[adres]) return wczytywane[adres];
+    if (Array.prototype.some.call(document.scripts, (s) => s.src === adres)) return Promise.resolve();
+    return (wczytywane[adres] = new Promise((ok, zle) => {
+      const s = document.createElement('script');
+      s.src = adres;
+      s.onload = () => ok();
+      s.onerror = () => { delete wczytywane[adres]; s.remove(); zle(new Error('Nie udało się wczytać ' + src + '. Otwórz Pracownię raz przy włączonym internecie.')); };
+      document.head.appendChild(s);
+    }));
   }
   function plotno(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   const zwolnij = (c) => { if (c) { c.width = 0; c.height = 0; } };
@@ -707,13 +724,28 @@
 
   /* ---------------- próby ręczne ---------------- */
   const RECZNE = [
-    { id: 'paleta', skrot: 'paleta', tytul: 'Paleta do Procreate', opis: 'Dotknij i w oknie wybierz Zachowaj w Plikach (Procreate nie ma palet w tym oknie). Potem dotknij pliku w Plikach, a Procreate doda paletę na koniec listy w Kolory, Palety.', przycisk: 'Wyślij paletę', pytanie: 'Czy paleta „Test Pracowni” pojawiła się w Procreate?' },
-    { id: 'procreate', skrot: 'Procreate', tytul: 'Otwieranie Procreate', opis: 'Safari zapyta, czy otworzyć Procreate. Potem wróć tutaj.', przycisk: 'Otwórz Procreate', pytanie: 'Czy Procreate się otworzył?' },
-    { id: 'png', skrot: 'PNG', tytul: 'Obraz PNG', opis: 'Dotknij i w oknie wybierz Zachowaj obraz albo Procreate.', przycisk: 'Wyślij obraz PNG', pytanie: 'Czy okno się otworzyło i obraz dało się zapisać?' },
-    { id: 'wklej', skrot: 'wklejanie', tytul: 'Wklejanie obrazu', opis: 'W Procreate skopiuj warstwę (trzy palce w dół, Kopiuj). Wróć tutaj i dotknij Wklej obraz.', przycisk: 'Wklej obraz', pytanie: 'Czy obraz się wkleił?' },
-    { id: 'aparat', skrot: 'aparat', tytul: 'Aparat', opis: 'Zrób dowolne zdjęcie. Zostaje na iPadzie, raport zapisze tylko jego rozmiar.', przycisk: 'Zrób zdjęcie', pytanie: 'Czy otworzył się aparat i zdjęcie tu dotarło?' },
-    { id: 'pakiet', skrot: 'Pakiet', tytul: 'Plik z Pakietu', opis: 'Mały PDF z Pakietu (Przeliczniki). W oknie wybierz Zapisz w Plikach.', przycisk: 'Wyślij plik z Pakietu', pytanie: 'Czy plik zapisał się w Plikach?' },
+    { id: 'paleta', grupa: 'podstawy', skrot: 'paleta', tytul: 'Paleta do Procreate', opis: 'Dotknij i w oknie wybierz Zachowaj w Plikach (Procreate nie ma palet w tym oknie). Potem dotknij pliku w Plikach, a Procreate doda paletę na koniec listy w Kolory, Palety.', przycisk: 'Wyślij paletę', pytanie: 'Czy paleta „Test Pracowni” pojawiła się w Procreate?' },
+    { id: 'procreate', grupa: 'podstawy', skrot: 'Procreate', tytul: 'Otwieranie Procreate', opis: 'Safari zapyta, czy otworzyć Procreate. Potem wróć tutaj.', przycisk: 'Otwórz Procreate', pytanie: 'Czy Procreate się otworzył?' },
+    { id: 'png', grupa: 'podstawy', skrot: 'PNG', tytul: 'Obraz PNG', opis: 'Dotknij i w oknie wybierz Zachowaj obraz albo Procreate.', przycisk: 'Wyślij obraz PNG', pytanie: 'Czy okno się otworzyło i obraz dało się zapisać?' },
+    { id: 'wklej', grupa: 'podstawy', skrot: 'wklejanie', tytul: 'Wklejanie obrazu', opis: 'W Procreate skopiuj warstwę (trzy palce w dół, Kopiuj). Wróć tutaj i dotknij Wklej obraz.', przycisk: 'Wklej obraz', pytanie: 'Czy obraz się wkleił?' },
+    { id: 'aparat', grupa: 'podstawy', skrot: 'aparat', tytul: 'Aparat', opis: 'Zrób dowolne zdjęcie. Zostaje na iPadzie, raport zapisze tylko jego rozmiar.', przycisk: 'Zrób zdjęcie', pytanie: 'Czy otworzył się aparat i zdjęcie tu dotarło?' },
+    { id: 'pakiet', grupa: 'podstawy', skrot: 'Pakiet', tytul: 'Plik z Pakietu', opis: 'Mały PDF z Pakietu (Przeliczniki). W oknie wybierz Zapisz w Plikach.', przycisk: 'Wyślij plik z Pakietu', pytanie: 'Czy plik zapisał się w Plikach?' },
+    // Rysik i Procreate: rzeczy z wersji 48–50, których nie da się sprawdzić poza iPadem
+    { id: 'rysik-dlon', grupa: 'v50', skrot: 'dłoń', tytul: 'Dłoń przy Pencilu', opis: 'Otwórz Moodboard, dodaj dowolne zdjęcie i przesuwaj je Pencilem, opierając dłoń o ekran. Potem wróć tutaj.', link: { href: 'moodboard.html', tekst: 'Otwórz Moodboard' }, pytanie: 'Czy tablica stała w miejscu, gdy dłoń leżała na ekranie?' },
+    { id: 'dwa-palce', grupa: 'v50', skrot: 'dwa palce', tytul: 'Cofanie dwoma palcami', opis: 'W Moodboardzie przesuń zdjęcie, a potem dotknij ekranu dwoma palcami naraz.', link: { href: 'moodboard.html', tekst: 'Otwórz Moodboard' }, pytanie: 'Czy zdjęcie wróciło na miejsce?' },
+    { id: 'trzy-palce', grupa: 'v50', skrot: 'trzy palce', tytul: 'Ponawianie trzema palcami', opis: 'Zaraz po cofnięciu dotknij ekranu trzema palcami naraz. iPadOS może tu pokazać swój pasek edycji, wtedy odpowiedz „Nie zadziałało”.', link: { href: 'moodboard.html', tekst: 'Otwórz Moodboard' }, pytanie: 'Czy zdjęcie znowu się przesunęło?' },
+    { id: 'nacisk', grupa: 'v50', skrot: 'nacisk', tytul: 'Nacisk Pencila w Skanie', opis: 'W Skanie szkicu zrób zdjęcie kartki, otwórz zakładkę Poprawki, wybierz Pędzel i narysuj dwie kreski: lekko i mocno.', link: { href: 'skan.html', tekst: 'Otwórz Skan szkicu' }, pytanie: 'Czy mocniej dociśnięta kreska jest grubsza?' },
+    { id: 'reka', grupa: 'v50', skrot: 'ręka', tytul: 'Panel dla leworęcznych', opis: 'Na ekranie startowym, w stopce spisu, wybierz Ręka z rysikiem: Lewa i otwórz Rysunek techniczny. Potem ustaw rękę, którą rysujesz na co dzień.', link: { href: 'index.html', tekst: 'Otwórz ekran startowy' }, pytanie: 'Czy panel z opcjami stał po prawej stronie?' },
+    { id: 'kopiuj-png', grupa: 'v50', skrot: 'kopiuj PNG', tytul: 'Kopiowanie obrazu do Procreate', opis: 'Dotknij Kopiuj PNG, otwórz Procreate, w dowolnym płótnie przesuń trzema palcami w dół i wybierz Wklej.', typ: 'kopiuj', przycisk: 'Kopiuj PNG', pytanie: 'Czy w Procreate wkleił się różowy obraz testowy?' },
+    { id: 'przeciagnij', grupa: 'v50', skrot: 'przeciąganie', tytul: 'Przeciąganie do Procreate', opis: 'Otwórz Procreate obok Pracowni na podzielonym ekranie. Przytrzymaj miniaturę i przeciągnij ją na płótno Procreate.', typ: 'uchwyt', pytanie: 'Czy obraz pojawił się w Procreate?' },
+    { id: 'psd-grupy', grupa: 'v50', skrot: 'PSD z grupą', tytul: 'PSD z grupą i kłódkami', opis: 'Dotknij i w oknie wybierz Procreate. W panelu Warstwy powinna być grupa Ubranie z warstwami Kolor, Cienie i Szkic, a warstwy Papier i Siatka z kłódką.', przycisk: 'Wyślij PSD', pytanie: 'Czy grupa i kłódki są w Procreate?' },
+    { id: 'stemple', grupa: 'v50', skrot: 'stemple', tytul: 'Stemple do Procreate', opis: 'Dotknij, zachowaj zestaw w Plikach i dotknij pliku w Plikach. W Procreate wybierz pędzel „Guzik, 4 dziurki” z zestawu Stemple Pracowni i raz dotknij płótna Pencilem.', przycisk: 'Wyślij stemple', pytanie: 'Czy jedno dotknięcie postawiło jeden guzik?' },
+    { id: 'procreate-plik', grupa: 'v50', skrot: 'plik .procreate', tytul: 'Plik Procreate w Pracowni', opis: 'Dotknij i wybierz w Plikach dowolny rysunek .procreate. Jeśli plik jest szary i nie da się go wybrać, przeciągnij go z Plików na to pole. Ten sam plik przyda się do zapisu w formacie Procreate, więc wyślij go razem z raportem.', typ: 'plik', pytanie: 'Czy podgląd poniżej wygląda jak rysunek w Procreate?' },
+    { id: 'projektor', grupa: 'v50', skrot: 'projektor', tytul: 'Projektor i mata', opis: 'Podłącz projektor do iPada jako lustrzane odbicie ekranu, otwórz Projektor, wczytaj dowolny wykrój i dotknij Kalibruj. Zostaw obraz na 5 minut.', link: { href: 'projektor.html', tekst: 'Otwórz Projektor' }, pytanie: 'Czy wykrój był na macie, a ekran nie zgasł przez 5 minut?', pomin: 'Nie mam projektora' },
   ];
+  // odpowiedź w próbie ręcznej: 'tak', 'nie', 'pomin' (karta z polem pomin, np. „Nie mam projektora”) albo null
+  const ODP_RAPORT = { tak: 'zadziałało', nie: 'nie zadziałało', pomin: 'nie dotyczy' };
+  const ODP_KROTKO = { tak: 'tak', nie: 'nie', pomin: 'nie dotyczy' };   // krotko() i sekcja „Rysik i Procreate”
   const PEDZLE = ['A', 'B', 'C'];
   const OPIS_PEDZLA = { tak: 'tak', nie: 'nie', 'nie-zaimportowal': 'nie zaimportował się', 'nie-sprawdzalam': 'nie sprawdzałam' };
   function odpowiedz(id, wartosc, szczegol) {
@@ -769,11 +801,16 @@
       });
     }
     L.push(''); L.push('Sprawdzone ręcznie');
-    RECZNE.forEach((r) => {
+    RECZNE.filter((r) => r.grupa === 'podstawy').forEach((r) => {
       const a = (s.odpowiedzi || {})[r.id] || {};
-      const st = a.stan === 'tak' ? 'zadziałało' : a.stan === 'nie' ? 'nie zadziałało' : 'brak odpowiedzi';
+      const st = ODP_RAPORT[a.stan] || 'brak odpowiedzi';
       const sz = [a.kiedy ? dzienGodz(a.kiedy) : '', a.szczegol || ''].filter(Boolean).join('; ');
       L.push('  ' + r.tytul + ': ' + st + (sz ? ' (' + sz + ')' : ''));
+    });
+    L.push(''); L.push('Rysik i Procreate (wersje 48–50)');
+    RECZNE.filter((r) => r.grupa === 'v50').forEach((r) => {
+      const a = (s.odpowiedzi || {})[r.id] || {};
+      L.push('  ' + r.skrot + ': ' + (ODP_KROTKO[a.stan] || 'bez odpowiedzi') + (a.szczegol ? ' (' + a.szczegol + ')' : ''));
     });
     L.push(''); L.push('Pędzle');
     PEDZLE.forEach((p) => L.push('  Test ' + p + ' rysuje po imporcie? ' + (OPIS_PEDZLA[(s.pedzle || {})[p]] || 'brak odpowiedzi')));
@@ -798,7 +835,7 @@
       l4 = 'Nie działa: ' + (zle.length ? zle.slice(0, 4).join('; ') + (zle.length > 4 ? ' i ' + (zle.length - 4) + ' innych' : '') : 'nic z testów automatycznych');
     }
     const p = PEDZLE.map((x) => x + ' ' + (OPIS_PEDZLA[(s.pedzle || {})[x]] || '?')).join(', ');
-    const r = RECZNE.filter((x) => (s.odpowiedzi || {})[x.id] && s.odpowiedzi[x.id].stan).map((x) => x.skrot + ' ' + (s.odpowiedzi[x.id].stan === 'tak' ? 'tak' : 'nie'));
+    const r = RECZNE.filter((x) => (s.odpowiedzi || {})[x.id] && s.odpowiedzi[x.id].stan).map((x) => x.skrot + ' ' + (ODP_KROTKO[s.odpowiedzi[x.id].stan] || 'nie'));
     const l5 = 'Pędzle: ' + p + '. Próby ręczne: ' + (r.length ? r.join(', ') : 'brak');
     return [l1, l2, l3, l4, l5];
   }
@@ -907,8 +944,8 @@
       const c = plotno(1200, 800);
       try {
         rysujProbe(c, 'Test Pracowni');
-        doBloba(c, 'image/png').then((b) => { pngProby = b; zwolnij(c); }).catch(() => zwolnij(c));
-      } catch (e) { zwolnij(c); }
+        return doBloba(c, 'image/png').then((b) => { pngProby = b; zwolnij(c); }, () => zwolnij(c));
+      } catch (e) { zwolnij(c); return Promise.resolve(); }
     }
     function pngTeraz() {
       if (pngProby) return pngProby;
@@ -918,7 +955,36 @@
       zwolnij(c);
       return new Blob([b], { type: 'image/png' });
     }
-    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(przygotujPng, przygotujPng);
+    const pngGotowe = (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(przygotujPng, przygotujPng);
+
+    // PSD próbne 600 × 400: Papier i Siatka z kłódką, grupa Ubranie (Kolor, Cienie w trybie Pomnóż, Szkic z napisem)
+    async function psdProby() {
+      await wczytajSkrypt('psd.js');
+      try { if (document.fonts && document.fonts.load) await document.fonts.load('800 56px "Sofia Sans Extra Condensed"', 'Test Pracowni'); } catch (e) {}
+      const W = 600, H = 400, K = Kolor.plotno();
+      const ksztalt = (g) => { g.beginPath(); g.moveTo(240, 90); g.lineTo(360, 90); g.lineTo(440, 350); g.lineTo(160, 350); g.closePath(); };
+      const siatka = plotno(W, H), kolor = plotno(W, H), cienie = plotno(W, H), szkic = plotno(W, H);
+      try {
+        let g = siatka.getContext('2d');
+        g.strokeStyle = K.linia; g.globalAlpha = 0.5; g.lineWidth = 1;
+        for (let x = 50; x < W; x += 50) { g.beginPath(); g.moveTo(x + 0.5, 0); g.lineTo(x + 0.5, H); g.stroke(); }
+        for (let y = 50; y < H; y += 50) { g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(W, y + 0.5); g.stroke(); }
+        g = kolor.getContext('2d'); g.fillStyle = K.linia; ksztalt(g); g.fill();
+        g = cienie.getContext('2d'); g.fillStyle = '#9a9a9a';
+        g.beginPath(); g.moveTo(320, 90); g.lineTo(360, 90); g.lineTo(440, 350); g.lineTo(360, 350); g.closePath(); g.fill();
+        g = szkic.getContext('2d'); g.strokeStyle = '#141414'; g.lineWidth = 4; g.lineJoin = 'round'; ksztalt(g); g.stroke();
+        g.fillStyle = '#141414'; g.font = '800 56px "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif'; g.fillText('Test Pracowni', 24, 64);
+        return PSD.zapisz({ width: W, height: H, warstwy: [
+          { nazwa: 'Papier', kolor: '#ffffff', zablokowana: true },
+          { nazwa: 'Siatka', canvas: siatka, zablokowana: true },
+          { grupa: 'Ubranie', warstwy: [{ nazwa: 'Kolor', canvas: kolor }, { nazwa: 'Cienie', canvas: cienie, tryb: 'pomnoz' }, { nazwa: 'Szkic', canvas: szkic }] },
+        ] });
+      } finally { [siatka, kolor, cienie, szkic].forEach(zwolnij); }
+    }
+    async function stempleProby() {
+      for (const src of ['swatches.js', 'pedzel.js', 'stemple-szablon.js', 'stemple.js']) await wczytajSkrypt(src);
+      return Stemple.zbuduj();
+    }
 
     async function opiszObraz(f) {
       let wym = '';
@@ -942,23 +1008,35 @@
       toast(id === 'wklej' ? 'Wklejono obraz' : 'Zdjęcie dotarło');
     }
 
-    const karty = $('reczne');
-    karty.innerHTML = RECZNE.map((r) => {
-      const akcja = r.id === 'aparat'
-        ? '<label class="btn alt plik-btn">' + esc(r.przycisk) + '<input type="file" accept="image/*" capture="environment" id="aparat-plik"></label>'
-        : '<button class="btn alt" type="button" data-akcja="' + r.id + '"' + (/^Wyślij/.test(r.przycisk) ? ' data-wyslij' : '') + '>' + esc(r.przycisk) + '</button>';
+    // karty w dwóch sekcjach: „Sprawdź ręcznie” (grupa podstawy) i „Rysik i Procreate” (grupa v50)
+    function kartaHtml(r) {
+      let akcja;
+      if (r.id === 'aparat') akcja = '<label class="btn alt plik-btn">' + esc(r.przycisk) + '<input type="file" accept="image/*" capture="environment" id="aparat-plik"></label>';
+      else if (r.link) akcja = '<a class="btn alt" href="' + esc(r.link.href) + '">' + esc(r.link.tekst) + '</a>';
+      else akcja = '<button class="btn alt" type="button" data-akcja="' + r.id + '"' + (/^Wyślij/.test(r.przycisk) ? ' data-wyslij' : '') + '>' + esc(r.przycisk) + '</button>';
+      // typ 'uchwyt': zamiast przycisku miniatura prawdziwego pliku do przeciągnięcia (Przenies.uchwyt)
+      // typ 'plik': pole wyboru pliku i strefa upuszczania w jednym (iPadOS potrafi wyszarzyć .procreate w wyborze)
+      const blok = r.typ === 'uchwyt' ? '<div class="uchwyt-proby"></div>'
+        : r.typ === 'plik' ? '<label class="drop">Dotknij, aby wybrać plik .procreate<small>Albo przeciągnij go tutaj z Plików.</small><input type="file" accept="image/*,.procreate"></label>'
+          : '<div class="przyciski">' + akcja + '</div>';
+      const odp = [['tak', 'Zadziałało'], ['nie', 'Nie zadziałało']].concat(r.pomin ? [['pomin', r.pomin]] : [])
+        .map(([v, t]) => '<button type="button" aria-pressed="false" data-odp="' + v + '">' + esc(t) + '</button>').join('');
       return '<div class="card reczna" data-id="' + r.id + '"><h3>' + esc(r.tytul) + '</h3><p class="male">' + esc(r.opis) + '</p>' +
-        '<div class="przyciski">' + akcja + '</div><div class="proba-podglad ukryj"></div><p class="male szczegol" aria-live="polite"></p>' +
+        blok + '<div class="proba-podglad ukryj"></div><p class="male szczegol" aria-live="polite"></p>' +
         '<p class="pytanie">' + esc(r.pytanie) + '</p>' +
-        '<div class="seg" role="group" aria-label="' + esc(r.pytanie) + '"><button type="button" aria-pressed="false" data-odp="tak">Zadziałało</button><button type="button" aria-pressed="false" data-odp="nie">Nie zadziałało</button></div></div>';
-    }).join('');
+        '<div class="seg" role="group" aria-label="' + esc(r.pytanie) + '">' + odp + '</div></div>';
+    }
+    const karty = $('reczne'), kartyV50 = $('reczne-v50');
+    [[karty, 'podstawy'], [kartyV50, 'v50']].forEach(([el, g]) => { if (el) el.innerHTML = RECZNE.filter((r) => r.grupa === g).map(kartaHtml).join(''); });
+    const karta = (id) => document.querySelector('.reczna[data-id="' + id + '"]');
     function odswiezKarte(id) {
-      const el = karty.querySelector('.reczna[data-id="' + id + '"]'), a = stan().odpowiedzi[id] || {};
+      const el = karta(id), a = stan().odpowiedzi[id] || {};
+      if (!el) return;
       el.querySelectorAll('[data-odp]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.odp === a.stan)));
-      el.querySelector('.szczegol').textContent = a.szczegol ? 'Wynik: ' + a.szczegol + '.' : '';
+      el.querySelector('.szczegol').textContent = a.szczegol ? 'Wynik: ' + String(a.szczegol).replace(/\.$/, '') + '.' : '';
     }
     RECZNE.forEach((r) => odswiezKarte(r.id));
-    karty.addEventListener('click', (e) => {
+    const klikKarty = (e) => {
       const odp = e.target.closest('[data-odp]');
       if (odp) {
         const id = odp.closest('.reczna').dataset.id, a = stan().odpowiedzi[id] || {};
@@ -986,7 +1064,8 @@
           odpowiedz('pakiet', undefined, p.blob ? 'plik gotowy: ' + p.opis : p.opis); odswiezKarte('pakiet'); rysujRaport();
         });
       }
-    });
+    };
+    [karty, kartyV50].forEach((el) => { if (el) el.addEventListener('click', klikKarty); });
     // Pakiet: pobieranie zaczyna się przy dotknięciu, zanim palec puści przycisk
     const bPakiet = karty.querySelector('[data-akcja="pakiet"]');
     ['pointerdown', 'touchstart', 'focus'].forEach((ev) => bPakiet.addEventListener(ev, () => { przygotujPakiet(); }, { passive: true }));
@@ -994,6 +1073,91 @@
     if (window.Wklej) {
       Wklej.podlacz({ przycisk: karty.querySelector('[data-akcja="wklej"]'), sluchaj: true, naObrazy: (pl) => obrazDotarl('wklej', pl[0]), toast });
     } else karty.querySelector('[data-akcja="wklej"]').addEventListener('click', () => toast('Brak wklej.js. Odśwież stronę.'));
+
+    /* ---- Rysik i Procreate: schowek, przeciąganie, PSD, stemple ---- */
+    const bKopiuj = document.querySelector('[data-akcja="kopiuj-png"]');
+    if (bKopiuj) {
+      if (window.Przenies) {
+        Przenies.kopiuj(bKopiuj, () => pngTeraz(), { co: 'PNG', toast: (t) => {
+          toast(t);
+          odpowiedz('kopiuj-png', undefined, /^Skopiowano/.test(t) ? 'skopiowano do schowka' : 'nie udało się skopiować');
+          odswiezKarte('kopiuj-png'); rysujRaport();
+        } });
+      } else bKopiuj.hidden = true;
+      if (bKopiuj.hidden) bKopiuj.closest('.przyciski').insertAdjacentHTML('afterend', '<p class="male">Ta przeglądarka nie kopiuje obrazów do schowka. Odpowiedz „Nie zadziałało”.</p>');
+    }
+    const miejsceUchwytu = document.querySelector('.reczna[data-id="przeciagnij"] .uchwyt-proby');
+    if (miejsceUchwytu && window.Przenies) {
+      const uchwytProby = Przenies.uchwyt(miejsceUchwytu, { nazwa: () => 'test-pracowni.png' });
+      pngGotowe.then(() => uchwytProby.ustaw(pngTeraz()));
+    }
+    // plik powstaje po await (dociągnięty skrypt), więc przycisk w dwóch krokach: „Przygotowuję…”, potem „Wyślij gotowy …”
+    function wysylkaProby(id, przygotuj, co, nazwa, wyslij) {
+      const b = document.querySelector('[data-akcja="' + id + '"]');
+      if (!b || !window.Aplikacje || !Aplikacje.przyciskWysylki) return;
+      Aplikacje.przyciskWysylki(b, async () => ({ blob: await przygotuj(), nazwa, meta: { teczka: false, punkty: false } }), {
+        wyslij, przygotowuje: 'Przygotowuję…',
+        wynik: (w) => {
+          odpowiedz(id, undefined, OPIS_WYSYLKI[w] || w); odswiezKarte(id); rysujRaport();
+          const t = Aplikacje.komunikat(w, co, nazwa); if (t) toast(t);
+        },
+        blad: (e) => { odpowiedz(id, undefined, 'błąd: ' + komunikat(e)); odswiezKarte(id); rysujRaport(); toast((e && e.message) || 'Nie udało się przygotować pliku.'); },
+      });
+    }
+    wysylkaProby('psd-grupy', psdProby, 'PSD', 'test-pracowni-grupy.psd', 'Wyślij gotowy PSD');
+    wysylkaProby('stemple', stempleProby, 'stemple', 'Stemple-Pracowni.brushset', 'Wyślij gotowe stemple');
+
+    /* ---- plik .procreate: podgląd i szczegóły do raportu ---- */
+    // szczegół: „kompozyt, 2480×3508, ułożenie: odbicie w pionie, obrót 0°, różnica 2,1”, „miniatura (powód)” albo treść błędu
+    function opisProcreate(o, dok) {
+      if (o.zrodlo !== 'kompozyt') return 'miniatura (' + (o.powod || 'bez powodu') + ')';
+      const p = o.przeksztalcenie || { pion: false, k: 0 };
+      return 'kompozyt, ' + (dok ? dok.szer + '×' + dok.wys : o.canvas.width + '×' + o.canvas.height) +
+        ', ułożenie: ' + (p.pion ? 'odbicie w pionie' : 'bez odbicia') + ', obrót ' + ((p.k || 0) * 90) + '°, ' +
+        (o.roznica == null ? 'bez miniatury do porównania' : 'różnica ' + o.roznica.toFixed(1).replace('.', ','));
+    }
+    function podgladProcreate(el, zr) {
+      const s = Math.min(280 / zr.width, 420 / zr.height), c = plotno(Math.max(1, Math.round(zr.width * s)), Math.max(1, Math.round(zr.height * s)));
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(zr, 0, 0, c.width, c.height);
+      c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Podgląd rysunku z pliku Procreate');
+      el.querySelectorAll('canvas').forEach(zwolnij);
+      el.innerHTML = ''; el.appendChild(c); el.classList.remove('ukryj');
+    }
+    const kartaPliku = karta('procreate-plik');
+    let plikNr = 0;
+    async function plikProcreate(f) {
+      if (!f || !kartaPliku) return;
+      const nr = ++plikNr, el = kartaPliku.querySelector('.proba-podglad');
+      kartaPliku.querySelector('.szczegol').textContent = 'Czytam ' + (f.name || 'plik') + '…';
+      let opis, c = null;
+      try {
+        await wczytajSkrypt('procreate.js');
+        const o = await Procreate.obraz(f, { maks: 1200 });
+        c = o.canvas;
+        let dok = null;
+        if (o.zrodlo === 'kompozyt') { try { dok = await Procreate.czytaj(f); } catch (e) {} }
+        opis = opisProcreate(o, dok);
+        if (nr === plikNr) podgladProcreate(el, c);
+      } catch (e) {
+        opis = (e && e.message) || String(e);
+        if (nr === plikNr) { el.querySelectorAll('canvas').forEach(zwolnij); el.innerHTML = ''; el.classList.add('ukryj'); }
+      } finally { zwolnij(c); }
+      if (nr !== plikNr) return;   // w międzyczasie wybrano inny plik
+      odpowiedz('procreate-plik', undefined, opis); odswiezKarte('procreate-plik'); rysujRaport();
+    }
+    const strefa = kartaPliku && kartaPliku.querySelector('.drop');
+    if (strefa) {
+      const pole = strefa.querySelector('input');
+      pole.addEventListener('change', () => { const f = pole.files && pole.files[0]; pole.value = ''; plikProcreate(f); });
+      strefa.addEventListener('dragover', (e) => { e.preventDefault(); strefa.classList.add('nad'); });
+      strefa.addEventListener('dragleave', () => strefa.classList.remove('nad'));
+      strefa.addEventListener('drop', (e) => {
+        e.preventDefault(); strefa.classList.remove('nad');
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) plikProcreate(f); else toast('Upuść plik .procreate z Plików.');
+      });
+    }
 
     /* ---- pędzle ---- */
     const pedzleEl = $('pedzle');
