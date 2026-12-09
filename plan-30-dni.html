@@ -44,6 +44,8 @@
 .w-pakiecie{margin:var(--o-1) 0 0;font-size:var(--t-xs);color:var(--atrament-2)}
 .w-pakiecie a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .dzien.zrobione .w-pakiecie a{color:var(--atrament-2)}
+/* „Nie wczytano planu” stoi tam, gdzie zaczyna się pierwszy tydzień (h2: --o-7 nad nim) */
+#plan>.pusto{margin-top:var(--o-7)}
 </style>
 </head>
 <body>
@@ -75,62 +77,10 @@
 <script src="arkusz.js"></script>
 <script>
 'use strict';
-const T = [
- {t:'Tydzień 1: sylwetka', d:[
-  ['Pierwszy szablon w Procreate', 'Zaimportuj szablon-sylwetka-przod.psd. Na warstwie „Szkic” w grupie „Ubranie” obrysuj sylwetkę trzy razy, za każdym razem trochę szybciej. Na koniec ukryj warstwy „Sylwetka” i „Linie krawieckie” i zobacz, co zostało.', ['6-procreate']],
-  ['Proporcje 9 głów', 'Na pustym płótnie zaznacz 9 równych odcinków i narysuj sylwetkę z pamięci. Potem połóż na nią PNG z siatką i zaznacz kolorem, gdzie się rozjechało.', ['1-sylwetka']],
-  ['Tył i bok', 'Obrysuj szablon tyłu i boku. Kolorem zaznacz linie ramion, talii i bioder. Sprawdź, że w obu widokach są na tej samej wysokości.', ['6-procreate']],
-  ['Linia równowagi', 'Weź pozę „chód” z siatką. Narysuj linię równowagi od dołka szyi do stopy, na której stoi postać, oraz pochylenie ramion i bioder. Odrysuj pozę dwa razy.', ['7-pozy']],
-  ['Dłonie i stopy', 'Dziesięć szybkich szkiców dłoni i stóp jako prostych brył, po 2 minuty. Bez detali, liczy się kształt i kierunek.', []],
-  ['Różne figury', 'Ta sama prosta sukienka na trzech figurach: petite, plus size i wysokiej. Zwróć uwagę, gdzie tkanina się napina, a gdzie zostaje luz.', ['7-pozy']],
-  ['Sprawdzian tygodnia', 'Narysuj sylwetkę od zera w 10 minut bez szablonu. Potem nałóż szablon i porównaj. Zapisz dwie rzeczy, które już wychodzą.', ['6-procreate']]
- ]},
- {t:'Tydzień 2: ubrania i rysunek techniczny', d:[
-  ['T-shirt na płasko', 'Przerysuj rysunek techniczny T-shirtu, przód i tył. Potem zmień dekolt i długość rękawa i narysuj swoją wersję.', ['8-flaty']],
-  ['Trzy spódnice', 'Spódnica ołówkowa, rozkloszowana i plisowana na sylwetce. Zobacz, jak każda zachowuje się w biodrach i na dole.', ['6-procreate', '8-flaty']],
-  ['Spodnie i dżinsy', 'Rysunek techniczny spodni prostych i dżinsów: karczek, rozporek, 5 kieszeni, nity. Przód i tył.', ['8-flaty', '9-pedzle']],
-  ['Koszula', 'Koszula na płasko: stójka, kołnierz, listwa, mankiety, karczek z tyłu. Potem ta sama koszula na sylwetce.', ['8-flaty']],
-  ['Miksowanie detali', 'Z arkuszy detali wybierz 3 kołnierze i 3 rękawy i zaprojektuj z nich 3 bluzki.', ['8-flaty']],
-  ['Żakiet i ściegi', 'Żakiet z klapą i kieszeniami z patką. Szwy dorysuj pędzlem Stebnówka albo Stebnówka podwójna.', ['8-flaty', '9-pedzle']],
-  ['Pierwsza karta techniczna', 'Wybierz jeden projekt z tygodnia i wypełnij kartę techniczną: rysunek przód i tył, wymiary, materiały, szwy.', ['4-szablony']]
- ]},
- {t:'Tydzień 3: kolor i tkaniny', d:[
-  ['Warianty kolorystyczne', 'Pokoloruj jedną sukienkę w trzech wariantach z gotowych palet w Procreate.', ['5-palety']],
-  ['Skóra i cień', 'Pokoloruj sylwetkę paletą „Kolory skóry”. Dodaj jedną warstwę cienia w trybie Mnożenie.', ['5-palety', '10-tkaniny']],
-  ['Denim', 'Kurtka albo spódnica dżinsowa: tekstura denimu przez maskę przycinającą i kontrastowa stębnówka podwójna.', ['10-tkaniny', '9-pedzle']],
-  ['Dzianina', 'Sweter z warkoczem: tekstura warkocza, ściągacze na dole i w mankietach.', ['10-tkaniny']],
-  ['Satyna', 'Sukienka z satyny. Blaski ostre i jasne, cienie miękkie. Zajrzyj do ściągi rysowania tkanin.', ['10-tkaniny']],
-  ['Przezroczystość', 'Spódnica z tiulu albo szyfonu: krycie warstwy 30–50%, pod spodem widoczne nogi.', ['10-tkaniny']],
-  ['Wzór na ubraniu', 'Wybierz wzór (grochy, kratka, paski) i połóż go na spódnicy. Dopasuj skalę do wielkości sylwetki.', ['2-wzory']]
- ]},
- {t:'Tydzień 4: mała kolekcja', d:[
-  ['Moodboard', 'Plansza moodboardu: 8–12 obrazów i jedna myśl przewodnia. Paletę wyciągnij narzędziem „Paleta ze zdjęcia”.', ['4-szablony']],
-  ['12 miniaturek', 'Dwanaście małych sylwetek, po 2–3 minuty każda. Różne pomysły, bez poprawiania.', ['1-sylwetka']],
-  ['Wybór 6 looków', 'Wybierz 6 miniaturek, które pasują do siebie. Ujednolić paletę i tkaniny, żeby wyglądały jak jedna kolekcja.', []],
-  ['Look 1 i 2', 'Dwa looki w kolorze, z tkaninami i detalami.', ['6-procreate', '10-tkaniny']],
-  ['Look 3 i 4', 'Kolejne dwa looki. Pilnuj, żeby proporcje i paleta zgadzały się z pierwszymi.', ['6-procreate']],
-  ['Look 5 i 6', 'Ostatnie dwa looki. Na koniec ustaw wszystkie sześć obok siebie i popraw to, co odstaje.', ['6-procreate']],
-  ['Plansza kolekcji', 'Złóż kolekcję na planszy A3 albo w narzędziu „Zestawienie kolekcji”.', ['4-szablony']]
- ]},
- {t:'Finał', d:[
-  ['Rysunki techniczne kolekcji', 'Do każdego z 6 looków dorysuj rysunek techniczny przodu i tyłu.', ['8-flaty']],
-  ['Prezentacja', 'Karta techniczna ulubionego looku, eksport PDF i plansza kolekcji. Zapisz trzy rzeczy, które umiesz teraz, a miesiąc temu jeszcze nie.', ['4-szablony']]
- ]}
-];
+// Dni planu: plan30.json, {nazwy_grup, tygodnie: [{nazwa, dni: [{dzien, tytul, opis, pliki, grupy}]}]}.
+// Numer dnia (1–30, po kolei przez tygodnie) zapamiętuje pracownia-plan30; tytuły dni czyta stąd też kalendarz.js.
+let P = null;
 const $ = id => document.getElementById(id);
-// pliki z Pakietu do zadań (id z pakiet/pakiet.json), osobno od tablicy T: kalendarz.js wycina tytuły dni z jej kodu.
-// Uzasadnienie każdego wyboru: nota integracyjna pakiet-przyciski (poza repo).
-const PLIKI_DNI = {
-  1: ['psd-sylwetka-przod'], 2: ['psd-sylwetka-przod'], 3: ['psd-sylwetka-tyl', 'psd-sylwetka-bok'], 4: ['psd-poza-chod'],
-  6: ['psd-figura-petite', 'psd-figura-plus-size', 'psd-figura-wysoka'], 7: ['psd-sylwetka-przod'],
-  8: ['flaty-katalog'], 9: ['flaty-katalog', 'psd-sylwetka-przod'], 10: ['flaty-katalog', 'pedzle-sciegi'], 11: ['flaty-katalog', 'psd-sylwetka-przod'],
-  12: ['flaty-katalog'], 13: ['flaty-katalog', 'pedzle-sciegi'], 14: ['karta-techniczna'],
-  15: ['paleta-pastele', 'paleta-jesien', 'paleta-neutralne-beze'], 16: ['paleta-kolory-skory', 'tkaniny-renderowanie'],
-  17: ['tkaniny-tekstury', 'pedzle-sciegi', 'tkaniny-renderowanie'], 18: ['tkaniny-tekstury', 'tkaniny-renderowanie'],
-  19: ['tkaniny-renderowanie', 'tkaniny-tekstury'], 20: ['tkaniny-renderowanie', 'tkaniny-tekstury'], 21: ['wzory-png'],
-  22: ['plansza-moodboard'], 23: ['psd-sylwetka-przod'], 25: ['psd-sylwetka-przod', 'tkaniny-tekstury'], 26: ['psd-sylwetka-przod'],
-  27: ['psd-sylwetka-przod'], 28: ['plansza-kolekcja'], 29: ['flaty-katalog'], 30: ['karta-techniczna', 'plansza-kolekcja']
-};
 let toastCzas;
 function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastCzas); toastCzas = setTimeout(() => e.classList.remove('on'), 2400); }
 const KLUCZ = 'pracownia-plan30';
@@ -138,28 +88,25 @@ let zrob = {};
 try { zrob = JSON.parse(localStorage.getItem(KLUCZ) || '{}'); } catch (e) {}
 if (!zrob || typeof zrob !== 'object' || Array.isArray(zrob)) zrob = {};
 const zapisz = () => { if (window.Stan) return Stan.zapisz(KLUCZ, zrob); try { localStorage.setItem(KLUCZ, JSON.stringify(zrob)); } catch (e) {} }; // Stan: komunikat, gdy brak miejsca
-// stare numery folderów Pakietu -> grupa w Pakiecie (nazwa, id grupy w pakiet.html)
-const PAKIET = {
-  '1-sylwetka': ['Szablony do Procreate', 'procreate'], '2-wzory': ['Wzory', 'wzory'], '4-szablony': ['Karta techniczna i plansze', 'szablony'],
-  '5-palety': ['Palety', 'palety'], '6-procreate': ['Szablony do Procreate', 'procreate'], '7-pozy': ['Pozy i typy figury', 'pozy'],
-  '8-flaty': ['Rysunki techniczne', 'flaty'], '9-pedzle': ['Pędzle', 'pedzle'], '10-tkaniny': ['Tekstury tkanin', 'tkaniny']
-};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const dni = () => P.tygodnie.flatMap(w => w.dni);
 function rysuj(){
-  let n = 0, html = '';
-  T.forEach((w, i) => {
-    html += `<h2 class="tydz" id="t${i + 1}">${w.t}</h2><div class="dni">`;
-    w.d.forEach(d => {
-      n++;
+  let html = '';
+  P.tygodnie.forEach((w, i) => {
+    html += `<h2 class="tydz" id="t${i + 1}">${esc(w.nazwa)}</h2><div class="dni">`;
+    w.dni.forEach(d => {
+      const n = d.dzien;
       html += `<article class="dzien" id="d${n}" data-n="${n}"><label><input type="checkbox" data-n="${n}" aria-label="Dzień ${n} zrobiony"></label>` +
-        `<div><div class="czas">Dzień <span class="nr">${n}</span>, 20–30 minut</div><h3>${d[0]}</h3><p>${d[1]}</p>` +
-        (PLIKI_DNI[n] ? `<div class="pliki-dnia" data-n="${n}"></div>` : '') +
-        (d[2].length ? `<p class="w-pakiecie">Więcej w Pakiecie: ${[...new Set(d[2].map(p => PAKIET[p][1]))].map(g => d[2].find(p => PAKIET[p][1] === g)).map(p => `<a href="pakiet.html#g-${PAKIET[p][1]}">${PAKIET[p][0]}</a>`).join(', ')}</p>` : '') + `</div></article>`;
+        `<div><div class="czas">Dzień <span class="nr">${n}</span>, 20–30 minut</div><h3>${esc(d.tytul)}</h3><p>${esc(d.opis)}</p>` +
+        (d.pliki.length ? `<div class="pliki-dnia" data-n="${n}"></div>` : '') +
+        (d.grupy.length ? `<p class="w-pakiecie">Więcej w Pakiecie: ${d.grupy.map(g => `<a href="pakiet.html#g-${esc(g)}">${esc(P.nazwy_grup[g])}</a>`).join(', ')}</p>` : '') + `</div></article>`;
     });
     html += '</div>';
   });
   $('plan').innerHTML = html;
   // pliki dnia jednym dotknięciem: plik pobiera się, gdy dzień jest na ekranie, a dotknięcie od razu otwiera okno udostępniania
-  if (window.Pakiet && Pakiet.wstaw) document.querySelectorAll('.pliki-dnia').forEach(el => Pakiet.wstaw(el, PLIKI_DNI[el.dataset.n], { toast, naglowek: 'h4' }));
+  const wszystkie = dni();
+  if (window.Pakiet && Pakiet.wstaw) document.querySelectorAll('.pliki-dnia').forEach(el => Pakiet.wstaw(el, wszystkie[el.dataset.n - 1].pliki, { toast, naglowek: 'h4' }));
   document.querySelectorAll('input[type=checkbox]').forEach(c => {
     c.checked = !!zrob[c.dataset.n];
     c.onchange = () => { if (c.checked) zrob[c.dataset.n] = 1; else delete zrob[c.dataset.n]; zapisz(); stan(); };
@@ -169,13 +116,12 @@ function rysuj(){
 function stan(){
   const ile = Object.keys(zrob).length;
   let dzis = 0;
+  for (let n = 1; n <= 30; n++) if (!zrob[n]) { dzis = n; break; }
+  // pasek postępu liczy się od razu, dni dochodzą po wczytaniu plan30.json
   document.querySelectorAll('.dzien').forEach(a => {
-    const n = +a.dataset.n, z = !!zrob[n];
-    a.classList.toggle('zrobione', z);
-    a.classList.remove('dzis');
-    if (!z && !dzis) dzis = n;
+    a.classList.toggle('zrobione', !!zrob[a.dataset.n]);
+    a.classList.toggle('dzis', +a.dataset.n === dzis);
   });
-  if (dzis) $('d' + dzis).classList.add('dzis');
   $('stan').textContent = ile === 30 ? 'Wszystkie 30 dni zrobione. Gratulacje.' : `Zrobione ${ile} z 30. Następny: dzień ${dzis}.`;
   const t = $('tasma'); t.style.setProperty('--wartosc', ile / 30); t.setAttribute('aria-valuenow', ile);
   $('idz').href = '#d' + (dzis || 30);
@@ -187,7 +133,47 @@ $('reset').onclick = async e => {
   document.querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = false; });
   stan();
 };
-rysuj();
+// Zły plik (numery dni nie po kolei, brak pola, uszkodzony JSON: w WebKit DOMException o nazwie SyntaxError) to błąd w konsoli,
+// żeby złapał go dev/test_dym.py; brak pliku tylko ostrzega.
+const zly = m => Object.assign(new Error('plan30.json: ' + m), {zly: true});
+function sprawdzPlan(d){
+  if (!d || !Array.isArray(d.tygodnie) || !d.nazwy_grup || typeof d.nazwy_grup !== 'object') throw zly('brak tygodni albo nazw grup');
+  let n = 0;
+  for (const w of d.tygodnie) {
+    if (!w || typeof w.nazwa !== 'string' || !Array.isArray(w.dni)) throw zly(`tydzień ${d.tygodnie.indexOf(w) + 1} bez nazwy albo dni`);
+    for (const x of w.dni) {
+      n++;
+      if (!x || x.dzien !== n) throw zly(`na miejscu ${n} stoi dzień ${x && x.dzien}; numer dnia to wpis w pracownia-plan30, więc dni idą po kolei`);
+      if (typeof x.tytul !== 'string' || typeof x.opis !== 'string' || !Array.isArray(x.pliki) || !Array.isArray(x.grupy)) throw zly(`dzień ${n}: brak tytułu, opisu, plików albo grup`);
+      const bez = x.grupy.find(id => typeof d.nazwy_grup[id] !== 'string');
+      if (bez !== undefined) throw zly(`dzień ${n}: grupa ${bez} bez nazwy w nazwy_grup`);
+    }
+  }
+  if (n !== 30) throw zly(`${n} dni zamiast 30`);
+  return d;
+}
+// Po narysowaniu: wstecz (bez pamięci stron) wraca na zapisane miejsce, a kotwica z adresu (#d17, #t3) przewija do dnia,
+// którego w chwili wczytania strony jeszcze nie było, więc przeglądarka sama do niego nie przewinęła. Jak przy zwykłej
+// kotwicy miejsce trzyma się, aż dojdą fonty nowych wierszy (zmieniają wysokość dni nad nim), chyba że już przewijasz.
+function naMiejsce(){
+  const y = history.state && history.state.przewin;
+  let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+  const el = typeof y !== 'number' && id && document.getElementById(id);
+  if (typeof y !== 'number' && !el) return;
+  const idz = () => { if (el) el.scrollIntoView(); else scrollTo(0, y); };
+  let reka = false;
+  for (const t of ['touchstart', 'wheel', 'pointerdown', 'keydown']) addEventListener(t, () => { reka = true; }, {once: true, passive: true});
+  idz();
+  if (document.fonts) document.fonts.ready.then(() => { if (!reka) idz(); });
+}
+stan();
+fetch('plan30.json').then(r => { if (!r.ok) throw new Error('plan30.json: HTTP ' + r.status); return r.json(); }).then(sprawdzPlan).then(d => {
+  P = d; rysuj(); naMiejsce();
+}, e => {
+  (e && (e.zly || e.name === 'SyntaxError') ? console.error : console.warn)('Plan na 30 dni: nie wczytano dni', e);
+  $('plan').innerHTML = '<div class="pusto"><strong>Nie wczytano planu</strong>Odśwież stronę. Jeśli to nie pomoże, otwórz Pracownię z internetem.</div>';
+});
+addEventListener('pagehide', () => { try { history.replaceState(Object.assign({}, history.state, {przewin: Math.round(scrollY)}), ''); } catch (e) {} });
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>

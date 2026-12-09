@@ -7,7 +7,7 @@
            coTydzien, doDnia:'RRRR-MM-DD', przypomnienia:['dzien','godziny'], zrobione, seq, utw, zmiana}
    Z narzędzi (tylko odczyt, nic tam nie zapisujemy):
      Plan kolekcji   IndexedDB 'pracownia-kolekcja', magazyn 'kolekcje' (termin kolekcji i looków)
-     Plan na 30 dni  localStorage 'pracownia-plan30' ({"<nr dnia>":1})
+     Plan na 30 dni  localStorage 'pracownia-plan30' ({"<nr dnia>":1}), tytuły dni z plan30.json
      Wyzwanie dnia   localStorage 'pracownia-wyzwania' (historia; seria jak w wyzwanie-dnia.js)
 
    API (window.Kalendarz):
@@ -152,16 +152,14 @@
   /* ---------- Plan na 30 dni i wyzwanie dnia ---------- */
   let tytulyPlanu = null;
   function wczytajTytulyPlanu() {
-    // Tytuły dni są tylko w plan-30-dni.html (tablica T). Czytamy je z pliku, który i tak jest w pamięci offline.
+    // Tytuły dni są w plan30.json (te same dane rysuje plan-30-dni.html), w pamięci offline jak strona.
+    // Dzień n to n-ty dzień przez wszystkie tygodnie; gdy numery nie idą po kolei albo dni nie jest 30, bez tytułów.
     if (tytulyPlanu) return tytulyPlanu;
-    tytulyPlanu = (g.fetch ? fetch('plan-30-dni.html').then(r => r.ok ? r.text() : '') : Promise.resolve(''))
-      .then(t => {
-        const i = t.indexOf('const T'), j = t.indexOf('const $', i);
-        const kod = i >= 0 ? t.slice(i, j > i ? j : undefined) : '';
-        // każdy dzień to wiersz zaczynający się od ['Tytuł', 'opis', …]; listy folderów stoją w środku wiersza, więc ich nie łapiemy
-        const l = []; const re = /^[ \t]*\[\s*'([^']{2,80})',\s*'/gm; let m;
-        while ((m = re.exec(kod))) l.push(m[1]);
-        return l.length === 30 ? l : [];
+    tytulyPlanu = (g.fetch ? fetch('plan30.json').then(r => r.ok ? r.json() : null) : Promise.resolve(null))
+      .then(d => {
+        const dni = d && Array.isArray(d.tygodnie) ? [].concat(...d.tygodnie.map(w => (w && Array.isArray(w.dni)) ? w.dni : [])) : [];
+        const l = dni.map((x, i) => x && x.dzien === i + 1 && typeof x.tytul === 'string' ? x.tytul : '');
+        return l.length === 30 && l.every(Boolean) ? l : [];
       }).catch(() => []);
     return tytulyPlanu;
   }
