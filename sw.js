@@ -30,6 +30,7 @@ const PLIKI = [
   "portfolio.html",
   "projektor.html",
   "przeliczniki.html",
+  "przymierzalnia.html",
   "rysunek-techniczny.html",
   "skan.html",
   "slownik.html",
@@ -47,6 +48,7 @@ const PLIKI = [
   // skrypty
   "aplikacje.js",
   "arkusz.js",
+  "awatar.js",
   "diagnostyka.js",
   "dotyk.js",
   "formy-fs.js",
@@ -87,8 +89,10 @@ const PLIKI = [
   "swatches.js",
   "szukaj-zasoby.js",
   "tablica-dodaj.js",
+  "tkanina.js",
   "uklad.js",
   "wklej.js",
+  "wykroj-3d.js",
   "wyzwanie-dnia.js",
   "wzory-rysuj.js",
   // dane

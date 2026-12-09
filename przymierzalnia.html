@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Przymierzalnia 3D</title>
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
+<style>
+/* scena: pasek widoków nad płótnem 3D, legenda mapy na dole białego podglądu */
+.scena-pasek{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2) var(--o-3);margin:0 0 var(--o-2)}
+.scena-pasek .seg{flex:0 0 auto}
+.scena-pasek .btn{margin-left:auto}
+#podglad{position:relative;touch-action:none}
+#c3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#fff;max-width:none}
+.legenda{position:absolute;left:0;right:0;bottom:0;padding:var(--o-2) var(--o-3);background:var(--kreda);color:var(--na-kredzie);
+  border-top:1px solid var(--plotno-jasny);font-size:var(--t-xs);line-height:1.3}
+.legenda b{display:block;font-weight:700;margin-bottom:var(--o-1)}
+.legenda .skala{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.legenda .skala i{display:block;height:12px}
+.legenda .skala span{display:block;padding-top:2px}
+.legenda .stany{display:flex;flex-wrap:wrap;gap:var(--o-1) var(--o-4)}
+.legenda .stany span{display:inline-flex;align-items:center;gap:var(--o-2)}
+.legenda .stany i{display:inline-block;width:16px;height:16px}
+.na-scenie{position:absolute;left:var(--o-4);right:var(--o-4);top:40%;text-align:center;color:var(--na-kredzie);font-size:var(--t-m)}
+/* panel */
+.panel h3{margin:var(--o-5) 0 var(--o-2)}
+.panel h3:first-child{margin-top:0}
+.panel .seg{display:flex}
+.panel .male{margin:var(--o-2) 0 0}
+#c2d{display:block;width:100%;height:auto;margin-top:var(--o-3);background:#fff;border:var(--linia) solid var(--roz-linia);max-width:none}
+.tk-lista{display:grid;grid-template-columns:1fr;border-top:1px solid var(--nitka);border-bottom:1px solid var(--nitka);margin-top:var(--o-2);
+  max-height:340px;overflow-y:auto;overscroll-behavior:contain;position:relative}
+.tk-lista button:last-child{border-bottom:0}
+.tk-lista button{display:grid;grid-template-columns:44px 1fr;gap:var(--o-3);align-items:center;width:100%;min-height:56px;padding:var(--o-1) var(--o-2);
+  border:0;border-bottom:1px solid var(--nitka);border-radius:0;background:transparent;color:var(--atrament);text-align:left;font:inherit;cursor:pointer}
+.tk-lista button:active{background:var(--tiul)}
+.tk-lista button[aria-pressed="true"]{background:var(--tiul)}
+.tk-lista b{display:block;font-weight:700;font-size:var(--t-s);line-height:1.25}
+.tk-lista small{display:block;font-size:var(--t-xs);color:var(--atrament-2);line-height:1.3}
+.probka{display:block;width:44px;height:44px;border:1px solid var(--nitka-mocna);background-size:88px 88px;background-repeat:repeat}
+.probka.mnoz{background-blend-mode:multiply}
+.probka.ekran{background-blend-mode:screen}
+.tk-wybrana{display:grid;grid-template-columns:56px 1fr;gap:var(--o-3);align-items:center;margin:0}
+.tk-wybrana .probka{width:56px;height:56px}
+.tk-wybrana span{font-size:var(--t-s);line-height:1.4}
+.wz-siatka{display:grid;grid-template-columns:repeat(auto-fill,72px);gap:var(--o-2);margin:var(--o-1) 0 var(--o-2)}
+.wz-siatka button{display:grid;gap:2px;justify-items:center;align-content:start;width:72px;min-height:72px;padding:0;border:0;border-radius:0;
+  background:transparent;color:var(--atrament);font:inherit;font-size:var(--t-xs);cursor:pointer}
+.wz-siatka i{display:block;width:72px;height:72px;border:var(--linia) solid var(--nitka);background:#fff center/50% 50% repeat}
+.wz-siatka button[aria-pressed="true"] i{border-color:var(--atrament);outline:2px solid var(--atrament);outline-offset:2px}
+.wz-siatka button:active i{border-color:var(--fuksja)}
+.wz-etykieta{display:block;margin:var(--o-3) 0 0;font:700 var(--t-s)/1.2 var(--bezszeryf)}
+details.szczegoly table{margin-top:var(--o-2)}
+@media (hover:hover){
+  .tk-lista button:hover{background:var(--tiul)}
+  .wz-siatka button:hover i{border-color:var(--fuksja)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="pasek">
+    <a class="wroc" href="./">Pracownia</a>
+    <h1>Przymierzalnia 3D</h1>
+    <p class="pasek-stan" id="stan" role="status">Wczytuję manekina…</p>
+    <div class="pasek-akcje">
+      <button class="btn mala" type="button" id="png" data-wyslij disabled>Wyślij PNG</button>
+    </div>
+  </header>
+  <p class="wstep" data-wstep="przymierzalnia">Wybierz spódnicę i tkaninę: uszyje się na manekinie z twoimi wymiarami. Przesuń palcem po widoku, żeby obrócić, dwoma palcami przybliżasz.</p>
+  <div class="uklad">
+    <div class="panel">
+      <h3>Spódnica</h3>
+      <div class="seg" id="forma" role="group" aria-label="Spódnica">
+        <button type="button" data-v="sandy" aria-pressed="true">Z koła</button><button type="button" data-v="penelope" aria-pressed="false">Ołówkowa</button>
+      </div>
+      <p class="male" id="wymiaryOpis"></p>
+      <canvas id="c2d" width="320" height="200" role="img" aria-label="Części wykroju na płasko"></canvas>
+      <p class="male" id="wykrojOpis"></p>
+
+      <h3>Tkanina</h3>
+      <p class="tk-wybrana" id="tkWybrana"></p>
+      <div class="tk-lista" id="tkSpodnice" role="group" aria-label="Tkaniny do spódnic"></div>
+      <details class="grupa" id="tkInne"><summary>Inne tkaniny<span class="ile" id="tkInneIle"></span></summary>
+        <div class="tk-lista" id="tkReszta" role="group" aria-label="Inne tkaniny"></div>
+      </details>
+
+      <h3>Mapa</h3>
+      <div class="seg" id="mapa" role="group" aria-label="Mapa na ubraniu">
+        <button type="button" data-v="brak" aria-pressed="true">Bez mapy</button><button type="button" data-v="rozciagniecie" aria-pressed="false">Rozciągnięcie</button><button type="button" data-v="dopasowanie" aria-pressed="false">Dopasowanie</button><button type="button" data-v="nacisk" aria-pressed="false">Nacisk</button>
+      </div>
+      <p class="male" id="mapaOpis"></p>
+
+      <details class="grupa" id="b-wzor">
+        <summary>Wzór na tkaninie<span class="ile" id="ile-wzor"></span></summary>
+        <div class="wz-siatka" id="wzoryWybor" role="group" aria-label="Wzór na ubraniu"></div>
+        <span class="wz-etykieta" id="wzUlubEt">Ulubione we Wzorach</span>
+        <div class="wz-siatka" id="wzoryUlub" role="group" aria-labelledby="wzUlubEt"></div>
+        <div id="wzorUst" hidden>
+          <label class="suwak" for="wzorCm"><span>Raport na ubraniu <output id="wzorCmWyj">10 cm</output></span></label>
+          <div class="suwak-krok">
+            <button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Mniejszy raport"></button>
+            <input type="range" id="wzorCm" min="2" max="60" step="0.5" value="10" aria-label="Raport na ubraniu w centymetrach">
+            <button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Większy raport"></button>
+          </div>
+          <p class="male" id="wzorOpis">Wzór leży na każdej części po nitce prostej, jak przy krojeniu.</p>
+        </div>
+      </details>
+
+      <h3>Dokładność</h3>
+      <div class="seg" id="dokladnosc" role="group" aria-label="Dokładność">
+        <button type="button" data-v="szybka" aria-pressed="false">Szybka</button><button type="button" data-v="zwykla" aria-pressed="false">Zwykła</button><button type="button" data-v="dokladna" aria-pressed="false">Dokładna</button>
+      </div>
+      <p class="male" id="dokOpis"></p>
+
+      <details class="szczegoly"><summary>Szczegóły</summary><table><tbody id="liczby"></tbody></table></details>
+    </div>
+    <div class="scena pelna">
+      <div class="scena-pasek">
+        <div class="seg" id="widok" role="group" aria-label="Widok">
+          <button type="button" data-v="przod" aria-pressed="true">Przód</button><button type="button" data-v="bok" aria-pressed="false">Bok</button><button type="button" data-v="tyl" aria-pressed="false">Tył</button>
+        </div>
+        <button class="btn alt mala" type="button" id="odNowa" disabled>Ułóż od nowa</button>
+      </div>
+      <div class="podglad" id="podglad">
+        <canvas id="c3d" aria-label="Manekin w spódnicy, widok 3D"></canvas>
+        <p class="na-scenie" id="naScenie" hidden></p>
+        <div class="legenda" id="legenda" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="aplikacje.js"></script>
+<script src="pomiary-store.js"></script>
+<script src="png-dpi.js"></script>
+<script src="wzory-rysuj.js"></script>
+<script src="tkanina.js"></script>
+<script src="awatar.js"></script>
+<script type="module">
+import * as FS from './formy-fs.js';
+import * as W3D from './wykroj-3d.js';
+
+const $ = (id) => document.getElementById(id);
+const T = window.Tkanina, WR = window.WzoryRysuj;
+const KLUCZ = 'pracownia-przymierzalnia';
+const FORMY = ['sandy', 'penelope'], MAPY = ['brak', 'rozciagniecie', 'dopasowanie', 'nacisk'], WIDOKI = ['przod', 'bok', 'tyl'], DOKL = ['szybka', 'zwykla', 'dokladna'];
+const NAZWY_DOKL = {szybka: 'szybka', zwykla: 'zwykła', dokladna: 'dokładna'};
+const TEKST = {denim: 'jpg', tweed: 'jpg', 'dzianina-gladka': 'jpg', skora: 'jpg', len: 'jpg', sztruks: 'jpg', futro: 'jpg', 'satyna-blask': 'jpg', tiul: 'png', koronka: 'png'};
+const BUDZET_KLATKI = 10;   // ms symulacji w jednej klatce
+const fmt = (x, c = 0) => Number(x).toLocaleString('pl-PL', {minimumFractionDigits: c, maximumFractionDigits: c});
+const czekaj = () => new Promise((r) => setTimeout(r, 0));
+
+/* ---------- stan: localStorage, potem adres (wznow z Teczki) ---------- */
+function poprawWzor(w) {
+  if (!w || typeof w !== 'object') return null;
+  const cm = Number.isFinite(+w.cm) ? Math.min(60, Math.max(2, Math.round(+w.cm * 2) / 2)) : WR.CM;
+  if (w.wzor) { const p = WR.poprawny(w.wzor); return p ? {wzor: p, cm} : null; }
+  if (w.kafel && typeof w.kafel.klucz === 'string') { const k = WR.poprawnyKafel(w.kafel); return k ? {kafel: Object.assign(k, {klucz: w.kafel.klucz}), cm} : null; }
+  return null;
+}
+function wczytajStan() {
+  let z = null; try { z = JSON.parse(localStorage.getItem(KLUCZ)); } catch (e) { z = null; }
+  z = z && typeof z === 'object' ? z : {};
+  const st = {forma: FORMY.includes(z.forma) ? z.forma : 'sandy', tkanina: typeof z.tkanina === 'string' ? z.tkanina : 'popelina',
+    mapa: MAPY.includes(z.mapa) ? z.mapa : 'brak', widok: WIDOKI.includes(z.widok) ? z.widok : 'przod',
+    dokladnosc: DOKL.includes(z.dokladnosc) ? z.dokladnosc : null, wzor: poprawWzor(z.wzor)};
+  if (location.hash.length > 1) {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (FORMY.includes(h.get('f'))) st.forma = h.get('f');
+    if (h.get('t')) st.tkanina = h.get('t');
+    if (MAPY.includes(h.get('m'))) st.mapa = h.get('m');
+    if (WIDOKI.includes(h.get('v'))) st.widok = h.get('v');
+    const w = WR.zHasha(location.hash); if (w) st.wzor = {wzor: w, cm: poprawWzor({wzor: w, cm: h.get('cm')}).cm};
+    else if (h.has('f')) st.wzor = null;
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  return st;
+}
+const st = wczytajStan();
+function zapisz() {
+  try { localStorage.setItem(KLUCZ, JSON.stringify({v: 1, forma: st.forma, tkanina: st.tkanina, mapa: st.mapa, widok: st.widok, dokladnosc: st.dokladnosc, wzor: st.wzor, zmiana: Date.now()})); } catch (e) { /* bez miejsca: stan do końca wizyty */ }
+}
+function adresWznow() {
+  const h = new URLSearchParams({f: st.forma, t: st.tkanina, m: st.mapa, v: st.widok});
+  let s = h.toString();
+  if (st.wzor && st.wzor.wzor) s += '&' + WR.parametryAdresu(st.wzor.wzor) + '&cm=' + st.wzor.cm;
+  return new URL('przymierzalnia.html#' + s, location.href).href;
+}
+
+/* ---------- toast ---------- */
+let toastT = 0;
+function toast(t) { const el = $('toast'); if (!t) return; el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+
+/* ---------- dane: tkaniny, wymiary, awatar, wykrój ---------- */
+let KARTY = [], karta = null, par = null;
+let zrodloAwatara = null, awatar = null, cialo = null, wykroj = null, sim = null, wym = null;
+let symuluj = false, poziomAuto = null, kosztPomiaru = null, t0Ulozenia = 0, czasUlozenia = null, czasyKlatki = [];
+const GL_ZASOBY = {bufory: 0, tekstury: 0};
+
+function wymiary() {
+  const S = window.PomiaryStore, prof = S && S.getActiveProfile ? S.getActiveProfile() : null;
+  const potrzebne = FS.wzor(st.forma).pomiary;
+  if (prof && prof.wartosci && potrzebne.every((k) => Number(prof.wartosci[k]) > 0)) return {m: Object.assign({}, prof.wartosci), zrodlo: 'profil', nazwa: prof.nazwa};
+  return {m: Object.assign({}, FS.PRZYKLAD_EU38), zrodlo: 'przyklad', brak: prof ? FS.brakujacePomiary(st.forma, prof.wartosci) : null};
+}
+// opcje wzoru z Form (długość, koło, zaszewki…): ten sam zapis co Formy i Układ (pracownia-formy-fs, tylko odczyt)
+function opcjeZForm(id) {
+  try { const z = JSON.parse(localStorage.getItem('pracownia-formy-fs')); const o = z && z.opcje && z.opcje[id]; return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+}
+// wykrój z Form (wykroj-3d.js); szwy różniące się o kilka milimetrów to błąd sprawdzenia, ale wykrój da się uszyć
+let wykrojOryg = null, uwagaWykroju = '';
+async function wykrojDla(id, m) {
+  let w; uwagaWykroju = '';
+  try { w = await W3D.zForm(id, m, opcjeZForm(id)); }
+  catch (e) { if (e && e.wykroj) { w = e.wykroj; uwagaWykroju = 'Niektóre zszywane krawędzie różnią się o kilka milimetrów, symulacja je zszywa.'; console.warn(e.bledy || e); } else throw e; }
+  wykrojOryg = w;
+  return W3D.rozloz(w);
+}
+
+/* ---------- WebGL 1 ---------- */
+const cv = $('c3d');
+let gl = null, prog = {}, bufCialo = null, bufSp = null, tekstura = null, teksturaInfo = {sx: 1 / 8, sy: 1 / 8, tryb: 0};
+const VS_C = `attribute vec3 aP; attribute vec3 aN; uniform mat4 uM; varying vec3 vN; varying vec3 vP;
+void main(){ vN = aN; vP = aP; gl_Position = uM * vec4(aP, 1.0); }`;
+const FS_C = `precision mediump float; varying vec3 vN; varying vec3 vP; uniform vec3 uOko; uniform vec3 uL1; uniform vec3 uL2;
+void main(){ vec3 n = normalize(vN); vec3 v = normalize(uOko - vP);
+ float d = 0.42 + 0.48 * max(dot(n, uL1), 0.0) + 0.14 * max(dot(n, uL2), 0.0) + 0.05 * n.y;
+ float obrys = pow(1.0 - max(dot(n, v), 0.0), 4.0) * 0.2;
+ gl_FragColor = vec4(vec3(clamp(d - obrys, 0.0, 1.0)) * vec3(0.93, 0.925, 0.92), 1.0); }`;
+const VS_S = `attribute vec3 aP; attribute vec3 aN; attribute vec2 aUV; attribute vec4 aK; uniform mat4 uM; uniform vec2 uSkala;
+varying vec3 vN; varying vec3 vP; varying vec2 vUV; varying vec3 vK;
+void main(){ vN = aN; vP = aP; vUV = aUV * uSkala; vK = aK.rgb; gl_Position = uM * vec4(aP, 1.0); }`;
+const FS_S = `precision mediump float; varying vec3 vN; varying vec3 vP; varying vec2 vUV; varying vec3 vK; uniform sampler2D uT;
+uniform vec3 uOko; uniform vec3 uL1; uniform vec3 uL2; uniform vec3 uKolor; uniform float uTryb;
+void main(){ vec3 n = normalize(vN); vec3 v = normalize(uOko - vP); if (dot(n, v) < 0.0) n = -n;
+ float d = 0.34 + 0.58 * max(dot(n, uL1), 0.0) + 0.16 * max(dot(n, uL2), 0.0);
+ vec3 t = texture2D(uT, vUV).rgb, c;
+ if (uTryb < 0.5) c = uKolor * t;                                  // tkanina: kolor × faktura
+ else if (uTryb < 1.5) c = 1.0 - (1.0 - uKolor) * (1.0 - t);       // satyna: rozjaśnienie
+ else if (uTryb < 2.5) c = t;                                      // wzór z Wzorów
+ else { c = vK; d = 0.62 + 0.42 * d; }                             // mapa
+ c *= min(d, 1.08);
+ if (!gl_FrontFacing) c *= 0.78;
+ gl_FragColor = vec4(c, 1.0); }`;
+function program(vs, fs) {
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, a = {};
+  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); i++) { const n = gl.getActiveAttrib(p, i).name; a[n] = gl.getAttribLocation(p, n); }
+  return {p, u, a};
+}
+function bufor(cel, dane, uzycie) { const b = gl.createBuffer(); gl.bindBuffer(cel, b); gl.bufferData(cel, dane, uzycie || gl.STATIC_DRAW); GL_ZASOBY.bufory++; return b; }
+function usunBufor(b) { if (b && gl) { gl.deleteBuffer(b); GL_ZASOBY.bufory--; } }
+let ext32 = null;
+function initGL() {
+  gl = cv.getContext('webgl', {antialias: true, alpha: false, depth: true, premultipliedAlpha: false, preserveDrawingBuffer: false});
+  if (!gl) return false;
+  ext32 = gl.getExtension('OES_element_index_uint');
+  prog.c = program(VS_C, FS_C); prog.s = program(VS_S, FS_S);
+  tekstura = gl.createTexture(); GL_ZASOBY.tekstury++;
+  gl.enable(gl.DEPTH_TEST); gl.clearColor(1, 1, 1, 1);
+  return true;
+}
+function wgrajCialo() {
+  if (!gl || !awatar) return;
+  if (bufCialo) { usunBufor(bufCialo.p); usunBufor(bufCialo.n); usunBufor(bufCialo.i); }
+  const poz = new Float32Array(awatar.pozycje.length); for (let i = 0; i < poz.length; i++) poz[i] = awatar.pozycje[i] * 0.01;
+  const nv = poz.length / 3, ind = nv <= 65535 ? (awatar.indeksy16 || Uint16Array.from(awatar.indeksy)) : (ext32 ? Uint32Array.from(awatar.indeksy) : null);
+  if (!ind) throw new Error('Ten iPad nie narysuje tak dużego manekina.');
+  bufCialo = {p: bufor(gl.ARRAY_BUFFER, poz), n: bufor(gl.ARRAY_BUFFER, Float32Array.from(awatar.normalne)), i: bufor(gl.ELEMENT_ARRAY_BUFFER, ind),
+    ile: ind.length, typ: ind instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT};
+}
+let rNor = null, rKol = null, rUV = null;
+function wgrajSpodnice() {
+  if (bufSp) { usunBufor(bufSp.p); usunBufor(bufSp.n); usunBufor(bufSp.uv); usunBufor(bufSp.k); usunBufor(bufSp.i); bufSp = null; }
+  if (!gl || !sim) return;
+  const n = sim.n;
+  rNor = new Float32Array(3 * n); rKol = new Uint8Array(4 * n).fill(255); rUV = new Float32Array(2 * n);
+  // współrzędne wzoru na części: wzdłuż nitki (do góry części) i w poprzek, w cm
+  const ramy = sim.dane.ramy;
+  for (let i = 0; i < n; i++) {
+    const r = ramy[sim.czesc[i]], x = sim.uv[2 * i], y = sim.uv[2 * i + 1];
+    rUV[2 * i] = x * r.rx + y * r.ry; rUV[2 * i + 1] = -(x * r.ux + y * r.uy);
+  }
+  sim.normalne(rNor);
+  const ind = n <= 65535 ? Uint16Array.from(sim.tri) : Uint32Array.from(sim.tri);
+  bufSp = {p: bufor(gl.ARRAY_BUFFER, sim.p, gl.DYNAMIC_DRAW), n: bufor(gl.ARRAY_BUFFER, rNor, gl.DYNAMIC_DRAW), uv: bufor(gl.ARRAY_BUFFER, rUV),
+    k: bufor(gl.ARRAY_BUFFER, rKol, gl.DYNAMIC_DRAW), i: bufor(gl.ELEMENT_ARRAY_BUFFER, ind), ile: ind.length, typ: ind instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT};
+}
+let klatkaMapy = 0;
+function przepisz(zMapa) {
+  if (!sim || !gl || !bufSp) return;
+  sim.normalne(rNor);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufSp.p); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sim.p);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufSp.n); gl.bufferSubData(gl.ARRAY_BUFFER, 0, rNor);
+  if (st.mapa !== 'brak' && (zMapa || ++klatkaMapy % 3 === 0)) { sim.mapa(st.mapa, rKol); gl.bindBuffer(gl.ARRAY_BUFFER, bufSp.k); gl.bufferSubData(gl.ARRAY_BUFFER, 0, rKol); }
+}
+// obraz do tekstury: płótno o boku potęgi dwójki (powtarzanie i mipmapy w WebGL 1)
+function naPotege(zr, maks) {
+  const w = zr.width, h = zr.height, pw = Math.min(maks, 2 ** Math.max(5, Math.round(Math.log2(w)))), ph = Math.min(maks, 2 ** Math.max(5, Math.round(Math.log2(h))));
+  const c = document.createElement('canvas'); c.width = pw; c.height = ph; c.getContext('2d').drawImage(zr, 0, 0, pw, ph); return c;
+}
+function wgrajTeksture(zr) {
+  gl.bindTexture(gl.TEXTURE_2D, tekstura);
+  if (zr) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, zr);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
+  if (zr) gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, zr ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  if (zr && zr.getContext) zr.width = zr.height = 0;   // płótno pośrednie już niepotrzebne
+}
+
+/* ---------- kamera ---------- */
+const mP = new Float32Array(16), mV = new Float32Array(16), mPV = new Float32Array(16), oko = new Float32Array(3), l1 = new Float32Array(3), l2 = new Float32Array(3);
+const KAT = {przod: 0, bok: Math.PI / 2, tyl: Math.PI};
+const kam = {yaw: KAT[st.widok], pitch: 0.08, odl: 3, cel: [0, 0.8, 0], fov: 30 * Math.PI / 180};
+function ustawKadr() {
+  if (!awatar) return;
+  const yT = awatar.linie.talia.y * 0.01, gora = yT + 0.32, dol = 0;
+  kam.cel[1] = (gora + dol) / 2;
+  const asp = cv.clientWidth / Math.max(1, cv.clientHeight), polW = (gora - dol) / 2 * 1.08;
+  const odlH = polW / Math.tan(kam.fov / 2), odlW = 0.55 / Math.tan(kam.fov / 2) / Math.max(asp, 0.01);
+  kam.odl = kam.odl0 = Math.max(odlH, odlW);
+}
+function perspektywa(o, fovy, asp, near, far) { const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far); o.fill(0); o[0] = f / asp; o[5] = f; o[10] = (far + near) * nf; o[11] = -1; o[14] = 2 * far * near * nf; }
+function patrz(o, e, c) {
+  let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2], l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+  let xx = zz, xz = -zx; l = Math.hypot(xx, xz) || 1; xx /= l; xz /= l; const xy = 0;
+  const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+  o[0] = xx; o[1] = yx; o[2] = zx; o[3] = 0; o[4] = xy; o[5] = yy; o[6] = zy; o[7] = 0; o[8] = xz; o[9] = yz; o[10] = zz; o[11] = 0;
+  o[12] = -(xx * e[0] + xy * e[1] + xz * e[2]); o[13] = -(yx * e[0] + yy * e[1] + yz * e[2]); o[14] = -(zx * e[0] + zy * e[1] + zz * e[2]); o[15] = 1;
+}
+function mnoz(o, a, b) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) o[j * 4 + i] = a[i] * b[j * 4] + a[4 + i] * b[j * 4 + 1] + a[8 + i] * b[j * 4 + 2] + a[12 + i] * b[j * 4 + 3]; }
+function swiatlo(o, x, y, z) { const c = Math.cos(kam.yaw), s = Math.sin(kam.yaw), l = Math.hypot(x, y, z); o[0] = (x * c + z * s) / l; o[1] = y / l; o[2] = (-x * s + z * c) / l; }
+
+/* ---------- rysowanie ---------- */
+function rozmiar() {
+  const r = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(1, Math.round(cv.clientWidth * r)), h = Math.max(1, Math.round(cv.clientHeight * r));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+}
+function scena(W, H) {
+  gl.viewport(0, 0, W, H);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const cp = Math.cos(kam.pitch);
+  oko[0] = kam.cel[0] + kam.odl * Math.sin(kam.yaw) * cp; oko[1] = kam.cel[1] + kam.odl * Math.sin(kam.pitch); oko[2] = kam.cel[2] + kam.odl * Math.cos(kam.yaw) * cp;
+  perspektywa(mP, kam.fov, W / Math.max(H, 1), 0.25, 20); patrz(mV, oko, kam.cel); mnoz(mPV, mP, mV);
+  swiatlo(l1, -0.45, 0.75, 0.65); swiatlo(l2, 0.7, 0.2, -0.5);
+  if (bufCialo) {
+    const P = prog.c; gl.useProgram(P.p); gl.enable(gl.CULL_FACE);
+    gl.uniformMatrix4fv(P.u.uM, false, mPV); gl.uniform3fv(P.u.uOko, oko); gl.uniform3fv(P.u.uL1, l1); gl.uniform3fv(P.u.uL2, l2);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufCialo.p); gl.enableVertexAttribArray(P.a.aP); gl.vertexAttribPointer(P.a.aP, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufCialo.n); gl.enableVertexAttribArray(P.a.aN); gl.vertexAttribPointer(P.a.aN, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufCialo.i); gl.drawElements(gl.TRIANGLES, bufCialo.ile, bufCialo.typ, 0);
+    gl.disableVertexAttribArray(P.a.aN);
+  }
+  if (bufSp && sim) {
+    const P = prog.s; gl.useProgram(P.p); gl.disable(gl.CULL_FACE);
+    gl.uniformMatrix4fv(P.u.uM, false, mPV); gl.uniform3fv(P.u.uOko, oko); gl.uniform3fv(P.u.uL1, l1); gl.uniform3fv(P.u.uL2, l2);
+    const k = karta ? Kolor.rgb(karta.kolor) : [235, 235, 235];
+    gl.uniform3f(P.u.uKolor, k[0] / 255, k[1] / 255, k[2] / 255);
+    gl.uniform1f(P.u.uTryb, st.mapa !== 'brak' ? 3 : teksturaInfo.tryb);
+    gl.uniform2f(P.u.uSkala, teksturaInfo.sx, teksturaInfo.sy);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tekstura); gl.uniform1i(P.u.uT, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufSp.p); gl.enableVertexAttribArray(P.a.aP); gl.vertexAttribPointer(P.a.aP, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufSp.n); gl.enableVertexAttribArray(P.a.aN); gl.vertexAttribPointer(P.a.aN, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufSp.uv); gl.enableVertexAttribArray(P.a.aUV); gl.vertexAttribPointer(P.a.aUV, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufSp.k); gl.enableVertexAttribArray(P.a.aK); gl.vertexAttribPointer(P.a.aK, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufSp.i); gl.drawElements(gl.TRIANGLES, bufSp.ile, bufSp.typ, 0);
+    gl.disableVertexAttribArray(P.a.aN); gl.disableVertexAttribArray(P.a.aUV); gl.disableVertexAttribArray(P.a.aK);
+  }
+}
+function rysuj() { if (!gl || gl.isContextLost()) return; rozmiar(); scena(cv.width, cv.height); }
+
+/* ---------- pętla: symulacja, dopóki tkanina się nie ułoży; rysowanie tylko po zmianie ---------- */
+let raf = 0, brudny = true, msRysowania = 0, ostatniaKlatka = 0, msSymulacji = 0;
+function klatka(teraz) {
+  raf = 0;
+  // czas poza symulacją między klatkami (rysowanie, przeglądarka): z odstępu między wywołaniami
+  if (ostatniaKlatka && symuluj) msRysowania = msRysowania * 0.8 + Math.max(0, teraz - ostatniaKlatka - msSymulacji) * 0.2;
+  ostatniaKlatka = symuluj ? teraz : 0;
+  if (symuluj && sim) {
+    // symulacja dostaje co najmniej tyle czasu co rysowanie: przy wolnej grafice tkanina nadal układa się w rozsądnym czasie
+    const t0 = performance.now(), budzet = Math.min(40, Math.max(BUDZET_KLATKI, msRysowania)); let k = 0;
+    do { sim.krok(); k++; } while (!sim.ulozona && performance.now() - t0 < budzet && k < 24);
+    const ms = performance.now() - t0; msSymulacji = ms;
+    czasyKlatki.push(ms / k); if (czasyKlatki.length > 120) czasyKlatki.shift();
+    const koniec = sim.ulozona;
+    przepisz(koniec);
+    if (koniec) { symuluj = false; czasUlozenia = (performance.now() - t0Ulozenia) / 1000; poUlozeniu(); }
+    else if (k && (sim.krokow % 30 < k)) pokazStan();
+    brudny = true;
+  }
+  if (brudny) { rysuj(); brudny = false; }
+  if (symuluj) raf = requestAnimationFrame(klatka);
+}
+function odswiez() { brudny = true; if (!raf) raf = requestAnimationFrame(klatka); }
+
+/* ---------- budowa: manekin, wykrój, symulacja ---------- */
+let numerBudowy = 0;
+async function zbudujCialo() {
+  wym = wymiary();
+  awatar = zrodloAwatara.zbuduj(wym.m);
+  await czekaj();
+  cialo = T.cialo(Object.assign({}, awatar, {reka: zrodloAwatara.reka}));
+  wgrajCialo(); ustawKadr();
+}
+function poziomTeraz() { return st.dokladnosc || (poziomAuto && poziomAuto.poziom) || 'zwykla'; }
+async function uszyj() {
+  const nr = ++numerBudowy;
+  if (sim) { sim.zwolnij(); sim = null; }
+  symuluj = false; gotowyPng = null; czasUlozenia = null; czasyKlatki = [];
+  $('png').disabled = true; $('odNowa').disabled = true;
+  stan('Szyję spódnicę…');
+  await czekaj(); if (nr !== numerBudowy) return;
+  try {
+    wykroj = await wykrojDla(st.forma, wym.m);
+    if (nr !== numerBudowy) return;
+    if (!poziomAuto) {
+      kosztPomiaru = T.zmierzKoszt(wykroj, cialo, par, {czastki: 1000});
+      poziomAuto = T.dobierzPoziom(kosztPomiaru.msNaCzastke, BUDZET_KLATKI * 0.6);
+    }
+    sim = T.uszyj(wykroj, cialo, par, {czastki: T.POZIOMY[poziomTeraz()]});
+  } catch (e) {
+    console.warn(e); sim = null; wgrajSpodnice();
+    pokazBlad('Nie udało się uszyć tej spódnicy. Wybierz inną albo zmień wymiary w Wymiarach.'); return;
+  }
+  wgrajSpodnice(); przepisz(true);
+  t0Ulozenia = performance.now(); symuluj = true; $('odNowa').disabled = false;
+  pokazWykroj(); pokazDokladnosc(); pokazLiczby(); odswiez();
+}
+function poUlozeniu() {
+  pokazStan(); pokazLiczby(); rysuj2D(); planujPng();
+  $('png').disabled = false;
+}
+function pokazBlad(t) { const p = $('naScenie'); p.textContent = t; p.hidden = !t; stan(''); }
+function stan(t) { Arkusz.stan(t); }
+function nazwaFormy() { return FS.wzor(st.forma).nazwa; }
+function pokazStan() {
+  if (!sim) return;
+  const t = nazwaFormy() + ', ' + T.krotkaNazwa(karta).toLowerCase();
+  stan(symuluj ? t + ': układa się…' : sim.ulozonaPo > 0 ? t + ': ułożona po ' + fmt(czasUlozenia || sim.czas, 1) + ' s' : t + ': zatrzymana po ' + fmt(sim.czas, 0) + ' s');
+}
+
+/* ---------- panel ---------- */
+function ustawSeg(id, v) { $(id).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
+function pokazWymiary() {
+  const p = $('wymiaryOpis'), m = wym.m, r1 = (x) => fmt(Math.round(x * 10) / 10, Number.isInteger(Math.round(x * 10) / 10) ? 0 : 1);
+  p.textContent = '';
+  const tx = (wym.zrodlo === 'profil' ? 'Wymiary z profilu „' + String(wym.nazwa || 'bez nazwy').slice(0, 40) + '”: ' : 'Wymiary: przykład EU 38, ') +
+    'talia ' + r1(m.waist) + ', biodra ' + r1(m.seat || m.hips) + ' cm.';
+  p.append(tx + ' ');
+  const a = document.createElement('a'); a.href = 'pomiary.html#wymiary'; a.textContent = wym.zrodlo === 'profil' ? 'Zmień w Wymiarach' : 'Wpisz swoje w Wymiarach';
+  p.append(a);
+}
+function pokazWykroj() {
+  const n = (wykroj.czesci || []).length, nSz = new Set((wykroj.szwy || []).filter((s) => s.nr != null).map((s) => s.nr)).size;
+  const op = Object.keys(opcjeZForm(st.forma)).length;
+  $('wykrojOpis').textContent = nazwaFormy() + ' z Form' + (op ? ' z twoimi opcjami' : '') + ': ' + n + (n === 1 ? ' część' : n < 5 ? ' części' : ' części') +
+    ', ' + nSz + (nSz === 1 ? ' szew' : nSz < 5 ? ' szwy' : ' szwów') + '. ' + (uwagaWykroju ? uwagaWykroju + ' ' : '') + 'Numery w Formach i tutaj oznaczają te same szwy.';
+  rysuj2D();
+}
+function pokazDokladnosc() {
+  ustawSeg('dokladnosc', poziomTeraz());
+  const p = $('dokOpis');
+  p.textContent = (st.dokladnosc ? 'Wybrana ręcznie: ' : 'Dobrana do tego urządzenia: ') + NAZWY_DOKL[poziomTeraz()] +
+    (sim ? ', ' + fmt(sim.n) + ' punktów tkaniny.' : '.') + (st.dokladnosc ? '' : ' Dokładna daje drobniejsze fałdy, ale układa się dłużej.');
+}
+function sr(a) { return a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0; }
+function pokazLiczby() {
+  const tb = $('liczby'); tb.textContent = '';
+  const w = [];
+  if (sim) {
+    w.push(['Punkty tkaniny', fmt(sim.n)], ['Trójkąty', fmt(sim.tri.length / 3)], ['Krok symulacji', czasyKlatki.length ? fmt(sr(czasyKlatki), 1) + ' ms' : 'czeka']);
+    w.push(['Ułożenie', czasUlozenia ? fmt(czasUlozenia, 1) + ' s (' + fmt(sim.czas, 1) + ' s ruchu)' : symuluj ? 'trwa' : 'zatrzymane']);
+    const pm = !symuluj && $('liczby').closest('details').open ? (ostatniePomiary && ostatniePomiary.sim === sim ? ostatniePomiary : Object.assign(sim.pomiary(), {sim})) : null;
+    if (pm) {
+      ostatniePomiary = pm;
+      w.push(['Pod skórą manekina', fmt(pm.przenikanie) + ' z ' + fmt(pm.czastki) + ' punktów'], ['Szwy po ułożeniu', 'do ' + fmt(pm.szwyMaxMm, 1) + ' mm'],
+        ['Największe rozciągnięcie', fmt((pm.rozciagniecieMax - 1) * 100, 1) + ' %']);
+    }
+  }
+  if (awatar && awatar.odchylenia) {
+    const o = awatar.odchylenia, op = (k, n) => { if (o[k] == null) return null; const v = Math.round(o[k] * 10) / 10; return [n + ' manekina', (v > 0 ? '+' : '') + fmt(v === 0 ? 0 : v, 1) + ' cm od wymiaru']; };
+    [op('waist', 'Talia'), op('seat', 'Biodra')].filter(Boolean).forEach((x) => w.push(x));
+  }
+  if (kosztPomiaru) w.push(['Pomiar przy starcie', fmt(kosztPomiaru.msNaCzastke * 1000, 2) + ' µs na punkt']);
+  for (const [a, b] of w) { const tr = tb.insertRow(); tr.insertCell().textContent = a; const td = tr.insertCell(); td.className = 'liczba'; td.textContent = b; }
+}
+let ostatniePomiary = null;
+$('liczby').closest('details').addEventListener('toggle', (e) => { if (e.target.open) pokazLiczby(); });
+
+/* ---------- tkaniny: lista z próbkami jak w Atlasie ---------- */
+function probka(k, el) {
+  el.className = 'probka';
+  el.style.backgroundColor = k.kolor || '#ddd';
+  if (k.tekstura && TEKST[k.tekstura]) {
+    el.style.backgroundImage = 'url(tekstury/' + k.tekstura + '.' + TEKST[k.tekstura] + ')';
+    if (k.tekstura === 'satyna-blask') el.classList.add('ekran'); else if (k.tekstura !== 'tiul' && k.tekstura !== 'koronka') el.classList.add('mnoz');
+  }
+  el.setAttribute('aria-hidden', 'true');
+  return el;
+}
+function slowa(k) { const p = T.parametryZKarty(k, KARTY); return T.SLOWA_DRAPE[Math.round(p.drape)] + ', ' + T.SLOWA_ROZ[p.rozciagliwosc]; }
+function rysujTkaniny() {
+  const dla = KARTY.filter((k) => (k.zast_tagi || []).includes('spodnice')), reszta = KARTY.filter((k) => !(k.zast_tagi || []).includes('spodnice'));
+  const wpisz = (box, lista) => {
+    box.textContent = '';
+    for (const k of lista) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.id = k.id; b.setAttribute('aria-pressed', String(k.id === st.tkanina));
+      const s = document.createElement('i'); probka(k, s);
+      const t = document.createElement('span'), n = document.createElement('b'), o = document.createElement('small');
+      n.textContent = T.krotkaNazwa(k); o.textContent = slowa(k); t.append(n, o);
+      b.append(s, t); b.addEventListener('click', () => wybierzTkanine(k.id)); box.append(b);
+    }
+  };
+  wpisz($('tkSpodnice'), dla); wpisz($('tkReszta'), reszta);
+  $('tkInneIle').textContent = fmt(reszta.length);
+  if (reszta.some((k) => k.id === st.tkanina)) $('tkInne').open = true;
+  // wybrana tkanina widoczna w przewijanej liście (bez przewijania strony)
+  requestAnimationFrame(() => document.querySelectorAll('.tk-lista').forEach((box) => { const b = box.querySelector('[aria-pressed="true"]'); if (b) box.scrollTop = Math.max(0, b.offsetTop - box.clientHeight / 2 + b.offsetHeight / 2); }));
+}
+function pokazTkanine() {
+  const p = $('tkWybrana'); p.textContent = '';
+  const s = document.createElement('i'); probka(karta, s);
+  const t = document.createElement('span'); t.textContent = T.opisKarty(karta, KARTY) + '. ' + String(karta.drape_opis || '').replace(/^\w/, (c) => c.toUpperCase()) + (karta.drape_opis ? '.' : '');
+  p.append(s, t);
+  document.querySelectorAll('.tk-lista button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.tkanina)));
+}
+async function teksturaTkaniny() {
+  if (st.wzor) return;
+  if (karta.tekstura && TEKST[karta.tekstura]) {
+    const nr = karta.id;
+    try {
+      const img = await WR.ladujObraz('tekstury/' + karta.tekstura + '.' + TEKST[karta.tekstura]);
+      if (st.wzor || karta.id !== nr) return;
+      wgrajTeksture(naPotege(img, 512)); teksturaInfo = {sx: 1 / 8, sy: 1 / 8, tryb: karta.tekstura === 'satyna-blask' ? 1 : 0};
+    } catch (e) { wgrajTeksture(null); teksturaInfo = {sx: 1, sy: 1, tryb: 0}; }
+  } else { wgrajTeksture(null); teksturaInfo = {sx: 1, sy: 1, tryb: 0}; }
+  odswiez(); rysuj2D(); planujPng();
+}
+function wybierzTkanine(id) {
+  const k = KARTY.find((x) => x.id === id); if (!k) return;
+  st.tkanina = id; karta = k; par = T.parametryZKarty(k, KARTY); zapisz();
+  pokazTkanine(); teksturaTkaniny(); uszyj();
+}
+
+/* ---------- mapy ---------- */
+const OPIS_MAP = {
+  brak: 'Mapa pokaże, gdzie tkanina się rozciąga, gdzie jest za ciasno i gdzie przylega do ciała.',
+  rozciagniecie: 'O ile tkanina jest dłuższa niż na wykroju, po nitce albo w poprzek.',
+  dopasowanie: 'Tam, gdzie tkanina dotyka ciała: rozciągnięcie w porównaniu z tym, ile ta tkanina daje się rozciągnąć.',
+  nacisk: 'Jak mocno tkanina naciska na ciało.',
+};
+function pokazMape() {
+  ustawSeg('mapa', st.mapa); $('mapaOpis').textContent = OPIS_MAP[st.mapa];
+  const L = $('legenda'); L.textContent = ''; L.hidden = st.mapa === 'brak';
+  if (st.mapa === 'brak') return;
+  const lg = T.LEGENDA[st.mapa], b = document.createElement('b'); b.textContent = lg.tytul; L.append(b);
+  if (lg.skala) {
+    const s = document.createElement('div'); s.className = 'skala';
+    const kol = st.mapa === 'rozciagniecie' ? T.PALETA.rozciagniecie.map((x) => x[1]) : T.PALETA.nacisk.map((x) => x[1]);
+    lg.punkty.forEach((t, i) => { const d = document.createElement('div'), k = document.createElement('i'), n = document.createElement('span'); k.style.background = kol[i]; n.textContent = t; d.append(k, n); s.append(d); });
+    L.append(s);
+  } else {
+    const s = document.createElement('div'); s.className = 'stany';
+    lg.etykiety.forEach((t, i) => { const d = document.createElement('span'), k = document.createElement('i'); k.style.background = T.PALETA.dopasowanie[i]; d.append(k, t); s.append(d); });
+    L.append(s);
+  }
+}
+
+/* ---------- wzór z Wzorów ---------- */
+function przyciskWzoru(kont, opis, podpis, tlo, wybrany, fn) {
+  const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', opis); b.title = opis; b.setAttribute('aria-pressed', String(!!wybrany));
+  const i = document.createElement('i'); if (tlo) { i.style.backgroundImage = tlo.img; i.style.backgroundSize = tlo.size; }
+  b.append(i); if (podpis) b.append(podpis); b.addEventListener('click', fn); kont.append(b); return b;
+}
+function rysujWzory() {
+  const z = WR.zrodla(), w = st.wzor, kl = w && w.wzor ? WR.klucz(w.wzor) : null, box = $('wzoryWybor'), ul = $('wzoryUlub');
+  box.textContent = ''; ul.textContent = '';
+  przyciskWzoru(box, 'Bez wzoru: kolor i faktura tkaniny', 'Bez wzoru', null, !w, () => ustawWzor(null));
+  if (w && w.wzor && ![z.biezacy].concat(z.ulubione).some((u) => WR.klucz(u) === kl)) przyciskWzoru(box, 'Na spódnicy: ' + WR.nazwa(w.wzor), 'Na spódnicy', WR.tlo(w.wzor, 72), true, () => {});
+  przyciskWzoru(box, 'Bieżący wzór we Wzorach: ' + WR.nazwa(z.biezacy), 'Bieżący', WR.tlo(z.biezacy, 72), kl === WR.klucz(z.biezacy), () => ustawWzor({wzor: z.biezacy}));
+  if (z.wlasny) przyciskWzoru(box, 'Własny kafelek: ' + z.wlasny.nazwa, 'Własny', {img: 'url("' + z.wlasny.du + '")', size: '50% 50%'}, !!(w && w.kafel && w.kafel.klucz === z.wlasny.klucz),
+    () => ustawWzor({kafel: {klucz: z.wlasny.klucz, nazwa: z.wlasny.nazwa, mode: z.wlasny.mode, mirror: z.wlasny.mirror, bg: z.wlasny.bg}, cm: z.wlasny.cm}));
+  z.ulubione.forEach((u) => przyciskWzoru(ul, 'Ulubiony: ' + WR.nazwa(u), '', WR.tlo(u, 72), kl === WR.klucz(u), () => ustawWzor({wzor: u})));
+  if (!z.ulubione.length) { const p = document.createElement('p'); p.className = 'male'; p.style.margin = '0'; p.textContent = 'Dotknij serca przy wzorze we Wzorach, a wzór pojawi się tutaj.'; ul.append(p); }
+  ul.style.gridTemplateColumns = z.ulubione.length ? '' : '1fr';
+  $('ile-wzor').textContent = w ? (w.wzor ? WR.nazwa(w.wzor) : 'własny kafelek') : 'bez wzoru';
+  $('wzorUst').hidden = !w;
+  if (w) { const r = $('wzorCm'); r.value = w.cm; $('wzorCmWyj').textContent = fmt(w.cm, w.cm % 1 ? 1 : 0) + ' cm'; r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+}
+function ustawWzor(nowy) {
+  const cm = nowy && nowy.cm ? nowy.cm : st.wzor ? st.wzor.cm : WR.CM;
+  st.wzor = nowy ? poprawWzor(Object.assign({}, nowy, {cm})) : null; zapisz(); rysujWzory();
+  if (st.wzor) teksturaWzoru(); else teksturaTkaniny();
+}
+let rasterWzoru = null;   // płótno raportu do 2D (createPattern)
+async function teksturaWzoru() {
+  const w = st.wzor; if (!w) return;
+  try {
+    let zr = null, aw = 1, ah = 1;
+    if (w.wzor) {
+      const [a, b] = WR.wymiar(w.wzor), c = await WR.kafel(w.wzor, 512);
+      if (!c) throw new Error('płótno');
+      zr = c; aw = a / WR.T; ah = b / WR.T;
+    } else {
+      const z = WR.zrodla().wlasny;
+      if (!z || z.klucz !== w.kafel.klucz) { st.wzor = null; zapisz(); rysujWzory(); teksturaTkaniny(); toast('Nie ma już tego kafelka we Wzorach. Wybierz wzór jeszcze raz.'); return; }
+      const img = await WR.ladujObraz(z.du), u = WR.jednostka(img, {mode: z.mode, mirror: z.mirror, angle: 0}, 512);
+      const c = document.createElement('canvas'); c.width = u.width; c.height = u.height; const x = c.getContext('2d');
+      x.fillStyle = z.bg; x.fillRect(0, 0, c.width, c.height); x.drawImage(u, 0, 0); aw = u.width / u.tw; ah = u.height / u.tw; u.width = u.height = 0; zr = c;
+    }
+    if (st.wzor !== w) return;
+    if (rasterWzoru) rasterWzoru.width = rasterWzoru.height = 0;
+    rasterWzoru = document.createElement('canvas'); rasterWzoru.width = zr.width; rasterWzoru.height = zr.height; rasterWzoru.getContext('2d').drawImage(zr, 0, 0);
+    rasterWzoru.cmW = w.cm * aw; rasterWzoru.cmH = w.cm * ah;
+    wgrajTeksture(naPotege(zr, 1024)); zr.width = zr.height = 0;
+    teksturaInfo = {sx: 1 / (w.cm * aw), sy: 1 / (w.cm * ah), tryb: 2};
+    odswiez(); rysuj2D(); planujPng();
+  } catch (e) { toast('Nie udało się narysować wzoru. Wybierz inny.'); }
+}
+$('wzorCm').addEventListener('input', () => {
+  if (!st.wzor) return;
+  const r = $('wzorCm'), stary = st.wzor.cm; st.wzor.cm = +r.value;
+  $('wzorCmWyj').textContent = fmt(st.wzor.cm, st.wzor.cm % 1 ? 1 : 0) + ' cm';
+  r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+  const k = stary / st.wzor.cm; teksturaInfo.sx *= k; teksturaInfo.sy *= k;
+  if (rasterWzoru) { rasterWzoru.cmW /= k; rasterWzoru.cmH /= k; }
+  odswiez();
+});
+$('wzorCm').addEventListener('change', () => { zapisz(); rysuj2D(); planujPng(); });
+addEventListener('storage', (e) => { if (!e.key || /^(wzory-v2|nzp\.wz)/.test(e.key)) rysujWzory(); });
+
+/* ---------- panel 2D: części wykroju (z mapą albo tkaniną) ---------- */
+function rysuj2D() {
+  const c = $('c2d'); if (!wykroj) return;
+  if (st.mapa === 'brak' && !st.wzor && wykrojOryg) {
+    // bez mapy i wzoru: rysunek z Wykroju 3D (numery szwów jak w Formach)
+    const szer = c.clientWidth || 320, dpr = Math.min(2, window.devicePixelRatio || 1), wys = 240;
+    c.width = Math.round(szer * dpr); c.height = Math.round(wys * dpr); c.style.height = wys + 'px';
+    try { W3D.rysuj2D(wykrojOryg, c, {dpr}); c.setAttribute('aria-label', 'Części wykroju na płasko z numerami szwów'); return; } catch (e) { console.warn(e); }
+  }
+  const czesci = wykroj.czesci || [], ram = czesci.map((cz) => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of cz.kontur) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return {x0, y0, x1, y1, w: x1 - x0, h: y1 - y0};
+  });
+  // rzędy części: liczba rzędów z największą skalą (pasek jest długi i wąski)
+  const odst = 6, szer = c.clientWidth || 320, dpr = Math.min(2, window.devicePixelRatio || 1), WYS = 240, POD = 22;
+  let plan = null;
+  for (let nr = 1; nr <= czesci.length; nr++) {
+    const rz = [[]], cel = ram.reduce((s, r) => s + r.w, 0) / nr; let sz = 0;
+    ram.forEach((r, i) => { if (sz > 0 && sz + r.w / 2 > cel && rz.length < nr) { rz.push([]); sz = 0; } rz[rz.length - 1].push(i); sz += r.w + odst; });
+    const wCm = Math.max(...rz.map((l) => l.reduce((s, i) => s + ram[i].w, 0) + odst * (l.length - 1)));
+    const hR = rz.map((l) => Math.max(...l.map((i) => ram[i].h)));
+    const sk = Math.min((szer - 12) / wCm, (WYS - rz.length * POD - 6) / hR.reduce((s, h) => s + h, 0));
+    if (!plan || sk > plan.sk) plan = {sk, rz, hR, wCm};
+  }
+  const sk = plan.sk, wys = Math.ceil(plan.hR.reduce((s, h) => s + h * sk + POD, 0) + 6);
+  c.width = Math.round(szer * dpr); c.height = Math.round(wys * dpr); c.style.height = wys + 'px';
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, szer, wys);
+  const tusz = Kolor.plotno().linia, pozX = [], pozY = [];
+  { let y = 6; plan.rz.forEach((l, k) => { let xx = (szer - (l.reduce((s, i) => s + ram[i].w, 0) + odst * (l.length - 1)) * sk) / 2; for (const i of l) { pozX[i] = xx; pozY[i] = y + (plan.hR[k] - ram[i].h) * sk; xx += (ram[i].w + odst) * sk; } y += plan.hR[k] * sk + POD; }); }
+  let ox = 0;
+  const mapaKol = st.mapa !== 'brak' && sim && !symuluj ? sim.mapa(st.mapa, new Uint8Array(4 * sim.n)) : null;
+  czesci.forEach((cz, i) => {
+    ox = pozX[i]; const r = ram[i], oy = pozY[i], tx = (px) => ox + (px - r.x0) * sk, ty = (py) => oy + (r.y1 - py) * sk;
+    const obrys = () => { x.beginPath(); cz.kontur.forEach(([px, py], j) => j ? x.lineTo(tx(px), ty(py)) : x.moveTo(tx(px), ty(py))); x.closePath(); };
+    obrys();
+    // wypełnienie: mapa z symulacji (trójkąty części bez lustra), wzór albo kolor tkaniny
+    const inst = sim ? sim.dane.inst.findIndex((I) => I.czesc === cz && !I.lustro) : -1;
+    if (mapaKol && inst >= 0) {
+      x.save(); x.clip();
+      const tri = sim.tri, uv = sim.uv, lustro = false;
+      for (let t = 0; t < tri.length; t += 3) {
+        const a = tri[t], b = tri[t + 1], d = tri[t + 2]; if (sim.czesc[a] !== inst) continue;
+        x.fillStyle = 'rgb(' + [0, 1, 2].map((k) => Math.round((mapaKol[4 * a + k] + mapaKol[4 * b + k] + mapaKol[4 * d + k]) / 3)).join(',') + ')';
+        const ux = (v) => tx((lustro ? -1 : 1) * uv[2 * v]), uy = (v) => ty(uv[2 * v + 1]);
+        x.beginPath(); x.moveTo(ux(a), uy(a)); x.lineTo(ux(b), uy(b)); x.lineTo(ux(d), uy(d)); x.closePath(); x.fill(); x.strokeStyle = x.fillStyle; x.lineWidth = 0.6; x.stroke();
+      }
+      x.restore();
+    } else if (st.wzor && rasterWzoru && rasterWzoru.width) {
+      // ten sam układ co na 3D: piksel raportu (a, b) → (U, V) cm po nitce → punkt części → płótno
+      const pat = x.createPattern(rasterWzoru, 'repeat'), I = sim && inst >= 0 ? sim.dane.ramy[inst] : {rx: 1, ry: 0, ux: 0, uy: 1};
+      if (pat && pat.setTransform && window.DOMMatrix) {
+        const sU = rasterWzoru.cmW / rasterWzoru.width, sV = rasterWzoru.cmH / rasterWzoru.height;
+        pat.setTransform(new DOMMatrix([sk * sU * I.rx, -sk * sU * I.ry, -sk * sV * I.ux, sk * sV * I.uy, tx(0), ty(0)]));
+      }
+      x.fillStyle = pat || '#eee'; x.fill();
+    } else { x.fillStyle = karta ? karta.kolor : '#eee'; x.fill(); }
+    obrys(); x.lineWidth = 1.5; x.strokeStyle = tusz; x.stroke();
+    // nitka prosta
+    if (Array.isArray(cz.nitka) && cz.nitka.length === 2) {
+      const [[a, b], [c2, d]] = cz.nitka; x.beginPath(); x.moveTo(tx(a), ty(b)); x.lineTo(tx(c2), ty(d)); x.strokeStyle = '#141414'; x.lineWidth = 1; x.stroke();
+      const ang = Math.atan2(ty(d) - ty(b), tx(c2) - tx(a));
+      for (const [px, py, k] of [[tx(c2), ty(d), 0], [tx(a), ty(b), Math.PI]]) { x.beginPath(); x.moveTo(px, py); x.lineTo(px - 6 * Math.cos(ang + k - 0.45), py - 6 * Math.sin(ang + k - 0.45)); x.moveTo(px, py); x.lineTo(px - 6 * Math.cos(ang + k + 0.45), py - 6 * Math.sin(ang + k + 0.45)); x.stroke(); }
+    }
+    x.fillStyle = '#141414'; x.font = '600 14px "Sofia Sans", system-ui, sans-serif'; x.textAlign = 'center';
+    x.fillText(String(cz.nazwa || cz.id).slice(0, 28) + (cz.lustro ? ', 2 razy' : ''), ox + r.w * sk / 2, oy + r.h * sk + 16, Math.max(60, r.w * sk + odst * sk));
+  });
+  c.setAttribute('aria-label', 'Części wykroju na płasko: ' + czesci.map((cz) => (cz.nazwa || cz.id) + (cz.lustro ? ' (2 razy)' : '')).join(', '));
+}
+
+/* ---------- PNG: ujęcie widoku robione zawczasu, po ułożeniu i po zmianie widoku ---------- */
+let gotowyPng = null, pngTimer = 0, pngNr = 0;
+function kluczPng() { return JSON.stringify([numerBudowy, st.mapa, st.wzor, Math.round(kam.yaw * 100), Math.round(kam.pitch * 100), Math.round(kam.odl * 100), karta && karta.id]); }
+function planujPng() {
+  gotowyPng = null; clearTimeout(pngTimer);
+  if (!sim || symuluj) return;
+  pngTimer = setTimeout(() => { zrobPng().then((g) => { if (g && g.klucz === kluczPng()) gotowyPng = g; }).catch(() => {}); }, 500);
+}
+let fontyPng = null;
+function zaladujFonty() {
+  if (!fontyPng) fontyPng = (window.FontFace && document.fonts) ? Promise.all([['Sofia Sans', 'sofia-sans'], ['Sofia Sans Condensed', 'sofia-sans-condensed']]
+    .map(([r, p]) => { const f = new FontFace(r, 'url(fonty/' + p + '.woff2)', {weight: '100 900'}); document.fonts.add(f); return f.load().catch(() => {}); })) : Promise.resolve();
+  return fontyPng;
+}
+async function zrobPng() {
+  if (!gl || !sim) return null;
+  const nr = ++pngNr, klucz = kluczPng();
+  await zaladujFonty();
+  const W = 1080, H = 1350, ss = 2, maks = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  const k = Math.min(ss, maks / H), RW = Math.floor(W * k), RH = Math.floor(H * k);
+  const pasek = st.mapa !== 'brak' ? 150 : 0, Hs = H - pasek;
+  // ujęcie do bufora poza ekranem (WebGL 1: bez wygładzania, więc 2 × większe i zmniejszone na płótnie 2D)
+  const fb = gl.createFramebuffer(), tx = gl.createTexture(), rb = gl.createRenderbuffer();
+  const RHs = Math.floor(Hs * k);
+  gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, RW, RHs, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, RW, RHs);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+  let pix = null;
+  try {
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Bufor ujęcia się nie zmieścił.');
+    const odl = kam.odl; kam.odl = odl * Math.max(1, (cv.clientWidth / Math.max(1, cv.clientHeight)) / (W / Hs));
+    scena(RW, RHs); kam.odl = odl;
+    pix = new Uint8Array(RW * RHs * 4); gl.readPixels(0, 0, RW, RHs, gl.RGBA, gl.UNSIGNED_BYTE, pix);
+  } finally {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteTexture(tx); gl.deleteRenderbuffer(rb);
+    gl.bindTexture(gl.TEXTURE_2D, tekstura); brudny = true; odswiez();
+  }
+  if (nr !== pngNr) return null;
+  // odwrócenie wierszy (readPixels od dołu) i zmniejszenie
+  const duze = document.createElement('canvas'); duze.width = RW; duze.height = RHs;
+  const dx = duze.getContext('2d'), id = dx.createImageData(RW, RHs), rz = RW * 4;
+  for (let y = 0; y < RHs; y++) id.data.set(pix.subarray((RHs - 1 - y) * rz, (RHs - y) * rz), y * rz);
+  dx.putImageData(id, 0, 0); pix = null;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(duze, 0, 0, W, Hs); duze.width = duze.height = 0;
+  if (pasek) legendaNaPlotnie(x, 0, Hs, W, pasek);
+  const surowy = await new Promise((r) => c.toBlob(r, 'image/png')); c.width = c.height = 0;
+  if (!surowy) throw new Error('Nie udało się zrobić PNG.');
+  const blob = await PngDpi.pngZDpi(surowy, 144);
+  const nazwa = 'przymierzalnia-' + st.forma + '-' + karta.id + (st.mapa !== 'brak' ? '-' + st.mapa : '') + '.png';
+  const opis = nazwaFormy() + ', ' + T.krotkaNazwa(karta) + (st.mapa !== 'brak' ? ', ' + T.LEGENDA[st.mapa].tytul.toLowerCase() : '') + (st.wzor ? ', ' + (st.wzor.wzor ? WR.nazwa(st.wzor.wzor) : 'własny kafelek') : '');
+  return {blob, nazwa, meta: {wznow: adresWznow(), opis, tagi: ['przymierzalnia']}, klucz};
+}
+function legendaNaPlotnie(x, X, Y, W, H) {
+  const SS = '"Sofia Sans", system-ui, sans-serif', lg = T.LEGENDA[st.mapa], pad = 48;
+  x.fillStyle = '#fff'; x.fillRect(X, Y, W, H); x.fillStyle = Kolor.plotno().jasny; x.fillRect(X, Y, W, 2);
+  x.fillStyle = '#141414'; x.font = '700 30px ' + SS; x.textBaseline = 'top'; x.fillText(lg.tytul + ', ' + nazwaFormy().toLowerCase() + ', ' + T.krotkaNazwa(karta).toLowerCase(), pad, Y + 22);
+  x.font = '400 24px ' + SS;
+  if (lg.skala) {
+    const kol = st.mapa === 'rozciagniecie' ? T.PALETA.rozciagniecie.map((v) => v[1]) : T.PALETA.nacisk.map((v) => v[1]), w = (W - 2 * pad) / kol.length;
+    kol.forEach((k, i) => { x.fillStyle = k; x.fillRect(pad + i * w, Y + 70, w, 18); x.fillStyle = '#141414'; x.fillText(lg.punkty[i], pad + i * w, Y + 98); });
+  } else {
+    let xx = pad;
+    lg.etykiety.forEach((t, i) => { x.fillStyle = T.PALETA.dopasowanie[i]; x.fillRect(xx, Y + 76, 26, 26); x.fillStyle = '#141414'; x.fillText(t, xx + 36, Y + 78); xx += 36 + x.measureText(t).width + 40; });
+  }
+}
+
+/* ---------- sterowanie ---------- */
+$('forma').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || b.dataset.v === st.forma) return;
+  st.forma = b.dataset.v; ustawSeg('forma', st.forma); zapisz();
+  przebudujZWymiarami();
+});
+$('mapa').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  st.mapa = b.dataset.v; zapisz(); pokazMape(); przepisz(true); odswiez(); rysuj2D(); planujPng();
+});
+$('dokladnosc').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  st.dokladnosc = b.dataset.v; zapisz(); uszyj();
+});
+$('widok').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  st.widok = b.dataset.v; ustawSeg('widok', st.widok); kam.yaw = KAT[st.widok]; kam.pitch = 0.08; kam.odl = kam.odl0 || kam.odl; zapisz(); odswiez(); planujPng();
+});
+$('odNowa').addEventListener('click', () => uszyj());
+// obrót palcem, przybliżanie dwoma palcami albo kółkiem
+const wsk = new Map(); let rozstaw = 0;
+const dystans = () => { const [a, b] = [...wsk.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); wsk.set(e.pointerId, [e.clientX, e.clientY]); if (wsk.size === 2) rozstaw = dystans(); });
+cv.addEventListener('pointermove', (e) => {
+  const w = wsk.get(e.pointerId); if (!w) return;
+  if (wsk.size === 1) { kam.yaw -= (e.clientX - w[0]) * 0.008; kam.pitch = Math.max(-0.35, Math.min(0.9, kam.pitch + (e.clientY - w[1]) * 0.006)); }
+  w[0] = e.clientX; w[1] = e.clientY;
+  if (wsk.size === 2) { const d = dystans(); if (rozstaw > 0) kam.odl = Math.max(0.8, Math.min(8, kam.odl * rozstaw / d)); rozstaw = d; }
+  odswiez();
+});
+const koniecWsk = (e) => {
+  wsk.delete(e.pointerId); rozstaw = 0;
+  if (!wsk.size) { const najbl = WIDOKI.reduce((a, v) => Math.abs(Math.atan2(Math.sin(kam.yaw - KAT[v]), Math.cos(kam.yaw - KAT[v]))) < Math.abs(Math.atan2(Math.sin(kam.yaw - KAT[a]), Math.cos(kam.yaw - KAT[a]))) ? v : a, 'przod');
+    ustawSeg('widok', Math.abs(Math.atan2(Math.sin(kam.yaw - KAT[najbl]), Math.cos(kam.yaw - KAT[najbl]))) < 0.05 ? najbl : ''); planujPng(); }
+};
+cv.addEventListener('pointerup', koniecWsk); cv.addEventListener('pointercancel', koniecWsk);
+cv.addEventListener('wheel', (e) => { e.preventDefault(); kam.odl = Math.max(0.8, Math.min(8, kam.odl * Math.exp(e.deltaY * 0.001))); odswiez(); planujPng(); }, {passive: false});
+['gesturestart', 'gesturechange'].forEach((t) => cv.addEventListener(t, (e) => e.preventDefault()));
+addEventListener('resize', () => { const o = kam.odl / (kam.odl0 || kam.odl); ustawKadr(); kam.odl = kam.odl0 * o; odswiez(); rysuj2D(); });
+cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); symuluj = false; stan('Grafika 3D się zatrzymała, wznawiam…'); });
+cv.addEventListener('webglcontextrestored', () => { initGL(); bufCialo = null; bufSp = null; wgrajCialo(); wgrajSpodnice(); if (st.wzor) teksturaWzoru(); else teksturaTkaniny(); przepisz(true); if (sim && !sim.ulozona) symuluj = true; odswiez(); });
+
+// wysyłka: plik gotowy zawczasu (jedno dotknięcie), inaczej dwa kroki
+Aplikacje.przyciskWysylki($('png'), zrobPng, {
+  zawczasu: () => (gotowyPng && gotowyPng.klucz === kluczPng() ? gotowyPng : null),
+  klucz: kluczPng, wyslij: 'Wyślij gotowy PNG',
+  wynik: (w) => toast(Aplikacje.komunikat(w, 'PNG')),
+  blad: () => toast('Nie udało się zrobić PNG. Zmniejsz dokładność i spróbuj jeszcze raz.'),
+});
+
+// zmiana wymiarów w Wymiarach (ta karta albo inna): manekin i spódnica od nowa
+async function przebudujZWymiarami() {
+  stan('Dopasowuję manekina…'); await czekaj();
+  await zbudujCialo(); pokazWymiary(); await uszyj();
+}
+if (window.PomiaryStore && PomiaryStore.subscribe) PomiaryStore.subscribe(() => { if (cialo) przebudujZWymiarami(); });
+// zwolnienie pamięci przy wyjściu (bez pamięci stron); z pamięci stron wraca jak było
+addEventListener('pagehide', (e) => {
+  if (e.persisted) { symuluj = false; return; }
+  if (sim) sim.zwolnij(); sim = null; cialo = null;
+  const ext = gl && gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
+});
+addEventListener('pageshow', (e) => { if (e.persisted && sim && !sim.ulozona) { symuluj = true; odswiez(); } });
+
+/* ---------- start ---------- */
+(async function start() {
+  ustawSeg('forma', st.forma); ustawSeg('widok', st.widok); pokazMape(); rysujWzory();
+  if (!initGL()) { pokazBlad('Ta przeglądarka nie ma grafiki 3D (WebGL). Włącz WebGL w ustawieniach Safari albo zaktualizuj system.'); return; }
+  try {
+    const r = await fetch('tkaniny.json'); KARTY = (await r.json()).tkaniny || [];
+  } catch (e) { pokazBlad('Nie wczytano atlasu tkanin. Połącz się z internetem i odśwież stronę.'); return; }
+  karta = KARTY.find((k) => k.id === st.tkanina) || KARTY.find((k) => k.id === 'popelina') || KARTY[0];
+  st.tkanina = karta.id; par = T.parametryZKarty(karta, KARTY);
+  rysujTkaniny(); pokazTkanine();
+  try { zrodloAwatara = await window.Awatar.wczytaj(); }
+  catch (e) { pokazBlad('Nie wczytano manekina. Połącz się z internetem i odśwież stronę.'); return; }
+  stan('Dopasowuję manekina…'); await czekaj();
+  await zbudujCialo(); pokazWymiary();
+  if (st.wzor) teksturaWzoru(); else teksturaTkaniny();
+  await uszyj();
+})().catch((e) => { console.warn(e); pokazBlad('Coś poszło nie tak przy wczytywaniu. Odśwież stronę.'); });
+
+// dla testów (Playwright): stan i pomiary bez rysowania
+window.Przymierzalnia = {
+  get sim() { return sim; }, get awatar() { return awatar; }, get cialo() { return cialo; }, get wykroj() { return wykroj; }, get gl() { return gl; },
+  get symuluj() { return symuluj; }, get czasUlozenia() { return czasUlozenia; }, get gotowyPng() { return gotowyPng; }, get poziomAuto() { return poziomAuto; },
+  get kosztPomiaru() { return kosztPomiaru; }, get czasyKlatki() { return czasyKlatki.slice(); }, zasoby: GL_ZASOBY, st, kam,
+  uszyj, zrobPng, rysuj: () => { rysuj(); },
+  ustawTkanine: (id) => wybierzTkanine(id),
+};
+</script>
+<script src="arkusz.js"></script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+<script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
+</body>
+</html>
