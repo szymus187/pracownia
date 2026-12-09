@@ -1,5 +1,5 @@
 // Pracownia — cache offline. Zmień WERSJA po każdej aktualizacji strony.
-const WERSJA = 'pracownia-v51';
+const WERSJA = 'pracownia-v52';
 const OBRAZY = 'pracownia-inspiracje-obrazy'; // bez wersji: przeżywa podbicie WERSJA
 const OBRAZY_LIMIT = 450;
 const PAKIET = 'pracownia-pakiet'; // pliki z pakiet/ (ok. 240 MB): bez wersji, tylko to, co pobrano, jedna kopia na ścieżkę
