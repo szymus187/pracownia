@@ -1,5 +1,37 @@
 [
   {
+    "wersja": 50,
+    "data": "2026-12-09",
+    "tytul": "Poziomy w Grach to etapy szycia",
+    "opis": "Poziomy za punkty nazywają się teraz jak etapy powstawania ubrania: Szkic, Wykrój, Fastryga, Toile, Przymiarka, Kolekcja i Pokaz. Punkty i progi zostały te same.",
+    "link": "gry.html",
+    "linki": [{"tekst": "Gry", "href": "gry.html"}]
+  },
+  {
+    "wersja": 50,
+    "data": "2026-12-09",
+    "tytul": "Prawdziwe kreski pędzli w Pakiecie",
+    "opis": "Przy pędzlach w Pakiecie widać teraz ich kreski zamiast napisu. Przy zestawie Ściegi Pracowni to trzy pierwsze ściegi z zestawu, przy pojedynczym pędzlu jego własna kreska.",
+    "link": "pakiet.html",
+    "linki": [{"tekst": "Pakiet na iPada", "href": "pakiet.html"}]
+  },
+  {
+    "wersja": 50,
+    "data": "2026-12-09",
+    "tytul": "Kalendarz: jedno zdanie zamiast trzech liczb",
+    "opis": "Nad listą terminów stoi jedno zdanie, na przykład „Dziś 1 termin, do niedzieli 3 terminy”. Terminy po czasie są w nim wyróżnione. Rodzaj terminu pokazuje kwadracik przy wierszu: różowy przy oddaniach i przeglądach, czarny przy zajęciach, z konturem przy zakupach.",
+    "link": "kalendarz.html",
+    "linki": [{"tekst": "Kalendarz", "href": "kalendarz.html"}]
+  },
+  {
+    "wersja": 50,
+    "data": "2026-12-09",
+    "tytul": "Spokojniejsze notki i prostsze teksty",
+    "opis": "Notki pod paskiem i uwagi mają samo różowe tło, bez paska z boku. Opisy tkanin, komunikaty w Formach i przypomnienie o kopii zapasowej są krótsze i prostsze.",
+    "link": "tkaniny.html",
+    "linki": [{"tekst": "Tkaniny", "href": "tkaniny.html"}, {"tekst": "Formy", "href": "formy.html"}]
+  },
+  {
     "wersja": 49,
     "data": "2026-12-09",
     "tytul": "Projektor: wykrój na macie w skali 1:1",
