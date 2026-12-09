@@ -94,6 +94,7 @@ const PLIKI = [
   // dane
   "inspiracje.json",
   "nowosci.json",
+  "slownik.json",
   "szwy.json",
   "tkaniny.json",
   // ikony

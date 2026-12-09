@@ -10,7 +10,7 @@
 
 Pola:
   szwy.json    szwy[].tkaniny_id  lista id z tkaniny.json, w kolejności z tekstu „tkaniny” (zawsze jest, może być pusta)
-  szwy.json    szwy[].slownik     polskie hasło ze słownika (pierwszy element wiersza S w slownik.html), gdy jest
+  szwy.json    szwy[].slownik     polskie hasło ze słownika (pole pl hasła w slownik.json), gdy jest
   tkaniny.json tkaniny[].slownik  jw.
 Odwrotne kierunki (szwy przy tkaninie, karta przy haśle słownika) liczą strony same z tych pól.
 
@@ -72,14 +72,9 @@ def warianty(s, jezyk, i_dzieli=False):
 
 
 def czytaj_slownik():
-    """Tablica S ze slownik.html: wiersze ['pl','en','fr','kategoria'] (ten sam wycinek co gry.html)."""
-    src = open(os.path.join(KORZEN, 'slownik.html'), encoding='utf-8').read()
-    a = src.index('const S = ['); b = src.index('\n];', a)
-    wiersze = []
-    for linia in src[a:b].splitlines():
-        if linia.startswith('['):
-            wiersze.append([w.replace("\\'", "'") for w in re.findall(r"'((?:[^'\\]|\\.)*)'", linia)])
-    return wiersze
+    """Hasła ze slownik.json jako wiersze [pl, en, fr, kategoria], w kolejności z pliku (tę samą czyta slownik.html)."""
+    d = json.load(open(os.path.join(KORZEN, 'slownik.json'), encoding='utf-8'))
+    return [[h.get(k) for k in ('pl', 'en', 'fr', 'kategoria')] for h in d['hasla']]
 
 
 def cele(lista, rodzaj):
@@ -195,10 +190,14 @@ def main():
     T, SZ, S = DT['tkaniny'], DS['szwy'], czytaj_slownik()
     CT, CS = cele(T, 'tkaniny'), cele(SZ, 'szwy')
 
+    niepelne = [i for i, s in enumerate(S) if not all(isinstance(x, str) and x for x in s)]
+    if niepelne:
+        w.blad('slownik.json: hasło bez pl, en, fr albo kategorii (numer na liście): ' + ', '.join(map(str, niepelne)))
+        return w.zakoncz('slownik.json niepełny')
     hasla_s = [s[0] for s in S]
     podwojne = sorted({h for h in hasla_s if hasla_s.count(h) > 1})
     if podwojne:
-        w.blad('slownik.html: hasło powtarza się, link #haslo= nie wie, które pokazać: ' + ', '.join(podwojne))
+        w.blad('slownik.json: hasło powtarza się, link #haslo= nie wie, które pokazać: ' + ', '.join(podwojne))
 
     przypisane, luki_s = hasla(S, CT, CS)
     wyliczone_szwy = {s['id']: tkaniny_szwu(s, CT) for s in SZ}
@@ -223,9 +222,9 @@ def main():
     for rodzaj, lista in (('tkaniny', T), ('szwy', SZ)):
         for x in lista:
             if 'slownik' in x and x['slownik'] not in hasla_s:
-                w.blad(f'{rodzaj}.json [{x["id"]}]: hasła „{x["slownik"]}” nie ma w slownik.html'); zle += 1
+                w.blad(f'{rodzaj}.json [{x["id"]}]: hasła „{x["slownik"]}” nie ma w slownik.json'); zle += 1
     if not zle:
-        w.ok('każde tkaniny_id jest w tkaniny.json, każde hasło jest w slownik.html')
+        w.ok('każde tkaniny_id jest w tkaniny.json, każde hasło jest w slownik.json')
 
     w.naglowek('Zgodność z dopasowaniem po nazwach')
     rozne = 0

@@ -94,21 +94,11 @@ async function zeSzwow() {
     'szwy.html#' + encodeURIComponent(s.id), [s.en, s.fr, s.kiedy, s.tkaniny]));
 }
 
-// Słownik mody trzyma hasła w kodzie strony (tablica S: [polski, english, français, kategoria]). CSP startu nie
-// pozwala go wykonać, więc wiersze są czytane wzorcem; zmiana zapisu tablicy wymaga zmiany tutaj (ARCHITEKTURA.md 8).
-export function hasla(kod) {
-  const a = kod.indexOf('const S = ['), b = a < 0 ? -1 : kod.indexOf('\n];', a);
-  if (b < 0) return [];
-  const str = "'((?:[^'\\\\\\n]|\\\\.)*)'";
-  const wiersz = new RegExp('^\\[' + [str, str, str, str].join(',') + '\\],?\\s*$', 'gm');
-  const bez = (t) => t.replace(/\\(.)/g, '$1');
-  return [...kod.slice(a, b).matchAll(wiersz)].map((m) => [bez(m[1]), bez(m[2]), bez(m[3]), bez(m[4])]);
-}
+// Słownik mody: slownik.json, ta sama lista haseł co w slownik.html ({hasla: [{pl, en, fr, kategoria}]})
 async function zeSlownika() {
-  const r = await fetch(url('slownik.html'));
-  if (!r.ok) throw new Error('slownik.html: HTTP ' + r.status);
-  return hasla(await r.text()).map((s) => pozycja(s[0], [s[1], s[2]].filter(Boolean).join(', ') + '. ' + s[3],
-    'slownik.html#haslo=' + encodeURIComponent(s[0]), [s[1], s[2]]));
+  const d = await json('slownik.json');
+  return ((d && d.hasla) || []).filter((s) => s && s.pl).map((s) => pozycja(s.pl, [s.en, s.fr].filter(Boolean).join(', ') + '. ' + s.kategoria,
+    'slownik.html#haslo=' + encodeURIComponent(s.pl), [s.en, s.fr]));
 }
 
 async function zInspiracji() {
