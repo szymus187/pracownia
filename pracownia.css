@@ -440,6 +440,58 @@ details.szczegoly>p{margin:0 0 var(--o-2);max-width:62ch}
 .trud>i{width:10px;height:10px;border:1.5px solid var(--atrament-2)}
 .trud>i.on{background:var(--atrament-2)}
 
+/* ---------- 8g. Plik z Pakietu (Pakiet.wiersz, Pakiet.wstaw; pakiet.js) ---------- */
+/* Wiersz article.poz: miniatura prawdziwego pliku (.min, do tego czasu format), nazwa i znaczek (.tytul), opis z formatem
+   i rozmiarem (.opis .dane), jeden przycisk (.akcja). Ramkę listy (linia nad, ostatnia linia pod) daje strona. */
+.poz{display:grid;grid-template-columns:48px minmax(0,1fr) 184px;column-gap:var(--o-3);align-items:center;min-height:64px;padding:7px 0;border-bottom:1px solid var(--nitka)}
+.poz .min{width:48px;height:48px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--nitka-mocna);font:700 var(--t-xs)/1 var(--waski);color:var(--atrament-2)}
+.poz .min.probki{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;place-items:stretch;background:#fff}
+.poz .min.obraz{background:#fff}
+.poz .min img{width:100%;height:100%;object-fit:cover;display:block}
+.poz .info{min-width:0}
+.poz .tytul{display:flex;align-items:center;gap:var(--o-2);margin:0;padding:0;border:0;font:700 var(--t-m)/1.25 var(--bezszeryf);color:inherit}
+.poz .tytul .nazwa{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poz .tytul .znaczek{flex:none;min-height:22px}
+.poz .opis{margin:2px 0 0;font-size:var(--t-xs);line-height:1.35;color:var(--atrament-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.poz .opis .dane{color:var(--atrament);font-variant-numeric:tabular-nums}
+.poz .opis.gotowe{color:var(--fuksja);font-weight:700}
+.poz .opis.blad{color:var(--blad)}
+.poz .akcja .btn{width:100%}
+.poz .akcja .btn[data-stan="laduje"]{font-variant-numeric:tabular-nums}
+@media (max-width:899px){.poz{grid-template-columns:48px minmax(0,1fr) 180px}}
+@media (max-width:519px){.poz{grid-template-columns:48px minmax(0,1fr)}.poz .akcja{grid-column:1 / -1;margin-top:var(--o-2)}}
+/* kafle w wąskim panelu (Pakiet.wstaw z uklad:'kafle', pozy w Sylwetce): miniatura z nazwą i stanem to jeden przycisk */
+.kafle-pakietu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--nitka);border-left:1px solid var(--nitka)}
+.plik-kafel{display:grid;grid-template-rows:auto auto 1fr;align-content:start;gap:4px;min-width:0;min-height:44px;margin:0;padding:8px;border:0;border-radius:0;
+  border-right:1px solid var(--nitka);border-bottom:1px solid var(--nitka);background:transparent;color:var(--atrament);font:inherit;text-align:left;cursor:pointer;
+  touch-action:manipulation}
+.plik-kafel:active{background:var(--tiul)}
+.plik-kafel[aria-busy="true"]{cursor:progress}
+.plik-kafel .min{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border:1px solid var(--nitka-mocna);
+  font:700 var(--t-xs)/1 var(--waski);color:var(--atrament-2)}
+.plik-kafel .min.obraz{background:#fff}
+.plik-kafel .min img{width:100%;height:100%;object-fit:cover;display:block}
+.plik-kafel .nazwa{font:600 var(--t-xs)/1.25 var(--bezszeryf);overflow-wrap:anywhere}
+.plik-kafel .stan{font-size:var(--t-xs);line-height:1.25;color:var(--atrament-2);font-variant-numeric:tabular-nums}
+.plik-kafel .stan.gotowe{color:var(--fuksja);font-weight:700}
+.plik-kafel .stan.blad{color:var(--blad)}
+
+/* ---------- 8h. Lista tablic Moodboardu w menu („Dodaj do tablicy”, tablica-dodaj.js) ---------- */
+/* <details class="menu bez-wyboru"><summary class="btn alt">Dodaj do tablicy</summary>
+     <div class="menu-lista tablice-lista">…</div></details>
+   Pozycja: miniatura tablicy (.min; bez miniatury pusty prostokąt w proporcji formatu, „Nowa tablica” przerywaną linią)
+   i .opis-tablicy (nazwa, format i liczba elementów). Gdzie lista leży (pod przyciskiem, nad podglądem), ustawia strona.
+   .bez-wyboru: przy jednej tablicy albo żadnej przycisk dodaje od razu, więc menu jest bez strzałki. */
+details.menu.bez-wyboru>summary::after{display:none}
+.tablice-lista>button{gap:var(--o-3);min-height:64px;padding:var(--o-2) var(--o-4);white-space:normal}
+.tablice-lista .min{flex:0 0 64px;height:48px;display:grid;place-items:center}
+.tablice-lista .min img{display:block;max-width:64px;max-height:48px;background:#fff;border:1px solid var(--nitka)}
+.tablice-lista .min i{display:block;height:100%;max-width:100%;background:#fff;border:1px solid var(--nitka)}
+.tablice-lista .min.nowa{border:var(--linia) dashed var(--roz-linia)}
+.tablice-lista .opis-tablicy{display:grid;gap:2px;min-width:0}
+.tablice-lista b{font:600 var(--t-m)/1.2 var(--bezszeryf);overflow-wrap:anywhere}
+.tablice-lista small{font:400 var(--t-xs)/1.3 var(--bezszeryf);color:var(--atrament-2)}
+
 /* ---------- 9. Miarka (postęp) ---------- */
 /* Linia u góry, kreska co działkę, dłuższa co piątą. Przebyta część to różowy pasek 9 px. */
 .tasma{--wartosc:0;--dzialki:30;position:relative;display:block;height:34px;border:0;border-top:var(--linia) solid var(--atrament);border-radius:0;
@@ -510,4 +562,5 @@ td.liczba,th.liczba{text-align:right}
   .kafel:hover{background:var(--tiul)}
   .menu-lista>button:hover,.menu-lista>a:hover{background:var(--tiul)}
   .menu-lista>button:disabled:hover{background:transparent}
+  .plik-kafel:hover{background:var(--tiul)}
 }

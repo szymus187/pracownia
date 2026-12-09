@@ -179,6 +179,17 @@ Eksport mieszka w pasku, nie na dnie kolumny. W pasku jest dokładnie jeden przy
 
 Przycisk leżący **na** białym podglądzie (np. „Pełny podgląd”) ma klasę `.na-podgladzie`: biel, czarny tekst i ramka w obu trybach.
 
+### Lista tablic w menu („Dodaj do tablicy”)
+```html
+<details class="menu bez-wyboru"><summary class="btn alt">Dodaj do tablicy</summary>
+  <div class="menu-lista tablice-lista" role="group" aria-label="Tablice w Moodboardzie"></div></details>
+<p class="male" hidden></p>   <!-- „Jest na tablicy „…”.” z linkiem „Otwórz tablicę” -->
+```
+To samo `details.menu`, a pozycja ma 64 px: miniatura tablicy 64 × 48 (bez miniatury biały prostokąt w proporcji formatu, „Nowa tablica” w przerywanej różowej ramce), nazwa i szary opis („A3 poziomo, 3 elementy”). Tablica, na której element już jest, jest wyłączona („Ten obraz już tu jest”). Przy jednej tablicy albo żadnej przycisk dodaje od razu, więc menu ma klasę `.bez-wyboru` (bez strzałki). Listę rysuje i przełącza `TablicaDodaj` (`ARCHITEKTURA.md` 4.20), wygląd jest w `pracownia.css` (8h); strona ustawia tylko miejsce listy (pod przyciskiem albo nad podglądem).
+
+### Plik z Pakietu
+Wiersz `article.poz`: miniatura prawdziwego pliku 48 px (próbki palety, obraz, w narzędziach też pierwsza strona PDF i mozaika ZIP; do tego czasu format pliku: „PSD”, „PDF” albo „Pędzel”, bez wersalików z CSS), nazwa ze znaczkiem „nowe”, pod nią format, rozmiar i „wysłano 9.12”, po prawej `.btn.alt.mala` „Wyślij do Procreate” / „Wyślij do Plików” (po wysyłce `.btn.cichy` „Wyślij jeszcze raz”). W wąskim panelu kafle `.kafle-pakietu`: miniatura z nazwą i stanem to jeden przycisk `.plik-kafel`. Niegotowy plik: „Przygotowuję N%”, potem „Gotowe. Dotknij jeszcze raz…”. Wstawia `Pakiet.wstaw` (`ARCHITEKTURA.md` 4.8), wygląd jest w `pracownia.css` (8g); strona daje tylko linię nad listą i koniec listy. Klasy `.poz`, `.plik-kafel` i `.kafle-pakietu` są zajęte przez ten komponent.
+
 ### Potwierdzenie i pytanie w miejscu
 ```js
 if (!await Arkusz.potwierdz(btn, {pytanie: 'Usunąć kolekcję „Kreda i jedwab”?', tak: 'Usuń kolekcję'})) return;

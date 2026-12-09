@@ -138,20 +138,11 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
 .app .grupa{margin-top:var(--o-4)}
 .app .grupa>.etykieta{margin-top:0}
 
-/* wzór dalej: Moodboard i Rysunek techniczny; lista tablic jak w Inspiracjach (wyrównana do lewej krawędzi przycisku) */
+/* wzór dalej: Moodboard i Rysunek techniczny; lista tablic (pracownia.css, 8h) wyrównana do lewej krawędzi przycisku */
 .dalej .przyciski{margin:var(--o-3) 0 0;gap:var(--o-2)}
 .dalej p.male{margin:var(--o-2) 0 0}
 .dalej p.male a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
-#naTabliceMenu.bez-wyboru>summary::after{display:none}
 #naTabliceMenu .menu-lista{left:0;right:auto;width:340px;max-width:calc(100vw - 32px)}
-.tablice-lista>button{gap:var(--o-3);min-height:64px;padding:var(--o-2) var(--o-4);white-space:normal}
-.tablice-lista .min{flex:0 0 64px;height:48px;display:grid;place-items:center}
-.tablice-lista .min img{display:block;max-width:64px;max-height:48px;background:#fff;border:1px solid var(--nitka)}
-.tablice-lista .min i{display:block;height:100%;max-width:100%;background:#fff;border:1px solid var(--nitka)}
-.tablice-lista .min.nowa{border:var(--linia) dashed var(--roz-linia)}
-.tablice-lista .opis-tablicy{display:grid;gap:2px;min-width:0}
-.tablice-lista b{font:600 var(--t-m)/1.2 var(--bezszeryf);overflow-wrap:anywhere}
-.tablice-lista small{font:400 var(--t-xs)/1.3 var(--bezszeryf);color:var(--atrament-2)}
 #panelWl .dalej{margin-bottom:var(--o-3)}
 @media (hover:hover){
   .paleta:hover{border-color:var(--fuksja);background:var(--tiul)}
@@ -334,6 +325,7 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
 <script src="pedzel-szablon.js"></script>
 <script src="pedzel.js"></script>
 <script src="wzory-rysuj.js"></script>
+<script src="tablica-dodaj.js"></script>
 <script>
 // ===================== Aplikacja =====================
 const W = window.WZORY, WR = window.WzoryRysuj, keys = Object.keys(W.P), T = W.T;
@@ -925,24 +917,14 @@ $('link').onclick = async () => {
 })();
 
 // ---------- wzór dalej: Moodboard („Dodaj do tablicy”) i Rysunek techniczny („Użyj w Rysunku technicznym”)
-// Ten sam wzorzec co w Inspiracjach: element trafia prosto do bazy Moodboardu (pracownia-moodboard) w jednej transakcji, która czyta
-// tablicę i zapisuje ją z nowym elementem (zmiany z innej karty zostają). Element wzoru niesie parametry {k, kol, par} (adres
-// powrotny to generator-wzorow.html#k=…), własny kafelek obraz w magazynie obrazy. uloz: true każe Moodboardowi dać mu miejsce
-// jak nowej próbce tkaniny. Rysunek dostaje wzór w adresie (#k=…&c=…&p=…) albo #wlasny (kafelek czyta sam z nzp.wzKafel).
-const BAZA_MB = 'pracownia-moodboard';
-const SZABLONY_MB = { a3: ['A3 poziomo', 420 / 297], a4: ['A4 pion', 210 / 297], ig: ['Instagram 4:5', 4 / 5], ipad: ['iPad', 2360 / 1640] };
-const szablonMb = s => (Object.prototype.hasOwnProperty.call(SZABLONY_MB, s) ? SZABLONY_MB[s] : SZABLONY_MB.a3);
-const noweId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const odm = (n, a, b, c) => { n = Math.abs(n); if (n === 1) return a; const d = n % 10, x = n % 100; return d >= 2 && d <= 4 && (x < 12 || x > 14) ? b : c; };
-const nazwaTablicy = t => '„' + String(t.nazwa || 'Moodboard') + '”';
-const bladKod = kod => Object.assign(new Error(kod), { kod });
+// Zapis na tablicy, lista tablic i kanał są wspólne z Inspiracjami (tablica-dodaj.js, ARCHITEKTURA.md 4.20). Element wzoru niesie
+// parametry {k, kol, par} (adres powrotny to generator-wzorow.html#k=…), własny kafelek obraz w magazynie obrazy. Moodboard daje mu
+// miejsce jak nowej próbce tkaniny. Rysunek dostaje wzór w adresie (#k=…&c=…&p=…) albo #wlasny (kafelek czyta sam z nzp.wzKafel).
+const TD = window.TablicaDodaj;
 const BLEDY_MB = {
   kafel: 'Najpierw wybierz kafelek PNG albo JPG.',
   duzy: 'Ten kafelek jest za duży, żeby go przenieść. Wybierz mniejszy plik.',
-  baza: 'Tablice nie zapiszą się w tym trybie przeglądania. Wyłącz tryb prywatny.',
-  wersja: 'Tablice zapisała nowsza wersja Pracowni. Odśwież stronę i spróbuj jeszcze raz.',
   miejsce: 'Brak miejsca na wzór. Usuń stare tablice w Moodboardzie albo stare pliki w Teczce.',
-  zniknela: 'Tej tablicy już nie ma. Dotknij „Dodaj do tablicy” i wybierz inną.',
   zapis: 'Nie udało się zapisać wzoru na tablicy. Spróbuj jeszcze raz.',
 };
 // co idzie dalej: wzór biblioteki z bieżącymi kolorami i ustawieniami albo własny kafelek (z nzp.wzKafel); null, gdy kafelka brak
@@ -956,158 +938,35 @@ function jestNaTablicy(t, z) {
   const k = z.wlasny, takiSam = f => f.klucz === k.klucz && f.mode === k.mode && f.mirror === k.mirror && f.bg === k.bg;
   return t.el.some(e => e && e.typ === 'wzor' && (z.wzor ? !!e.wzor && (w => !!w && WR.klucz(w) === kl)(WR.poprawny(e.wzor)) : !!e.kafel && takiSam(e.kafel)));
 }
-// odczyt bez wersji i bez zakładania bazy (samo oglądanie Wzorów niczego nie tworzy); brak bazy = brak tablic
-function bazaMbOdczyt() {
-  return new Promise(res => {
-    let r; try { r = indexedDB.open(BAZA_MB); } catch (e) { return res(null); }
-    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };
-    r.onerror = ev => { if (ev && ev.preventDefault) ev.preventDefault(); res(null); };
-    r.onsuccess = () => { const db = r.result; if (db.objectStoreNames.contains('tablice')) res(db); else { db.close(); res(null); } };
-  });
-}
-// zapis: jawna wersja 1 i te same magazyny co w moodboard.html
-function bazaMbZapis() {
-  return new Promise((res, rej) => {
-    let r; try { r = indexedDB.open(BAZA_MB, 1); } catch (e) { return rej(bladKod('baza')); }
-    r.onupgradeneeded = () => { for (const n of ['tablice', 'obrazy']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id' }); };
-    r.onerror = ev => { if (ev && ev.preventDefault) ev.preventDefault(); rej(bladKod(r.error && r.error.name === 'VersionError' ? 'wersja' : 'baza')); };
-    r.onsuccess = () => res(r.result);
-  });
-}
-async function listaTablic() {
-  const db = window.indexedDB ? await bazaMbOdczyt() : null; if (!db) return [];
-  try {
-    const l = await new Promise((res, rej) => { const q = db.transaction('tablice', 'readonly').objectStore('tablice').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); });
-    return l.filter(t => t && typeof t === 'object' && typeof t.id === 'string' && Array.isArray(t.el)).sort((a, b) => (+b.zmiana || 0) - (+a.zmiana || 0));
-  } catch (e) { return []; } finally { db.close(); }
-}
-function formatNowej() {
-  try { const u = JSON.parse(localStorage.getItem('pracownia-moodboard-ust') || 'null'); if (u && Object.prototype.hasOwnProperty.call(SZABLONY_MB, u.format)) return u.format; } catch (e) {}
-  return 'a3';
-}
 // element tablicy; miejsce tymczasowe na środku, Moodboard układa go od nowa (uloz)
 function elementWzoru(z, idObrazu, szablon) {
-  const W0 = 1200, H0 = Math.round(W0 / szablonMb(szablon)[1]);
-  const e = { id: noweId(), typ: 'wzor', x: W0 / 2, y: H0 / 2, w: 220, h: 260, rot: 0, gest: 2, uloz: true };
+  const W0 = 1200, H0 = Math.round(W0 / TD.szablon(szablon)[1]);
+  const e = { id: TD.noweId(), typ: 'wzor', x: W0 / 2, y: H0 / 2, w: 220, h: 260, rot: 0, gest: 2, uloz: true };
   if (z.wzor) { e.wzor = z.wzor; e.nazwa = WR.nazwa(z.wzor); }
   else { const k = z.wlasny; e.kafel = { img: idObrazu, nazwa: k.nazwa, mode: k.mode, mirror: k.mirror, bg: k.bg, klucz: k.klucz }; e.nazwa = 'Własny kafelek'; }
   return e;
 }
-// jedna transakcja na tablice i obrazy; cel: id tablicy albo null (nowa). Wynik {tablica, juz, element} albo błąd z .kod
-async function zapiszNaTablicy(z, cel, obraz) {
-  const db = await bazaMbZapis();
-  try {
-    return await new Promise((res, rej) => {
-      const tx = db.transaction(['tablice', 'obrazy'], 'readwrite'), mt = tx.objectStore('tablice'), mo = tx.objectStore('obrazy');
-      let wynik = { brak: true };
-      const dopisz = t => {
-        if (!t || typeof t !== 'object' || !Array.isArray(t.el)) return;
-        if (jestNaTablicy(t, z)) { wynik = { tablica: t, juz: true }; return; }
-        let idObrazu = null;
-        if (obraz) { idObrazu = noweId(); mo.put(Object.assign({ id: idObrazu, kiedy: Date.now() }, obraz)); }
-        const e = elementWzoru(z, idObrazu, t.szablon);
-        t.el.push(e); t.zmiana = Date.now(); mt.put(t);
-        wynik = { tablica: t, juz: false, element: e.id };
-      };
-      if (cel) { const q = mt.get(cel); q.onsuccess = () => dopisz(q.result); }
-      else {
-        const q = mt.count();
-        q.onsuccess = () => { const teraz = Date.now(); dopisz({ id: noweId(), nazwa: 'Moodboard ' + (q.result + 1), szablon: formatNowej(), tlo: '#FFFFFF', el: [], zmiana: teraz, utw: teraz, miniatura: '' }); };
-      }
-      tx.oncomplete = () => (wynik.brak ? rej(bladKod('zniknela')) : res(wynik));
-      tx.onabort = () => rej(bladKod(tx.error && tx.error.name === 'QuotaExceededError' ? 'miejsce' : 'zapis'));
-    });
-  } finally { db.close(); }
-}
-let kanalMb = null;
-function powiadomMoodboard(w) {
-  try { if (!kanalMb && window.BroadcastChannel) kanalMb = new BroadcastChannel('pracownia-moodboard'); if (kanalMb) kanalMb.postMessage({ dodano: { tablica: w.tablica.id, element: w.element } }); } catch (e) {}
-}
-// pod przyciskami: na których tablicach już jest ten wzór, z linkiem do ostatnio zmienionej
-function liniaTablic(tekst, t) {
-  const p = $('naTablicy'); p.textContent = tekst; p.hidden = !tekst;
-  if (!t) return;
-  const a = document.createElement('a'); a.href = 'moodboard.html#otworz=' + encodeURIComponent(t.id); a.textContent = 'Otwórz tablicę';
-  p.append(' ', a);
-}
-let naTablicyT = 0, naTablicyNr = 0;
-function odswiezNaTablicy(teraz) {
-  clearTimeout(naTablicyT);
-  naTablicyT = setTimeout(async () => {
-    const nr = ++naTablicyNr, z = wzorDalej();
-    if (!z) { liniaTablic('', null); return; }
-    const l = await listaTablic();
-    if (nr !== naTablicyNr) return;   // w międzyczasie inny wzór
-    $('naTabliceMenu').classList.toggle('bez-wyboru', l.length < 2);
-    const na = l.filter(t => jestNaTablicy(t, z));
-    liniaTablic(na.length ? (na.length === 1 ? 'Jest na tablicy ' : 'Jest na tablicach ') + na.map(nazwaTablicy).join(', ') + '.' : '', na[0] || null);
-  }, teraz ? 0 : 400);
-}
-async function dodajNa(z, cel) {
+// własny kafelek: obraz z nzp.wzKafel idzie do magazynu obrazy (rekord jak zdjęcie w Moodboardzie)
+async function daneWzoru(z) {
   let obraz = null;
   if (z.wlasny) {
-    const b = WR.bajty(z.wlasny.du); if (!b) throw bladKod('kafel');
+    const b = WR.bajty(z.wlasny.du); if (!b) throw TD.blad('kafel');
     const img = await WR.ladujObraz(z.wlasny.du);
     obraz = { buf: b.buf, typ: b.typ, w: img.naturalWidth, h: img.naturalHeight };
   }
-  const w = await zapiszNaTablicy(z, cel, obraz);
-  if (w.juz) toast('Ten wzór już jest na tablicy ' + nazwaTablicy(w.tablica) + '.');
-  else {
-    toast('Dodano do tablicy ' + nazwaTablicy(w.tablica));
-    powiadomMoodboard(w);
-    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  }
-  odswiezNaTablicy(true);
+  return { obraz, element: (id, szablon) => elementWzoru(z, id, szablon) };
 }
-function rysujListeTablic(l, z) {
-  const box = $('tabliceLista'); box.textContent = '';
-  const pozycja = (min, nazwa, opis) => {
-    const b = document.createElement('button'); b.type = 'button';
-    const t = document.createElement('span'); t.className = 'opis-tablicy';
-    const n = document.createElement('b'), m = document.createElement('small'); n.textContent = nazwa; m.textContent = opis;
-    t.append(n, m); b.append(min, t); box.append(b); return b;
-  };
-  for (const t of l) {
-    const min = document.createElement('span'); min.className = 'min';
-    if (typeof t.miniatura === 'string' && /^data:image\//.test(t.miniatura)) { const img = new Image(); img.alt = ''; img.src = t.miniatura; min.append(img); }
-    else { const r = szablonMb(t.szablon)[1], i = document.createElement('i'), w = Math.min(64, 48 * r); i.style.width = Math.round(w) + 'px'; i.style.height = Math.round(w / r) + 'px'; min.append(i); }
-    const juz = jestNaTablicy(t, z);
-    const b = pozycja(min, String(t.nazwa || 'Moodboard'), juz ? 'Ten wzór już tu jest'
-      : (t.trendy ? 'Tablica trendów' : szablonMb(t.szablon)[0]) + ', ' + t.el.length + ' ' + odm(t.el.length, 'element', 'elementy', 'elementów'));
-    b.dataset.id = t.id; b.disabled = juz;
-  }
-  const min = document.createElement('span'); min.className = 'min nowa';
-  pozycja(min, 'Nowa tablica', szablonMb(formatNowej())[0]).dataset.nowa = '1';
-}
-let zajetyMb = false;
-async function wykonajMb(fn) {
-  if (zajetyMb) return;
-  zajetyMb = true; $('naTablice').setAttribute('aria-busy', 'true');
-  try { await fn(); }
-  catch (e) { if (!e || !e.kod) console.warn(e); toast(BLEDY_MB[e && e.kod] || BLEDY_MB.zapis); }
-  finally { zajetyMb = false; $('naTablice').removeAttribute('aria-busy'); }
-}
-// Jedna tablica albo żadna: dodaje od razu (żadnej: zakłada „Moodboard 1”). Kilka: lista tablic do wyboru.
-$('naTablice').addEventListener('click', ev => {
-  ev.preventDefault();   // menu otwiera skrypt, dopiero gdy wiadomo, że tablic jest kilka
-  const d = $('naTabliceMenu');
-  if (d.open) { d.open = false; return; }
-  const z = wzorDalej();
-  if (!z) { toast(zrodlo === 'wlasny' && window.NZ && NZ.wzor && NZ.wzor.klucz() ? BLEDY_MB.duzy : BLEDY_MB.kafel); return; }
-  wykonajMb(async () => {
-    const l = await listaTablic();
-    d.classList.toggle('bez-wyboru', l.length < 2);
-    if (l.length < 2) return dodajNa(z, l.length ? l[0].id : null);
-    rysujListeTablic(l, z); d.open = true;
-    // lista pod przyciskiem bywa pod dolną krawędzią ekranu (pionowo panel jest pod podglądem): strona przewija się do niej
-    try { $('tabliceLista').scrollIntoView({ block: 'nearest' }); } catch (e) {}
-    const p = $('tabliceLista').querySelector('button:not(:disabled)'); if (p) p.focus({ preventScroll: true });
-  });
+const brakKafla = () => toast(zrodlo === 'wlasny' && window.NZ && NZ.wzor && NZ.wzor.klucz() ? BLEDY_MB.duzy : BLEDY_MB.kafel);
+const naTablice = TD.przycisk({
+  menu: $('naTabliceMenu'), summary: $('naTablice'), lista: $('tabliceLista'), linia: $('naTablicy'),
+  co: 'wzór', toast, bledy: BLEDY_MB,
+  biezacy: wzorDalej, brak: brakKafla, jest: jestNaTablicy, dane: daneWzoru,
+  // lista pod przyciskiem bywa pod dolną krawędzią ekranu (pionowo panel jest pod podglądem): strona przewija się do niej
+  otwarto: () => { try { $('tabliceLista').scrollIntoView({ block: 'nearest' }); } catch (e) {} },
+  fokus: { preventScroll: true },
 });
-$('tabliceLista').addEventListener('click', ev => {
-  const b = ev.target.closest('button'), z = wzorDalej(); if (!b || b.disabled || !z) return;
-  wykonajMb(() => dodajNa(z, b.dataset.nowa ? null : b.dataset.id));
-});
+// linia „Jest na tablicy …”: po zmianie wzoru z opóźnieniem (ostatnia zmiana wygrywa), po powrocie na stronę od razu
+function odswiezNaTablicy(teraz) { naTablice.odswiez(teraz ? 0 : 400); }
 // Rysunek techniczny: wzór biblioteki w adresie, własny kafelek przez #wlasny (gdy jest zapamiętany)
 function odswiezDalej() {
   const z = wzorDalej(), a = $('doRysunku');
@@ -1117,7 +976,7 @@ function odswiezDalej() {
 }
 $('doRysunku').addEventListener('click', ev => {
   if (wzorDalej()) return;
-  ev.preventDefault(); toast(zrodlo === 'wlasny' && window.NZ && NZ.wzor && NZ.wzor.klucz() ? BLEDY_MB.duzy : BLEDY_MB.kafel);
+  ev.preventDefault(); brakKafla();
 });
 // powrót z Moodboardu gestem wstecz albo z innej karty: wzór mógł zniknąć z tablicy albo na nią trafić
 addEventListener('pageshow', e => { if (e.persisted) odswiezNaTablicy(true); });
