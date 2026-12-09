@@ -1,5 +1,45 @@
 [
   {
+    "wersja": 52,
+    "data": "2026-12-09",
+    "tytul": "Manekin 3D do malowania w Procreate",
+    "opis": "W Pakiecie jest nowa grupa Modele 3D: manekin w czterech figurach, w A-pozie i w kontrapoście, z liniami krawieckimi na ciele. W Procreate malujesz ubranie prosto na modelu, obracasz go i oglądasz w AR w prawdziwym wzroście.",
+    "link": "pakiet.html#g-modele-3d",
+    "linki": [{"tekst": "Pakiet na iPada", "href": "pakiet.html#g-modele-3d"}, {"tekst": "Jak otworzyć model", "href": "instalacja.html#modele-3d"}]
+  },
+  {
+    "wersja": 52,
+    "data": "2026-12-09",
+    "tytul": "Chód z nagrania pokazu",
+    "opis": "Szablony chodu dla wszystkich figur mają nowy krok, wzięty z nagrania ruchu modelki na wybiegu: noga podporowa prosta pod środkiem ciała, druga z ugiętym kolanem i uniesioną piętą, biodra i barki przechylone w przeciwne strony.",
+    "link": "pakiet.html#g-pozy",
+    "linki": [{"tekst": "Pakiet na iPada", "href": "pakiet.html#g-pozy"}]
+  },
+  {
+    "wersja": 52,
+    "data": "2026-12-09",
+    "tytul": "Osiem nowych póz",
+    "opis": "W Pozach jest 11 nowych szablonów figury bazowej: skrzyżowane nogi z dłońmi na biodrach, dłoń na głowie, ręka zgięta jak z torebką, ręka wyciągnięta w bok i inne. Pozy pochodzą z otwartej biblioteki póz do modeli 3D.",
+    "link": "pakiet.html#g-pozy",
+    "linki": [{"tekst": "Pakiet na iPada", "href": "pakiet.html#g-pozy"}]
+  },
+  {
+    "wersja": 52,
+    "data": "2026-12-09",
+    "tytul": "Plus size w 3D",
+    "opis": "Figura plus size ma teraz pięć szablonów 3D z liniami krawieckimi: stoi z przodu, z tyłu i z boku, kontrapost i chód. Zastępują dawny szablon bez linii.",
+    "link": "pakiet.html#g-figury",
+    "linki": [{"tekst": "Pakiet na iPada", "href": "pakiet.html#g-figury"}]
+  },
+  {
+    "wersja": 52,
+    "data": "2026-12-09",
+    "tytul": "Szablony w SVG do Affinity",
+    "opis": "Wszystkie 48 szablonów manekina są też w jednym ZIP-ie jako SVG, czyli rysunki wektorowe: przy dowolnym przybliżeniu linie zostają ostre. Otwierasz je w Affinity, Procreate nie czyta SVG.",
+    "link": "pakiet.html#g-pozy",
+    "linki": [{"tekst": "Pakiet na iPada", "href": "pakiet.html#g-pozy"}, {"tekst": "Jak otworzyć SVG", "href": "instalacja.html#affinity"}]
+  },
+  {
     "wersja": 51,
     "data": "2026-12-09",
     "tytul": "Manekin 3D w Pakiecie",

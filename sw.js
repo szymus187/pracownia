@@ -2,7 +2,7 @@
 const WERSJA = 'pracownia-v51';
 const OBRAZY = 'pracownia-inspiracje-obrazy'; // bez wersji: przeżywa podbicie WERSJA
 const OBRAZY_LIMIT = 450;
-const PAKIET = 'pracownia-pakiet'; // pliki z pakiet/ (ok. 100 MB): bez wersji, tylko to, co pobrano, jedna kopia na ścieżkę
+const PAKIET = 'pracownia-pakiet'; // pliki z pakiet/ (ok. 240 MB): bez wersji, tylko to, co pobrano, jedna kopia na ścieżkę
 const PLIKI = [
   // wygenerowane przez dev/zbuduj_sw.py --pisz z plików śledzonych przez git
   "./",
@@ -126,6 +126,7 @@ const PLIKI = [
   "tekstury/tiul.png",
   "tekstury/tweed.jpg",
   // instalacja
+  "instalacja/manekin-3d.jpg",
   "instalacja/palety-nowa-z-pliku.jpg",
   "instalacja/pedzle-importuj-z-plikow.jpg",
   "instalacja/pedzle-nowy-zestaw.jpg",

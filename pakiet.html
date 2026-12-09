@@ -112,8 +112,9 @@ footer .male{margin:0;font-size:var(--t-xs)}
     ["pedzle", "Pędzle", "Ściegi do rysunków technicznych i ilustracji."],
     ["pedzle-test", "Test pędzli", "Zachowaj A, B i C w Plikach, zaimportuj je w Procreate, narysuj kreskę każdym i napisz, które rysują."],
     ["procreate", "Szablony do Procreate", "Sylwetka 9 głów w trzech widokach i ściąga na start."],
-    ["pozy", "Pozy", "Manekin 3D w dziewięciu pozach. Linie krawieckie pokazują środek, biust, talię i biodra w każdym ujęciu."],
+    ["pozy", "Pozy", "Manekin 3D w siedemnastu pozach. Linie krawieckie pokazują środek, biust, talię i biodra w każdym ujęciu."],
     ["figury", "Typy figury", "Petite, wysoka, męska i plus size. Warstwy takie same jak w pozach."],
+    ["modele-3d", "Modele 3D", "Manekin do malowania w Procreate 3D i oglądania w AR, z liniami krawieckimi na ciele."],
     ["naklejki", "Naklejki", "Do Goodnotes i Procreate."],
     ["planer", "Planer", "Planer studenta do Goodnotes. Darmowy Goodnotes mieści trzy notesy, więc trzymaj w nim tylko planer."],
     ["szablony", "Karta techniczna i plansze", "Szablony PDF do druku albo do Plików."],
@@ -134,7 +135,7 @@ footer .male{margin:0;font-size:var(--t-xs)}
   const START_OPIS = "Zestaw startowy to pięć plików: pędzle Ściegi Pracowni, paleta kolorów skóry, sylwetka PSD, karta techniczna i ściąga do Procreate.";
   // aplikacja docelowa (pole „gdzie” w pakiet.json): [filtr #klucz, napis na przycisku, co wybrać w oknie, podpowiedź]
   const CELE = {
-    Procreate: ["procreate", "do Procreate", "Procreate", "W oknie dotknij ikonę Procreate. Szablon PSD otworzy się jako nowe płótno z warstwami."],
+    Procreate: ["procreate", "do Procreate", "Procreate", "W oknie dotknij ikonę Procreate. Szablon PSD otworzy się jako nowe płótno z warstwami, model 3D jako praca 3D w Galerii."],
     // palety i pędzle: Procreate nie ma ich w arkuszu (iPadOS 27), ale dotknięcie pliku w Plikach je wgrywa
     Palety: ["palety", "do Plików", "Zachowaj w Plikach", "W oknie dotknij Zachowaj w Plikach, potem dotknij pliku w Plikach. Procreate doda paletę na koniec listy palet."],
     "Pędzle": ["pedzle", "do Plików", "Zachowaj w Plikach", "W oknie dotknij Zachowaj w Plikach, potem dotknij pliku w Plikach. Procreate otworzy się i wgra pędzle sam."],
@@ -145,8 +146,8 @@ footer .male{margin:0;font-size:var(--t-xs)}
     Affinity: ["affinity", "do Plików", "Zachowaj w Plikach", "Zachowaj w Plikach i rozpakuj. W Affinity: panel Swatches, menu panelu, Import Palette."],
   };
   // bez pola „gdzie”: aplikacja z rozszerzenia
-  const Z_ROZSZERZENIA = { pdf: "Pliki", psd: "Procreate", swatches: "Palety", brush: "Pędzle", brushset: "Pędzle", ase: "Affinity", zip: "Pliki", jpg: "Zdjęcia", jpeg: "Zdjęcia", png: "Zdjęcia" };
-  const INSTRUKCJE = { palety: "Jak zainstalować palety", affinity: "Palety w Affinity", pedzle: "Jak zainstalować pędzle", psd: "Jak otworzyć PSD",
+  const Z_ROZSZERZENIA = { pdf: "Pliki", psd: "Procreate", usdz: "Procreate", swatches: "Palety", brush: "Pędzle", brushset: "Pędzle", ase: "Affinity", zip: "Pliki", jpg: "Zdjęcia", jpeg: "Zdjęcia", png: "Zdjęcia" };
+  const INSTRUKCJE = { palety: "Jak zainstalować palety", affinity: "Palety w Affinity", pedzle: "Jak zainstalować pędzle", psd: "Jak otworzyć PSD", "modele-3d": "Model 3D w Procreate",
     "pdf-goodnotes": "Planer w Goodnotes", "pdf-czytanie": "PDF w Plikach i Książkach", naklejki: "Jak dodać naklejki", canva: "Szablon w Canvie", tapety: "Jak ustawić tapetę" };
 
   const $ = (s, el) => (el || document).querySelector(s);
@@ -380,6 +381,8 @@ footer .male{margin:0;font-size:var(--t-xs)}
     return png ? URL.createObjectURL(png) : null;
   }
   function rysujMiniature(el, p) {
+    // model 3D: przeglądarka go nie narysuje, więc wiersz bierze gotowy render z pola „podglad” (ten sam plik co w Pakiecie)
+    if (p.podglad && !miniatury.has(p.id)) miniatury.set(p.id, { url: p.podglad + "?v=" + p.wersja });
     const m = $(".min", el), mi = miniatury.get(p.id), ma = m.dataset.ma || "";
     if (mi && mi.kolory) {
       if (ma === "probki") return;
