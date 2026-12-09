@@ -54,6 +54,26 @@
 .arkusz .przyciski{margin:var(--o-2) 0 0}
 .nawigacja{display:flex;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap;margin-top:var(--o-6)}
 .tabela-warstw td:first-child{width:3ch}
+/* pliki z Pakietu (Pakiet.wstaw): ten sam wiersz co w Pakiecie na iPada */
+#l-pakiet{margin-top:var(--o-5)}
+.pliki-lekcji{max-width:820px;border-top:1px solid var(--nitka)}
+.poz{display:grid;grid-template-columns:48px minmax(0,1fr) 184px;column-gap:var(--o-3);align-items:center;min-height:64px;padding:7px 0;border-bottom:1px solid var(--nitka)}
+.poz .min{width:48px;height:48px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--nitka-mocna);font:700 var(--t-xs)/1 var(--waski);color:var(--atrament-2)}
+.poz .min.probki{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;place-items:stretch;background:#fff}
+.poz .min.obraz{background:#fff}
+.poz .min img{width:100%;height:100%;object-fit:cover;display:block}
+.poz .info{min-width:0}
+.poz .tytul{display:flex;align-items:center;gap:var(--o-2);margin:0;padding:0;border:0;font:700 var(--t-m)/1.25 var(--bezszeryf);color:inherit}
+.poz .tytul .nazwa{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poz .tytul .znaczek{flex:none;min-height:22px}
+.poz .opis{margin:2px 0 0;font-size:var(--t-xs);line-height:1.35;color:var(--atrament-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.poz .opis .dane{color:var(--atrament);font-variant-numeric:tabular-nums}
+.poz .opis.gotowe{color:var(--fuksja);font-weight:700}
+.poz .opis.blad{color:var(--blad)}
+.poz .akcja .btn{width:100%}
+.poz .akcja .btn[data-stan="laduje"]{font-variant-numeric:tabular-nums}
+@media (max-width:899px){.poz{grid-template-columns:48px minmax(0,1fr) 180px}}
+@media (max-width:519px){.poz{grid-template-columns:48px minmax(0,1fr)}.poz .akcja{grid-column:1 / -1;margin-top:var(--o-2)}}
 </style>
 </head>
 <body>
@@ -110,6 +130,10 @@
     <h2>Krok po kroku</h2>
     <ol class="kroki" id="l-kroki"></ol>
     <div id="l-dodatki"></div>
+    <section id="l-pakiet" aria-labelledby="h-pakiet" hidden>
+      <h3 id="h-pakiet">Pliki z Pakietu</h3>
+      <div class="pliki-lekcji" id="l-pakiet-lista"></div>
+    </section>
 
     <div class="nawigacja">
       <button class="btn alt" id="poprzednia" type="button">Poprzednia lekcja</button>
@@ -122,6 +146,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="aplikacje.js"></script>
+<script src="pakiet.js"></script>
+<script src="swatches.js"></script>
 <script src="png-dpi.js"></script>
 <script src="psd.js"></script>
 <script src="ilustracja-rysunki.js"></script>
@@ -134,6 +160,9 @@ const $ = (id) => document.getElementById(id);
 const KLUCZ = 'pracownia-ilustracja-v1';
 // miniatury w spisie: który krok pokazać
 const MINI = [3, 3, 4, 3, 3, 4, 3, 4, 2, 2];
+// pliki z Pakietu do lekcji (id z pakiet/pakiet.json): ściąga renderowania i tekstury, o których mówi tabela lekcji
+const PLIKI_LEKCJI = { renderowanie: ['tkaniny-renderowanie', 'tkaniny-tekstury'] };
+let plikiPakietu = null;
 let stan = { zrobione: {}, ostatnia: 0, tlo: 'biale' };
 try { stan = Object.assign(stan, JSON.parse(localStorage.getItem(KLUCZ) || '{}')); } catch (e) { /* pusto */ }
 const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(stan)); } catch (e) { /* tryb prywatny */ } };
@@ -168,7 +197,7 @@ function dodatki(L) {
       `<tr><td>Tiul</td><td>słaby</td><td>brak</td><td>tiul.png, krycie warstwy 30–50%, pod spodem widać nogi</td></tr>` +
       `<tr><td>Skóra</td><td>mocny, ostre krawędzie</td><td>ostry, w kilku miejscach</td><td>skora.png, Mnożenie</td></tr>` +
       `<tr><td>Len</td><td>średni, łamane fałdy</td><td>brak</td><td>len.png, Mnożenie</td></tr></tbody></table>` +
-      `<div class="uwaga"><b>Ściąga z pakietu.</b> W <a href="pakiet.html#g-tkaniny">Pakiecie, w grupie Tekstury tkanin</a>: plik sciaga-renderowanie-tkanin.pdf (5 kroków i wskazówki do każdej z 12 tkanin) oraz tekstury PNG. Opisy splotów i dzianin są w <a href="tkaniny.html">atlasie tkanin</a>.</div>`;
+      `<p class="male dodatek-opis">Ściągę z pięcioma krokami i wskazówkami do 12 tkanin oraz tekstury PNG z tabeli wyślesz niżej. Opisy splotów i dzianin są w <a href="tkaniny.html">atlasie tkanin</a>.</p>`;
   }
   if (L.id === 'warstwy') {
     return `<h3>Panel Warstwy od góry</h3><table class="tabela-warstw"><thead><tr><th></th><th>Warstwa</th><th>Tryb i ustawienia</th></tr></thead><tbody>` +
@@ -194,6 +223,12 @@ function pokaz(n) {
     `<li class="krok"><div class="rys" style="--ar:${L.ar}" role="img" aria-label="Krok ${i + 1}: ${esc(k.t)}">${R.svg(L, i)}</div>` +
     `<h3>Krok ${i + 1}. ${esc(k.t)}</h3><p>${esc(k.o)}</p></li>`).join('');
   $('l-dodatki').innerHTML = dodatki(L);
+  const pliki = PLIKI_LEKCJI[L.id] || [];
+  $('l-pakiet').hidden = !pliki.length || !window.Pakiet;
+  if (window.Pakiet && Pakiet.wstaw) {
+    if (plikiPakietu) plikiPakietu.ustaw(pliki);
+    else if (pliki.length) plikiPakietu = Pakiet.wstaw($('l-pakiet-lista'), pliki, { toast, naglowek: 'h4' });
+  }
   $('l-cwiczenie').innerHTML = `<b>${esc(L.czas)}.</b> ${esc(L.cwiczenie)}`;
   $('l-pliki').classList.toggle('ukryj', L.id !== 'renderowanie');
   $('poprzednia').disabled = n === 0; $('nastepna').disabled = n === LEK.length - 1;

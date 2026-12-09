@@ -39,6 +39,28 @@
 .historia small{display:block;color:var(--atrament-2);font-size:var(--t-xs);margin-bottom:2px}
 .historia p{margin:0;font-size:var(--t-s);line-height:1.45}
 .boczna>.card+.card{margin-top:var(--o-6)}
+/* pliki z Pakietu do wyzwania (Pakiet.wstaw): ten sam wiersz co w Pakiecie na iPada */
+.pliki-wyzwania{margin:var(--o-5) 0 0}
+.pliki-wyzwania h3{margin:0 0 var(--o-2)}
+.pliki-wyzwania .pliki-lista{border-top:1px solid var(--nitka)}
+.pliki-wyzwania .poz:last-child{border-bottom:0} /* listę zamyka linia składników pod nią */
+.poz{display:grid;grid-template-columns:48px minmax(0,1fr) 184px;column-gap:var(--o-3);align-items:center;min-height:64px;padding:7px 0;border-bottom:1px solid var(--nitka)}
+.poz .min{width:48px;height:48px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--nitka-mocna);font:700 var(--t-xs)/1 var(--waski);color:var(--atrament-2)}
+.poz .min.probki{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;place-items:stretch;background:#fff}
+.poz .min.obraz{background:#fff}
+.poz .min img{width:100%;height:100%;object-fit:cover;display:block}
+.poz .info{min-width:0}
+.poz .tytul{display:flex;align-items:center;gap:var(--o-2);margin:0;padding:0;border:0;font:700 var(--t-m)/1.25 var(--bezszeryf);color:inherit}
+.poz .tytul .nazwa{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poz .tytul .znaczek{flex:none;min-height:22px}
+.poz .opis{margin:2px 0 0;font-size:var(--t-xs);line-height:1.35;color:var(--atrament-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.poz .opis .dane{color:var(--atrament);font-variant-numeric:tabular-nums}
+.poz .opis.gotowe{color:var(--fuksja);font-weight:700}
+.poz .opis.blad{color:var(--blad)}
+.poz .akcja .btn{width:100%}
+.poz .akcja .btn[data-stan="laduje"]{font-variant-numeric:tabular-nums}
+@media (max-width:899px){.poz{grid-template-columns:48px minmax(0,1fr) 180px}}
+@media (max-width:519px){.poz{grid-template-columns:48px minmax(0,1fr)}.poz .akcja{grid-column:1 / -1;margin-top:var(--o-2)}}
 </style>
 </head>
 <body>
@@ -74,6 +96,10 @@
       <button class="btn cichy ukryj" id="dzisiejsze" type="button">Wróć do dzisiejszego</button>
       <span id="doProcreate" data-aplikacje="procreate" style="display:contents"></span>
     </div>
+    <section class="pliki-wyzwania" id="pliki-wyzwania" aria-labelledby="h-pliki" hidden>
+      <h3 id="h-pliki">Pliki z Pakietu</h3>
+      <div class="pliki-lista" id="pliki-lista"></div>
+    </section>
     <dl class="skladniki" id="skladniki"></dl>
   </section>
 
@@ -103,6 +129,8 @@
 <script src="kolory-nazwy.js"></script>
 <script src="wyzwanie-dnia.js"></script>
 <script src="aplikacje.js"></script>
+<script src="pakiet.js"></script>
+<script src="swatches.js"></script>
 <script src="arkusz.js"></script>
 <script>
 'use strict';
@@ -126,6 +154,27 @@ const fmtData = (k, opcje) => dataPl(k).toLocaleDateString('pl-PL', opcje || {we
 let tTimer;
 function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tTimer); tTimer = setTimeout(() => e.classList.remove('on'), 2200); }
 
+/* ---------- pliki z Pakietu dobrane do wyzwania (id z pakiet/pakiet.json) ---------- */
+// tkaniny, dla których ściąga rysowania tkanin (sciaga-renderowanie-tkanin.pdf) ma własną wskazówkę; ekoskórę rysuje się jak skórę
+const TKANINY_ZE_SCIAGI = ['denim', 'tweed', 'satyna', 'tiul', 'len', 'sztruks', 'koronka', 'ekoskóra'];
+function plikiWyzwania(w){
+  const c = w.czesci, ids = [];
+  // szkic projektu kładzie się na sylwetce; „sylwetka w ruchu” dostaje pozę w chodzie, „widok z tyłu” także szablon tyłu
+  ids.push(c.ograniczenie === 'sylwetka w ruchu' ? 'psd-poza-chod' : 'psd-sylwetka-przod');
+  if (c.ograniczenie === 'widok z tyłu') ids.push('psd-sylwetka-tyl');
+  if (TKANINY_ZE_SCIAGI.includes(c.tkanina)) ids.push('tkaniny-renderowanie');
+  if (c.ograniczenie === 'krata') ids.push('wzory-png');
+  return ids;
+}
+let plikiPakietu = null;
+function pokazPliki(){
+  if (!window.Pakiet || !Pakiet.wstaw) return;
+  const ids = plikiWyzwania(biezace);
+  $('pliki-wyzwania').hidden = !ids.length;
+  if (plikiPakietu) plikiPakietu.ustaw(ids);
+  else plikiPakietu = Pakiet.wstaw($('pliki-lista'), ids, { toast, naglowek: 'h4' });
+}
+
 function rysujZadanie(){
   const w = biezace, c = w.czesci;
   const dzien = fmtData(w.data);
@@ -143,6 +192,7 @@ function rysujZadanie(){
   const z = W.czyZrobione(w);
   $('zrobione').classList.toggle('ukryj', z); $('stanZrobione').classList.toggle('ukryj', !z); $('cofnij').hidden = !z;
   $('dzisiejsze').classList.toggle('ukryj', w.dzienne);
+  pokazPliki();
   przygotujKarte();
 }
 function rysujSerie(){
