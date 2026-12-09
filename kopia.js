@@ -25,14 +25,21 @@
 //                                    przywracania i leci Error (z .kod)
 //   ostatnia()                     → {kiedy, rozmiar, nazwa, bezOryginalow} | null
 //   przypomnienie(el)              → bool. Wpisuje w el „Ostatnia kopia: 9 dni temu. Zrób kopię”, gdy kopia ma ponad 7 dni
-//                                    (albo nie było jej, a Pracownia jest używana od ponad 7 dni). W innym razie el.hidden = true.
+//                                    (albo nie było jej, a Pracownia jest używana od ponad 7 dni), a przy młodszej kopii
+//                                    „Od ostatniej kopii wysłano 15 plików. Zrób kopię”, gdy od kopii wyszło PROG_ZMIAN plików
+//                                    z pracy (licznik 'pracownia-kopia-zmiany' z Aplikacje.wyslijPlik). W innym razie el.hidden = true.
+//   przypomnienieMiejsca(el)       → Promise<bool>. Gdy zajęte jest co najmniej 80% przydziału albo wolne mniej niż 300 MB,
+//                                    nadpisuje el zdaniem „Na iPadzie kończy się miejsce dla Pracowni. Zrób kopię Potem usuń
+//                                    stare pliki w Teczce.” i pokazuje go. Bez estimate(), przy błędzie albo quota 0 nie rusza el.
 //   trwalosc(prosic)               → Promise<{wspierane, trwala}> navigator.storage.persisted()/persist()
 //   miejsce()                      → Promise<{zajete, przydzial} | null> navigator.storage.estimate()
 (function () {
   'use strict';
   const FORMAT = 'pracownia-kopia', WERSJA = 1;
   const LS_OSTATNIA = 'pracownia-kopia-ostatnia', LS_PIERWSZE = 'pracownia-kopia-pierwsze';
-  const DNI_PRZYPOMNIENIA = 7;
+  // pliki z pracy wysłane od ostatniej kopii: podbija Aplikacje.wyslijPlik, zeruje zapamietaj()
+  const LS_ZMIANY = 'pracownia-kopia-zmiany';
+  const DNI_PRZYPOMNIENIA = 7, PROG_ZMIAN = 15;
   const TECZKA = 'pracownia-teczka', TECZKA_ORYGINALY = 'pliki', TECZKA_WPISY = 'wpisy';
 
   // Klucze localStorage tej aplikacji (stan z 28.11.2026, opis: pracownia-plany/kopia-integracja.md).
@@ -385,6 +392,7 @@
   }
   function zapamietaj(kopia) {
     try { localStorage.setItem(LS_OSTATNIA, JSON.stringify({ kiedy: kopia.kiedy || Date.now(), rozmiar: kopia.blob ? kopia.blob.size : 0, nazwa: kopia.nazwa, bezOryginalow: !!(kopia.manifest && kopia.manifest.bezOryginalowTeczki) })); } catch (e) {}
+    try { localStorage.setItem(LS_ZMIANY, '0'); } catch (e) {}
   }
 
   /* ---------------- wczytanie i sprawdzenie kopii ---------------- */
@@ -966,13 +974,17 @@
   function ostatnia() { try { const v = JSON.parse(localStorage.getItem(LS_OSTATNIA)); return v && v.kiedy ? v : null; } catch (e) { return null; } }
   const dniOd = (t) => { const a = new Date(t), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.round((b - a) / 864e5); };
   function kiedyTekst(t) { const n = dniOd(t); return n <= 0 ? 'dziś' : n === 1 ? 'wczoraj' : n + ' dni temu'; }
+  function zmiany() { try { const n = parseInt(localStorage.getItem(LS_ZMIANY), 10); return n > 0 ? n : 0; } catch (e) { return 0; } }
   function przypomnienie(el, opcje) {
     if (!el) return false;
     const adres = (opcje && opcje.adres) || 'kopia.html';
     let tekst = null;
     const o = ostatnia();
-    if (o) { if (dniOd(o.kiedy) > DNI_PRZYPOMNIENIA) tekst = 'Ostatnia kopia: ' + kiedyTekst(o.kiedy) + '. '; }
-    else {
+    if (o) {
+      const n = zmiany();
+      if (dniOd(o.kiedy) > DNI_PRZYPOMNIENIA) tekst = 'Ostatnia kopia: ' + kiedyTekst(o.kiedy) + '. ';
+      else if (n >= PROG_ZMIAN) tekst = 'Od ostatniej kopii wysłano ' + n + ' ' + odm(n, 'plik', 'pliki', 'plików') + '. ';
+    } else {
       let pierwsze = 0;
       try { pierwsze = +localStorage.getItem(LS_PIERWSZE) || 0; if (!pierwsze) { pierwsze = Date.now(); localStorage.setItem(LS_PIERWSZE, String(pierwsze)); } } catch (e) {}
       if (pierwsze && dniOd(pierwsze) > DNI_PRZYPOMNIENIA && kluczeLS().some((k) => strategia(k).rodzaj !== 'urzadzenie')) tekst = 'Nie masz jeszcze kopii zapasowej. ';
@@ -996,9 +1008,23 @@
     try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); return { zajete: e.usage || 0, przydzial: e.quota || 0 }; } } catch (e) {}
     return null;
   }
+  // Ostrzeżenie na starcie, gdy Pracowni kończy się miejsce: zajęte co najmniej 80% przydziału albo wolne mniej niż 300 MB.
+  // Nadpisuje zdanie z przypomnienie() (miejsce jest pilniejsze). Bez danych o miejscu nie rusza el.
+  const PROG_MIEJSCA = 0.8, MIN_WOLNE = 300 * 1024 * 1024;
+  async function przypomnienieMiejsca(el, opcje) {
+    if (!el) return false;
+    const m = await miejsce();
+    if (!m || !(m.przydzial > 0)) return false;
+    if (!(m.zajete / m.przydzial >= PROG_MIEJSCA || m.przydzial - m.zajete < MIN_WOLNE)) return false;
+    const a = document.createElement('a'); a.href = (opcje && opcje.adres) || 'kopia.html'; a.textContent = 'Zrób kopię';
+    el.textContent = '';
+    el.append('Na iPadzie kończy się miejsce dla Pracowni. ', a, ' Potem usuń stare pliki w Teczce.');
+    el.hidden = false;
+    return true;
+  }
 
   window.Kopia = {
-    FORMAT, WERSJA, przeglad, zrob, wyslij, wczytaj, przywroc, ostatnia, przypomnienie, trwalosc, miejsce, kiedyTekst,
+    FORMAT, WERSJA, PROG_ZMIAN, przeglad, zrob, wyslij, wczytaj, przywroc, ostatnia, przypomnienie, przypomnienieMiejsca, trwalosc, miejsce, kiedyTekst,
     czyKluczAplikacji, narzedzieKlucza, nazwaBazy, opisMagazynu, odm, zapamietaj, planScalania, WERSJE_BAZ,
     _wew: { koduj, dekoduj, czytajSpis, crc32: (b) => crcKoniec(crc32(b)), listaBaz, decyzjaKlucza, strategia },
   };

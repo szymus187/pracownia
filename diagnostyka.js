@@ -449,6 +449,18 @@
         }
         return { stan: 'PASS', wartosc: (opisy.length ? opisy.join('; ') : 'brak baz, Pracownia nic jeszcze w nich nie zapisała') + (maLista ? '' : ' (bez indexedDB.databases, tylko znane nazwy)') };
       } },
+    // tylko sprawdza, nie prosi o trwałą pamięć (o to prosi Kopia zapasowa)
+    { id: 'trwala-pamiec', grupa: 'Zapis pracy', nazwa: 'Trwała pamięć (navigator.storage.persisted)', limit: 5000,
+      async f() {
+        const s = navigator.storage;
+        if (!s || typeof s.persisted !== 'function') return { stan: 'WARN', wartosc: 'brak navigator.storage.persisted' };
+        return (await s.persisted()) ? { stan: 'PASS', wartosc: 'tak' } : { stan: 'WARN', wartosc: 'Safari może usunąć dane przy braku miejsca' };
+      } },
+    // informacyjny: czy przeglądarka umie sama zapytać, gdzie zapisać plik. Test niczego nie otwiera.
+    { id: 'wybor-zapisu', grupa: 'Zapis pracy', nazwa: 'Wybór miejsca zapisu (showSaveFilePicker)',
+      f() {
+        return typeof window.showSaveFilePicker === 'function' ? { stan: 'PASS', wartosc: 'jest' } : { stan: 'WARN', wartosc: 'brak, pliki wychodzą przez okno udostępniania' };
+      } },
     { id: 'plotno-4096', grupa: 'Płótno i obrazy', nazwa: 'Płótno 4096 × 4096', f: testPlotna(4096, 4096) },
     { id: 'plotno-8192x2048', grupa: 'Płótno i obrazy', nazwa: 'Płótno 8192 × 2048', f: testPlotna(8192, 2048) },
     { id: 'plotno-a4', grupa: 'Płótno i obrazy', nazwa: 'Płótno A4 300 dpi (2480 × 3508)', f: testPlotna(2480, 3508) },
