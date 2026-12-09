@@ -112,7 +112,8 @@ footer .male{margin:0;font-size:var(--t-xs)}
     ["pedzle", "Pędzle", "Ściegi do rysunków technicznych i ilustracji."],
     ["pedzle-test", "Test pędzli", "Zachowaj A, B i C w Plikach, zaimportuj je w Procreate, narysuj kreskę każdym i napisz, które rysują."],
     ["procreate", "Szablony do Procreate", "Sylwetka 9 głów w trzech widokach i ściąga na start."],
-    ["pozy", "Pozy i typy figury", "Szablony PSD z warstwami."],
+    ["pozy", "Pozy", "Manekin 3D w dziewięciu pozach. Linie krawieckie pokazują środek, biust, talię i biodra w każdym ujęciu."],
+    ["figury", "Typy figury", "Petite, wysoka, męska i plus size. Warstwy takie same jak w pozach."],
     ["naklejki", "Naklejki", "Do Goodnotes i Procreate."],
     ["planer", "Planer", "Planer studenta do Goodnotes. Darmowy Goodnotes mieści trzy notesy, więc trzymaj w nim tylko planer."],
     ["szablony", "Karta techniczna i plansze", "Szablony PDF do druku albo do Plików."],
@@ -283,7 +284,57 @@ footer .male{margin:0;font-size:var(--t-xs)}
     } else if (/^brush(set)?$/.test(r) && window.Swatches && Swatches.zipSpis) {
       miniatury.set(p.id, null);
       podgladPedzli(blob).then((u) => { if (u) { miniatury.set(p.id, { url: u }); odswiez(p); } }).catch(() => {});
+    } else if (r === "psd") {
+      miniatury.set(p.id, null);
+      podgladPsd(blob).then((u) => { if (u) { miniatury.set(p.id, { url: u }); odswiez(p); } }).catch(() => {});
     }
+  }
+  // szablon PSD: postać z obrazu scalonego (na końcu pliku, RLE), bez marginesów z miarą i podpisem.
+  // Czytam tylko kanał czerwony (szablony są czarno-białe) i biorę najciemniejszy piksel z każdego bloku,
+  // żeby cienka linia nie zniknęła po zmniejszeniu
+  async function podgladPsd(blob) {
+    const b = new Uint8Array(await blob.arrayBuffer()), d = new DataView(b.buffer);
+    if (b.length < 30 || d.getUint32(0) !== 0x38425053 || d.getUint16(22) !== 8 || d.getUint16(24) !== 3) return null;
+    const kan = d.getUint16(12), H = d.getUint32(14), W = d.getUint32(18);
+    let o = 26;
+    for (let k = 0; k < 3; k++) { o += 4 + d.getUint32(o); if (o > b.length) return null; }
+    if (d.getUint16(o) !== 1) return null;
+    const licz = o + 2; o = licz + kan * H * 2;
+    const start = new Uint32Array(H);
+    for (let y = 0; y < H; y++) { start[y] = o; o += d.getUint16(licz + y * 2); }
+    const wiersz = new Uint8Array(W);
+    const czytaj = (y) => {
+      let p = start[y], x = 0;
+      while (x < W && p < b.length) {
+        const n = b[p++];
+        if (n < 128) { wiersz.set(b.subarray(p, p + n + 1), x); x += n + 1; p += n + 1; }
+        else if (n > 128) { wiersz.fill(b[p++], x, x + 257 - n); x += 257 - n; }
+      }
+      return wiersz;
+    };
+    // ramka postaci: ciemne piksele w środkowym pasie strony (miara po lewej, nazwy po prawej, podpis na dole)
+    const x0 = Math.round(W * 0.2), x1 = Math.round(W * 0.85), yk = Math.round(H * 0.9);
+    let bx0 = W, bx1 = -1, by0 = H, by1 = -1;
+    for (let y = 0; y < yk; y += 4) {
+      const r = czytaj(y);
+      for (let x = x0; x < x1; x += 2) if (r[x] < 200) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
+    }
+    if (bx1 < 0) return null;
+    const S = 96, sc = Math.min((S * 0.94) / (by1 - by0 + 1), (S * 0.94) / (bx1 - bx0 + 1));
+    const w = Math.max(1, Math.round((bx1 - bx0 + 1) * sc)), h = Math.max(1, Math.round((by1 - by0 + 1) * sc));
+    const min = new Uint8Array(w * h).fill(255);
+    for (let y = by0; y <= by1; y++) {
+      const r = czytaj(y), ty = Math.min(h - 1, Math.floor((y - by0) * sc)) * w;
+      for (let x = bx0; x <= bx1; x++) { const i = ty + Math.min(w - 1, Math.floor((x - bx0) * sc)); if (r[x] < min[i]) min[i] = r[x]; }
+    }
+    const c = document.createElement("canvas"); c.width = c.height = S;
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, S, S);
+    const img = x.createImageData(w, h);
+    for (let i = 0; i < w * h; i++) { const v = 255 - (255 - min[i]) * 0.85; img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255; }
+    x.putImageData(img, Math.round((S - w) / 2), Math.round((S - h) / 2));
+    const png = await new Promise((ok) => c.toBlob(ok, "image/png"));
+    c.width = c.height = 0;
+    return png ? URL.createObjectURL(png) : null;
   }
   // pędzel i zestaw pędzli: kreski z ich własnych podglądów Procreate (QuickLook/Thumbnail.png, czarna kreska
   // na przezroczystym, 654 × 200), w kolejności zestawu z brushset.plist; do trzech kresek jedna pod drugą

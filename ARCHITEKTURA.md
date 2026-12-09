@@ -27,7 +27,7 @@ Wygląd opisuje `DESIGN.md`, zasady pracy w repozytorium `CLAUDE.md`.
   - **klasyczne skrypty** (IIFE), które wystawiają obiekt na `window`: `Kolor`, `Reka`, `Aplikacje`, `Arkusz`, `Dotyk`, `Przenies`, `PelnyPodglad`, `Postepy`, `PomiaryStore`, `Swatches`, `PSD`, `Wklej`, `Kopia`, `Pakiet`, `KoloryNazwy`, `WyzwanieDnia`, `Kalendarz`, `Przeliczniki`, `RysunekCzesci`, `IlustracjaRysunki`, `Skan`, `NZ`;
   - **moduły ES** (`import`): `formy-fs.js`, `uklad.js`, `inspiracje-dnia.js`, `projektor-silnik.js`, `vendor/freesewing/*.mjs`, `vendor/pdfjs-6.5.438/*.mjs`.
 - Biblioteki w `vendor/` (lokalnie, bez CDN): pdf-lib 2.11.1, pdf.js 6.5.438, FreeSewing 4.10.2 (zbudowany esbuildem do ESM), Color Thief 3.5.0. Fonty w `fonty/` (Sofia Sans, Bodoni Moda, Jost; woff2).
-- Duże zasoby poza pamięcią instalacji: `inspiracje/` (201 obrazów + 201 miniatur, ok. 47 MB) i `pakiet/` (50 plików, ok. 95 MB). Mają własne pamięci w `sw.js` i pobierają się dopiero przy użyciu.
+- Duże zasoby poza pamięcią instalacji: `inspiracje/` (201 obrazów + 201 miniatur, ok. 47 MB) i `pakiet/` (73 pliki, ok. 160 MB). Mają własne pamięci w `sw.js` i pobierają się dopiero przy użyciu.
 
 ### Pliki w korzeniu
 
@@ -437,7 +437,7 @@ Kto używa: `pakiet.html`, `index.html`.
 - `stan()`, `pobrana(id)`, `zapiszPobranie(id, wersja)`, `zapiszZnane(lista)`, `KLUCZ`, `ADRES`.
 - Goodnotes dostaje z Pakietu tylko planer (i arkusz naklejek do wycinania); wszystkie pozostałe PDF-y (ściągi, katalogi, szablony A3/A4, plan 30 dni, słownik) mają `gdzie: "Pliki"` i `instrukcja: "pdf-czytanie"` („Zachowaj w Plikach” albo „Książki”), żeby nie zjadały limitu trzech notesów darmowego Goodnotes. Zdanie o limicie jest przy grupie Planer (`.uwaga`, jak przy Teście pędzli) i w `instalacja.html#pdf-goodnotes`.
 - Planer (`planer-pracowni.pdf`, wersja 2): 130 stron, 3351 linków wewnętrznych (spis, zakładki działów na krawędzi, skróty miesięcy) i 141 zakładek PDF (Outline: okładka, spis, rok, 12 miesięcy, 52 tygodnie, plan zajęć, zajęcia, dzień, zadania, kolekcja, materiały, szkice, notatki w kropki, kratkę i linie). Zakładki i metadane (`Title`, `Creator`, `Producer`, pusty `Author`) dopisuje skrypt `zakladki_planer.py` na gotowym PDF-ie (poza repo, w źródłach Pakietu), bez zmiany wyglądu stron i linków. Przy ponownym generowaniu planera trzeba go uruchomić jeszcze raz.
-- `pakiet.json`: tablica 50 pozycji `{id, grupa, nazwa, opis, plik, rozmiar, sha256, typ, wersja, gdzie, wskazowka, instrukcja, zmiany}`. Plik jest pobierany jako `pakiet/<plik>?v=<wersja>`.
+- `pakiet.json`: tablica 73 pozycji `{id, grupa, nazwa, opis, plik, rozmiar, sha256, typ, wersja, gdzie, wskazowka, instrukcja, zmiany}`. Plik jest pobierany jako `pakiet/<plik>?v=<wersja>`.
 
 ### 4.9 `kolory-nazwy.js`: `window.KoloryNazwy`
 
@@ -606,7 +606,7 @@ Ze skryptu klasycznego w `formy.html` wyciekają globalne `$`, `fmt`, `odm`, `to
 
 | Strona | Cel | Skrypty i moduły | Pamięć | Teczka / Postępy | Pliki |
 |---|---|---|---|---|---|
-| `pakiet.html`: Pakiet na iPada | 50 plików (pędzle, palety, szablony, ściągi) do Procreate i Goodnotes, z wersjami; filtr po aplikacji, zestaw startowy jednym przyciskiem; miniatury z prawdziwych plików: próbki palet, obraz tapety, kreski pędzli z ich `QuickLook/Thumbnail.png` (do trzech, w kolejności `brushset.plist`, najbardziej płaski odcinek fali) | `aplikacje.js`, `pakiet.js`, `swatches.js` (czytanie ZIP), `arkusz.js` | `pracownia-pakiet`; cache `pracownia-pakiet`; adres `#procreate`…, `#g-<grupa>` | `wyslijPlik(…, {punkty:false, narzedzie:'pakiet', tagi:['pakiet'], teczka:false gdy >20 MB})` | pliki z `pakiet/` |
+| `pakiet.html`: Pakiet na iPada | 73 pliki (pędzle, palety, szablony, ściągi) do Procreate i Goodnotes, z wersjami; filtr po aplikacji, zestaw startowy jednym przyciskiem; miniatury z prawdziwych plików: próbki palet, obraz tapety, kreski pędzli z ich `QuickLook/Thumbnail.png` (do trzech, w kolejności `brushset.plist`, najbardziej płaski odcinek fali), postać z obrazu scalonego PSD (`podgladPsd`: kanał R z RLE, ramka ciemnych pikseli w pasie 20–85% szerokości i do 90% wysokości, najciemniejszy piksel z bloku). Grupy Pozy i Typy figury to szablony „Manekin 3D” (32 PSD, warstwy Papier, Siatka, Kształt ciała (ukryta), Sylwetka, Linie krawieckie, grupa Ubranie: Kolor, Cienie, Szkic). **Pliki są generowane** poza repozytorium (`../pracownia-plany/manekin-3d/`: Blender jako moduł Pythona, model MakeHuman CC0, PSD przez `psd.js`); ręczna poprawka zniknie przy przebudowie | `aplikacje.js`, `pakiet.js`, `swatches.js` (czytanie ZIP), `arkusz.js` | `pracownia-pakiet`; cache `pracownia-pakiet`; adres `#procreate`…, `#g-<grupa>` | `wyslijPlik(…, {punkty:false, narzedzie:'pakiet', tagi:['pakiet'], teczka:false gdy >20 MB})` | pliki z `pakiet/` |
 
 Pakiet pobiera zawczasu pliki ≤20 MB (widoczne na ekranie i aktualizacje). Większe ruszają przy `pointerdown`. Najwyżej 2 pobrania naraz i 160 MB w pamięci. Sprawdza rozmiar i `sha256` (`crypto.subtle`, tylko HTTPS), przy niezgodności pobiera raz jeszcze. Gdy plik nie jest gotowy, przycisk pokazuje „Przygotowuję N%”, potem prosi o drugie dotknięcie (arkusz w tym samym dotknięciu). Aktualizacje liczą się tylko dla plików, które naprawdę pobrano (`podsumowanie()`).
 
