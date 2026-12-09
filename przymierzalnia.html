@@ -168,12 +168,16 @@ function poprawWzor(w) {
   if (w.kafel && typeof w.kafel.klucz === 'string') { const k = WR.poprawnyKafel(w.kafel); return k ? {kafel: Object.assign(k, {klucz: w.kafel.klucz}), cm} : null; }
   return null;
 }
+let bylZapis = false;
 function wczytajStan() {
   let z = null; try { z = JSON.parse(localStorage.getItem(KLUCZ)); } catch (e) { z = null; }
   z = z && typeof z === 'object' ? z : {};
   const st = {forma: FORMY.includes(z.forma) ? z.forma : 'sandy', tkanina: typeof z.tkanina === 'string' ? z.tkanina : 'popelina',
     mapa: MAPY.includes(z.mapa) ? z.mapa : 'brak', widok: WIDOKI.includes(z.widok) ? z.widok : 'przod',
-    dokladnosc: DOKL.includes(z.dokladnosc) ? z.dokladnosc : null, wzor: poprawWzor(z.wzor)};
+    dokladnosc: DOKL.includes(z.dokladnosc) ? z.dokladnosc : null, wzor: poprawWzor(z.wzor),
+    // nazwa tkaniny dla ekranu startowego („z koła, denim”); starsze zapisy jej nie mają
+    tkaninaNazwa: typeof z.tkaninaNazwa === 'string' ? z.tkaninaNazwa.slice(0, 60) : null};
+  bylZapis = Object.keys(z).length > 0;
   if (location.hash.length > 1) {
     const h = new URLSearchParams(location.hash.slice(1));
     if (FORMY.includes(h.get('f'))) st.forma = h.get('f');
@@ -188,8 +192,10 @@ function wczytajStan() {
 }
 const st = wczytajStan();
 function zapisz() {
-  try { localStorage.setItem(KLUCZ, JSON.stringify({v: 1, forma: st.forma, tkanina: st.tkanina, mapa: st.mapa, widok: st.widok, dokladnosc: st.dokladnosc, wzor: st.wzor, zmiana: Date.now()})); } catch (e) { /* bez miejsca: stan do końca wizyty */ }
+  try { localStorage.setItem(KLUCZ, JSON.stringify({v: 1, forma: st.forma, tkanina: st.tkanina, tkaninaNazwa: st.tkaninaNazwa, mapa: st.mapa, widok: st.widok, dokladnosc: st.dokladnosc, wzor: st.wzor, zmiana: Date.now()})); bylZapis = true; } catch (e) { /* bez miejsca: stan do końca wizyty */ }
 }
+// „Denim”, „Gabardyna wełniana (…)” → „denim”, „gabardyna wełniana”
+const nazwaDoZapisu = (k) => T.krotkaNazwa(k).toLocaleLowerCase('pl-PL');
 function adresWznow() {
   const h = new URLSearchParams({f: st.forma, t: st.tkanina, m: st.mapa, v: st.widok});
   let s = h.toString();
@@ -218,12 +224,11 @@ function opcjeZForm(id) {
   try { const z = JSON.parse(localStorage.getItem('pracownia-formy-fs')); const o = z && z.opcje && z.opcje[id]; return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
 }
 // wykrój z Form (wykroj-3d.js); szwy różniące się o kilka milimetrów to błąd sprawdzenia, ale wykrój da się uszyć
-let wykrojOryg = null, uwagaWykroju = '';
+let uwagaWykroju = '';
 async function wykrojDla(id, m) {
   let w; uwagaWykroju = '';
   try { w = await W3D.zForm(id, m, opcjeZForm(id)); }
   catch (e) { if (e && e.wykroj) { w = e.wykroj; uwagaWykroju = 'Niektóre zszywane krawędzie różnią się o kilka milimetrów, symulacja je zszywa.'; console.warn(e.bledy || e); } else throw e; }
-  wykrojOryg = w;
   return W3D.rozloz(w);
 }
 
@@ -553,7 +558,7 @@ async function teksturaTkaniny() {
 }
 function wybierzTkanine(id) {
   const k = KARTY.find((x) => x.id === id); if (!k) return;
-  st.tkanina = id; karta = k; par = T.parametryZKarty(k, KARTY); zapisz();
+  st.tkanina = id; st.tkaninaNazwa = nazwaDoZapisu(k); karta = k; par = T.parametryZKarty(k, KARTY); zapisz();
   pokazTkanine(); teksturaTkaniny(); uszyj();
 }
 
@@ -644,74 +649,205 @@ $('wzorCm').addEventListener('input', () => {
 $('wzorCm').addEventListener('change', () => { zapisz(); rysuj2D(); planujPng(); });
 addEventListener('storage', (e) => { if (!e.key || /^(wzory-v2|nzp\.wz)/.test(e.key)) rysujWzory(); });
 
-/* ---------- panel 2D: części wykroju (z mapą albo tkaniną) ---------- */
+/* ---------- panel 2D: części wykroju na płasko (bez mapy, z mapą albo ze wzorem) ----------
+   Jednostka układu: para na złożeniu (przód z odbiciem) to jedna sztuka z jednym podpisem, każda inna część osobno,
+   cienkie (pasek) na końcu. Rzędy dobrane tak, żeby skala była największa przy wysokości do P2D.wysMax; kolumna części
+   jest co najmniej tak szeroka jak jej podpis (zawinięty najwyżej na dwa wiersze), więc podpisy się nie nakładają.
+   Numery szwów jak w Formach (ten sam numer na obu zszywanych krawędziach): w środku części przy krawędzi, zaszewka
+   pod swoim czubkiem, na cienkim pasku nad nim; miejsce wybrane tak, żeby numery i podpisy na siebie nie wchodziły. */
+const P2D = {marg: 10, odstep: 18, rzad: 14, wiersz: 18, nadPaskiem: 22, wysMax: 300,
+  pismo: '600 14px "Sofia Sans", system-ui, sans-serif', pismoNr: '700 15px "Sofia Sans", system-ui, sans-serif'};
+let panel2D = null;   // geometria ostatniego rysunku (dla testów): części, podpisy i numery w pikselach CSS
+function jednostki2D(W) {
+  const zl = new Set();
+  for (const s of W.szwy) if (s.rodzaj === 'zlozenie') { zl.add(s.a.czesc + '|' + s.b.czesc); zl.add(s.b.czesc + '|' + s.a.czesc); }
+  const grupy = new Map(), J = [];
+  for (const c of W.czesci) { const k = c.zrodlo ? c.zrodlo.czesc : c.id; if (!grupy.has(k)) grupy.set(k, []); grupy.get(k).push(c); }
+  const srX = (c) => c.kontur.reduce((s, p) => s + p[0], 0) / c.kontur.length;
+  for (const cz of grupy.values()) {
+    const razem = cz.length === 2 && zl.has(cz[0].id + '|' + cz[1].id);
+    for (const z of razem ? [cz] : cz.slice().sort((a, b) => srX(a) - srX(b)).map((c) => [c])) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const c of z) for (const [x, y] of c.kontur) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const w = x1 - x0, h = y1 - y0;
+      J.push({czesci: z, nazwa: String((razem ? z[0].zrodlo && z[0].zrodlo.nazwa : null) || z[0].nazwa || z[0].id), x0, y0, w, h, cienka: h < 0.15 * w});
+    }
+  }
+  return J.filter((j) => !j.cienka).concat(J.filter((j) => j.cienka));
+}
+// podpis w najwyżej dwóch wierszach (najpierw po przecinku, potem po spacji): najwęższy możliwy układ
+function wierszePodpisu(t, mierz, maks) {
+  const cale = mierz(t);
+  if (cale <= maks) return {w: [t], szer: cale};
+  let best = null;
+  const slowa = t.split(' ');
+  for (let i = 1; i < slowa.length; i++) {
+    const a = slowa.slice(0, i).join(' '), b = slowa.slice(i).join(' '), s = Math.max(mierz(a), mierz(b)) + (a.endsWith(',') ? -2 : 0);
+    if (!best || s < best.szer || (s === best.szer && a.endsWith(','))) best = {w: [a, b], szer: s};
+  }
+  return best && best.szer < cale ? best : {w: [t], szer: cale};
+}
+function planuj2D(J, szer, mierz) {
+  const n = J.length, m = P2D.marg, g = P2D.odstep, dost = szer - 2 * m;
+  for (const j of J) { j.p1 = mierz(j.nazwa) * 1.06; j.p2 = wierszePodpisu(j.nazwa, (t) => mierz(t) * 1.06, 0).szer; }
+  let best = null;
+  for (let maska = 0; maska < (1 << Math.max(0, n - 1)); maska++) {
+    const rz = [[0]];
+    for (let i = 1; i < n; i++) { if (maska & (1 << (i - 1))) rz.push([]); rz[rz.length - 1].push(i); }
+    const kol = (i, sk) => Math.max(J[i].w * sk, J[i].p2);
+    const wiersze = (i, sk) => (kol(i, sk) >= J[i].p1 ? 1 : 2);
+    const wys = (sk) => rz.reduce((s, r) => s + Math.max(...r.map((i) => J[i].h * sk + (J[i].cienka ? P2D.nadPaskiem : 0) + 4 + P2D.wiersz * wiersze(i, sk))), 0) + P2D.rzad * (rz.length - 1) + 2 * m;
+    const miesci = (sk) => rz.every((r) => r.reduce((s, i) => s + kol(i, sk), 0) + g * (r.length - 1) <= dost) && wys(sk) <= P2D.wysMax;
+    let lo = 0.3, hi = 40;
+    if (!miesci(lo)) continue;
+    for (let k = 0; k < 36; k++) { const sr = (lo + hi) / 2; if (miesci(sr)) lo = sr; else hi = sr; }
+    if (!best || lo > best.sk + 1e-3 || (lo > best.sk - 1e-3 && rz.length < best.rz.length)) best = {sk: lo, rz, kol, wiersze, wys: Math.ceil(wys(lo))};
+  }
+  if (!best) { // bardzo wąskie płótno: wszystko jedno pod drugim w najmniejszej skali
+    const rz = J.map((_, i) => [i]), sk = 0.3, kol = (i) => Math.max(J[i].w * sk, J[i].p2), wiersze = () => 2;
+    best = {sk, rz, kol, wiersze, wys: Math.ceil(J.reduce((s, j) => s + j.h * sk + P2D.nadPaskiem + 4 + 2 * P2D.wiersz, 0) + P2D.rzad * (J.length - 1) + 2 * m)};
+  }
+  return best;
+}
+const wSrodku = (k, x, y) => { let w = false; for (let i = 0, j = k.length - 1; i < k.length; j = i++) { const a = k[i], b = k[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) w = !w; } return w; };
+const nachodzi = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+// punkt w ułamku t długości łamanej i kierunek odcinka
+function naLamanej(v, t) {
+  let L = 0; for (let i = 1; i < v.length; i++) L += Math.hypot(v[i][0] - v[i - 1][0], v[i][1] - v[i - 1][1]);
+  let acc = 0;
+  for (let i = 1; i < v.length; i++) {
+    const a = v[i - 1], b = v[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (acc + l >= t * L || i === v.length - 1) { const u = l ? Math.min(1, Math.max(0, (t * L - acc) / l)) : 0; return {p: [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], d: l ? [(b[0] - a[0]) / l, (b[1] - a[1]) / l] : [1, 0], L}; }
+    acc += l;
+  }
+  return {p: v[0], d: [1, 0], L: 0};
+}
 function rysuj2D() {
   const c = $('c2d'); if (!wykroj) return;
-  if (st.mapa === 'brak' && !st.wzor && wykrojOryg) {
-    // bez mapy i wzoru: rysunek z Wykroju 3D (numery szwów jak w Formach)
-    const szer = c.clientWidth || 320, dpr = Math.min(2, window.devicePixelRatio || 1), wys = 240;
-    c.width = Math.round(szer * dpr); c.height = Math.round(wys * dpr); c.style.height = wys + 'px';
-    try { W3D.rysuj2D(wykrojOryg, c, {dpr}); c.setAttribute('aria-label', 'Części wykroju na płasko z numerami szwów'); return; } catch (e) { console.warn(e); }
-  }
-  const czesci = wykroj.czesci || [], ram = czesci.map((cz) => {
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const [x, y] of cz.kontur) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    return {x0, y0, x1, y1, w: x1 - x0, h: y1 - y0};
-  });
-  // rzędy części: liczba rzędów z największą skalą (pasek jest długi i wąski)
-  const odst = 6, szer = c.clientWidth || 320, dpr = Math.min(2, window.devicePixelRatio || 1), WYS = 240, POD = 22;
-  let plan = null;
-  for (let nr = 1; nr <= czesci.length; nr++) {
-    const rz = [[]], cel = ram.reduce((s, r) => s + r.w, 0) / nr; let sz = 0;
-    ram.forEach((r, i) => { if (sz > 0 && sz + r.w / 2 > cel && rz.length < nr) { rz.push([]); sz = 0; } rz[rz.length - 1].push(i); sz += r.w + odst; });
-    const wCm = Math.max(...rz.map((l) => l.reduce((s, i) => s + ram[i].w, 0) + odst * (l.length - 1)));
-    const hR = rz.map((l) => Math.max(...l.map((i) => ram[i].h)));
-    const sk = Math.min((szer - 12) / wCm, (WYS - rz.length * POD - 6) / hR.reduce((s, h) => s + h, 0));
-    if (!plan || sk > plan.sk) plan = {sk, rz, hR, wCm};
-  }
-  const sk = plan.sk, wys = Math.ceil(plan.hR.reduce((s, h) => s + h * sk + POD, 0) + 6);
+  const szer = c.clientWidth || 320, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const x = c.getContext('2d');
+  x.font = P2D.pismo; const mierz = (t) => x.measureText(t).width;
+  const J = jednostki2D(wykroj), plan = planuj2D(J, szer, mierz), sk = plan.sk, wys = plan.wys;
   c.width = Math.round(szer * dpr); c.height = Math.round(wys * dpr); c.style.height = wys + 'px';
-  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, szer, wys);
-  const tusz = Kolor.plotno().linia, pozX = [], pozY = [];
-  { let y = 6; plan.rz.forEach((l, k) => { let xx = (szer - (l.reduce((s, i) => s + ram[i].w, 0) + odst * (l.length - 1)) * sk) / 2; for (const i of l) { pozX[i] = xx; pozY[i] = y + (plan.hR[k] - ram[i].h) * sk; xx += (ram[i].w + odst) * sk; } y += plan.hR[k] * sk + POD; }); }
-  let ox = 0;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, szer, wys);
+  const tusz = Kolor.plotno(), geo = {w: szer, h: wys, sk, czesci: [], podpisy: [], numery: []}, zajete = [], ramki = [];
+  // położenie jednostek: rzędy wyśrodkowane, część wyśrodkowana w swojej kolumnie, podpis pod nią
+  const poz = new Map();
+  let y = P2D.marg;
+  for (const r of plan.rz) {
+    const kolumny = r.map((i) => plan.kol(i, sk)), wR = kolumny.reduce((s, v) => s + v, 0) + P2D.odstep * (r.length - 1);
+    const hR = Math.max(...r.map((i) => J[i].h * sk + (J[i].cienka ? P2D.nadPaskiem : 0)));
+    const pR = Math.max(...r.map((i) => plan.wiersze(i, sk)));
+    let xx = (szer - wR) / 2;
+    r.forEach((i, k) => {
+      const j = J[i], kw = kolumny[k], px = xx + (kw - j.w * sk) / 2, py = y + (j.cienka ? P2D.nadPaskiem : 0) + (hR - (j.cienka ? P2D.nadPaskiem : 0) - j.h * sk) / 2;
+      j.px = px; j.py = py; j.kx = xx; j.kw = kw; j.dol = j.cienka ? py + j.h * sk : y + hR;   // podpis paska tuż pod nim
+      for (const cz of j.czesci) poz.set(cz.id, {j, X: (p) => px + (p[0] - j.x0) * sk, Y: (p) => py + (j.y0 + j.h - p[1]) * sk, cz});
+      geo.czesci.push({r: [px, py, j.w * sk, j.h * sk], cienka: j.cienka, nazwa: j.nazwa}); ramki.push({j, r: [px, py, j.w * sk, j.h * sk]});
+      xx += kw + P2D.odstep;
+    });
+    y += hR + 4 + P2D.wiersz * pR + P2D.rzad;
+  }
+  const XY = (id, p) => { const q = poz.get(id); return [q.X(p), q.Y(p)]; };
   const mapaKol = st.mapa !== 'brak' && sim && !symuluj ? sim.mapa(st.mapa, new Uint8Array(4 * sim.n)) : null;
-  czesci.forEach((cz, i) => {
-    ox = pozX[i]; const r = ram[i], oy = pozY[i], tx = (px) => ox + (px - r.x0) * sk, ty = (py) => oy + (r.y1 - py) * sk;
-    const obrys = () => { x.beginPath(); cz.kontur.forEach(([px, py], j) => j ? x.lineTo(tx(px), ty(py)) : x.moveTo(tx(px), ty(py))); x.closePath(); };
+  // wypełnienia: mapa z symulacji, wzór po nitce albo biel (jak okno wykroju)
+  for (const cz of wykroj.czesci) {
+    const q = poz.get(cz.id); if (!q) continue;
+    const obrys = () => { x.beginPath(); cz.kontur.forEach((p, k) => k ? x.lineTo(q.X(p), q.Y(p)) : x.moveTo(q.X(p), q.Y(p))); x.closePath(); };
     obrys();
-    // wypełnienie: mapa z symulacji (trójkąty części bez lustra), wzór albo kolor tkaniny
     const inst = sim ? sim.dane.inst.findIndex((I) => I.czesc === cz && !I.lustro) : -1;
     if (mapaKol && inst >= 0) {
       x.save(); x.clip();
-      const tri = sim.tri, uv = sim.uv, lustro = false;
+      const tri = sim.tri, uv = sim.uv, uX = (v) => q.X([uv[2 * v], 0]), uY = (v) => q.Y([0, uv[2 * v + 1]]);
       for (let t = 0; t < tri.length; t += 3) {
         const a = tri[t], b = tri[t + 1], d = tri[t + 2]; if (sim.czesc[a] !== inst) continue;
         x.fillStyle = 'rgb(' + [0, 1, 2].map((k) => Math.round((mapaKol[4 * a + k] + mapaKol[4 * b + k] + mapaKol[4 * d + k]) / 3)).join(',') + ')';
-        const ux = (v) => tx((lustro ? -1 : 1) * uv[2 * v]), uy = (v) => ty(uv[2 * v + 1]);
-        x.beginPath(); x.moveTo(ux(a), uy(a)); x.lineTo(ux(b), uy(b)); x.lineTo(ux(d), uy(d)); x.closePath(); x.fill(); x.strokeStyle = x.fillStyle; x.lineWidth = 0.6; x.stroke();
+        x.beginPath(); x.moveTo(uX(a), uY(a)); x.lineTo(uX(b), uY(b)); x.lineTo(uX(d), uY(d)); x.closePath(); x.fill(); x.strokeStyle = x.fillStyle; x.lineWidth = 0.6; x.stroke();
       }
       x.restore();
     } else if (st.wzor && rasterWzoru && rasterWzoru.width) {
       // ten sam układ co na 3D: piksel raportu (a, b) → (U, V) cm po nitce → punkt części → płótno
       const pat = x.createPattern(rasterWzoru, 'repeat'), I = sim && inst >= 0 ? sim.dane.ramy[inst] : {rx: 1, ry: 0, ux: 0, uy: 1};
       if (pat && pat.setTransform && window.DOMMatrix) {
-        const sU = rasterWzoru.cmW / rasterWzoru.width, sV = rasterWzoru.cmH / rasterWzoru.height;
-        pat.setTransform(new DOMMatrix([sk * sU * I.rx, -sk * sU * I.ry, -sk * sV * I.ux, sk * sV * I.uy, tx(0), ty(0)]));
+        const sU = rasterWzoru.cmW / rasterWzoru.width, sV = rasterWzoru.cmH / rasterWzoru.height, X0 = q.X([0, 0]), Y0 = q.Y([0, 0]);
+        pat.setTransform(new DOMMatrix([sk * sU * I.rx, -sk * sU * I.ry, -sk * sV * I.ux, sk * sV * I.uy, X0, Y0]));
       }
       x.fillStyle = pat || '#eee'; x.fill();
-    } else { x.fillStyle = karta ? karta.kolor : '#eee'; x.fill(); }
-    obrys(); x.lineWidth = 1.5; x.strokeStyle = tusz; x.stroke();
-    // nitka prosta
-    if (Array.isArray(cz.nitka) && cz.nitka.length === 2) {
-      const [[a, b], [c2, d]] = cz.nitka; x.beginPath(); x.moveTo(tx(a), ty(b)); x.lineTo(tx(c2), ty(d)); x.strokeStyle = '#141414'; x.lineWidth = 1; x.stroke();
-      const ang = Math.atan2(ty(d) - ty(b), tx(c2) - tx(a));
-      for (const [px, py, k] of [[tx(c2), ty(d), 0], [tx(a), ty(b), Math.PI]]) { x.beginPath(); x.moveTo(px, py); x.lineTo(px - 6 * Math.cos(ang + k - 0.45), py - 6 * Math.sin(ang + k - 0.45)); x.moveTo(px, py); x.lineTo(px - 6 * Math.cos(ang + k + 0.45), py - 6 * Math.sin(ang + k + 0.45)); x.stroke(); }
+    } else { x.fillStyle = '#fff'; x.fill(); }
+    obrys(); x.lineWidth = 1.5; x.strokeStyle = '#141414'; x.stroke();
+  }
+  // krawędzie szwów (róż) i złożeń (przerywana); numer raz na krawędź części (najdłuższy odcinek szwu)
+  const naNumer = new Map();
+  for (const s of wykroj.szwy) {
+    for (const k of [s.a, s.b]) {
+      const q = poz.get(k.czesc); if (!q) continue;
+      let v; try { v = W3D.wierzcholkiKrawedzi(q.cz, k).map((p) => XY(k.czesc, p)); } catch (e) { continue; }
+      if (v.length < 2) continue;
+      x.beginPath(); v.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]));
+      if (s.rodzaj === 'zlozenie') { x.strokeStyle = '#fff'; x.lineWidth = 3; x.setLineDash([]); x.stroke(); x.strokeStyle = '#5B5B5B'; x.lineWidth = 1.5; x.setLineDash([6, 5]); x.stroke(); x.setLineDash([]); continue; }
+      x.strokeStyle = tusz.linia; x.lineWidth = 3; x.lineJoin = 'round'; x.stroke();
+      if (s.nr == null) continue;
+      const klucz = s.nr + '|' + k.czesc, L = naLamanej(v, 1).L;
+      if (s.rodzaj === 'zaszewka' && k === s.b && naNumer.has(klucz) && naNumer.get(klucz).zaszewka) continue;
+      if (!naNumer.has(klucz) || naNumer.get(klucz).L < L) naNumer.set(klucz, {nr: s.nr, v, L, q, zaszewka: s.rodzaj === 'zaszewka' ? s : null});
     }
-    x.fillStyle = '#141414'; x.font = '600 14px "Sofia Sans", system-ui, sans-serif'; x.textAlign = 'center';
-    x.fillText(String(cz.nazwa || cz.id).slice(0, 28) + (cz.lustro ? ', 2 razy' : ''), ox + r.w * sk / 2, oy + r.h * sk + 16, Math.max(60, r.w * sk + odst * sk));
-  });
-  c.setAttribute('aria-label', 'Części wykroju na płasko: ' + czesci.map((cz) => (cz.nazwa || cz.id) + (cz.lustro ? ' (2 razy)' : '')).join(', '));
+  }
+  // nitka prosta: strzałka na każdej sztuce (przy złożeniu na jednej)
+  for (const cz of wykroj.czesci) {
+    const q = poz.get(cz.id); if (!q || !Array.isArray(cz.nitka) || cz.nitka.length !== 2) continue;
+    if (q.j.czesci.length === 2 && cz.zrodlo && cz.zrodlo.odbicie) continue;
+    const [a, b] = cz.nitka.map((p) => XY(cz.id, p)), L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 14) continue;
+    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+    x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]);
+    for (const [p, s] of [[a, 1], [b, -1]]) { x.moveTo(p[0] + s * ux * 6 - uy * 3.5, p[1] + s * uy * 6 + ux * 3.5); x.lineTo(p[0], p[1]); x.lineTo(p[0] + s * ux * 6 + uy * 3.5, p[1] + s * uy * 6 - ux * 3.5); }
+    x.lineJoin = 'round'; x.strokeStyle = '#fff'; x.lineWidth = 3.5; x.stroke(); x.strokeStyle = '#5B5B5B'; x.lineWidth = 1.5; x.stroke();   // biała obwódka: widać ją na mapie
+  }
+  // podpisy pod częściami
+  x.font = P2D.pismo; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#141414';
+  for (const j of J) {
+    const linie = plan.wiersze(J.indexOf(j), sk) === 1 ? [j.nazwa] : wierszePodpisu(j.nazwa, mierz, 0).w, cx = j.kx + j.kw / 2;
+    linie.forEach((t, i) => {
+      const yy = j.dol + 4 + P2D.wiersz * (i + 0.5), w = mierz(t), r = [cx - w / 2, yy - P2D.wiersz / 2 + 1, w, P2D.wiersz - 2];
+      x.fillText(t, cx, yy); geo.podpisy.push({s: t, r}); zajete.push(r);
+    });
+  }
+  // numery szwów: pierwsze wolne miejsce z listy kandydatów (w środku części, przy krawędzi; zaszewka pod czubkiem)
+  x.font = P2D.pismoNr;
+  for (const e of [...naNumer.values()].sort((a, b) => a.L - b.L)) {
+    const t = String(e.nr), w = mierz(t) + 4, h = 16, kontur = e.q.cz.kontur.map((p) => XY(e.q.cz.id, p)), kand = [];
+    if (e.q.j.cienka) {
+      const top = e.q.j.py;
+      for (const f of [0.5, 0.3, 0.7, 0.15, 0.85]) { const m = naLamanej(e.v, f); for (const dx of [0, -14, 14]) kand.push([m.p[0] + dx, top - P2D.nadPaskiem / 2]); }
+    } else if (e.zaszewka) {
+      // czubek: wspólny koniec obu nóg zaszewki; kierunek od środka wejścia do czubka
+      const n1 = e.v, czub = n1[n1.length - 1], wej = n1[0];
+      let dx = czub[0] - wej[0], dy = czub[1] - wej[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+      for (const d of [11, 23, 35, 47]) for (const bok of [0, -12, 12]) kand.push([czub[0] + dx * d - dy * bok, czub[1] + dy * d + dx * bok]);
+    } else {
+      for (const f of [0.5, 0.38, 0.62, 0.25, 0.75, 0.12, 0.88]) {
+        const m = naLamanej(e.v, f); let nx = -m.d[1], ny = m.d[0];
+        if (!wSrodku(kontur, m.p[0] + nx * 4, m.p[1] + ny * 4)) { nx = -nx; ny = -ny; }
+        for (const d of [12, 24, 36]) kand.push([m.p[0] + nx * d, m.p[1] + ny * d]);
+      }
+    }
+    let wyb = null, najm = Infinity;
+    for (const [cx, cy] of kand) {
+      const r = [cx - w / 2, cy - h / 2, w, h];
+      if (r[0] < 1 || r[1] < 1 || r[0] + r[2] > szer - 1 || r[1] + r[3] > wys - 1) continue;
+      if (!e.q.j.cienka && !wSrodku(kontur, cx, cy)) continue;
+      // nachodzenie: na inne numery i podpisy (twardo), na cudze części (miękko)
+      let kara = zajete.reduce((s, z) => s + (nachodzi(r, z) ? 1000 : 0), 0);
+      kara += ramki.reduce((s, z) => s + (z.j !== e.q.j && nachodzi(r, z.r) ? 100 : 0), 0);
+      if (kara === 0) { wyb = r; break; }
+      if (kara < najm) { najm = kara; wyb = r; }
+    }
+    if (!wyb) continue;
+    const cx = wyb[0] + wyb[2] / 2, cy = wyb[1] + wyb[3] / 2;
+    x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = '#fff'; x.strokeText(t, cx, cy); x.fillStyle = tusz.fuksja; x.fillText(t, cx, cy);
+    zajete.push(wyb); geo.numery.push({s: t, r: wyb});
+  }
+  panel2D = geo;
+  c.setAttribute('aria-label', 'Części wykroju na płasko z numerami szwów: ' + J.map((j) => j.nazwa).join(', '));
 }
 
 /* ---------- PNG: ujęcie widoku robione zawczasu, po ułożeniu i po zmianie widoku ---------- */
@@ -856,6 +992,8 @@ addEventListener('pageshow', (e) => { if (e.persisted && sim && !sim.ulozona) { 
   } catch (e) { pokazBlad('Nie wczytano atlasu tkanin. Połącz się z internetem i odśwież stronę.'); return; }
   karta = KARTY.find((k) => k.id === st.tkanina) || KARTY.find((k) => k.id === 'popelina') || KARTY[0];
   st.tkanina = karta.id; par = T.parametryZKarty(karta, KARTY);
+  // starszy zapis bez nazwy tkaniny (albo z inną): uzupełnij, ale nie zakładaj zapisu przy pierwszym otwarciu
+  if (st.tkaninaNazwa !== nazwaDoZapisu(karta)) { st.tkaninaNazwa = nazwaDoZapisu(karta); if (bylZapis) zapisz(); }
   rysujTkaniny(); pokazTkanine();
   try { zrodloAwatara = await window.Awatar.wczytaj(); }
   catch (e) { pokazBlad('Nie wczytano manekina. Połącz się z internetem i odśwież stronę.'); return; }
@@ -871,7 +1009,7 @@ window.Przymierzalnia = {
   get symuluj() { return symuluj; }, get czasUlozenia() { return czasUlozenia; }, get gotowyPng() { return gotowyPng; }, get poziomAuto() { return poziomAuto; },
   get kosztPomiaru() { return kosztPomiaru; }, get czasyKlatki() { return czasyKlatki.slice(); }, zasoby: GL_ZASOBY, st, kam,
   uszyj, zrobPng, rysuj: () => { rysuj(); },
-  ustawTkanine: (id) => wybierzTkanine(id),
+  ustawTkanine: (id) => wybierzTkanine(id), get panel2D() { return panel2D; },
 };
 </script>
 <script src="arkusz.js"></script>

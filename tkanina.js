@@ -1165,11 +1165,14 @@ function utworzSymulacje(D) {
    Dopasowanie: tylko tam, gdzie tkanina dotyka ciała; rozciągnięcie ponad zapas tkaniny (granicaRozciagniecia − 1):
    od 25 % zapasu „ciasno”, od 60 % „bardzo ciasno”, od 100 % „nie da się włożyć”; reszta „swobodnie”. Nacisk: siła, którą ciało odpycha tkaninę, na metr kwadratowy (Pa):
    p = gęstość powierzchniowa × przesunięcie w kroku / dt² (średnia krocząca z ok. 10 kroków).
-   Paleta danych (nie barwa aplikacji): rozciągnięcie niebieski–szary–czerwony (100 %, 110 %, 120 % i więcej), dopasowanie
-   zieleń, żółć, pomarańcz, czerwień jak stany „dobrze, uwaga, poważnie, krytycznie”, nacisk jedna barwa od jasnej do ciemnej. */
+   Paleta danych (nie barwa aplikacji; płótno i legenda są białe także w trybie ciemnym): rozciągnięcie niebieski–szary–czerwony
+   (100 %, 110 %, 120 % i więcej), ramiona o równej jasności, szary środek widoczny na bieli; dopasowanie: „swobodnie” neutralny
+   jasnoszary, kolor tylko tam, gdzie jest problem: pomarańcz, cynober, ciemna czerwień (coraz ciemniej, bez zieleni i żółci);
+   nacisk jedna barwa od jasnej do ciemnej. Sąsiednie stopnie różnią się o ΔE ≥ 13 (OKLab × 100), także przy daltonizmie. */
+const NEUTRALNY = '#dcdcdc';
 const PALETA = {
-  rozciagniecie: [[1.00, '#1b64be'], [1.05, '#84b9f3'], [1.10, '#efefef'], [1.15, '#f19a9b'], [1.20, '#c8302f']],
-  dopasowanie: ['#0aac23', '#fbb315', '#f18a59', '#dc3c3d'],
+  rozciagniecie: [[1.00, '#1b64be'], [1.05, '#6aabf1'], [1.10, NEUTRALNY], [1.15, '#ef7f7f'], [1.20, '#c8302f']],
+  dopasowanie: [NEUTRALNY, '#f5a25d', '#e8592f', '#b2161c'],
   nacisk: [[0, '#efefef'], [5, '#b6d5f8'], [50, '#519ced'], [500, '#1757ac'], [5000, '#0e3d7e']],
 };
 const LEGENDA = {
