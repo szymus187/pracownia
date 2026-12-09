@@ -6,6 +6,7 @@
    "pl": "Popelina",
    "en": "Poplin",
    "fr": "la popeline",
+   "slownik": "popelina",
    "grupa": "bawelna",
    "wlokno": [
     "bawelna"
@@ -236,6 +237,7 @@
    "pl": "Denim",
    "en": "Denim",
    "fr": "le denim",
+   "slownik": "denim",
    "grupa": "bawelna",
    "wlokno": [
     "bawelna",
@@ -423,6 +425,7 @@
    "pl": "Sztruks",
    "en": "Corduroy",
    "fr": "le velours côtelé",
+   "slownik": "sztruks",
    "grupa": "bawelna",
    "wlokno": [
     "bawelna",
@@ -835,6 +838,7 @@
    "pl": "Tweed",
    "en": "Tweed",
    "fr": "le tweed",
+   "slownik": "tweed",
    "grupa": "welna",
    "wlokno": [
     "welna"
@@ -1113,6 +1117,7 @@
    "pl": "Kaszmir (tkanina)",
    "en": "Cashmere",
    "fr": "le cachemire",
+   "slownik": "kaszmir",
    "grupa": "welna",
    "wlokno": [
     "welna"
@@ -1295,6 +1300,7 @@
    "pl": "Szyfon",
    "en": "Chiffon",
    "fr": "la mousseline de soie",
+   "slownik": "szyfon",
    "grupa": "jedwab",
    "wlokno": [
     "jedwab",
@@ -1483,6 +1489,7 @@
    "pl": "Tafta",
    "en": "Taffeta",
    "fr": "le taffetas",
+   "slownik": "tafta",
    "grupa": "jedwab",
    "wlokno": [
     "jedwab",
@@ -1531,6 +1538,7 @@
    "pl": "Organza",
    "en": "Organza",
    "fr": "l'organza (m)",
+   "slownik": "organza",
    "grupa": "jedwab",
    "wlokno": [
     "jedwab",
@@ -1949,6 +1957,7 @@
    "pl": "Prążek (dzianina prążkowana)",
    "en": "Rib jersey",
    "fr": "la maille côtelée (le jersey côtelé)",
+   "slownik": "prążek (ściągacz)",
    "grupa": "dzianina",
    "wlokno": [
     "bawelna",
@@ -2046,6 +2055,7 @@
    "pl": "Wiskoza (tkanina)",
    "en": "Viscose, rayon challis",
    "fr": "la viscose",
+   "slownik": "wiskoza",
    "grupa": "celulozowe",
    "wlokno": [
     "wiskoza"
@@ -2275,6 +2285,7 @@
    "pl": "Aksamit (velvet)",
    "en": "Velvet",
    "fr": "le velours",
+   "slownik": "aksamit",
    "grupa": "celulozowe",
    "wlokno": [
     "wiskoza",
@@ -2323,6 +2334,7 @@
    "pl": "Poliester (krepa, satyna)",
    "en": "Polyester crepe / satin",
    "fr": "le crêpe polyester",
+   "slownik": "poliester",
    "grupa": "syntetyczne",
    "wlokno": [
     "poliester"
@@ -2414,6 +2426,7 @@
    "pl": "Polar",
    "en": "Polar fleece",
    "fr": "la laine polaire (le polaire)",
+   "slownik": "polar",
    "grupa": "syntetyczne",
    "wlokno": [
     "poliester"
@@ -2553,6 +2566,7 @@
    "pl": "Tiul",
    "en": "Tulle, net",
    "fr": "le tulle",
+   "slownik": "tiul",
    "grupa": "syntetyczne",
    "wlokno": [
     "poliamid",
@@ -2649,6 +2663,7 @@
    "pl": "Koronka",
    "en": "Lace",
    "fr": "la dentelle",
+   "slownik": "koronka",
    "grupa": "specjalne",
    "wlokno": [
     "poliamid",
@@ -2697,6 +2712,7 @@
    "pl": "Skóra naturalna",
    "en": "Leather",
    "fr": "le cuir",
+   "slownik": "skóra",
    "grupa": "specjalne",
    "wlokno": [
     "skora"
@@ -2787,6 +2803,7 @@
    "pl": "Zamsz i mikrozamsz",
    "en": "Suede, microsuede",
    "fr": "le daim (le suède), la microfibre",
+   "slownik": "zamsz",
    "grupa": "specjalne",
    "wlokno": [
     "skora",
@@ -2879,6 +2896,7 @@
    "pl": "Filc",
    "en": "Felt",
    "fr": "le feutre",
+   "slownik": "filc",
    "grupa": "specjalne",
    "wlokno": [
     "welna",
@@ -2974,6 +2992,7 @@
    "pl": "Surówka bawełniana (płótno surowe; niem. Nessel)",
    "en": "Calico (UK), muslin (US), toile fabric",
    "fr": "la toile à patron",
+   "slownik": "surówka bawełniana (na odszycie próbne)",
    "grupa": "specjalne",
    "wlokno": [
     "bawelna"
