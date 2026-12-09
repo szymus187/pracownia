@@ -67,6 +67,9 @@ dl.fakty dd{margin:0}
 .splot .lista-linkow a{min-width:var(--dotyk)}
 /* powiązania: hasło w Słowniku mody pod nazwami, szwy do tej tkaniny (dev/powiazania.py) */
 .do-slownika{margin:calc(-1 * var(--o-3)) 0 var(--o-3)}
+/* „Przymierz w 3D”: przycisk-link i jedno zdanie obok, zawijane pod przycisk */
+.przymierz{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2) var(--o-3);margin:var(--o-3) 0 0}
+.przymierz .male{margin:0}
 @media (hover:hover){
   .tk:hover{border-color:var(--nitka-mocna)}
 }
@@ -308,6 +311,12 @@ function wyniki() {
 }
 
 /* ---------- karta tkaniny ---------- */
+// Przymierzalnia 3D szyje spódnicę z każdej karty z tkaniny.json (przepływ 26), a parametry symulacji
+// (Tkanina.parametryZKarty w tkanina.js) liczy z pól drape (1–5) i rozciagliwosc (0–3). Karta bez nich
+// dostałaby wartości domyślne, czyli zmyślone, więc link „Przymierz w 3D” jest tylko przy kartach z oboma polami.
+// Brak gramatury (skóra) Przymierzalnia uzupełnia medianą tkanin o tym samym drape i mówi o tym w opisie.
+const do3D = t => [1, 2, 3, 4, 5].includes(t.drape) && [0, 1, 2, 3].includes(t.rozciagliwosc);
+const przymierz = t => do3D(t) ? `<p class="przymierz"><a class="btn alt mala" href="przymierzalnia.html#t=${encodeURIComponent(t.id)}">Przymierz w 3D</a><span class="male">Spódnica z tej tkaniny na manekinie.</span></p>` : '';
 function szczegol(t) {
   const i = DANE.indexOf(t), pop = DANE[i - 1], nast = DANE[i + 1];
   document.getElementById('widok').innerHTML = `<p><a class="wroc" href="#">Wszystkie tkaniny</a></p>
@@ -329,7 +338,7 @@ function szczegol(t) {
      <dt>Rozciągliwość</dt><dd>${skala(t.rozciagliwosc, 3)}${esc(t.rozciagliwosc_opis || ROZC[t.rozciagliwosc])}</dd>
      <dt>Trudność szycia</dt><dd>${trud(t.trudnosc)} ${TRUD[t.trudnosc]}: ${esc(t.trudnosc_opis)}</dd>
     </dl>
-    <div class="sekcja"><h3>Do czego</h3><p>${esc((t.zastosowania || []).join(', '))}.</p></div>
+    <div class="sekcja"><h3>Do czego</h3><p>${esc((t.zastosowania || []).join(', '))}.</p>${przymierz(t)}</div>
     <div class="sekcja"><h3>Krojenie</h3><p>${esc(t.kroj)}</p></div>
     <div class="sekcja"><h3>Szycie</h3><p>${esc(t.szycie)}</p>
      <dl class="fakty"><dt>Igła</dt><dd>${esc(t.igla)}</dd><dt>Ścieg</dt><dd>${esc(t.scieg)}</dd></dl></div>

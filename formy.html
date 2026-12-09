@@ -35,6 +35,8 @@
 .scena-dol{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--o-3);padding-top:var(--o-1)}
 .scena-info{flex:1 1 240px;min-width:0;min-height:var(--dotyk);display:flex;align-items:center;margin:0;font-size:var(--t-s);line-height:1.3;color:var(--atrament-2)}
 .scena-akcje{display:flex;flex-wrap:wrap;gap:var(--o-2);margin-left:auto}
+/* zdanie pod „Przymierz w 3D”, tylko gdy Przymierzalnia weźmie inne wymiary niż forma na ekranie */
+.przymierz-uwaga{flex:1 1 100%;margin:0 0 var(--o-1);font-size:var(--t-s);line-height:1.35;color:var(--atrament-2)}
 .zuzycie{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2) var(--o-3);padding:var(--o-2) 0 0;border-top:1px solid var(--nitka)}
 .zuzycie p{flex:1 1 260px;margin:0;font-size:var(--t-s);line-height:1.35}
 .zuzycie p b{font:800 var(--t-l)/1 var(--szeryf)}
@@ -244,8 +246,10 @@
       <div class="scena-akcje">
         <button class="btn cichy mala" type="button" id="pelnyPodglad">Pełny podgląd</button>
         <a class="btn alt mala" href="uklad.html" id="ulozLink" data-tab="zuzycie">Ułóż na tkaninie</a>
+        <a class="btn alt mala" href="przymierzalnia.html" id="przymierzLink" hidden>Przymierz w 3D</a>
         <button class="btn cichy mala" type="button" id="liczMaterial" disabled>Policz materiał</button>
       </div>
+      <p class="przymierz-uwaga" id="przymierzUwaga" hidden></p>
       <div class="zuzycie" id="zuzycieWynik" hidden>
         <p id="zuzycieOpis"></p>
         <button class="btn alt mala" type="button" id="doWyceny">Przenieś do wyceny</button>
@@ -354,6 +358,7 @@ function odswiezScene(){
     $('formaOpis').textContent = Formy.fs.opis;
   }
   $('scenaInfo').textContent = info;
+  if (Formy.przymierz) Formy.przymierz();   // moduł: „Przymierz w 3D” tylko przy spódnicach z Przymierzalni
   if (window.Arkusz) Arkusz.stan(stan); else $('pasekStan').textContent = stan;
   ['wyslijA4', 'wyslijSvg', 'wyslijPelny', 'liczMaterial'].forEach(i => $(i).disabled = !gotowe);
 }
@@ -779,6 +784,33 @@ function ustawInfo(w, stron){
   Formy.odswiezScene();
 }
 
+/* ----- „Przymierz w 3D”: spódnice, które szyje Przymierzalnia (przepływ 26) -----
+   Link niesie tylko formę (#f=); długość, koło i zaszewki Przymierzalnia czyta sama z pracownia-formy-fs.
+   Wymiary bierze jak wymiary() w przymierzalnia.html: aktywny profil, gdy ma wszystkie pomiary formy,
+   inaczej przykład EU 38, bez zmian wpisanych tutaj. Gdy to nie są wymiary formy na ekranie, mówi o tym zdanie pod przyciskiem. */
+const W_3D = ['sandy', 'penelope'];
+function wymiary3D(id){
+  const p = profil(), potrzebne = FS.wzor(id).pomiary;
+  if (p && p.wartosci && potrzebne.every(k => Number(p.wartosci[k]) > 0)) return {m: p.wartosci, profil: p};
+  return {m: FS.PRZYKLAD_EU38, profil: null};
+}
+Formy.przymierz = () => {
+  const a = $('przymierzLink'), u = $('przymierzUwaga'), id = stan.id;
+  const jest = Formy.wybor !== 'spodnica' && W_3D.includes(id);
+  a.hidden = !jest;
+  if (!jest){ u.hidden = true; u.textContent = ''; return; }
+  a.href = 'przymierzalnia.html#f=' + id;
+  const w = FS.wzor(id), m = wymiary(), d = wymiary3D(id);
+  const rozne = [...w.pomiary, ...w.pomiaryOpcjonalne].some(k => {
+    const x = num(m[k]), y = num(d.m[k]);
+    return isFinite(x) !== isFinite(y) || (isFinite(x) && Math.abs(x - y) > 0.05);
+  });
+  let t = '';
+  if (rozne && d.profil) t = `W 3D będą wymiary z profilu „${String(d.profil.nazwa || 'bez nazwy').slice(0, 40)}”` + (stan.zrodlo === 'przyklad' ? ', nie przykład EU 38.' : ', bez zmian wpisanych tutaj.');
+  else if (rozne) t = 'W 3D będzie przykład EU 38' + (stan.zrodlo === 'przyklad' ? ', bez zmian wpisanych tutaj.' : !profil() ? ': nie masz jeszcze profilu wymiarów.' : ': w profilu brakuje wymiarów do tej formy.');
+  u.textContent = t; u.hidden = !t;
+};
+
 /* ----- źródło wymiarów ----- */
 const segZr = [...document.querySelectorAll('[data-zrodlo]')];
 segZr.forEach(b => b.onclick = () => { stan.zrodlo = b.dataset.zrodlo; zapisz(); rysujPomiary(); rysuj(); });
@@ -981,7 +1013,7 @@ function zbuduj(){
   if (Formy.wybor !== 'spodnica'){ zaznacz(); schowajZuzycie(); }
   rysujPomiary(); rysujOpcje(); ustawZapas(); rysuj();
 }
-if (window.PomiaryStore) PomiaryStore.subscribe(() => { if (stan.zrodlo === 'profil'){ rysujPomiary(); rysuj(); } });
+if (window.PomiaryStore) PomiaryStore.subscribe(() => { if (stan.zrodlo === 'profil'){ rysujPomiary(); rysuj(); } else Formy.przymierz(); });
 zbuduj();
 window.__formyFS = {FS, get wynik(){ return wynik; }, get pdf(){ return pdfGotowy; }};
 </script>
