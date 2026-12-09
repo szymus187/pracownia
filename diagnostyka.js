@@ -3,7 +3,7 @@
    dopóki ktoś go sam nie skopiuje albo nie wyśle.
 
    Użycie na diagnostyka.html:
-     <script src="aplikacje.js"></script> <script src="swatches.js"></script>
+     <script src="aplikacje.js"></script> <script src="przenies.js"></script> <script src="swatches.js"></script>
      <script src="wklej.js"></script> <script src="pakiet.js"></script>
      <script src="diagnostyka.js"></script> <script>Diagnostyka.strona()</script>
    Na innej stronie (np. „Zgłoś uwagę”) wystarczy sam diagnostyka.js:
@@ -745,6 +745,7 @@
   ];
   // odpowiedź w próbie ręcznej: 'tak', 'nie', 'pomin' (karta z polem pomin, np. „Nie mam projektora”) albo null
   const ODP_RAPORT = { tak: 'zadziałało', nie: 'nie zadziałało', pomin: 'nie dotyczy' };
+  const ODP_KROTKO = { tak: 'tak', nie: 'nie', pomin: 'nie dotyczy' };   // krotko() i sekcja „Rysik i Procreate”
   const PEDZLE = ['A', 'B', 'C'];
   const OPIS_PEDZLA = { tak: 'tak', nie: 'nie', 'nie-zaimportowal': 'nie zaimportował się', 'nie-sprawdzalam': 'nie sprawdzałam' };
   function odpowiedz(id, wartosc, szczegol) {
@@ -800,11 +801,16 @@
       });
     }
     L.push(''); L.push('Sprawdzone ręcznie');
-    RECZNE.forEach((r) => {
+    RECZNE.filter((r) => r.grupa === 'podstawy').forEach((r) => {
       const a = (s.odpowiedzi || {})[r.id] || {};
       const st = ODP_RAPORT[a.stan] || 'brak odpowiedzi';
       const sz = [a.kiedy ? dzienGodz(a.kiedy) : '', a.szczegol || ''].filter(Boolean).join('; ');
       L.push('  ' + r.tytul + ': ' + st + (sz ? ' (' + sz + ')' : ''));
+    });
+    L.push(''); L.push('Rysik i Procreate (wersje 48–50)');
+    RECZNE.filter((r) => r.grupa === 'v50').forEach((r) => {
+      const a = (s.odpowiedzi || {})[r.id] || {};
+      L.push('  ' + r.skrot + ': ' + (ODP_KROTKO[a.stan] || 'bez odpowiedzi') + (a.szczegol ? ' (' + a.szczegol + ')' : ''));
     });
     L.push(''); L.push('Pędzle');
     PEDZLE.forEach((p) => L.push('  Test ' + p + ' rysuje po imporcie? ' + (OPIS_PEDZLA[(s.pedzle || {})[p]] || 'brak odpowiedzi')));
@@ -829,7 +835,7 @@
       l4 = 'Nie działa: ' + (zle.length ? zle.slice(0, 4).join('; ') + (zle.length > 4 ? ' i ' + (zle.length - 4) + ' innych' : '') : 'nic z testów automatycznych');
     }
     const p = PEDZLE.map((x) => x + ' ' + (OPIS_PEDZLA[(s.pedzle || {})[x]] || '?')).join(', ');
-    const r = RECZNE.filter((x) => (s.odpowiedzi || {})[x.id] && s.odpowiedzi[x.id].stan).map((x) => x.skrot + ' ' + (s.odpowiedzi[x.id].stan === 'tak' ? 'tak' : 'nie'));
+    const r = RECZNE.filter((x) => (s.odpowiedzi || {})[x.id] && s.odpowiedzi[x.id].stan).map((x) => x.skrot + ' ' + (ODP_KROTKO[s.odpowiedzi[x.id].stan] || 'nie'));
     const l5 = 'Pędzle: ' + p + '. Próby ręczne: ' + (r.length ? r.join(', ') : 'brak');
     return [l1, l2, l3, l4, l5];
   }
