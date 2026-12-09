@@ -16,7 +16,8 @@
                otoczka: Float32Array [x0, z0, x1, z1, …], wielokąt taśmy na wysokości y
                (podbiust tuż pod najniższym punktem piersi, gdy pierś opada poniżej swojej linii bazowej)
      c.zmierzone { chest, underbust, waist, hips, seat, height, waistToFloor, waistToSeat, waistToHips, waistToKnee }
-                 zmierzone NA zbudowanej siatce: obwód = otoczka wypukła przekroju poziomego bez rąk (jak taśma)
+                 zmierzone NA zbudowanej siatce: obwód = otoczka wypukła przekroju poziomego bez rąk (jak taśma;
+                 w talii, biodrach górnych i biodrach także bez piersi)
      c.odchylenia { klucz: zmierzone − zadane } dla każdego podanego wymiaru, który awatar odwzorowuje
      c.pominiete  [klucze podane, których awatar nie odwzorowuje] (np. neck, biceps)
      c.wagi       { kształt: waga −1…1 } (+ i − to dwie strony jednej pary z MakeHuman)
@@ -85,6 +86,9 @@
       }
     }
     const krawedzie = Int32Array.from(kr);
+    // talia, biodra górne i biodra: bez wierzchołków piersi (taśma idzie pod piersią, gdy ta opada tak nisko)
+    const bp = []; for (let i = 0; i < kr.length; i += 2) if (!(flagi[kr[i]] & B.piers) && !(flagi[kr[i + 1]] & B.piers)) bp.push(kr[i], kr[i + 1]);
+    const krawedzieBezPiersi = Int32Array.from(bp);
     const lista = function (bit) { const l = []; for (let i = 0; i < nv; i++) if (flagi[i] & bit) l.push(i); return Int32Array.from(l); };
     const pier = {}; LINIE.forEach(function (n) { pier[n] = lista(B[n]); });
     const gora = lista(B.gora), podeszwy = lista(B.podeszwa), piers = lista(B.piers);
@@ -101,7 +105,7 @@
     });
     const st = function (n) { return meta.stawy.indexOf(n); };
     const M = {
-      meta: meta, nv: nv, nt: nt, ns: ns, nk: nk, baza: baza, stawy0: stawy0, ind16: ind16, D: D, DS: DS, krawedzie: krawedzie,
+      meta: meta, nv: nv, nt: nt, ns: ns, nk: nk, baza: baza, stawy0: stawy0, ind16: ind16, D: D, DS: DS, krawedzie: krawedzie, krawedzieBezPiersi: krawedzieBezPiersi,
       pier: pier, gora: gora, podeszwy: podeszwy, piers: piers, podPiersia: meta.linie.podbiust.podPiersia, pary: pary, dLinii: dLinii, tau: meta.ksztalty.map(function (k) { return k.tau; }),
       przes: {}, kolano: [st('kolano.L'), st('kolano.R')], kostka: [st('kostka.L'), st('kostka.R')], ulamek: meta.biodraGorneUlamek,
     };
@@ -134,14 +138,14 @@
       stare.forEach(function (s, i) { c[i * 3] = d[s * 3]; c[i * 3 + 1] = d[s * 3 + 1]; c[i * 3 + 2] = d[s * 3 + 2]; });
       return c;
     });
-    const kr = [];
-    for (let i = 0; i < M.krawedzie.length; i += 2) {
-      const a = M.krawedzie[i], b = M.krawedzie[i + 1];
-      if (wPasie(a) && wPasie(b)) kr.push(nowy[a], nowy[b]);
-    }
+    const pas = function (lista) {
+      const kr = [];
+      for (let i = 0; i < lista.length; i += 2) { const a = lista[i], b = lista[i + 1]; if (wPasie(a) && wPasie(b)) kr.push(nowy[a], nowy[b]); }
+      return Int32Array.from(kr);
+    };
     const mapuj = function (l) { return Int32Array.from(l, function (i) { return nowy[i]; }); };
     const pier = {}; LINIE.forEach(function (k) { pier[k] = mapuj(M.pier[k]); });
-    return Object.assign({}, M, {nv: n, baza: baza, D: D, krawedzie: Int32Array.from(kr), pier: pier,
+    return Object.assign({}, M, {nv: n, baza: baza, D: D, krawedzie: pas(M.krawedzie), krawedzieBezPiersi: pas(M.krawedzieBezPiersi), pier: pier,
       gora: mapuj(M.gora), podeszwy: mapuj(M.podeszwy), piers: mapuj(M.piers), czesc: null});
   }
 
@@ -164,8 +168,8 @@
 
   // ---------------------------------------------------------------- pomiary taśmą
   // przekrój płaszczyzną Y = y: punkty (x, z) z krawędzi, otoczka wypukła (łańcuch monotoniczny), obwód.
-  function otoczka(M, V, y) {
-    const kr = M.krawedzie, px = [], pz = [], ea = [], eb = [], et = [];
+  function otoczka(M, V, y, krawedzie) {
+    const kr = krawedzie || M.krawedzie, px = [], pz = [], ea = [], eb = [], et = [];
     for (let i = 0; i < kr.length; i += 2) {
       const a = kr[i], b = kr[i + 1], ya = V[a * 3 + 1] - y, yb = V[b * 3 + 1] - y;
       if ((ya > 0) === (yb > 0)) continue;
@@ -227,8 +231,9 @@
     const ug = wth ? 0 : M.ulamek;
     Y.biodraGorne = wth ? Y.talia - wth : Y.talia - ug * (Y.talia - Y.biodra);
     const kol = (S[M.kolano[0] * 3 + 1] + S[M.kolano[1] * 3 + 1]) / 2, kos = (S[M.kostka[0] * 3 + 1] + S[M.kostka[1] * 3 + 1]) / 2;
-    const OT = {biust: otoczka(M, V, Y.biust), podbiust: otoczka(M, V, Y.podbiust), talia: otoczka(M, V, Y.talia),
-      biodraGorne: otoczka(M, V, Y.biodraGorne), biodra: otoczka(M, V, Y.biodra)};
+    const kt = M.krawedzieBezPiersi;
+    const OT = {biust: otoczka(M, V, Y.biust), podbiust: otoczka(M, V, Y.podbiust), talia: otoczka(M, V, Y.talia, kt),
+      biodraGorne: otoczka(M, V, Y.biodraGorne, kt), biodra: otoczka(M, V, Y.biodra, kt)};
     const m = {chest: OT.biust.obwod, underbust: OT.podbiust.obwod, waist: OT.talia.obwod, hips: OT.biodraGorne.obwod, seat: OT.biodra.obwod,
       height: gor - pod, waistToFloor: Y.talia - pod, waistToSeat: Y.talia - Y.biodra, waistToHips: Y.talia - Y.biodraGorne, waistToKnee: Y.talia - kol};
     const wynik = {m: m, Y: Y, pod: pod, kol: kol, kos: kos, OT: OT};
