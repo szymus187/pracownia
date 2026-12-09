@@ -1,5 +1,21 @@
 [
   {
+    "wersja": 54,
+    "data": "2026-12-09",
+    "tytul": "Szukanie znajduje też zasoby",
+    "opis": "Pole szukania na starcie znajduje poza narzędziami pliki z Pakietu, tkaniny, szwy, hasła Słownika mody, obrazy z Inspiracji i lekcje ilustracji, także po angielsku i bez polskich znaków. Dotknięcie wyniku otwiera go od razu w jego narzędziu.",
+    "link": "index.html",
+    "linki": [{"tekst": "Pakiet na iPada", "href": "pakiet.html"}, {"tekst": "Tkaniny", "href": "tkaniny.html"}]
+  },
+  {
+    "wersja": 54,
+    "data": "2026-12-09",
+    "tytul": "Wzór na tablicy i na rysunku technicznym",
+    "opis": "We Wzorach dotknij „Dodaj do tablicy” albo „Użyj w Rysunku technicznym”. Na rysunku wzór wypełnia ubranie w skali w centymetrach i trafia do PNG, SVG i karty PDF, a na tablicy „Otwórz we Wzorach” wraca do tego samego wzoru.",
+    "link": "generator-wzorow.html",
+    "linki": [{"tekst": "Wzory", "href": "generator-wzorow.html"}, {"tekst": "Rysunek techniczny", "href": "rysunek-techniczny.html"}, {"tekst": "Moodboard", "href": "moodboard.html"}]
+  },
+  {
     "wersja": 53,
     "data": "2026-12-09",
     "tytul": "Pliki z Pakietu tam, gdzie ich potrzebujesz",

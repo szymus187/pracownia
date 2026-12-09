@@ -138,7 +138,7 @@ Wszystkie bazy mają wersję 1 i `keyPath: 'id'`. **Dane binarne zawsze jako `Ar
 | `pracownia-pakiet` | Cache, bez wersji | `pakiet/pakiet.json` (klucz bez `?t=`) i pliki `pakiet/**?v=N`, jedna wersja na ścieżkę, ≤25 MB | `sw.js`. Ta sama nazwa co klucz localStorage `pracownia-pakiet`, ale to inny magazyn |
 | `BroadcastChannel('pracownia-teczka')` | kanał | `{nowy:id}`, `{zmiana:id}`, `{usunieto:id}`, `{przycieto:n}`, `{przywrocono:true}` | wysyła `aplikacje.js` i `kopia.js`, słucha `teczka.html` |
 | zdarzenie `teczka` na `window` | CustomEvent | ten sam `detail` co kanał, w tej samej karcie | `aplikacje.js` → `teczka.html` |
-| `BroadcastChannel('pracownia-moodboard')` | kanał | `{dodano:{tablica, element}}` po zapisie obrazu albo wzoru na tablicy | wysyłają `inspiracje.html` i `generator-wzorow.html`, słucha `moodboard.html` (przepływy 22 i 23) |
+| `BroadcastChannel('pracownia-moodboard')` | kanał | `{dodano:{tablica, element}}` po zapisie obrazu albo wzoru na tablicy | wysyłają `inspiracje.html` i `generator-wzorow.html`, słucha `moodboard.html` (przepływy 22 i 24) |
 | zdarzenie `storage` | przeglądarka | przeliczenie po zmianie w innej karcie | `postepy.js`, `pomiary-store.js`, `uklad.js`, `kalendarz.html`, `pomiary.html`; `rysunek-techniczny.html` i `moodboard.html` (miniatury wzorów po zmianie `wzory-v2`, `nzp.wz*`) |
 
 Kopia zapasowa nie obejmuje Cache Storage (to pliki aplikacji, nie praca).

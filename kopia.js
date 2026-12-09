@@ -48,7 +48,7 @@
   const KLUCZE_DOKLADNE = ['wzory'];
   const czyKluczAplikacji = (k) => !/^pracownia-kopia-/.test(k) && (KLUCZE_DOKLADNE.includes(k) || PRZEDROSTKI.some((p) => k.startsWith(p)));
   // Bazy tej aplikacji. indexedDB.databases() znajdzie też nowe „pracownia-…”; ta lista to zapas dla przeglądarek bez databases().
-  const BAZY_ZNANE = ['pracownia-teczka', 'pracownia-moodboard', 'pracownia-kolekcja', 'pracownia-portfolio', 'pracownia-metki', 'pracownia-projektor'];
+  const BAZY_ZNANE = ['pracownia-teczka', 'pracownia-moodboard', 'pracownia-kolekcja', 'pracownia-portfolio', 'pracownia-metki', 'pracownia-projektor', 'pracownia-rysunek'];
   const czyBazaAplikacji = (n) => typeof n === 'string' && n.startsWith('pracownia-');
 
   /* ---------------- nazwy do wyświetlenia ---------------- */
@@ -59,6 +59,7 @@
     'pracownia-portfolio': ['Portfolio', { portfolia: ['portfolio', 'portfolia', 'portfoliów'], obrazy: ['obraz', 'obrazy', 'obrazów'], miniatury: ['miniatura', 'miniatury', 'miniatur'] }],
     'pracownia-metki': ['Metki', { pliki: ['logo', 'logo', 'logo'] }],
     'pracownia-projektor': ['Projektor', { projekty: ['wykrój', 'wykroje', 'wykrojów'], pliki: ['plik PDF', 'pliki PDF', 'plików PDF'] }],
+    'pracownia-rysunek': ['Rysunek techniczny', { kafle: ['kafelek', 'kafelki', 'kafelków'] }],
   };
   // nazwy jak wiersze ekranu startowego; klucze nzp.* (dawne Narzędzia projektantki) pod stronami-gospodarzami
   const NAZWY_KLUCZY = [
@@ -463,7 +464,7 @@
 
   // Wersje baz, które znają narzędzia (otwierają je z tym numerem na sztywno). Kopia z wyższą wersją jest odrzucana,
   // a przywracanie nigdy nie podbija wersji bazy, która już jest na iPadzie.
-  const WERSJE_BAZ = { 'pracownia-teczka': 1, 'pracownia-moodboard': 1, 'pracownia-kolekcja': 1, 'pracownia-portfolio': 1, 'pracownia-metki': 1 };
+  const WERSJE_BAZ = { 'pracownia-teczka': 1, 'pracownia-moodboard': 1, 'pracownia-kolekcja': 1, 'pracownia-portfolio': 1, 'pracownia-metki': 1, 'pracownia-rysunek': 1 };
 
   // Puste dokumenty, które narzędzie zakłada samym otwarciem („Moja kolekcja”, „Moodboard 1”, „Portfolio”).
   // Przy „scal” znikają, gdy kopia przynosi do tego magazynu własne rekordy (inaczej po scaleniu byłyby dwa).

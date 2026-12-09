@@ -119,7 +119,15 @@
     const l = r && Array.isArray(r.projekty) ? r.projekty : [];
     return l.filter((p) => p && p.nazwa && p.opcje && typeof p.opcje === 'object' && liczba(p.data)).map((p) => {
       let href = 'rysunek-techniczny.html';
-      try { href += '#' + new URLSearchParams({ o: JSON.stringify(p.opcje) }).toString(); } catch (e) {}
+      try {
+        // Wzór tkaniny jak w adresie Wzorów (k, c, p; WzoryRysuj.parametryAdresu) albo kafelek z bazy (kf); Rysunek sam sprawdza wartości.
+        const h = new URLSearchParams({ o: JSON.stringify(p.opcje) }), w = p.wypelnienie;
+        if (w && w.wzor && typeof w.wzor.k === 'string' && Array.isArray(w.wzor.kol)) {
+          h.set('k', w.wzor.k); h.set('c', w.wzor.kol.map((c) => String(c).slice(1)).join(',')); h.set('p', JSON.stringify(w.wzor.par || {}));
+        } else if (w && w.kafel) h.set('kf', JSON.stringify(w.kafel));
+        if (w && (w.wzor || w.kafel)) { if (liczba(w.cm)) h.set('cm', String(w.cm)); if (liczba(w.obr) || w.obr === 0) h.set('obr', String(w.obr)); }
+        href += '#' + h.toString();
+      } catch (e) {}
       return { nazwa: String(p.nazwa), narzedzie: 'Rysunek techniczny', klucz: 'rysunek-techniczny', stan: 'zapisany rysunek', kiedy: liczba(p.data), href, miniatura: null };
     });
   }
