@@ -15,11 +15,14 @@
      sprawdz({postep})   → Promise<przebieg> testy automatyczne (urządzenie + wszystkie TESTY), zapisuje wynik
      urzadzenie()        → Promise<{grupy:[{nazwa, pary:[[klucz, wartość]]}], skrot}> sama część „Urządzenie i aplikacja”
      raport()            → string, pełny raport tekstowy (to samo, co „Kopiuj raport”)
-     odpowiedz(id, stan, szczegol)  zapis odpowiedzi z próby ręcznej ('tak' | 'nie' | null)
+     odpowiedz(id, stan, szczegol)  zapis odpowiedzi z próby ręcznej ('tak' | 'nie' | 'pomin' | null; 'pomin' w raporcie
+                         to „nie dotyczy”); stan undefined zostawia odpowiedź i zapisuje tylko szczegół
      pedzel(lit, stan)   zapis odpowiedzi o pędzlu testowym ('A'|'B'|'C', 'tak'|'nie'|'nie-zaimportowal'|'nie-sprawdzalam')
      stan()              → zapisany stan (kopia)
      strona()            uruchamia stronę diagnostyka.html
-     TESTY, RECZNE       definicje testów automatycznych i prób ręcznych
+     TESTY, RECZNE       definicje testów automatycznych i prób ręcznych. Karta RECZNE: {id, skrot, tytul, opis, pytanie,
+                         grupa: 'podstawy' | 'v50', przycisk?, link?: {href, tekst}, typ?: 'kopiuj' | 'uchwyt' | 'plik',
+                         pomin?: tekst trzeciej odpowiedzi („nie dotyczy”)}
 
    localStorage 'pracownia-diagnostyka':
      {wersja:1, pamiecWersja, ostatni:{kiedy, ms, urz, testy:[{id, grupa, nazwa, stan, wartosc, ms}]},
@@ -707,13 +710,15 @@
 
   /* ---------------- próby ręczne ---------------- */
   const RECZNE = [
-    { id: 'paleta', skrot: 'paleta', tytul: 'Paleta do Procreate', opis: 'Dotknij i w oknie wybierz Zachowaj w Plikach (Procreate nie ma palet w tym oknie). Potem dotknij pliku w Plikach, a Procreate doda paletę na koniec listy w Kolory, Palety.', przycisk: 'Wyślij paletę', pytanie: 'Czy paleta „Test Pracowni” pojawiła się w Procreate?' },
-    { id: 'procreate', skrot: 'Procreate', tytul: 'Otwieranie Procreate', opis: 'Safari zapyta, czy otworzyć Procreate. Potem wróć tutaj.', przycisk: 'Otwórz Procreate', pytanie: 'Czy Procreate się otworzył?' },
-    { id: 'png', skrot: 'PNG', tytul: 'Obraz PNG', opis: 'Dotknij i w oknie wybierz Zachowaj obraz albo Procreate.', przycisk: 'Wyślij obraz PNG', pytanie: 'Czy okno się otworzyło i obraz dało się zapisać?' },
-    { id: 'wklej', skrot: 'wklejanie', tytul: 'Wklejanie obrazu', opis: 'W Procreate skopiuj warstwę (trzy palce w dół, Kopiuj). Wróć tutaj i dotknij Wklej obraz.', przycisk: 'Wklej obraz', pytanie: 'Czy obraz się wkleił?' },
-    { id: 'aparat', skrot: 'aparat', tytul: 'Aparat', opis: 'Zrób dowolne zdjęcie. Zostaje na iPadzie, raport zapisze tylko jego rozmiar.', przycisk: 'Zrób zdjęcie', pytanie: 'Czy otworzył się aparat i zdjęcie tu dotarło?' },
-    { id: 'pakiet', skrot: 'Pakiet', tytul: 'Plik z Pakietu', opis: 'Mały PDF z Pakietu (Przeliczniki). W oknie wybierz Zapisz w Plikach.', przycisk: 'Wyślij plik z Pakietu', pytanie: 'Czy plik zapisał się w Plikach?' },
+    { id: 'paleta', grupa: 'podstawy', skrot: 'paleta', tytul: 'Paleta do Procreate', opis: 'Dotknij i w oknie wybierz Zachowaj w Plikach (Procreate nie ma palet w tym oknie). Potem dotknij pliku w Plikach, a Procreate doda paletę na koniec listy w Kolory, Palety.', przycisk: 'Wyślij paletę', pytanie: 'Czy paleta „Test Pracowni” pojawiła się w Procreate?' },
+    { id: 'procreate', grupa: 'podstawy', skrot: 'Procreate', tytul: 'Otwieranie Procreate', opis: 'Safari zapyta, czy otworzyć Procreate. Potem wróć tutaj.', przycisk: 'Otwórz Procreate', pytanie: 'Czy Procreate się otworzył?' },
+    { id: 'png', grupa: 'podstawy', skrot: 'PNG', tytul: 'Obraz PNG', opis: 'Dotknij i w oknie wybierz Zachowaj obraz albo Procreate.', przycisk: 'Wyślij obraz PNG', pytanie: 'Czy okno się otworzyło i obraz dało się zapisać?' },
+    { id: 'wklej', grupa: 'podstawy', skrot: 'wklejanie', tytul: 'Wklejanie obrazu', opis: 'W Procreate skopiuj warstwę (trzy palce w dół, Kopiuj). Wróć tutaj i dotknij Wklej obraz.', przycisk: 'Wklej obraz', pytanie: 'Czy obraz się wkleił?' },
+    { id: 'aparat', grupa: 'podstawy', skrot: 'aparat', tytul: 'Aparat', opis: 'Zrób dowolne zdjęcie. Zostaje na iPadzie, raport zapisze tylko jego rozmiar.', przycisk: 'Zrób zdjęcie', pytanie: 'Czy otworzył się aparat i zdjęcie tu dotarło?' },
+    { id: 'pakiet', grupa: 'podstawy', skrot: 'Pakiet', tytul: 'Plik z Pakietu', opis: 'Mały PDF z Pakietu (Przeliczniki). W oknie wybierz Zapisz w Plikach.', przycisk: 'Wyślij plik z Pakietu', pytanie: 'Czy plik zapisał się w Plikach?' },
   ];
+  // odpowiedź w próbie ręcznej: 'tak', 'nie', 'pomin' (karta z polem pomin, np. „Nie mam projektora”) albo null
+  const ODP_RAPORT = { tak: 'zadziałało', nie: 'nie zadziałało', pomin: 'nie dotyczy' };
   const PEDZLE = ['A', 'B', 'C'];
   const OPIS_PEDZLA = { tak: 'tak', nie: 'nie', 'nie-zaimportowal': 'nie zaimportował się', 'nie-sprawdzalam': 'nie sprawdzałam' };
   function odpowiedz(id, wartosc, szczegol) {
@@ -771,7 +776,7 @@
     L.push(''); L.push('Sprawdzone ręcznie');
     RECZNE.forEach((r) => {
       const a = (s.odpowiedzi || {})[r.id] || {};
-      const st = a.stan === 'tak' ? 'zadziałało' : a.stan === 'nie' ? 'nie zadziałało' : 'brak odpowiedzi';
+      const st = ODP_RAPORT[a.stan] || 'brak odpowiedzi';
       const sz = [a.kiedy ? dzienGodz(a.kiedy) : '', a.szczegol || ''].filter(Boolean).join('; ');
       L.push('  ' + r.tytul + ': ' + st + (sz ? ' (' + sz + ')' : ''));
     });
