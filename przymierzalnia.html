@@ -59,6 +59,10 @@
 .wz-siatka button[aria-pressed="true"] i{border-color:var(--atrament);outline:2px solid var(--atrament);outline-offset:2px}
 .wz-siatka button:active i{border-color:var(--fuksja)}
 .wz-etykieta{display:block;margin:var(--o-3) 0 0;font:700 var(--t-s)/1.2 var(--bezszeryf)}
+/* twoje wzory (moje-wzory.js): miniatura z prawdziwego obrazu na kolorze tkaniny; dodawanie z Plików, Zdjęć, przeciągnięciem i wklejeniem */
+#wzDrop{min-height:96px;padding:var(--o-4);margin:var(--o-1) 0 0}
+#wzDrop small{font-size:var(--t-xs)}
+#wzorAkcje{margin:var(--o-2) 0 0}
 details.szczegoly table{margin-top:var(--o-2)}
 @media (hover:hover){
   .tk-lista button:hover{background:var(--tiul)}
@@ -103,6 +107,10 @@ details.szczegoly table{margin-top:var(--o-2)}
       <details class="grupa" id="b-wzor">
         <summary>Wzór na tkaninie<span class="ile" id="ile-wzor"></span></summary>
         <div class="wz-siatka" id="wzoryWybor" role="group" aria-label="Wzór na ubraniu"></div>
+        <span class="wz-etykieta" id="wzMojeEt">Twoje wzory</span>
+        <div class="wz-siatka" id="wzoryMoje" role="group" aria-labelledby="wzMojeEt"></div>
+        <label class="drop" id="wzDrop"><span data-napis>Dodaj wzór: dotknij, przeciągnij z Plików lub Zdjęć albo wklej</span><small>PNG lub JPG, zostaje na iPadzie i trafia też do Wzorów</small>
+          <input type="file" id="wzPlik" accept="image/*"></label>
         <span class="wz-etykieta" id="wzUlubEt">Ulubione we Wzorach</span>
         <div class="wz-siatka" id="wzoryUlub" role="group" aria-labelledby="wzUlubEt"></div>
         <div id="wzorUst" hidden>
@@ -113,6 +121,10 @@ details.szczegoly table{margin-top:var(--o-2)}
             <button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Większy raport"></button>
           </div>
           <p class="male" id="wzorOpis">Wzór leży na każdej części po nitce prostej, jak przy krojeniu.</p>
+          <div class="przyciski" id="wzorAkcje">
+            <a class="btn cichy mala" id="wzorWroc" href="generator-wzorow.html">Otwórz we Wzorach</a>
+            <button class="btn cichy mala" type="button" id="wzorUsun" hidden>Usuń wzór</button>
+          </div>
         </div>
       </details>
 
@@ -144,6 +156,8 @@ details.szczegoly table{margin-top:var(--o-2)}
 <script src="pomiary-store.js"></script>
 <script src="png-dpi.js"></script>
 <script src="wzory-rysuj.js"></script>
+<script src="moje-wzory.js"></script>
+<script src="wklej.js"></script>
 <script src="tkanina.js"></script>
 <script src="awatar.js"></script>
 <script type="module">
@@ -151,7 +165,7 @@ import * as FS from './formy-fs.js';
 import * as W3D from './wykroj-3d.js';
 
 const $ = (id) => document.getElementById(id);
-const T = window.Tkanina, WR = window.WzoryRysuj;
+const T = window.Tkanina, WR = window.WzoryRysuj, MW = window.MojeWzory;
 const KLUCZ = 'pracownia-przymierzalnia';
 const FORMY = ['sandy', 'penelope'], MAPY = ['brak', 'rozciagniecie', 'dopasowanie', 'nacisk'], WIDOKI = ['przod', 'bok', 'tyl'], DOKL = ['szybka', 'zwykla', 'dokladna'];
 const NAZWY_DOKL = {szybka: 'szybka', zwykla: 'zwykła', dokladna: 'dokładna'};
@@ -163,12 +177,19 @@ const czekaj = () => new Promise((r) => setTimeout(r, 0));
 /* ---------- stan: localStorage, potem adres (wznow z Teczki) ---------- */
 function poprawWzor(w) {
   if (!w || typeof w !== 'object') return null;
-  const cm = Number.isFinite(+w.cm) ? Math.min(60, Math.max(2, Math.round(+w.cm * 2) / 2)) : WR.CM;
+  const c = w.cm == null || w.cm === '' ? NaN : +w.cm;   // brak cm w adresie: raport domyślny, nie 2 cm
+  const cm = Number.isFinite(c) ? Math.min(60, Math.max(2, Math.round(c * 2) / 2)) : WR.CM;
   if (w.wzor) { const p = WR.poprawny(w.wzor); return p ? {wzor: p, cm} : null; }
-  if (w.kafel && typeof w.kafel.klucz === 'string') { const k = WR.poprawnyKafel(w.kafel); return k ? {kafel: Object.assign(k, {klucz: w.kafel.klucz}), cm} : null; }
+  // własny wzór z twoich wzorów (moje-wzory.js): id wpisu. Zapis sprzed biblioteki ma klucz kafelka z nzp.wzKafel:
+  // migracja daje wpisowi to samo id (albo alias), więc też się odnajdzie
+  if (w.kafel && typeof w.kafel === 'object') {
+    const id = typeof w.kafel.id === 'string' ? w.kafel.id : w.kafel.klucz;
+    if (typeof id !== 'string' || !/^[\w-]{1,40}$/.test(id)) return null;
+    return {kafel: {id, nazwa: String(w.kafel.nazwa == null ? 'własny wzór' : w.kafel.nazwa).slice(0, 80)}, cm};
+  }
   return null;
 }
-let bylZapis = false;
+let bylZapis = false, zWzorow = false, zAdresu = false;
 function wczytajStan() {
   let z = null; try { z = JSON.parse(localStorage.getItem(KLUCZ)); } catch (e) { z = null; }
   z = z && typeof z === 'object' ? z : {};
@@ -179,18 +200,25 @@ function wczytajStan() {
     tkaninaNazwa: typeof z.tkaninaNazwa === 'string' ? z.tkaninaNazwa.slice(0, 60) : null};
   bylZapis = Object.keys(z).length > 0;
   if (location.hash.length > 1) {
-    const h = new URLSearchParams(location.hash.slice(1));
+    const h = new URLSearchParams(location.hash.slice(1)); zAdresu = true;
     if (FORMY.includes(h.get('f'))) st.forma = h.get('f');
     if (h.get('t')) st.tkanina = h.get('t');
     if (MAPY.includes(h.get('m'))) st.mapa = h.get('m');
     if (WIDOKI.includes(h.get('v'))) st.widok = h.get('v');
-    const w = WR.zHasha(location.hash); if (w) st.wzor = {wzor: w, cm: poprawWzor({wzor: w, cm: h.get('cm')}).cm};
-    else if (h.has('f')) st.wzor = null;
+    // wzór: k, c, p jak we Wzorach albo wl=<id> z twoich wzorów, do tego cm. Wzór zdejmuje tylko pełny adres powrotu
+    // (wznow z Teczki ma zawsze f, t, m i v) bez wzoru; krótkie linki z innych narzędzi („Przymierz w 3D” z Form #f=…,
+    // z Tkanin #t=…) zmieniają swoje pole, a wybrany wzór zostaje
+    const w = WR.zHasha(location.hash), wl = h.get('wl'), pelny = ['f', 't', 'm', 'v'].every((k) => h.has(k));
+    if (w) st.wzor = {wzor: w, cm: poprawWzor({wzor: w, cm: h.get('cm')}).cm};
+    else if (wl) st.wzor = poprawWzor({kafel: {id: wl}, cm: h.get('cm')});
+    else if (pelny) st.wzor = null;
+    zWzorow = !!(w || wl);
     history.replaceState(null, '', location.pathname + location.search);
   }
   return st;
 }
 const st = wczytajStan();
+if (zAdresu) zapisz();   // stan z adresu (Teczka, Wzory, Formy, Tkaniny) od razu jest zapisem, nie dopiero po pierwszej zmianie
 function zapisz() {
   try { localStorage.setItem(KLUCZ, JSON.stringify({v: 1, forma: st.forma, tkanina: st.tkanina, tkaninaNazwa: st.tkaninaNazwa, mapa: st.mapa, widok: st.widok, dokladnosc: st.dokladnosc, wzor: st.wzor, zmiana: Date.now()})); bylZapis = true; } catch (e) { /* bez miejsca: stan do końca wizyty */ }
 }
@@ -200,6 +228,7 @@ function adresWznow() {
   const h = new URLSearchParams({f: st.forma, t: st.tkanina, m: st.mapa, v: st.widok});
   let s = h.toString();
   if (st.wzor && st.wzor.wzor) s += '&' + WR.parametryAdresu(st.wzor.wzor) + '&cm=' + st.wzor.cm;
+  else if (st.wzor && st.wzor.kafel) s += '&' + new URLSearchParams({wl: st.wzor.kafel.id, cm: String(st.wzor.cm)}).toString();
   return new URL('przymierzalnia.html#' + s, location.href).href;
 }
 
@@ -586,26 +615,36 @@ function pokazMape() {
   }
 }
 
-/* ---------- wzór z Wzorów ---------- */
+/* ---------- wzór: z Wzorów (bieżący, ulubione) i twoje wzory (moje-wzory.js, wspólne z Wzorami) ---------- */
 function przyciskWzoru(kont, opis, podpis, tlo, wybrany, fn) {
   const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', opis); b.title = opis; b.setAttribute('aria-pressed', String(!!wybrany));
-  const i = document.createElement('i'); if (tlo) { i.style.backgroundImage = tlo.img; i.style.backgroundSize = tlo.size; }
+  const i = document.createElement('i'); if (tlo) { i.style.backgroundImage = tlo.img; i.style.backgroundSize = tlo.size; if (tlo.kolor) i.style.backgroundColor = tlo.kolor; }
   b.append(i); if (podpis) b.append(podpis); b.addEventListener('click', fn); kont.append(b); return b;
 }
+let moje = [];   // twoje wzory (opis i miniatura, bez obrazów), od ostatnio dodanego
+function odswiezMoje() { return MW ? MW.lista().then((l) => { moje = l; rysujWzory(); }, () => {}) : Promise.resolve(); }
+const mojWzor = (id) => moje.find((r) => r.id === id || r.klucze.includes(id)) || null;
 function rysujWzory() {
-  const z = WR.zrodla(), w = st.wzor, kl = w && w.wzor ? WR.klucz(w.wzor) : null, box = $('wzoryWybor'), ul = $('wzoryUlub');
-  box.textContent = ''; ul.textContent = '';
+  const z = WR.zrodla(), w = st.wzor, kl = w && w.wzor ? WR.klucz(w.wzor) : null, box = $('wzoryWybor'), ul = $('wzoryUlub'), mj = $('wzoryMoje');
+  box.textContent = ''; ul.textContent = ''; mj.textContent = '';
   przyciskWzoru(box, 'Bez wzoru: kolor i faktura tkaniny', 'Bez wzoru', null, !w, () => ustawWzor(null));
   if (w && w.wzor && ![z.biezacy].concat(z.ulubione).some((u) => WR.klucz(u) === kl)) przyciskWzoru(box, 'Na spódnicy: ' + WR.nazwa(w.wzor), 'Na spódnicy', WR.tlo(w.wzor, 72), true, () => {});
   przyciskWzoru(box, 'Bieżący wzór we Wzorach: ' + WR.nazwa(z.biezacy), 'Bieżący', WR.tlo(z.biezacy, 72), kl === WR.klucz(z.biezacy), () => ustawWzor({wzor: z.biezacy}));
-  if (z.wlasny) przyciskWzoru(box, 'Własny kafelek: ' + z.wlasny.nazwa, 'Własny', {img: 'url("' + z.wlasny.du + '")', size: '50% 50%'}, !!(w && w.kafel && w.kafel.klucz === z.wlasny.klucz),
-    () => ustawWzor({kafel: {klucz: z.wlasny.klucz, nazwa: z.wlasny.nazwa, mode: z.wlasny.mode, mirror: z.wlasny.mirror, bg: z.wlasny.bg}, cm: z.wlasny.cm}));
+  const naSp = w && w.kafel ? mojWzor(w.kafel.id) : null;
+  for (const r of moje) przyciskWzoru(mj, 'Twój wzór: ' + r.nazwa, '', MW.tlo(r), naSp === r, () => ustawWzor({kafel: {id: r.id, nazwa: r.nazwa}, cm: r.cm}));
+  if (!moje.length) { const p = document.createElement('p'); p.className = 'male'; p.style.margin = '0'; p.textContent = 'Tu pojawią się kafelki z Wzorów i wzory, które dodasz niżej.'; mj.append(p); }
+  mj.style.gridTemplateColumns = moje.length ? '' : '1fr';
   z.ulubione.forEach((u) => przyciskWzoru(ul, 'Ulubiony: ' + WR.nazwa(u), '', WR.tlo(u, 72), kl === WR.klucz(u), () => ustawWzor({wzor: u})));
   if (!z.ulubione.length) { const p = document.createElement('p'); p.className = 'male'; p.style.margin = '0'; p.textContent = 'Dotknij serca przy wzorze we Wzorach, a wzór pojawi się tutaj.'; ul.append(p); }
   ul.style.gridTemplateColumns = z.ulubione.length ? '' : '1fr';
-  $('ile-wzor').textContent = w ? (w.wzor ? WR.nazwa(w.wzor) : 'własny kafelek') : 'bez wzoru';
+  $('ile-wzor').textContent = w ? (w.wzor ? WR.nazwa(w.wzor) : (naSp ? naSp.nazwa : w.kafel.nazwa)) : 'bez wzoru';
   $('wzorUst').hidden = !w;
-  if (w) { const r = $('wzorCm'); r.value = w.cm; $('wzorCmWyj').textContent = fmt(w.cm, w.cm % 1 ? 1 : 0) + ' cm'; r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+  if (w) {
+    const r = $('wzorCm'); r.value = w.cm; $('wzorCmWyj').textContent = fmt(w.cm, w.cm % 1 ? 1 : 0) + ' cm'; r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+    // „Otwórz we Wzorach”: ten sam wzór biblioteki albo ten sam wpis z twoich wzorów (generator-wzorow.html#wl=<id>)
+    $('wzorWroc').href = w.wzor ? WR.adres(w.wzor) : 'generator-wzorow.html#' + new URLSearchParams({wl: naSp ? naSp.id : w.kafel.id}).toString();
+    $('wzorUsun').hidden = !naSp;
+  }
 }
 function ustawWzor(nowy) {
   const cm = nowy && nowy.cm ? nowy.cm : st.wzor ? st.wzor.cm : WR.CM;
@@ -613,6 +652,13 @@ function ustawWzor(nowy) {
   if (st.wzor) teksturaWzoru(); else teksturaTkaniny();
 }
 let rasterWzoru = null;   // płótno raportu do 2D (createPattern)
+let ustawieniaTekstury = '';   // wpis i ustawienia raportu, z którymi narysowano własny wzór (zmiana we Wzorach rysuje go od nowa)
+// własny wzór zniknął z biblioteki (usunięty tu, we Wzorach albo w innej karcie): spódnica wraca do tkaniny
+function brakWzoru(w, komunikat) {
+  if (st.wzor !== w) return;
+  st.wzor = null; zapisz(); rysujWzory(); teksturaTkaniny();
+  if (komunikat) toast(komunikat);
+}
 async function teksturaWzoru() {
   const w = st.wzor; if (!w) return;
   try {
@@ -622,13 +668,18 @@ async function teksturaWzoru() {
       if (!c) throw new Error('płótno');
       zr = c; aw = a / WR.T; ah = b / WR.T;
     } else {
-      const z = WR.zrodla().wlasny;
-      if (!z || z.klucz !== w.kafel.klucz) { st.wzor = null; zapisz(); rysujWzory(); teksturaTkaniny(); toast('Nie ma już tego kafelka we Wzorach. Wybierz wzór jeszcze raz.'); return; }
-      const img = await WR.ladujObraz(z.du), u = WR.jednostka(img, {mode: z.mode, mirror: z.mirror, angle: 0}, 512);
+      // obraz i ustawienia raportu (tryb, lustro, kolor tkaniny) z wpisu w twoich wzorach; skala raportu jest tutaj (cm)
+      const r = MW ? await MW.wez(w.kafel.id) : null, img = r ? await MW.obraz(r.id) : null;
+      if (st.wzor !== w) return;
+      if (!img) { brakWzoru(w, MW ? MW.BLEDY.brak : 'Nie ma już tego wzoru na iPadzie. Wybierz wzór jeszcze raz.'); return; }
+      if (w.kafel.id !== r.id || w.kafel.nazwa !== r.nazwa) { w.kafel.id = r.id; w.kafel.nazwa = r.nazwa; zapisz(); rysujWzory(); }
+      const u = WR.jednostka(img, {mode: r.mode, mirror: r.mirror, angle: 0}, 512);
       const c = document.createElement('canvas'); c.width = u.width; c.height = u.height; const x = c.getContext('2d');
-      x.fillStyle = z.bg; x.fillRect(0, 0, c.width, c.height); x.drawImage(u, 0, 0); aw = u.width / u.tw; ah = u.height / u.tw; u.width = u.height = 0; zr = c;
+      x.fillStyle = r.bg; x.fillRect(0, 0, c.width, c.height); x.drawImage(u, 0, 0); aw = u.width / u.tw; ah = u.height / u.tw; u.width = u.height = 0; zr = c;
+      ustawieniaTekstury = JSON.stringify([r.id, r.mode, r.mirror, r.bg]);
     }
     if (st.wzor !== w) return;
+    if (w.wzor) ustawieniaTekstury = '';
     if (rasterWzoru) rasterWzoru.width = rasterWzoru.height = 0;
     rasterWzoru = document.createElement('canvas'); rasterWzoru.width = zr.width; rasterWzoru.height = zr.height; rasterWzoru.getContext('2d').drawImage(zr, 0, 0);
     rasterWzoru.cmW = w.cm * aw; rasterWzoru.cmH = w.cm * ah;
@@ -637,6 +688,70 @@ async function teksturaWzoru() {
     odswiez(); rysuj2D(); planujPng();
   } catch (e) { toast('Nie udało się narysować wzoru. Wybierz inny.'); }
 }
+
+/* ---------- dodawanie wzoru: z Plików lub Zdjęć, przeciągnięciem (np. z Procreate w Split View) albo wklejeniem ----------
+   Wzór trafia do twoich wzorów (moje-wzory.js, widzą go też Wzory) i od razu leży na spódnicy. */
+const NAPIS_DROP = $('wzDrop').querySelector('[data-napis]').textContent;
+let dodaje = false;
+const odm = (n, a, b, c) => n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c;
+async function dodajWzory(pliki, czasownik) {
+  if (!MW) return;
+  const obrazy = [...(pliki || [])].filter((f) => f && /^image\//.test(f.type || ''));
+  if (!obrazy.length) { if (pliki && pliki.length) toast(MW.BLEDY.obraz); return; }
+  if (dodaje) return;
+  dodaje = true; $('b-wzor').open = true; $('wzDrop').querySelector('[data-napis]').textContent = 'Dodaję wzór…'; $('wzDrop').setAttribute('aria-busy', 'true');
+  let pierwszy = null, nowe = 0, juz = 0, blad = null;
+  try {
+    for (const f of obrazy) {
+      try { const w = await MW.dodaj(f, {nazwa: MW.nazwaZPliku(f.name), skad: 'przymierzalnia'}); if (!pierwszy) pierwszy = w; if (w.juz) juz++; else nowe++; }
+      catch (e) { blad = e; if (e && e.kod === 'limit') break; }
+    }
+  } finally { dodaje = false; $('wzDrop').querySelector('[data-napis]').textContent = NAPIS_DROP; $('wzDrop').removeAttribute('aria-busy'); }
+  await odswiezMoje();
+  if (pierwszy) ustawWzor({kafel: {id: pierwszy.wzor.id, nazwa: pierwszy.wzor.nazwa}, cm: pierwszy.wzor.cm});
+  if (!pierwszy) toast(MW.komunikat(blad));
+  else if (nowe + juz === 1) toast(pierwszy.juz ? 'Ten wzór już jest w twoich wzorach, leży na spódnicy' : czasownik + ' wzór „' + pierwszy.wzor.nazwa + '”');
+  else toast(czasownik + ' ' + (nowe + juz) + ' ' + odm(nowe + juz, 'wzór', 'wzory', 'wzorów') + (blad ? '. ' + MW.komunikat(blad) : ''));
+  // pole wyboru i strefa: kolejny wybór tego samego pliku też działa
+  $('wzPlik').value = '';
+  $('wzDrop').scrollIntoView({block: 'nearest'});
+}
+$('wzPlik').addEventListener('change', () => dodajWzory($('wzPlik').files, 'Dodano'));
+// przeciągnięcie: strefa podświetla się, upuszczenie gdziekolwiek na stronie dodaje wzór (obraz nie otwiera się w przeglądarce)
+(() => {
+  const d = $('wzDrop'); let licz = 0;
+  const zPrzeciagania = (e) => !!e.dataTransfer && [...(e.dataTransfer.types || [])].some((t) => t === 'Files' || /^image\//.test(t));
+  d.addEventListener('dragenter', (e) => { if (!zPrzeciagania(e)) return; licz++; d.classList.add('nad'); });
+  d.addEventListener('dragleave', () => { if (--licz <= 0) { licz = 0; d.classList.remove('nad'); } });
+  addEventListener('dragover', (e) => { if (!zPrzeciagania(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  addEventListener('drop', (e) => {
+    if (!zPrzeciagania(e)) return;
+    e.preventDefault(); licz = 0; d.classList.remove('nad');
+    const pliki = window.Wklej ? Wklej.zZdarzenia(e) : [...e.dataTransfer.files];
+    if (!pliki.length) { toast(MW ? MW.BLEDY.obraz : 'Ten plik to nie obraz. Wybierz PNG albo JPG.'); return; }
+    dodajWzory(pliki, 'Dodano');
+  });
+})();
+// wklejenie (obraz skopiowany w Procreate): przycisk „Wklej wzór” pod strefą i ⌘V na stronie
+if (window.Wklej && MW) Wklej.podlacz({po: $('wzDrop'), etykieta: 'Wklej wzór', naObrazy: (pl) => dodajWzory(pl, 'Wklejono'), toast});
+// usunięcie wzoru z twoich wzorów (znika też we Wzorach); spódnica wraca do tkaniny
+$('wzorUsun').addEventListener('click', async () => {
+  const w = st.wzor, r = w && w.kafel ? mojWzor(w.kafel.id) : null; if (!r || !MW) return;
+  if (!await Arkusz.potwierdz($('wzorUsun'), {pytanie: 'Usunąć wzór „' + r.nazwa + '” z twoich wzorów? Zniknie też we Wzorach.', tak: 'Usuń wzór'})) return;
+  try { await MW.usun(r.id); } catch (e) { toast(MW.komunikat(e)); return; }
+  brakWzoru(w, ''); await odswiezMoje(); toast('Usunięto wzór „' + r.nazwa + '”');
+});
+// zmiany w twoich wzorach (ta karta, Wzory w innej karcie): lista od nowa; usunięty wzór schodzi ze spódnicy,
+// zmieniony tryb, lustro albo kolor tkaniny we Wzorach rysuje go od nowa
+if (MW) MW.sluchaj((d) => {
+  const w = st.wzor;
+  odswiezMoje().then(() => {
+    if (!w || !w.kafel || st.wzor !== w) return;
+    const r = mojWzor(w.kafel.id);
+    if (!r) brakWzoru(w, d && d.usunieto ? 'Ten wzór usunięto z twoich wzorów. Spódnica wróciła do tkaniny.' : '');
+    else if (JSON.stringify([r.id, r.mode, r.mirror, r.bg]) !== ustawieniaTekstury) teksturaWzoru();
+  });
+});
 $('wzorCm').addEventListener('input', () => {
   if (!st.wzor) return;
   const r = $('wzorCm'), stary = st.wzor.cm; st.wzor.cm = +r.value;
@@ -647,7 +762,8 @@ $('wzorCm').addEventListener('input', () => {
   odswiez();
 });
 $('wzorCm').addEventListener('change', () => { zapisz(); rysuj2D(); planujPng(); });
-addEventListener('storage', (e) => { if (!e.key || /^(wzory-v2|nzp\.wz)/.test(e.key)) rysujWzory(); });
+addEventListener('storage', (e) => { if (!e.key || /^(wzory-v2|nzp\.wz)/.test(e.key)) { rysujWzory(); if (!e.key || /^nzp\.wzKafel/.test(e.key)) odswiezMoje(); } });
+addEventListener('pageshow', (e) => { if (e.persisted) odswiezMoje(); });
 
 /* ---------- panel 2D: części wykroju na płasko (bez mapy, z mapą albo ze wzorem) ----------
    Jednostka układu: para na złożeniu (przód z odbiciem) to jedna sztuka z jednym podpisem, każda inna część osobno,
@@ -902,7 +1018,7 @@ async function zrobPng() {
   if (!surowy) throw new Error('Nie udało się zrobić PNG.');
   const blob = await PngDpi.pngZDpi(surowy, 144);
   const nazwa = 'przymierzalnia-' + st.forma + '-' + karta.id + (st.mapa !== 'brak' ? '-' + st.mapa : '') + '.png';
-  const opis = nazwaFormy() + ', ' + T.krotkaNazwa(karta) + (st.mapa !== 'brak' ? ', ' + T.LEGENDA[st.mapa].tytul.toLowerCase() : '') + (st.wzor ? ', ' + (st.wzor.wzor ? WR.nazwa(st.wzor.wzor) : 'własny kafelek') : '');
+  const opis = nazwaFormy() + ', ' + T.krotkaNazwa(karta) + (st.mapa !== 'brak' ? ', ' + T.LEGENDA[st.mapa].tytul.toLowerCase() : '') + (st.wzor ? ', ' + (st.wzor.wzor ? WR.nazwa(st.wzor.wzor) : 'własny wzór') : '');
   return {blob, nazwa, meta: {wznow: adresWznow(), opis, tagi: ['przymierzalnia']}, klucz};
 }
 function legendaNaPlotnie(x, X, Y, W, H) {
@@ -985,7 +1101,9 @@ addEventListener('pageshow', (e) => { if (e.persisted && sim && !sim.ulozona) { 
 
 /* ---------- start ---------- */
 (async function start() {
-  ustawSeg('forma', st.forma); ustawSeg('widok', st.widok); pokazMape(); rysujWzory();
+  ustawSeg('forma', st.forma); ustawSeg('widok', st.widok); pokazMape(); rysujWzory(); odswiezMoje();
+  // z Wzorów („Przymierz w 3D”) albo z Teczki ze wzorem: grupa wzoru otwarta
+  if (zWzorow) $('b-wzor').open = true;
   if (!initGL()) { pokazBlad('Ta przeglądarka nie ma grafiki 3D (WebGL). Włącz WebGL w ustawieniach Safari albo zaktualizuj system.'); return; }
   try {
     const r = await fetch('tkaniny.json'); KARTY = (await r.json()).tkaniny || [];

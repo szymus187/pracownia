@@ -137,6 +137,8 @@
       <details class="blok grupa" id="b-wzor" data-zakladka="wlasny">
         <summary>Wzór tkaniny<span class="ile" id="ile-wzor"></span></summary>
         <div class="wz-siatka" id="wzoryWybor" role="group" aria-label="Wzór na ubraniu"></div>
+        <span class="wz-etykieta" id="wzMojeEt">Twoje wzory</span>
+        <div class="wz-siatka" id="wzoryMoje" role="group" aria-labelledby="wzMojeEt"></div>
         <span class="wz-etykieta" id="wzUlubEt">Ulubione we Wzorach</span>
         <div class="wz-siatka" id="wzoryUlub" role="group" aria-labelledby="wzUlubEt"></div>
         <p class="male" id="wzorOpis" style="margin:var(--o-1) 0 var(--o-2)"></p>
@@ -202,6 +204,7 @@
 <script src="png-dpi.js"></script>
 <script src="rysunek-techniczny-czesci.js"></script>
 <script src="wzory-rysuj.js"></script>
+<script src="moje-wzory.js"></script>
 <script>
 'use strict';
 (function () {
@@ -297,6 +300,16 @@
     obrazyKafli.set(wl.klucz, img);
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     return {kafel: {id: wl.klucz, nazwa: wl.nazwa, mode: wl.mode, mirror: wl.mirror, bg: wl.bg}, cm: wl.cm, obr: wl.angle};
+  }
+  // wzór z twoich wzorów (moje-wzory.js) też przechodzi do bazy Rysunku pod swoim id: rysunek zostaje, gdy wzór zniknie z biblioteki
+  async function kafelZBiblioteki(r) {
+    const b = await MW.bajty(r.id); if (!b) return null;
+    const u = URL.createObjectURL(new Blob([b.buf], {type: b.typ}));
+    let img; try { img = await WR.ladujObraz(u); } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); }
+    await opKafle('readwrite', (s) => s.put({id: r.id, buf: b.buf, typ: b.typ, w: img.naturalWidth, h: img.naturalHeight, nazwa: r.nazwa, kiedy: Date.now()}));
+    obrazyKafli.set(r.id, img);
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    return {kafel: {id: r.id, nazwa: r.nazwa, mode: r.mode, mirror: r.mirror, bg: r.bg}, cm: r.cm, obr: r.angle};
   }
   // kafelki, których nie używa ani rysunek, ani zapisane rysunki, znikają (12 najnowszych zostaje dla linków z Teczki)
   async function sprzatnijKafle() {
@@ -486,6 +499,9 @@
     const j = w && w.kafel ? jednostki.get(kluczJednostki(w)) : null;
     return j ? {img: 'url("' + j.blobUrl + '")', size: j.w > j.h ? '100% 50%' : '50% 50%'} : null;
   }
+  const MW = window.MojeWzory;
+  let moje = [];   // twoje wzory (opis i miniatura), od ostatnio dodanego
+  function odswiezMoje() { return MW ? MW.lista().then((l) => { moje = l; rysujWzory(); }, () => {}) : Promise.resolve(); }
   function rysujWzory() {
     if (!WR) return;
     const z = WR.zrodla(), w = st.wzor, kl = w && w.wzor ? WR.klucz(w.wzor) : null;
@@ -494,9 +510,18 @@
     przyciskWzoru(box, 'Bez wzoru', 'Bez wzoru', null, !w, () => ustawWzor(null));
     // wzór z rysunku, którego nie ma już we Wzorach (inny bieżący, usunięty z ulubionych, starszy kafelek)
     if (w && w.wzor && ![z.biezacy].concat(z.ulubione).some((u) => WR.klucz(u) === kl)) przyciskWzoru(box, 'Na rysunku: ' + WR.nazwa(w.wzor), 'Na rysunku', WR.tlo(w.wzor, 72), true, () => {});
-    if (w && w.kafel && !(z.wlasny && z.wlasny.klucz === w.kafel.id)) przyciskWzoru(box, 'Na rysunku: własny kafelek ' + w.kafel.nazwa, 'Na rysunku', tloKafla(w), true, () => {});
+    // twoje wzory (moje-wzory.js): każdy kafelek z Wzorów i każdy wzór dodany w Przymierzalni 3D; bez biblioteki ostatni kafelek z Wzorów
+    const naRys = w && w.kafel ? moje.find((r) => r.id === w.kafel.id || r.klucze.includes(w.kafel.id)) : null;
+    if (w && w.kafel && !naRys && !(!MW && z.wlasny && z.wlasny.klucz === w.kafel.id)) przyciskWzoru(box, 'Na rysunku: własny kafelek ' + w.kafel.nazwa, 'Na rysunku', tloKafla(w), true, () => {});
     przyciskWzoru(box, 'Bieżący wzór we Wzorach: ' + WR.nazwa(z.biezacy), 'Bieżący', WR.tlo(z.biezacy, 72), kl === WR.klucz(z.biezacy), () => ustawWzor({wzor: z.biezacy}));
-    if (z.wlasny) przyciskWzoru(box, 'Własny kafelek: ' + z.wlasny.nazwa, 'Własny', {img: 'url("' + z.wlasny.du + '")', size: '50% 50%'}, !!(w && w.kafel && w.kafel.id === z.wlasny.klucz), wezWlasny);
+    if (!MW && z.wlasny) przyciskWzoru(box, 'Własny kafelek: ' + z.wlasny.nazwa, 'Własny', {img: 'url("' + z.wlasny.du + '")', size: '50% 50%'}, !!(w && w.kafel && w.kafel.id === z.wlasny.klucz), wezWlasny);
+    const mj = $('wzoryMoje'); mj.textContent = ''; mj.hidden = $('wzMojeEt').hidden = !MW;
+    for (const r of moje) {
+      const b = przyciskWzoru(mj, 'Twój wzór: ' + r.nazwa, '', MW.tlo(r), naRys === r, () => wezZBiblioteki(r));
+      b.querySelector('i').style.backgroundColor = r.bg;
+    }
+    if (MW && !moje.length) { const p = document.createElement('p'); p.className = 'male'; p.style.margin = '0'; p.textContent = 'Tu pojawią się kafelki z Wzorów i wzory dodane w Przymierzalni 3D.'; mj.append(p); }
+    mj.style.gridTemplateColumns = moje.length ? '' : '1fr';
     z.ulubione.forEach((u) => przyciskWzoru(ul, 'Ulubiony: ' + WR.nazwa(u), '', WR.tlo(u, 72), kl === WR.klucz(u), () => ustawWzor({wzor: u})));
     if (!z.ulubione.length) { const p = document.createElement('p'); p.className = 'male'; p.style.margin = '0'; p.textContent = 'Dotknij serca przy wzorze we Wzorach, a wzór pojawi się tutaj.'; ul.append(p); }
     ul.style.gridTemplateColumns = z.ulubione.length ? '' : '1fr';
@@ -533,6 +558,12 @@
     st.wzor = nowe ? poprawWypelnienie(Object.assign({cm: stary ? stary.cm : WR.CM, obr: stary ? stary.obr : 0}, nowe)) : null;
     zmianaWzoru(); sprzatnijKafle();
   }
+  function wezZBiblioteki(r) {
+    kafelZBiblioteki(r).then((w) => {
+      if (!w) { toast('Nie ma już tego wzoru na iPadzie. Wybierz wzór jeszcze raz.', true); odswiezMoje(); return; }
+      ustawWzor(w);
+    }).catch(() => toast('Nie udało się zapisać kafelka. Zwolnij miejsce na iPadzie i spróbuj jeszcze raz.', true));
+  }
   function wezWlasny() {
     kafelZWzorow().then((w) => {
       if (!w) { toast('Najpierw wybierz własny kafelek we Wzorach.', true); return; }
@@ -553,9 +584,10 @@
   suwakWzoru('wzorCm', 'cm', 'wzorCmWyj', (v) => liczbaPl(v) + ' cm');
   suwakWzoru('wzorObr', 'obr', 'wzorObrWyj', (v) => v + '°');
   // we Wzorach mogło się coś zmienić (inna karta, powrót gestem): miniatury od nowa
-  addEventListener('storage', (e) => { if (!e.key || /^(wzory-v2|nzp\.wz)/.test(e.key)) rysujWzory(); });
-  addEventListener('pageshow', (e) => { if (e.persisted) rysujWzory(); });
-  $('b-wzor').addEventListener('toggle', () => { if ($('b-wzor').open) rysujWzory(); });
+  addEventListener('storage', (e) => { if (!e.key || /^(wzory-v2|nzp\.wz)/.test(e.key)) { rysujWzory(); if (!e.key || /^nzp\.wzKafel/.test(e.key)) odswiezMoje(); } });
+  addEventListener('pageshow', (e) => { if (e.persisted) odswiezMoje(); });
+  $('b-wzor').addEventListener('toggle', () => { if ($('b-wzor').open) odswiezMoje(); });
+  if (MW) MW.sluchaj(() => odswiezMoje());
 
   /* ---------- pliki ---------- */
   function slug(t) {
@@ -1167,6 +1199,7 @@
   window.KreatorRysunku = {stan: st, zmiana, zrobPng, zrobPdf, zrobKartePng, zrobSvg, ustawWzor, defsWzoru: () => defsWzoru(st.wzor, true)};
 
   odswiezKontrolki(); odswiezWzor(); rysuj(); rysujProjekty(); planuj();
+  if ($('b-wzor').open) odswiezMoje();
   if (st.wzor && st.wzor.kafel) zmianaWzoru();
   if (zHasha) { zapisz(); toast('Otworzono rysunek z Teczki'); }
   // z Wzorów („Użyj w Rysunku technicznym”): grupa Wzór tkaniny otwarta i widoczna
