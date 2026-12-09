@@ -18,6 +18,9 @@ It does NOT cover third-party material, which keeps its own licence:
 - inspiracje/              images from open museum collections, Public Domain
                            Mark 1.0 or CC0 1.0; the source and licence of each
                            image are listed in inspiracje.json
+- awatar.bin               body mesh, skeleton points and shape differences
+                           generated from MakeHuman 1.x assets (base mesh hm08,
+                           targets, default skeleton), CC0 1.0
 - instalacja/              screenshots of iPadOS, Safari and Procreate that
                            illustrate the installation steps; the interfaces
                            shown belong to their makers

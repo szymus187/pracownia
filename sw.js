@@ -47,6 +47,7 @@ const PLIKI = [
   // skrypty
   "aplikacje.js",
   "arkusz.js",
+  "awatar.js",
   "diagnostyka.js",
   "dotyk.js",
   "formy-fs.js",
