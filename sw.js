@@ -89,6 +89,7 @@ const PLIKI = [
   "tablica-dodaj.js",
   "uklad.js",
   "wklej.js",
+  "wykroj-3d.js",
   "wyzwanie-dnia.js",
   "wzory-rysuj.js",
   // dane
