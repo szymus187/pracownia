@@ -61,6 +61,7 @@ const PLIKI = [
   "metki-dane.js",
   "metki-kroje.js",
   "metki-silnik.js",
+  "moje-wzory.js",
   "narzedzia-kalk.js",
   "narzedzia-kol.js",
   "narzedzia-paleta.js",

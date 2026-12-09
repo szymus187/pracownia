@@ -4,6 +4,8 @@
    Raport jako SVG <pattern> (jeden wspólny #wz + wzory pochodne przez href),
    skala w centymetrach spójna dla raportu i ubrań, kafelek tylko jako blob: URL.
    Gospodarz daje te same id co narzedzia.html; przycisk #patPng może mieć data-etykieta (krótki napis w pasku).
+   Każdy wczytany kafelek trafia do twoich wzorów (moje-wzory.js, gdy gospodarz go ładuje); pat.id to jego wpis, a zmiana
+   ustawień raportu zmienia też wpis. Adres generator-wzorow.html#wl=<id> otwiera wzór z biblioteki.
    ===================================================================== */
 (function () {
   'use strict';
@@ -40,7 +42,7 @@
       22, 316]
   ];
   const ust = Object.assign({ mode: 'straight', cm: 10, angle: 0, mirror: false, grid: false, bg: '#FFFFFF' }, store.get('wz', {}));
-  const pat = { url: null, tw: 0, th: 0, img: null, name: '', blobPng: null };
+  const pat = { url: null, tw: 0, th: 0, img: null, name: '', blobPng: null, id: null };
   const defs = $('#wzDefsIn');
 
   const el = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
@@ -110,7 +112,7 @@
     [...$('#patBgChips').querySelectorAll('.chip-tlo')].forEach(b => b.setAttribute('aria-pressed', b.dataset.hex === ust.bg ? 'true' : 'false'));
     przygotujPng();
   }
-  const zapisz = () => store.set('wz', ust);
+  const zapisz = () => { store.set('wz', ust); ustDoBiblioteki(); };
 
   /* ---------- kolor tkaniny: nazwy i barwy z KoloryNazwy ---------- */
   const K = window.KoloryNazwy;
@@ -133,9 +135,46 @@
   $('#patGrid').addEventListener('change', e => { ust.grid = e.target.checked; ustawHref(pochodne[0], ust.grid ? '#wz-ramki' : '#wz'); zapisz(); });
   ustawHref(pochodne[0], ust.grid ? '#wz-ramki' : '#wz');
 
+  /* ---------- twoje wzory (moje-wzory.js): biblioteka wspólna z Przymierzalnią 3D, Rysunkiem technicznym i Moodboardem ---------- */
+  const MW = () => window.MojeWzory || null;
+  const ustawieniaWzoru = () => ({ mode: ust.mode, mirror: ust.mirror, bg: ust.bg, cm: ust.cm, angle: ust.angle });
+  let nrKafla = 0, tUst = 0;
+  function ustawId(id) {
+    if (pat.id === id) return;
+    pat.id = id; document.dispatchEvent(new CustomEvent('nz-kafel', { detail: id }));
+  }
+  // o.typ: nowy plik (typ pliku) → nowy wpis; o.id: wzór wybrany z biblioteki; o.du: zapamiętany kafelek przy starcie
+  // (jego wpis znajduje migracja przy odczycie). alias: kluczObrazu kafelka zapisanego w nzp.wzKafel.
+  function doBiblioteki(img, nazwa, alias, o) {
+    // biblioteka dostaje zgłoszenie przed zdarzeniem nz-kafel: gospodarz odświeża wtedy listę (migracja nzp.wzKafel czeka na ten zapis)
+    const nr = ++nrKafla, mw = MW();
+    pat.dodawanie = null;
+    if (!mw) { ustawId(null); return; }
+    if (o.id) { if (alias) mw.zmien(o.id, { alias }).catch(() => {}); ustawId(o.id); return; }
+    const nowy = o.typ !== undefined;
+    if (!nowy && !alias) { ustawId(null); return; }
+    const p = nowy ? mw.dodaj(img, { nazwa: mw.nazwaZPliku(nazwa), typ: o.typ, ust: ustawieniaWzoru(), alias, skad: 'wzory' }).then(w => w.wzor) : mw.wez(alias);
+    pat.dodawanie = p.then(r => { if (nr === nrKafla && r) ustawId(r.id); return r ? r.id : null; },
+      e => { if (nr === nrKafla && nowy) toast(mw.komunikat(e)); throw e; });
+    pat.dodawanie.catch(() => {});
+    ustawId(null);
+  }
+  // ustawienia raportu idą też do wpisu w bibliotece (po chwili, ostatnia zmiana wygrywa)
+  function ustDoBiblioteki(teraz) {
+    clearTimeout(tUst); tUst = 0;
+    const wyslij = () => { tUst = 0; const mw = MW(); if (mw && pat.id) mw.zmien(pat.id, ustawieniaWzoru()).catch(() => {}); };
+    if (teraz) wyslij(); else tUst = setTimeout(wyslij, 400);
+  }
+  const napisStrefyStart = (($('#patDrop') || document.createElement('i')).querySelector('[data-napis]') || {}).textContent || '';
+  const opisRaportuStart = ($('#patRepeatInfo') || {}).textContent || '';
+  function kontrolki() {
+    segUstaw($('#patMode'), 'm', ust.mode); segUstaw($('#patDir'), 'a', ust.angle);
+    $('#patCm').value = ust.cm; NZ.wypelnij($('#patCm')); $('#patMirror').checked = ust.mirror; $('#patBg').value = ust.bg.toLowerCase();
+  }
+
   /* ---------- wczytanie kafelka: podgląd ≤ 1024 px jako blob: URL ---------- */
   function naBlob(cv, typ) { return new Promise(r => cv.toBlob(r, typ || 'image/png')); }
-  async function ustawKafelek(img, nazwa, zapamietaj) {
+  async function ustawKafelek(img, nazwa, zapamietaj, o = {}) {
     const w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, 1024 / Math.max(w, h));
     const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w * s)); cv.height = Math.max(1, Math.round(h * s));
     cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
@@ -145,24 +184,59 @@
     const sek = document.getElementById('wzor'); if (sek) sek.dataset.kafel = '1';   // gospodarz chowa pusty stan
     budujKafelek(); odswiez();
     napisStrefy($('#patDrop'), 'Zmień kafelek: ' + nazwa);
+    let alias = null;
+    const klucz = du => (window.WzoryRysuj ? WzoryRysuj.kluczObrazu(du) : null);
     if (zapamietaj) {   // ostatni kafelek do 1 MB (mniejsza wersja) — wraca po odświeżeniu
       const m = document.createElement('canvas'), k = Math.min(1, 512 / Math.max(w, h));
       m.width = Math.max(1, Math.round(w * k)); m.height = Math.max(1, Math.round(h * k)); m.getContext('2d').drawImage(img, 0, 0, m.width, m.height);
-      const du = m.toDataURL('image/png');
-      if (du.length <= 1e6) store.set('wzKafel', { du, nazwa }); else store.set('wzKafel', null);
-    }
+      const du = m.toDataURL('image/png'); m.width = m.height = 0;
+      if (du.length <= 1e6) { store.set('wzKafel', { du, nazwa }); alias = klucz(du); } else store.set('wzKafel', null);
+    } else if (o.du) alias = klucz(o.du);
+    doBiblioteki(img, nazwa, alias, o);
   }
   NZ.PLIKI.wzor = async files => {
     const f = files[0];
-    try { await ustawKafelek(await NZ.loadImg(f), f.name, true); }
+    try { await ustawKafelek(await NZ.loadImg(f), f.name, true, { typ: f.type || 'image/png' }); }
     catch (e) { toast('Nie udało się otworzyć obrazu. Wybierz PNG albo JPG.'); }
   };
-  const zapamietany = store.get('wzKafel', null);
-  // data: URL prosto do <img> (img-src pozwala na data:); fetch() data: URL blokuje CSP connect-src 'self'
-  if (zapamietany && typeof zapamietany.du === 'string' && zapamietany.du.startsWith('data:image/')) {
-    new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = zapamietany.du; })
-      .then(i => ustawKafelek(i, String(zapamietany.nazwa || 'kafelek'), false)).catch(() => {});
+  function zapamietanyKafel() {
+    const zapamietany = store.get('wzKafel', null);
+    // data: URL prosto do <img> (img-src pozwala na data:); fetch() data: URL blokuje CSP connect-src 'self'
+    if (zapamietany && typeof zapamietany.du === 'string' && zapamietany.du.startsWith('data:image/')) {
+      new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = zapamietany.du; })
+        .then(i => ustawKafelek(i, String(zapamietany.nazwa || 'kafelek'), false, { du: zapamietany.du })).catch(() => {});
+    }
   }
+  // wzór z biblioteki: obraz i ustawienia raportu z wpisu; staje się bieżącym kafelkiem Wzorów (nzp.wzKafel, nzp.wz)
+  async function wybierz(id) {
+    const mw = MW(); if (!mw) return false;
+    const r = await mw.wez(id), img = r ? await mw.obraz(r.id) : null;
+    if (!img) { toast(mw.BLEDY.brak); return false; }
+    if (tUst) ustDoBiblioteki(true);   // zmiana poprzedniego wzoru, która jeszcze czekała
+    Object.assign(ust, { mode: r.mode, mirror: r.mirror, bg: r.bg, cm: r.cm, angle: r.angle });
+    kontrolki(); store.set('wz', ust);
+    await ustawKafelek(img, r.nazwa, true, { id: r.id });
+    tlo();
+    return true;
+  }
+  // bez kafelka (wpis usunięty z biblioteki): pusty stan jak przy pierwszym otwarciu
+  function wyczysc() {
+    if (pat.url) URL.revokeObjectURL(pat.url);
+    Object.assign(pat, { url: null, tw: 0, th: 0, img: null, name: '', blobPng: null, kluczPng: null, dodawanie: null }); ++nrKafla; ustawId(null);
+    const sek = document.getElementById('wzor'); if (sek) delete sek.dataset.kafel;
+    [wz, wzR].forEach(p => p.replaceChildren());
+    if (napisStrefyStart) napisStrefy($('#patDrop'), napisStrefyStart);
+    $('#patPx').textContent = 'Wybierz kafelek, a pokażę, ile to pikseli na podglądzie.';
+    odswiez(); przygotujPng(); if (opisRaportuStart) $('#patRepeatInfo').textContent = opisRaportuStart;
+  }
+  // start: #wl=<id> (Przymierzalnia, „Otwórz we Wzorach”) wybiera wzór z biblioteki, inaczej ostatni kafelek z nzp.wzKafel
+  const startWl = /^#wl=/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)).get('wl') : null;
+  if (startWl && MW()) {
+    wybierz(startWl).then(ok => { if (!ok) zapamietanyKafel(); }, () => zapamietanyKafel());
+    try { history.replaceState(null, '', location.pathname + location.search + '#wlasny'); } catch (e) {}
+  } else zapamietanyKafel();
+  // wpis usunięty z biblioteki (tutaj, w Przymierzalni albo w innej karcie): Wzory go zapominają
+  if (MW()) MW().sluchaj(d => { if (d && d.usunieto && d.usunieto === pat.id) wyczysc(); });
 
   /* ---------- PNG raportu 1200 × 1200 (60 cm), kafelek w pełnej rozdzielczości ---------- */
   let tPng = 0;
@@ -203,6 +277,18 @@
   /* ---------- dla pędzla do Procreate (generator-wzorow.html): jeden raport z trybem, lustrem i kątem ---------- */
   NZ.wzor = {
     klucz: () => pat.img ? JSON.stringify([pat.url, ust.mode, ust.angle, ust.mirror]) : '',
+    // biblioteka: id wpisu bieżącego kafelka (zdarzenie nz-kafel na document przy zmianie), wybór wpisu, czyszczenie
+    id: () => pat.id,
+    ustawienia: ustawieniaWzoru,
+    wybierz, wyczysc,
+    // id wpisu w bibliotece; gdy go nie ma (dodawanie się nie udało), dodaje bieżący kafelek jeszcze raz
+    async wBibliotece() {
+      if (pat.id) return pat.id;
+      if (pat.dodawanie) { const id = await pat.dodawanie.catch(() => null); if (id) return id; }
+      const mw = MW(); if (!mw || !pat.img) throw Object.assign(new Error('brak'), { kod: 'otworz' });
+      const w = await mw.dodaj(pat.img, { nazwa: mw.nazwaZPliku(pat.name), typ: 'image/png', ust: ustawieniaWzoru(), skad: 'wzory' });
+      ustawId(w.wzor.id); return w.wzor.id;
+    },
     // canvas z jednym powtarzalnym raportem, dłuższy bok kafelka najwyżej maxBok px; 45° tylko dla kwadratowego raportu prostego
     // (wspólny kod z Rysunkiem technicznym i Moodboardem: WzoryRysuj.jednostka w wzory-rysuj.js)
     jednostka(maxBok) {

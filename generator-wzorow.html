@@ -144,11 +144,18 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
 .dalej p.male a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
 #naTabliceMenu .menu-lista{left:0;right:auto;width:340px;max-width:calc(100vw - 32px)}
 #panelWl .dalej{margin-bottom:var(--o-3)}
+/* twoje wzory: biblioteka własnych kafelków (moje-wzory.js), miniatury z prawdziwych obrazów na kolorze tkaniny */
+.moje{display:grid;grid-template-columns:repeat(auto-fill,64px);gap:var(--o-2);margin:var(--o-1) 0 0}
+.moje button{width:64px;height:64px;padding:0;border:var(--linia) solid var(--nitka);border-radius:0;background:#fff center/50% 50% repeat;cursor:pointer}
+.moje button[aria-pressed="true"]{border-color:var(--atrament);outline:2px solid var(--atrament);outline-offset:2px}
+.moje button:active{border-color:var(--fuksja)}
+#mojeGrupa .przyciski{margin:var(--o-2) 0 0}
 @media (hover:hover){
   .paleta:hover{border-color:var(--fuksja);background:var(--tiul)}
   .usun:hover{color:var(--blad);background:var(--tiul)}
   .ikona:hover{background:var(--tiul)}
   .wzory button:hover{border-color:var(--fuksja)}
+  .moje button:hover{border-color:var(--fuksja)}
   .seg.na-podgladzie button:hover{background:var(--plotno-tiul);color:#141414}
   .seg.na-podgladzie button[aria-pressed="true"]:hover{background:#141414;color:#fff}
   .wl-pusto:hover{background:var(--plotno-tiul)}
@@ -206,6 +213,7 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
           <div class="menu-lista tablice-lista" id="tabliceLista" role="group" aria-label="Tablice w Moodboardzie"></div>
         </details>
         <a class="btn alt mala" id="doRysunku" href="rysunek-techniczny.html">Użyj w Rysunku technicznym</a>
+        <a class="btn alt mala" id="doPrzymierzalni" href="przymierzalnia.html">Przymierz w 3D</a>
       </div>
       <p class="male" id="naTablicy" hidden></p>
     </div>
@@ -270,6 +278,12 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
   <div id="panelWl" hidden>
     <label class="drop" id="patDrop"><span data-napis>Dotknij, przeciągnij z Plików lub Zdjęć albo wklej</span><small>Kafelek PNG lub JPG, zostaje na iPadzie</small>
       <input type="file" id="patFile" accept="image/*"></label>
+    <div class="grupa" id="mojeGrupa">
+      <span class="etykieta" id="mojeEt">Twoje wzory</span>
+      <div class="moje" id="mojeWzory" role="group" aria-labelledby="mojeEt"></div>
+      <p class="male" id="mojeOpis"></p>
+      <div class="przyciski"><button class="btn cichy mala" id="usunMoj" type="button" hidden>Usuń wzór</button></div>
+    </div>
     <div class="grupa">
       <span class="etykieta" id="patModeL">Raport</span>
       <div class="seg" id="patMode" role="group" aria-labelledby="patModeL">
@@ -325,6 +339,8 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
 <script src="pedzel-szablon.js"></script>
 <script src="pedzel.js"></script>
 <script src="wzory-rysuj.js"></script>
+<script src="png-dpi.js"></script>
+<script src="moje-wzory.js"></script>
 <script src="tablica-dodaj.js"></script>
 <script>
 // ===================== Aplikacja =====================
@@ -375,8 +391,9 @@ try {
   const nowy = localStorage.getItem(KLUCZ);
   if (nowy) wczytajStan(JSON.parse(nowy));
 } catch (e) {}
-// #wlasny (dawne narzedzia.html#wzor): źródło „Własny kafelek”; sprawdzane przed linkiem do wzoru, hash zostaje
-const START_WLASNY = location.hash === '#wlasny';
+// #wlasny (dawne narzedzia.html#wzor): źródło „Własny kafelek”; sprawdzane przed linkiem do wzoru, hash zostaje.
+// #wl=<id> (Przymierzalnia, „Otwórz we Wzorach”): własny kafelek z twoich wzorów; wpis wybiera narzedzia-wzor.js
+const START_WLASNY = location.hash === '#wlasny' || /^#wl=/.test(location.hash);
 // link do wzoru: #k=…&c=…&p=…
 try {
   if (location.hash.length > 1 && !START_WLASNY) {
@@ -714,7 +731,13 @@ function pokazZrodlo(z, hash) {
   if (wl && window.NZ) NZ.pokazany();
 }
 $('zrodlo').querySelectorAll('button').forEach(b => b.onclick = () => pokazZrodlo(b.dataset.tab, true));
-addEventListener('hashchange', () => { if (location.hash === '#wlasny') pokazZrodlo('wlasny', false); });
+addEventListener('hashchange', () => {
+  if (location.hash === '#wlasny') pokazZrodlo('wlasny', false);
+  else if (/^#wl=/.test(location.hash) && window.NZ && NZ.wzor) {
+    const id = new URLSearchParams(location.hash.slice(1)).get('wl');
+    pokazZrodlo('wlasny', true); NZ.wzor.wybierz(id);
+  }
+});
 
 // ---------- eksport: każdy plik przez Aplikacje.wyslijPlik (arkusz udostępniania, bez niego pobranie; Teczka i punkty)
 const rozmiarTxt = n => { const [w, h] = W.wymiar(st.k, par()); return w === h ? String(n) : `${n * w / T} × ${n * h / T}`; };
@@ -935,7 +958,9 @@ function wzorDalej() {
 }
 function jestNaTablicy(t, z) {
   const kl = z.wzor ? WR.klucz(z.wzor) : null;
-  const k = z.wlasny, takiSam = f => f.klucz === k.klucz && f.mode === k.mode && f.mirror === k.mirror && f.bg === k.bg;
+  // kafelek: ten sam obraz (klucz z nzp.wzKafel albo id wpisu w twoich wzorach, gdy element dodał Moodboard) i te same ustawienia
+  const id = window.NZ && NZ.wzor && NZ.wzor.id ? NZ.wzor.id() : null;
+  const k = z.wlasny, takiSam = f => (f.klucz === k.klucz || (!!id && f.klucz === id)) && f.mode === k.mode && f.mirror === k.mirror && f.bg === k.bg;
   return t.el.some(e => e && e.typ === 'wzor' && (z.wzor ? !!e.wzor && (w => !!w && WR.klucz(w) === kl)(WR.poprawny(e.wzor)) : !!e.kafel && takiSam(e.kafel)));
 }
 // element tablicy; miejsce tymczasowe na środku, Moodboard układa go od nowa (uloz)
@@ -967,16 +992,27 @@ const naTablice = TD.przycisk({
 });
 // linia „Jest na tablicy …”: po zmianie wzoru z opóźnieniem (ostatnia zmiana wygrywa), po powrocie na stronę od razu
 function odswiezNaTablicy(teraz) { naTablice.odswiez(teraz ? 0 : 400); }
-// Rysunek techniczny: wzór biblioteki w adresie, własny kafelek przez #wlasny (gdy jest zapamiętany)
+// Rysunek techniczny: wzór biblioteki w adresie, własny kafelek przez #wlasny (gdy jest zapamiętany).
+// Przymierzalnia 3D: wzór biblioteki w adresie (#k=…&c=…&p=…&cm=10), własny kafelek przez id z twoich wzorów (#wl=<id>&cm=…)
+const adresPrzymierzalni = id => 'przymierzalnia.html#' + new URLSearchParams({ wl: id, cm: String(NZ.wzor.ustawienia().cm) }).toString();
 function odswiezDalej() {
-  const z = wzorDalej(), a = $('doRysunku');
+  const z = wzorDalej(), a = $('doRysunku'), p = $('doPrzymierzalni'), wl = window.NZ && NZ.wzor && NZ.wzor.id ? NZ.wzor.id() : null;
   $('dalej').hidden = zrodlo === 'wlasny' && !(window.NZ && NZ.wzor && NZ.wzor.klucz());
   a.href = z && z.wzor ? WR.adres(z.wzor, 'rysunek-techniczny.html') : 'rysunek-techniczny.html#wlasny';
+  p.href = z && z.wzor ? WR.adres(z.wzor, 'przymierzalnia.html') + '&cm=' + WR.CM : wl ? adresPrzymierzalni(wl) : 'przymierzalnia.html';
   odswiezNaTablicy();
 }
 $('doRysunku').addEventListener('click', ev => {
   if (wzorDalej()) return;
   ev.preventDefault(); brakKafla();
+});
+// własny kafelek bez wpisu w bibliotece (zapis jeszcze trwa albo się nie udał): najpierw do twoich wzorów, potem Przymierzalnia
+$('doPrzymierzalni').addEventListener('click', ev => {
+  if (zrodlo !== 'wlasny') return;
+  if (window.NZ && NZ.wzor && NZ.wzor.id && NZ.wzor.id()) { $('doPrzymierzalni').href = adresPrzymierzalni(NZ.wzor.id()); return; }
+  ev.preventDefault();
+  if (!(window.NZ && NZ.wzor && NZ.wzor.klucz())) { brakKafla(); return; }
+  NZ.wzor.wBibliotece().then(id => { location.href = adresPrzymierzalni(id); }, e => toast(window.MojeWzory ? MojeWzory.komunikat(e) : BLEDY_MB.zapis));
 });
 // powrót z Moodboardu gestem wstecz albo z innej karty: wzór mógł zniknąć z tablicy albo na nią trafić
 addEventListener('pageshow', e => { if (e.persisted) odswiezNaTablicy(true); });
@@ -1016,6 +1052,37 @@ pokazZrodlo(START_WLASNY ? 'wlasny' : 'biblioteka', false);
   // zmiana trybu, lustra albo koloru tkaniny zmienia też linię „Jest na tablicy”
   new MutationObserver(() => odswiezDalej()).observe($('wzor'), { attributes: true, attributeFilter: ['data-kafel'] });
   ['click', 'change'].forEach(t => $('panelWl').addEventListener(t, () => odswiezNaTablicy()));
+
+  // twoje wzory (moje-wzory.js): każdy wczytany kafelek i każdy wzór dodany w Przymierzalni 3D; dotknięcie robi z niego bieżący kafelek
+  const MW = window.MojeWzory;
+  if (!MW) { $('mojeGrupa').hidden = true; return; }
+  let moje = [];
+  const odm = (n, a, b, c) => n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c;
+  function rysujMoje() {
+    const box = $('mojeWzory'), id = NZ.wzor.id(); box.textContent = '';
+    for (const r of moje) {
+      const b = document.createElement('button'), t = MW.tlo(r); b.type = 'button';
+      if (t) { b.style.backgroundImage = t.img; b.style.backgroundSize = t.size; b.style.backgroundColor = t.kolor; }
+      b.title = r.nazwa; b.setAttribute('aria-label', 'Twój wzór: ' + r.nazwa); b.setAttribute('aria-pressed', String(r.id === id));
+      b.onclick = () => { if (r.id !== NZ.wzor.id()) NZ.wzor.wybierz(r.id); };
+      box.append(b);
+    }
+    box.hidden = !moje.length;
+    $('mojeOpis').textContent = moje.length
+      ? moje.length + ' ' + odm(moje.length, 'wzór', 'wzory', 'wzorów') + ' z ' + MW.LIMIT + '. Widzą je też Przymierzalnia 3D, Rysunek techniczny i Moodboard.'
+      : 'Każdy wczytany kafelek trafi tutaj, do Przymierzalni 3D, Rysunku technicznego i Moodboardu. W Przymierzalni też dodasz wzór.';
+    $('usunMoj').hidden = !moje.some(r => r.id === id);
+  }
+  const odswiezMoje = () => MW.lista().then(l => { moje = l; rysujMoje(); }, () => {});
+  document.addEventListener('nz-kafel', () => { rysujMoje(); odswiezDalej(); odswiezMoje(); });
+  MW.sluchaj(() => odswiezMoje());
+  addEventListener('pageshow', e => { if (e.persisted) odswiezMoje(); });
+  $('usunMoj').onclick = async () => {
+    const id = NZ.wzor.id(), r = moje.find(x => x.id === id); if (!r) return;
+    if (!await Arkusz.potwierdz($('usunMoj'), { pytanie: 'Usunąć wzór „' + r.nazwa + '” z twoich wzorów? Zniknie też z Przymierzalni 3D. Rysunki i tablice, na których już jest, go zachowają.', tak: 'Usuń wzór' })) return;
+    try { await MW.usun(r.id); toast('Usunięto wzór „' + r.nazwa + '”'); } catch (e) { toast(MW.komunikat(e)); }
+  };
+  odswiezMoje();
 })();
 </script>
 <script src="arkusz.js"></script>

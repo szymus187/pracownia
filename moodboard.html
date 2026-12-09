@@ -360,6 +360,8 @@ header.pasek details.tablice{position:static;flex:none}
 <script src="wklej.js"></script>
 <script src="swatches.js"></script>
 <script src="wzory-rysuj.js"></script>
+<script src="png-dpi.js"></script>
+<script src="moje-wzory.js"></script>
 <script>
 'use strict';
 (function () {
@@ -756,10 +758,18 @@ header.pasek details.tablice{position:static;flex:none}
     for (const [kk, c] of rastry) if (kk.startsWith(kl + '|')) return c;
     return null;
   }
-  // element z wzoru z Wzorów; własny kafelek kopiuje obraz do magazynu obrazy (tablica nie zmieni się, gdy we Wzorach będzie inny)
+  // element z wzoru z Wzorów; własny kafelek kopiuje obraz do magazynu obrazy (tablica nie zmieni się, gdy we Wzorach będzie inny),
+  // wzór z twoich wzorów (moje-wzory.js) tak samo, z id wpisu w klucz
   async function elementWzoru(z) {
     const e = { id: noweId(), typ: 'wzor', x: 0, y: 0, w: 220, h: 260, rot: 0, gest: 2 };
     if (z.wzor) { e.wzor = WR.poprawny(z.wzor); e.nazwa = WR.nazwa(e.wzor); return e; }
+    if (z.moj) {
+      const r = z.moj, b = window.MojeWzory ? await MojeWzory.bajty(r.id) : null; if (!b) return null;
+      const id = noweId(), rek = { id, buf: b.buf, typ: b.typ, w: b.w, h: b.h, kiedy: Date.now() };
+      if (db) await dbPut('obrazy', rek); else pamiecObrazow.set(id, rek);
+      e.kafel = { img: id, nazwa: r.nazwa, mode: r.mode, mirror: r.mirror, bg: r.bg, klucz: r.id }; e.nazwa = 'Własny kafelek';
+      return e;
+    }
     const wl = z.wlasny, b = WR.bajty(wl.du); if (!b) return null;
     const img = await WR.ladujObraz(wl.du), id = noweId();
     const rek = { id, buf: b.buf, typ: b.typ, w: img.naturalWidth, h: img.naturalHeight, kiedy: Date.now() };
@@ -1278,15 +1288,21 @@ header.pasek details.tablice{position:static;flex:none}
   }
   $('dodajTkanine').onclick = () => pokazPas('tkaninyPas', $('dodajTkanine'));
   $('dodajWzor').onclick = () => pokazPas('wzoryPas', $('dodajWzor'));
-  // Wzory z Wzorów (tylko odczyt): bieżący wzór, własny kafelek i ulubione; miniatura to prawdziwy raport
-  function rysujWzoryPas() {
+  // Wzory z Wzorów (tylko odczyt): bieżący wzór, twoje wzory (moje-wzory.js: kafelki z Wzorów i wzory z Przymierzalni 3D;
+  // bez biblioteki ostatni własny kafelek) i ulubione; miniatura to prawdziwy raport albo prawdziwy obraz
+  let mojeWzory = [];
+  function rysujWzoryPas(zBazy) {
+    const MW = window.MojeWzory;
+    if (MW && zBazy !== false) MW.lista().then(l => { mojeWzory = l; if (!$('wzoryPas').classList.contains('ukryj')) rysujWzoryPas(false); }, () => {});
     const p = $('wzoryPas'); p.textContent = '';
     if (!WR) return;
-    const z = WR.zrodla(), lista = [{ wzor: z.biezacy, opis: 'Bieżący' }].concat(z.wlasny ? [{ wlasny: z.wlasny, opis: 'Własny kafelek' }] : [], z.ulubione.map(u => ({ wzor: u, opis: 'Ulubiony' })));
+    const z = WR.zrodla(), wlasne = MW ? mojeWzory.map(r => ({ moj: r, opis: 'Twój wzór' })) : z.wlasny ? [{ wlasny: z.wlasny, opis: 'Własny kafelek' }] : [];
+    const lista = [{ wzor: z.biezacy, opis: 'Bieżący' }].concat(wlasne, z.ulubione.map(u => ({ wzor: u, opis: 'Ulubiony' })));
     for (const poz of lista) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'tkanina-btn wzor-btn';
       const i = document.createElement('i'), sp = document.createElement('span');
       if (poz.wzor) { const t = WR.tlo(poz.wzor, 56); i.style.backgroundImage = t.img; i.style.backgroundSize = t.size; sp.textContent = WR.nazwa(poz.wzor); }
+      else if (poz.moj) { const t = MW.tlo(poz.moj); if (t) { i.style.backgroundImage = t.img; i.style.backgroundSize = t.size; } i.style.backgroundColor = poz.moj.bg; sp.textContent = poz.moj.nazwa; }
       else { i.style.backgroundImage = 'url("' + poz.wlasny.du + '")'; i.style.backgroundColor = poz.wlasny.bg; sp.textContent = 'Własny kafelek'; }
       const opis = poz.opis + ': ' + sp.textContent; b.title = opis; b.setAttribute('aria-label', 'Dodaj wzór. ' + opis);
       b.append(i, sp);
@@ -1304,6 +1320,7 @@ header.pasek details.tablice{position:static;flex:none}
     p.appendChild(a);
   }
   addEventListener('storage', ev => { if ((!ev.key || /^(wzory-v2|nzp\.wz)/.test(ev.key)) && !$('wzoryPas').classList.contains('ukryj')) rysujWzoryPas(); });
+  if (window.MojeWzory) MojeWzory.sluchaj(() => { if (!$('wzoryPas').classList.contains('ukryj')) rysujWzoryPas(); });
   let nazwyTkanin = {}, kolorTkanin = {};
   function rysujTkaninyPas() {
     const p = $('tkaninyPas'); p.innerHTML = '';
@@ -1411,8 +1428,11 @@ header.pasek details.tablice{position:static;flex:none}
     $('wzorOpis').textContent = e.wzor ? kol.map((c, i) => nazwy[i] + ' ' + nazwaKoloru(c.toUpperCase()) + ' ' + c.toUpperCase()).join(', ') + '.'
       : 'Własny kafelek „' + (e.kafel.nazwa || 'kafelek') + '” jest zapisany na tablicy. Inny kafelek wybierzesz we Wzorach.';
     $('wzorGest').value = e.gest || 2; $('wzorGestWyj').textContent = String(e.gest || 2).replace('.', ','); wypelnij($('wzorGest'));
-    $('wzorLink').parentNode.hidden = !e.wzor;
+    // własny kafelek: ten sam wpis z twoich wzorów we Wzorach (klucz to id wpisu albo klucz kafelka z nzp.wzKafel, który wpis zna)
+    const kl = e.kafel && typeof e.kafel.klucz === 'string' && /^[\w-]{1,40}$/.test(e.kafel.klucz) ? e.kafel.klucz : '';
+    $('wzorLink').parentNode.hidden = !(e.wzor || (kl && window.MojeWzory));
     if (e.wzor) $('wzorLink').href = WR.adres(e.wzor);
+    else if (kl) $('wzorLink').href = 'generator-wzorow.html#' + new URLSearchParams({ wl: kl }).toString();
   }
   function podpowiedzKoloru(hex) {
     const n = K && K.najblizszy(hex, 3);
