@@ -52,6 +52,11 @@ dl.fakty{display:grid;grid-template-columns:max-content 1fr;gap:var(--o-2) var(-
 dl.fakty dt{color:var(--atrament-2);font-size:var(--t-s)}
 dl.fakty dd{margin:0}
 #miara{position:absolute;width:0;height:0;overflow:hidden}
+/* powiązania (dev/powiazania.py): tkaniny z „Materiałów” w rzędzie, każda osobnym celem 44 px; hasło w Słowniku mody */
+.w-tkaninach{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--o-5);margin:calc(-1 * var(--o-2)) 0 0}
+.w-tkaninach a{min-width:var(--dotyk)}
+.w-tkaninach .male{display:flex;align-items:center;min-height:var(--dotyk);margin:0}
+.do-slownika{margin:calc(-1 * var(--o-3)) 0 var(--o-3)}
 @media (hover:hover){
   .szew:hover{border-color:var(--nitka-mocna)}
 }
@@ -270,6 +275,13 @@ function lista(q = '', gr = '') {
   stan = {q, gr};
 }
 let stan = {q: '', gr: ''};
+let TK = {};   // id tkaniny → nazwa z tkaniny.json (do linków w „Materiałach”)
+const krotko = s => { const k = String(s).replace(/\s*\([^)]*\)/g, '').split(',')[0].trim(); return k.charAt(0).toUpperCase() + k.slice(1); };
+function wTkaninach(s) {
+  const L = (s.tkaniny_id || []).filter(id => TK[id]);
+  if (!L.length) return '';
+  return `<ul class="lista-linkow w-tkaninach" aria-label="Te tkaniny w Tkaninach"><li class="male" aria-hidden="true">W Tkaninach:</li>${L.map(id => `<li><a href="tkaniny.html#${esc(id)}">${esc(krotko(TK[id]))}</a></li>`).join('')}</ul>`;
+}
 
 function szczegol(s) {
   const w = document.getElementById('widok'), i = DANE.szwy.indexOf(s), pop = DANE.szwy[i - 1], nast = DANE.szwy[i + 1];
@@ -282,9 +294,10 @@ function szczegol(s) {
    <div>
     <h2>${esc(s.pl)}</h2>
     <p class="nazwy">${esc(s.en)} (ang.), ${esc(s.fr)} (fr.)</p>
+    ${s.slownik ? `<ul class="lista-linkow do-slownika"><li><a href="slownik.html#haslo=${encodeURIComponent(s.slownik)}">${esc(krotko(s.slownik))} w Słowniku mody</a></li></ul>` : ''}
     <dl class="fakty"><dt>Trudność</dt><dd>${trud(s.trudnosc)} ${TRUD[s.trudnosc]}</dd><dt>Grupa</dt><dd>${DANE.grupy[s.grupa]}</dd></dl>
     <h3>Kiedy</h3><p>${esc(s.kiedy)}</p>
-    <h3>Materiały</h3><p>${esc(s.tkaniny)}</p>
+    <h3>Materiały</h3><p>${esc(s.tkaniny)}</p>${wTkaninach(s)}
     <h3>Kolejność</h3><ol class="kroki">${s.kroki.map(k => `<li>${esc(k)}</li>`).join('')}</ol>
     <div class="uwaga"><b>Wskazówka.</b> ${esc(s.wskazowka)}</div>
    </div>
@@ -318,11 +331,16 @@ function druk() {
   document.documentElement.dataset.gotowe = '1';
 }
 
+// tkaniny.json tylko do linków w „Materiałach”: bez niego zostaje sam tekst
+const tkaninyDane = DRUK ? null : fetch('tkaniny.json').then(r => r.ok ? r.json() : null).catch(() => null);
 fetch('szwy.json').then(r => r.json()).then(d => {
   DANE = d;
   if (DRUK) return document.fonts.ready.then(druk);
-  addEventListener('hashchange', trasa); trasa();
-  document.documentElement.dataset.gotowe = '1';
+  return tkaninyDane.then(tk => {
+    for (const t of (tk && tk.tkaniny) || []) TK[t.id] = t.pl;
+    addEventListener('hashchange', trasa); trasa();
+    document.documentElement.dataset.gotowe = '1';
+  });
 }).catch(() => {
   document.getElementById('widok').innerHTML = '<div class="pusto"><strong>Nie udało się wczytać szwów</strong>Otwórz stronę raz przy włączonym internecie. Potem działa bez sieci.</div>';
 });

@@ -65,6 +65,8 @@ dl.fakty dd{margin:0}
 /* przykłady tkanin przy splocie: osobne cele 44 px zamiast linków w zdaniu */
 .splot .lista-linkow{display:flex;flex-wrap:wrap;column-gap:var(--o-3);margin-top:var(--o-1);font-size:var(--t-s)}
 .splot .lista-linkow a{min-width:var(--dotyk)}
+/* powiązania: hasło w Słowniku mody pod nazwami, szwy do tej tkaniny (dev/powiazania.py) */
+.do-slownika{margin:calc(-1 * var(--o-3)) 0 var(--o-3)}
 @media (hover:hover){
   .tk:hover{border-color:var(--nitka-mocna)}
 }
@@ -122,6 +124,7 @@ body.druk .wrap{max-width:none;padding:0}
 const DRUK = new URLSearchParams(location.search).has('druk');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let DANE = [];
+let SZWY = {};   // id tkaniny → [{id, pl}]: szwy, które ją wymieniają (pole tkaniny_id w szwy.json)
 
 const GRUPY = {bawelna: 'Bawełna', len: 'Len', welna: 'Wełna', jedwab: 'Jedwab', dzianina: 'Dzianiny', celulozowe: 'Wiskoza i inne włókna celulozowe', syntetyczne: 'Syntetyczne', specjalne: 'Koronka, skóra i inne'};
 const WLOKNA = {bawelna: 'Bawełna', len: 'Len', welna: 'Wełna', jedwab: 'Jedwab', wiskoza: 'Celulozowe (wiskoza, modal, lyocell, cupro, acetat)', poliester: 'Poliester', poliamid: 'Poliamid', elastan: 'Z elastanem', skora: 'Skóra', inne: 'Inne'};
@@ -252,6 +255,12 @@ const trud = n => `<span class="trud" aria-label="Trudność ${n} z 3">${[1, 2, 
 const skala = (n, max) => `<span class="skala" aria-hidden="true">${Array.from({length: max}, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 const gram = t => t.gramatura ? `${t.gramatura[0]}–${t.gramatura[1]} g/m²` + (t.gramatura_uw ? `, ${esc(t.gramatura_uw)}` : '') : esc(t.gramatura_uw);
 const splotNazwa = k => (SPLOTY[k] || [k])[0];
+const krotko = s => { const k = String(s).replace(/\s*\([^)]*\)/g, '').split(',')[0].trim(); return k.charAt(0).toUpperCase() + k.slice(1); };
+function indeksSzwow(d) {
+  const w = {};
+  for (const s of (d && d.szwy) || []) for (const id of s.tkaniny_id || []) (w[id] = w[id] || []).push({id: s.id, pl: s.pl});
+  return w;
+}
 
 /* ---------- lista z filtrami ---------- */
 let F = {q: '', wl: '', sp: '', za: '', tr: ''};
@@ -309,6 +318,7 @@ function szczegol(t) {
    <div>
     <h2>${esc(t.pl)}</h2>
     <p class="nazwy">${esc(t.en)} (ang.), ${esc(t.fr)} (fr.), ${esc(GRUPY[t.grupa])}</p>
+    ${t.slownik ? `<ul class="lista-linkow do-slownika"><li><a href="slownik.html#haslo=${encodeURIComponent(t.slownik)}">${esc(krotko(t.slownik))} w Słowniku mody</a></li></ul>` : ''}
     <dl class="fakty">
      <dt>Skład</dt><dd>${esc(t.sklad)}</dd>
      <dt>Splot</dt><dd>${esc(t.splot_opis)}</dd>
@@ -323,6 +333,7 @@ function szczegol(t) {
     <div class="sekcja"><h3>Krojenie</h3><p>${esc(t.kroj)}</p></div>
     <div class="sekcja"><h3>Szycie</h3><p>${esc(t.szycie)}</p>
      <dl class="fakty"><dt>Igła</dt><dd>${esc(t.igla)}</dd><dt>Ścieg</dt><dd>${esc(t.scieg)}</dd></dl></div>
+    ${SZWY[t.id] ? `<div class="sekcja"><h3>Szwy do tej tkaniny</h3><ul class="lista-linkow">${SZWY[t.id].map(s => `<li><a href="szwy.html#${esc(s.id)}">${esc(s.pl)}</a></li>`).join('')}</ul></div>` : ''}
     <div class="sekcja"><h3>Pielęgnacja</h3><p>${esc(t.pielegnacja)}</p></div>
     ${t.rozpoznasz ? `<div class="uwaga"><b>Jak rozpoznać.</b> ${esc(t.rozpoznasz)}</div>` : ''}
    </div>
@@ -377,11 +388,16 @@ function druk() {
   document.documentElement.dataset.gotowe = '1';
 }
 
+// szwy.json tylko do „Szwy do tej tkaniny”: bez niego karta działa jak dawniej
+const szwyDane = DRUK ? null : fetch('szwy.json').then(r => r.ok ? r.json() : null).catch(() => null);
 fetch('tkaniny.json').then(r => r.json()).then(d => {
   DANE = d.tkaniny;
   if (DRUK) return document.fonts.ready.then(druk);
-  addEventListener('hashchange', trasa); trasa();
-  document.documentElement.dataset.gotowe = '1';
+  return szwyDane.then(sz => {
+    SZWY = indeksSzwow(sz);
+    addEventListener('hashchange', trasa); trasa();
+    document.documentElement.dataset.gotowe = '1';
+  });
 }).catch(() => { document.getElementById('widok').innerHTML = '<div class="pusto"><strong>Nie udało się wczytać tkanin</strong>Otwórz stronę raz przy włączonym internecie. Potem działa bez sieci.</div>'; });
 if ('serviceWorker' in navigator && !DRUK) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>

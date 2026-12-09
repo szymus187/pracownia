@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Wszystkie sprawdzenia przed publikacją i jedno podsumowanie.
 
-  python dev/sprawdz.py                  zbuduj_sw --check, sprawdz_linki, prywatnosc (drzewo), test_dym (pełny)
+  python dev/sprawdz.py                  zbuduj_sw --check, sprawdz_linki, powiazania, prywatnosc (drzewo), test_dym (pełny)
   python dev/sprawdz.py --szybko         test_dym tylko w chromium 1180x820 + service worker
   python dev/sprawdz.py --bez-dymu       bez Playwright (kilkanaście sekund)
   python dev/sprawdz.py --historia       dodatkowo skan prywatności całej historii git
@@ -67,6 +67,7 @@ def main():
     kroki = [
         ('zbuduj_sw', 'zbuduj_sw.py', ['--check']),
         ('sprawdz_linki', 'sprawdz_linki.py', []),
+        ('powiazania', 'powiazania.py', []),
         ('prywatnosc (drzewo)', 'prywatnosc.py', ['--drzewo', *slowa]),
     ]
     if a.historia:

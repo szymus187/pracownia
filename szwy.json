@@ -17,6 +17,11 @@
    "trudnosc": 1,
    "kiedy": "Podstawowy szew łączący w spódnicach, spodniach, sukienkach i żakietach. Płaski od prawej strony, nie tworzy zgrubienia.",
    "tkaniny": "Prawie wszystkie tkaniny o średniej i dużej gramaturze: popelina, len, gabardyna, tweed, krepa wełniana.",
+   "tkaniny_id": [
+    "popelina",
+    "tweed",
+    "krepa-welniana"
+   ],
    "kroki": [
     "Obrzuć brzegi obu elementów osobno (owerlok albo zygzak), zanim je zszyjesz.",
     "Złóż elementy prawą stroną do prawej, wyrównaj brzegi i karby, przypnij szpilkami w poprzek szwu.",
@@ -142,6 +147,7 @@
    "trudnosc": 1,
    "kiedy": "Gdy zapasy obrzucasz razem: szwy boczne bluzek i T-shirtów, szwy z marszczeniem, wszywanie rękawa, ramiona.",
    "tkaniny": "Tkaniny lekkie i średnie, dzianiny; dobry tam, gdzie zapasy i tak nie dałyby się rozprasować (łuki, marszczenia).",
+   "tkaniny_id": [],
    "kroki": [
     "Złóż elementy prawą stroną do prawej, przypnij.",
     "Przeszyj ściegiem prostym na szerokości zapasu.",
@@ -244,6 +250,14 @@
    "trudnosc": 2,
    "kiedy": "Do tkanin cienkich i prześwitujących, gdzie obrzucony brzeg byłoby widać: szyfon, batyst, organza, bluzki jedwabne, bielizna. Proste szwy boczne i ramion.",
    "tkaniny": "Szyfon, żorżeta, krepdeszyn, batyst, muślin, organza, cienka wiskoza. Nie do grubych tkanin ani mocnych łuków.",
+   "tkaniny_id": [
+    "szyfon",
+    "zorzeta",
+    "krepdeszyn",
+    "batyst",
+    "organza",
+    "wiskoza"
+   ],
    "kroki": [
     "Złóż elementy lewą stroną do lewej (to nie pomyłka) i przeszyj 6 mm od brzegu.",
     "Przytnij zapasy do 3 mm, równo, bez strzępków.",
@@ -360,6 +374,14 @@
    "trudnosc": 3,
    "kiedy": "Bardzo mocny szew z dwoma widocznymi rzędami stębnówki: dżinsy, koszule męskie, odzież robocza, ubrania do częstego prania. Bywa nazywany szwem angielskim; nie myl go z fr. couture anglaise, czyli szwem francuskim.",
    "tkaniny": "Denim, drelich, popelina koszulowa, oxford, chambray, len, grube płótno (canvas). Nie do dzianin i tkanin lejących.",
+   "tkaniny_id": [
+    "denim",
+    "drelich",
+    "popelina",
+    "oxford",
+    "chambray",
+    "plotno"
+   ],
    "kroki": [
     "Złóż elementy lewą stroną do lewej (szew wyjdzie na prawą stronę) i przeszyj na szerokości zapasu 1,5 cm.",
     "Przytnij zapas elementu A do 3–4 mm, zapas B zostaw cały.",
@@ -479,6 +501,12 @@
    "trudnosc": 1,
    "kiedy": "Gdy szew ma być widoczny i płaski: karczki, szwy spodni, kurtki, torby. Stębnówka przytrzymuje zapasy i podkreśla linię.",
    "tkaniny": "Denim, drelich, gabardyna, grube płótno (canvas), skóra ekologiczna, softshell, len.",
+   "tkaniny_id": [
+    "denim",
+    "drelich",
+    "plotno",
+    "softshell"
+   ],
    "kroki": [
     "Uszyj zwykły szew prawą stroną do prawej i obrzuć zapasy razem.",
     "Zaprasuj zapasy na jedną stronę.",
@@ -573,6 +601,7 @@
    "trudnosc": 2,
    "kiedy": "Ozdobny wąski wałek w szwie: cięcia modelujące, karczki, brzegi kołnierzy, kieszenie, poduszki i torby.",
    "tkaniny": "Tkaniny średnie i grube: bawełna, len, wełna, satyna, skóra ekologiczna. Wypustka z paska skośnego.",
+   "tkaniny_id": [],
    "kroki": [
     "Wytnij pasek ze skosu szerokości 3–4 cm, złóż go wokół sznurka i przeszyj stopką do zamka tuż przy sznurku.",
     "Przypnij wypustkę do prawej strony elementu A tak, żeby linia jej przeszycia leżała na linii szwu elementu.",
@@ -685,6 +714,11 @@
    "trudnosc": 2,
    "kiedy": "Eleganckie wykończenie zapasów w żakietach i płaszczach bez podszewki, w spódnicach wełnianych, na brzegu podwinięcia.",
    "tkaniny": "Wełna, tweed, len kostiumowy, flausz, gruba krepa. Lamówka z cienkiej podszewki, jedwabiu lub batystu ze skosu.",
+   "tkaniny_id": [
+    "tweed",
+    "len-kostiumowy",
+    "flausz"
+   ],
    "kroki": [
     "Uszyj szew i rozprasuj zapasy.",
     "Wytnij paski ze skosu szerokości 2,5–3 cm z cienkiej tkaniny.",
@@ -814,6 +848,9 @@
    "trudnosc": 1,
    "kiedy": "Najszybsze wykończenie brzegów przed szyciem albo zapasów po szyciu. Owerlok jednocześnie obcina brzeg i owija go nićmi.",
    "tkaniny": "Prawie wszystkie tkaniny i dzianiny. Przy bardzo cienkich (szyfon) lepszy szew francuski.",
+   "tkaniny_id": [
+    "szyfon"
+   ],
    "kroki": [
     "Nawleczenie: owerlok 3-nitkowy do obrzucania, 4-nitkowy do szycia i obrzucania naraz.",
     "Sprawdź naprężenie na skrawku tej samej tkaniny: pętle mają leżeć dokładnie na brzegu.",
@@ -912,6 +949,7 @@
    "trudnosc": 1,
    "kiedy": "Wykończenie brzegu zwykłą maszyną, gdy nie masz owerloka. Zapasy szwów, brzegi przed praniem tkaniny.",
    "tkaniny": "Tkaniny średnie i grube, które nie strzępią się bardzo. Na cienkich zygzak zwija brzeg, więc szyj go dalej od brzegu i przytnij.",
+   "tkaniny_id": [],
    "kroki": [
     "Ustaw zygzak szerokości 4–5 mm i długości 1,5–2 mm.",
     "Szyj tak, żeby prawe wkłucie igły wypadało tuż za brzegiem tkaniny, a lewe w tkaninie.",
@@ -1004,6 +1042,12 @@
    "trudnosc": 2,
    "kiedy": "Każdy szew w dzianinie, który musi się rozciągać razem z nią: T-shirty, legginsy, sukienki dzianinowe, dresy.",
    "tkaniny": "Single jersey, interlok, prążek, dresówka, pętelka, jersey wełniany, dzianiny z elastanem.",
+   "tkaniny_id": [
+    "single-jersey",
+    "interlok",
+    "prazek",
+    "jersey-welniany"
+   ],
    "kroki": [
     "Złóż elementy prawą stroną do prawej, przypnij szpilkami albo klipsami co 5–8 cm, nie rozciągając.",
     "Szyj owerlokiem 4-nitkowym na szerokości zapasu (zwykle 6–10 mm), nóż ścina nadmiar.",
@@ -1111,6 +1155,7 @@
    "trudnosc": 1,
    "kiedy": "Ręczne, niewidoczne zszycie dwóch zagiętych brzegów od prawej strony: otwór do wywracania na prawą stronę w paskach, kołnierzach, poduszkach i podszewce.",
    "tkaniny": "Wszystkie tkaniny; najładniej w bawełnie, lnie, wełnie i podszewkach.",
+   "tkaniny_id": [],
    "kroki": [
     "Zaprasuj zapasy otworu do środka, tak żeby zgięcia leżały na przedłużeniu szwu.",
     "Wbij igłę od środka w zgięcie, żeby supełek się schował.",
@@ -1199,6 +1244,7 @@
    "trudnosc": 2,
    "kiedy": "Gdy łączysz łuk wklęsły z wypukłym: cięcia modelujące, karczki, wszywanie rękawa, kołnierze.",
    "tkaniny": "Wszystkie tkaniny; najłatwiej w tkaninach średnich, które dają się lekko formować żelazkiem (wełna, bawełna).",
+   "tkaniny_id": [],
    "kroki": [
     "Przenieś na oba elementy karby (znaczniki) z formy i przeszyj łuk wklęsły ściegiem stabilizującym 1–2 mm w zapasie.",
     "Nacinaj zapas łuku wklęsłego co 1–1,5 cm prawie do ściegu stabilizującego, żeby się rozchylił.",
@@ -1287,6 +1333,11 @@
    "trudnosc": 1,
    "kiedy": "Proste, mocne podwinięcie dołu i rękawów: koszule, spodnie, spódnice, odzież dziecięca, zasłony.",
    "tkaniny": "Bawełna, len, denim, drelich, popelina, tkaniny średnie. W grubych wełnach daje za dużą grubość.",
+   "tkaniny_id": [
+    "denim",
+    "drelich",
+    "popelina"
+   ],
    "kroki": [
     "Zaprasuj brzeg na lewą stronę na 1 cm.",
     "Zaprasuj drugi raz na szerokość podwinięcia (zwykle 1,5–3 cm), surowy brzeg chowa się w środku.",
@@ -1392,6 +1443,10 @@
    "trudnosc": 2,
    "kiedy": "Niewidoczne od prawej strony podwinięcie spódnic, spodni wizytowych, żakietów, płaszczy i sukienek wieczorowych.",
    "tkaniny": "Wełna, krepa, gabardyna, tweed, jedwab, wiskoza; wszędzie, gdzie stębnówka psułaby wygląd.",
+   "tkaniny_id": [
+    "tweed",
+    "wiskoza"
+   ],
    "kroki": [
     "Obrzuć brzeg podwinięcia (owerlok, lamówka albo zagięcie 5 mm).",
     "Zaprasuj podwinięcie na szerokość 3–5 cm i przyfastryguj 1 cm od zgięcia.",
@@ -1490,6 +1545,9 @@
    "trudnosc": 2,
    "kiedy": "Szybsza wersja krytego podwinięcia: spodnie, spódnice, zasłony. Trwałe, prawie niewidoczne.",
    "tkaniny": "Tkaniny średnie i grube z wyraźną strukturą (wełna, gabardyna, drelich). Na cienkich i gładkich ściegi będą widoczne.",
+   "tkaniny_id": [
+    "drelich"
+   ],
    "kroki": [
     "Obrzuć brzeg i zaprasuj podwinięcie na 3–4 cm.",
     "Złóż ubranie z powrotem na prawą stronę, tak żeby obrzucony brzeg wystawał 3–5 mm poza zgięcie.",
@@ -1604,6 +1662,14 @@
    "trudnosc": 3,
    "kiedy": "Bardzo wąskie (2–4 mm) wykończenie brzegu: chusty, falbany, dół sukienek z szyfonu, rozkloszowane spódnice.",
    "tkaniny": "Szyfon, żorżeta, krepdeszyn, organza, batyst, cienka wiskoza.",
+   "tkaniny_id": [
+    "szyfon",
+    "zorzeta",
+    "krepdeszyn",
+    "organza",
+    "batyst",
+    "wiskoza"
+   ],
    "kroki": [
     "Przeszyj prosty ścieg 3 mm od brzegu (pomaga zawinąć tkaninę).",
     "Zaprasuj brzeg na lewą stronę po linii ściegu i przytnij zapas tuż przy zgięciu.",
@@ -1686,6 +1752,12 @@
    "trudnosc": 2,
    "kiedy": "Podwinięcie grubych tkanin, gdzie podwójne zawinięcie byłoby za grube: spódnice i spodnie z wełny, żakiety i płaszcze bez podszewki.",
    "tkaniny": "Wełna, tweed, flausz, sztruks, gruby len, bouclé.",
+   "tkaniny_id": [
+    "tweed",
+    "flausz",
+    "sztruks",
+    "boucle"
+   ],
    "kroki": [
     "Obszyj brzeg podwinięcia paskiem skośnym jak lamówką typu Hongkong (pasek przyszyty, zawinięty, przeszyty w rowku).",
     "Zaprasuj podwinięcie na szerokość 4–5 cm.",
@@ -1791,6 +1863,11 @@
    "trudnosc": 2,
    "kiedy": "Elastyczne podwinięcie dołu i rękawów w T-shirtach, sukienkach dzianinowych, legginsach.",
    "tkaniny": "Single jersey, interlok, prążek, dzianiny z elastanem, jersey wiskozowy.",
+   "tkaniny_id": [
+    "single-jersey",
+    "interlok",
+    "prazek"
+   ],
    "kroki": [
     "Zaprasuj podwinięcie 2–3 cm. Na cienkiej dzianinie podklej pasek flizeliny do dzianin.",
     "Renderka: szyj od prawej strony; igły wkłuwają się od prawej strony, a chwytacz tworzy siateczkę od spodu.",
@@ -1896,6 +1973,9 @@
    "trudnosc": 2,
    "kiedy": "Czyste wykończenie dekoltu bez kołnierza i podkrojów pach bez rękawów: sukienki, bluzki, topy, kamizelki.",
    "tkaniny": "Tkaniny lekkie i średnie: bawełna, len, wiskoza, krepa. Odszycie z tej samej tkaniny albo cieńszej, z flizeliną.",
+   "tkaniny_id": [
+    "wiskoza"
+   ],
    "kroki": [
     "Wytnij odszycie z formy (kształt podkroju, szerokość 4–6 cm), podklej flizeliną, zszyj ramiona, obrzuć brzeg zewnętrzny.",
     "Przypnij odszycie prawą stroną do prawej strony podkroju, dopasuj szwy ramion i karby.",
@@ -2019,6 +2099,7 @@
    "trudnosc": 2,
    "kiedy": "Wykończenie brzegu przodu w żakietach, płaszczach, koszulach i kamizelkach. Obłożenie usztywnia zapięcie z guzikami.",
    "tkaniny": "Wełna, gabardyna, len, bawełna. Zawsze z flizeliną na obłożeniu.",
+   "tkaniny_id": [],
    "kroki": [
     "Obłożenie krojone razem z przodem: wytnij przód z obłożeniem w jednym kawałku, zaznacz linię zgięcia.",
     "Podklej flizeliną obłożenie (i pas 1 cm za linią zgięcia), obrzuć brzeg wewnętrzny.",
@@ -2123,6 +2204,9 @@
    "trudnosc": 2,
    "kiedy": "Widoczne wykończenie dekoltu, pach, brzegów kamizelek, kieszeni. Lamówka jest ozdobą i może być w innym kolorze.",
    "tkaniny": "Bawełna, len, wiskoza, lekka wełna. Lamówka ze skosu, gotowa albo cięta samodzielnie.",
+   "tkaniny_id": [
+    "wiskoza"
+   ],
    "kroki": [
     "Odetnij zapas na brzegu: lamówka obejmuje surowy brzeg, więc nie zostawiasz zapasu.",
     "Rozłóż jedno zagięcie lamówki i przyłóż ją prawą stroną do lewej strony ubrania, brzegiem do brzegu.",
@@ -2220,9 +2304,11 @@
    "pl": "Zaszewka",
    "en": "dart",
    "fr": "la pince",
+   "slownik": "zaszewka",
    "trudnosc": 1,
    "kiedy": "Dopasowuje płaską tkaninę do biustu, talii, bioder i łopatek: spódnice, spodnie, bluzki, sukienki, żakiety.",
    "tkaniny": "Wszystkie tkaniny. W dzianinach zwykle zastępuje się je szwem lub krojem.",
+   "tkaniny_id": [],
    "kroki": [
     "Przenieś zaszewkę z formy: końce ramion karbami w zapasie, wierzchołek nakłuciem lub kredą.",
     "Złóż tkaninę prawą stroną do środka, tak żeby ramiona zaszewki leżały jedno na drugim, przypnij.",
@@ -2313,6 +2399,9 @@
    "trudnosc": 1,
    "kiedy": "Daje luz i swobodę ruchu: spódnice, spodnie z zakładkami przy pasie, rękawy, przody bluzek.",
    "tkaniny": "Tkaniny, które trzymają zaprasowanie: wełna, gabardyna, poliester, bawełna, len.",
+   "tkaniny_id": [
+    "poliester-krepa"
+   ],
    "kroki": [
     "Zaznacz na tkaninie dwie linie każdej zakładki: linię zgięcia i linię, do której ją przykładasz.",
     "Złóż tkaninę po linii zgięcia i przyłóż do drugiej linii; wszystkie zakładki w tę samą stronę.",
@@ -2403,9 +2492,13 @@
    "pl": "Kontrafałda",
    "en": "inverted box pleat",
    "fr": "le pli creux",
+   "slownik": "kontrafałda",
    "trudnosc": 2,
    "kiedy": "Dwie zakładki złożone do siebie, których zgięcia schodzą się na prawej stronie: spódnice, tył koszul, kieszenie mundurowe, płaszcze.",
    "tkaniny": "Wełna, gabardyna, drelich, len, bawełna średniej gramatury.",
+   "tkaniny_id": [
+    "drelich"
+   ],
    "kroki": [
     "Zaznacz linię środka i dwie linie zgięć po obu stronach.",
     "Złóż obie fałdy w stronę środka, tak żeby zgięcia zeszły się dokładnie na linii środka.",
@@ -2504,9 +2597,17 @@
    "pl": "Marszczenie",
    "en": "gathers",
    "fr": "les fronces",
+   "slownik": "marszczenie",
    "trudnosc": 1,
    "kiedy": "Ściąga szerszą tkaninę do krótszego brzegu: spódnice w talii, falbany, bufiaste rękawy, karczki bluzek.",
    "tkaniny": "Tkaniny lekkie i średnie: batyst, wiskoza, szyfon, popelina, len koszulowy. Grube tkaniny marszczą się w sztywne fałdy.",
+   "tkaniny_id": [
+    "batyst",
+    "wiskoza",
+    "szyfon",
+    "popelina",
+    "len-koszulowy"
+   ],
    "kroki": [
     "Ustaw najdłuższy ścieg (4–5 mm) i poluzuj górną nić.",
     "Przeszyj dwa rzędy: 5 mm i 15 mm od brzegu (przy zapasie 1 cm linia szwu wypada pomiędzy nimi), nie cofaj ściegu, zostaw długie nitki.",
@@ -2621,6 +2722,9 @@
    "trudnosc": 3,
    "kiedy": "Gęste, wąskie fałdy na całej długości: spódnice plisowane, rękawy, szale. Zwykle robione w zakładzie plisowania na formach.",
    "tkaniny": "Poliester i mieszanki z poliestrem (plisy trwałe po termoutrwaleniu), jedwab i wełna (plisy mniej trwałe).",
+   "tkaniny_id": [
+    "poliester-krepa"
+   ],
    "kroki": [
     "Podwiń i wykończ dół, zanim oddasz tkaninę do plisowania (później się nie da).",
     "Zaplanuj szerokość plis i zapas tkaniny: plisa akordeonowa zużywa ok. 3 razy więcej materiału niż gotowa szerokość.",
@@ -2683,9 +2787,13 @@
    "pl": "Zamek kryty",
    "en": "invisible zip",
    "fr": "la fermeture invisible",
+   "slownik": "zamek kryty",
    "trudnosc": 2,
    "kiedy": "Zamek, którego od prawej strony nie widać: sukienki, spódnice, spodnie damskie, suknie wieczorowe.",
    "tkaniny": "Tkaniny lekkie i średnie: krepa, wiskoza, bawełna, satyna, lekka wełna. W bardzo grubych tkaninach zamek się nie domyka.",
+   "tkaniny_id": [
+    "wiskoza"
+   ],
    "kroki": [
     "Obrzuć zapasy, podklej je paskiem flizeliny 2 cm na długości zamka. Szew poniżej zamka jeszcze nie szyty.",
     "Rozprasuj ząbki zamka żelazkiem (letnio, od lewej strony taśmy), żeby się odgięły.",
@@ -2809,6 +2917,9 @@
    "trudnosc": 1,
    "kiedy": "Zamek pod dwoma zgięciami, które schodzą się na środku, z dwiema stębnówkami: tył sukienek, poduszki, bluzy, torby.",
    "tkaniny": "Tkaniny średnie: bawełna, len, gabardyna, denim lekki, wełna.",
+   "tkaniny_id": [
+    "denim"
+   ],
    "kroki": [
     "Zszyj szew poniżej zamka, a na długości zamka przeszyj go fastrygą (ścieg 5 mm). Rozprasuj zapasy.",
     "Przyłóż zamek ząbkami do spodu, dokładnie na linii szwu, przypnij lub przyklej taśmą dwustronną do zapasów.",
@@ -2923,6 +3034,7 @@
    "trudnosc": 2,
    "kiedy": "Zamek przykryty jedną stroną: bok spódnicy, tył sukienki, spodnie z rozporkiem. Widać jedną stębnówkę.",
    "tkaniny": "Tkaniny średnie i grube: wełna, gabardyna, len, bawełna.",
+   "tkaniny_id": [],
    "kroki": [
     "Zapas strony spodniej (pod zamkiem) zaprasuj 3 mm przed linią szwu, tak żeby zgięcie wystawało o 3 mm; stronę wierzchnią zaprasuj dokładnie na linii szwu.",
     "Przyłóż węższe zgięcie tuż przy ząbkach i przestębnuj je stopką do zamka blisko brzegu.",
@@ -3050,9 +3162,17 @@
    "pl": "Listwa guzikowa (zaginana)",
    "en": "button placket (folded)",
    "fr": "la patte de boutonnage",
+   "slownik": "listwa zapięcia",
    "trudnosc": 2,
    "kiedy": "Brzeg przodu koszuli, bluzki koszulowej, sukienki koszulowej i kardiganu z tkaniny, na którym są guziki i dziurki.",
    "tkaniny": "Popelina, oxford, batyst, len, chambray, wiskoza, flanela.",
+   "tkaniny_id": [
+    "popelina",
+    "oxford",
+    "batyst",
+    "chambray",
+    "wiskoza"
+   ],
    "kroki": [
     "Zaznacz na przodzie szerokość listwy (np. 3 cm) i podklej flizeliną pas dwa razy szerszy.",
     "Zaprasuj brzeg na lewą stronę na szerokość listwy.",
@@ -3172,6 +3292,7 @@
    "trudnosc": 2,
    "kiedy": "Każde zapięcie na guziki: koszule, żakiety, płaszcze, spódnice, mankiety.",
    "tkaniny": "Wszystkie tkaniny z flizeliną w miejscu dziurek. W dzianinach dziurki poziome i z flizeliną do dzianin.",
+   "tkaniny_id": [],
    "kroki": [
     "Długość dziurki: średnica guzika plus jego grubość (ok. 2–3 mm).",
     "Zaznacz dziurki kredą; pionowe na listwie, poziome w żakiecie i mankiecie (zaczynają się 2–3 mm za linią środka).",

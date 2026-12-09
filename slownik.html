@@ -34,6 +34,12 @@
 .fiszka .podp{margin-top:16px;font-size:var(--t-xs);color:var(--atrament-2)}
 /* postęp fiszek: miarka (.tasma) jak w Planie na 30 dni */
 .miarka-fiszek{margin:var(--o-3) 0 var(--o-5)}
+/* karta hasła w Tkaninach albo w Szwach (pole slownik w tkaniny.json i szwy.json) */
+/* cel 44 px wchodzi w odstęp komórki, żeby wiersz nie rósł bardziej, niż trzeba */
+.lista .karty{margin:calc(-1 * var(--o-1)) 0 calc(-1 * var(--o-2))}
+.lista .karty a{font-weight:400}
+/* hasło z linku slownik.html#haslo=…: zaznaczony wiersz, bez animacji */
+.lista tr.wskazane td{background:var(--tiul)}
 </style>
 </head>
 <body>
@@ -283,7 +289,7 @@ function wybrane(){
 }
 function lista(){
   const w = wybrane();
-  $('wiersze').innerHTML = w.map(o => `<tr><td>${o.s[0]}${umiem.has(o.i) ? ' <span class="znaczek ok">opanowane</span>' : ''}<div class="kat">${o.s[3]}</div></td><td>${o.s[1]}</td><td class="fr">${o.s[2]}</td></tr>`).join('');
+  $('wiersze').innerHTML = w.map(o => `<tr data-i="${o.i}"${o.i === wskazane ? ' class="wskazane" aria-current="true"' : ''}><td>${o.s[0]}${umiem.has(o.i) ? ' <span class="znaczek ok">opanowane</span>' : ''}<div class="kat">${o.s[3]}</div>${karty(o.s[0])}</td><td>${o.s[1]}</td><td class="fr">${o.s[2]}</td></tr>`).join('');
   $('tabela').classList.toggle('ukryj', !w.length);
   $('pusto').classList.toggle('ukryj', w.length > 0);
   $('ile').textContent = `${w.length} z ${S.length} haseł. Opanowane: ${umiem.size}.`;
@@ -322,15 +328,53 @@ $('reset').onclick = async e => {
 };
 $('wszystko').onclick = () => { $('szukaj').value = ''; $('kat').value = ''; lista(); tasuj(); $('szukaj').focus(); };
 ['szukaj', 'kat'].forEach(id => $(id).addEventListener('input', () => { lista(); tasuj(); }));
-function pokaz(t){
+function pokaz(t, bezAdresu){
   document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   $('tab-lista').classList.toggle('ukryj', t !== 'lista');
   $('tab-fiszki').classList.toggle('ukryj', t !== 'fiszki');
-  history.replaceState(null, '', '#' + t);
+  if (!bezAdresu) history.replaceState(null, '', '#' + t);
 }
 document.querySelectorAll('[role=tab]').forEach(b => b.onclick = () => pokaz(b.dataset.tab));
+
+/* Karty w Tkaninach i Szwach: hasło → [{href, nazwa, gdzie}] z pola slownik w tkaniny.json i szwy.json
+   (pola wylicza dev/powiazania.py). Bez tych plików lista działa jak dawniej, tylko bez linków. */
+let KARTY = {}, wskazane = -1;
+const krotko = s => { const k = String(s).replace(/\s*\([^)]*\)/g, '').split(',')[0].trim(); return k.charAt(0).toUpperCase() + k.slice(1); };
+function karty(h){
+  const L = KARTY[h];
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  return L ? `<ul class="lista-linkow karty">${L.map(k => `<li><a href="${esc(k.href)}">${esc(k.nazwa)} ${k.gdzie}</a></li>`).join('')}</ul>` : '';
+}
+const wczytaj = (plik, pole, strona, gdzie) => fetch(plik).then(r => r.ok ? r.json() : null).then(d => {
+  for (const x of (d && d[pole]) || []) if (x.slownik) (KARTY[x.slownik] = KARTY[x.slownik] || []).push({href: `${strona}#${encodeURIComponent(x.id)}`, nazwa: krotko(x.pl), gdzie});
+}).catch(() => {});
+// Przed wyjściem do karty zapisz wiersz w adresie: „wstecz” wraca na to samo hasło.
+$('wiersze').addEventListener('click', e => {
+  const a = e.target.closest('.karty a'), tr = a && a.closest('tr');
+  if (tr) history.replaceState(null, '', '#haslo=' + encodeURIComponent(S[+tr.dataset.i][0]));
+});
+function przewinDoWskazanego(){
+  const r = document.querySelector('tr.wskazane');
+  if (r) r.scrollIntoView({block: 'center'});
+}
+// slownik.html#haslo=<polskie hasło>: lista, bez filtrów, hasło zaznaczone i na środku ekranu
+function pokazHaslo(){
+  const m = /^#haslo=(.+)$/.exec(location.hash);
+  if (!m) return;
+  let h; try { h = decodeURIComponent(m[1]); } catch (e) { return; }
+  const i = S.findIndex(s => s[0] === h);
+  pokaz('lista', true);
+  $('kat').value = '';
+  $('szukaj').value = i < 0 ? h.replace(/\s*\([^)]*\)/g, '') : '';
+  wskazane = i;
+  lista(); tasuj();
+  // linki do kart wydłużają wiersze nad hasłem, więc przewijamy dopiero, gdy są w tabeli
+  kartyGotowe.then(przewinDoWskazanego);
+}
+const kartyGotowe = Promise.all([wczytaj('tkaniny.json', 'tkaniny', 'tkaniny.html', 'w Tkaninach'), wczytaj('szwy.json', 'szwy', 'szwy.html', 'w Szwach i wykończeniach')]).then(lista);
+addEventListener('hashchange', pokazHaslo);
 lista(); tasuj();
-if (location.hash === '#fiszki') pokaz('fiszki');
+if (location.hash === '#fiszki') pokaz('fiszki'); else pokazHaslo();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
