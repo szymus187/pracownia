@@ -326,7 +326,7 @@ Kto używa: `index.html`, `gry.html`; inne strony dostają go przez `aplikacje.j
 - `subscribe(fn) → wypisz`: `fn(stan)` po każdej zmianie (z polem `noweOdznaki`).
 - `wstaw(el, {href='gry.html'}) → {odswiez, usun}`: widżet na start (seria, poziom, miarka, ostatnia odznaka).
 - `synchronizuj()`: czyta cztery cudze liczniki (`ZEWNETRZNE`). Wzrost od ostatniego odczytu zalicza **dzisiejszy** dzień do serii; pierwszy odczyt to tylko import. Wołane przy każdym wczytaniu modułu i po zdarzeniu `storage`.
-- `wyczysc()`, `klucz(data?) → 'RRRR-MM-DD'`, `POZIOMY` (7, od Praktykantki do Dyrektorki kreatywnej), `ODZNAKI` (14), `ZEWNETRZNE`, `KLUCZ`.
+- `wyczysc()`, `klucz(data?) → 'RRRR-MM-DD'`, `POZIOMY` (7 etapów szycia: Szkic, Wykrój, Fastryga, Toile, Przymiarka, Kolekcja, Pokaz), `ODZNAKI` (14), `ZEWNETRZNE`, `KLUCZ`.
 - Cudze liczniki (tylko odczyt): `pracownia-plan30` 20 pkt/dzień, `pracownia-slownik-umiem` 2 pkt/słowo, `pracownia-wyzwania` 15 pkt/wpis, `pracownia-ilustracja-v1` 20 pkt/lekcja.
 - Pułapka: strony Planu, Słownika, Wyzwania i Ilustracji same nie ładują `postepy.js`, więc dzień pracy zalicza się do serii dopiero przy następnym otwarciu strony z modułem (zwykle startu), i to z datą tego otwarcia.
 
@@ -602,7 +602,7 @@ Ze skryptu klasycznego w `formy.html` wyciekają globalne `$`, `fmt`, `odm`, `to
 
 | Strona | Cel | Skrypty i moduły | Pamięć | Teczka / Postępy | Pliki |
 |---|---|---|---|---|---|
-| `pakiet.html`: Pakiet na iPada | 50 plików (pędzle, palety, szablony, ściągi) do Procreate i Goodnotes, z wersjami; filtr po aplikacji, zestaw startowy jednym przyciskiem | `aplikacje.js`, `pakiet.js`, `arkusz.js` | `pracownia-pakiet`; cache `pracownia-pakiet`; adres `#procreate`…, `#g-<grupa>` | `wyslijPlik(…, {punkty:false, narzedzie:'pakiet', tagi:['pakiet'], teczka:false gdy >20 MB})` | pliki z `pakiet/` |
+| `pakiet.html`: Pakiet na iPada | 50 plików (pędzle, palety, szablony, ściągi) do Procreate i Goodnotes, z wersjami; filtr po aplikacji, zestaw startowy jednym przyciskiem; miniatury z prawdziwych plików: próbki palet, obraz tapety, kreski pędzli z ich `QuickLook/Thumbnail.png` (do trzech, w kolejności `brushset.plist`, najbardziej płaski odcinek fali) | `aplikacje.js`, `pakiet.js`, `swatches.js` (czytanie ZIP), `arkusz.js` | `pracownia-pakiet`; cache `pracownia-pakiet`; adres `#procreate`…, `#g-<grupa>` | `wyslijPlik(…, {punkty:false, narzedzie:'pakiet', tagi:['pakiet'], teczka:false gdy >20 MB})` | pliki z `pakiet/` |
 
 Pakiet pobiera zawczasu pliki ≤20 MB (widoczne na ekranie i aktualizacje). Większe ruszają przy `pointerdown`. Najwyżej 2 pobrania naraz i 160 MB w pamięci. Sprawdza rozmiar i `sha256` (`crypto.subtle`, tylko HTTPS), przy niezgodności pobiera raz jeszcze. Gdy plik nie jest gotowy, przycisk pokazuje „Przygotowuję N%”, potem prosi o drugie dotknięcie (arkusz w tym samym dotknięciu). Aktualizacje liczą się tylko dla plików, które naprawdę pobrano (`podsumowanie()`).
 

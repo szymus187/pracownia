@@ -100,6 +100,7 @@ footer .male{margin:0;font-size:var(--t-xs)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="aplikacje.js"></script>
 <script src="pakiet.js"></script>
+<script src="swatches.js"></script>
 <script>
 (function () {
   const MB = 1024 * 1024;
@@ -279,7 +280,53 @@ footer .male{margin:0;font-size:var(--t-xs)}
       koloryPalety(blob).then((k) => { if (k && k.length) { miniatury.set(p.id, { kolory: k }); odswiez(p); } }).catch(() => {});
     } else if (/^(jpe?g|png)$/.test(r) && blob.size <= 4 * MB) {
       miniatury.set(p.id, { url: URL.createObjectURL(blob) });
+    } else if (/^brush(set)?$/.test(r) && window.Swatches && Swatches.zipSpis) {
+      miniatury.set(p.id, null);
+      podgladPedzli(blob).then((u) => { if (u) { miniatury.set(p.id, { url: u }); odswiez(p); } }).catch(() => {});
     }
+  }
+  // pędzel i zestaw pędzli: kreski z ich własnych podglądów Procreate (QuickLook/Thumbnail.png, czarna kreska
+  // na przezroczystym, 654 × 200), w kolejności zestawu z brushset.plist; do trzech kresek jedna pod drugą
+  async function podgladPedzli(blob) {
+    const spis = await Swatches.zipSpis(blob);
+    let nazwy = [...spis.keys()].filter((n) => /(^|\/)QuickLook\/Thumbnail\.png$/.test(n));
+    if (spis.has("brushset.plist")) {
+      const kolejnosc = (new TextDecoder().decode(await Swatches.zipWpis(blob, spis, "brushset.plist")).match(/[0-9A-F]{8}(?:-[0-9A-F]{4}){3}-[0-9A-F]{12}/gi) || []).map((u) => u.toUpperCase());
+      const nr = (n) => { const i = kolejnosc.indexOf(n.split("/")[0].toUpperCase()); return i < 0 ? 999 : i; };
+      nazwy.sort((a, b) => nr(a) - nr(b));
+    }
+    nazwy = nazwy.slice(0, 3);
+    if (!nazwy.length) return null;
+    const S = 96, pas = S / nazwy.length, c = document.createElement("canvas");
+    c.width = c.height = S;
+    const x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, S, S);
+    for (let i = 0; i < nazwy.length; i++) {
+      const bmp = await createImageBitmap(new Blob([await Swatches.zipWpis(blob, spis, nazwy[i])], { type: "image/png" }));
+      // odcinek kreski (ok. 1/3 szerokości) tam, gdzie fala jest najbardziej płaska, przycięty w pionie do kreski:
+      // cała kreska w 48 px byłaby nitką. Kadr zawsze w granicach obrazu (WebKit nie rysuje kadru wychodzącego poza obraz).
+      const W = bmp.width, H = bmp.height, sw = Math.max(1, Math.round(W * 0.32));
+      const t = document.createElement("canvas"); t.width = W; t.height = H;
+      const tx = t.getContext("2d"); tx.drawImage(bmp, 0, 0);
+      const a = tx.getImageData(0, 0, W, H).data, gora = new Int32Array(W).fill(H), dol = new Int32Array(W).fill(-1);
+      for (let y = 0; y < H; y++) for (let k = 0; k < W; k++) if (a[(y * W + k) * 4 + 3] > 20) { if (y < gora[k]) gora[k] = y; dol[k] = y; }
+      t.width = t.height = 0;
+      let sx = Math.round((W - sw) / 2), y0 = H, y1 = -1, naj = Infinity;
+      for (let o = 0; o + sw <= W; o += 8) {
+        let g = H, d = -1;
+        for (let k = o; k < o + sw; k++) if (dol[k] >= 0) { if (gora[k] < g) g = gora[k]; if (dol[k] > d) d = dol[k]; }
+        if (d >= 0 && d - g < naj) { naj = d - g; sx = o; y0 = g; y1 = d; }
+      }
+      if (y1 < 0) { y0 = 0; y1 = H - 1; }
+      const sy = Math.max(0, y0 - 6), sh = Math.min(H, y1 + 7) - sy;
+      const sc = Math.min(S / sw, pas / sh) * 0.92, w = sw * sc, h = sh * sc, dx = (S - w) / 2, dy = i * pas + (pas - h) / 2;
+      // kilka przesuniętych kopii pogrubia kreskę po zmniejszeniu
+      for (const [ox, oy] of [[0, 0], [0.7, 0], [0, 0.7], [0.7, 0.7]]) x.drawImage(bmp, sx, sy, sw, sh, dx + ox, dy + oy, w, h);
+      if (bmp.close) bmp.close();
+    }
+    const png = await new Promise((ok) => c.toBlob(ok, "image/png"));
+    c.width = c.height = 0;
+    return png ? URL.createObjectURL(png) : null;
   }
   function rysujMiniature(el, p) {
     const m = $(".min", el), mi = miniatury.get(p.id), ma = m.dataset.ma || "";

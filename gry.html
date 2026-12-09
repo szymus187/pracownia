@@ -587,7 +587,7 @@ function rysujSpis() {
   const seriaOpis = s.seria === 0 ? 'Zagraj, żeby zacząć serię dni.' : s.aktywnyDzis ? `${odmiana(s.seria, 'dzień', 'dni', 'dni')} z rzędu` : `${odmiana(s.seria, 'dzień', 'dni', 'dni')} z rzędu, zagraj dziś, żeby nie przerwać`;
   $('stanGora').innerHTML = `
     <div class="stan-seria"><b>${s.seria}</b><span>${seriaOpis}</span></div>
-    <div class="stan-poziom"><div class="wiersz"><b>${esc(s.poziom.nazwa)}</b><small>${s.punkty} pkt${s.nastepny ? `, do poziomu ${esc(s.nastepny.nazwa)} brakuje ${s.nastepny.brakuje} pkt` : ', najwyższy poziom'}</small></div>
+    <div class="stan-poziom"><div class="wiersz"><b>${esc(s.poziom.nazwa)}</b><small>${s.punkty} pkt${s.nastepny ? `, do poziomu „${esc(s.nastepny.nazwa)}” brakuje ${s.nastepny.brakuje} pkt` : ', najwyższy poziom'}</small></div>
       ${tasmaHTML(s.postepPoziomu, 20, 'Postęp do następnego poziomu')}</div>
     <div class="stan-dzis"><span>Dziś</span><b>${s.dzis}</b><span>pkt</span></div>`;
   $('listaGier').innerHTML = KOLEJNOSC.map(id => {
@@ -852,7 +852,7 @@ function koniec() {
       <div class="przyciski"><button class="btn" type="button" id="znowu">Zagraj jeszcze raz</button><a class="btn cichy" href="#">Wszystkie gry</a></div>
     </div>
     <div>
-      <div class="card"><div class="stan-poziom"><div class="wiersz"><b>${esc(po.poziom.nazwa)}</b><small>${po.punkty} pkt${po.nastepny ? `, do poziomu ${esc(po.nastepny.nazwa)} brakuje ${po.nastepny.brakuje} pkt` : ''}</small></div>
+      <div class="card"><div class="stan-poziom"><div class="wiersz"><b>${esc(po.poziom.nazwa)}</b><small>${po.punkty} pkt${po.nastepny ? `, do poziomu „${esc(po.nastepny.nazwa)}” brakuje ${po.nastepny.brakuje} pkt` : ''}</small></div>
         ${tasmaHTML(po.postepPoziomu, 20, 'Postęp do następnego poziomu')}</div>
       ${po.noweOdznaki.length ? `<div class="nowe-odznaki">${po.noweOdznaki.map(o => odznakaHTML({nazwa: 'Nowa odznaka: ' + o.nazwa, opis: o.opis, zdobyta: 1})).join('')}</div>` : ''}</div>
       <h2>Do powtórki</h2>

@@ -32,15 +32,15 @@
   };
   const dniWyzwan = () => { const h = czytaj('pracownia-wyzwania', []); return Array.isArray(h) ? h.map(x => x && x.data).filter(Boolean) : []; };
 
-  // ---- poziomy (próg w punktach)
+  // ---- poziomy (próg w punktach): etapy powstawania ubrania, bez rodzaju gramatycznego osoby
   const POZIOMY = [
-    { nazwa: 'Praktykantka', od: 0 },
-    { nazwa: 'Asystentka', od: 250 },
-    { nazwa: 'Krojczyni', od: 800 },
-    { nazwa: 'Konstruktorka', od: 2000 },
-    { nazwa: 'Projektantka', od: 4500 },
-    { nazwa: 'Główna projektantka', od: 8000 },
-    { nazwa: 'Dyrektorka kreatywna', od: 13000 },
+    { nazwa: 'Szkic', od: 0 },
+    { nazwa: 'Wykrój', od: 250 },
+    { nazwa: 'Fastryga', od: 800 },
+    { nazwa: 'Toile', od: 2000 },
+    { nazwa: 'Przymiarka', od: 4500 },
+    { nazwa: 'Kolekcja', od: 8000 },
+    { nazwa: 'Pokaz', od: 13000 },
   ];
 
   // ---- odznaki: warunek liczony ze stanu; raz zdobyta zostaje na zawsze
