@@ -42,6 +42,16 @@ td.liczba{text-align:right}
 .p-scena{position:relative;min-height:0;background:#fff}
 .p-scena canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;background:#fff}
 .blad{position:absolute;inset:24px;border:1.5px dashed var(--nitka);padding:16px}
+/* panel „Wynik”: pomiary do odesłania po teście na iPadzie */
+.wynik-proby{margin-top:24px;padding-top:4px;border-top:2px solid var(--atrament)}
+.wynik-proby h3{margin-top:12px}
+.wynik-proby .male{margin:0;font-size:15px;color:var(--atrament-2)}
+.wynik-proby table{margin-top:8px}
+.wynik-proby td{vertical-align:top}
+.wynik-proby td:first-child{padding-right:12px;white-space:nowrap}
+.wynik-proby td.brak{color:var(--atrament-2)}
+.wynik-proby textarea{display:block;width:100%;margin-top:12px;min-height:160px;font:17px/1.4 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;
+  color:var(--atrament);background:var(--biel);border:1.5px solid var(--atrament);padding:8px}
 @media (max-width:900px){
   .p-uklad{grid-template-columns:1fr;grid-template-rows:56vh 1fr}
   .p-scena{order:-1;border-bottom:1.5px solid var(--nitka)}
@@ -88,9 +98,17 @@ td.liczba{text-align:right}
       <input type="range" id="raport" min="6" max="60" step="1" value="24"></label>
     <div class="przyciski"><button class="btn alt" type="button" id="od-nowa">Ułóż od nowa</button></div>
     <table><tbody id="liczby"></tbody></table>
+    <section class="wynik-proby" aria-labelledby="wynik-tytul">
+      <h3 id="wynik-tytul">Wynik</h3>
+      <p class="male">Pomiary zbierają się same: dotknij każdej tkaniny i poczekaj, aż się ułoży, obróć widok palcem przez kilka sekund, a na koniec włącz 8 000 cząstek.</p>
+      <table><tbody id="wynik"></tbody></table>
+      <div class="przyciski"><button class="btn alt" type="button" id="kopiuj-wynik">Kopiuj wynik</button><button class="btn alt" type="button" id="wyslij-wynik">Wyślij wynik</button></div>
+      <textarea id="wynik-tekst" readonly hidden aria-label="Tekst wyniku do skopiowania"></textarea>
+    </section>
   </div>
   <div class="p-scena" id="scena"><canvas id="c" aria-label="Manekin w spódnicy, widok 3D"></canvas></div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="tkanina.js"></script>
 <script>
 'use strict';
@@ -168,7 +186,7 @@ function naPotege(img) {
   const c = document.createElement('canvas'); c.width = c.height = bok;
   c.getContext('2d').drawImage(img, 0, 0, bok, bok); return c;
 }
-cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; stanEl.textContent = 'Utracono kontekst WebGL, odtwarzam…'; });
+cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; stanEl.textContent = 'Utracono kontekst WebGL, odtwarzam…'; kontekstUtracony(); });
 cv.addEventListener('webglcontextrestored', () => { initGL(); brudny = true; });
 
 // ---------- macierze (prealokowane)
@@ -278,15 +296,21 @@ function rysuj() {
 // ---------- pętla: symuluję, dopóki tkanina się nie ułoży; rysuję tylko po zmianie
 let brudny = true, symuluj = false, stanPokazany = 0;
 const czasy = new Float32Array(60); let nCzasow = 0;
+let poprzedniaKlatka = 0;
 function klatka(t) {
   requestAnimationFrame(klatka);
+  // odstęp między klatkami (rAF): płynność układania i obracania do panelu „Wynik”
+  const odstep = poprzedniaKlatka ? t - poprzedniaKlatka : 0; poprzedniaKlatka = t;
+  const mierz = odstep > 0 && odstep < 1000;
   if (symuluj && sim) {
     const t0 = performance.now();
     for (let s = 0; s < KROKI_NA_KLATKE; s++) sim.krok();
-    czasy[nCzasow++ % 60] = (performance.now() - t0) / KROKI_NA_KLATKE;
-    if (sim.ulozonaPo > 0 || sim.krokow * sim.dt > 12) symuluj = false;
+    const tk = performance.now() - t0;
+    czasy[nCzasow++ % 60] = tk / KROKI_NA_KLATKE;
+    if (bieg) { bieg.czasKrokow += tk; bieg.krokow += KROKI_NA_KLATKE; if (mierz) { bieg.klatki++; bieg.suma += odstep; } }
+    if (sim.ulozonaPo > 0 || sim.krokow * sim.dt > 12) { symuluj = false; zakonczBieg(); }
     przepisz();
-  }
+  } else if (mierz && wsk.size === 1 && performance.now() - ostatniObrot < 150) klatkaObrotu(odstep);
   if (brudny) { rysuj(); brudny = false; }
   if (symuluj) { if (t - stanPokazany > 400) { pokazStan(); stanPokazany = t; } }
   else if (stanPokazany !== -1) { pokazStan(); stanPokazany = -1; }
@@ -304,7 +328,7 @@ function pokazStan() {
   liczbyEl.textContent = '';
   for (const [a, b] of w) { const tr = liczbyEl.insertRow(); tr.insertCell().textContent = a; const td = tr.insertCell(); td.className = 'liczba'; td.textContent = b; }
 }
-function start() { zbudujSpodnice(); nCzasow = 0; symuluj = true; stanPokazany = 0; }
+function start() { zbudujSpodnice(); nCzasow = 0; symuluj = true; stanPokazany = 0; zacznijBieg(); }
 
 // ---------- sterowanie
 document.querySelectorAll('.seg').forEach((g) => g.addEventListener('click', (e) => {
@@ -312,7 +336,7 @@ document.querySelectorAll('.seg').forEach((g) => g.addEventListener('click', (e)
   g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   const pole = g.dataset.pole; if (!pole) return;
   opcje[pole] = /^\d+$/.test(b.dataset.v) ? Number(b.dataset.v) : pole === 'wlasne' ? b.dataset.v === 'tak' : b.dataset.v;
-  if (pole === 'iteracje' && sim) { sim.iteracje = opcje.iteracje; nCzasow = 0; if (!symuluj) { sim.spokojnych = 0; sim.ulozonaPo = -1; symuluj = true; stanPokazany = 0; } return; }
+  if (pole === 'iteracje' && sim) { sim.iteracje = opcje.iteracje; nCzasow = 0; przerwijBieg(); if (!symuluj) { sim.spokojnych = 0; sim.ulozonaPo = -1; symuluj = true; stanPokazany = 0; } return; }
   start();
 }));
 $('#od-nowa').addEventListener('click', start);
@@ -346,16 +370,194 @@ cv.addEventListener('pointermove', (e) => {
   const w = wsk.get(e.pointerId); if (!w) return;
   if (wsk.size === 1) {
     kam.yaw -= (e.clientX - w[0]) * 0.008; kam.pitch = Math.max(-0.35, Math.min(0.9, kam.pitch + (e.clientY - w[1]) * 0.006));
+    if (e.clientX !== w[0] || e.clientY !== w[1]) ostatniObrot = performance.now();
   }
   w[0] = e.clientX; w[1] = e.clientY;
   if (wsk.size === 2) { const d = dystans(); if (rozstaw > 0) kam.odl = Math.max(1.2, Math.min(9, kam.odl * rozstaw / d)); rozstaw = d; }
   brudny = true;
 });
-const koniec = (e) => { wsk.delete(e.pointerId); rozstaw = 0; };
+const koniec = (e) => { wsk.delete(e.pointerId); rozstaw = 0; if (!wsk.size) { zapiszWynik(); pokazWynik(); } };
 cv.addEventListener('pointerup', koniec); cv.addEventListener('pointercancel', koniec);
 cv.addEventListener('wheel', (e) => { e.preventDefault(); kam.odl = Math.max(1.2, Math.min(9, kam.odl * Math.exp(e.deltaY * 0.001))); brudny = true; }, {passive: false});
 function dystans() { const [a, b] = [...wsk.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }
 window.addEventListener('resize', () => { brudny = true; });
+
+// ---------- wynik próby: pomiary, o które prosimy przy teście na iPadzie (bez danych osobowych)
+// Zbierają się same i leżą w sessionStorage tej karty, więc przeżywają przeładowanie strony (np. po braku pamięci).
+//   ulozenia: {'kroj|tkanina|czastki|iteracje|wlasne': {…, sciana, sym, krok, klatka, ulozona, tlo}}  czas ułożenia na zegarze
+//   obrot:    {czastki: {klatki, suma, max}}  odstępy klatek (rAF), gdy palec obraca widok, a tkanina już leży
+//   osiem:    {stan: 'trwa' | 'ulozona' | 'zatrzymana' | 'kontekst' | 'przeladowanie', …}  czy 8 000 cząstek się utrzymało
+//   kontekst: ile razy przeglądarka odebrała stronie WebGL
+const KLUCZ_WYNIKU = 'przymierzalnia-wynik';
+const wynik = (() => { try { const w = JSON.parse(sessionStorage.getItem(KLUCZ_WYNIKU) || 'null'); if (w && typeof w === 'object' && !Array.isArray(w)) return w; } catch (_) {} return {}; })();
+if (!wynik.ulozenia || typeof wynik.ulozenia !== 'object') wynik.ulozenia = {};
+if (!wynik.obrot || typeof wynik.obrot !== 'object') wynik.obrot = {};
+// strona zaczęła się od nowa w trakcie układania 8 000 cząstek: Safari przeładowuje kartę, gdy zabraknie pamięci
+if (wynik.osiem && wynik.osiem.stan === 'trwa') wynik.osiem = {stan: 'przeladowanie', kiedy: Date.now()};
+function zapiszWynik() { try { sessionStorage.setItem(KLUCZ_WYNIKU, JSON.stringify(wynik)); } catch (_) {} }
+zapiszWynik();
+const tys = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const kps = (msKlatki) => Math.round(1000 / msKlatki);
+const NAZWY_T = {jedwab: 'Jedwab', bawelna: 'Bawełna', denim: 'Denim'};
+let bieg = null, ostatniObrot = 0;
+function zacznijBieg() {
+  bieg = {t0: performance.now(), cfg: Object.assign({}, opcje), n: sim.n, krokow: 0, czasKrokow: 0, klatki: 0, suma: 0, tlo: document.hidden};
+  const o = wynik.osiem;
+  if (o && o.stan === 'trwa') wynik.osiem = o.poprzedni || undefined;            // poprzedni bieg 8 000 przerwany zmianą ustawień
+  if (opcje.czastki === 8000) wynik.osiem = {stan: 'trwa', poprzedni: wynik.osiem && wynik.osiem.stan !== 'trwa' ? wynik.osiem : undefined};
+  zapiszWynik(); pokazWynik();
+}
+function przerwijBieg() {
+  bieg = null;
+  if (wynik.osiem && wynik.osiem.stan === 'trwa') { wynik.osiem = wynik.osiem.poprzedni || undefined; zapiszWynik(); pokazWynik(); }
+}
+function zakonczBieg() {
+  const b = bieg; bieg = null; if (!b || !sim) return;
+  const c = b.cfg, ulozona = sim.ulozonaPo > 0;
+  const r = {kroj: c.kroj, tkanina: c.tkanina, czastki: c.czastki, n: b.n, iteracje: c.iteracje, wlasne: c.wlasne, ulozona,
+    sym: (ulozona ? sim.ulozonaPo : sim.krokow) * sim.dt, sciana: (performance.now() - b.t0) / 1000,
+    krok: b.krokow ? b.czasKrokow / b.krokow : null, klatka: b.klatki ? b.suma / b.klatki : null, tlo: b.tlo, kiedy: Date.now()};
+  wynik.ulozenia[[c.kroj, c.tkanina, c.czastki, c.iteracje, c.wlasne ? 'tak' : 'nie'].join('|')] = r;
+  if (c.czastki === 8000) wynik.osiem = Object.assign({stan: ulozona ? 'ulozona' : 'zatrzymana'}, r);
+  zapiszWynik(); pokazWynik();
+}
+function kontekstUtracony() {
+  wynik.kontekst = (wynik.kontekst || 0) + 1;
+  if (bieg && bieg.cfg.czastki === 8000) { wynik.osiem = {stan: 'kontekst', kiedy: Date.now()}; bieg = null; }
+  zapiszWynik(); pokazWynik();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && bieg) bieg.tlo = true; });
+let wynikPokazany = 0;
+function klatkaObrotu(odstep) {
+  const k = String(opcje.czastki), o = wynik.obrot[k] || (wynik.obrot[k] = {klatki: 0, suma: 0, max: 0});
+  o.klatki++; o.suma += odstep; o.max = Math.max(o.max, odstep);
+  const t = performance.now(); if (t - wynikPokazany > 500) { wynikPokazany = t; pokazWynik(); }
+}
+function przegladarka() {
+  const ua = navigator.userAgent || '';
+  const z = (re) => { const m = re.exec(ua); return m ? m[1] : null; };
+  let v;
+  if ((v = z(/CriOS\/([\d.]+)/))) return 'Chrome na iPadOS ' + v;
+  if ((v = z(/FxiOS\/([\d.]+)/))) return 'Firefox na iPadOS ' + v;
+  if ((v = z(/EdgiOS\/([\d.]+)/)) || (v = z(/Edg\/([\d.]+)/))) return 'Edge ' + v;
+  if ((v = z(/Chrome\/([\d.]+)/))) return 'Chrome ' + v;
+  if ((v = z(/Firefox\/([\d.]+)/))) return 'Firefox ' + v;
+  if ((v = z(/Version\/([\d.]+)[^)]*Safari\//))) return 'Safari ' + v;
+  if ((v = z(/AppleWebKit\/([\d.]+)/))) return 'WebKit ' + v + ' (userAgent nie podaje wersji Safari)';
+  return 'nieznana';
+}
+function opisUlozenia(r, krotko) {
+  if (!r) return krotko ? 'jeszcze nie' : 'nie sprawdzono';
+  const cz = [r.ulozona ? 'ułożona po ' + fmt(r.sciana, 1) + ' s' : 'nie ułożyła się w ' + fmt(r.sym, 0) + ' s symulacji (' + fmt(r.sciana, 1) + ' s)'];
+  if (krotko) return cz[0] + ', ' + Tkanina.KROJE[r.kroj].nazwa.toLowerCase() + ', ' + tys(r.czastki);
+  if (r.ulozona) cz.push('w symulacji ' + fmt(r.sym, 1) + ' s');
+  if (r.krok) cz.push('krok ' + fmt(r.krok, 1) + ' ms');
+  if (r.klatka) cz.push(kps(r.klatka) + ' kl./s w trakcie');
+  if (r.tlo) cz.push('strona była w tle, czas niepewny');
+  return cz.join(', ');
+}
+function opisOsmiu(krotko) {
+  const o = wynik.osiem;
+  if (!o) return krotko ? 'jeszcze nie' : 'nie sprawdzono';
+  if (o.stan === 'trwa') return 'układa się';
+  if (o.stan === 'kontekst') return 'nie: przeglądarka odebrała stronie WebGL w trakcie układania';
+  if (o.stan === 'przeladowanie') return 'nie: strona przeładowała się w trakcie układania';
+  const r = o.klatka ? ', ' + kps(o.klatka) + ' kl./s' : '';
+  if (krotko) return 'tak' + r;
+  return 'utrzymało się, ' + opisUlozenia(o);
+}
+function opisObrotu(k, krotko) {
+  const o = wynik.obrot[k];
+  if (!o || o.klatki < 10) return null;
+  const sr = o.suma / o.klatki;
+  return kps(sr) + ' kl./s, klatka ' + fmt(sr, 1) + ' ms' + (krotko ? '' : ', najdłuższa ' + fmt(o.max, 1) + ' ms, ' + tys(o.klatki) + ' klatek');
+}
+// najnowszy pomiar ułożenia danej tkaniny; 8 000 cząstek ma własny wiersz, więc tu tylko wtedy, gdy innego pomiaru nie ma
+const ostatniaTkanina = (t) => Object.values(wynik.ulozenia).filter((r) => r && r.tkanina === t)
+  .sort((a, b) => (a.czastki === 8000) - (b.czastki === 8000) || b.kiedy - a.kiedy)[0];
+function rendererGL() {
+  if (!gl) return 'brak WebGL';
+  try { const d = gl.getExtension('WEBGL_debug_renderer_info'); return String(d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch (_) { return '?'; }
+}
+const wynikEl = $('#wynik');
+function pokazWynik() {
+  const obrot = ['8000', '4000', '2000'].map((k) => [k, opisObrotu(k, true)]).find((x) => x[1]);
+  const w = Object.keys(NAZWY_T).map((t) => [NAZWY_T[t], opisUlozenia(ostatniaTkanina(t), true), !ostatniaTkanina(t)]);
+  w.push(['Obracanie', obrot ? obrot[1] + ' (' + tys(obrot[0]) + ' cząstek)' : 'obróć widok palcem', !obrot]);
+  w.push(['8 000 cząstek', opisOsmiu(true), !wynik.osiem]);
+  w.push(['Model urządzenia', 'nieznany', false]);
+  w.push(['Przeglądarka', przegladarka(), false]);
+  wynikEl.textContent = '';
+  for (const [a, b, brak] of w) { const tr = wynikEl.insertRow(); tr.insertCell().textContent = a; const td = tr.insertCell(); td.textContent = b; if (brak) td.className = 'brak'; }
+}
+const dwa = (n) => String(n).padStart(2, '0');
+function tekstWyniku() {
+  const d = new Date(), L = [];
+  L.push('Przymierzalnia 3D, wynik próby');
+  L.push('Zebrano: ' + d.getDate() + '.' + dwa(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' + dwa(d.getHours()) + ':' + dwa(d.getMinutes()));
+  L.push('Model urządzenia: nieznany (przeglądarka go nie podaje)');
+  L.push('Przeglądarka: ' + przegladarka());
+  L.push('userAgent: ' + (navigator.userAgent || '?'));
+  L.push('Grafika: ' + rendererGL() + ', płótno ' + cv.width + ' × ' + cv.height + ' px, gęstość ' + fmt(window.devicePixelRatio || 1, 2));
+  L.push('');
+  L.push('Czas ułożenia na zegarze');
+  for (const t of Object.keys(NAZWY_T)) {
+    const lista = Object.values(wynik.ulozenia).filter((r) => r && r.tkanina === t).sort((a, b) => a.kiedy - b.kiedy);
+    if (!lista.length) { L.push('  ' + NAZWY_T[t] + ': nie sprawdzono'); continue; }
+    for (const r of lista) L.push('  ' + NAZWY_T[t] + ', ' + Tkanina.KROJE[r.kroj].nazwa.toLowerCase() + ', ' + tys(r.czastki) + ' cząstek, ' + r.iteracje + ' iteracji, zderzenia ' + (r.wlasne ? 'włączone' : 'wyłączone') + ': ' + opisUlozenia(r));
+  }
+  L.push('');
+  L.push('Obracanie palcem po ułożeniu');
+  const obr = ['2000', '4000', '8000'].map((k) => [k, opisObrotu(k)]).filter((x) => x[1]);
+  if (obr.length) obr.forEach(([k, o]) => L.push('  ' + tys(k) + ' cząstek: ' + o)); else L.push('  nie zmierzono');
+  L.push('');
+  L.push('8 000 cząstek: ' + opisOsmiu());
+  L.push('Utracony kontekst WebGL: ' + (wynik.kontekst || 0) + ' razy');
+  return L.join('\n');
+}
+let toastCzas = 0;
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastCzas); toastCzas = setTimeout(() => e.classList.remove('on'), 2600); }
+const poleTekstu = $('#wynik-tekst');
+function pokazTekst(t) {
+  poleTekstu.value = t; poleTekstu.hidden = false;
+  poleTekstu.focus({preventScroll: true}); poleTekstu.select(); try { poleTekstu.setSelectionRange(0, t.length); } catch (_) {}
+  poleTekstu.scrollIntoView({block: 'nearest'});
+}
+// zapas, gdy navigator.clipboard odmówi: zwykłe zaznaczenie i polecenie kopiowania
+function kopiujStaro(t) {
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); try { ta.setSelectionRange(0, t.length); } catch (_) {}
+  let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+  ta.remove(); return ok;
+}
+$('#kopiuj-wynik').addEventListener('click', async () => {
+  const t = tekstWyniku();
+  let ok = false;
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); ok = true; } } catch (_) {}
+  if (!ok) ok = kopiujStaro(t);
+  if (ok) { poleTekstu.hidden = true; toast('Skopiowano wynik. Wklej go w wiadomości.'); }
+  else { pokazTekst(t); toast('Schowek odmówił. Tekst wyniku jest zaznaczony pod przyciskami: dotknij go i wybierz Kopiuj.'); }
+});
+// „Wyślij wynik”: okno udostępniania z samym tekstem, wywołane w dotknięciu bez await (Safari)
+const bWyslij = $('#wyslij-wynik');
+if (typeof navigator.share !== 'function') bWyslij.textContent = 'Pobierz wynik';
+bWyslij.addEventListener('click', () => {
+  const t = tekstWyniku();
+  if (typeof navigator.share === 'function') {
+    let p;
+    try { p = navigator.share({text: t}); } catch (e) { p = Promise.reject(e); }
+    Promise.resolve(p).then(() => toast('Wysłano wynik'), (e) => {
+      if (e && e.name === 'AbortError') return;   // okno zamknięte bez wyboru: cisza
+      pokazTekst(t); toast('Okno udostępniania się nie otworzyło. Skopiuj tekst wyniku spod przycisków.');
+    });
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], {type: 'text/plain;charset=utf-8'}));
+  a.download = 'przymierzalnia-wynik.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Pobieram wynik. Plik trafi do folderu Pobrane.');
+});
+pokazWynik();
 
 // ---------- start
 const img = new Image(); img.src = 'wzor.png'; await img.decode(); pepitka = wzorZrodlo = img;
@@ -369,15 +571,15 @@ requestAnimationFrame(klatka);
 // ---------- dla testów (Playwright): pomiary bez renderu, ułożenie na żądanie, kamera
 window.Proba = {
   meta,
-  ustaw(o) { Object.assign(opcje, o); zbudujSpodnice(); symuluj = false; stanPokazany = 0; return {N: sim.N, rows: sim.rows, n: sim.n, nD: sim.nD, nB: sim.nB, bajty: sim.bajty(), obwodPasa: sim.obwodPasa}; },
+  ustaw(o) { Object.assign(opcje, o); przerwijBieg(); zbudujSpodnice(); symuluj = false; stanPokazany = 0; return {N: sim.N, rows: sim.rows, n: sim.n, nD: sim.nD, nB: sim.nB, bajty: sim.bajty(), obwodPasa: sim.obwodPasa}; },
   uloz(maks = 1440) {      // kroki bez rysowania; zwraca, po ilu krokach tkanina się ułożyła
-    symuluj = false; const t0 = performance.now(); let k = 0;
+    symuluj = false; przerwijBieg(); const t0 = performance.now(); let k = 0;
     while (k < maks && sim.ulozonaPo < 0) { sim.krok(); k++; }
     const ms = performance.now() - t0; przepisz(); rysuj();
     return {kroki: k, ulozonaPo: sim.ulozonaPo, sekundy: sim.ulozonaPo > 0 ? sim.ulozonaPo * sim.dt : null, v: sim.ostatniaV, kontakt: sim.wKontakcie, ms_na_krok: ms / k};
   },
   pomiar({kroj = 'kolo', tkanina = 'bawelna', czastki = 4000, iteracje = 8, wlasne = true, rozgrzewka = 120, serie = 5, msSerii = 120} = {}) {
-    symuluj = false;
+    symuluj = false; przerwijBieg();
     const s = Tkanina.utworz(C, {kroj, tkanina, czastki, iteracje, wlasne});
     for (let i = 0; i < rozgrzewka; i++) s.krok();
     const w = [];
@@ -402,6 +604,8 @@ window.Proba = {
       gpu_cialo: cialoPoz.byteLength + cialoNor.byteLength + cialoInd.byteLength, gpu_tekstura: Math.round(tex),
       gpu_bufor_ekranu: cv.width * cv.height * 4 * 3, js_sterta: performance.memory ? performance.memory.usedJSHeapSize : null};
   },
+  wynik: () => JSON.parse(JSON.stringify(wynik)),
+  tekstWyniku: () => tekstWyniku(),
   gotowe: true,
 };
 })().catch((e) => { const s = document.getElementById('stan'); if (s) s.textContent = 'Błąd: ' + e.message; console.error(e); });

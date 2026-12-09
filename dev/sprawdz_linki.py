@@ -24,6 +24,7 @@ import os
 import posixpath
 import re
 import sys
+import urllib.parse
 from html.parser import HTMLParser
 
 sys.dont_write_bytecode = True
@@ -450,10 +451,25 @@ class Sprawdzacz:
                 self._grupy = set()
         return self._grupy
 
+    def pozycje_pakietu(self):
+        if not hasattr(self, '_pozycje'):
+            try:
+                self._pozycje = {wp.get('id') for wp in json.loads(czytaj('pakiet/pakiet.json')) if isinstance(wp, dict)}
+            except Exception:
+                self._pozycje = set()
+        return self._pozycje
+
     def sprawdz_kotwice(self, gdzie, wartosc, cel, kotwica, scisly=True, wlasna=False):
         kotwica = html.unescape(kotwica)
         if not kotwica or '=' in kotwica or '&' in kotwica:
             return True   # pusta albo parametry w #… (np. #k=…)
+        if cel == 'pakiet.html' and kotwica.startswith('p-') and len(kotwica) > 2:
+            # pakiet.html#p-<id>: Pakiet czyta id pliku z adresu (bez elementu o tym id), id musi być w pakiet/pakiet.json
+            reszta = urllib.parse.unquote(kotwica[2:])
+            if reszta in self.pozycje_pakietu():
+                return True
+            (self.w.blad if scisly else self.w.uwaga)(f'{gdzie} {wartosc}: w pakiet/pakiet.json nie ma pliku o id "{reszta}"')
+            return False
         s = self.strona(cel)
         if kotwica in s.kotwice or kotwica in s.zakladki:
             return True

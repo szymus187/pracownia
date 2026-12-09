@@ -54,7 +54,8 @@
 
   // Jedna transakcja na tablice i obrazy: tablica jest czytana i zapisywana w niej. cel: id tablicy albo null (nowa tablica).
   // jest(t): element już leży na tablicy t; element(idObrazu, szablon) → nowy element; obraz: {buf, typ, w, h} albo null
-  // (rekord w magazynie obrazy z kiedy, jego id dostaje element). Wynik {tablica, juz, element} albo błąd z .kod.
+  // (rekord w magazynie obrazy z kiedy, jego id dostaje element); nazwa: nazwa nowej tablicy (bez niej „Moodboard N”,
+  // tablica próbna Diagnostyki podaje własną). Wynik {tablica, juz, element} albo błąd z .kod.
   async function zapisz(cel, o) {
     const db = await bazaDoZapisu();
     try {
@@ -73,7 +74,7 @@
         if (cel) { const q = mt.get(cel); q.onsuccess = () => dopisz(q.result); }
         else {
           const q = mt.count();
-          q.onsuccess = () => { const teraz = Date.now(); dopisz({ id: noweId(), nazwa: 'Moodboard ' + (q.result + 1), szablon: formatNowej(), tlo: '#FFFFFF', el: [], zmiana: teraz, utw: teraz, miniatura: '' }); };
+          q.onsuccess = () => { const teraz = Date.now(); dopisz({ id: noweId(), nazwa: o.nazwa || 'Moodboard ' + (q.result + 1), szablon: formatNowej(), tlo: '#FFFFFF', el: [], zmiana: teraz, utw: teraz, miniatura: '' }); };
         }
         tx.oncomplete = () => (wynik.brak ? rej(blad('zniknela')) : res(wynik));
         tx.onabort = () => rej(blad(tx.error && tx.error.name === 'QuotaExceededError' ? 'miejsce' : 'zapis'));
@@ -188,5 +189,5 @@
     return { odswiez };
   }
 
-  window.TablicaDodaj = { BAZA, SZABLONY, szablon, noweId, odm, nazwa, blad, lista, formatNowej, zapisz, powiadom, rysujListe, linia, przycisk };
+  window.TablicaDodaj = { BAZA, BLEDY, SZABLONY, szablon, noweId, odm, nazwa, blad, lista, formatNowej, zapisz, powiadom, rysujListe, linia, przycisk };
 })();
