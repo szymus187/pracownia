@@ -47,6 +47,8 @@
   min-height:64px;padding:7px 0;border-bottom:1px solid var(--nitka);scroll-margin-top:calc(52px + var(--o-2))}
 .poz:last-child{border-bottom:0}
 .poz[hidden]{display:none}
+/* plik z adresu pakiet.html#p-<id> (np. z szukania na starcie): tło jak wskazane hasło w Słowniku, bez animacji */
+.poz.wskazana{background:var(--tiul);margin-inline:calc(-1 * var(--o-2));padding-inline:var(--o-2)}
 .poz .min{width:48px;height:48px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--nitka-mocna);
   font:700 var(--t-xs)/1 var(--waski);color:var(--atrament-2);text-transform:uppercase}
 .poz .min.probki{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;place-items:stretch;background:#fff}
@@ -298,14 +300,19 @@ footer .male{margin:0;font-size:var(--t-xs)}
     podsumuj();
   }
 
-  // #procreate itd. wybiera filtr; #g-<grupa> (np. z Diagnostyki) przewija do grupy, gdy lista już stoi
+  // #procreate itd. wybiera filtr; #g-<grupa> (np. z Diagnostyki) przewija do grupy, gdy lista już stoi;
+  // #p-<id> (szukanie na starcie) stawia wiersz pliku na środku ekranu i go wyróżnia
   function zAdresu() {
-    const h = decodeURIComponent(location.hash.slice(1));
+    let h = "";
+    try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     if (h && $('#seg [data-filtr="' + CSS.escape(h) + '"]')) { ustawFiltr(h, true); return; }
     ustawFiltr("wszystko", true);
-    const cel = h && document.getElementById(h);
+    document.querySelectorAll(".poz.wskazana").forEach((el) => { el.classList.remove("wskazana"); el.removeAttribute("aria-current"); });
+    const plik = h.indexOf("p-") === 0 && poId.has(h.slice(2)) ? $('#grupy .poz[data-id="' + CSS.escape(h.slice(2)) + '"]') : null;
+    if (plik) { plik.classList.add("wskazana"); plik.setAttribute("aria-current", "true"); }
+    const cel = plik || (h && document.getElementById(h));
     if (!cel) return;
-    const przewin = () => { try { cel.scrollIntoView({ block: "start" }); } catch (e) {} };
+    const przewin = () => { try { cel.scrollIntoView({ block: plik ? "center" : "start" }); } catch (e) {} };
     przewin();
     requestAnimationFrame(przewin);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(przewin));

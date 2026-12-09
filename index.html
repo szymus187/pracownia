@@ -23,7 +23,8 @@
 <style>
 /* Ekran startowy (DESIGN.md, „Ekran startowy”). Lewa kolumna to dzień: znak, wyzwanie, plan, postępy, terminy,
    inspiracja, aplikacje i rysunek wykroju; stoi w miejscu na wysokość ekranu. Prawa to spis: szukanie,
-   „Wróć do pracy”, cztery przypięte narzędzia i 27 wierszy w pięciu grupach. Nazwa sekcji stoi na marginesie. */
+   „Wróć do pracy”, cztery przypięte narzędzia i 27 wierszy w pięciu grupach. Nazwa sekcji stoi na marginesie.
+   Szukanie pokazuje pod narzędziami także zasoby (szukaj-zasoby.js, ładowany przy pierwszym użyciu pola). */
 .strona{display:grid;grid-template-columns:372px minmax(0,1fr);align-items:start;min-height:100vh;min-height:100dvh}
 
 /* ----- lewa kolumna ----- */
@@ -189,6 +190,27 @@
 #nic{margin:8px 0 0 112px}
 .tylko-szukanie{display:none}
 .szuka .tylko-szukanie{display:flex}
+/* zasoby w wynikach (szukaj-zasoby.js): pod narzędziami grupy Pakiet, Tkaniny, Szwy, Słownik mody, Inspiracje,
+   Ilustracja modowa; nazwa grupy na marginesie jak w spisie, wiersz to link prosto do pozycji */
+.zasoby{display:none}
+.szuka .zasoby{display:block}
+.zasoby-grupa{display:flex;border-top:2px solid var(--atrament)}
+.zasoby-grupa>h2{position:sticky;top:64px;align-self:flex-start;flex:0 0 112px;margin:0;padding:14px 10px 10px 20px;border:0;font:700 15px/1.1 var(--waski);letter-spacing:0;color:var(--atrament)}
+.zasoby-lista{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.zasob{display:grid;grid-template-columns:200px minmax(0,1fr) 116px;gap:0 12px;align-items:center;min-height:52px;padding:5px 0 5px 10px;
+  border-bottom:1px solid var(--nitka);color:var(--atrament);text-decoration:none;scroll-margin-top:72px}
+.zasob:active{background:var(--tiul)}
+.zasob:focus-visible{outline:2px solid var(--fuksja);outline-offset:-2px}
+.zasob .zasob-tekst{display:contents}
+.zasob b{font:700 17px/1.15 var(--bezszeryf);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.zasob small{margin:0;font-size:14px;line-height:1.2;color:var(--atrament-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.zasob-mini{grid-column:3;justify-self:end;display:flex}
+.zasob-mini img{display:block;height:40px;object-fit:cover;background:#fff;border:1px solid var(--roz-linia)}
+.zasob-tkanina{display:block;width:40px;height:40px;border:1px solid var(--nitka-mocna);background-size:80px 80px;background-repeat:repeat}
+.zasob-tkanina.mnoz{background-blend-mode:multiply}
+.zasob-tkanina.ekran{background-blend-mode:screen}
+.zasoby-wiecej{align-self:flex-start;margin:2px 0 4px 2px}
+.szuka .kafel{scroll-margin-top:72px}
 
 .stopka-spisu{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--o-4);margin:0 0 0 112px;padding:4px 0 0 2px;border-top:1px solid var(--nitka)}
 .stopka-spisu a{display:inline-flex;align-items:center;min-height:var(--dotyk);font-size:15px;font-weight:600}
@@ -201,7 +223,7 @@
 #pod-spisem:empty{display:none}
 
 @media (hover:hover){
-  .spis .kafel:hover,.zaproszenie>a:first-child:hover{background:var(--tiul)}
+  .spis .kafel:hover,.zaproszenie>a:first-child:hover,.zasob:hover{background:var(--tiul)}
   .wyzwanie-karta:hover{background:#FFD81A!important}
   .plan:hover b{color:var(--fuksja)}
   #inspiracja-dnia .insp-dnia:hover span span{text-decoration:underline;text-decoration-color:var(--roz-linia);text-decoration-thickness:1.5px}
@@ -225,6 +247,8 @@
   .sekcja>h2{padding:14px 10px 10px 0}
   .szuka .kafle,#nic,.stopka-spisu{margin-left:100px}
   .spis .kafel,.praca .kafel,.szuka .przypiete .kafel{grid-template-columns:190px minmax(0,1fr) 116px}
+  .zasoby-grupa>h2{flex-basis:100px;padding-left:0}
+  .zasob{grid-template-columns:190px minmax(0,1fr) 116px}
   .spis .kafel .pliki{display:none}
   .uklada .kafel .przypnij{grid-column:3}
   .przypiete .kafel{grid-template-columns:276px minmax(0,1fr) 116px}
@@ -241,6 +265,8 @@
   .sekcja>h2,.sekcja>.margines{flex-basis:100px;padding-left:16px}
   .szuka .kafle,#nic,.stopka-spisu{margin-left:100px}
   .spis .kafel,.praca .kafel,.szuka .przypiete .kafel{grid-template-columns:184px minmax(0,1fr) 110px}
+  .zasoby-grupa>h2{flex-basis:100px;padding-left:16px}
+  .zasob{grid-template-columns:184px minmax(0,1fr) 110px}
   .spis .kafel .pliki{display:none}
   .uklada .kafel .przypnij{grid-column:3}
   .praca .kiedy{display:none}
@@ -266,6 +292,11 @@
   .probka,.przypiete .kafel .probka,.uklada .kafel .przypnij,.uklada .przypiete .kafel .przypnij{grid-area:auto;grid-column:2;grid-row:1/3}
   .przypiete .kafel .pliki{display:none}
   .przypiete .kafel b{font-size:40px;white-space:normal}
+  .zasoby-grupa{flex-direction:column}
+  .zasoby-grupa>h2{position:static;flex:none;padding:12px 0 4px}
+  .zasob{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;padding:8px 0}
+  .zasob b,.zasob small{grid-column:1}
+  .zasob-mini{grid-column:2;grid-row:1/3}
   .spis .probka .croquis{height:56px;width:84px}
   #pod-spisem{grid-template-columns:minmax(0,1fr);margin:0 16px 24px}
   .zaproszenie{flex-wrap:wrap}
@@ -383,7 +414,7 @@
     <section class="sekcja grupa-spisu" id="g-kolekcja" aria-label="Kolekcja">
       <h2>Kolekcja</h2>
       <div class="kafle">
-        <a class="kafel" href="inspiracje.html" data-id="inspiracje" data-szukaj="muzeum historia epoka suknia rycina moda dawna"><span><b>Inspiracje</b><small>Suknie, detale i ryciny z otwartych zbiorów muzeów.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="inspiracje"><span class="insp-pasek"><img src="inspiracje/min/suknia-wizytowa-z-rekawami-gigot-1822-82085.jpg" alt="" loading="lazy" decoding="async"><img src="inspiracje/min/koronkowa-pelerynka-na-ramiona-1850-168733.jpg" alt="" loading="lazy" decoding="async"><img src="inspiracje/min/pomaranczowa-sukienka-z-kolnierzykiem-i-kies-1965-07-3-368.jpg" alt="" loading="lazy" decoding="async"></span></span><span class="przypnij" aria-hidden="true"></span></a>
+        <a class="kafel" href="inspiracje.html" data-id="inspiracje" data-szukaj="muzeum historia epoka suknia rycina moda dawna moodboard tablica"><span><b>Inspiracje</b><small>Suknie, detale i ryciny z otwartych zbiorów muzeów.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="inspiracje"><span class="insp-pasek"><img src="inspiracje/min/suknia-wizytowa-z-rekawami-gigot-1822-82085.jpg" alt="" loading="lazy" decoding="async"><img src="inspiracje/min/koronkowa-pelerynka-na-ramiona-1850-168733.jpg" alt="" loading="lazy" decoding="async"><img src="inspiracje/min/pomaranczowa-sukienka-z-kolnierzykiem-i-kies-1965-07-3-368.jpg" alt="" loading="lazy" decoding="async"></span></span><span class="przypnij" aria-hidden="true"></span></a>
         <a class="kafel" href="moodboard.html" data-id="moodboard" data-szukaj="tablica inspiracji kolaż nastrój trendy sezonu wgsn tagwalk tag-walk t-fashion fashion field notes fashion week tydzień mody wybiegi pokazy runway prognozy"><span><b>Moodboard</b><small>Zdjęcia, kolory i tkaniny na jednej tablicy A3.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="moodboard"><svg width="64" height="36" viewBox="0 0 64 36" aria-hidden="true" focusable="false"><defs><pattern id="tablica-paski" width="3.5" height="3.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0h3.5v1.4H0z" fill="var(--roz-linia)"/></pattern></defs><rect class="k" x=".5" y=".5" width="63" height="35"/><rect x="6" y="6" width="20" height="24" fill="url(#tablica-paski)" transform="rotate(-5 16 18)"/><rect x="30" y="5" width="13" height="13" fill="#C9A227"/><rect x="30" y="21" width="13" height="10" fill="#7A1F3D"/><path class="m" d="M47 8h11M47 13h8M47 18h11"/><circle cx="15" cy="7" r="2" fill="var(--atrament)"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
         <a class="kafel" href="kolekcja.html" data-id="kolekcja" data-szukaj="lineup zestawienie plansza look kolekcja etapy"><span><b>Plan kolekcji</b><small>Looki, tkaniny, etapy i terminy. Lineup na A3.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="kolekcja"><svg width="56" height="36" viewBox="0 0 56 36" aria-hidden="true" focusable="false"><rect class="k" x=".5" y=".5" width="55" height="35"/><path class="m" d="M9 6h4l3 22H6zM22 6h4l2 9-1 13h-6l-1-13zM35 6h4l4 22H31zM48 6h-2l-1 22h6z"/><path class="k" d="M5 31h7M18 31h7M31 31h7M43 31h7"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
         <a class="kafel" href="portfolio.html" data-id="portfolio" data-szukaj="prezentacja album strony"><span><b>Portfolio</b><small>Kolekcje, moodboardy i rysunki w jednym PDF.</small></span><span class="pliki"><i>PDF</i><i>PNG</i></span><span class="probka" data-probka="portfolio"><svg width="76" height="36" viewBox="0 0 76 36" aria-hidden="true" focusable="false"><rect class="k" x=".5" y="4.5" width="36" height="26"/><rect class="k" x="39.5" y="4.5" width="36" height="26"/><path class="m" d="M5 10h14M5 14h10"/><rect x="22" y="8" width="11" height="19" fill="var(--roz-linia)"/><path class="m" d="M45 25l5-9 4 5 4-12 5 16h9"/><path class="k" d="M44 27.5h27"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
@@ -422,7 +453,8 @@
         <a class="kafel" href="diagnostyka.html" data-id="diagnostyka" data-szukaj="błąd nie działa raport problem pomoc" hidden data-tylko-szukanie><span><b>Diagnostyka</b><small>Co działa na tym iPadzie. Raport do wysłania.</small></span><span class="pliki"></span><span class="probka" data-probka="diagnostyka"></span><span class="przypnij" aria-hidden="true"></span></a>
       </div>
     </section>
-    <div class="pusto" id="nic" hidden><strong>Nic nie pasuje</strong>Spróbuj innego słowa albo wróć do całego spisu.<button class="btn alt" type="button" id="wszystko">Pokaż wszystko</button></div>
+    <div class="zasoby" id="zasoby"></div>
+    <div class="pusto" id="nic" hidden><strong>Nic nie pasuje</strong>Szukanie obejmuje narzędzia, pliki Pakietu, tkaniny, szwy, Słownik mody, Inspiracje i lekcje ilustracji. Spróbuj innego słowa albo wróć do całego spisu.<button class="btn alt" type="button" id="wszystko">Pokaż wszystko</button></div>
     <div class="stopka-spisu"><a href="nowosci.html">Nowości</a><a href="diagnostyka.html">Coś nie działa</a>
       <span class="kolor-pracowni"><span id="reka-etykieta">Ręka z rysikiem</span><span class="seg" role="group" aria-labelledby="reka-etykieta"><button type="button" data-reka-wybor="prawa" aria-pressed="true">Prawa</button><button type="button" data-reka-wybor="lewa" aria-pressed="false">Lewa</button></span></span>
       <span class="kolor-pracowni"><span id="kolor-etykieta">Kolor Pracowni</span><span class="seg" role="group" aria-labelledby="kolor-etykieta"><button type="button" data-kolor-wybor="roz" aria-pressed="true"><i class="kolor-probka roz" aria-hidden="true"></i>Róż</button><button type="button" data-kolor-wybor="tiffany" aria-pressed="false"><i class="kolor-probka tiffany" aria-hidden="true"></i>Tiffany</button></span></span></div>
@@ -528,6 +560,7 @@ pokazInspiracjeDnia(document.getElementById('inspiracja-dnia'));
   function bezZnakow(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l'); }
   var wszystkie = Array.prototype.slice.call(document.querySelectorAll('main .kafel[data-id]'));
   var tekstWiersza = new Map(wszystkie.map(function (w) { return [w, bezZnakow(w.querySelector('b').textContent + ' ' + w.querySelector('small').textContent + ' ' + (w.dataset.szukaj || ''))]; }));
+  var ileNarzedzi = 0;
   function szukaj() {
     var q = bezZnakow($('szukaj').value).trim(), slowa = q.split(/\s+/).filter(Boolean);
     if (slowa.length && uklada) trybUkladania(false);
@@ -539,12 +572,51 @@ pokazInspiracjeDnia(document.getElementById('inspiracja-dnia'));
       w.hidden = !pasuje;
       if (pasuje && slowa.length) ile++;
     });
-    $('nic').hidden = !slowa.length || ile > 0;
+    ileNarzedzi = ile;
+    pokazZasoby();
+  }
+  // zasoby pod narzędziami: pliki Pakietu, tkaniny, szwy, hasła Słownika mody, obrazy Inspiracji, lekcje Ilustracji
+  // (szukaj-zasoby.js, ARCHITEKTURA.md 4.16b). Moduł i dane ładują się dopiero przy pierwszym użyciu pola.
+  var Zasoby = null, zasobyLaduja = null, zasobyBlad = false;
+  function zaladujZasoby() {
+    if (!zasobyLaduja) zasobyLaduja = import('./szukaj-zasoby.js').then(function (m) { Zasoby = m; return m.wczytaj(pokazZasoby); })
+      .catch(function (e) { zasobyBlad = true; try { console.warn('Szukanie w zasobach', e); } catch (_) {} })
+      .then(pokazZasoby);
+    return zasobyLaduja;
+  }
+  function pokazZasoby() {
+    var q = bezZnakow($('szukaj').value).trim(), n = 0;
+    if (Zasoby) n = Zasoby.pokaz($('zasoby'), $('szukaj').value);
+    else if (q) zaladujZasoby();
+    // „Nic nie pasuje” dopiero wtedy, gdy wszystkie źródła odpowiedziały
+    var czeka = !zasobyBlad && !(Zasoby && Zasoby.gotowe());
+    $('nic').hidden = !q || ileNarzedzi > 0 || n > 0 || czeka;
   }
   function wyczyscSzukanie() { $('szukaj').value = ''; szukaj(); }
+  // klawiatura: Enter albo strzałka w dół przenosi na pierwszy wynik, strzałki chodzą po wynikach, Escape wraca do pola
+  function trafienia() {
+    return Array.prototype.slice.call(document.querySelectorAll('main .kafel:not([hidden]), #zasoby .zasob')).filter(function (e) { return e.offsetParent; });
+  }
+  $('szukaj').addEventListener('focus', zaladujZasoby);
   $('szukaj').addEventListener('input', szukaj);
   $('szukaj').addEventListener('search', szukaj);
-  $('szukaj').addEventListener('keydown', function (ev) { if (ev.key === 'Escape') wyczyscSzukanie(); });
+  $('szukaj').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') { wyczyscSzukanie(); return; }
+    if ((ev.key === 'Enter' || ev.key === 'ArrowDown') && spis.classList.contains('szuka')) {
+      var t = trafienia();
+      if (t.length) { ev.preventDefault(); t[0].focus(); }
+    }
+  });
+  spis.addEventListener('keydown', function (ev) {
+    if (uklada || !spis.classList.contains('szuka') || ev.target === $('szukaj')) return;
+    var w = ev.target.closest('.kafel, .zasob');
+    if (!w) return;
+    if (ev.key === 'Escape') { ev.preventDefault(); $('szukaj').focus(); return; }
+    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+    var t = trafienia(), j = t.indexOf(w) + (ev.key === 'ArrowDown' ? 1 : -1);
+    ev.preventDefault();
+    if (j < 0) $('szukaj').focus(); else if (t[j]) t[j].focus();
+  });
   $('wszystko').addEventListener('click', function () { wyczyscSzukanie(); $('szukaj').focus(); });
 
   // kolor tego iPada (kolor.js, DESIGN.md „Kolor aplikacji”): przełącznik w stopce spisu
@@ -737,7 +809,11 @@ pokazInspiracjeDnia(document.getElementById('inspiracja-dnia'));
       przewin(); requestAnimationFrame(przewin); addEventListener('load', przewin);
     }
   })();
-  addEventListener('pageshow', function (ev) { if (ev.persisted) wszystko(); });
+  addEventListener('pageshow', function (ev) {
+    if (ev.persisted) wszystko();
+    // powrót z wyniku: przeglądarka mogła oddać tekst pola bez zdarzenia input
+    if ($('szukaj').value.trim() && !spis.classList.contains('szuka')) szukaj();
+  });
 })();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
