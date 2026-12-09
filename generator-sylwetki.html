@@ -112,6 +112,26 @@ body{min-height:100dvh}
 .pasek-akcje .btn[aria-busy="true"],.menu-lista>button[aria-busy="true"]{cursor:progress;opacity:.7}
 .toast.blad{background:var(--blad);color:var(--biel)}
 
+/* gotowe pozy z Pakietu (Pakiet.wstaw, układ „kafle”): miniatura prawdziwego PSD jest przyciskiem wysyłki */
+#pozy-pakietu{margin-top:8px}
+#pozy-pakietu > p{margin:0 0 8px}
+.kafle-pakietu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--nitka);border-left:1px solid var(--nitka)}
+.plik-kafel{display:grid;grid-template-rows:auto auto 1fr;align-content:start;gap:4px;min-width:0;min-height:44px;margin:0;padding:8px;border:0;border-radius:0;
+  border-right:1px solid var(--nitka);border-bottom:1px solid var(--nitka);background:transparent;color:var(--atrament);font:inherit;text-align:left;cursor:pointer;
+  touch-action:manipulation}
+.plik-kafel:active{background:var(--tiul)}
+.plik-kafel[aria-busy="true"]{cursor:progress}
+.plik-kafel .min{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border:1px solid var(--nitka-mocna);
+  font:700 var(--t-xs)/1 var(--waski);color:var(--atrament-2)}
+.plik-kafel .min.obraz{background:#fff}
+.plik-kafel .min img{width:100%;height:100%;object-fit:cover;display:block}
+.plik-kafel .nazwa{font:600 var(--t-xs)/1.25 var(--bezszeryf);overflow-wrap:anywhere}
+.plik-kafel .stan{font-size:var(--t-xs);line-height:1.25;color:var(--atrament-2);font-variant-numeric:tabular-nums}
+.plik-kafel .stan.gotowe{color:var(--fuksja);font-weight:700}
+.plik-kafel .stan.blad{color:var(--blad)}
+.wszystkie-pozy{margin-top:8px;padding-left:0;padding-right:0}
+@media (hover:hover){.plik-kafel:hover{background:var(--tiul)}}
+
 /* iPad poziomo: kartka | proporcje | widok */
 @media (min-width:700px) and (orientation:landscape){
   :root{--papW:min(calc(var(--wys) * 0.7071), calc(var(--szer) - 3 * var(--m) - 2 * 270px))}
@@ -200,6 +220,12 @@ body{min-height:100dvh}
           </ol>
           <p>„Wyślij PSD do Procreate” (w menu Więcej formatów) daje pracę z warstwami Papier, Siatka i Sylwetka (przygaszone i zablokowane, więc ich nie zamażesz) oraz grupą Ubranie z warstwami Kolor, Cienie (tryb Pomnóż, cień kładziesz zwykłym szarym) i Szkic. Rysuj na warstwie Szkic, koloruj pod nią. Otwórz PSD w Procreate przez Galeria, Importuj albo ikonę Procreate w oknie wysyłania: warstwy zostają. „Wstaw plik” na otwartym płótnie złączy je w jedną.</p>
           <p>Płótno A4 300 dpi (2480 × 3508 px) pasuje 1:1. Kilka sylwetek trafia na A4 poziomo (3508 × 2480 px). Strona działa bez internetu.</p>
+        </details>
+        <details class="grupa" id="pozy-pakietu">
+          <summary>Gotowe pozy z Pakietu <span class="ile" id="pozy-ile"></span></summary>
+          <p class="male">Manekin 3D w pozach i typach figury, dobrane do widoku na kartce. Dotknij miniatury i w oknie wybierz Procreate: PSD otworzy się z warstwami, model 3D jako praca 3D.</p>
+          <div class="kafle-pakietu" id="pozy-lista"></div>
+          <a class="btn cichy mala wszystkie-pozy" href="pakiet.html#g-pozy">Wszystkie pozy w Pakiecie</a>
         </details>
       </section>
   </aside>
@@ -560,6 +586,7 @@ body{min-height:100dvh}
 </script>
 <script src="pomiary-store.js"></script>
 <script src="aplikacje.js"></script>
+<script src="pakiet.js"></script>
 <script src="przenies.js"></script>
 <script src="psd.js"></script>
 <script src="png-dpi.js"></script>
@@ -687,8 +714,31 @@ body{min-height:100dvh}
     presetBox.hidden = $('akcje').hidden = st.mode === 'wymiary';
     if (st.mode === 'wymiary') favForm.hidden = true;
     renderPresets();
+    pozyPakietu();
     lsSet(KEY, st);
     scheduleBlob();
+  }
+
+  /* ---------- gotowe pozy i figury Manekina 3D z Pakietu, dobrane do widoku na kartce ---------- */
+  // id z pakiet/pakiet.json; model 3D da się obrócić do każdego widoku, więc stoi na końcu każdej listy
+  var POZY_PAKIETU = {
+    front: ['psd-figura-bazowa', 'psd-poza-chod', 'psd-poza-biodro', 'psd-figura-petite', 'psd-figura-wysoka', 'manekin-meska-stoi-przod',
+      'psd-figura-plus-size', '3d-bazowa-a-poza', '3d-bazowa-kontrapost'],
+    back: ['psd-sylwetka-tyl', 'manekin-bazowa-stoi-tyl-trzy-czwarte', 'manekin-petite-stoi-tyl', 'manekin-wysoka-stoi-tyl', 'manekin-meska-stoi-tyl',
+      'manekin-plus-size-stoi-tyl', '3d-bazowa-a-poza'],
+    side: ['psd-sylwetka-bok', 'manekin-petite-stoi-bok', 'manekin-wysoka-stoi-bok', 'manekin-meska-stoi-bok', 'manekin-plus-size-stoi-bok', '3d-bazowa-a-poza'],
+    '3w': ['psd-sylwetka-przod', 'psd-sylwetka-bok', 'psd-sylwetka-tyl', '3d-bazowa-a-poza']
+  };
+  var pozyUchwyt = null, pozyKlucz = '';
+  function pozyPakietu() {
+    if (!window.Pakiet || !Pakiet.wstaw) { $('pozy-pakietu').hidden = true; return; }
+    var k = st.zestaw === '3w' ? '3w' : st.view, ids = POZY_PAKIETU[k];
+    if (k === pozyKlucz) return;
+    pozyKlucz = k;
+    var n = ids.length, d = n % 10, s100 = n % 100;
+    $('pozy-ile').textContent = n + ' ' + (d >= 2 && d <= 4 && (s100 < 12 || s100 > 14) ? 'pliki' : 'plików');
+    if (pozyUchwyt) pozyUchwyt.ustaw(ids);
+    else pozyUchwyt = Pakiet.wstaw($('pozy-lista'), ids, { uklad: 'kafle', toast: function (t) { toast(t); } });
   }
 
   /* ---------- presety i ulubione ---------- */

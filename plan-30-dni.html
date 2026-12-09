@@ -38,8 +38,29 @@
 .nr{font:700 var(--t-l)/1 var(--waski);color:var(--fuksja)}
 .dzien h3{margin:2px 0 4px;font-size:var(--t-l);font-weight:700}
 .dzien p{margin:0;max-width:68ch}
-.pliki{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--o-3)}
-.pliki a{display:inline-flex;align-items:center;min-height:44px;font:600 var(--t-xs)/1 var(--bezszeryf);padding:0 12px;background:var(--papier);border:1px solid var(--nitka);color:var(--atrament);text-decoration:none}
+/* pliki dnia z Pakietu (Pakiet.wstaw): ten sam wiersz co w Pakiecie na iPada, a pod nim link do grupy */
+.pliki-dnia{margin-top:var(--o-3);max-width:68ch;border-top:1px solid var(--nitka)}
+.pliki-dnia:empty{display:none}
+.w-pakiecie{margin:var(--o-1) 0 0;font-size:var(--t-xs);color:var(--atrament-2)}
+.w-pakiecie a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.dzien.zrobione .w-pakiecie a{color:var(--atrament-2)}
+.poz{display:grid;grid-template-columns:48px minmax(0,1fr) 184px;column-gap:var(--o-3);align-items:center;min-height:64px;padding:7px 0;border-bottom:1px solid var(--nitka)}
+.poz .min{width:48px;height:48px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--nitka-mocna);font:700 var(--t-xs)/1 var(--waski);color:var(--atrament-2)}
+.poz .min.probki{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;place-items:stretch;background:#fff}
+.poz .min.obraz{background:#fff}
+.poz .min img{width:100%;height:100%;object-fit:cover;display:block}
+.poz .info{min-width:0}
+.poz .tytul{display:flex;align-items:center;gap:var(--o-2);margin:0;padding:0;border:0;font:700 var(--t-m)/1.25 var(--bezszeryf);color:inherit}
+.poz .tytul .nazwa{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.poz .tytul .znaczek{flex:none;min-height:22px}
+.poz .opis{margin:2px 0 0;font-size:var(--t-xs);line-height:1.35;color:var(--atrament-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.poz .opis .dane{color:var(--atrament);font-variant-numeric:tabular-nums}
+.poz .opis.gotowe{color:var(--fuksja);font-weight:700}
+.poz .opis.blad{color:var(--blad)}
+.poz .akcja .btn{width:100%}
+.poz .akcja .btn[data-stan="laduje"]{font-variant-numeric:tabular-nums}
+@media (max-width:899px){.poz{grid-template-columns:48px minmax(0,1fr) 180px}}
+@media (max-width:519px){.poz{grid-template-columns:48px minmax(0,1fr)}.poz .akcja{grid-column:1 / -1;margin-top:var(--o-2)}}
 </style>
 </head>
 <body>
@@ -48,7 +69,7 @@
   <a class="wroc" href="./">Pracownia</a>
   <h1>Plan na 30 dni</h1>
 </header>
-<p class="wstep" data-wstep="plan-30-dni">Od sylwetki przez ubrania i tkaniny do małej kolekcji z 6 looków. Pliki do zadań pobierzesz w <a href="pakiet.html">Pakiecie</a>, przy każdym zadaniu jest link do jego grupy.</p>
+<p class="wstep" data-wstep="plan-30-dni">Od sylwetki przez ubrania i tkaniny do małej kolekcji z 6 looków. Pliki do zadania wyślesz jednym dotknięciem przy każdym dniu, resztę znajdziesz w <a href="pakiet.html">Pakiecie</a>.</p>
 <div class="card postep">
   <div>
     <div class="male" id="stan"></div>
@@ -63,7 +84,11 @@
 <div id="plan"></div>
 <footer><span>Rób dni we własnym tempie. Kolejność jest ważniejsza niż kalendarz. Odhaczone dni zapisują się na tym iPadzie.</span></footer>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="stan.js"></script>
+<script src="aplikacje.js"></script>
+<script src="pakiet.js"></script>
+<script src="swatches.js"></script>
 <script src="arkusz.js"></script>
 <script>
 'use strict';
@@ -110,6 +135,21 @@ const T = [
  ]}
 ];
 const $ = id => document.getElementById(id);
+// pliki z Pakietu do zadań (id z pakiet/pakiet.json), osobno od tablicy T: kalendarz.js wycina tytuły dni z jej kodu.
+// Uzasadnienie każdego wyboru: nota integracyjna pakiet-przyciski (poza repo).
+const PLIKI_DNI = {
+  1: ['psd-sylwetka-przod'], 2: ['psd-sylwetka-przod'], 3: ['psd-sylwetka-tyl', 'psd-sylwetka-bok'], 4: ['psd-poza-chod'],
+  6: ['psd-figura-petite', 'psd-figura-plus-size', 'psd-figura-wysoka'], 7: ['psd-sylwetka-przod'],
+  8: ['flaty-katalog'], 9: ['flaty-katalog', 'psd-sylwetka-przod'], 10: ['flaty-katalog', 'pedzle-sciegi'], 11: ['flaty-katalog', 'psd-sylwetka-przod'],
+  12: ['flaty-katalog'], 13: ['flaty-katalog', 'pedzle-sciegi'], 14: ['karta-techniczna'],
+  15: ['paleta-pastele', 'paleta-jesien', 'paleta-neutralne-beze'], 16: ['paleta-kolory-skory', 'tkaniny-renderowanie'],
+  17: ['tkaniny-tekstury', 'pedzle-sciegi', 'tkaniny-renderowanie'], 18: ['tkaniny-tekstury', 'tkaniny-renderowanie'],
+  19: ['tkaniny-renderowanie', 'tkaniny-tekstury'], 20: ['tkaniny-renderowanie', 'tkaniny-tekstury'], 21: ['wzory-png'],
+  22: ['plansza-moodboard'], 23: ['psd-sylwetka-przod'], 25: ['psd-sylwetka-przod', 'tkaniny-tekstury'], 26: ['psd-sylwetka-przod'],
+  27: ['psd-sylwetka-przod'], 28: ['plansza-kolekcja'], 29: ['flaty-katalog'], 30: ['karta-techniczna', 'plansza-kolekcja']
+};
+let toastCzas;
+function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastCzas); toastCzas = setTimeout(() => e.classList.remove('on'), 2400); }
 const KLUCZ = 'pracownia-plan30';
 let zrob = {};
 try { zrob = JSON.parse(localStorage.getItem(KLUCZ) || '{}'); } catch (e) {}
@@ -129,11 +169,14 @@ function rysuj(){
       n++;
       html += `<article class="dzien" id="d${n}" data-n="${n}"><label><input type="checkbox" data-n="${n}" aria-label="Dzień ${n} zrobiony"></label>` +
         `<div><div class="czas">Dzień <span class="nr">${n}</span>, 20–30 minut</div><h3>${d[0]}</h3><p>${d[1]}</p>` +
-        (d[2].length ? `<div class="pliki">${d[2].map(p => `<a href="pakiet.html#g-${PAKIET[p][1]}">${PAKIET[p][0]}</a>`).join('')}</div>` : '') + `</div></article>`;
+        (PLIKI_DNI[n] ? `<div class="pliki-dnia" data-n="${n}"></div>` : '') +
+        (d[2].length ? `<p class="w-pakiecie">Więcej w Pakiecie: ${[...new Set(d[2].map(p => PAKIET[p][1]))].map(g => d[2].find(p => PAKIET[p][1] === g)).map(p => `<a href="pakiet.html#g-${PAKIET[p][1]}">${PAKIET[p][0]}</a>`).join(', ')}</p>` : '') + `</div></article>`;
     });
     html += '</div>';
   });
   $('plan').innerHTML = html;
+  // pliki dnia jednym dotknięciem: plik pobiera się, gdy dzień jest na ekranie, a dotknięcie od razu otwiera okno udostępniania
+  if (window.Pakiet && Pakiet.wstaw) document.querySelectorAll('.pliki-dnia').forEach(el => Pakiet.wstaw(el, PLIKI_DNI[el.dataset.n], { toast, naglowek: 'h4' }));
   document.querySelectorAll('input[type=checkbox]').forEach(c => {
     c.checked = !!zrob[c.dataset.n];
     c.onchange = () => { if (c.checked) zrob[c.dataset.n] = 1; else delete zrob[c.dataset.n]; zapisz(); stan(); };
@@ -157,7 +200,9 @@ function stan(){
 $('reset').onclick = async e => {
   const ile = Object.keys(zrob).length;
   if (ile && window.Arkusz && !await Arkusz.potwierdz(e.currentTarget, {pytanie: `Wyczyścić postęp? Odhaczone dni (${ile}) znikną z tego iPada.`, tak: 'Wyczyść postęp'})) return;
-  zrob = {}; zapisz(); rysuj();
+  zrob = {}; zapisz();
+  document.querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = false; });
+  stan();
 };
 rysuj();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
