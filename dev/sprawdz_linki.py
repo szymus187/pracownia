@@ -219,7 +219,8 @@ def odnosniki_js(tekst, zrodlo, baza_plik, start_linii=1, vendor=False, w_html=F
                 continue
             if b == 'modul':
                 b = 'strona' if w_html else 'plik'
-            katalog = '' if b == 'strona' else baza_plik
+            # skrypt w stronie: adres względem katalogu strony (strony z podkatalogu, np. proby/)
+            katalog = (baza_plik if w_html else '') if b == 'strona' else baza_plik
             zajete.add(m.start('v'))
             wynik.append(Odn(zrodlo, nr_linii(t, m.start(), start_linii), rodzaj, v, katalog, True, dyn))
     if vendor:

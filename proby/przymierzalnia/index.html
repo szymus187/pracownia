@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Przymierzalnia 3D, próba</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../pracownia.css">
+<script src="../../kolor.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:17px/1.4 system-ui,-apple-system,sans-serif;color:var(--atrament);background:var(--papier);display:flex;flex-direction:column}
+.pasek{height:56px;flex:none;display:flex;align-items:center;gap:16px;padding:0 16px;border-bottom:1.5px solid var(--nitka)}
+.pasek .p-znak{font-weight:700;padding:0 16px;border-right:1.5px solid var(--nitka)}
+.pasek h1{margin:0;font-size:30px;font-weight:800;color:var(--nitka);letter-spacing:-.01em;white-space:nowrap}
+.pasek-stan{margin:0 0 0 auto;color:var(--atrament-2);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wstep{margin:0;padding:8px 16px;background:var(--tiul);font-size:15px}
+.p-uklad{flex:1;min-height:0;display:grid;grid-template-columns:320px 1fr}
+.panel{overflow:auto;padding:12px 16px 24px;border-right:1.5px solid var(--nitka)}
+.panel h3{font-size:17px;margin:16px 0 8px}
+.seg{display:flex;flex-wrap:wrap}
+.seg button{min-height:44px;min-width:44px;padding:0 12px;font:inherit;font-size:15px;background:var(--biel);color:var(--atrament);border:1.5px solid var(--atrament);margin:0 -1.5px -1.5px 0;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--atrament);color:var(--papier)}
+.btn{min-height:48px;padding:0 16px;font:inherit;font-weight:600;border:1.5px solid var(--atrament);background:var(--atrament);color:var(--papier);cursor:pointer}
+.btn.alt{background:var(--biel);color:var(--atrament)}
+.btn.mala{min-height:44px;font-size:15px}
+.btn:active{background:var(--nitka);color:var(--atrament)}
+.btn[disabled]{opacity:.4}
+.drop{display:block;border:1.5px dashed var(--nitka);padding:12px;min-height:48px;cursor:pointer}
+.drop{margin-top:8px;position:relative}.drop small{display:block;color:var(--atrament-2);font-size:14px}
+.drop input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.suwak{display:block;margin-top:12px}
+.suwak span{display:flex;justify-content:space-between}
+.suwak output{color:var(--fuksja);font-weight:700}
+.suwak input{width:100%;height:44px;accent-color:var(--nitka)}
+.przyciski{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:16px;font-variant-numeric:tabular-nums}
+td{padding:6px 0;border-bottom:1px solid var(--nitka)}
+td.liczba{text-align:right}
+.p-scena{position:relative;min-height:0;background:#fff}
+.p-scena canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;background:#fff}
+.blad{position:absolute;inset:24px;border:1.5px dashed var(--nitka);padding:16px}
+@media (max-width:900px){
+  .p-uklad{grid-template-columns:1fr;grid-template-rows:56vh 1fr}
+  .p-scena{order:-1;border-bottom:1.5px solid var(--nitka)}
+  .panel{border-right:0}
+}
+</style>
+</head>
+<body>
+<header class="pasek">
+  <span class="p-znak">Próba</span>
+  <h1>Przymierzalnia 3D</h1>
+  <p class="pasek-stan" id="stan" role="status">Wczytuję manekina…</p>
+  <button class="btn mala" type="button" id="png" disabled>Pobierz PNG</button>
+</header>
+<p class="wstep">Strona testowa poza Pracownią. Spódnica układa się na manekinie według tkaniny; przesuń palcem, żeby obrócić widok, dwoma palcami przybliżasz.</p>
+<div class="p-uklad">
+  <div class="panel">
+    <h3>Krój</h3>
+    <div class="seg" data-pole="kroj" role="group" aria-label="Krój">
+      <button type="button" data-v="kolo" aria-pressed="true">Z koła</button><button type="button" data-v="trapez" aria-pressed="false">Trapezowa</button>
+    </div>
+    <h3>Tkanina</h3>
+    <div class="seg" data-pole="tkanina" role="group" aria-label="Tkanina">
+      <button type="button" data-v="jedwab" aria-pressed="false">Jedwab</button><button type="button" data-v="bawelna" aria-pressed="true">Bawełna</button><button type="button" data-v="denim" aria-pressed="false">Denim</button>
+    </div>
+    <h3>Cząstki</h3>
+    <div class="seg" data-pole="czastki" role="group" aria-label="Cząstki">
+      <button type="button" data-v="2000" aria-pressed="false">2 000</button><button type="button" data-v="4000" aria-pressed="true">4 000</button><button type="button" data-v="8000" aria-pressed="false">8 000</button>
+    </div>
+    <h3>Iteracje więzów</h3>
+    <div class="seg" data-pole="iteracje" role="group" aria-label="Iteracje">
+      <button type="button" data-v="4" aria-pressed="false">4</button><button type="button" data-v="8" aria-pressed="true">8</button><button type="button" data-v="12" aria-pressed="false">12</button>
+    </div>
+    <h3>Tkanina ze sobą</h3>
+    <div class="seg" data-pole="wlasne" role="group" aria-label="Zderzenia tkaniny ze sobą">
+      <button type="button" data-v="tak" aria-pressed="true">Zderzenia włączone</button><button type="button" data-v="nie" aria-pressed="false">Wyłączone</button>
+    </div>
+    <h3>Wzór na tkaninie</h3>
+    <div class="seg" id="wzor" role="group" aria-label="Wzór">
+      <button type="button" data-v="pepitka" aria-pressed="true">Pepitka</button><button type="button" data-v="gladka" aria-pressed="false">Gładka</button>
+    </div>
+    <label class="drop">Dotknij, aby wybrać własny wzór<small>PNG albo JPG, zostaje na tym urządzeniu</small><input type="file" accept="image/png,image/jpeg" id="plik"></label>
+    <label class="suwak"><span>Raport wzoru <output id="raport-o">24 cm</output></span>
+      <input type="range" id="raport" min="6" max="60" step="1" value="24"></label>
+    <div class="przyciski"><button class="btn alt" type="button" id="od-nowa">Ułóż od nowa</button></div>
+    <table><tbody id="liczby"></tbody></table>
+  </div>
+  <div class="p-scena" id="scena"><canvas id="c" aria-label="Manekin w spódnicy, widok 3D"></canvas></div>
+</div>
+<script src="tkanina.js"></script>
+<script>
+'use strict';
+(async function () {
+const $ = (s) => document.querySelector(s);
+const cv = $('#c'), stanEl = $('#stan'), liczbyEl = $('#liczby');
+const KROKI_NA_KLATKE = 2;               // dt = 1/120 s, 2 kroki na klatkę 60 Hz
+const opcje = {kroj: 'kolo', tkanina: 'bawelna', czastki: 4000, iteracje: 8, wlasne: true};
+
+// ---------- dane manekina
+const buf = await (await fetch('manekin.bin')).arrayBuffer();
+const dv = new DataView(buf);
+if (String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3)) !== 'PRZ1') throw new Error('manekin.bin: zły nagłówek');
+const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, dv.getUint32(4, true))));
+const SK = meta.sekcje, sd = meta.sdf_siatka;
+const cialoPoz = new Float32Array(buf, SK.pozycje[0], meta.wierzcholki * 3);
+const cialoNor = new Int16Array(buf, SK.normalne[0], meta.wierzcholki * 3);
+const cialoInd = new Uint16Array(buf, SK.indeksy[0], meta.trojkaty * 3);
+const C = Tkanina.cialo(meta, new Int8Array(buf, SK.sdf[0], sd.nx * sd.ny * sd.nz));
+
+// ---------- WebGL 1 (bez rozszerzeń)
+let gl = null, prog = {}, bufCialo = {}, bufSp = {}, tekstura = null, wzorZrodlo = null;
+const VS_C = `attribute vec3 aP; attribute vec3 aN; uniform mat4 uM; varying vec3 vN; varying vec3 vP;
+void main(){ vN = aN; vP = aP; gl_Position = uM * vec4(aP, 1.0); }`;
+const FS_C = `precision mediump float; varying vec3 vN; varying vec3 vP; uniform vec3 uOko; uniform vec3 uL1; uniform vec3 uL2;
+void main(){ vec3 n = normalize(vN); vec3 v = normalize(uOko - vP);
+ float d = 0.40 + 0.50 * max(dot(n, uL1), 0.0) + 0.14 * max(dot(n, uL2), 0.0) + 0.06 * n.y;
+ float obrys = pow(1.0 - max(dot(n, v), 0.0), 4.0) * 0.22;
+ gl_FragColor = vec4(vec3(clamp(d - obrys, 0.0, 1.0)) * vec3(0.985, 0.98, 0.975), 1.0); }`;
+const VS_S = `attribute vec3 aP; attribute vec3 aN; attribute vec2 aUV; uniform mat4 uM; uniform float uSkala;
+varying vec3 vN; varying vec3 vP; varying vec2 vUV;
+void main(){ vN = aN; vP = aP; vUV = aUV * uSkala; gl_Position = uM * vec4(aP, 1.0); }`;
+const FS_S = `precision mediump float; varying vec3 vN; varying vec3 vP; varying vec2 vUV; uniform sampler2D uT;
+uniform vec3 uOko; uniform vec3 uL1; uniform vec3 uL2;
+void main(){ vec3 n = normalize(vN); vec3 v = normalize(uOko - vP); if (dot(n, v) < 0.0) n = -n;
+ float d = 0.30 + 0.62 * max(dot(n, uL1), 0.0) + 0.16 * max(dot(n, uL2), 0.0);
+ vec3 c = texture2D(uT, vUV).rgb * min(d, 1.08);
+ if (!gl_FrontFacing) c *= 0.80;
+ gl_FragColor = vec4(c, 1.0); }`;
+function program(vs, fs) {
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, a = {};
+  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+  for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); i++) { const n = gl.getActiveAttrib(p, i).name; a[n] = gl.getAttribLocation(p, n); }
+  return {p, u, a};
+}
+function bufor(cel, dane, uzycie) { const b = gl.createBuffer(); gl.bindBuffer(cel, b); gl.bufferData(cel, dane, uzycie || gl.STATIC_DRAW); return b; }
+function initGL() {
+  gl = cv.getContext('webgl', {antialias: true, alpha: false, depth: true, premultipliedAlpha: false, preserveDrawingBuffer: false});
+  if (!gl) return false;
+  prog.c = program(VS_C, FS_C); prog.s = program(VS_S, FS_S);
+  bufCialo = {p: bufor(gl.ARRAY_BUFFER, cialoPoz), n: bufor(gl.ARRAY_BUFFER, cialoNor), i: bufor(gl.ELEMENT_ARRAY_BUFFER, cialoInd)};
+  tekstura = gl.createTexture(); wgrajWzor(wzorZrodlo);
+  gl.enable(gl.DEPTH_TEST); gl.clearColor(1, 1, 1, 1);
+  if (sim) buforySpodnicy();
+  return true;
+}
+function wgrajWzor(zrodlo) {
+  gl.bindTexture(gl.TEXTURE_2D, tekstura);
+  if (zrodlo) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, zrodlo);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([235, 235, 235, 255]));
+  const pot = !zrodlo || ((zrodlo.width & (zrodlo.width - 1)) === 0 && (zrodlo.height & (zrodlo.height - 1)) === 0);
+  if (pot && zrodlo) gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, pot && zrodlo ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, pot ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, pot ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+}
+// obraz użytkowniczki: na płótno o boku potęgi dwójki (REPEAT i mipmapy w WebGL 1), najwyżej 1024 px
+function naPotege(img) {
+  const bok = Math.min(1024, Math.max(64, 2 ** Math.round(Math.log2(Math.max(img.width, img.height)))));
+  const c = document.createElement('canvas'); c.width = c.height = bok;
+  c.getContext('2d').drawImage(img, 0, 0, bok, bok); return c;
+}
+cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; stanEl.textContent = 'Utracono kontekst WebGL, odtwarzam…'; });
+cv.addEventListener('webglcontextrestored', () => { initGL(); brudny = true; });
+
+// ---------- macierze (prealokowane)
+const mP = new Float32Array(16), mV = new Float32Array(16), mPV = new Float32Array(16), oko = new Float32Array(3), l1 = new Float32Array(3), l2 = new Float32Array(3);
+const kam = {yaw: 0, pitch: 0.06, odl: 4.6, cel: [0, 1.15, 0], fov: 30 * Math.PI / 180};
+function perspektywa(o, fovy, asp, near, far) {
+  const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+  o.fill(0); o[0] = f / asp; o[5] = f; o[10] = (far + near) * nf; o[11] = -1; o[14] = 2 * far * near * nf;
+}
+function patrz(o, e, c) {
+  let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2], l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+  let xx = zz, xy = 0, xz = -zx; l = Math.hypot(xx, xz) || 1; xx /= l; xz /= l;       // up = +Y
+  const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+  o[0] = xx; o[1] = yx; o[2] = zx; o[3] = 0; o[4] = xy; o[5] = yy; o[6] = zy; o[7] = 0; o[8] = xz; o[9] = yz; o[10] = zz; o[11] = 0;
+  o[12] = -(xx * e[0] + xy * e[1] + xz * e[2]); o[13] = -(yx * e[0] + yy * e[1] + yz * e[2]); o[14] = -(zx * e[0] + zy * e[1] + zz * e[2]); o[15] = 1;
+}
+function mnoz(o, a, b) {
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    o[j * 4 + i] = a[i] * b[j * 4] + a[4 + i] * b[j * 4 + 1] + a[8 + i] * b[j * 4 + 2] + a[12 + i] * b[j * 4 + 3];
+  }
+}
+function swiatlo(o, x, y, z) { // kierunek obrócony razem z kamerą: postać zawsze czytelna
+  const c = Math.cos(kam.yaw), s = Math.sin(kam.yaw), l = Math.hypot(x, y, z);
+  o[0] = (x * c + z * s) / l; o[1] = y / l; o[2] = (-x * s + z * c) / l;
+}
+
+// ---------- spódnica: bufory renderu (siatka z powtórzoną kolumną szwu dla wzoru)
+let sim = null, rPoz = null, rNor = null, sNor = null, nIndSp = 0;
+function zbudujSpodnice() {
+  sim = Tkanina.utworz(C, opcje);
+  const N = sim.N, rows = sim.rows, nv = (N + 1) * rows;
+  rPoz = new Float32Array(3 * nv); rNor = new Float32Array(3 * nv); sNor = new Float32Array(3 * sim.n);
+  const uv = new Float32Array(2 * nv);
+  for (let j = 0; j < rows; j++) for (let i = 0; i <= N; i++) {
+    const v = i + j * (N + 1);
+    if (i === N && sim.kroj === 'kolo') { uv[2 * v] = sim.Q[2 * (j * N)]; uv[2 * v + 1] = sim.Q[2 * (j * N) + 1]; }
+    else if (i === N) { // szew na środku tyłu: druga krawędź wykroju
+      const psi = Math.PI * Math.sin(Tkanina.KROJE[sim.kroj].alfa * Math.PI / 180), Qv = sim.Q, rho = Math.hypot(Qv[2 * (j * N)], Qv[2 * (j * N) + 1]);
+      uv[2 * v] = rho * Math.sin(psi); uv[2 * v + 1] = -rho * Math.cos(psi);
+    } else { uv[2 * v] = sim.Q[2 * (i + j * N)]; uv[2 * v + 1] = sim.Q[2 * (i + j * N) + 1]; }
+  }
+  const ind = new Uint16Array(6 * N * (rows - 1)); let k = 0;
+  for (let j = 0; j < rows - 1; j++) for (let i = 0; i < N; i++) {
+    const a = i + j * (N + 1), b = a + 1, c = a + N + 1, d = c + 1;
+    ind[k++] = a; ind[k++] = b; ind[k++] = c; ind[k++] = b; ind[k++] = d; ind[k++] = c;
+  }
+  nIndSp = ind.length; bufSp.uvDane = uv; bufSp.indDane = ind;
+  if (gl) buforySpodnicy();
+  przepisz();
+}
+function buforySpodnicy() {
+  for (const k of ['p', 'n', 'uv', 'i']) if (bufSp[k]) gl.deleteBuffer(bufSp[k]);
+  bufSp.p = bufor(gl.ARRAY_BUFFER, rPoz, gl.DYNAMIC_DRAW); bufSp.n = bufor(gl.ARRAY_BUFFER, rNor, gl.DYNAMIC_DRAW);
+  bufSp.uv = bufor(gl.ARRAY_BUFFER, bufSp.uvDane); bufSp.i = bufor(gl.ELEMENT_ARRAY_BUFFER, bufSp.indDane);
+}
+function przepisz() {   // symulacja -> bufory renderu, bez alokacji
+  sim.normalne(sNor);
+  const N = sim.N, rows = sim.rows, p = sim.p;
+  for (let j = 0; j < rows; j++) for (let i = 0; i <= N; i++) {
+    const s = 3 * ((i === N ? 0 : i) + j * N), d = 3 * (i + j * (N + 1));
+    rPoz[d] = p[s]; rPoz[d + 1] = p[s + 1]; rPoz[d + 2] = p[s + 2];
+    rNor[d] = sNor[s]; rNor[d + 1] = sNor[s + 1]; rNor[d + 2] = sNor[s + 2];
+  }
+  if (gl) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufSp.p); gl.bufferSubData(gl.ARRAY_BUFFER, 0, rPoz);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufSp.n); gl.bufferSubData(gl.ARRAY_BUFFER, 0, rNor);
+  }
+  brudny = true;
+}
+
+// ---------- rysowanie
+let skalaWzoru = 1 / 0.24;
+function rozmiar() {
+  const r = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * r), h = Math.round(cv.clientHeight * r);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; brudny = true; }
+}
+function rysuj() {
+  if (!gl) return;
+  rozmiar();
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const cp = Math.cos(kam.pitch);
+  oko[0] = kam.cel[0] + kam.odl * Math.sin(kam.yaw) * cp; oko[1] = kam.cel[1] + kam.odl * Math.sin(kam.pitch); oko[2] = kam.cel[2] + kam.odl * Math.cos(kam.yaw) * cp;
+  perspektywa(mP, kam.fov, cv.width / Math.max(cv.height, 1), 0.1, 30); patrz(mV, oko, kam.cel); mnoz(mPV, mP, mV);
+  swiatlo(l1, -0.45, 0.75, 0.65); swiatlo(l2, 0.7, 0.2, -0.5);
+  // ciało
+  let P = prog.c; gl.useProgram(P.p);
+  gl.uniformMatrix4fv(P.u.uM, false, mPV); gl.uniform3fv(P.u.uOko, oko); gl.uniform3fv(P.u.uL1, l1); gl.uniform3fv(P.u.uL2, l2);
+  gl.enable(gl.CULL_FACE);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufCialo.p); gl.enableVertexAttribArray(P.a.aP); gl.vertexAttribPointer(P.a.aP, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufCialo.n); gl.enableVertexAttribArray(P.a.aN); gl.vertexAttribPointer(P.a.aN, 3, gl.SHORT, true, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufCialo.i); gl.drawElements(gl.TRIANGLES, cialoInd.length, gl.UNSIGNED_SHORT, 0);
+  gl.disableVertexAttribArray(P.a.aN);
+  // spódnica
+  if (sim) {
+    P = prog.s; gl.useProgram(P.p); gl.disable(gl.CULL_FACE);
+    gl.uniformMatrix4fv(P.u.uM, false, mPV); gl.uniform3fv(P.u.uOko, oko); gl.uniform3fv(P.u.uL1, l1); gl.uniform3fv(P.u.uL2, l2);
+    gl.uniform1f(P.u.uSkala, skalaWzoru); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tekstura); gl.uniform1i(P.u.uT, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufSp.p); gl.enableVertexAttribArray(P.a.aP); gl.vertexAttribPointer(P.a.aP, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufSp.n); gl.enableVertexAttribArray(P.a.aN); gl.vertexAttribPointer(P.a.aN, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufSp.uv); gl.enableVertexAttribArray(P.a.aUV); gl.vertexAttribPointer(P.a.aUV, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufSp.i); gl.drawElements(gl.TRIANGLES, nIndSp, gl.UNSIGNED_SHORT, 0);
+    gl.disableVertexAttribArray(P.a.aN); gl.disableVertexAttribArray(P.a.aUV);
+  }
+}
+
+// ---------- pętla: symuluję, dopóki tkanina się nie ułoży; rysuję tylko po zmianie
+let brudny = true, symuluj = false, stanPokazany = 0;
+const czasy = new Float32Array(60); let nCzasow = 0;
+function klatka(t) {
+  requestAnimationFrame(klatka);
+  if (symuluj && sim) {
+    const t0 = performance.now();
+    for (let s = 0; s < KROKI_NA_KLATKE; s++) sim.krok();
+    czasy[nCzasow++ % 60] = (performance.now() - t0) / KROKI_NA_KLATKE;
+    if (sim.ulozonaPo > 0 || sim.krokow * sim.dt > 12) symuluj = false;
+    przepisz();
+  }
+  if (brudny) { rysuj(); brudny = false; }
+  if (symuluj) { if (t - stanPokazany > 400) { pokazStan(); stanPokazany = t; } }
+  else if (stanPokazany !== -1) { pokazStan(); stanPokazany = -1; }
+}
+const fmt = (x, c) => x.toLocaleString('pl-PL', {minimumFractionDigits: c, maximumFractionDigits: c});
+function srednia() { const k = Math.min(nCzasow, 60); let s = 0; for (let i = 0; i < k; i++) s += czasy[i]; return k ? s / k : 0; }
+function pokazStan() {
+  if (!sim) return;
+  const T = Tkanina.TKANINY[sim.tkanina], K = Tkanina.KROJE[sim.kroj], ms = srednia();
+  stanEl.textContent = `${K.nazwa}, ${T.nazwa.toLowerCase()}: ` + (symuluj ? `układa się, ${fmt(sim.krokow * sim.dt, 1)} s` :
+    sim.ulozonaPo > 0 ? `ułożona po ${fmt(sim.ulozonaPo * sim.dt, 1)} s` : `zatrzymana po ${fmt(sim.krokow * sim.dt, 1)} s`);
+  const w = [['Cząstki', fmt(sim.n, 0)], ['Siatka', `${sim.N} × ${sim.rows}`], ['Więzy', fmt(sim.nD + sim.nB, 0)],
+    ['Krok symulacji', ms ? fmt(ms, 2) + ' ms' : 'czeka'], ['Klatka (2 kroki)', ms ? fmt(2 * ms, 1) + ' ms' : 'czeka'],
+    ['Obwód pasa', fmt(sim.obwodPasa * 100, 1) + ' cm'], ['Pamięć symulacji', fmt(sim.bajty() / 1024, 0) + ' KB']];
+  liczbyEl.textContent = '';
+  for (const [a, b] of w) { const tr = liczbyEl.insertRow(); tr.insertCell().textContent = a; const td = tr.insertCell(); td.className = 'liczba'; td.textContent = b; }
+}
+function start() { zbudujSpodnice(); nCzasow = 0; symuluj = true; stanPokazany = 0; }
+
+// ---------- sterowanie
+document.querySelectorAll('.seg').forEach((g) => g.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  const pole = g.dataset.pole; if (!pole) return;
+  opcje[pole] = /^\d+$/.test(b.dataset.v) ? Number(b.dataset.v) : pole === 'wlasne' ? b.dataset.v === 'tak' : b.dataset.v;
+  if (pole === 'iteracje' && sim) { sim.iteracje = opcje.iteracje; nCzasow = 0; if (!symuluj) { sim.spokojnych = 0; sim.ulozonaPo = -1; symuluj = true; stanPokazany = 0; } return; }
+  start();
+}));
+$('#od-nowa').addEventListener('click', start);
+let pepitka = null;
+const GLADKA = (() => { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#EDE6DA'; x.fillRect(0, 0, 4, 4); return c; })();
+function ustawWzor(v) {
+  wzorZrodlo = v === 'gladka' ? GLADKA : pepitka;
+  document.querySelectorAll('#wzor button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === v)));
+  if (gl) wgrajWzor(wzorZrodlo); brudny = true;
+}
+$('#wzor').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ustawWzor(b.dataset.v); });
+const raport = $('#raport'), raportO = $('#raport-o');
+raport.addEventListener('input', () => { skalaWzoru = 100 / Number(raport.value) ; raportO.textContent = raport.value + ' cm'; brudny = true; });
+$('#plik').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  try {
+    const img = new Image(); const url = URL.createObjectURL(f); img.src = url; await img.decode(); URL.revokeObjectURL(url);
+    wzorZrodlo = naPotege(img); if (gl) wgrajWzor(wzorZrodlo); brudny = true;
+    document.querySelectorAll('#wzor button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+  } catch (_) { stanEl.textContent = 'Tego pliku nie da się odczytać. Wybierz PNG albo JPG.'; }
+});
+$('#png').addEventListener('click', () => {
+  rysuj();   // rysuję i czytam bufor w tym samym zadaniu, więc preserveDrawingBuffer nie jest potrzebne
+  cv.toBlob((b) => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+    a.download = `przymierzalnia-${sim.kroj}-${sim.tkanina}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+});
+// obrót palcem (jeden wskaźnik), przybliżanie dwoma palcami albo kółkiem
+const wsk = new Map(); let rozstaw = 0;
+cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); wsk.set(e.pointerId, [e.clientX, e.clientY]); if (wsk.size === 2) rozstaw = dystans(); });
+cv.addEventListener('pointermove', (e) => {
+  const w = wsk.get(e.pointerId); if (!w) return;
+  if (wsk.size === 1) {
+    kam.yaw -= (e.clientX - w[0]) * 0.008; kam.pitch = Math.max(-0.35, Math.min(0.9, kam.pitch + (e.clientY - w[1]) * 0.006));
+  }
+  w[0] = e.clientX; w[1] = e.clientY;
+  if (wsk.size === 2) { const d = dystans(); if (rozstaw > 0) kam.odl = Math.max(1.2, Math.min(9, kam.odl * rozstaw / d)); rozstaw = d; }
+  brudny = true;
+});
+const koniec = (e) => { wsk.delete(e.pointerId); rozstaw = 0; };
+cv.addEventListener('pointerup', koniec); cv.addEventListener('pointercancel', koniec);
+cv.addEventListener('wheel', (e) => { e.preventDefault(); kam.odl = Math.max(1.2, Math.min(9, kam.odl * Math.exp(e.deltaY * 0.001))); brudny = true; }, {passive: false});
+function dystans() { const [a, b] = [...wsk.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+window.addEventListener('resize', () => { brudny = true; });
+
+// ---------- start
+const img = new Image(); img.src = 'wzor.png'; await img.decode(); pepitka = wzorZrodlo = img;
+if (!initGL()) {
+  $('#scena').insertAdjacentHTML('beforeend', '<div class="blad">Ta przeglądarka nie ma WebGL. Włącz WebGL w ustawieniach Safari albo otwórz stronę w nowszym systemie.</div>');
+  stanEl.textContent = 'Brak WebGL'; return;
+}
+start(); $('#png').disabled = false;
+requestAnimationFrame(klatka);
+
+// ---------- dla testów (Playwright): pomiary bez renderu, ułożenie na żądanie, kamera
+window.Proba = {
+  meta,
+  ustaw(o) { Object.assign(opcje, o); zbudujSpodnice(); symuluj = false; stanPokazany = 0; return {N: sim.N, rows: sim.rows, n: sim.n, nD: sim.nD, nB: sim.nB, bajty: sim.bajty(), obwodPasa: sim.obwodPasa}; },
+  uloz(maks = 1440) {      // kroki bez rysowania; zwraca, po ilu krokach tkanina się ułożyła
+    symuluj = false; const t0 = performance.now(); let k = 0;
+    while (k < maks && sim.ulozonaPo < 0) { sim.krok(); k++; }
+    const ms = performance.now() - t0; przepisz(); rysuj();
+    return {kroki: k, ulozonaPo: sim.ulozonaPo, sekundy: sim.ulozonaPo > 0 ? sim.ulozonaPo * sim.dt : null, v: sim.ostatniaV, kontakt: sim.wKontakcie, ms_na_krok: ms / k};
+  },
+  pomiar({kroj = 'kolo', tkanina = 'bawelna', czastki = 4000, iteracje = 8, wlasne = true, rozgrzewka = 120, serie = 5, msSerii = 120} = {}) {
+    symuluj = false;
+    const s = Tkanina.utworz(C, {kroj, tkanina, czastki, iteracje, wlasne});
+    for (let i = 0; i < rozgrzewka; i++) s.krok();
+    const w = [];
+    for (let r = 0; r < serie; r++) {
+      let k = 0; const t0 = performance.now(); let t1 = t0;
+      while (t1 - t0 < msSerii) { s.krok(); k++; t1 = performance.now(); }
+      w.push((t1 - t0) / k);
+    }
+    w.sort((a, b) => a - b);
+    return {n: s.n, N: s.N, rows: s.rows, wiezy: s.nD + s.nB, mediana: w[serie >> 1], min: w[0], max: w[serie - 1], kontakt: s.wKontakcie, par: s.parWlasnych, bajty: s.bajty()};
+  },
+  pomiarRenderu(klatki = 30) {   // z gl.finish(): w headless to render programowy, nie GPU iPada
+    const t0 = performance.now(); for (let i = 0; i < klatki; i++) { rysuj(); gl.finish(); } return (performance.now() - t0) / klatki;
+  },
+  kamera(o) { Object.assign(kam, o); brudny = true; rysuj(); },
+  wzor(v) { ustawWzor(v); rysuj(); },
+  rysuj() { rysuj(); },
+  renderer() { const d = gl.getExtension('WEBGL_debug_renderer_info'); return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); },
+  pamiec() {
+    const tex = wzorZrodlo ? wzorZrodlo.width * wzorZrodlo.height * 4 * 4 / 3 : 0;
+    return {manekin_bin: buf.byteLength, symulacja: sim.bajty(), bufory_renderu: rPoz.byteLength * 2 + bufSp.uvDane.byteLength + bufSp.indDane.byteLength,
+      gpu_cialo: cialoPoz.byteLength + cialoNor.byteLength + cialoInd.byteLength, gpu_tekstura: Math.round(tex),
+      gpu_bufor_ekranu: cv.width * cv.height * 4 * 3, js_sterta: performance.memory ? performance.memory.usedJSHeapSize : null};
+  },
+  gotowe: true,
+};
+})().catch((e) => { const s = document.getElementById('stan'); if (s) s.textContent = 'Błąd: ' + e.message; console.error(e); });
+</script>
+</body>
+</html>
