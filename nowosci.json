@@ -1,5 +1,21 @@
 [
   {
+    "wersja": 58,
+    "data": "2026-12-09",
+    "tytul": "Twoje wzory w Przymierzalni 3D",
+    "opis": "Własny kafelek z Wzorów i wzór dodany w Przymierzalni z Plików, Zdjęć albo wklejony z Procreate trafiają do twoich wzorów. Widzą je Wzory, Przymierzalnia 3D, Rysunek techniczny i Moodboard, a „Przymierz w 3D” we Wzorach od razu kładzie wzór na spódnicy.",
+    "link": "przymierzalnia.html",
+    "linki": [{"tekst": "Przymierzalnia 3D", "href": "przymierzalnia.html"}, {"tekst": "Wzory", "href": "generator-wzorow.html#wlasny"}]
+  },
+  {
+    "wersja": 58,
+    "data": "2026-12-09",
+    "tytul": "Przymierz w 3D z Tkanin i Form",
+    "opis": "Na karcie tkaniny w Tkaninach i przy spódnicy z koła albo ołówkowej w Formach jest „Przymierz w 3D”: Przymierzalnia otwiera się od razu z tą tkaniną albo formą, a wybrany wzór zostaje na spódnicy.",
+    "link": "przymierzalnia.html",
+    "linki": [{"tekst": "Tkaniny", "href": "tkaniny.html"}, {"tekst": "Formy", "href": "formy.html"}]
+  },
+  {
     "wersja": 57,
     "data": "2026-12-09",
     "tytul": "Przymierzalnia 3D",
