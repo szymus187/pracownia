@@ -17,56 +17,93 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-.postep{display:grid;gap:var(--o-4)}
-.postep .tasma{margin-top:14px}
-.postep .przyciski{margin:0}
-/* skoki do tygodni pod miarką */
-.skoki{display:flex;flex-wrap:wrap;gap:var(--o-2);margin:0}
+/* ---- wspólne podstron Nauki i Szuflady (fala F); propozycja do pracownia.css: fala-f-integracja.md ---- */
+.nn-gora>.nn-srodek{width:160px}
+.nn-tytul>.pasek-stan{flex:1 1 auto;display:block;white-space:normal;font-size:var(--t-s);color:var(--tekst-2)}
+.tafla>h2:first-child,.tafla>h3:first-child{margin-top:0}
+.tafla-glowa{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--o-1) var(--o-3);margin:0 0 var(--o-3)}
+.tafla-glowa>.tafla-tytul{margin:0}
+.tafla-glowa>.licznik-tafli{font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.tafla>:last-child{margin-bottom:0}
+.tafle{display:grid;gap:18px;align-items:start;min-width:0}
+.tafle>*{min-width:0}
+/* zakładki jako kontrolka segmentowa (stare role=tab zostają) */
+.tabs.jak-segment{display:inline-flex;flex-wrap:wrap;gap:0;margin:0 0 var(--o-4);padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo);max-width:100%}
+.tabs.jak-segment button,.tabs.jak-segment a{position:relative;min-height:38px;padding:0 var(--o-4);border:0;border-radius:calc(var(--r-pole) - 2px);background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);cursor:pointer}
+.tabs.jak-segment button::after,.tabs.jak-segment a::after{content:"";position:absolute;inset:-3px 0}
+.tabs.jak-segment [aria-selected="true"],.tabs.jak-segment [aria-selected="true"]:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600}
+.tabs.jak-segment button:active{background:var(--karta-2)}
+.tabs.jak-segment button:focus-visible{box-shadow:var(--fokus);z-index:1}
+/* ---- Plan na 30 dni: po lewej dni tygodniami (listy grupowane), po prawej linijka postępu ---- */
+.uklad-planu{display:grid;gap:18px;align-items:start}
+@media (min-width:1000px){.uklad-planu{grid-template-columns:minmax(0,1fr) 320px}.uklad-planu>.bok{order:2;position:sticky;top:var(--o-4)}}
+.postep{display:grid;gap:var(--o-3)}
+.postep .male{margin:0}
+/* linijka dni: 30 działek, co piąta dłuższa, zrobione dni grubą różową kreską nad działką */
+.linijka{position:relative;display:grid;grid-template-columns:repeat(30,minmax(0,1fr));height:14px;margin:var(--o-2) 0 0;border-top:1.5px solid var(--tekst)}
+.linijka::after{content:"";position:absolute;right:0;top:0;height:12px;border-right:1.5px solid var(--tekst)}
+.linijka i{position:relative;height:6px;border-left:1px solid var(--tekst-3)}
+.linijka i:nth-child(5n+1){height:12px;border-left:1.5px solid var(--tekst)}
+.linijka i.z::before{content:"";position:absolute;left:0;right:-1px;top:-4px;height:5px;background:var(--akcent)}
+.linijka i.dzis{border-left:2px solid var(--akcent);height:14px}
+.linijka-liczby{display:flex;justify-content:space-between;margin-top:2px;font-size:var(--t-xs);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.dzis-wiersz{display:grid;gap:var(--o-3);margin-top:var(--o-2);padding-top:var(--o-3);border-top:1px solid var(--rama)}
+.dzis-wiersz small{display:block;font-size:var(--t-xs);color:var(--tekst-2)}
+.dzis-wiersz b{display:block;font-size:var(--t-m);font-weight:600;line-height:1.3}
+.dzis-wiersz .kapsula{width:100%}
+.skoki{margin:0}
+.skoki .zeton{text-decoration:none}
+.postep .reset{justify-self:start;margin-left:calc(-1 * var(--o-3))}
+/* tydzień: lista grupowana, dzień to wiersz */
+#plan{display:grid;gap:18px}
 .tydz{scroll-margin-top:var(--o-3)}
-/* dni jako wiersze rozdzielone różową linią, bez ramek */
-.dni{display:grid;border-bottom:1px solid var(--nitka)}
-.dzien{display:grid;grid-template-columns:52px 1fr;gap:var(--o-4);align-items:start;padding:var(--o-4) var(--o-4) var(--o-4) var(--o-3);
-  border-top:1px solid var(--nitka)}
-.dzien.dzis{background:var(--tiul)}
-/* zrobione dni bledną do szarości (#5B5B5B na bieli to 6,9:1, nie mniej niż 4,5:1) */
-.dzien.zrobione,.dzien.zrobione .nr,.dzien.zrobione .czas,.dzien.zrobione .pliki a{color:var(--atrament-2)}
-.dzien.zrobione h3{color:var(--atrament-2)}
-.dzien label{display:grid;place-items:center;width:52px;height:52px;cursor:pointer}
+.dni{display:grid}
+.dzien{display:grid;grid-template-columns:48px 1fr;gap:var(--o-3);align-items:start;padding:var(--o-3) var(--o-4);border-top:1px solid var(--rama);scroll-margin-top:var(--o-3)}
+.dzien.dzis{background:var(--akcent-tlo)}
+.dzien.zrobione h3,.dzien.zrobione p,.dzien.zrobione .czas,.dzien.zrobione .nr,.dzien.zrobione .w-pakiecie a{color:var(--tekst-2)}
+.dzien label{display:grid;place-items:center;width:48px;height:48px;border-radius:var(--r-pole);cursor:pointer}
 .dzien label:has(:checked){background:var(--zielen-tlo)}
 .dzien input[type=checkbox]{width:26px;height:26px;margin:0;accent-color:var(--zielen)}
-.czas{font-size:var(--t-s);color:var(--atrament-2)}
-.nr{font:700 var(--t-l)/1 var(--waski);color:var(--fuksja)}
-.dzien h3{margin:2px 0 4px;font-size:var(--t-l);font-weight:700}
-.dzien p{margin:0;max-width:68ch}
-/* pliki dnia z Pakietu (Pakiet.wstaw; wiersz pliku: pracownia.css, 8g), a pod nimi link do grupy */
-.pliki-dnia{margin-top:var(--o-3);max-width:68ch;border-top:1px solid var(--nitka)}
+.czas{font-size:var(--t-xs);color:var(--tekst-2)}
+.nr{font:800 var(--t-l)/1 var(--naglowek);color:var(--akcent-tekst)}
+.dzien h3{margin:2px 0 4px;font:600 var(--t-m)/1.3 var(--tekstowy)}
+.dzien p{margin:0;max-width:68ch;font-size:var(--t-s);line-height:1.45}
+.pliki-dnia{margin-top:var(--o-3);max-width:68ch;border-top:1px solid var(--rama)}
 .pliki-dnia:empty{display:none}
-.w-pakiecie{margin:var(--o-1) 0 0;font-size:var(--t-xs);color:var(--atrament-2)}
-.w-pakiecie a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-.dzien.zrobione .w-pakiecie a{color:var(--atrament-2)}
-/* „Nie wczytano planu” stoi tam, gdzie zaczyna się pierwszy tydzień (h2: --o-7 nad nim) */
-#plan>.pusto{margin-top:var(--o-7)}
+.w-pakiecie{margin:var(--o-1) 0 0;font-size:var(--t-xs);color:var(--tekst-2)}
+.w-pakiecie a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--akcent-tekst)}
+#plan>.pusto{margin:0}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="pasek">
-  <a class="wroc" href="./">Pracownia</a>
-  <h1>Plan na 30 dni</h1>
+<header class="naglowek-narzedzia">
+  <div class="nn-gora">
+    <a class="nn-wroc" href="./" data-karta="nauka">Nauka</a>
+    <span class="nn-srodek" aria-hidden="true"></span>
+  </div>
+  <div class="nn-tytul"><h1>Plan na 30 dni</h1><p class="nn-opis">Codziennie 20–30 minut: od sylwetki do kolekcji.</p></div>
 </header>
 <p class="wstep" data-wstep="plan-30-dni">Od sylwetki przez ubrania i tkaniny do małej kolekcji z 6 looków. Pliki do zadania wyślesz jednym dotknięciem przy każdym dniu, resztę znajdziesz w <a href="pakiet.html">Pakiecie</a>.</p>
-<div class="card postep">
-  <div>
-    <div class="male" id="stan"></div>
-    <div class="tasma" id="tasma" style="--wartosc:0" role="progressbar" aria-label="Postęp planu" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
-      <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i><i>15</i><i>20</i><i>25</i><i>30</i></span>
-      <span class="tasma-szpilka" aria-hidden="true"></span>
-    </div>
-  </div>
-  <nav class="skoki" aria-label="Tygodnie planu"><a class="btn alt mala" href="#t1">Tydzień 1</a><a class="btn alt mala" href="#t2">Tydzień 2</a><a class="btn alt mala" href="#t3">Tydzień 3</a><a class="btn alt mala" href="#t4">Tydzień 4</a><a class="btn alt mala" href="#t5">Finał</a></nav>
-  <div class="przyciski"><a class="btn" href="#" id="idz">Przejdź do dzisiejszego zadania</a><button class="btn cichy" id="reset">Wyczyść postęp</button></div>
+<div class="uklad-planu">
+  <aside class="bok">
+    <section class="tafla postep" aria-labelledby="h-postep">
+      <h2 class="tafla-tytul" id="h-postep">Twoja linijka</h2>
+      <p class="male" id="stan"></p>
+      <div>
+        <div class="linijka" id="tasma" role="progressbar" aria-label="Postęp planu" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"></div>
+        <div class="linijka-liczby" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span></div>
+      </div>
+      <div class="dzis-wiersz">
+        <span><small id="dzisNr"></small><b id="dzisTytul"></b></span>
+        <a class="kapsula" href="#" id="idz">Przejdź do dzisiejszego zadania</a>
+      </div>
+      <nav class="skoki zetony" aria-label="Tygodnie planu"><a class="zeton" href="#t1">Tydzień 1</a><a class="zeton" href="#t2">Tydzień 2</a><a class="zeton" href="#t3">Tydzień 3</a><a class="zeton" href="#t4">Tydzień 4</a><a class="zeton" href="#t5">Finał</a></nav>
+      <button class="kapsula cicha mala reset" type="button" id="reset">Wyczyść postęp</button>
+    </section>
+  </aside>
+  <div id="plan"></div>
 </div>
-<div id="plan"></div>
 <footer><span>Rób dni we własnym tempie. Kolejność jest ważniejsza niż kalendarz. Odhaczone dni zapisują się na tym iPadzie.</span></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -93,7 +130,7 @@ const dni = () => P.tygodnie.flatMap(w => w.dni);
 function rysuj(){
   let html = '';
   P.tygodnie.forEach((w, i) => {
-    html += `<h2 class="tydz" id="t${i + 1}">${esc(w.nazwa)}</h2><div class="dni">`;
+    html += `<section class="lista-grupowana tydz" id="t${i + 1}" aria-labelledby="h-t${i + 1}"><h2 class="lg-tytul" id="h-t${i + 1}">${esc(w.nazwa)}</h2><div class="dni">`;
     w.dni.forEach(d => {
       const n = d.dzien;
       html += `<article class="dzien" id="d${n}" data-n="${n}"><label><input type="checkbox" data-n="${n}" aria-label="Dzień ${n} zrobiony"></label>` +
@@ -101,7 +138,7 @@ function rysuj(){
         (d.pliki.length ? `<div class="pliki-dnia" data-n="${n}"></div>` : '') +
         (d.grupy.length ? `<p class="w-pakiecie">Więcej w Pakiecie: ${d.grupy.map(g => `<a href="pakiet.html#g-${esc(g)}">${esc(P.nazwy_grup[g])}</a>`).join(', ')}</p>` : '') + `</div></article>`;
     });
-    html += '</div>';
+    html += '</div></section>';
   });
   $('plan').innerHTML = html;
   // pliki dnia jednym dotknięciem: plik pobiera się, gdy dzień jest na ekranie, a dotknięcie od razu otwiera okno udostępniania
@@ -123,8 +160,16 @@ function stan(){
     a.classList.toggle('dzis', +a.dataset.n === dzis);
   });
   $('stan').textContent = ile === 30 ? 'Wszystkie 30 dni zrobione. Gratulacje.' : `Zrobione ${ile} z 30. Następny: dzień ${dzis}.`;
-  const t = $('tasma'); t.style.setProperty('--wartosc', ile / 30); t.setAttribute('aria-valuenow', ile);
-  $('idz').href = '#d' + (dzis || 30);
+  // linijka: działka na dzień, zrobione z różową kreską, dzisiejszy dzień różową działką
+  const t = $('tasma'); t.setAttribute('aria-valuenow', ile);
+  let kreski = '';
+  for (let n = 1; n <= 30; n++) kreski += `<i class="${zrob[n] ? 'z' : ''}${n === dzis ? ' dzis' : ''}"></i>`;
+  t.innerHTML = kreski;
+  const d = dzis ? dzis : 30, dane = P ? dni()[d - 1] : null;
+  $('dzisNr').textContent = dzis ? `Dziś, dzień ${dzis}` : 'Plan ukończony';
+  $('dzisTytul').textContent = dane ? dane.tytul : '';
+  $('idz').textContent = dzis ? `Zacznij dzień ${dzis}` : 'Przejdź do dnia 30';
+  $('idz').href = '#d' + d;
 }
 $('reset').onclick = async e => {
   const ile = Object.keys(zrob).length;

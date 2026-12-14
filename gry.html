@@ -18,55 +18,89 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* ---------- spis gier ---------- */
-.stan-gora{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--o-3) var(--o-6);align-items:end;margin:0 0 var(--o-5)}
-.stan-seria b{display:block;font:800 84px/.8 var(--szeryf);color:var(--roz-linia);font-variant-numeric:tabular-nums lining-nums}
-.stan-seria span{display:block;margin-top:var(--o-2);font:600 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament-2)}
+/* ---- wspólne podstron Nauki i Szuflady (fala F); propozycja do pracownia.css: fala-f-integracja.md ---- */
+.nn-gora>.nn-srodek{width:160px}
+.nn-tytul>.pasek-stan{flex:1 1 auto;display:block;white-space:normal;font-size:var(--t-s);color:var(--tekst-2)}
+.tafla>h2:first-child,.tafla>h3:first-child{margin-top:0}
+.tafla-glowa{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--o-1) var(--o-3);margin:0 0 var(--o-3)}
+.tafla-glowa>.tafla-tytul{margin:0}
+.tafla-glowa>.licznik-tafli{font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.tafla>:last-child{margin-bottom:0}
+.tafle{display:grid;gap:18px;align-items:start;min-width:0}
+.tafle>*{min-width:0}
+/* zakładki jako kontrolka segmentowa (stare role=tab zostają) */
+.tabs.jak-segment{display:inline-flex;flex-wrap:wrap;gap:0;margin:0 0 var(--o-4);padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo);max-width:100%}
+.tabs.jak-segment button,.tabs.jak-segment a{position:relative;min-height:38px;padding:0 var(--o-4);border:0;border-radius:calc(var(--r-pole) - 2px);background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);cursor:pointer}
+.tabs.jak-segment button::after,.tabs.jak-segment a::after{content:"";position:absolute;inset:-3px 0}
+.tabs.jak-segment [aria-selected="true"],.tabs.jak-segment [aria-selected="true"]:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600}
+.tabs.jak-segment button:active{background:var(--karta-2)}
+.tabs.jak-segment button:focus-visible{box-shadow:var(--fokus);z-index:1}
+/* ---------- spis gier: gry i odznaki w taflach po lewej, seria i ranga w kolumnie po prawej ---------- */
+.uklad-gier{display:grid;gap:18px;align-items:start}
+@media (min-width:1000px){.uklad-gier{grid-template-columns:minmax(0,1fr) 300px}.uklad-gier>.bok{order:2}}
+.uklad-gier>*{min-width:0}
+.glowna{display:grid;gap:18px;min-width:0}
+.bok{display:grid;gap:18px}
+.stan-seria{display:grid;grid-template-columns:1fr auto;gap:var(--o-3);align-items:end}
+.stan-seria b{display:block;font:800 72px/.8 var(--naglowek);color:var(--akcent);font-variant-numeric:tabular-nums lining-nums}
+.stan-seria span{display:block;margin-top:var(--o-2);font-size:var(--t-s);line-height:1.3;color:var(--tekst-2)}
+.stan-dzis{text-align:right;font-size:var(--t-s);color:var(--tekst-2);display:grid;justify-items:end;gap:var(--o-1)}
+.stan-dzis b{font:800 44px/.85 var(--naglowek);color:var(--tekst);font-variant-numeric:tabular-nums}
 .stan-poziom{min-width:0}
 .stan-poziom .wiersz{display:flex;justify-content:space-between;align-items:baseline;gap:var(--o-3);flex-wrap:wrap}
-.stan-poziom b{font:700 var(--t-2xl)/1 var(--waski)}
-.stan-poziom small{font-size:var(--t-s);color:var(--atrament-2)}
+.stan-poziom b{font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
+.stan-poziom small{font-size:var(--t-s);color:var(--tekst-2)}
 .stan-poziom .tasma{margin-top:var(--o-3)}
-.stan-dzis{text-align:right;font-size:var(--t-s);color:var(--atrament-2);display:grid;justify-items:end;gap:var(--o-1)}
-.stan-dzis b{font:800 44px/.85 var(--szeryf);color:var(--atrament);font-variant-numeric:tabular-nums}
-
-.lista-gier{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--nitka);border-left:1px solid var(--nitka)}
+/* drabinka rang Szkic … Pokaz: kropka na rangę, przerywana nitka między nimi */
+.rangi{position:relative;display:grid;margin:var(--o-3) 0 0;padding:0;list-style:none}
+.rangi::before{content:"";position:absolute;left:5px;top:14px;bottom:14px;border-left:2px dashed var(--rama-mocna)}
+.rangi li{position:relative;display:flex;align-items:center;gap:var(--o-3);min-height:28px;font-size:var(--t-s);color:var(--tekst-2)}
+.rangi li i{flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--tekst-3);background:var(--karta)}
+.rangi li.za i{background:var(--akcent);border-color:var(--akcent)}
+.rangi li.teraz{font-weight:600;color:var(--akcent-tekst)}
+.rangi li.teraz i{background:var(--akcent);border-color:var(--akcent);box-shadow:0 0 0 3px var(--akcent-tlo)}
+.rangi li span{margin-left:auto;font-variant-numeric:tabular-nums;font-size:var(--t-xs)}
+.lg-tytul.z-odstepem{padding-bottom:var(--o-3)}
+.lista-gier{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rama);border-top:1px solid var(--rama)}
 .gra-kafel{display:grid;grid-template-rows:116px auto 1fr auto;gap:var(--o-2);padding:var(--o-4);min-height:var(--dotyk);text-align:left;
-  border:0;border-right:1px solid var(--nitka);border-bottom:1px solid var(--nitka);background:transparent;color:inherit;font:inherit;cursor:pointer;
+  border:0;background:var(--karta);color:inherit;font:inherit;cursor:pointer;
   transition:background-color var(--ruch-szybki) linear}
-.gra-kafel:active{background:var(--tiul)}
-.gra-kafel b{font:700 var(--t-xl)/1.05 var(--waski)}
+.gra-kafel:active{background:var(--karta-2)}
+.gra-kafel b{font:800 var(--t-xl)/1 var(--naglowek)}
 .gra-kafel small{color:var(--atrament-2);font-size:var(--t-s);line-height:1.35}
 .gra-kafel .rek{font:600 var(--t-xs)/1.2 var(--bezszeryf);color:var(--atrament-2)}
 .gra-kafel .rek em{font-style:normal;color:var(--fuksja);font-weight:700}
 /* miniatura gry: prawdziwe próbki, obrazy, słowa (białe tło w obu trybach) */
 .gra-podglad{display:flex;gap:6px;align-items:stretch;height:116px;overflow:hidden}
-.gra-podglad>*{flex:1 1 0;min-width:0;background:#fff;border:1px solid var(--nitka)}
+.gra-podglad>*{flex:1 1 0;min-width:0;background:#fff;border:1px solid var(--rama);border-radius:var(--r-male);overflow:hidden}
 .gra-podglad img{object-fit:cover;width:100%;height:100%}
 .gra-podglad .tekst{display:grid;align-content:center;gap:4px;padding:0 var(--o-3);font:700 var(--t-l)/1.15 var(--waski);color:#141414}
 .gra-podglad .tekst i{font:400 var(--t-s)/1.2 var(--bezszeryf);font-style:normal;color:#5B5B5B}
 .gra-podglad .rys{width:100%;height:100%}
 .gra-podglad .mini-szew{display:grid;place-items:center;padding:4px}
-.zrodla{display:grid;align-content:start;gap:var(--o-2);padding:var(--o-4);border-right:1px solid var(--nitka);border-bottom:1px solid var(--nitka);font-size:var(--t-s)}
-.zrodla b{font:700 var(--t-xl)/1.05 var(--waski);margin-bottom:var(--o-1)}
+.zrodla{display:grid;align-content:start;gap:var(--o-2);padding:var(--o-4);background:var(--karta);font-size:var(--t-s)}
+.zrodla b{font:800 var(--t-xl)/1 var(--naglowek);margin-bottom:var(--o-1)}
 .zrodla div{display:flex;justify-content:space-between;gap:var(--o-3);border-bottom:1px solid var(--nitka);padding-bottom:var(--o-1)}
 .zrodla div:last-child{border-bottom:0}
 .zrodla span:last-child{font-variant-numeric:tabular-nums;color:var(--atrament-2);white-space:nowrap}
 
-.odznaki{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0;border-top:1px solid var(--nitka);border-left:1px solid var(--nitka)}
-.odznaka{display:grid;grid-template-columns:56px minmax(0,1fr);gap:var(--o-3);align-items:center;padding:var(--o-3);border-right:1px solid var(--nitka);border-bottom:1px solid var(--nitka)}
-.odznaka svg{width:56px;height:32px;fill:none;stroke:var(--roz-linia);stroke-width:1.5}
-.odznaka b{display:block;font:700 var(--t-m)/1.15 var(--waski)}
+.odznaki{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;background:var(--rama);border-top:1px solid var(--rama)}
+.odznaka{display:grid;grid-template-columns:56px minmax(0,1fr);gap:var(--o-3);align-items:center;padding:var(--o-3) var(--o-4);background:var(--karta)}
+.odznaka svg{width:56px;height:32px;fill:none;stroke:var(--akcent);stroke-width:1.5}
+.odznaka b{display:block;font:600 var(--t-s)/1.2 var(--tekstowy)}
 .odznaka small{display:block;font-size:var(--t-xs);line-height:1.3;color:var(--atrament-2)}
 .odznaka.brak svg{stroke:var(--atrament-2);stroke-dasharray:3 3}
 .odznaka.brak b{color:var(--atrament-2)}
-.wpisy{margin-top:var(--o-4)}
+.wpisy td:first-child{padding-left:var(--o-4)}
+.wpisy td:last-child{padding-right:var(--o-4)}
+.wpisy tr:last-child td{border-bottom:0}
+#wpisy .pusto{min-height:0}
 .wpisy td:last-child{text-align:right;white-space:nowrap}
 
 /* ---------- ekran gry: ten sam niski pasek co reszta Pracowni, „Gry” wraca do listy, licznik po prawej ---------- */
-header.pasek .licznik{flex:none;margin-left:auto}
-header.pasek .licznik+.pasek-akcje{margin-left:0}
-.licznik{display:flex;align-items:baseline;gap:var(--o-3);position:relative}
+#graPasek>.nn-akcje{grid-column:3}
+#naglowek[hidden]+.wstep[data-wstep]{display:none}
+.licznik{display:flex;align-items:baseline;gap:var(--o-3);position:relative;justify-self:center}
 .licznik .pkt{font:800 48px/.85 var(--szeryf);font-variant-numeric:tabular-nums lining-nums}
 .licznik small{font-size:var(--t-s);color:var(--atrament-2)}
 .combo{font:700 var(--t-s)/1 var(--bezszeryf);color:var(--fuksja);min-width:9ch}
@@ -113,7 +147,7 @@ header.pasek .licznik+.pasek-akcje{margin-left:0}
 .info{min-height:var(--o-7);display:flex;gap:var(--o-4);align-items:center;justify-content:space-between;flex-wrap:wrap}
 .info p{margin:0;flex:1 1 320px;font-size:var(--t-s);line-height:1.45}
 .info p b{font-weight:700}
-.info .btn{flex:none;min-width:160px}
+.info .kapsula{flex:none;min-width:160px}
 
 /* bodźce poszczególnych gier */
 .duza-probka{width:100%;aspect-ratio:4/3;max-height:min(46vh,440px);border:1px solid var(--nitka);background-repeat:repeat}
@@ -165,7 +199,7 @@ header.pasek .licznik+.pasek-akcje{margin-left:0}
 @media (min-width:1000px){.koniec{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .koniec .wynik{font-size:clamp(120px,16vw,190px);line-height:.8;display:flex;align-items:baseline;gap:var(--o-3)}
 .koniec .wynik small{font:800 48px/1 var(--szeryf);color:var(--atrament-2)}
-.rekord{display:inline-block;margin:var(--o-3) 0 0;padding:6px 10px;background:var(--kreda-zolta);color:var(--na-kredzie);font:700 var(--t-s)/1.2 var(--bezszeryf)}
+.rekord{display:inline-block;margin:var(--o-3) 0 0;padding:6px 12px;border-radius:var(--r-kapsula);background:var(--kreda-zolta);color:var(--na-kredzie);font:700 var(--t-s)/1.2 var(--bezszeryf)}
 .podsumowanie{margin:var(--o-4) 0 0}
 .podsumowanie td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 .nowe-odznaki{display:grid;gap:var(--o-3);margin-top:var(--o-4)}
@@ -177,8 +211,7 @@ header.pasek .licznik+.pasek-akcje{margin-left:0}
 
 @media (max-width:999px){
   .lista-gier{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .stan-gora{grid-template-columns:auto minmax(0,1fr)}
-  .stan-dzis{grid-column:1/-1;display:flex;align-items:baseline;gap:var(--o-2);text-align:left}
+  .bok{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 }
 @media (max-width:600px){
   .lista-gier{grid-template-columns:1fr}
@@ -186,7 +219,7 @@ header.pasek .licznik+.pasek-akcje{margin-left:0}
   .pary{gap:var(--o-2)}
 }
 @media (hover:hover){
-  .gra-kafel:hover{background:var(--tiul)}
+  .gra-kafel:hover{background:var(--karta-2)}
   .odp:hover{background:var(--tiul)}
 }
 /* krótkie okna (iPad poziomo): mniej powietrza nad grą */
@@ -198,27 +231,32 @@ header.pasek .licznik+.pasek-akcje{margin-left:0}
 </head>
 <body>
 <div class="wrap">
-  <header class="pasek" id="naglowek">
-    <a class="wroc" href="./">Pracownia</a>
-    <h1>Gry</h1>
+  <header class="naglowek-narzedzia" id="naglowek">
+    <div class="nn-gora">
+      <a class="nn-wroc" href="./" data-karta="nauka">Nauka</a>
+      <span class="nn-srodek" aria-hidden="true"></span>
+    </div>
+    <div class="nn-tytul"><h1>Gry</h1><p class="nn-opis">1–3 minuty na grę, punkty wspólne dla całej Pracowni</p></div>
   </header>
   <p class="wstep" data-wstep="gry">Pięć krótkich gier, każda na 1–3 minuty: materiały, epoki, słówka, kolory i szwy. Punkty, seria dni i odznaki są wspólne dla całej Pracowni.</p>
 
-  <section id="ekran-spis">
-    <div class="stan-gora" id="stanGora"></div>
-    <div class="lista-gier" id="listaGier"></div>
-    <h2>Odznaki</h2>
-    <div class="odznaki" id="odznaki"></div>
-    <h2>Ostatnie punkty</h2>
-    <div id="wpisy"></div>
-    <div class="przyciski"><button class="btn cichy" id="dzwiekSpis" type="button" aria-pressed="false">Dźwięk wyłączony</button></div>
+  <section id="ekran-spis" class="uklad-gier">
+    <div class="bok" id="stanGora"></div>
+    <div class="glowna">
+      <section class="tafla bez-odstepu" aria-labelledby="h-gry"><h2 class="lg-tytul z-odstepem" id="h-gry">Pięć gier</h2><div class="lista-gier" id="listaGier"></div></section>
+      <section class="tafla bez-odstepu" aria-labelledby="h-odznaki"><h2 class="lg-tytul z-odstepem" id="h-odznaki">Odznaki</h2><div class="odznaki" id="odznaki"></div></section>
+      <section class="tafla bez-odstepu" aria-labelledby="h-wpisy"><h2 class="lg-tytul" id="h-wpisy">Ostatnie punkty</h2><div class="wpisy" id="wpisy"></div></section>
+      <div class="przyciski"><button class="kapsula cicha" id="dzwiekSpis" type="button" aria-pressed="false">Dźwięk wyłączony</button></div>
+    </div>
   </section>
 
   <section id="ekran-gra" hidden>
-    <header class="pasek" id="graPasek">
-      <a class="wroc" href="#">Gry</a>
-      <h1 id="graTytul">Gra</h1>
-      <div class="licznik" aria-live="polite"><span class="combo" id="combo"></span><span class="pkt" id="pkt">0</span><small>pkt</small></div>
+    <header class="naglowek-narzedzia">
+      <div class="nn-gora" id="graPasek">
+        <a class="nn-wroc" href="#">Gry</a>
+        <div class="licznik" aria-live="polite"><span class="combo" id="combo"></span><span class="pkt" id="pkt">0</span><small>pkt</small></div>
+      </div>
+      <div class="nn-tytul"><h1 id="graTytul">Gra</h1></div>
     </header>
     <div id="graTasmaMiejsce"></div>
     <div class="gra-scena" id="scena"></div>
@@ -586,10 +624,12 @@ function rysujSpis() {
   const s = Postepy.stan();
   const seriaOpis = s.seria === 0 ? 'Zagraj, żeby zacząć serię dni.' : s.aktywnyDzis ? `${odmiana(s.seria, 'dzień', 'dni', 'dni')} z rzędu` : `${odmiana(s.seria, 'dzień', 'dni', 'dni')} z rzędu, zagraj dziś, żeby nie przerwać`;
   $('stanGora').innerHTML = `
-    <div class="stan-seria"><b>${s.seria}</b><span>${seriaOpis}</span></div>
-    <div class="stan-poziom"><div class="wiersz"><b>${esc(s.poziom.nazwa)}</b><small>${s.punkty} pkt${s.nastepny ? `, do poziomu „${esc(s.nastepny.nazwa)}” brakuje ${s.nastepny.brakuje} pkt` : ', najwyższy poziom'}</small></div>
-      ${tasmaHTML(s.postepPoziomu, 20, 'Postęp do następnego poziomu')}</div>
-    <div class="stan-dzis"><span>Dziś</span><b>${s.dzis}</b><span>pkt</span></div>`;
+    <section class="tafla" aria-labelledby="h-seria"><h2 class="tafla-tytul" id="h-seria">Seria</h2>
+      <div class="stan-seria"><div><b>${s.seria}</b><span>${seriaOpis}</span></div><div class="stan-dzis"><span>Dziś</span><b>${s.dzis}</b><span>pkt</span></div></div></section>
+    <section class="tafla" aria-labelledby="h-ranga"><h2 class="tafla-tytul" id="h-ranga">Twoja ranga</h2>
+      <div class="stan-poziom"><div class="wiersz"><small>${esc(s.poziom.nazwa)}, ${s.punkty} pkt${s.nastepny ? `. Do rangi „${esc(s.nastepny.nazwa)}” brakuje ${s.nastepny.brakuje} pkt.` : '. Najwyższa ranga.'}</small></div>
+      ${tasmaHTML(s.postepPoziomu, 20, 'Postęp do następnej rangi')}</div>
+      <ol class="rangi">${Postepy.POZIOMY.map((p, i) => `<li class="${i + 1 < s.poziom.nr ? 'za' : i + 1 === s.poziom.nr ? 'teraz' : ''}"${i + 1 === s.poziom.nr ? ' aria-current="step"' : ''}><i aria-hidden="true"></i>${esc(p.nazwa)}<span>${p.od} pkt</span></li>`).join('')}</ol></section>`;
   $('listaGier').innerHTML = KOLEJNOSC.map(id => {
     const g = GRY[id], r = rekordDzis(id), best = USTAW.najlepsze[id] || 0;
     return `<button class="gra-kafel" type="button" data-gra="${id}">
@@ -646,7 +686,7 @@ function wstep(id) {
     <div class="gra-wstep-opis">
     <p>${esc(g.zasady)}</p>
     ${(g.opcje || []).map(o => `<div class="opcja"><span>${esc(o.etykieta)}</span><div class="seg" role="group" aria-label="${esc(o.etykieta)}" data-opcja="${o.klucz}">${o.wartosci.map(w => `<button type="button" data-w="${w[0]}" aria-pressed="${op[o.klucz] === w[0]}">${esc(w[1])}</button>`).join('')}</div></div>`).join('')}
-    <div class="przyciski"><button class="btn" id="zagraj" type="button">Zagraj</button><button class="btn cichy" type="button" data-dzwiek="1"></button></div>
+    <div class="przyciski"><button class="kapsula" id="zagraj" type="button">Zagraj</button><button class="kapsula cicha" type="button" data-dzwiek="1"></button></div>
     <p class="male">Za każdy dzień serii dostajesz premię na koniec gry.</p>
     </div>
     <div class="gra-wstep-bok">
@@ -703,7 +743,7 @@ function pytanie() {
   $('scena').innerHTML = `<div class="quiz"><div class="bodziec" id="bodziec"><p class="pytanie">${esc(q.pytanie)}<span class="sr">, pytanie ${S.i + 1} z ${S.liczba}</span></p></div>
     <div class="prawa"><div class="odpowiedzi ${q.uklad || ''}" id="odp" role="group" aria-label="Odpowiedzi">${q.odpowiedzi.map((h, i) =>
       `<button class="odp" type="button" data-i="${i}"${q.etykiety ? ` aria-label="${esc(q.etykiety[i])}"` : ''}>${h}<span class="znak-odp"></span></button>`).join('')}</div>
-    <div class="info" id="info">${q.podpowiedz ? '<button class="btn cichy" type="button" id="podp">Pokaż podpowiedź, za mniej punktów</button>' : ''}</div></div></div>`;
+    <div class="info" id="info">${q.podpowiedz ? '<button class="kapsula cicha" type="button" id="podp">Pokaż podpowiedź, za mniej punktów</button>' : ''}</div></div></div>`;
   q.bodziec($('bodziec'));
   if (q.podpowiedz) $('podp').onclick = () => { S.podpowiedz = true; q.podpowiedz($('bodziec')); $('podp').remove(); };
   $('odp').querySelectorAll('.odp').forEach(b => b.onclick = () => ocen(+b.dataset.i));
@@ -731,7 +771,7 @@ function ocen(i) {
   S.przebieg.push({ok, blisko, q, pkt});
   ustawTasme((S.i + 1) / S.liczba);
   const ostatnie = S.i + 1 >= S.liczba;
-  $('info').innerHTML = `<p>${q.info(ok, blisko)}</p><button class="btn" type="button" id="dalej">${ostatnie ? 'Zobacz wynik' : 'Dalej'}</button>`;
+  $('info').innerHTML = `<p>${q.info(ok, blisko)}</p><button class="kapsula" type="button" id="dalej">${ostatnie ? 'Zobacz wynik' : 'Dalej'}</button>`;
   $('dalej').onclick = dalej;
   $('dalej').focus({preventScroll: true});
 }
@@ -849,10 +889,10 @@ function koniec() {
       <div class="wynik"><span id="licz">${suma}</span><small>pkt</small></div>
       ${nowyRekord ? '<span class="rekord">Rekord dnia</span>' : ''}
       <table class="podsumowanie"><tbody>${wiersze.map(w => `<tr><td>${esc(w[0])}</td><td>${esc(w[1])}</td></tr>`).join('')}</tbody></table>
-      <div class="przyciski"><button class="btn" type="button" id="znowu">Zagraj jeszcze raz</button><a class="btn cichy" href="#">Wszystkie gry</a></div>
+      <div class="przyciski"><button class="kapsula" type="button" id="znowu">Zagraj jeszcze raz</button><a class="kapsula cicha" href="#">Wszystkie gry</a></div>
     </div>
     <div>
-      <div class="card"><div class="stan-poziom"><div class="wiersz"><b>${esc(po.poziom.nazwa)}</b><small>${po.punkty} pkt${po.nastepny ? `, do poziomu „${esc(po.nastepny.nazwa)}” brakuje ${po.nastepny.brakuje} pkt` : ''}</small></div>
+      <div class="tafla"><div class="stan-poziom"><div class="wiersz"><b>${esc(po.poziom.nazwa)}</b><small>${po.punkty} pkt${po.nastepny ? `, do poziomu „${esc(po.nastepny.nazwa)}” brakuje ${po.nastepny.brakuje} pkt` : ''}</small></div>
         ${tasmaHTML(po.postepPoziomu, 20, 'Postęp do następnego poziomu')}</div>
       ${po.noweOdznaki.length ? `<div class="nowe-odznaki">${po.noweOdznaki.map(o => odznakaHTML({nazwa: 'Nowa odznaka: ' + o.nazwa, opis: o.opis, zdobyta: 1})).join('')}</div>` : ''}</div>
       <h2>Do powtórki</h2>
@@ -861,8 +901,8 @@ function koniec() {
     </div></div>`;
   $('znowu').onclick = () => start(st.id);
   // karta wyniku to plik: przycisk w pasku gry, jak eksport na innych stronach
-  const ak = document.createElement('div'); ak.className = 'pasek-akcje'; ak.id = 'graAkcje';
-  ak.innerHTML = '<button class="btn alt mala" type="button" id="kartaPng" data-wyslij>Wyślij kartę PNG</button>';
+  const ak = document.createElement('div'); ak.className = 'nn-akcje pasek-akcje'; ak.id = 'graAkcje';
+  ak.innerHTML = '<button class="kapsula mala druga" type="button" id="kartaPng" data-wyslij>Wyślij kartę PNG</button>';
   $('graPasek').append(ak); Aplikacje.etykiety(ak);
   wyslijKarte(st);
   $('znowu').focus({preventScroll: true});

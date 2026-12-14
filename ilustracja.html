@@ -17,87 +17,120 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* układ tej strony; kolory i kroje wyłącznie z pracownia.css.
-   Dwa widoki na jednej stronie: lista lekcji (bez hasha) i lekcja (#lekcja-N) z własnym paskiem „‹ Lekcje”. */
-/* fokus na tytule po otwarciu lekcji jest dla czytnika ekranu: ramka fokusu tylko, gdy lekcję otworzyła klawiatura */
+/* ---- wspólne podstron Nauki i Szuflady (fala F); propozycja do pracownia.css: fala-f-integracja.md ---- */
+.nn-gora>.nn-srodek{width:160px}
+.nn-tytul>.pasek-stan{flex:1 1 auto;display:block;white-space:normal;font-size:var(--t-s);color:var(--tekst-2)}
+.tafla>h2:first-child,.tafla>h3:first-child{margin-top:0}
+.tafla-glowa{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--o-1) var(--o-3);margin:0 0 var(--o-3)}
+.tafla-glowa>.tafla-tytul{margin:0}
+.tafla-glowa>.licznik-tafli{font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.tafla>:last-child{margin-bottom:0}
+.tafle{display:grid;gap:18px;align-items:start;min-width:0}
+.tafle>*{min-width:0}
+/* zakładki jako kontrolka segmentowa (stare role=tab zostają) */
+.tabs.jak-segment{display:inline-flex;flex-wrap:wrap;gap:0;margin:0 0 var(--o-4);padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo);max-width:100%}
+.tabs.jak-segment button,.tabs.jak-segment a{position:relative;min-height:38px;padding:0 var(--o-4);border:0;border-radius:calc(var(--r-pole) - 2px);background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);cursor:pointer}
+.tabs.jak-segment button::after,.tabs.jak-segment a::after{content:"";position:absolute;inset:-3px 0}
+.tabs.jak-segment [aria-selected="true"],.tabs.jak-segment [aria-selected="true"]:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600}
+.tabs.jak-segment button:active{background:var(--karta-2)}
+.tabs.jak-segment button:focus-visible{box-shadow:var(--fokus);z-index:1}
+/* ---- Ilustracja modowa. Dwa widoki na jednej stronie: lista lekcji (bez hasha) i lekcja (#lekcja-N), w której powrót prowadzi do listy. ---- */
 #tytul.bez-ramki:focus-visible{box-shadow:none}
-.postep{display:grid;gap:var(--o-4)}
-.postep .tasma{margin-top:14px}
-.postep .przyciski{margin:0}
-.lekcje{margin-top:var(--o-5)}
-.lekcje .kafel{grid-template-columns:56px 1fr;cursor:pointer;font:inherit;text-align:left;width:100%}
+.uklad-lekcji{display:grid;gap:18px;align-items:start}
+@media (min-width:1000px){.uklad-lekcji{grid-template-columns:minmax(0,1fr) 320px}.uklad-lekcji>.bok{order:2;position:sticky;top:var(--o-4)}}
+.postep{display:grid;gap:var(--o-3)}
+.postep .male{margin:0}
+/* dziesięć lekcji jako przerywane pola: zrobione wypełnione, bieżąca w akcencie */
+.pola-lekcji{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.pola-lekcji i{display:grid;place-items:center;height:30px;border:1.5px dashed var(--rama-mocna);border-radius:var(--r-male);font:600 var(--t-xs)/1 var(--tekstowy);font-style:normal;color:var(--tekst-3)}
+.pola-lekcji i.z{border-style:solid;border-color:var(--akcent);background:var(--akcent-tlo);color:var(--tekst)}
+.pola-lekcji i.nast{border-color:var(--akcent);color:var(--akcent-tekst)}
+.postep .kapsula{width:100%}
+.postep .reset{justify-self:start;margin-left:calc(-1 * var(--o-3))}
+.lekcje{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0;padding:0;border:0}
+.lekcje .kafel{grid-template-columns:56px 1fr;min-height:104px;cursor:pointer;font:inherit;text-align:left;width:100%;border:0;border-top:1px solid var(--rama);border-radius:0;background:transparent;color:var(--tekst)}
+.lekcje .kafel:nth-child(-n+2){border-top:0}
+.lekcje .kafel[aria-pressed="true"]{background:var(--akcent-tlo);box-shadow:none}
 .lekcje .kafel svg{max-height:84px}
+.lekcje .kafel b{font:800 var(--t-xl)/1 var(--naglowek)}
 .lekcje .kafel .znaczek{margin-top:var(--o-2)}
-.lekcja-gora{display:grid;gap:var(--o-5);align-items:start}
+@media (max-width:999px){.lekcje .kafel:nth-child(2){border-top:1px solid var(--rama)}.lekcje .kafel:first-child{border-top:0}}
+/* lekcja */
+.lekcja-gora{display:grid;gap:18px;align-items:start}
 @media (min-width:900px){.lekcja-gora{grid-template-columns:minmax(0,1fr) 300px}}
 .lekcja-nr{margin:0 0 var(--o-2)}
-@media (min-width:1000px){.lekcja-nr{display:none}} /* w szerokim pasku numer stoi obok tytułu */
+@media (min-width:1000px){.lekcja-nr{display:none}} /* w szerokim oknie numer stoi obok tytułu */
 .lekcja-wstep{max-width:62ch;margin:0 0 var(--o-4);font-size:var(--t-l);line-height:1.45}
 .lekcja-gora h3{margin:var(--o-4) 0 var(--o-2)}
-.cwiczenie{font-size:var(--t-m);margin-top:0}
-.kroki{display:grid;gap:var(--o-6) var(--o-5);grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:var(--o-4) 0 0;padding:0;list-style:none}
+.cwiczenie{font-size:var(--t-m);margin-top:0;border-radius:var(--r-pole)}
+.lekcja-gora .przyciski{margin:var(--o-4) 0 0}
+.sekcja-tytul{margin:var(--o-6) 0 var(--o-3);padding:0;border:0;font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
+.kroki{display:grid;gap:var(--o-5);grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:0;padding:0;list-style:none}
 .krok{margin:0}
-.rys{background:#fff;border:1px solid var(--nitka);aspect-ratio:var(--ar,3/4);display:block}
+.rys{background:#fff;border:1px solid var(--rama);border-radius:var(--r-karta);overflow:hidden;aspect-ratio:var(--ar,3/4);display:block}
 .rys svg{display:block;width:100%;height:100%}
 .krok h3{margin:var(--o-3) 0 var(--o-1)}
 .krok p{margin:0;font-size:var(--t-s)}
-.atlas{display:grid;gap:var(--o-6) var(--o-5);grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:var(--o-4) 0 0}
+.atlas{display:grid;gap:var(--o-5);grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:var(--o-4) 0 0}
 .atlas .rys{aspect-ratio:1/1}
 .atlas h3{margin:var(--o-3) 0 var(--o-1)}
 .atlas p{margin:0 0 var(--o-1);font-size:var(--t-s)}
 .dodatek-opis{max-width:66ch}
-/* arkusz ćwiczeń: podgląd tego, co wysyła przycisk w pasku */
+#l-dodatki>h3:first-child{margin-top:var(--o-6);font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
+/* arkusz ćwiczeń: podgląd tego, co wysyła przycisk w nagłówku */
 .arkusz{display:grid;gap:var(--o-3);align-items:start}
 @media (min-width:600px) and (max-width:899px){.arkusz{grid-template-columns:180px minmax(0,1fr)}}
-.arkusz canvas{display:block;width:100%;max-width:220px;height:auto;background:#fff;border:1px solid var(--nitka)}
+.arkusz canvas{display:block;width:100%;max-width:220px;height:auto;background:#fff;border:1px solid var(--rama);border-radius:var(--r-male)}
 .arkusz h3{margin:0 0 var(--o-2)}
 .arkusz .male{margin:var(--o-2) 0}
 .arkusz .przyciski{margin:var(--o-2) 0 0}
 .nawigacja{display:flex;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap;margin-top:var(--o-6)}
 .tabela-warstw td:first-child{width:3ch}
-/* pliki z Pakietu (Pakiet.wstaw; wiersz pliku: pracownia.css, 8g) */
 #l-pakiet{margin-top:var(--o-5)}
-.pliki-lekcji{max-width:820px;border-top:1px solid var(--nitka)}
+.pliki-lekcji{max-width:820px;border-top:1px solid var(--rama)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="pasek">
-    <a class="wroc" id="wroc" href="./">Pracownia</a>
-    <h1 id="tytul" tabindex="-1">Ilustracja modowa</h1>
-    <p class="pasek-stan" id="pasek-stan"></p>
-    <div class="pasek-akcje" id="akcje" hidden>
-      <button class="btn mala" id="pobierz" type="button" data-wyslij>Wyślij arkusz PNG</button>
-      <button class="btn alt mala" id="pobierzPsd" type="button" data-wyslij>Wyślij arkusz PSD</button>
+  <header class="naglowek-narzedzia">
+    <div class="nn-gora">
+      <a class="nn-wroc" id="wroc" href="./" data-karta="nauka">Nauka</a>
+      <span class="nn-srodek" aria-hidden="true"></span>
+      <div class="nn-akcje" id="akcje" hidden>
+        <button class="kapsula mala druga" id="pobierz" type="button" data-wyslij>Wyślij arkusz PNG</button>
+        <button class="kapsula mala druga" id="pobierzPsd" type="button" data-wyslij>Wyślij arkusz PSD</button>
+      </div>
     </div>
+    <div class="nn-tytul"><h1 id="tytul" tabindex="-1">Ilustracja modowa</h1><p class="nn-opis" id="pasek-stan"></p></div>
   </header>
   <p class="wstep" data-wstep="ilustracja" id="wstep">Dziesięć lekcji od proporcji sylwetki do gotowej ilustracji w Procreate. Każda ma ćwiczenie i arkusz PNG do rysowania.</p>
 
-  <div id="widok-lista">
-    <div class="card postep">
-      <div>
-        <div class="male" id="stan">Zrobione 0 z 10.</div>
-        <div class="tasma" id="tasma" style="--wartosc:0;--dzialki:10" role="progressbar" aria-label="Zrobione lekcje" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
-          <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i></span>
-          <span class="tasma-szpilka" aria-hidden="true"></span>
-        </div>
-      </div>
-      <div class="przyciski"><button class="btn" id="dalej" type="button">Przejdź do następnej lekcji</button><button class="btn cichy" id="reset" type="button">Wyczyść postęp</button></div>
-    </div>
-
-    <div class="kafle lekcje" id="lista" role="list"></div>
+  <div id="widok-lista" class="uklad-lekcji">
+    <aside class="bok">
+      <section class="tafla postep" aria-labelledby="h-postep">
+        <div class="tafla-glowa"><h2 class="tafla-tytul" id="h-postep">Postęp</h2></div>
+        <div class="pola-lekcji" id="tasma" role="progressbar" aria-label="Zrobione lekcje" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div>
+        <p class="male" id="stan">Zrobione 0 z 10.</p>
+        <button class="kapsula" id="dalej" type="button">Przejdź do następnej lekcji</button>
+        <button class="kapsula cicha mala reset" id="reset" type="button">Wyczyść postęp</button>
+      </section>
+    </aside>
+    <section class="tafla bez-odstepu" aria-labelledby="h-lekcje">
+      <h2 class="lg-tytul" id="h-lekcje">10 lekcji krok po kroku</h2>
+      <div class="kafle lekcje" id="lista" role="list"></div>
+    </section>
   </div>
 
   <section id="lekcja" aria-labelledby="tytul" hidden>
     <div class="lekcja-gora">
-      <div>
+      <div class="tafla">
         <p class="male lekcja-nr" id="l-nr"></p>
         <p class="lekcja-wstep" id="l-wstep"></p>
         <h3>Ćwiczenie</h3>
         <div class="uwaga cwiczenie" id="l-cwiczenie"></div>
-        <div class="przyciski"><button class="btn alt" id="zrobione" type="button" aria-pressed="false">Oznacz jako zrobioną</button></div>
+        <div class="przyciski"><button class="kapsula druga" id="zrobione" type="button" aria-pressed="false">Oznacz jako zrobioną</button></div>
       </div>
-      <div class="card arkusz">
+      <div class="tafla arkusz">
         <canvas id="podglad" width="248" height="351" aria-label="Podgląd arkusza ćwiczeń"></canvas>
         <div>
           <h3>Arkusz ćwiczeń</h3>
@@ -111,24 +144,23 @@
       </div>
     </div>
 
-    <h2>Krok po kroku</h2>
+    <h2 class="sekcja-tytul">Krok po kroku</h2>
     <ol class="kroki" id="l-kroki"></ol>
     <div id="l-dodatki"></div>
-    <section id="l-pakiet" aria-labelledby="h-pakiet" hidden>
+    <section id="l-pakiet" class="tafla" aria-labelledby="h-pakiet" hidden>
       <h3 id="h-pakiet">Pliki z Pakietu</h3>
       <div class="pliki-lekcji" id="l-pakiet-lista"></div>
     </section>
 
     <div class="nawigacja">
-      <button class="btn alt" id="poprzednia" type="button">Poprzednia lekcja</button>
-      <button class="btn alt" id="nastepna" type="button">Następna lekcja</button>
+      <button class="kapsula druga" id="poprzednia" type="button">Poprzednia lekcja</button>
+      <button class="kapsula druga" id="nastepna" type="button">Następna lekcja</button>
     </div>
   </section>
 
   <footer><span>Rysunki w lekcjach: nowe linie każdego kroku są różowe, wcześniejsze czarne, pomocnicze przerywane.</span><span>Postęp zapisuje się na tym iPadzie.</span></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
 <script src="aplikacje.js"></script>
 <script src="pakiet.js"></script>
 <script src="swatches.js"></script>
@@ -227,7 +259,7 @@ addEventListener('keydown', () => { zKlawiatury = true; }, true);
 addEventListener('pointerdown', () => { zKlawiatury = false; }, true);
 function widokListy() {
   document.title = 'Ilustracja modowa';
-  $('wroc').textContent = 'Pracownia'; $('wroc').href = './';
+  $('wroc').textContent = 'Nauka'; $('wroc').href = './';
   $('tytul').textContent = 'Ilustracja modowa';
   $('pasek-stan').textContent = '';
   $('akcje').hidden = true; $('lekcja').hidden = true; $('widok-lista').hidden = false;
@@ -266,7 +298,8 @@ function odswiezStan() {
   const ile = LEK.filter((L) => stan.zrobione[L.id]).length;
   const nast = LEK.findIndex((L) => !stan.zrobione[L.id]);
   $('stan').textContent = ile === LEK.length ? 'Wszystkie 10 lekcji zrobione.' : `Zrobione ${ile} z 10. Następna: lekcja ${nast + 1}, ${LEK[nast].tytul.charAt(0).toLowerCase() + LEK[nast].tytul.slice(1)}.`;
-  const t = $('tasma'); t.style.setProperty('--wartosc', ile / LEK.length); t.setAttribute('aria-valuenow', ile);
+  const t = $('tasma'); t.setAttribute('aria-valuenow', ile);
+  t.innerHTML = LEK.map((L, i) => `<i class="${stan.zrobione[L.id] ? 'z' : i === nast ? 'nast' : ''}">${i + 1}</i>`).join('');
   const z = !!stan.zrobione[LEK[biezaca].id];
   const b = $('zrobione'); b.setAttribute('aria-pressed', String(z)); b.textContent = z ? 'Zrobiona, cofnij' : 'Oznacz jako zrobioną';
   $('dalej').disabled = ile === LEK.length;
