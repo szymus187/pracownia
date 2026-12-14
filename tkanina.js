@@ -2,8 +2,10 @@
    Pracownia: silnik Przymierzalni 3D (window.Tkanina, w Node też self.Tkanina).
    Tkanina z części wykroju („Wykrój 3D v1”) uszyta na awatarze: siatka trójkątów w obrysie każdej części,
    ułożenie części wokół ciała (przód, tył, boki), szycie (szwy zbliżają się do zera, potem stałe połączenie),
-   przypięcie pasa do linii ciała, fizyka PBD/XPBD z kolizjami z polem odległości ciała, mapy dopasowania.
-   Bez DOM: ten sam plik działa w Workerze i w Node (testy). Opis API i mapowania karty: ARCHITEKTURA.md 4.21.
+   przypięcie pasa do linii ciała, fizyka PBD/XPBD z kolizjami z prostymi bryłami ciała (plastry otoczek), mapy dopasowania.
+   Liczy na rzadkiej siatce w Web Workerze (tkanina-worker.js, część 13) do spoczynku, strona rysuje siatkę podzieloną
+   (część 11) i dostaje wynik przez Szwalnię (część 12). Bez DOM: ten sam plik działa na stronie, w Workerze i w Node
+   (testy). Opis API i mapowania karty: ARCHITEKTURA.md 4.22.
 
    Jednostki: na zewnątrz cm (wykrój, awatar, linie, pomiary), oś Y w górę, 0 = podłoga, awatar patrzy w +Z,
    lewy bok awatara w +X. W środku symulacji metry, kilogramy i sekundy (sim.p w metrach).
@@ -19,6 +21,8 @@ const KOREKTA_ZGINANIA = 3;
 const T_PRZYPIECIA = 0.3;      // s: pas dochodzi do linii ciała
 const T_SZYCIA = 0.5;          // s: szwy zbliżają się do zera, potem stałe połączenie
 const LIMIT_CZASU = 15;        // s symulacji: dłużej nie czekamy na spoczynek
+// spoczynek po ruchu widocznym: okno 0,25 s, średnie przesunięcie punktu poniżej 0,8 mm i 99 % punktów poniżej 4 mm
+const KROKI_OKNA = 30, RUCH_SR = 0.0008, RUCH_MAX = 0.004;
 
 /* ---------- 1. Karta tkaniny → parametry symulacji ----------
    Jedno mapowanie dla wszystkich kart z tkaniny.json (pola drape 1–5, rozciagliwosc 0–3, gramatura [min, max], polysk 1–5):
@@ -184,7 +188,7 @@ function delaunay(X, Y, n) {
   return wyn;
 }
 
-/* ---------- 4. Ciało: pole odległości (wąskie pasmo dokładnych odległości do trójkątów), przekroje, obrys ---------- */
+/* ---------- 4. Ciało: bryły do zderzeń (plastry otoczek), przekroje, obrys, dokładna odległość do pomiarów ---------- */
 function najblizszyNaTrojkacie(px, py, pz, ax, ay, az, bx, by, bz, cx, cy, cz, out) {
   // Ericson, „Real-Time Collision Detection” 5.1.5; out = [qx, qy, qz, u, v, w]
   const abx = bx - ax, aby = by - ay, abz = bz - az, acx = cx - ax, acy = cy - ay, acz = cz - az;
@@ -210,16 +214,17 @@ function najblizszyNaTrojkacie(px, py, pz, ax, ay, az, bx, by, bz, cx, cy, cz, o
   out[0] = ax + abx * v + acx * w; out[1] = ay + aby * v + acy * w; out[2] = az + abz * v + acz * w; out[3] = 1 - v - w; out[4] = v; out[5] = w;
 }
 
-// awatar {pozycje (cm), indeksy, normalne?, linie (cm), reka?} → ciało do symulacji (metry). Pole odległości tylko w strefie
-// spódnicy (od podłogi do 15 cm nad talią), co 6 mm, w 0,1 mm (Int16); dłonie i przedramiona też (spódnica z koła sięga
-// do dłoni). Przekroje i obrys do układania części są bez rąk (maska `reka` z awatar.js, bez niej: kawałki przekroju
-// dalej od osi niż 1,3 × promień bioder).
-function cialo(aw, opcje) {
-  const o = opcje || {}, h = o.h || 0.006, pasmo = o.pasmo || 3;
+// awatar {pozycje (cm), indeksy, normalne?, linie (cm), stawy? (cm), reka?} → ciało do symulacji (metry).
+// Zderzenia nie liczą się z siatką, tylko z prostymi bryłami (`bryly`, niżej): plastry co 1 cm, w każdym plastrze otoczka
+// wypukła każdego spójnego kawałka przekroju (tułów, każda noga, każda ręka osobno, jak taśma krawiecka) zapisana jako
+// promień od środka w 64 kierunkach. Ładna siatka awatara jest tylko do rysowania, do układania części (obrys) i do
+// pomiarów (dokładna odległość, przenikanie). Ciężkie części (bryły, kubełki, pasy przekrojów) liczą się przy pierwszym
+// użyciu, więc wywołanie na stronie, która tylko rysuje i mierzy taśmą, jest tanie.
+function cialo(aw) {
   const nv = (aw.pozycje.length / 3) | 0, nt = (aw.indeksy.length / 3) | 0;
   const V = new Float32Array(3 * nv); for (let i = 0; i < 3 * nv; i++) V[i] = aw.pozycje[i] * 0.01;
   const I = aw.indeksy instanceof Uint32Array ? aw.indeksy : Uint32Array.from(aw.indeksy);
-  // normalne wierzchołków (ważone polem), gdy awatar ich nie podał
+  // normalne wierzchołków (ważone polem), gdy awatar ich nie podał (znak dokładnej odległości)
   let N = null;
   if (aw.normalne && aw.normalne.length === 3 * nv) { N = new Float32Array(3 * nv); for (let i = 0; i < 3 * nv; i++) N[i] = aw.normalne[i]; }
   else {
@@ -234,107 +239,224 @@ function cialo(aw, opcje) {
   }
   const L = aw.linie || {}, lin = {};
   for (const k of Object.keys(L)) if (L[k] && Number.isFinite(+L[k].y)) lin[k] = {y: +L[k].y * 0.01, obwod: Number.isFinite(+L[k].obwod) ? +L[k].obwod * 0.01 : null};
-  let ymaxV = -Infinity; for (let i = 0; i < nv; i++) if (V[3 * i + 1] > ymaxV) ymaxV = V[3 * i + 1];
-  const yTalii = lin.talia ? lin.talia.y : ymaxV * 0.62;
-  const yMin = -0.02, yMax = Math.min(ymaxV, (o.yMax != null ? o.yMax * 0.01 : yTalii + 0.15));
-  // trójkąty strefy i ich zakres w Y (do przekrojów)
+  const stawy = {};
+  for (const [k, v] of Object.entries(aw.stawy || {})) if (Array.isArray(v) && v.length === 3 && v.every((x) => Number.isFinite(+x))) stawy[k] = [v[0] * 0.01, v[1] * 0.01, v[2] * 0.01];
+  let ymaxV = -Infinity, yminV = Infinity; for (let i = 0; i < nv; i++) { const y = V[3 * i + 1]; if (y > ymaxV) ymaxV = y; if (y < yminV) yminV = y; }
   const tyMin = new Float32Array(nt), tyMax = new Float32Array(nt);
   for (let t = 0; t < nt; t++) {
     const a = V[3 * I[3 * t] + 1], b = V[3 * I[3 * t + 1] + 1], c = V[3 * I[3 * t + 2] + 1];
     tyMin[t] = Math.min(a, b, c); tyMax[t] = Math.max(a, b, c);
   }
   const reka = aw.reka && aw.reka.length === nv ? aw.reka : null;
-  const bezReki = (t) => reka ? !(reka[I[3 * t]] || reka[I[3 * t + 1]] || reka[I[3 * t + 2]]) : true;
-  const strefa = [];
-  for (let t = 0; t < nt; t++) if (tyMax[t] >= yMin - pasmo * h && tyMin[t] <= yMax + pasmo * h) strefa.push(t);
-  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
-  for (const t of strefa) for (let k = 0; k < 3; k++) { const v = 3 * I[3 * t + k]; if (V[v] < x0) x0 = V[v]; if (V[v] > x1) x1 = V[v]; if (V[v + 2] < z0) z0 = V[v + 2]; if (V[v + 2] > z1) z1 = V[v + 2]; }
-  const zap = (pasmo + 2) * h;
-  const ox = x0 - zap, oy = yMin - zap, oz = z0 - zap;
-  const nx = Math.ceil((x1 + zap - ox) / h) + 1, ny = Math.ceil((yMax + zap - oy) / h) + 1, nz = Math.ceil((z1 + zap - oz) / h) + 1;
-  const nxy = nx * ny, ncel = nxy * nz;
-  const D = new Float32Array(ncel).fill(Infinity);
-  const q = new Float64Array(6), B = pasmo * h;
-  for (const t of strefa) {
-    const ia = 3 * I[3 * t], ib = 3 * I[3 * t + 1], ic = 3 * I[3 * t + 2];
-    const ax = V[ia], ay = V[ia + 1], az = V[ia + 2], bx = V[ib], by = V[ib + 1], bz = V[ib + 2], cx = V[ic], cy = V[ic + 1], cz = V[ic + 2];
-    const i0 = Math.max(0, Math.floor((Math.min(ax, bx, cx) - B - ox) / h)), i1 = Math.min(nx - 1, Math.ceil((Math.max(ax, bx, cx) + B - ox) / h));
-    const j0 = Math.max(0, Math.floor((Math.min(ay, by, cy) - B - oy) / h)), j1 = Math.min(ny - 1, Math.ceil((Math.max(ay, by, cy) + B - oy) / h));
-    const k0 = Math.max(0, Math.floor((Math.min(az, bz, cz) - B - oz) / h)), k1 = Math.min(nz - 1, Math.ceil((Math.max(az, bz, cz) + B - oz) / h));
-    for (let k = k0; k <= k1; k++) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const px = ox + i * h, py = oy + j * h, pz = oz + k * h, c = i + nx * j + nxy * k;
-      najblizszyNaTrojkacie(px, py, pz, ax, ay, az, bx, by, bz, cx, cy, cz, q);
-      const ex = px - q[0], ey = py - q[1], ez = pz - q[2], d = Math.sqrt(ex * ex + ey * ey + ez * ez);
-      if (d > B || d >= Math.abs(D[c])) continue;
-      // znak z normalnej wierzchołków interpolowanej w najbliższym punkcie
-      const sx = N[ia] * q[3] + N[ib] * q[4] + N[ic] * q[5], sy = N[ia + 1] * q[3] + N[ib + 1] * q[4] + N[ic + 1] * q[5], sz = N[ia + 2] * q[3] + N[ib + 2] * q[4] + N[ic + 2] * q[5];
-      D[c] = ex * sx + ey * sy + ez * sz < 0 ? -d : d;
-    }
-  }
-  // poza pasmem: na zewnątrz to, do czego da się dojść od brzegu siatki bez przechodzenia przez pasmo; reszta to wnętrze
-  const kolejka = new Int32Array(ncel); let g0 = 0, g1 = 0;
-  const odwiedz = (c) => { if (D[c] === Infinity) { D[c] = B; kolejka[g1++] = c; } };
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    // bez górnej ściany: tam siatka przecina tułów, a jego wnętrze ma zostać wnętrzem
-    if (i === 0 || j === 0 || k === 0 || i === nx - 1 || k === nz - 1) odwiedz(i + nx * j + nxy * k);
-  }
-  while (g0 < g1) {
-    const c = kolejka[g0++], i = c % nx, j = ((c / nx) | 0) % ny, k = (c / nxy) | 0;
-    if (i > 0) odwiedz(c - 1); if (i < nx - 1) odwiedz(c + 1);
-    if (j > 0) odwiedz(c - nx); if (j < ny - 1) odwiedz(c + nx);
-    if (k > 0) odwiedz(c - nxy); if (k < nz - 1) odwiedz(c + nxy);
-  }
-  for (let c = 0; c < ncel; c++) if (D[c] === Infinity) D[c] = -B;
-  const S = new Int16Array(ncel); for (let c = 0; c < ncel; c++) S[c] = Math.round(D[c] * 1e4);   // 0,1 mm
-  // kubełki trójkątów do dokładnej odległości (pomiar przenikania)
-  const kb = 0.04, kx = Math.ceil(nx * h / kb) + 1, ky = Math.ceil(ny * h / kb) + 1, kz = Math.ceil(nz * h / kb) + 1;
-  const kubly = new Map();
-  for (const t of strefa) {
-    const ia = 3 * I[3 * t], ib = 3 * I[3 * t + 1], ic = 3 * I[3 * t + 2];
-    const xi0 = Math.floor((Math.min(V[ia], V[ib], V[ic]) - ox) / kb), xi1 = Math.floor((Math.max(V[ia], V[ib], V[ic]) - ox) / kb);
-    const yi0 = Math.floor((Math.min(V[ia + 1], V[ib + 1], V[ic + 1]) - oy) / kb), yi1 = Math.floor((Math.max(V[ia + 1], V[ib + 1], V[ic + 1]) - oy) / kb);
-    const zi0 = Math.floor((Math.min(V[ia + 2], V[ib + 2], V[ic + 2]) - oz) / kb), zi1 = Math.floor((Math.max(V[ia + 2], V[ib + 2], V[ic + 2]) - oz) / kb);
-    for (let a = xi0; a <= xi1; a++) for (let b = yi0; b <= yi1; b++) for (let c = zi0; c <= zi1; c++) {
-      const key = a + kx * (b + ky * c); let l = kubly.get(key); if (!l) kubly.set(key, l = []); l.push(t);
-    }
-  }
-  // kubełki Y trójkątów do przekrojów (co 1 cm)
-  const pasY = new Map();
-  for (let t = 0; t < nt; t++) { if (!bezReki(t)) continue; for (let b = Math.floor(tyMin[t] / 0.01); b <= Math.floor(tyMax[t] / 0.01); b++) { let l = pasY.get(b); if (!l) pasY.set(b, l = []); l.push(t); } }
-  const C = {S, nx, ny, nz, nxy, h, ih: 1 / h, ox, oy, oz, pasmo: B, V, I, N, nv, nt, linie: lin, tyMin, tyMax, pasY, kubly, kb, kx, ky, kz,
-    yMax, wzrost: ymaxV, obrysy: new Map()};
+  // źródło do Workera (Szwalnia wysyła je raz na ciało): tylko to, czego potrzebuje `cialo`
+  const zrodlo = {pozycje: aw.pozycje, indeksy: aw.indeksy, normalne: aw.normalne || null, linie: aw.linie || {}, stawy: aw.stawy || {}, reka: reka};
+  const C = {V, I, N, nv, nt, linie: lin, stawy, reka, zrodlo, tyMin, tyMax, wzrost: ymaxV, yMin: yminV,
+    pasmo: ODL_DALEKO, obrysy: new Map(), _pasY: null, _kubly: null, _B: null,
+    // kubełki Y trójkątów bez rąk do przekrojów (co 1 cm), kubełki 4 cm do dokładnej odległości, bryły do zderzeń
+    get pasY() { return this._pasY || (this._pasY = pasyPrzekrojow(this)); },
+    get kubly() { return this._kubly || (this._kubly = kubelki(this)); },
+    get B() { return this._B || (this._B = zbudujBryly(this)); }};
   // promień, poza którym przekrój to ręce (środek przekroju dalej od osi niż 1,3 × promień bioder)
   const ob = (lin.biodra && lin.biodra.obwod) || (lin.talia && lin.talia.obwod) || 0.95;
   C.rReka = 1.3 * ob / (2 * Math.PI);
   return C;
 }
+const bezRekiT = (C, t) => C.reka ? !(C.reka[C.I[3 * t]] || C.reka[C.I[3 * t + 1]] || C.reka[C.I[3 * t + 2]]) : true;
+function pasyPrzekrojow(C) {
+  const pasY = new Map();
+  for (let t = 0; t < C.nt; t++) { if (!bezRekiT(C, t)) continue; for (let b = Math.floor(C.tyMin[t] / 0.01); b <= Math.floor(C.tyMax[t] / 0.01); b++) { let l = pasY.get(b); if (!l) pasY.set(b, l = []); l.push(t); } }
+  return pasY;
+}
+// kubełki trójkątów 4 cm do dokładnej odległości (pomiar przenikania), całe ciało (sukienka i koszula też się zmierzą)
+function kubelki(C) {
+  const V = C.V, I = C.I, kb = 0.04, y0 = C.yMin - 0.03, y1 = C.wzrost + 0.03;
+  let x0 = Infinity, z0 = Infinity;
+  for (let i = 0; i < C.nv; i++) { if (V[3 * i] < x0) x0 = V[3 * i]; if (V[3 * i + 2] < z0) z0 = V[3 * i + 2]; }
+  const K = {mapa: new Map(), kb, ox: x0 - kb, oy: y0, oz: z0 - kb, kx: 1024, ky: 1024};
+  for (let t = 0; t < C.nt; t++) {
+    if (C.tyMax[t] < y0 || C.tyMin[t] > y1) continue;
+    const ia = 3 * I[3 * t], ib = 3 * I[3 * t + 1], ic = 3 * I[3 * t + 2];
+    const xi0 = Math.floor((Math.min(V[ia], V[ib], V[ic]) - K.ox) / kb), xi1 = Math.floor((Math.max(V[ia], V[ib], V[ic]) - K.ox) / kb);
+    const yi0 = Math.floor((C.tyMin[t] - K.oy) / kb), yi1 = Math.floor((C.tyMax[t] - K.oy) / kb);
+    const zi0 = Math.floor((Math.min(V[ia + 2], V[ib + 2], V[ic + 2]) - K.oz) / kb), zi1 = Math.floor((Math.max(V[ia + 2], V[ib + 2], V[ic + 2]) - K.oz) / kb);
+    for (let a = xi0; a <= xi1; a++) for (let b = yi0; b <= yi1; b++) for (let c = zi0; c <= zi1; c++) {
+      const key = a + K.kx * (b + K.ky * c); let l = K.mapa.get(key); if (!l) K.mapa.set(key, l = []); l.push(t);
+    }
+  }
+  return K;
+}
 
-// próbka pola: odległość [m] i gradient (nieznormalizowany) w zmiennych modułu, bez alokacji
-let sD = 1, sX = 0, sY = 0, sZ = 0;
-function probka(C, x, y, z) {
-  const fx = (x - C.ox) * C.ih, fy = (y - C.oy) * C.ih, fz = (z - C.oz) * C.ih;
-  if (!(fx >= 0 && fy >= 0 && fz >= 0 && fx < C.nx - 1 && fy < C.ny - 1 && fz < C.nz - 1)) { sD = 1; sX = sY = sZ = 0; return false; }
-  const ix = fx | 0, iy = fy | 0, iz = fz | 0, tx = fx - ix, ty = fy - iy, tz = fz - iz;
-  const S = C.S, nx = C.nx, nxy = C.nxy, b = ix + nx * iy + nxy * iz;
-  const c000 = S[b], c100 = S[b + 1], c010 = S[b + nx], c110 = S[b + nx + 1];
-  const c001 = S[b + nxy], c101 = S[b + nxy + 1], c011 = S[b + nxy + nx], c111 = S[b + nxy + nx + 1];
-  const ux = 1 - tx, uy = 1 - ty, uz = 1 - tz;
-  const c00 = c000 * ux + c100 * tx, c10 = c010 * ux + c110 * tx, c01 = c001 * ux + c101 * tx, c11 = c011 * ux + c111 * tx;
-  const c0 = c00 * uy + c10 * ty, c1 = c01 * uy + c11 * ty;
-  sD = (c0 * uz + c1 * tz) * 1e-4;
-  sX = ((c100 - c000) * uy + (c110 - c010) * ty) * uz + ((c101 - c001) * uy + (c111 - c011) * ty) * tz;
-  sY = (c10 - c00) * uz + (c11 - c01) * tz;
-  sZ = c1 - c0;
-  return true;
+/* Bryły do zderzeń. Plaster j leży na wysokości y0 + j · DY; w nim kawałki przekroju osobno dla ciała (trójkąty, które nie
+   są całe w ręce) i dla rąk (całe w ręce, maska `reka`), każdy kawałek jako otoczka wypukła ze środkiem (cx, cz) i
+   promieniem r(θ) w KIER kierunkach (θ = atan2(x − cx, z − cz)). Otoczka, bo tak mierzy taśma i tak leży tkanina: nie
+   wchodzi w zagłębienia między pośladkami ani pod biustem. Odległość punktu: najmniejsza po kawałkach plastra
+   (f = ρ − r(θ), podzielone przez |∇f|), liniowo między dwoma sąsiednimi plastrami; gradient z tych samych wzorów
+   (składowa y z różnicy plastrów). Kawałki mają nazwy części ciała (SEGMENTY) ze stawów awatara: rękawy i nogawki
+   mogą liczyć się tylko z ręką albo nogą (`odlegloscBryly(C, x, y, z, nazwa)`), a `bryly(C).segmenty` daje oś i
+   promienie każdej części (kapsuła) do ułożenia rękawa albo nogawki wokół niej. */
+const DY_BRYL = 0.01, KIER = 64, ODL_DALEKO = 0.05;
+const SEGMENTY = ['tulow', 'biodra', 'glowa', 'udo.L', 'udo.R', 'lydka.L', 'lydka.R', 'stopa.L', 'stopa.R',
+  'ramie.L', 'ramie.R', 'przedramie.L', 'przedramie.R', 'dlon.L', 'dlon.R', 'inne'];
+function zbudujBryly(C) {
+  const V = C.V, I = C.I, nt = C.nt, reka = C.reka;
+  const y0 = C.yMin + 0.002, m = Math.max(2, Math.floor((C.wzrost - 0.002 - y0) / DY_BRYL) + 1);
+  // trójkąty w plastrach: ciało i ręce osobno
+  const wPl = [Array.from({length: m}, () => []), Array.from({length: m}, () => [])];
+  for (let t = 0; t < nt; t++) {
+    const g = reka && reka[I[3 * t]] && reka[I[3 * t + 1]] && reka[I[3 * t + 2]] ? 1 : 0;
+    const j0 = Math.max(0, Math.ceil((C.tyMin[t] - y0) / DY_BRYL)), j1 = Math.min(m - 1, Math.floor((C.tyMax[t] - y0) / DY_BRYL));
+    for (let j = j0; j <= j1; j++) wPl[g][j].push(t);
+  }
+  const st = C.stawy, sy = (k) => (st[k] ? st[k][1] : null);
+  const yTalii = C.linie.talia ? C.linie.talia.y : C.wzrost * 0.62, yBiodra = st['biodro.L'] ? st['biodro.L'][1] : C.linie.biodra ? C.linie.biodra.y : yTalii - 0.2;
+  const nazwa = (g, y, cx, ileCiala) => {
+    const s = cx >= 0 ? '.L' : '.R';
+    if (g === 1) {
+      if (sy('lokiec' + s) == null) return 'inne';
+      return y >= sy('lokiec' + s) ? 'ramie' + s : y >= (sy('nadgarstek' + s) == null ? -1 : sy('nadgarstek' + s)) ? 'przedramie' + s : 'dlon' + s;
+    }
+    if (sy('szyja') != null && y > sy('szyja')) return 'glowa';
+    if (ileCiala >= 2 && y < yBiodra && sy('kolano.L') != null) return y >= sy('kolano' + s) ? 'udo' + s : y >= (sy('kostka' + s) || 0) ? 'lydka' + s : 'stopa' + s;
+    return y >= yTalii ? 'tulow' : 'biodra';
+  };
+  const kaw = [], sStart = new Int32Array(m + 1);
+  for (let j = 0; j < m; j++) {
+    sStart[j] = kaw.length;
+    const y = y0 + j * DY_BRYL;
+    for (let g = 0; g < 2; g++) {
+      if (!wPl[g][j].length) continue;
+      const czesci = przekroj(V, I, y, wPl[g][j]).filter((k) => k.x.length >= 3);
+      const duze = czesci.filter((k) => k.x.length >= 8).length;
+      for (const k of czesci) {
+        const ot = otoczka(k.x, k.z); if (ot.length < 3) continue;
+        // środek: środek ciężkości wielokąta otoczki (zawsze w środku, bo otoczka jest wypukła)
+        let A = 0, cx = 0, cz = 0; const n = ot.length;
+        for (let i = 0; i < n; i++) { const a = ot[i], b = ot[(i + 1) % n], c = a[0] * b[1] - b[0] * a[1]; A += c; cx += (a[0] + b[0]) * c; cz += (a[1] + b[1]) * c; }
+        if (Math.abs(A) < 1e-8) continue;
+        cx /= 3 * A; cz /= 3 * A;
+        const r = new Float32Array(KIER); let rmax = 0, obw = 0;
+        for (let i = 0; i < n; i++) obw += Math.hypot(ot[(i + 1) % n][0] - ot[i][0], ot[(i + 1) % n][1] - ot[i][1]);
+        for (let q = 0; q < KIER; q++) {
+          const th = 2 * Math.PI * q / KIER, dx = Math.sin(th), dz = Math.cos(th);
+          let best = 0;
+          for (let i = 0; i < n; i++) {   // promień od środka do krawędzi otoczki (dokładnie jedno przecięcie)
+            const a = ot[i], b = ot[(i + 1) % n], ex = b[0] - a[0], ez = b[1] - a[1], ax = a[0] - cx, az = a[1] - cz;
+            const den = dx * ez - dz * ex; if (Math.abs(den) < 1e-14) continue;
+            const t = (ax * ez - az * ex) / den, u = (ax * dz - az * dx) / den;
+            if (t > 0 && u >= -1e-9 && u <= 1 + 1e-9) { best = t; break; }
+          }
+          r[q] = best; if (best > rmax) rmax = best;
+        }
+        if (rmax < 0.002) continue;
+        kaw.push({cx, cz, rmax, r, pole: Math.abs(A) / 2, obwod: obw, y, seg: SEGMENTY.indexOf(nazwa(g, y, cx, duze))});
+      }
+    }
+  }
+  sStart[m] = kaw.length;
+  const nk = kaw.length, kCx = new Float32Array(nk), kCz = new Float32Array(nk), kRm = new Float32Array(nk), kR = new Float32Array(nk * KIER), kSeg = new Uint8Array(nk);
+  kaw.forEach((k, i) => { kCx[i] = k.cx; kCz[i] = k.cz; kRm[i] = k.rmax; kR.set(k.r, i * KIER); kSeg[i] = k.seg < 0 ? SEGMENTY.length - 1 : k.seg; });
+  // części ciała jako kapsuły: oś przez środki plastrów (od najwyższego do najniższego), promień z pola przekroju
+  // poprawiony o pochylenie osi (ukośny przekrój ręki jest dłuższy niż prostopadły)
+  const segmenty = {};
+  SEGMENTY.forEach((s, si) => {
+    const L = kaw.filter((k) => k.seg === si && (si < 3 || true));
+    if (!L.length) return;
+    for (const strona of s.includes('.') ? [s.endsWith('.L') ? 1 : -1] : [0]) {
+      const K = strona ? L.filter((k) => Math.sign(k.cx || 1) === strona) : L;
+      if (!K.length) continue;
+      K.sort((a, b) => b.y - a.y);
+      const g = K[0], d = K[K.length - 1];
+      const ax = [g.cx, g.y, g.cz], bx = [d.cx, d.y, d.cz], dl = Math.hypot(bx[0] - ax[0], bx[1] - ax[1], bx[2] - ax[2]);
+      const cos = dl > 1e-6 ? Math.abs(bx[1] - ax[1]) / dl : 1;
+      const prom = (k) => Math.sqrt(k.pole * Math.max(cos, 0.2) / Math.PI);
+      const pr = (lista) => lista.reduce((s2, k) => s2 + prom(k), 0) / lista.length;
+      const ile = Math.max(1, Math.round(K.length / 4));
+      segmenty[s] = {os: [ax.map((v) => v * 100), bx.map((v) => v * 100)], promien: [pr(K.slice(0, ile)) * 100, pr(K.slice(-ile)) * 100], plastrow: K.length};
+    }
+  });
+  return {y0, m, dy: DY_BRYL, kier: KIER, sStart, kCx, kCz, kRm, kR, kSeg, segmenty, bajty: kCx.byteLength * 3 + kR.byteLength + kSeg.byteLength + sStart.byteLength};
+}
+// bryły ciała (do rękawów, nogawek i testów): {segmenty: {nazwa: {os: [[x, y, z], [x, y, z]] cm, promien: [góra, dół] cm}}, m, …}
+function bryly(C) { return C.B; }
+
+// próbka brył: odległość [m] (ujemna w środku) i gradient jednostkowy w zmiennych modułu, bez alokacji
+let sD = 1, sX = 0, sY = 0, sZ = 0, pGx = 0, pGz = 0, pK = -1, pK0 = -1, pK1 = -1, pJ = 0;
+// atan2(y, x) wielomianem (błąd ok. 1e-5 rad, a kierunki brył są co 0,1 rad); Math.atan2 jest w kroku najdroższe
+function atan2Szybki(y, x) {
+  const ax = Math.abs(x), ay = Math.abs(y), mx = ax > ay ? ax : ay, a = (ax < ay ? ax : ay) / (mx || 1), s = a * a;
+  let r = ((-0.0464964749 * s + 0.15931422) * s - 0.327622764) * s * a + a;
+  if (ay > ax) r = 1.5707963267948966 - r;
+  if (x < 0) r = Math.PI - r;
+  return y < 0 ? -r : r;
+}
+function plaster(B, j, x, z, seg) {
+  let best = ODL_DALEKO, bx = 0, bz = 0, bk = -1;
+  const R = B.kR, K = KIER, kp = K / (2 * Math.PI);
+  for (let k = B.sStart[j], e = B.sStart[j + 1]; k < e; k++) {
+    if (seg >= 0 && B.kSeg[k] !== seg) continue;
+    const dx = x - B.kCx[k], dz = z - B.kCz[k], rho2 = dx * dx + dz * dz, lim = B.kRm[k] + best;
+    if (rho2 >= lim * lim) continue;
+    const rho = Math.sqrt(rho2), o = k * K;
+    if (rho < 1e-6) { const d = -R[o]; if (d < best) { best = d; bx = 0; bz = 1; bk = k; } continue; }
+    let th = atan2Szybki(dx, dz); if (th < 0) th += 2 * Math.PI;
+    const f = th * kp; let i = f | 0; const u = f - i; if (i >= K) i -= K;
+    const i1 = i + 1 === K ? 0 : i + 1, ra = R[o + i], rb = R[o + i1];
+    const r = ra + (rb - ra) * u, q = (rb - ra) * kp / rho;   // q = (dr/dθ) / ρ
+    const ex = dx / rho, ez = dz / rho, G = Math.sqrt(1 + q * q);
+    const d = (rho - r) / G;
+    if (d < best) { best = d; bx = (ex - q * ez) / G; bz = (ez + q * ex) / G; bk = k; }
+  }
+  pGx = bx; pGz = bz; pK = bk; return best;
+}
+// odległość od jednego kawałka k (k < 0: daleko); gradient w pGx, pGz
+function kawalek(B, k, x, z) {
+  if (k < 0) { pGx = 0; pGz = 0; return ODL_DALEKO; }
+  const R = B.kR, K = KIER, kp = K / (2 * Math.PI), dx = x - B.kCx[k], dz = z - B.kCz[k], rho = Math.sqrt(dx * dx + dz * dz), o = k * K;
+  if (rho < 1e-6) { pGx = 0; pGz = 1; return -R[o]; }
+  let th = atan2Szybki(dx, dz); if (th < 0) th += 2 * Math.PI;
+  const f = th * kp; let i = f | 0; const u = f - i; if (i >= K) i -= K;
+  const i1 = i + 1 === K ? 0 : i + 1, ra = R[o + i], rb = R[o + i1];
+  const r = ra + (rb - ra) * u, q = (rb - ra) * kp / rho, ex = dx / rho, ez = dz / rho, G = Math.sqrt(1 + q * q);
+  pGx = (ex - q * ez) / G; pGz = (ez + q * ex) / G;
+  return Math.min(ODL_DALEKO, (rho - r) / G);
+}
+function probkaBryl(C, x, y, z, seg) {
+  const B = C._B || C.B;
+  let f = (y - B.y0) / B.dy, j = Math.floor(f); if (j < 0) { j = 0; f = 0; } else if (j > B.m - 2) { j = B.m - 2; f = B.m - 1; }
+  const t = f - j;
+  const d0 = plaster(B, j, x, z, seg), g0x = pGx, g0z = pGz; pK0 = pK; pJ = j;
+  const d1 = plaster(B, j + 1, x, z, seg); pK1 = pK;
+  zloz(B, t, d0, g0x, g0z, d1);
+}
+// to samo z kawałkami zapamiętanymi przy ostatniej pełnej próbce (w iteracjach kroku punkt przesuwa się o ułamki mm);
+// gdy punkt wyszedł z pary plastrów, pełna próbka
+function probkaPamiec(C, x, y, z, j, k0, k1) {
+  const B = C._B, f = (y - B.y0) / B.dy;
+  if (Math.floor(f) !== j) { probkaBryl(C, x, y, z, -1); return false; }
+  const t = f - j, d0 = kawalek(B, k0, x, z), g0x = pGx, g0z = pGz, d1 = kawalek(B, k1, x, z);
+  zloz(B, t, d0, g0x, g0z, d1); return true;
+}
+function zloz(B, t, d0, g0x, g0z, d1) {
+  const gx = g0x + (pGx - g0x) * t, gz = g0z + (pGz - g0z) * t, gy = (d1 - d0) / B.dy;
+  const G = Math.sqrt(gx * gx + gy * gy + gz * gz);
+  if (G < 1e-9) { sD = d0 + (d1 - d0) * t; sX = 0; sY = 1; sZ = 0; return; }
+  sD = (d0 + (d1 - d0) * t) / Math.max(1, G); sX = gx / G; sY = gy / G; sZ = gz / G;
+}
+function probka(C, x, y, z) { probkaBryl(C, x, y, z, -1); return true; }
+// odległość od jednej części ciała (np. 'ramie.L' dla rękawa) albo od całego ciała: {d [m], n: [x, y, z]}
+function odlegloscBryly(C, x, y, z, nazwa) {
+  const s = nazwa ? SEGMENTY.indexOf(nazwa) : -1;
+  if (nazwa && s < 0) throw new Error('Nieznana część ciała: ' + nazwa);
+  probkaBryl(C, x, y, z, s); return {d: sD, n: [sX, sY, sZ]};
 }
 // dokładna odległość ze znakiem do siatki ciała [m] (do pomiarów, nie do kroku): najbliższy trójkąt w kubełkach 4 cm wokół punktu
 const qDok = new Float64Array(6);
 function odlegloscDokladna(C, x, y, z) {
-  const a = Math.floor((x - C.ox) / C.kb), b = Math.floor((y - C.oy) / C.kb), c = Math.floor((z - C.oz) / C.kb);
+  const K = C.kubly, a = Math.floor((x - K.ox) / K.kb), b = Math.floor((y - K.oy) / K.kb), c = Math.floor((z - K.oz) / K.kb);
   let best = Infinity, sign = 1; const V = C.V, I = C.I, N = C.N, widziane = new Set();
   for (let i = a - 1; i <= a + 1; i++) for (let j = b - 1; j <= b + 1; j++) for (let k = c - 1; k <= c + 1; k++) {
     if (i < 0 || j < 0 || k < 0) continue;
-    const l = C.kubly.get(i + C.kx * (j + C.ky * k)); if (!l) continue;
+    const l = K.mapa.get(i + K.kx * (j + K.ky * k)); if (!l) continue;
     for (const t of l) {
       if (widziane.has(t)) continue; widziane.add(t);
       const ia = 3 * I[3 * t], ib = 3 * I[3 * t + 1], ic = 3 * I[3 * t + 2];
@@ -517,7 +639,7 @@ function instancjeWykroju(w) {
         punkt = lustro ? odbij(u.punkt, os) : [+u.punkt[0], +u.punkt[1]];
         kat = lustro ? 2 * (Number.isFinite(+c.kat_lustra) ? +c.kat_lustra : +u.kat) - +u.kat : +u.kat;
       }
-      const I = {id: String(c.id) + (lustro ? LUSTRO : ''), czesc: c, lustro, k, gx, gy, strona, wysokosc: u.wysokosc != null ? u.wysokosc : 'talia',
+      const I = {id: String(c.id) + (lustro ? LUSTRO : ''), czesc: c, czescNr: w.czesci.indexOf(c), lustro, k, gx, gy, strona, wysokosc: u.wysokosc != null ? u.wysokosc : 'talia',
         ponizej: Number.isFinite(+u.ponizej) ? +u.ponizej : 0, punkt, kat, nr: inst.length};
       inst.push(I); poId.set(I.id, I);
     }
@@ -834,6 +956,27 @@ function uszyj(w, C, par, opcje) {
     const a = szewA[k], b = szewB[k], u = wGlab(a), w = wGlab(b);
     if (u >= 0 && w >= 0 && !liniaPrzyp[a]) { zgin.push(u, a, w); zginSzew.push((dl2(u, a) + dl2(b, w)) / 2); }
   }
+  // zginanie przy brzegu części: między brzegiem a pierwszą kolumną siatki kwadratowej punkty brzegu nie leżą w rzędach
+  // siatki, więc nie ma tam trójek prawie prostych i rzadka siatka łamie się w tym pasie jak zawias (np. pionowa kreska
+  // obok złożenia na przodzie spódnicy ołówkowej). Trójki 145–170° przy brzegu dostają więz wektorowy z przesunięciem
+  // spoczynkowym środka (w płaszczyźnie tkaniny: wzdłuż a→c i w poprzek), liczonym w każdym kroku z normalnej w punkcie m.
+  const zginBrzeg = [];
+  {
+    const juz = new Set(); for (let c = 0; c < zgin.length; c += 3) juz.add(Math.min(zgin[c], zgin[c + 2]) * 4194304 + zgin[c + 1] * 2 + (zgin[c] < zgin[c + 2] ? 0 : 1));
+    const klucz = (a, m, c) => Math.min(a, c) * 4194304 + m * 2;
+    for (let m = 0; m < n; m++) {
+      if (!blisko[m]) continue;
+      const L = sas[m];
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+        const a = L[i], c = L[j];
+        const ax = uv[2 * a] - uv[2 * m], ay = uv[2 * a + 1] - uv[2 * m + 1], cx = uv[2 * c] - uv[2 * m], cy = uv[2 * c + 1] - uv[2 * m + 1];
+        const cos = (ax * cx + ay * cy) / (Math.hypot(ax, ay) * Math.hypot(cx, cy) || 1);
+        if (cos < -0.985 || cos > -0.82) continue;
+        const k = klucz(a, m, c); if (juz.has(k) || juz.has(k + 1)) continue; juz.add(k);
+        zginBrzeg.push(a, m, c);
+      }
+    }
+  }
   // tablice więzów
   const idt2 = 1 / (DT * DT);
   const nS = rozc.length / 2, rA = Int32Array.from(rozc.filter((_, i) => i % 2 === 0)), rB = Int32Array.from(rozc.filter((_, i) => i % 2 === 1));
@@ -853,6 +996,17 @@ function uszyj(w, C, par, opcje) {
     bH[c] = c < nZginWl ? Math.hypot(uv[2 * m] - mx, uv[2 * m + 1] - my) * 0.01 : 0;
     const lw = c < nZginWl ? (dl2(a, m) + dl2(m, cc)) / 2 : zginSzew[c - nZginWl];
     bAt[c] = (lw * lw * lw) / (4 * Bz * lw) * idt2;
+  }
+  const nBB = zginBrzeg.length / 3, bbA = new Int32Array(nBB), bbM = new Int32Array(nBB), bbC = new Int32Array(nBB);
+  const bbAl = new Float32Array(nBB), bbBe = new Float32Array(nBB), bbAt = new Float32Array(nBB), bbLam = new Float32Array(3 * nBB);
+  for (let c = 0; c < nBB; c++) {
+    const a = zginBrzeg[3 * c], m = zginBrzeg[3 * c + 1], cc = zginBrzeg[3 * c + 2];
+    bbA[c] = a; bbM[c] = m; bbC[c] = cc;
+    let tx = uv[2 * cc] - uv[2 * a], ty = uv[2 * cc + 1] - uv[2 * a + 1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+    const rx = (uv[2 * m] - (uv[2 * a] + uv[2 * cc]) / 2) * 0.01, ry = (uv[2 * m + 1] - (uv[2 * a + 1] + uv[2 * cc + 1]) / 2) * 0.01;
+    bbAl[c] = rx * tx + ry * ty; bbBe[c] = -rx * ty + ry * tx;   // wzdłuż a→c i w lewo od niego (obrót o 90°)
+    const lw = (dl2(a, m) + dl2(m, cc)) / 2;
+    bbAt[c] = lw * lw / (4 * Bz) * idt2;
   }
   // masy; przypięte bez masy (ruch wymuszony)
   for (let v = 0; v < n; v++) inv[v] = liniaPrzyp[v] ? 0 : 1 / Math.max(par.masa * mPole[v], 1e-7);
@@ -921,7 +1075,7 @@ function uszyj(w, C, par, opcje) {
   for (let k = 0; k < nSz; k++) { szewny[szewA[k]] = 1; szewny[szewB[k]] = 1; }
   for (let r = 0; r < 2; r++) { const nowe = []; for (let v = 0; v < n; v++) if (szewny[v]) for (const u of sas[v]) if (!szewny[u]) nowe.push(u); for (const u of nowe) szewny[u] = 1; }
   return utworzSymulacje({C, par, n, p, q, inv, uv, tri, czesc, brzeg, mPole, inst, h, nS, rA, rB, rRest, rLam, rAt, nH, hA, hB, hRest, hLam, hAt,
-    nB, bA, bM, bC, bH, bAt, bLam, nSz, szewA, szewB, szewR0, nP, pIdx, pStart, pCel, lKot, lMax, szewny, siatki, baza, ramy, kraw: {kA, kB},
+    nB, bA, bM, bC, bH, bAt, bLam, nBB, bbA, bbM, bbC, bbAl, bbBe, bbAt, bbLam, nSz, szewA, szewB, szewR0, nP, pIdx, pStart, pCel, lKot, lMax, szewny, siatki, baza, ramy, kraw: {kA, kB},
     nitkaX, nitkaY});
 }
 
@@ -958,7 +1112,10 @@ function utworzSymulacje(D) {
   // tłumienie: opór powietrza z karty + stałe 2,5/s (tarcie wewnętrzne tkaniny), żeby ułożenie kończyło się po kilku sekundach
   // (wynik w spoczynku od tłumienia nie zależy, zależy tylko czas dojścia)
   const th = par.grubosc, zasieg = Math.min(th + 0.015, 0.9 * C.pasmo), tlum = Math.exp(-(par.opor + 2.5) * DT), mu = Math.min(0.9, Math.max(0, par.tarcie));
+  const migawka = Float32Array.from(p);
   const blisko = new Int32Array(n), nacisk = new Float32Array(n), pchniecie = new Float32Array(n);
+  // pamięć próbek brył: para plastrów i najbliższy kawałek w każdym (z pełnej próbki na początku kroku)
+  C.B; const cJ = new Int32Array(n), cK0 = new Int32Array(n), cK1 = new Int32Array(n), wPoblizu = new Uint8Array(n);
   // do map: odwrotność macierzy krawędzi trójkąta na płasko (m) i trójkąty przy wierzchołku (CSR)
   const nT = tri.length / 3, dmInv = new Float32Array(4 * nT), trPole = new Float32Array(nT);
   const vtStart = new Int32Array(n + 1), vtLista = new Int32Array(tri.length);
@@ -977,9 +1134,11 @@ function utworzSymulacje(D) {
   let H = 1; while (H < 2 * n) H <<= 1;
   const hStart = new Int32Array(H + 1), hIle = new Int32Array(H), hKom = new Int32Array(n), hPos = new Int32Array(n);
   const hasz = (x, y, z) => (Math.imul(x, 92837111) ^ Math.imul(y, 689287499) ^ Math.imul(z, 283923481)) & (H - 1);
-  const {nS, rA, rB, rRest, rLam, rAt, nH, hA, hB, hRest, hLam, hAt, nB, bA, bM, bC, bH, bAt, bLam, nSz, szewA, szewB, szewR0, nP, pIdx, pStart, pCel, lKot, lMax, szewny, czesc} = D;
+  const {nS, rA, rB, rRest, rLam, rAt, nH, hA, hB, hRest, hLam, hAt, nB, bA, bM, bC, bH, bAt, bLam, nBB, bbA, bbM, bbC, bbAl, bbBe, bbAt, bbLam, nSz, szewA, szewB, szewR0, nP, pIdx, pStart, pCel, lKot, lMax, szewny, czesc} = D;
+  const bbN = new Float32Array(3 * nBB);   // normalne w środkach trójek przy brzegu
   const sim = {
     n, p, q, inv, tri, uv, czesc, dt: DT, iteracje: 12, czas: 0, krokow: 0, spokojnych: 0, ulozonaPo: -1, ostatniaV: 0, wKontakcie: 0,
+    oknaSpokoju: 0, ruchOkna: null, powod: null,
     wlasne: true, parWlasnych: 0, par, cialo: C, dane: D, nacisk, zwolniona: false,
     get ulozona() { return this.ulozonaPo > 0 || this.czas >= LIMIT_CZASU; },
     krok() {
@@ -997,10 +1156,25 @@ function utworzSymulacje(D) {
         q[v] = p[v]; q[v + 1] = p[v + 1]; q[v + 2] = p[v + 2];
         p[v] = pStart[s3] + (pCel[s3] - pStart[s3]) * w; p[v + 1] = pStart[s3 + 1] + (pCel[s3 + 1] - pStart[s3 + 1]) * w; p[v + 2] = pStart[s3 + 2] + (pCel[s3 + 2] - pStart[s3 + 2]) * w;
       }
-      rLam.fill(0); hLam.fill(0); bLam.fill(0); pchniecie.fill(0);
+      rLam.fill(0); hLam.fill(0); bLam.fill(0); bbLam.fill(0); pchniecie.fill(0);
+      // normalne w środkach trójek przy brzegu (raz na krok, z trójkątów wokół punktu)
+      for (let c = 0; c < nBB; c++) {
+        const m = bbM[c]; let nx = 0, ny = 0, nz = 0;
+        for (let j = vtStart[m]; j < vtStart[m + 1]; j++) {
+          const t = 3 * vtLista[j], a = 3 * tri[t], b = 3 * tri[t + 1], d = 3 * tri[t + 2];
+          const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[d] - p[a], vy = p[d + 1] - p[a + 1], vz = p[d + 2] - p[a + 2];
+          nx += uy * vz - uz * vy; ny += uz * vx - ux * vz; nz += ux * vy - uy * vx;
+        }
+        const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; bbN[3 * c] = nx / l; bbN[3 * c + 1] = ny / l; bbN[3 * c + 2] = nz / l;
+      }
       const szyje = t < T_SZYCIA, fSzew = szyje ? 1 - t / T_SZYCIA : 0, lra = !szyje;
       let nb = 0;
-      for (let i = 0; i < n; i++) { if (inv[i] === 0) continue; probka(C, p[3 * i], p[3 * i + 1], p[3 * i + 2]); if (sD < zasieg) blisko[nb++] = i; }
+      wPoblizu.fill(0);
+      for (let i = 0; i < n; i++) {
+        if (inv[i] === 0) continue;
+        probka(C, p[3 * i], p[3 * i + 1], p[3 * i + 2]);
+        if (sD < zasieg) { blisko[nb++] = i; wPoblizu[i] = 1; cJ[i] = pJ; cK0[i] = pK0; cK1[i] = pK1; }
+      }
       for (let it = 0; it < this.iteracje; it++) {
         for (let c = 0; c < nS; c++) {        // rozciąganie: PBD (nierozciągliwa) albo XPBD
           const a = rA[c], b = rB[c], wa = inv[a], wb = inv[b], ww = wa + wb;
@@ -1034,6 +1208,21 @@ function utworzSymulacje(D) {
           p[ka] -= ha * dx; p[ka + 1] -= ha * dy; p[ka + 2] -= ha * dz;
           p[kc] -= hc * dx; p[kc + 1] -= hc * dy; p[kc + 2] -= hc * dz;
         }
+        for (let c = 0; c < nBB; c++) {       // zginanie przy brzegu: m − (a + c)/2 − r, r z przesunięcia na wykroju
+          const a = bbA[c], m = bbM[c], cc = bbC[c], wa = inv[a], wm = inv[m], wc = inv[cc], ww = wm + 0.25 * (wa + wc);
+          if (ww === 0) continue;
+          const ka = 3 * a, km = 3 * m, kc = 3 * cc, l3 = 3 * c, at = bbAt[c], den = 1 / (ww + at);
+          let tx = p[kc] - p[ka], ty = p[kc + 1] - p[ka + 1], tz = p[kc + 2] - p[ka + 2]; const tl = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1; tx /= tl; ty /= tl; tz /= tl;
+          const nx = bbN[l3], ny = bbN[l3 + 1], nz = bbN[l3 + 2], bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx;   // n × t: w lewo od t
+          const al = bbAl[c], be = bbBe[c];
+          const ex = p[km] - 0.5 * (p[ka] + p[kc]) - al * tx - be * bx, ey = p[km + 1] - 0.5 * (p[ka + 1] + p[kc + 1]) - al * ty - be * by, ez = p[km + 2] - 0.5 * (p[ka + 2] + p[kc + 2]) - al * tz - be * bz;
+          const dx = (-ex - at * bbLam[l3]) * den, dy = (-ey - at * bbLam[l3 + 1]) * den, dz = (-ez - at * bbLam[l3 + 2]) * den;
+          bbLam[l3] += dx; bbLam[l3 + 1] += dy; bbLam[l3 + 2] += dz;
+          p[km] += wm * dx; p[km + 1] += wm * dy; p[km + 2] += wm * dz;
+          const ha = 0.5 * wa, hc = 0.5 * wc;
+          p[ka] -= ha * dx; p[ka + 1] -= ha * dy; p[ka + 2] -= ha * dz;
+          p[kc] -= hc * dx; p[kc + 1] -= hc * dy; p[kc + 2] -= hc * dz;
+        }
         for (let c = 0; c < nSz; c++) {       // szwy: odległość maleje do zera, potem stałe połączenie
           const a = szewA[c], b = szewB[c], wa = inv[a], wb = inv[b], ww = wa + wb;
           if (ww === 0) continue;
@@ -1060,7 +1249,7 @@ function utworzSymulacje(D) {
       const muT = t < T_SZYCIA + 0.5 ? 0 : mu;
       for (let k = 0; k < nb; k++) {
         const i = blisko[k], k3 = 3 * i;
-        probka(C, p[k3], p[k3 + 1], p[k3 + 2]);
+        if (!probkaPamiec(C, p[k3], p[k3 + 1], p[k3 + 2], cJ[i], cK0[i], cK1[i])) { cJ[i] = pJ; cK0[i] = pK0; cK1[i] = pK1; }
         if (sD > th + 0.0005) continue;
         kontakt++;
         const g = Math.sqrt(sX * sX + sY * sY + sZ * sZ) || 1, nx = sX / g, ny = sY / g, nz = sZ / g;
@@ -1078,7 +1267,23 @@ function utworzSymulacje(D) {
       const v = Math.sqrt(v2 / Math.max(1, ile)) / DT;
       this.ostatniaV = v; this.krokow++; this.czas = this.krokow * DT;
       this.spokojnych = (v < 0.01 || (v < 0.03 && this.czas > 8)) && this.czas > T_SZYCIA + 0.3 ? this.spokojnych + 1 : 0;
-      if (this.ulozonaPo < 0 && this.spokojnych >= Math.round(0.5 / DT)) this.ulozonaPo = this.krokow;
+      if (this.ulozonaPo < 0 && this.spokojnych >= Math.round(0.5 / DT) && this.ruchOkna != null && this.ruchOkna < 2 * RUCH_SR) { this.ulozonaPo = this.krokow; this.powod = 'predkosc'; }
+      // ruch widoczny: co OKNO_RUCHU s przesunięcie od poprzedniej migawki (bez drgań w miejscu, które średnia prędkość liczy);
+      // dwa okna z rzędu ze średnim przesunięciem poniżej RUCH_SR i 99 % punktów poniżej RUCH_MAX: kształt już się nie zmienia
+      if (this.krokow % KROKI_OKNA === 0) {
+        if (this.czas > T_SZYCIA + 0.3) {
+          let suma = 0, duzo = 0, ileR = 0;
+          for (let i = 0; i < n; i++) {
+            if (inv[i] === 0) continue;
+            const k3 = 3 * i, a = p[k3] - migawka[k3], b = p[k3 + 1] - migawka[k3 + 1], c = p[k3 + 2] - migawka[k3 + 2], d2 = a * a + b * b + c * c;
+            suma += Math.sqrt(d2); if (d2 > RUCH_MAX * RUCH_MAX) duzo++; ileR++;
+          }
+          const sr = suma / Math.max(1, ileR);
+          this.ruchOkna = sr; this.oknaSpokoju = sr < RUCH_SR && duzo <= 0.01 * ileR ? this.oknaSpokoju + 1 : 0;
+          if (this.ulozonaPo < 0 && this.oknaSpokoju >= 2) { this.ulozonaPo = this.krokow; this.powod = 'ruch'; }
+        }
+        migawka.set(p);
+      }
     },
     // normalne wierzchołków (suma normalnych trójkątów ważona polem)
     normalne(out) {
@@ -1104,7 +1309,7 @@ function utworzSymulacje(D) {
   function kolizje(p, nb) {
     for (let k = 0; k < nb; k++) {
       const i = blisko[k], k3 = 3 * i;
-      probka(C, p[k3], p[k3 + 1], p[k3 + 2]);
+      if (!probkaPamiec(C, p[k3], p[k3 + 1], p[k3 + 2], cJ[i], cK0[i], cK1[i])) { cJ[i] = pJ; cK0[i] = pK0; cK1[i] = pK1; }
       if (sD < th) {
         const g = Math.sqrt(sX * sX + sY * sY + sZ * sZ);
         if (g > 0) { const d = (th - sD) / g; p[k3] += sX * d; p[k3 + 1] += sY * d; p[k3 + 2] += sZ * d; pchniecie[i] += th - sD; }
@@ -1117,12 +1322,15 @@ function utworzSymulacje(D) {
   const thS = 0.6 * th;
   function kolizjeSrodkow(p, inv) {
     for (let t = 0; t < tri.length; t += 3) {
+      if (!(wPoblizu[tri[t]] | wPoblizu[tri[t + 1]] | wPoblizu[tri[t + 2]])) continue;   // trójkąt daleko od ciała
       const a = 3 * tri[t], b = 3 * tri[t + 1], c = 3 * tri[t + 2];
       probka(C, (p[a] + p[b] + p[c]) / 3, (p[a + 1] + p[b + 1] + p[c + 1]) / 3, (p[a + 2] + p[b + 2] + p[c + 2]) / 3);
       if (sD >= thS) continue;
       const g = Math.sqrt(sX * sX + sY * sY + sZ * sZ); if (g === 0) continue;
       const d = (thS - sD) / g, dx = sX * d, dy = sY * d, dz = sZ * d;
-      for (const k of [a, b, c]) if (inv[k / 3] > 0) { p[k] += dx; p[k + 1] += dy; p[k + 2] += dz; }
+      if (inv[tri[t]] > 0) { p[a] += dx; p[a + 1] += dy; p[a + 2] += dz; }
+      if (inv[tri[t + 1]] > 0) { p[b] += dx; p[b + 1] += dy; p[b + 2] += dz; }
+      if (inv[tri[t + 2]] > 0) { p[c] += dx; p[c + 1] += dy; p[c + 2] += dz; }
     }
   }
   function wlasne(p, q, inv) {
@@ -1281,11 +1489,12 @@ function pomiary(sim) {
     czas: sim.czas, ulozonaPo: sim.ulozonaPo > 0 ? sim.ulozonaPo * DT : null};
 }
 
-/* ---------- 10. Jakość: krótki pomiar przy starcie ---------- */
-const POZIOMY = {szybka: 1500, zwykla: 3000, dokladna: 6000};
-// ms na cząstkę i krok z próbnej symulacji: 20 kroków rozgrzewki (kod musi się skompilować), potem trzy serie po 8 kroków;
-// liczy się najszybsza seria (inne karty i system tylko spowalniają). Budżet [ms] na krok: 6 ms, czyli 2 kroki w klatce 60 Hz
-// zostawiają czas na rysowanie; wtedy tkanina układa się mniej więcej w czasie rzeczywistym.
+/* ---------- 10. Jakość: krótki pomiar przy starcie ----------
+   Punkty rzadkiej siatki symulacji; strona rysuje siatkę podzieloną (część 11), ok. 4 × więcej punktów. */
+const POZIOMY = {szybka: 1000, zwykla: 1500, dokladna: 2000};
+// ms na cząstkę i krok z próbnej symulacji: 8 kroków szycia, 12 kroków po szyciu (kod musi się skompilować), potem trzy
+// serie po 8 kroków; liczy się najszybsza seria (inne karty i system tylko spowalniają). Budżet [ms] na krok w Workerze:
+// 8 ms, czyli ok. 400 kroków do spoczynku w 3–4 s.
 function zmierzKoszt(w, C, par, opcje) {
   const o = opcje || {}, cz = o.czastki || 1200, kroki = o.kroki || 8, teraz = o.zegar || (() => (typeof performance !== 'undefined' ? performance.now() : Date.now()));
   const s = uszyj(w, C, par, {czastki: cz});
@@ -1298,20 +1507,302 @@ function zmierzKoszt(w, C, par, opcje) {
   return {msNaKrok: min, msNaCzastke: naCzastke, czastki: cz};
 }
 function dobierzPoziom(msNaCzastke, budzetMs) {
-  const maks = (budzetMs || 6) / Math.max(msNaCzastke, 1e-6);
+  const maks = (budzetMs || 8) / Math.max(msNaCzastke, 1e-6);
   const poziom = maks >= POZIOMY.dokladna ? 'dokladna' : maks >= POZIOMY.zwykla ? 'zwykla' : 'szybka';
   return {poziom, maksCzastek: Math.round(maks)};
+}
+
+/* ---------- 11. Rysunek z rzadkiej siatki: podział trójkąta na cztery z zaokrąglonymi krawędziami ----------
+   Symulacja liczy na rzadkiej siatce (POZIOMY), a strona rysuje siatkę podzieloną raz: środek każdej krawędzi to punkt
+   krzywej trzeciego stopnia wyznaczonej przez końce i normalne (trójkąty PN, Vlachos 2001), więc fałdy są gładkie, a nie
+   kanciaste. Normalne po obu stronach szwu są wspólne, żeby szew nie robił załamania. Mapy liczy symulacja na rzadkiej
+   siatce; środek krawędzi dostaje średnią z końców. */
+function podzial(tri, n) {
+  const mapa = new Map(), eA = [], eB = [], nt = tri.length / 3, out = new Uint32Array(12 * nt);
+  const srodek = (a, b) => {
+    const k = a < b ? a * 2097152 + b : b * 2097152 + a; let v = mapa.get(k);
+    if (v === undefined) { v = n + eA.length; mapa.set(k, v); eA.push(a); eB.push(b); }
+    return v;
+  };
+  for (let t = 0; t < nt; t++) {
+    const a = tri[3 * t], b = tri[3 * t + 1], c = tri[3 * t + 2], ab = srodek(a, b), bc = srodek(b, c), ca = srodek(c, a), o = 12 * t;
+    out[o] = a; out[o + 1] = ab; out[o + 2] = ca; out[o + 3] = ab; out[o + 4] = b; out[o + 5] = bc;
+    out[o + 6] = ca; out[o + 7] = bc; out[o + 8] = c; out[o + 9] = ab; out[o + 10] = bc; out[o + 11] = ca;
+  }
+  return {nSym: n, n: n + eA.length, eA: Int32Array.from(eA), eB: Int32Array.from(eB), tri: out, krawedzie: mapa};
+}
+// pary zszytych punktów siatki podzielonej: pary rzadkiej siatki i środki krawędzi, których oba końce są zszyte z końcami
+// krawędzi po drugiej stronie szwu (bez tego normalne rysunku łamią się na szwie i na złożeniu widać pionową kreskę)
+function paryPodzialu(P, szewA, szewB) {
+  const part = new Map(), dodaj = (a, b) => { let l = part.get(a); if (!l) part.set(a, l = []); l.push(b); };
+  for (let k = 0; k < szewA.length; k++) { dodaj(szewA[k], szewB[k]); dodaj(szewB[k], szewA[k]); }
+  const A = Array.from(szewA), B = Array.from(szewB), klucz = (a, b) => (a < b ? a * 2097152 + b : b * 2097152 + a);
+  for (let e = 0; e < P.eA.length; e++) {
+    const la = part.get(P.eA[e]), lb = part.get(P.eB[e]); if (!la || !lb) continue;
+    for (const a of la) for (const b of lb) {
+      const v = P.krawedzie.get(klucz(a, b));
+      if (v !== undefined && v > P.nSym + e) { A.push(P.nSym + e); B.push(v); }
+    }
+  }
+  return {A: Int32Array.from(A), B: Int32Array.from(B)};
+}
+// normalne rzadkiej siatki (ważone polem), wspólne dla par zszytych punktów
+function normalneSiatki(p, tri, n, out, szewA, szewB) {
+  out.fill(0);
+  for (let t = 0; t < tri.length; t += 3) {
+    const a = 3 * tri[t], b = 3 * tri[t + 1], c = 3 * tri[t + 2];
+    const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    out[a] += nx; out[a + 1] += ny; out[a + 2] += nz; out[b] += nx; out[b + 1] += ny; out[b + 2] += nz; out[c] += nx; out[c + 1] += ny; out[c + 2] += nz;
+  }
+  if (szewA) for (let k = 0; k < szewA.length; k++) {
+    const a = 3 * szewA[k], b = 3 * szewB[k];
+    // zwrot: części mogą być ułożone różnie, więc dodaję zgodnie z kierunkiem normalnej pierwszej
+    const z = out[a] * out[b] + out[a + 1] * out[b + 1] + out[a + 2] * out[b + 2] < 0 ? -1 : 1;
+    const x = out[a] + z * out[b], y = out[a + 1] + z * out[b + 1], w = out[a + 2] + z * out[b + 2];
+    out[a] = x; out[a + 1] = y; out[a + 2] = w; out[b] = z * x; out[b + 1] = z * y; out[b + 2] = z * w;
+  }
+  for (let i = 0; i < 3 * n; i += 3) { const l = Math.sqrt(out[i] * out[i] + out[i + 1] * out[i + 1] + out[i + 2] * out[i + 2]) || 1; out[i] /= l; out[i + 1] /= l; out[i + 2] /= l; }
+  return out;
+}
+// pozycje siatki podzielonej: punkty rzadkiej siatki bez zmian, środki krawędzi na krzywej PN
+function pozycjePodzialu(P, ps, ns, out) {
+  const n3 = 3 * P.nSym; for (let i = 0; i < n3; i++) out[i] = ps[i];
+  for (let e = 0; e < P.eA.length; e++) {
+    const a = 3 * P.eA[e], b = 3 * P.eB[e], o = n3 + 3 * e;
+    const dx = ps[b] - ps[a], dy = ps[b + 1] - ps[a + 1], dz = ps[b + 2] - ps[a + 2];
+    const w12 = dx * ns[a] + dy * ns[a + 1] + dz * ns[a + 2], w21 = -(dx * ns[b] + dy * ns[b + 1] + dz * ns[b + 2]);
+    out[o] = (ps[a] + ps[b]) / 2 - (w12 * ns[a] + w21 * ns[b]) / 8;
+    out[o + 1] = (ps[a + 1] + ps[b + 1]) / 2 - (w12 * ns[a + 1] + w21 * ns[b + 1]) / 8;
+    out[o + 2] = (ps[a + 2] + ps[b + 2]) / 2 - (w12 * ns[a + 2] + w21 * ns[b + 2]) / 8;
+  }
+  return out;
+}
+// wartości na wierzchołkach (k składowych) przeniesione na siatkę podzieloną: środek krawędzi to średnia końców
+function przeniesPodzial(P, src, k, out) {
+  const nk = k * P.nSym; for (let i = 0; i < nk; i++) out[i] = src[i];
+  for (let e = 0; e < P.eA.length; e++) {
+    const a = k * P.eA[e], b = k * P.eB[e], o = nk + k * e;
+    for (let j = 0; j < k; j++) out[o + j] = (src[a + j] + src[b + j]) / 2;
+  }
+  return out;
+}
+
+/* ---------- 12. Szwalnia: liczenie w Web Workerze (tkanina-worker.js), strona dostaje gotowy kształt ----------
+   Spódnica szyje się raz, do spoczynku, w Workerze i zamarza: obracanie, widok i mapa nic już nie liczą. Strona dostaje
+   po drodze kształt co ok. 0,12 s (podgląd opadania i postęp w procentach), a na końcu kształt, wszystkie trzy mapy i
+   pomiary. Nowe szycie (inna forma, tkanina, wymiary, postać, dokładność) od razu przerywa poprzednie. Ostatnie wyniki
+   są w pamięci, więc powrót do tkaniny sprzed chwili nie liczy się drugi raz („Ułóż od nowa” liczy zawsze). */
+const ODSTEP_POSTEPU = 120;   // ms między podglądami
+const PAMIEC_WYNIKOW = 6;
+function skrot(tekst) { let h = 0x811c9dc5; for (let i = 0; i < tekst.length; i++) { h ^= tekst.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + tekst.length.toString(36); }
+function zrodloCiala(C) { return C.zrodlo; }
+// widok symulacji dla strony: to samo API co `uszyj` w miejscach, których używa strona (n, p, tri, uv, czesc, dane.ramy,
+// dane.inst, normalne, mapa, pomiary, ulozona, ulozonaPo, czas, zwolnij), na siatce podzielonej; `nSym` to punkty symulacji
+function widokSymulacji(start, wykroj, przerwij) {
+  const P = podzial(start.tri, start.n), nS = start.n;
+  const uv = przeniesPodzial(P, start.uv, 2, new Float32Array(2 * P.n));
+  const czesc = new Uint16Array(P.n); czesc.set(start.czesc); for (let e = 0; e < P.eA.length; e++) czesc[nS + e] = start.czesc[P.eA[e]];
+  const czesci = (wykroj && wykroj.czesci) || [];
+  const inst = start.inst.map((I) => Object.assign({}, I, {czesc: czesci[I.czescNr] || null}));
+  const nsym = new Float32Array(3 * nS), mapyS = {}, pary = paryPodzialu(P, start.szewA, start.szewB);
+  const W = {
+    n: P.n, nSym: nS, trojkatySym: start.tri.length / 3, p: new Float32Array(3 * P.n), tri: P.tri, uv, czesc, dane: {ramy: start.ramy, inst},
+    czas: 0, krokow: 0, ulozonaPo: -1, ulozonaW: false, postep: 0, powod: null, msNaKrok: null, msLiczenia: null, msUszycia: start.msUszycia,
+    czastkiZadane: start.czastki, zPamieci: false, _pomiary: null, zwolniona: false,
+    get ulozona() { return this.ulozonaW; },
+    ustaw(ps, mapy) {
+      normalneSiatki(ps, start.tri, nS, nsym, start.szewA, start.szewB);
+      pozycjePodzialu(P, ps, nsym, this.p);
+      if (mapy) for (const k of Object.keys(mapy)) mapyS[k] = mapy[k];
+    },
+    normalne(out) { return normalneSiatki(this.p, this.tri, this.n, out, pary.A, pary.B); },
+    mapa(rodzaj, out) {
+      const m = mapyS[rodzaj];
+      if (!m) { for (let i = 0; i < this.n; i++) { out[4 * i] = out[4 * i + 1] = out[4 * i + 2] = 220; out[4 * i + 3] = 255; } return out; }
+      return przeniesPodzial(P, m, 4, out);
+    },
+    pomiary() { return Object.assign({}, this._pomiary || {}, {czastkiRysunku: this.n}); },
+    rozciagniecie() { return this._pomiary ? null : null; },
+    bajty() { return this.p.byteLength + this.tri.byteLength + uv.byteLength + czesc.byteLength + nsym.byteLength; },
+    zwolnij() { if (!this.zwolniona) { this.zwolniona = true; if (!this.ulozonaW && przerwij) przerwij(); } },
+  };
+  W.ustaw(start.p, null);
+  return W;
+}
+class Szwalnia {
+  constructor(adres) {
+    this.adres = adres || 'tkanina-worker.js'; this.w = null; this.nr = 0; this.nrCiala = 0; this.ciala = new WeakMap();
+    this.zadania = new Map(); this.pamiec = []; this.koszt = null; this.poziomAuto = null;
+  }
+  worker() {
+    if (this.w) return this.w;
+    this.w = new Worker(this.adres);
+    this.w.onmessage = (e) => this.odbierz(e.data);
+    this.w.onerror = (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      const blad = new Error((e && e.message) || 'Worker tkaniny się zatrzymał.');
+      for (const z of this.zadania.values()) z.odrzuc(blad);
+      this.zadania.clear(); this.w = null; this.ciala = new WeakMap();
+    };
+    return this.w;
+  }
+  // ciało do Workera raz na obiekt `cialo(...)`
+  nrDla(C) {
+    let nr = this.ciala.get(C);
+    if (nr) return nr;
+    nr = ++this.nrCiala; this.ciala.set(C, nr);
+    this.worker().postMessage({typ: 'cialo', nr, aw: zrodloCiala(C)});
+    return nr;
+  }
+  // → Promise<widok>; o: {czastki | poziom ('szybka', 'zwykla', 'dokladna' albo null = dobrany pomiarem), swiezo, postep(widok), gotowe(widok)}
+  uszyj(wykroj, C, par, o) {
+    o = o || {};
+    this.anuluj();
+    const nr = ++this.nr, nrC = this.nrDla(C);
+    const klucz = skrot(JSON.stringify([nrC, wykroj, par, o.czastki || o.poziom || (this.poziomAuto && this.poziomAuto.poziom) || 'auto']));
+    const zPamieci = !o.swiezo && this.pamiec.find((x) => x.klucz === klucz);
+    if (zPamieci) {
+      const W = widokSymulacji(zPamieci.start, wykroj, null);
+      this.koniec(W, zPamieci.koniec); W.zPamieci = true;
+      setTimeout(() => { if (!W.zwolniona && o.gotowe) o.gotowe(W); }, 0);
+      return Promise.resolve(W);
+    }
+    return new Promise((ok, odrzuc) => {
+      const z = {nr, klucz, wykroj, o, ok, odrzuc, W: null, start: null};
+      this.zadania.set(nr, z);
+      this.worker().postMessage({typ: 'uszyj', nr, cialo: nrC, wykroj, par, czastki: o.czastki || (o.poziom ? POZIOMY[o.poziom] : 0), zmierz: !o.czastki && !o.poziom});
+    });
+  }
+  anuluj() {
+    for (const z of this.zadania.values()) {
+      const e = new Error('Szycie przerwane nowym.'); e.kod = 'anulowano'; z.odrzuc(e);
+      if (this.w) this.w.postMessage({typ: 'anuluj', nr: z.nr});
+    }
+    this.zadania.clear();
+  }
+  koniec(W, m) {
+    W.ustaw(m.p, m.mapy);
+    Object.assign(W, {czas: m.czas, krokow: m.krokow, ulozonaPo: m.ulozonaPo, powod: m.powod, msNaKrok: m.msNaKrok, msLiczenia: m.msLiczenia, postep: 1, _pomiary: m.pomiary});
+    W.ulozonaW = true;
+  }
+  odbierz(m) {
+    if (m.typ === 'koszt') { this.koszt = m.koszt; this.poziomAuto = m.poziom; return; }
+    const z = this.zadania.get(m.nr); if (!z) return;
+    if (m.typ === 'blad') { this.zadania.delete(m.nr); const e = new Error(m.tekst); e.kod = m.kod || 'symulacja'; z.odrzuc(e); return; }
+    if (m.typ === 'start') {
+      z.start = m;
+      z.W = widokSymulacji(m, z.wykroj, () => { if (this.zadania.get(z.nr) === z) { this.zadania.delete(z.nr); if (this.w) this.w.postMessage({typ: 'anuluj', nr: z.nr}); } });
+      z.ok(z.W); return;
+    }
+    if (m.typ === 'postep') {
+      if (z.W.zwolniona) return;
+      z.W.ustaw(m.p, m.mapy); Object.assign(z.W, {czas: m.czas, krokow: m.krokow, postep: m.postep});
+      if (z.o.postep) z.o.postep(z.W); return;
+    }
+    if (m.typ === 'gotowe') {
+      this.zadania.delete(m.nr);
+      this.koniec(z.W, m);
+      this.pamiec = this.pamiec.filter((x) => x.klucz !== z.klucz); this.pamiec.unshift({klucz: z.klucz, start: z.start, koniec: m});
+      if (this.pamiec.length > PAMIEC_WYNIKOW) this.pamiec.length = PAMIEC_WYNIKOW;
+      if (!z.W.zwolniona && z.o.gotowe) z.o.gotowe(z.W);
+    }
+  }
+  zamknij() { this.anuluj(); if (this.w) { this.w.terminate(); this.w = null; } this.ciala = new WeakMap(); this.pamiec = []; }
+}
+
+/* ---------- 13. Strona Workera: szycie do spoczynku kawałkami, z przerwą na wiadomości ---------- */
+// stan symulacji do wysłania (kopie, które Worker oddaje bez kopiowania: transfer)
+function wiadomoscStartu(sim, nr, msUszycia, czastki) {
+  const D = sim.dane;
+  return {typ: 'start', nr, n: sim.n, tri: Uint32Array.from(sim.tri), uv: Float32Array.from(sim.uv), czesc: Uint16Array.from(sim.czesc), p: Float32Array.from(sim.p),
+    szewA: Int32Array.from(D.szewA), szewB: Int32Array.from(D.szewB), msUszycia, czastki,
+    ramy: D.ramy.map((r) => ({ux: r.ux, uy: r.uy, rx: r.rx, ry: r.ry})),
+    inst: D.inst.map((I) => ({id: I.id, lustro: I.lustro, czescNr: I.czescNr}))};
+}
+function mapyWszystkie(sim) {
+  const m = {};
+  for (const k of ['rozciagniecie', 'dopasowanie', 'nacisk']) m[k] = mapa(sim, k, new Uint8Array(4 * sim.n));
+  return m;
+}
+function obslugaWorkera(g) {
+  const ciala = new Map();
+  let zad = null;
+  const kanal = typeof MessageChannel !== 'undefined' ? new MessageChannel() : null;
+  const dalej = () => { if (kanal) kanal.port2.postMessage(0); else setTimeout(petla, 0); };
+  if (kanal) kanal.port1.onmessage = () => petla();
+  const teraz = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const wyslij = (m, tr) => g.postMessage(m, tr || []);
+  function petla() {
+    const z = zad; if (!z) return;
+    const s = z.sim, t0 = teraz();
+    try {
+      do { s.krok(); } while (!s.ulozona && teraz() - t0 < 24);
+    } catch (e) { zad = null; wyslij({typ: 'blad', nr: z.nr, tekst: String(e && e.message || e)}); return; }
+    z.msKrokow += teraz() - t0; z.krokow0 = s.krokow;
+    if (s.ulozona) {
+      const p = Float32Array.from(s.p), mapy = mapyWszystkie(s), pm = pomiary(s);
+      wyslij({typ: 'gotowe', nr: z.nr, p, mapy, pomiary: pm, czas: s.czas, krokow: s.krokow, ulozonaPo: s.ulozonaPo, powod: s.powod || (s.ulozonaPo > 0 ? 'predkosc' : 'limit'),
+        msNaKrok: z.msKrokow / Math.max(1, s.krokow), msLiczenia: teraz() - z.t0}, [p.buffer].concat(Object.values(mapy).map((a) => a.buffer)));
+      s.zwolnij(); zad = null; return;
+    }
+    if (teraz() - z.ostatni >= ODSTEP_POSTEPU) {
+      z.ostatni = teraz();
+      // postęp: z ruchu widocznego w oknie (od pierwszego okna po szyciu do progu) i z czasu do limitu, rośnie tylko w górę
+      const v = s.ruchOkna; if (v != null && (z.v0 == null || v > z.v0)) z.v0 = v;
+      const zRuchu = v != null && z.v0 > RUCH_SR ? Math.log(z.v0 / Math.max(v, RUCH_SR)) / Math.log(z.v0 / RUCH_SR) : 0;
+      z.postep = Math.max(z.postep, Math.min(0.95, Math.max(0.9 * zRuchu, s.czas / LIMIT_CZASU, 0.25 * s.czas / (T_SZYCIA + 0.3))));
+      const p = Float32Array.from(s.p), mapy = mapyWszystkie(s);
+      wyslij({typ: 'postep', nr: z.nr, p, mapy, czas: s.czas, krokow: s.krokow, postep: z.postep}, [p.buffer].concat(Object.values(mapy).map((a) => a.buffer)));
+    }
+    dalej();
+  }
+  g.onmessage = (e) => {
+    const m = e.data || {};
+    try {
+      if (m.typ === 'cialo') {
+        const C = cialo(m.aw); C.B; ciala.set(m.nr, C);
+        for (const k of [...ciala.keys()]) if (k < m.nr - 1) ciala.delete(k);   // ostatnie dwa
+      } else if (m.typ === 'anuluj') {
+        if (zad && zad.nr === m.nr) { zad.sim.zwolnij(); zad = null; }
+      } else if (m.typ === 'uszyj') {
+        if (zad) { zad.sim.zwolnij(); zad = null; }
+        const C = ciala.get(m.cialo);
+        if (!C) throw new Error('Brak ciała do szycia.');
+        const t0 = teraz();
+        let czastki = m.czastki;
+        if (!czastki) {
+          if (!g.__koszt) {
+            const k = zmierzKoszt(m.wykroj, C, m.par, {czastki: 1000});
+            g.__koszt = {koszt: k, poziom: dobierzPoziom(k.msNaCzastke)};
+            wyslij({typ: 'koszt', koszt: k, poziom: g.__koszt.poziom});
+          }
+          czastki = POZIOMY[g.__koszt.poziom.poziom];
+        }
+        const sim = uszyj(m.wykroj, C, m.par, {czastki});
+        const msUszycia = teraz() - t0;
+        zad = {nr: m.nr, sim, t0, ostatni: teraz(), postep: 0, v0: null, msKrokow: 0};
+        const st = wiadomoscStartu(sim, m.nr, msUszycia, czastki);
+        wyslij(st, [st.tri.buffer, st.uv.buffer, st.czesc.buffer, st.p.buffer, st.szewA.buffer, st.szewB.buffer]);
+        dalej();
+      }
+    } catch (e) {
+      if (m.nr != null) wyslij({typ: 'blad', nr: m.nr, tekst: String(e && e.message || e), kod: e && e.kod});
+    }
+  };
 }
 
 glob.Tkanina = {
   // karta
   parametryZKarty, opisKarty, krotkaNazwa, SLOWA_DRAPE, SLOWA_ROZ,
   // ciało
-  cialo, probka: (C, x, y, z) => (probka(C, x, y, z), sD), odlegloscDokladna, przekroj, otoczka, obwodOtoczki, obwodNaWysokosci, obrys,
+  cialo, bryly, odlegloscBryly, SEGMENTY, probka: (C, x, y, z) => (probka(C, x, y, z), sD), odlegloscDokladna, przekroj, otoczka, obwodOtoczki, obwodNaWysokosci, obrys,
   // wykrój i symulacja
   instancjeWykroju, poleWykroju, krokSiatki, uszyj, delaunay,
   // mapy i jakość
   PALETA, LEGENDA, poziomDopasowania, POZIOMY, zmierzKoszt, dobierzPoziom,
-  DT, T_SZYCIA, T_PRZYPIECIA, LIMIT_CZASU, KOREKTA_ZGINANIA,
+  DT, T_SZYCIA, T_PRZYPIECIA, LIMIT_CZASU, KOREKTA_ZGINANIA, KROKI_OKNA, RUCH_SR, RUCH_MAX,
+  // rysunek z rzadkiej siatki i liczenie w Workerze
+  podzial, pozycjePodzialu, przeniesPodzial, normalneSiatki, Szwalnia, obslugaWorkera,
 };
 })(typeof self !== 'undefined' ? self : this);
