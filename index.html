@@ -367,7 +367,7 @@
 <script src="looki-most.js"></script>
 <script src="ostatnie.js"></script>
 <script src="arkusz.js"></script>
-
+<script src="ruch.js"></script>
 <script>
 (function () {
   'use strict';
@@ -461,15 +461,16 @@
     }
     szyjPaski();
   }
-  // ścieg pasków (M1): gotowe odcinki od lewej, looki co 60 ms. Czy szyć dziś (raz dziennie) decyduje ruch.js za Arkusz.szyj;
-  // bez ruch.js Arkusz.szyj ustawia od razu stan końcowy, a bez arkusz.js linie i tak stoją całe (CSS).
+  // ścieg pasków (M1): gotowe odcinki od lewej, looki co 60 ms, tylko przy pierwszym otwarciu dnia (Ruch.razDziennie:
+  // logika i klucz w ruch.js). Bez ruch.js albo w kolejnym wejściu linie stoją w stanie końcowym (CSS).
   var szyte = false;
   function szyjPaski() {
-    if (szyte || !window.Arkusz || !Arkusz.szyj) return;
+    if (szyte || !window.Arkusz || !Arkusz.szyj || !window.Ruch || !Ruch.razDziennie) return;
     szyte = true;
+    if (!document.querySelector('#looki .scieg') || !Ruch.razDziennie('start-looki')) return;
     document.querySelectorAll('#looki .pasek-looku').forEach(function (p, k) {
       var s = p.querySelectorAll('.scieg'), ms = s.length ? Math.max(90, Math.round(320 / s.length)) : 0;
-      s.forEach(function (o, j) { Arkusz.szyj(o, { od: 0, doK: 1, ms: ms, opoznienie: k * 60 + j * ms, nazwa: 'start-looki' }); });
+      s.forEach(function (o, j) { Arkusz.szyj(o, { od: 0, doK: 1, ms: ms, opoznienie: k * 60 + j * ms }); });
     });
   }
   function wczytajLooki() {
