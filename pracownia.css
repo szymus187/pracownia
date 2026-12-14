@@ -31,85 +31,151 @@
   src:url(fonty/jost-latin-ext-wght-normal.woff2) format("woff2");
   unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
-/* ---------- 2. Tokeny ---------- */
+/* ---------- 2. Tokeny („Arkusz nocą”, DESIGN.md „Tokeny”; nazwy zamrożone w kontrakcie redesignu) ---------- */
+/* Nowe nazwy są źródłem prawdy. Stare nazwy (--papier, --atrament, --nitka, --fuksja …) niżej w tym bloku
+   wskazują na nowe, więc strony sprzed redesignu przemalowują się same. Nowy kod pisze tylko nowe nazwy. */
 :root{
   color-scheme:light;
-  /* kolor — arkusz wykrojów */
-  --papier:#FFFFFF;        /* tło strony, z siatką kropek */
-  --biel:#FFFFFF;          /* pola */
-  --tiul:#FFE1EF;          /* zaznaczony wiersz, notka, hover */
-  --tasma-kolor:#FFFFFF;   /* miarka */
-  --nitka:#FF2E93;         /* linie tabel i podziały: różowy tusz */
-  --nitka-mocna:#141414;   /* ramki pól i przycisków */
-  --atrament:#141414;      /* tekst, przycisk główny */
-  --atrament-2:#5B5B5B;    /* tekst drugorzędny */
-  --fuksja:#D6006E;        /* mały różowy tekst, fokus, zaznaczenie (ok. 5:1 na bieli) */
-  --fuksja-mocna:#A80055;  /* wciśnięcie */
-  --na-fuksji:#FFFFFF;
-  --roz-linia:#FF2E93;     /* linie, rysunki, tekst od 24 px wzwyż */
-  --kreda-zolta:#FFE14A;   /* „dziś”, aktywna zakładka. Raz na ekran */
+  /* kolor: jasny odpowiednik nocy (te same role) */
+  --tlo:#F2F2F5;           /* tło strony, z siatką kropek */
+  --tlo-kropka:#D4D4DA;    /* kropki siatki */
+  --karta:#FFFFFF;         /* tafla, lista, inspektor, pole */
+  --karta-2:#F4F4F6;       /* wnętrze tafli: pole w arkuszu, wiersz wciśnięty */
+  --rama:#E3E3E8;          /* linie między wierszami, obrys tafli */
+  --rama-mocna:#C9C9D0;    /* obrys pól, przerywana ramka pustego stanu */
+  --pole-tlo:rgba(118,118,128,.12); /* szukanie, tło segmentu, kapsuła drugorzędna */
+  --segment-wybrany:#FFFFFF;
+  --szklo:rgba(255,255,255,.9);     /* pływający pasek kart */
+  --tekst:#141414;
+  --tekst-2:#5B5B66;       /* opis, podpis (6,1:1 na --tlo) */
+  --tekst-3:#8A8B95;       /* tylko strzałki wierszy i znaki pomocnicze, nigdy treść */
+  --akcent:#FF2E93;        /* róż nitki: linie, ikony, nagłówki od 24 px */
+  --akcent-tekst:#D6006E;  /* akcent w tekście poniżej 24 px */
+  --akcent-tlo:#FFE1EF;    /* zaznaczony wiersz, zeton, notka */
+  --przycisk:#D6006E;      /* fuksja: wypełnienie kapsuły głównej */
+  --przycisk-wcisniety:#A80055;
+  --na-przycisku:#FFFFFF;
+  --kreda-zolta:#FFE14A;   /* jeden akcent na ekran: wyzwanie */
   --na-kredzie:#141414;
-  --satyna-jasna:#FFE1EF;
-  --satyna:linear-gradient(var(--roz-linia),var(--roz-linia)); /* płaski róż; nazwa zostaje dla zgodności */
-  --kreda:#FFFFFF;
   --zielen:#2F6B4C; --zielen-tlo:#DDEFE4; /* tylko „zrobione”, „opanowane” */
   --blad:#C4001A;
-  --fokus:0 0 0 2px var(--papier),0 0 0 4px var(--fuksja);
-  /* tusz na białym płótnie i w eksportach (PNG, lineup, karty): ten sam w trybie ciemnym, bo płótna zostają białe.
-     Płótno czyta je przez Kolor.plotno() (kolor.js) w chwili rysowania. --plotno-noc-*: eksport na ciemnym tle */
+  --zaslona:rgba(20,20,30,.28);     /* tło pod arkuszem */
+  --cien-arkusz:0 20px 60px rgba(20,20,30,.22); /* jedyny cień: arkusz (modal) */
+  --fokus:0 0 0 2px var(--tlo),0 0 0 4px var(--akcent-tekst);
+
+  /* zgodność: stare nazwy wskazują na nowe */
+  --papier:var(--tlo); --biel:var(--karta); --tiul:var(--akcent-tlo); --satyna-jasna:var(--akcent-tlo);
+  --tasma-kolor:var(--karta); --nitka:var(--rama); --nitka-mocna:var(--rama-mocna);
+  --atrament:var(--tekst); --atrament-2:var(--tekst-2);
+  --roz-linia:var(--akcent); --fuksja:var(--akcent-tekst); --fuksja-mocna:#A80055; --na-fuksji:#FFFFFF;
+  --satyna:linear-gradient(var(--akcent),var(--akcent)); /* płaski kolor; nazwa zostaje dla zgodności, nie używaj */
+  --kreda:#FFFFFF;
+
+  /* tusz na białym płótnie i w eksportach: ten sam w obu trybach (płótna zostają białe). Kolor.plotno() w kolor.js */
   --plotno-linia:#FF2E93; --plotno-fuksja:#D6006E; --plotno-tiul:#FFE1EF; --plotno-jasny:#FFB0D3;
   --plotno-noc-linia:#FF5CA8; --plotno-noc-tiul:#3A1B2B;
 
-  /* typografia: jedna rodzina, trzy szerokości */
-  --szeryf:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif; /* nazwa historyczna: to już nie szeryf */
-  --waski:"Sofia Sans Condensed","Arial Narrow",sans-serif;
-  --bezszeryf:"Sofia Sans",-apple-system,"Segoe UI",system-ui,sans-serif;
-  /* skala pisma (DESIGN.md, „Krój pisma”): nic poniżej 14 px; --t-3xl tylko na ekranie startowym */
+  /* 6 etapów: rodzaj linii (zawsze w kolorze --akcent). Klasy .etap-1 … .etap-6 ustawiają --etap-styl i --etap-gr */
+  --etap-1-styl:solid;  --etap-1-gr:3px; /* Pomysł */
+  --etap-2-styl:dashed; --etap-2-gr:3px; /* Rysunek */
+  --etap-3-styl:dotted; --etap-3-gr:4px; /* Materiał */
+  --etap-4-styl:double; --etap-4-gr:6px; /* Forma */
+  --etap-5-styl:dashed; --etap-5-gr:2px; /* Przymiarka */
+  --etap-6-styl:solid;  --etap-6-gr:6px; /* Pokaz */
+
+  /* typografia: nagłówki Sofia Sans Extra Condensed (lokalnie), tekst systemowy (SF na iPadzie), Sofia Sans drugim wyborem */
+  --naglowek:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;
+  --tekstowy:-apple-system,BlinkMacSystemFont,"SF Pro Text","Sofia Sans",system-ui,"Segoe UI",sans-serif;
+  --szeryf:var(--naglowek);  /* stara nazwa */
+  --waski:"Sofia Sans Condensed","Arial Narrow",sans-serif; /* stara: h2 i zakładki starych stron */
+  --bezszeryf:var(--tekstowy); /* stara nazwa */
+  /* skala: nic poniżej 14 px */
   --t-xs:14px; --t-s:15px; --t-m:17px; --t-l:19px; --t-xl:24px; --t-2xl:30px; --t-pasek:36px;
-  --t-3xl:clamp(52px,7.5vw,84px); --t-hero:clamp(96px,13vw,150px);
-  /* pasek narzędzia: wysokość i miejsce pod nim (dla przyklejonych podglądów) */
+  --t-tytul:34px;                       /* nagłówek tafli, sekcji (Extra Condensed 800) */
+  --t-ekran:clamp(56px,5.8vw,68px);     /* tytuł ekranu i narzędzia (Extra Condensed 800) */
+  --t-3xl:clamp(52px,7.5vw,84px); --t-hero:clamp(96px,13vw,150px); /* stare: tylko dzisiejszy index.html */
   --pasek-h:56px; --pod-paskiem:calc(var(--pasek-h) + env(safe-area-inset-top, 0px));
 
-  /* odstępy — co 4 px */
+  /* odstępy co 4 px */
   --o-1:4px; --o-2:8px; --o-3:12px; --o-4:16px; --o-5:24px; --o-6:32px; --o-7:48px; --o-8:64px; --o-9:96px;
-  /* ruch */
-  --ruch-szybki:60ms; --ruch:160ms; --ruch-wolny:400ms; --krzywa:cubic-bezier(.2,.7,.2,1);
-  --dotyk:44px;
+  /* promienie */
+  --r-male:6px;      /* miniatura w wierszu, próbka */
+  --r-pole:10px;     /* pole, segment, przerywana ramka */
+  --r-karta:12px;    /* tafla, lista grupowana, inspektor, płótno */
+  --r-arkusz:16px;   /* arkusz (modal) */
+  --r-kapsula:999px; /* kapsuła, zeton, pasek kart */
+  /* cele dotyku i linie */
+  --dotyk:44px; --przycisk-h:48px;
   --linia:1.5px;
+
+  /* ruch (motion-plan.md). Nic w zwykłej pracy dłużej niż 400 ms */
+  --t-dotyk:100ms; --t-szybki:160ms; --t-sredni:240ms; --t-panel:360ms; --t-scieg:320ms;
+  --k-wyjscie:cubic-bezier(.25,1,.5,1);
+  --k-ruch:cubic-bezier(.65,0,.35,1);
+  --k-zejscie:cubic-bezier(.32,0,.67,0);
+  --k-scieg:linear;
+  --k-sprezyna:linear(0,.045,.153,.289,.43,.563,.68,.778,.855,.914,.957,.986,1.005,1.016,1.021,1.023,1.022,1.019,1.016,1.013,1.01,1.007,1.005,1.003,1);
+  --k-sprezyna-zywa:linear(0,.071,.237,.44,.64,.812,.943,1.032,1.083,1.104,1.103,1.089,1.069,1.047,1.027,1.012,1,.993,.99,.989,.99,.992,.994,.996,1);
+  /* stare nazwy ruchu */
+  --ruch-szybki:60ms; --ruch:var(--t-szybki); --ruch-wolny:400ms; --krzywa:var(--k-wyjscie);
 }
+/* Safari przed 17.2 nie zna linear(): sprężyna zastępczo jako krzywa wyjścia */
+@supports not (transition-timing-function:linear(0,1)){
+  :root{--k-sprezyna:cubic-bezier(.25,1,.5,1); --k-sprezyna-zywa:cubic-bezier(.34,1.4,.64,1)}
+}
+/* noc: wzór z makiet */
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme:dark;
-    /* kalka nocą */
-    --papier:#15161B; --biel:#1D1F26; --tiul:#3A1B2B; --tasma-kolor:#15161B; --nitka:#FF5CA8; --nitka-mocna:#F4F4F4;
-    --atrament:#F4F4F4; --atrament-2:#A9AAB3; --fuksja:#FF5CA8; --fuksja-mocna:#FF8CC2; --na-fuksji:#15161B;
-    --roz-linia:#FF5CA8; --satyna-jasna:#3A1B2B; --zielen:#8FD1A9; --zielen-tlo:#1C3327; --blad:#FF8FA3;
+    --tlo:#15161B; --tlo-kropka:#2C2D36; --karta:#1E1F26; --karta-2:#2A2B33; --rama:#2E2F38; --rama-mocna:#3A3B45;
+    --pole-tlo:rgba(118,118,128,.24); --segment-wybrany:#5B5C66; --szklo:rgba(40,41,50,.92);
+    --tekst:#FFFFFF; --tekst-2:#A1A1AA; --tekst-3:#6B6C76;
+    --akcent:#FF5CA8; --akcent-tekst:#FF5CA8; --akcent-tlo:#3A1B2B;
+    --zielen:#8FD1A9; --zielen-tlo:#1C3327; --blad:#FF8FA3;
+    --zaslona:rgba(0,0,0,.45); --cien-arkusz:0 20px 60px rgba(0,0,0,.5);
+    --fuksja-mocna:#FF8CC2; --na-fuksji:#15161B;
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --papier:#15161B; --biel:#1D1F26; --tiul:#3A1B2B; --tasma-kolor:#15161B; --nitka:#FF5CA8; --nitka-mocna:#F4F4F4;
-  --atrament:#F4F4F4; --atrament-2:#A9AAB3; --fuksja:#FF5CA8; --fuksja-mocna:#FF8CC2; --na-fuksji:#15161B;
-  --roz-linia:#FF5CA8; --satyna-jasna:#3A1B2B; --zielen:#8FD1A9; --zielen-tlo:#1C3327; --blad:#FF8FA3;
+  --tlo:#15161B; --tlo-kropka:#2C2D36; --karta:#1E1F26; --karta-2:#2A2B33; --rama:#2E2F38; --rama-mocna:#3A3B45;
+  --pole-tlo:rgba(118,118,128,.24); --segment-wybrany:#5B5C66; --szklo:rgba(40,41,50,.92);
+  --tekst:#FFFFFF; --tekst-2:#A1A1AA; --tekst-3:#6B6C76;
+  --akcent:#FF5CA8; --akcent-tekst:#FF5CA8; --akcent-tlo:#3A1B2B;
+  --zielen:#8FD1A9; --zielen-tlo:#1C3327; --blad:#FF8FA3;
+  --zaslona:rgba(0,0,0,.45); --cien-arkusz:0 20px 60px rgba(0,0,0,.5);
+  --fuksja-mocna:#FF8CC2; --na-fuksji:#15161B;
 }
-/* Kolor aplikacji „Tiffany” (data-kolor="tiffany" na <html>, ustawia kolor.js; DESIGN.md, „Kolor aplikacji”).
-   Podmienia tylko akcent: żółć, zieleń, czerwień błędu, papier i atrament zostają. Kontrasty jak przy różu. */
+/* Kolor aplikacji „Tiffany” (data-kolor="tiffany" na <html>, ustawia kolor.js). Podmienia tylko akcent i wypełnienie kapsuły;
+   żółć, zieleń, czerwień błędu, tła i tekst zostają. */
 :root[data-kolor="tiffany"]{
-  --nitka:#0E9A94; --roz-linia:#0E9A94; --fuksja:#007A75; --fuksja-mocna:#005F5B; --na-fuksji:#FFFFFF;
-  --tiul:#D5F3EF; --satyna-jasna:#D5F3EF;
+  --akcent:#0E9A94; --akcent-tekst:#007A75; --akcent-tlo:#D5F3EF;
+  --przycisk:#007A75; --przycisk-wcisniety:#005F5B; --na-przycisku:#FFFFFF;
+  --fuksja-mocna:#005F5B; --na-fuksji:#FFFFFF;
   --plotno-linia:#0E9A94; --plotno-fuksja:#007A75; --plotno-tiul:#D5F3EF; --plotno-jasny:#9FE0D9;
   --plotno-noc-linia:#81D8D0; --plotno-noc-tiul:#123B39;
 }
 @media (prefers-color-scheme: dark){
   :root[data-kolor="tiffany"]:not([data-theme="light"]){
-    --nitka:#81D8D0; --roz-linia:#81D8D0; --fuksja:#81D8D0; --fuksja-mocna:#B4E9E3; --na-fuksji:#15161B;
-    --tiul:#123B39; --satyna-jasna:#123B39;
+    --akcent:#81D8D0; --akcent-tekst:#81D8D0; --akcent-tlo:#123B39; --fuksja-mocna:#B4E9E3; --na-fuksji:#15161B;
   }
 }
 :root[data-kolor="tiffany"][data-theme="dark"]{
-  --nitka:#81D8D0; --roz-linia:#81D8D0; --fuksja:#81D8D0; --fuksja-mocna:#B4E9E3; --na-fuksji:#15161B;
-  --tiul:#123B39; --satyna-jasna:#123B39;
+  --akcent:#81D8D0; --akcent-tekst:#81D8D0; --akcent-tlo:#123B39; --fuksja-mocna:#B4E9E3; --na-fuksji:#15161B;
 }
+/* ograniczony ruch: czasy do zera (przejścia znikają), krzywe bez przerzutu */
+@media (prefers-reduced-motion: reduce){
+  :root{--t-dotyk:0ms; --t-szybki:0ms; --t-sredni:0ms; --t-panel:0ms; --t-scieg:0ms;
+    --k-sprezyna:linear; --k-sprezyna-zywa:linear; --ruch-szybki:0ms; --ruch:0ms; --ruch-wolny:0ms}
+}
+
+/* klasy etapów: rodzaj linii dla .linia-etapu, .scieg i każdego elementu, który czyta --etap-styl / --etap-gr */
+.etap-1{--etap-styl:var(--etap-1-styl);--etap-gr:var(--etap-1-gr)}
+.etap-2{--etap-styl:var(--etap-2-styl);--etap-gr:var(--etap-2-gr)}
+.etap-3{--etap-styl:var(--etap-3-styl);--etap-gr:var(--etap-3-gr)}
+.etap-4{--etap-styl:var(--etap-4-styl);--etap-gr:var(--etap-4-gr)}
+.etap-5{--etap-styl:var(--etap-5-styl);--etap-gr:var(--etap-5-gr)}
+.etap-6{--etap-styl:var(--etap-6-styl);--etap-gr:var(--etap-6-gr)}
 
 /* ---------- 3. Podstawy ---------- */
 *,*::before,*::after{box-sizing:border-box}
@@ -118,9 +184,9 @@ body{margin:0;min-height:100vh;background-color:var(--papier);color:var(--atrame
   font:400 var(--t-m)/1.45 var(--bezszeryf);
   -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  /* pasek różu u góry i siatka kropek jak na papierze konstrukcyjnym */
-  background-image:var(--satyna),radial-gradient(circle,color-mix(in srgb,var(--roz-linia) 35%,transparent) 1px,transparent 1.3px);
-  background-size:100% 5px,20px 20px;background-repeat:no-repeat,repeat;background-position:0 0,10px 10px}
+  /* siatka kropek jak na papierze konstrukcyjnym (kropka, nie gradient barwny) */
+  background-image:radial-gradient(circle,var(--tlo-kropka) 1.2px,transparent 1.3px);
+  background-size:22px 22px;background-repeat:repeat;background-position:11px 11px}
 ::selection{background:var(--kreda-zolta);color:var(--na-kredzie)}
 a{color:var(--atrament);text-decoration-color:var(--roz-linia);text-decoration-thickness:1.5px;text-underline-offset:3px}
 img,svg,canvas{max-width:100%}
@@ -564,3 +630,223 @@ td.liczba,th.liczba{text-align:right}
   .menu-lista>button:disabled:hover{background:transparent}
   .plik-kafel:hover{background:var(--tiul)}
 }
+
+/* =====================================================================
+   15. Komponenty redesignu („Arkusz nocą”, DESIGN.md „Komponenty”).
+   Nazwy klas są zamrożone w kontrakcie: wolno dodawać, nie wolno zmieniać.
+   Każdy komponent: fokus z klawiatury, cel dotyku min. 44 px, oba tryby, oba akcenty.
+   ===================================================================== */
+
+/* ---------- 15.1 Tafla (karta) ---------- */
+/* <section class="tafla"><h2 class="tafla-tytul">Teczka</h2>…</section> */
+.tafla{background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta);padding:var(--o-4);color:var(--tekst)}
+.tafla.bez-odstepu{padding:0;overflow:hidden}
+.tafla-tytul{margin:0 0 var(--o-3);padding:0;border:0;font:800 var(--t-tytul)/1 var(--naglowek);letter-spacing:-.005em;color:var(--akcent)}
+
+/* ---------- 15.2 Tytuł ekranu ---------- */
+/* <h1 class="tytul-ekranu">Moja kolekcja</h1>: 56–68 px, Extra Condensed 800, w akcencie */
+.tytul-ekranu{margin:0;font:800 var(--t-ekran)/.9 var(--naglowek);letter-spacing:-.008em;color:var(--akcent);text-wrap:balance}
+
+/* ---------- 15.3 Linia etapu ---------- */
+/* <i class="linia-etapu etap-3" aria-hidden="true"></i>: pozioma linia w rodzaju etapu, zawsze w --akcent.
+   Wysokość pola 8 px, linia na środku. Podwójna (etap 4) i gruba (etap 6) mają 6 px. */
+.linia-etapu{display:block;height:8px;min-width:24px;position:relative}
+.linia-etapu::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+  border-top:var(--etap-gr,3px) var(--etap-styl,solid) var(--akcent)}
+/* etap jeszcze nie zaczęty: ta sama linia w --rama-mocna */
+.linia-etapu.przyszly::before{border-top-color:var(--rama-mocna)}
+
+/* ---------- 15.4 Ścieg (M1 z motion-plan.md): linia etapu odsłaniana od lewej ---------- */
+/* <div class="scieg etap-2" data-postep="0.6"><div class="scieg-okno"><div class="scieg-nitka"></div></div><i class="scieg-igla"></i></div>
+   Bez JS linia stoi cała do --postep (CSS). Arkusz.szyj(el, {od, doK}) przeszywa ją z igłą. */
+.scieg{position:relative;height:8px;display:flex;align-items:center}
+.scieg-okno{flex:1;overflow:hidden}
+.scieg-nitka{height:0;border-top:var(--etap-gr,3px) var(--etap-styl,solid) var(--akcent)}
+.scieg-igla{position:absolute;left:0;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--akcent);opacity:0;pointer-events:none}
+
+/* ---------- 15.5 Karb (M2): trójkątny znacznik bieżącej opcji ---------- */
+/* <span class="karb" aria-hidden="true"><span class="karb-lot"><span class="karb-ksztalt"></span></span><i class="karb-puls"></i></span>
+   Stoi pod wybraną kartą, segmentem albo etapem. Arkusz.karb(kontener) ustawia go pod zaznaczeniem. */
+.karb{position:absolute;left:0;bottom:-10px;width:8px;height:6px;pointer-events:none;
+  transform:translateX(var(--karb-x,0px));transition:transform var(--t-sredni) var(--k-sprezyna)}
+.karb-lot{display:block}
+.karb-ksztalt{display:block;width:8px;height:6px;background:var(--akcent);clip-path:polygon(50% 0,100% 100%,0 100%);transform-origin:50% 100%}
+.karb-puls{position:absolute;left:-8px;top:-9px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--akcent);opacity:0}
+
+/* ---------- 15.6 Piktogram (sprite SVG) ---------- */
+/* <svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#sylwetka"></use></svg>
+   Sprite dopina integrator (piktogramy 48×48 z Affinity). Kreska w currentColor, domyślnie --akcent. */
+.piktogram{display:inline-block;flex:none;width:24px;height:24px;color:var(--akcent);fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.piktogram.sredni{width:32px;height:32px}
+.piktogram.duzy{width:48px;height:48px;stroke-width:1.6}
+
+/* ---------- 15.7 Kapsuła (przycisk) ---------- */
+/* <button class="kapsula" type="button">Utwórz look</button>       główna: fuksja, jedna w kadrze
+   <button class="kapsula druga" type="button">Wyślij PNG</button>  drugorzędna: tło --pole-tlo
+   <button class="kapsula cicha" type="button">Wyczyść</button>     tekstowa w akcencie
+   .mala: 44 px zamiast 48; .kwadrat: okrągła 44 × 44 z piktogramem (aria-label obowiązkowo) */
+.kapsula{display:inline-flex;align-items:center;justify-content:center;gap:var(--o-2);min-height:var(--przycisk-h);min-width:var(--dotyk);
+  padding:0 var(--o-5);border:0;border-radius:var(--r-kapsula);background:var(--przycisk);color:var(--na-przycisku);
+  font:600 var(--t-m)/1 var(--tekstowy);letter-spacing:0;text-decoration:none;white-space:nowrap;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform var(--t-szybki) var(--k-wyjscie),background-color var(--t-szybki) linear,opacity var(--t-szybki) linear}
+.kapsula:active{transform:scale(.97);transition-duration:var(--t-dotyk);background:var(--przycisk-wcisniety)}
+.kapsula:focus-visible{outline:none;box-shadow:var(--fokus)}
+.kapsula:disabled,.kapsula[aria-disabled="true"]{opacity:.4;cursor:not-allowed;transform:none}
+.kapsula.druga{background:var(--pole-tlo);color:var(--tekst)}
+.kapsula.druga:active{background:var(--rama-mocna)}
+.kapsula.cicha{background:transparent;color:var(--akcent-tekst);padding:0 var(--o-3)}
+.kapsula.cicha:active{background:var(--pole-tlo)}
+.kapsula.mala{min-height:var(--dotyk);padding:0 var(--o-4);font-size:var(--t-s)}
+.kapsula.kwadrat{width:var(--dotyk);height:var(--dotyk);min-height:var(--dotyk);padding:0}
+.kapsula .piktogram{color:currentColor;width:20px;height:20px}
+@media (prefers-reduced-motion: reduce){.kapsula:active{transform:none;opacity:.7}}
+
+/* ---------- 15.8 Pasek kart (pływający, 3 karty) ---------- */
+/* <nav class="pasek-kart" aria-label="Karty">
+     <a href="./" aria-current="page">Praca</a><a href="nauka.html">Nauka</a><a href="szuflada.html">Szuflada</a>
+     <span class="karb" aria-hidden="true">…</span></nav>
+   Bieżąca karta: aria-current="page" (link) albo aria-selected="true" (przycisk role=tab). .plywajacy: przyklejony u góry na środku. */
+.pasek-kart{position:relative;display:inline-flex;gap:2px;padding:4px;border-radius:var(--r-kapsula);
+  background:var(--szklo);border:1px solid var(--rama);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
+.pasek-kart>a,.pasek-kart>button{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 20px;
+  border:0;border-radius:var(--r-kapsula);background:transparent;color:var(--tekst);font:500 var(--t-s)/1 var(--tekstowy);text-decoration:none;cursor:pointer;
+  transition:background-color var(--t-szybki) linear,transform var(--t-szybki) var(--k-wyjscie)}
+/* cel dotyku 44+: niewidoczne pole wychodzi poza kapsułę */
+.pasek-kart>a::after,.pasek-kart>button::after{content:"";position:absolute;inset:-4px -1px}
+.pasek-kart>[aria-current="page"],.pasek-kart>[aria-selected="true"]{background:var(--przycisk);color:var(--na-przycisku);font-weight:600}
+.pasek-kart>a:active,.pasek-kart>button:active{transform:scale(.97)}
+.pasek-kart>:focus-visible{outline:none;box-shadow:var(--fokus)}
+.pasek-kart>.karb{bottom:-9px}
+.pasek-kart.plywajacy{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--o-2));z-index:45}
+
+/* ---------- 15.9 Nagłówek narzędzia z linią etapu ---------- */
+/* <header class="naglowek-narzedzia">
+     <div class="nn-gora">
+       <a class="nn-wroc" href="./">Praca</a>
+       <div class="nn-etap etap-3"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 3: Materiał</span></div>
+       <div class="nn-akcje">…kapsuły eksportu…</div>
+     </div>
+     <div class="nn-tytul"><h1>Tkaniny</h1><p class="nn-opis">65 tkanin i dzianin</p></div>
+   </header>
+   .nn-gora: 52 px; powrót w akcencie ze strzałką w CSS; środek: linia etapu 160 px z podpisem. */
+.naglowek-narzedzia{margin:0 0 var(--o-4)}
+.nn-gora{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:52px;gap:var(--o-4)}
+.nn-wroc{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:var(--dotyk);padding:0 var(--o-2) 0 0;
+  color:var(--akcent-tekst);font:400 var(--t-m)/1 var(--tekstowy);text-decoration:none}
+.nn-wroc::before{content:"";width:11px;height:11px;margin-left:4px;border:solid currentColor;border-width:0 0 2.4px 2.4px;transform:rotate(45deg)}
+.nn-wroc:focus-visible{outline:none;box-shadow:var(--fokus);border-radius:var(--r-male)}
+.nn-etap{display:flex;flex-direction:column;align-items:center;gap:4px;width:160px;font:400 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
+.nn-etap>.linia-etapu{width:100%}
+.nn-akcje{justify-self:end;display:flex;gap:var(--o-2);align-items:center}
+.nn-tytul{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--o-2) var(--o-4);padding:10px 2px 14px}
+.nn-tytul>h1{margin:0;font:800 var(--t-ekran)/.9 var(--naglowek);letter-spacing:-.008em;color:var(--akcent)}
+.nn-opis{margin:0;font-size:var(--t-s);color:var(--tekst-2)}
+@media (max-width:699px){.nn-gora{grid-template-columns:auto 1fr}.nn-etap{display:none}}
+
+/* ---------- 15.10 Lista grupowana ---------- */
+/* <section class="lista-grupowana" aria-labelledby="g1">
+     <h2 class="lg-tytul" id="g1">Pakiet na iPada</h2>
+     <a class="lg-wiersz" href="pakiet.html#pedzle">
+       <span class="lg-min">miniatura albo piktogram</span>
+       <span class="lg-tekst"><b>Pędzle</b><small>do Procreate</small></span>
+       <span class="lg-wartosc">12</span>
+     </a>
+   </section>
+   Wiersz: a (ze strzałką) albo button (.bez-strzalki: bez strzałki). Zaznaczony: aria-current / aria-selected="true". Min. 48 px. */
+.lista-grupowana{background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta);overflow:hidden}
+.lg-tytul{margin:0;padding:var(--o-4) var(--o-4) var(--o-2);border:0;font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
+.lg-wiersz{display:flex;align-items:center;gap:var(--o-3);width:100%;min-height:48px;margin:0;padding:6px var(--o-4);
+  border:0;border-top:1px solid var(--rama);border-radius:0;background:transparent;color:var(--tekst);
+  font:400 var(--t-s)/1.3 var(--tekstowy);text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lg-tytul+.lg-wiersz,.lista-grupowana>.lg-wiersz:first-child{border-top-color:transparent}
+.lg-tytul+.lg-wiersz{border-top-color:var(--rama)}
+a.lg-wiersz:not(.bez-strzalki)::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 0 0;border:solid var(--tekst-3);border-width:2.2px 2.2px 0 0;transform:rotate(45deg)}
+.lg-wiersz:active{background:var(--karta-2)}
+.lg-wiersz[aria-current]:not([aria-current="false"]),.lg-wiersz[aria-selected="true"]{background:var(--akcent-tlo)}
+.lg-wiersz:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--akcent-tekst)}
+.lg-min{flex:none;width:40px;height:40px;display:grid;place-items:center;overflow:hidden;border-radius:var(--r-male);background:var(--akcent-tlo);color:var(--akcent)}
+.lg-min img{width:100%;height:100%;object-fit:cover;display:block}
+.lg-tekst{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.lg-tekst>b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-tekst>small{font-size:var(--t-xs);color:var(--tekst-2);line-height:1.3}
+.lg-wartosc{flex:none;color:var(--tekst-2);font-size:var(--t-s);font-variant-numeric:tabular-nums}
+
+/* ---------- 15.11 Kontrolka segmentowa ---------- */
+/* <div class="segment" role="radiogroup" aria-label="Rodzaj">
+     <button type="button" role="radio" aria-checked="true" value="wszystkie">Wszystkie</button>
+     <button type="button" role="radio" aria-checked="false" value="tkaniny">Tkaniny</button></div>
+   Arkusz.segment(el) (samo przy starcie): dotyk i strzałki zmieniają aria-checked, zdarzenie „zmiana” na .segment
+   z detail {wartosc, przycisk}. Wysokość 44 px; widoczna pigułka 38 px, cel dotyku cały wiersz. */
+.segment{position:relative;display:flex;padding:3px;border-radius:var(--r-pole);background:var(--pole-tlo);min-height:var(--dotyk)}
+.segment>button{position:relative;flex:1 1 0;min-width:var(--dotyk);min-height:38px;padding:0 var(--o-3);border:0;border-radius:calc(var(--r-pole) - 2px);
+  background:transparent;color:var(--tekst);font:400 var(--t-s)/1 var(--tekstowy);cursor:pointer;white-space:nowrap;
+  transition:background-color var(--t-sredni) var(--k-sprezyna)}
+.segment>button::after{content:"";position:absolute;inset:-3px 0}
+.segment>button[aria-checked="true"],.segment>button[aria-pressed="true"],.segment>button[aria-selected="true"]{background:var(--segment-wybrany);font-weight:600;
+  box-shadow:0 0 0 1px var(--rama-mocna)}
+.segment>button:focus-visible{outline:none;box-shadow:var(--fokus);z-index:1}
+.segment>.karb{bottom:-12px}
+
+/* ---------- 15.12 Zeton (chip) ---------- */
+/* <button class="zeton" type="button" aria-pressed="false">Wełna</button>  filtr do włączania
+   <span class="zeton">PDF</span>                                          etykieta do oglądania
+   Widoczny 34 px, cel dotyku 44 px. Włączony: tło --akcent-tlo, obrys --akcent. */
+.zeton{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border:1px solid var(--rama-mocna);
+  border-radius:var(--r-kapsula);background:transparent;color:var(--tekst);font:500 var(--t-s)/1 var(--tekstowy);white-space:nowrap;vertical-align:middle}
+button.zeton{cursor:pointer;margin:5px 0}
+button.zeton::after{content:"";position:absolute;inset:-5px 0}
+.zeton[aria-pressed="true"],.zeton.on{background:var(--akcent-tlo);border-color:var(--akcent);color:var(--tekst)}
+.zeton:focus-visible{outline:none;box-shadow:var(--fokus)}
+.zetony{display:flex;flex-wrap:wrap;gap:0 var(--o-2)}
+
+/* ---------- 15.13 Arkusz (modal) z paskiem Anuluj / Utwórz ---------- */
+/* <dialog class="arkusz-modal" aria-labelledby="nl-t">
+     <div class="am-pasek">
+       <button type="button" class="am-anuluj" data-wynik="anuluj">Anuluj</button>
+       <h2 id="nl-t">Nowy look</h2>
+       <button type="button" class="am-utworz" data-wynik="utworz">Utwórz</button>
+     </div>
+     <div class="am-tresc">…</div>
+   </dialog>
+   const wynik = await Arkusz.modal(dlg);  // 'utworz' | null (Anuluj, Escape, dotknięcie zasłony). Opis w arkusz.js. */
+dialog.arkusz-modal{width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 96px);margin:72px auto auto;padding:0;
+  border:1px solid var(--rama-mocna);border-radius:var(--r-arkusz);background:var(--karta);color:var(--tekst);box-shadow:var(--cien-arkusz);overflow:auto}
+dialog.arkusz-modal::backdrop{background:var(--zaslona)}
+dialog.arkusz-modal[open]{animation:am-wejscie var(--t-panel) var(--k-sprezyna)}
+dialog.arkusz-modal[open]::backdrop{animation:am-zaslona var(--t-sredni) var(--k-wyjscie)}
+dialog.arkusz-modal.zamyka{animation:am-wyjscie 260ms var(--k-zejscie) forwards}
+@keyframes am-wejscie{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes am-wyjscie{from{transform:none;opacity:1}to{transform:translateY(40px);opacity:0}}
+@keyframes am-zaslona{from{opacity:0}to{opacity:1}}
+.am-pasek{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:56px;padding:0 var(--o-2);
+  background:var(--karta);border-bottom:1px solid var(--rama)}
+.am-pasek>h2{margin:0;padding:0;border:0;font:600 var(--t-m)/1.2 var(--tekstowy);color:var(--tekst);text-align:center}
+.am-anuluj,.am-utworz{min-height:var(--dotyk);padding:0 var(--o-3);border:0;border-radius:var(--r-pole);background:transparent;
+  color:var(--akcent-tekst);font:400 var(--t-m)/1 var(--tekstowy);cursor:pointer}
+.am-anuluj{justify-self:start}
+.am-utworz{justify-self:end;font-weight:600}
+.am-utworz:disabled{color:var(--tekst-3);cursor:not-allowed}
+.am-anuluj:focus-visible,.am-utworz:focus-visible{outline:none;box-shadow:var(--fokus)}
+.am-anuluj:active,.am-utworz:active{background:var(--pole-tlo)}
+.am-tresc{padding:var(--o-5);display:flex;flex-direction:column;gap:18px}
+.am-tresc input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.am-tresc select,.am-tresc textarea{background:var(--tlo)}
+
+/* ---------- 15.14 Panel inspektora ---------- */
+/* <aside class="inspektor" aria-label="Ustawienia">
+     <section class="in-sekcja"><h3>Rozmiar</h3>…pola, segment, suwak…</section>
+     <section class="in-sekcja">…</section>
+   </aside>
+   Tafla 300 px (szerokość daje strona), sekcje rozdziela linia. ręka lewa/prawa zamienia strony na stronie narzędzia. */
+.inspektor{background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta);overflow:hidden;color:var(--tekst)}
+.in-sekcja{display:flex;flex-direction:column;gap:var(--o-3);padding:var(--o-4)}
+.in-sekcja+.in-sekcja{border-top:1px solid var(--rama)}
+.in-sekcja>h3{margin:0;font:600 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2);letter-spacing:0}
+
+/* ---------- 15.15 Pusty stan ---------- */
+/* <div class="pusto"><svg class="piktogram duzy">…</svg><strong>Tu trafi wszystko, co wyślesz</strong>Najpierw wyślij plik z narzędzia.
+     <button class="kapsula mala druga" type="button">Otwórz Sylwetkę</button></div>  (wygląd w sekcji 10) */
+
+/* ---------- 15.16 Notka w tafli (wiersz pustego stanu w tafli, jak Teczka w makiecie) ---------- */
+.pusto.w-tafli{min-height:0;grid-auto-flow:column;justify-content:start;text-align:left;gap:var(--o-4);padding:18px}
