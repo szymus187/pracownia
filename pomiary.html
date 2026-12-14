@@ -179,6 +179,7 @@ details.fs pre{margin:var(--o-2) 0 0;padding:var(--o-3) var(--o-4);background:va
     <a class="nn-wroc" href="./">Praca</a>
     <div class="nn-etap etap-4"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 4: Forma</span></div>
     <div class="nn-akcje pasek-akcje">
+      <button class="kapsula mala druga" type="button" id="lookDodaj" data-dla="wymiary" data-look-dodaj>Dodaj do looku</button>
       <button class="kapsula mala druga" type="button" id="drukuj" data-dla="wymiary">Drukuj kartę wymiarów</button>
       <button class="kapsula mala druga" type="button" id="szCsv" data-dla="tabela" data-wyslij hidden>Wyślij CSV</button>
       <details class="menu">
@@ -335,7 +336,7 @@ $('zakladki').addEventListener('keydown', function (e) {
   var n = ZAKLADKI[(ZAKLADKI.indexOf(zakladka) + 1) % ZAKLADKI.length];
   pokaz(n, true); $('tab-' + n).focus();
 });
-addEventListener('hashchange', function () { pokaz(location.hash.slice(1), false); });
+addEventListener('hashchange', function () { if (/^#profil=/.test(location.hash)) location.reload(); else pokaz(location.hash.slice(1), false); });
 pokaz(location.hash.slice(1), false) || pokaz('wymiary', false);
 
 /* ---------- rysunek sylwetki ---------- */
@@ -541,6 +542,13 @@ function zapiszPozniej() { clearTimeout(timer); timer = setTimeout(zapiszTeraz, 
 /* ---------- zdarzenia ---------- */
 $('cialo').innerHTML = svgCiala();
 zbudujPola();
+// pomiary.html#profil=<id> (z widoku looku): otwiera ten profil, gdy jeszcze istnieje
+(function () {
+  var m = /^#profil=([\w-]{1,64})$/.exec(location.hash);
+  if (!m) return;
+  if (S.getProfiles().some(function (p) { return p.id === m[1]; })) S.setActive(m[1]);
+  history.replaceState(null, '', location.pathname + location.search);
+})();
 wypelnij();
 wybierz(null);
 $('pola').addEventListener('focusin', function (e) { var m = e.target.closest('.miara'); if (m && m.dataset.k !== wybrana) wybierz(m.dataset.k); });
@@ -633,11 +641,20 @@ addEventListener('beforeprint', function () {
 addEventListener('afterprint', function () { if (motyw) document.documentElement.setAttribute('data-theme', motyw); else document.documentElement.removeAttribute('data-theme'); });
 // przy wyjściu zapis tylko wtedy, gdy czeka niezapisana zmiana (inaczej nadpisałby nowszy stan z innej karty)
 addEventListener('pagehide', function () { if (timer) zapiszTeraz(); });
+// „Dodaj do looku”: bieżący profil (najpierw zwykły zapis, jak przy wyjściu ze strony)
+window.PomiaryLook = function () {
+  zapiszTeraz();
+  if (!aktywny || !aktywny.id) return {blad: 'Najpierw wpisz choć jeden wymiar.'};
+  return Looki.odnosnik.profil(aktywny.id, aktywny.nazwa);
+};
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && timer) zapiszTeraz(); });
 })();
 </script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
+<script>if (window.LookDodaj) LookDodaj.przycisk(document.getElementById('lookDodaj'), () => window.PomiaryLook());</script>
 <script>/* „O tym narzędziu” w nagłówku narzędzia (redesign): arkusz.js szuka go tylko w header.pasek */
 document.querySelectorAll('[data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { const m = b.closest('details'); if (m) m.open = false; if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>

@@ -499,6 +499,24 @@ function start(){
   // zły albo nieznany zapis nie wywraca strony: ustawieniaUkladu() sprawdza każde pole
   let st = ustawieniaUkladu();
   const zapisz = () => { try { localStorage.setItem(KLUCZ, JSON.stringify(st)); } catch (e) {} };
+  // adres stanu (Teczka, widok looku): uklad.html#forma=<id>&szer=<cm>&warstwa=zlozona|pojedyncza&kier=0|1&zapas=<%>.
+  // Forma taka jak w Formach zostaje „Jak w Formach”; stan z adresu od razu jest zapisem, potem adres bez hasha.
+  if (/^#forma=/.test(location.hash)){
+    const h = new URLSearchParams(location.hash.slice(1)), id = h.get('forma'), sz = +h.get('szer'), zp = +h.get('zapas');
+    if (id && FS.wzor(id)) st.wzor = id === stanForm().id ? '' : id;
+    if (sz === 140 || sz === 150){ st.inna = false; st.szer = sz; }
+    else if (isFinite(sz) && sz >= 40 && sz <= 320){ st.inna = true; st.szerInna = sz; }
+    if (h.get('warstwa') === 'zlozona' || h.get('warstwa') === 'pojedyncza') st.warstwa = h.get('warstwa');
+    if (h.has('kier')) st.kierunek = h.get('kier') === '1';
+    if (h.has('zapas') && [0, 5, 10, 15].includes(zp)) st.zapas = zp;
+    zapisz();
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  addEventListener('hashchange', () => { if (/^#forma=/.test(location.hash)) location.reload(); });
+  const adresStanu = () => {
+    const u = ust();
+    return 'uklad.html#' + new URLSearchParams({forma: st.wzor || stanForm().id, szer: String(u.szer), warstwa: st.warstwa, kier: st.kierunek ? '1' : '0', zapas: String(st.zapas)}).toString();
+  };
 
   let forma = null, opisFormy = '', elF = [], pominiete = [], blad = '';
   let elementy = [], lista = [], poz = [], spr = null, zazn = null, podpis = '';
@@ -1067,7 +1085,7 @@ function start(){
     }
   }
   // PNG i PDF powstają po await (fonty, pdf-lib), więc arkusz udostępniania otwiera drugie dotknięcie (ARCHITEKTURA.md, rozdział 7)
-  const metaWysylki = () => ({wznow: location.href.split('#')[0], opis: `${opisFormy || 'Układ'}: ${fmt(spr.metry)} m`});
+  const metaWysylki = () => ({wznow: new URL(adresStanu(), location.href).href, opis: `${opisFormy || 'Układ'}: ${fmt(spr.metry)} m`});
   // PDF w pasku, PNG w menu „Więcej formatów”. Menu zostaje otwarte, póki PNG się robi, żeby drugie dotknięcie
   // („Wyślij gotowy PNG”) trafiło w ten sam przycisk; zamyka się po wysłaniu albo po błędzie.
   const menuPng = $('tkPng').closest('details');
@@ -1098,6 +1116,12 @@ function start(){
 
   // na zmianę wymiarów albo formy w innej karcie
   addEventListener('storage', e => { if (e.key === 'pracownia-formy-fs' || e.key === 'pracownia-pomiary') wczytajForme(); });
+  // „Dodaj do looku”: adres tego układu (forma, tkanina), podpis z metrami policzonymi przez silnik (spr.metry)
+  if (globalThis.LookDodaj && globalThis.Looki) LookDodaj.przycisk($('lookDodaj'), () => {
+    if (!lista.length || !spr) return {blad: 'Najpierw wczytaj formę albo dodaj prostokąt.'};
+    if (poz.some(p => p.poza)) return {blad: 'Najpierw zmieść wszystkie elementy na tkaninie: wybierz szerszą albo rozłóż ją.'};
+    return Looki.odnosnik.adres('uklad', adresStanu(), `${opisFormy || 'Własne elementy'}, tkanina ${fmt(ust().szer)} cm, ${fmt(spr.metry)} m`);
+  }, {toast});
   rysujProst();
   wczytajForme();
   window.__uklad = {get lista(){ return lista; }, get poz(){ return poz; }, get spr(){ return spr; }, get forma(){ return forma; }, ust, U: {sprawdz, swiat, ksztalt, nachodza, bbox, pas, pole}, przebuduj, ulozTeraz};

@@ -185,6 +185,7 @@
     <a class="nn-wroc" href="./">Praca</a>
     <div class="nn-etap etap-4"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 4: Forma</span></div>
     <div class="nn-akcje">
+      <button class="kapsula mala druga" type="button" id="lookDodaj" data-look-dodaj>Dodaj do looku</button>
       <button class="kapsula mala druga" type="button" id="wyslijA4" data-wyslij disabled>Wyślij PDF na A4</button>
       <details class="menu">
         <summary class="kapsula mala druga">Więcej<span class="dl"> formatów</span></summary>
@@ -345,6 +346,8 @@
 <script src="aplikacje.js"></script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script src="dotyk.js"></script>
 <script src="pelny-podglad.js"></script>
 <script>
@@ -369,10 +372,48 @@ function pobierz(blob, nazwa){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
+/* ---------- adres stanu (Teczka „Otwórz ponownie”, widok looku) ----------
+   formy.html#forma=<id>&zr=profil|przyklad&zapas=0|1|1.5[&w=<JSON zmienionych wymiarów>][&o=<JSON opcji kroju>]
+   formy.html#spodnica&ot=…&ob=…&dl=…&wb=…&lt=…&lb=… (spódnica prosta)
+   Stan z adresu staje się zapisem strony (jak zwykła zmiana), potem adres wraca do #spodnica albo bez hasha. */
+const jestSp = () => /^#spodnica(?:&|$)/.test(location.hash);
+const ID_FORMY = /^[a-z0-9-]{1,40}$/;
+function stanZAdresu(){
+  if (/^#spodnica&/.test(location.hash)) return {sp: new URLSearchParams(location.hash.slice(10))};
+  if (/^#forma=/.test(location.hash)) return {fs: new URLSearchParams(location.hash.slice(1))};
+  return null;
+}
+// forma FreeSewing z adresu → pracownia-formy-fs, zanim moduł niżej przeczyta zapis
+function fsZAdresu(p){
+  const id = p.get('forma');
+  if (ID_FORMY.test(id || '')){
+    let z = null; try { z = JSON.parse(localStorage.getItem('pracownia-formy-fs') || 'null'); } catch (e) { z = null; }
+    if (!z || typeof z !== 'object' || Array.isArray(z)) z = {};
+    const obiekt = k => { try { const v = JSON.parse(p.get(k) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
+    const wybierzPola = (o, ok) => Object.fromEntries(Object.entries(o).filter(([k, v]) => /^\w{1,40}$/.test(k) && ok(v)));
+    const zr = p.get('zr') === 'profil' ? 'profil' : 'przyklad', zap = +p.get('zapas');
+    z.id = id; z.zrodlo = zr;
+    if (p.has('zapas') && [0, 1, 1.5].includes(zap)) z.zapas = zap;
+    if (!z.reczne || typeof z.reczne !== 'object' || Array.isArray(z.reczne)) z.reczne = {};
+    z.reczne[zr] = wybierzPola(obiekt('w'), v => typeof v === 'number' && isFinite(v));
+    if (!z.opcje || typeof z.opcje !== 'object' || Array.isArray(z.opcje)) z.opcje = {};
+    z.opcje[id] = wybierzPola(obiekt('o'), v => (typeof v === 'number' && isFinite(v)) || typeof v === 'boolean' || (typeof v === 'string' && v.length <= 60));
+    try { localStorage.setItem('pracownia-formy-fs', JSON.stringify(z)); } catch (e) {}
+  }
+  history.replaceState(null, '', location.pathname + location.search);
+}
+const STAN_ADRESU = stanZAdresu();
+if (STAN_ADRESU && STAN_ADRESU.fs) fsZAdresu(STAN_ADRESU.fs);
+function adresStanu(){
+  if (Formy.wybor === 'spodnica'){ const m = wym(); return 'formy.html#spodnica&' + new URLSearchParams(POLA.map(k => [k, String(m[k])])).toString(); }
+  return Formy.adresFs ? Formy.adresFs() : 'formy.html';
+}
+const podpisSp = () => { const m = wym(); return `Spódnica prosta, talia ${fmt(m.ot)}, biodra ${fmt(m.ob)}`; };
+
 /* Plik wychodzi przez arkusz udostępniania (wołane synchronicznie w dotknięciu, z gotowym plikiem).
-   Teczka: „Otwórz ponownie” wraca do tej samej formy (#spodnica albo forma zapisana w pracownia-formy-fs). */
+   Teczka: „Otwórz ponownie” wraca do tej samej formy w tym samym stanie (adresStanu). */
 function wyslijPlik(blob, nazwa, co){
-  const meta = {wznow: location.origin + location.pathname + (location.hash === '#spodnica' ? '#spodnica' : '')};
+  const meta = {wznow: new URL(adresStanu(), location.href).href};
   if (!window.Aplikacje){ pobierz(blob, nazwa); return Promise.resolve('pobrano'); }
   return Aplikacje.wyslijPlik(blob, nazwa, meta).then(w => { toast(Aplikacje.komunikat(w, co)); return w; });
 }
@@ -380,7 +421,7 @@ function wyslijPlik(blob, nazwa, co){
 /* ---------- wybór formy: formy FreeSewing (moduł niżej) i spódnica prosta (ten skrypt) ----------
    Adresy: #spodnica wybiera spódnicę prostą, #wzory nic nie zmienia (dawna zakładka), #zuzycie prowadzi do Układu. */
 const Formy = window.Formy = {
-  wybor: location.hash === '#spodnica' ? 'spodnica' : 'fs',
+  wybor: jestSp() ? 'spodnica' : 'fs',
   fsId: null,           // moduł: id wybranej formy FreeSewing
   naFs: null,           // moduł: (id) => wybór formy FreeSewing
   fs: {gotowe: false, info: '', stan: '', opis: '', elementy: 0},
@@ -405,7 +446,7 @@ function wybierz(co, bezAdresu){
   $('ulozLink').hidden = sp;               // Układ na tkaninie zna formy FreeSewing, nie spódnicę prostą
   $('wyslijPelny').hidden = sp;            // spódnica prosta nie ma PDF w jednym arkuszu
   if (!bezAdresu){
-    const h = sp ? '#spodnica' : (location.hash === '#spodnica' ? '' : location.hash);
+    const h = sp ? '#spodnica' : (jestSp() ? '' : location.hash);
     if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h);
   }
   schowajZuzycie();
@@ -419,7 +460,8 @@ lista.forEach(b => b.addEventListener('click', () => {
 }));
 addEventListener('hashchange', () => {
   if (location.hash === '#zuzycie') return location.replace('uklad.html');
-  if (location.hash === '#spodnica') wybierz('spodnica', true);
+  if (/^#forma=/.test(location.hash)){ fsZAdresu(new URLSearchParams(location.hash.slice(1))); location.reload(); return; }
+  if (jestSp()){ spZAdresu(); wybierz('spodnica', true); }
 });
 
 /* scena: jedno zdanie pod podglądem, stan w pasku, dostępność eksportu */
@@ -709,6 +751,15 @@ function odswiez(){
 POLA.forEach(k => $(k).addEventListener('input', odswiez));
 let zapisaneSp = null;
 try { zapisaneSp = JSON.parse(localStorage.getItem('pracownia-formy') || 'null'); if (zapisaneSp && typeof zapisaneSp === 'object') POLA.forEach(k => { const v = zapisaneSp[k]; if (v != null && v !== '' && isFinite(parseFloat(String(v).replace(',', '.')))) $(k).value = v; }); } catch (e) {}
+// spódnica prosta z adresu (#spodnica&ot=…): wymiary do pól, zapis robi odswiez()
+function spZAdresu(){
+  if (!/^#spodnica&/.test(location.hash)) return;
+  const p = new URLSearchParams(location.hash.slice(10));
+  POLA.forEach(k => { const v = p.get(k); if (v != null && v !== '' && isFinite(parseFloat(v))) $(k).value = v; });
+  history.replaceState(null, '', location.pathname + location.search + '#spodnica');
+  if (forma) odswiez();
+}
+spZAdresu();
 /* profil z Wymiarów: talia, biodra, talia–linia bioder, długość do kolana */
 const Z_PROFILU = {ot: 'waist', ob: 'seat', wb: 'waistToSeat', dl: 'waistToKnee'};
 function profilSp(){
@@ -814,6 +865,12 @@ if (navigator.maxTouchPoints > 0 && window.Aplikacje && Aplikacje.LISTA){
 
 odswiez();
 wybierz(Formy.wybor, true);
+// „Dodaj do looku”: adres tej formy w tym stanie (nie kopia), podpis „Spódnica z koła Sandy, 38”
+if (window.LookDodaj) LookDodaj.przycisk($('lookDodaj'), () => {
+  if (Formy.wybor === 'spodnica') return forma ? Looki.odnosnik.adres('formy', adresStanu(), podpisSp()) : {blad: 'Najpierw wpisz wymiary spódnicy.'};
+  if (!Formy.fs.gotowe || !Formy.adresFs) return {blad: 'Najpierw uzupełnij wymiary formy.'};
+  return Looki.odnosnik.adres('formy', Formy.adresFs(), Formy.podpisFs());
+}, {toast});
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 <script type="module">
@@ -850,6 +907,21 @@ function wymiary(){ return {...baza(), ...stan.reczne[stan.zrodlo]}; }
 /* ----- wybór formy (lista na stronie obsługuje skrypt klasyczny) ----- */
 Formy.fsId = stan.id;
 Formy.naFs = id => { if (!FS.wzor(id)) return; stan.id = id; Formy.fsId = id; zapisz(); zbuduj(); };
+
+/* adres stanu i podpis dla Teczki i „Dodaj do looku” (format: adresStanu w skrypcie wyżej) */
+const zmienione = () => { const w = FS.wzor(stan.id), k = [...w.pomiary, ...w.pomiaryOpcjonalne]; return Object.fromEntries(Object.entries(stan.reczne[stan.zrodlo] || {}).filter(([x]) => k.includes(x))); };
+Formy.adresFs = () => {
+  const p = new URLSearchParams({forma: stan.id, zr: stan.zrodlo, zapas: String(stan.zapas)});
+  const w = zmienione(), o = stan.opcje[stan.id] || {};
+  if (Object.keys(w).length) p.set('w', JSON.stringify(w));
+  if (Object.keys(o).length) p.set('o', JSON.stringify(o));
+  return 'formy.html#' + p.toString();
+};
+Formy.podpisFs = () => {
+  const w = FS.wzor(stan.id), p = profil();
+  const kto = stan.zrodlo === 'przyklad' ? '38' : String((p && p.nazwa) || 'twoje wymiary').slice(0, 60);
+  return `${w.nazwa} ${w.nazwaFs}, ${kto}${Object.keys(zmienione()).length ? ' ze zmianami' : ''}`;
+};
 
 /* stan w pasku i zdanie pod podglądem */
 function opisStanu(){
@@ -1027,7 +1099,8 @@ async function rysuj(){
   Formy.fs.gotowe = true;
   opisStanu(); ustawInfo(w, 0);
   // PDF przygotowany z wyprzedzeniem: na iPadzie arkusz udostępniania musi się otworzyć od razu po dotknięciu
-  setTimeout(() => { if (wynik === w && !pdfGotowy) przygotujPdf(w); }, 500);
+  // błąd w tle (np. odczyt przerwany wyjściem ze strony) nie jest nieobsłużony: przycisk spróbuje jeszcze raz
+  setTimeout(() => { if (wynik === w && !pdfGotowy) przygotujPdf(w).catch(e => { console.warn(e); if (pdfGotowy && pdfGotowy.wynik === w) pdfGotowy = null; }); }, 500);
 }
 function przygotujPdf(w){
   const prom = FS.pdfA4(w).then(p => {

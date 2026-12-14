@@ -162,6 +162,7 @@ details.szczegoly table{margin-top:var(--o-2);font-size:var(--t-xs)}
       <a class="nn-wroc" href="./">Praca</a>
       <div class="nn-etap etap-5"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 5: Przymiarka</span></div>
       <div class="nn-akcje">
+        <button class="kapsula mala druga" type="button" id="lookDodaj" data-look-dodaj>Dodaj do looku</button>
         <button class="kapsula mala druga" type="button" id="png" data-wyslij disabled>Wyślij PNG</button>
       </div>
     </div>
@@ -258,6 +259,8 @@ details.szczegoly table{margin-top:var(--o-2);font-size:var(--t-xs)}
 <script src="wklej.js"></script>
 <script src="tkanina.js"></script>
 <script src="awatar.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script type="module">
 import * as FS from './formy-fs.js';
 import * as W3D from './wykroj-3d.js';
@@ -316,19 +319,22 @@ function wczytajStan() {
   return st;
 }
 const st = wczytajStan();
+addEventListener('hashchange', () => { if (location.hash.length > 1) location.reload(); });   // adres stanu w tej samej karcie
 if (zAdresu) zapisz();   // stan z adresu (Teczka, Wzory, Formy, Tkaniny) od razu jest zapisem, nie dopiero po pierwszej zmianie
 function zapisz() {
   try { localStorage.setItem(KLUCZ, JSON.stringify({v: 1, forma: st.forma, tkanina: st.tkanina, tkaninaNazwa: st.tkaninaNazwa, mapa: st.mapa, widok: st.widok, dokladnosc: st.dokladnosc, wzor: st.wzor, zmiana: Date.now()})); bylZapis = true; } catch (e) { /* bez miejsca: stan do końca wizyty */ }
 }
 // „Denim”, „Gabardyna wełniana (…)” → „denim”, „gabardyna wełniana”
 const nazwaDoZapisu = (k) => T.krotkaNazwa(k).toLocaleLowerCase('pl-PL');
-function adresWznow() {
+// adres stanu (krój, tkanina, mapa, widok, wzór): względny dla „Dodaj do looku”, pełny dla Teczki
+function adresStanu() {
   const h = new URLSearchParams({f: st.forma, t: st.tkanina, m: st.mapa, v: st.widok});
   let s = h.toString();
   if (st.wzor && st.wzor.wzor) s += '&' + WR.parametryAdresu(st.wzor.wzor) + '&cm=' + st.wzor.cm;
   else if (st.wzor && st.wzor.kafel) s += '&' + new URLSearchParams({wl: st.wzor.kafel.id, cm: String(st.wzor.cm)}).toString();
-  return new URL('przymierzalnia.html#' + s, location.href).href;
+  return 'przymierzalnia.html#' + s;
 }
+function adresWznow() { return new URL(adresStanu(), location.href).href; }
 
 /* ---------- toast ---------- */
 let toastT = 0;
@@ -1116,8 +1122,12 @@ async function zrobPng() {
   if (!surowy) throw new Error('Nie udało się zrobić PNG.');
   const blob = await PngDpi.pngZDpi(surowy, 144);
   const nazwa = 'przymierzalnia-' + st.forma + '-' + karta.id + (st.mapa !== 'brak' ? '-' + st.mapa : '') + '.png';
-  const opis = nazwaFormy() + ', ' + T.krotkaNazwa(karta) + (st.mapa !== 'brak' ? ', ' + T.LEGENDA[st.mapa].tytul.toLowerCase() : '') + (st.wzor ? ', ' + (st.wzor.wzor ? WR.nazwa(st.wzor.wzor) : 'własny wzór') : '');
+  const opis = podpisStanu();
   return {blob, nazwa, meta: {wznow: adresWznow(), opis, tagi: ['przymierzalnia']}, klucz};
+}
+// „Spódnica z koła, Denim, mapa nacisku, Grochy”: ten sam podpis w Teczce i w looku
+function podpisStanu() {
+  return nazwaFormy() + ', ' + T.krotkaNazwa(karta) + (st.mapa !== 'brak' ? ', ' + T.LEGENDA[st.mapa].tytul.toLowerCase() : '') + (st.wzor ? ', ' + (st.wzor.wzor ? WR.nazwa(st.wzor.wzor) : 'własny wzór') : '');
 }
 function legendaNaPlotnie(x, X, Y, W, H) {
   const SS = '"Sofia Sans", system-ui, sans-serif', lg = T.LEGENDA[st.mapa], pad = 48;
@@ -1218,6 +1228,9 @@ addEventListener('pageshow', (e) => { if (e.persisted && sim && !sim.ulozona) { 
   if (st.wzor) teksturaWzoru(); else teksturaTkaniny();
   await uszyj();
 })().catch((e) => { console.warn(e); pokazBlad('Coś poszło nie tak przy wczytywaniu. Odśwież stronę.'); });
+
+// „Dodaj do looku”: adres tej przymiarki (krój, tkanina, wzór), nie kopia ujęcia
+if (window.LookDodaj) LookDodaj.przycisk($('lookDodaj'), () => karta ? Looki.odnosnik.adres('przymierzalnia', adresStanu(), podpisStanu()) : {blad: 'Poczekaj, aż Przymierzalnia się wczyta.'}, {toast});
 
 // dla testów (Playwright): stan i pomiary bez rysowania
 window.Przymierzalnia = {

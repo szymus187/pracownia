@@ -107,6 +107,7 @@
     <a class="nn-wroc" href="./">Praca</a>
     <div class="nn-etap etap-4"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 4: Forma</span></div>
     <div class="nn-akcje pasek-akcje">
+      <button class="kapsula mala druga" type="button" id="lookDodaj" data-look-dodaj>Dodaj do looku</button>
       <button class="kapsula mala" type="button" id="naMate" disabled>Wyświetl na macie</button>
     </div>
   </div>
@@ -245,6 +246,8 @@
 <script src="pomiary-store.js"></script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script>/* „O tym narzędziu” w nagłówku narzędzia (redesign): arkusz.js szuka go tylko w header.pasek */
 document.querySelectorAll('[data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { const m = b.closest('details'); if (m) m.open = false; if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
 <script src="dotyk.js"></script>
@@ -1276,15 +1279,26 @@ window.Projektor = {
   }
   let lista = [];
   try { lista = await projektyWszystkie(); } catch (e){ console.warn('baza', e); }
-  if (lista.length){ projekt = lista[0]; zakladka = projekt.zrodlo; await zaladujProjekt(); }
+  // projektor.html#projekt=<id> (z widoku looku): ten wykrój, gdy jeszcze jest; inaczej ostatnio zmieniony
+  const mP = /^#projekt=([\w-]{1,64})$/.exec(location.hash);
+  addEventListener('hashchange', () => { if (/^#projekt=/.test(location.hash)) location.reload(); });
+  if (mP) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  const wskazany = mP && lista.find(p => p.id === mP[1]);
+  if (lista.length){ projekt = wskazany || lista[0]; zakladka = projekt.zrodlo; await zaladujProjekt(); }
   else {
     try { if (localStorage.getItem('pracownia-formy-fs')){ zakladka = 'forma'; pokazZrodlo(); przygotujFormy(); } } catch (e) {}
     rysujProjekty();
   }
   if (zakladka === 'forma') przygotujFormy();
   Dotyk.chron($('mata'), {cofnij, ponow}); Dotyk.chron($('podglad'), {cofnij, ponow}); Dotyk.skroty({cofnij, ponow});
-  try { if (location.hash === '#mata') history.replaceState(null, '', location.pathname); } catch (e) {}
+  try { if (location.hash === '#mata') history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 })();
+// „Dodaj do looku”: bieżący wykrój (rekord pracownia-projektor/projekty), najpierw zapis jak przy zmianie
+if (window.LookDodaj) LookDodaj.przycisk($('lookDodaj'), async () => {
+  if (!projekt) return {blad: 'Najpierw wybierz PDF albo wczytaj formę z Form.'};
+  await zapiszTeraz();
+  return Looki.odnosnik.projektor(projekt.id, projekt.nazwa);
+}, {toast});
 </script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
