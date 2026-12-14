@@ -167,6 +167,7 @@
 .zap small{font-size:var(--t-xs);color:var(--tekst-2)}
 .zap-pas{display:flex;height:32px;margin-top:4px;border-radius:var(--r-male);overflow:hidden}
 .zap-pas i{flex:1}
+.zap[aria-current="true"] b{color:var(--akcent-tekst)}
 .zap .zap-akcje{display:flex;gap:var(--o-2);flex-wrap:wrap;justify-content:flex-end;margin:0}
 .zap>.potwierdz{grid-column:1/-1;margin:0}
 @media (max-width:640px){.zap{grid-template-columns:1fr}.zap .zap-akcje{justify-content:flex-start}}
@@ -253,6 +254,9 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
 }
 @media (max-width:699px){.ekran{height:auto;min-height:100dvh}.praca>.inspektor{overflow:visible}}
 /* ---- koniec układu ekranu ---- */
+/* „Dodaj do looku”: z ?look= etykieta ma nazwę looku; długa nazwa kończy się wielokropkiem, pełna jest w toaście */
+[data-look-dodaj]{display:inline-block;max-width:min(320px,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--przycisk-h)}
+[data-look-dodaj].mala{line-height:var(--dotyk)}
 </style>
 </head>
 <body>
@@ -331,7 +335,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     <section class="in-sekcja" aria-labelledby="h-zapis">
       <h3 id="h-zapis">Zapisz paletę</h3>
       <label class="pole"><span>Nazwa palety</span><input type="text" id="nazwaPalety" maxlength="40" placeholder="np. Kolekcja jesień"></label>
-      <div class="przyciski" style="margin:0"><button class="btn alt" id="zapisz" type="button">Zapisz paletę</button></div>
+      <div class="przyciski" style="margin:0"><button class="btn alt" id="zapisz" type="button">Zapisz paletę</button><button type="button" class="kapsula druga" id="lookDodaj" data-look-dodaj>Dodaj do looku</button></div>
       <p class="male">Zapisane palety są w zakładce Zapisane i w Planie kolekcji. Nazwa trafia też do wysyłanych plików.</p>
     </section>
   </aside>
@@ -407,6 +411,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     </div>
     <div class="przyciski">
       <button class="btn alt mala" id="palZapisz" type="button" disabled>Zapisz paletę</button>
+      <button type="button" class="kapsula druga mala" id="lookDodajZdj" data-look-dodaj>Dodaj do looku</button>
       <button class="btn alt mala" id="palCopyAll" type="button" disabled>Kopiuj kody</button>
       <button class="btn cichy mala" id="palCss" type="button" disabled>Kopiuj jako CSS</button>
     </div>
@@ -491,8 +496,15 @@ const stan = Stan.czytaj(LS_STAN, STAN_DOM, (v, d) => {
 });
 let zapisane = czytaj(LS_PALETY, []);
 zapisane = (Array.isArray(zapisane) ? zapisane : []).filter(z => z && typeof z === 'object' && Array.isArray(z.kolory)).map(z => Object.assign(z, {nazwa: String(z.nazwa || 'Paleta'), kolory: z.kolory.map(norm).filter(Boolean)}));
-const zParam = new URLSearchParams(location.search).get('kolor');
-if (zParam && K.hexNaRgb(zParam)) stan.baza = norm(zParam);
+// adres harmonii (Teczka, look): ?kolor=<hex>&harm=<id>&nazwa=<nazwa palety>#harmonie; ?paleta=<nazwa>#zapisane wskazuje zapisaną paletę
+const parAdresu = new URLSearchParams(location.search);
+const zParam = parAdresu.get('kolor');
+if (zParam && K.hexNaRgb(zParam)) {
+  stan.baza = norm(zParam);
+  const h = parAdresu.get('harm'); if (HARMONIE.some(x => x.id === h)) stan.harm = h;
+  const n = (parAdresu.get('nazwa') || '').trim().slice(0, 40); if (n) $('nazwaPalety').value = n;
+}
+const paletaZAdresu = (parAdresu.get('paleta') || '').trim();
 
 function norm(h){ const r = K.hexNaRgb(h); return r ? K.rgbNaHex(r) : null; }
 const zapiszStan = () => pisz(LS_STAN, stan);
@@ -863,6 +875,7 @@ function rysujZapisane(){
     w.innerHTML = `<button class="wczytaj" type="button"><b></b><small></small><span class="zap-pas">${z.kolory.map(h => `<i style="background:${h}"></i>`).join('')}</span></button>
       <span class="przyciski zap-akcje"><button class="btn cichy mala" type="button" data-a="sw" data-wyslij>Wyślij paletę Procreate do Plików</button><button class="btn cichy mala" type="button" data-a="usun">Usuń</button></span>`;
     w.querySelector('b').textContent = z.nazwa;
+    if (paletaZAdresu && z.nazwa === paletaZAdresu) w.setAttribute('aria-current', 'true');
     w.querySelector('small').textContent = opisZapisanej(z);
     w.querySelector('.wczytaj').setAttribute('aria-label', 'Otwórz paletę „' + z.nazwa + '” w harmoniach');
     w.querySelector('.wczytaj').onclick = () => {
@@ -912,9 +925,44 @@ function rysujWszystko(){ rysujBaze(); rysujHarmonie(); rysujProporcje(); rysujK
 $('picker').value = stan.baza.toLowerCase(); $('hex').value = stan.baza;
 rysujPaletySel(); rysujPalete(); rysujHarmSeg(); rysujZapisane(); rysujWszystko();
 pokazZakladke(zakladkaZAdresu(), false);
+// paleta z adresu (np. z widoku looku): widać ją na liście Zapisanych
+if (zakladka === 'zapisane' && paletaZAdresu) { const w = document.querySelector('#zapisaneLista .zap[aria-current="true"]'); if (w) { w.scrollIntoView({block: 'center'}); w.querySelector('.wczytaj').focus({preventScroll: true}); } }
+
+/* ---------- „Dodaj do looku” (look-dodaj.js): odnośnik, nie kopia ----------
+   Harmonie: adres stanu (kolor bazowy, harmonia, wpisana nazwa), podpis to nazwa palety.
+   Ze zdjęcia: paleta zdjęcia nie mieści się w adresie, więc najpierw zapis jak „Zapisz paletę” (ta sama paleta drugi raz się nie dopisuje,
+   zajęta nazwa z innymi kolorami dostaje numer, żeby nie nadpisać innej palety), potem adres tej palety w Zapisanych. */
+function adresHarmonii(){
+  const p = new URLSearchParams({kolor: stan.baza, harm: stan.harm}), n = $('nazwaPalety').value.trim();
+  if (n) p.set('nazwa', n);
+  return 'kolory.html?' + p.toString() + '#harmonie';
+}
+function paletaZdjeciaWZapisanych(){
+  const kolory = PZ ? PZ.kolory().map(norm).filter(Boolean) : [];
+  if (!kolory.length) return null;
+  const jest = zapisane.find(z => z.harm === 'zdjecie' && z.kolory.join() === kolory.join());
+  if (jest) return jest;
+  const baza = (PZ.nazwa() || 'Paleta ze zdjęcia').slice(0, 40);
+  let nazwa = baza;
+  for (let i = 2; zapisane.some(z => z.nazwa === nazwa); i++) nazwa = baza.slice(0, 36) + ' ' + i;
+  const wpis = {nazwa, baza: kolory[0], harm: 'zdjecie', kolory, data: new Date().toISOString().slice(0, 10)};
+  dopiszPalete(wpis);
+  return wpis;
+}
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.LookDodaj) { $('lookDodaj').hidden = $('lookDodajZdj').hidden = true; return; }
+  LookDodaj.przycisk($('lookDodaj'), () => Looki.odnosnik.adres('kolory', adresHarmonii(), nazwaWpisana()), {toast});
+  LookDodaj.przycisk($('lookDodajZdj'), () => {
+    const z = paletaZdjeciaWZapisanych();
+    if (!z) return {blad: 'Najpierw wybierz zdjęcie.'};
+    return Looki.odnosnik.adres('kolory', 'kolory.html?' + new URLSearchParams({paleta: z.nazwa}).toString() + '#zapisane', z.nazwa);
+  }, {toast});
+});
 </script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script>document.querySelectorAll('.naglowek-narzedzia [data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>

@@ -112,6 +112,8 @@
   .obraz:hover .ramka{outline:1px solid var(--rama-mocna)}
   .lb-nawigacja:hover{background:var(--plotno-tiul)}
 }
+/* „Dodaj do looku”: z ?look= etykieta ma nazwę looku; długa nazwa kończy się wielokropkiem, pełna jest w toaście */
+[data-look-dodaj]{display:inline-block;max-width:min(320px,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--przycisk-h)}
 </style>
 </head>
 <body>
@@ -215,6 +217,7 @@
           <summary class="kapsula druga" id="lb-dodaj">Dodaj do tablicy</summary>
           <div class="menu-lista tablice-lista" id="lb-tablice-lista" role="group" aria-label="Tablice w Moodboardzie"></div>
         </details>
+        <button type="button" class="kapsula druga" id="lb-look" data-look-dodaj>Dodaj do looku</button>
         <a class="kapsula druga" id="lb-zrodlo" href="#" target="_blank" rel="noopener">Strona w muzeum</a>
       </div>
       <p class="male" id="lb-tablica" hidden></p>
@@ -225,6 +228,8 @@
 
 <script src="aplikacje.js"></script>
 <script src="tablica-dodaj.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script type="module">
 import { wczytajInspiracje, wybierzNaDzien } from './inspiracje-dnia.js';
 
@@ -440,7 +445,7 @@ addEventListener('keydown', e => {
   e.preventDefault(); e.stopPropagation(); $('lb-tablice').open = false; $('lb-dodaj').focus();
 }, true);
 addEventListener('keydown', e => {
-  if (lb.hidden) return;
+  if (lb.hidden || document.querySelector('dialog[open]')) return;   // arkusz „Dodaj do looku” nad podglądem ma własne klawisze
   if (e.key === 'Escape') zamknij();
   else if (e.key === 'ArrowLeft') idz(-1);
   else if (e.key === 'ArrowRight') idz(1);
@@ -564,6 +569,16 @@ function pokazNaTablicach() { return naTablicy.odswiez(); }
 // powrót z Moodboardu gestem wstecz albo z innej karty: obraz mógł zniknąć z tablicy albo na nią trafić
 addEventListener('pageshow', e => { if (e.persisted && !lb.hidden && lista[poz]) pokazNaTablicach(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !lb.hidden && lista[poz]) pokazNaTablicach(); });
+
+/* ---------- „Dodaj do looku” (look-dodaj.js): odnośnik do obrazu w powiększeniu (adres #obraz=<id>), nie kopia ---------- */
+// moduł rusza po arkusz.js, więc Arkusz.modal już jest; bez looki.js przycisk chowa się sam
+if (window.LookDodaj) LookDodaj.przycisk($('lb-look'), () => {
+  const o = !lb.hidden && lista[poz];
+  if (!o) return { blad: 'Najpierw powiększ obraz.' };
+  const autor = o.tworca || o.muzeum_krotko || o.muzeum || '';
+  return Looki.odnosnik.adres('inspiracje', 'inspiracje.html#obraz=' + encodeURIComponent(o.id), (o.tytul + (autor ? ', ' + autor : '')).slice(0, 120));
+}, { toast });
+else $('lb-look').hidden = true;
 
 /* ---------- start ---------- */
 let dzien = null; // {o, etykieta}: kafel inspiracji dnia (albo wylosowanej)

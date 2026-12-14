@@ -227,6 +227,10 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
 }
 @media (max-width:699px){.ekran{height:auto;min-height:100dvh}.praca>.inspektor{overflow:visible}}
 /* ---- koniec układu ekranu ---- */
+/* „Dodaj do looku”: z ?look= etykieta ma nazwę looku; długa nazwa kończy się wielokropkiem, pełna jest w toaście */
+[data-look-dodaj]{display:inline-block;max-width:min(320px,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--przycisk-h)}
+[data-look-dodaj].mala{line-height:var(--dotyk)}
+.nn-tytul>#lookDodaj{margin-left:auto;align-self:center}
 </style>
 </head>
 <body>
@@ -268,7 +272,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
       </details>
       </div>
     </div>
-    <div class="nn-tytul"><h1>Moodboard</h1><p class="nn-opis">zdjęcia, kolory i tkaniny na jednej tablicy</p><p class="pasek-stan" id="pasekStan"></p></div>
+    <div class="nn-tytul"><h1>Moodboard</h1><p class="nn-opis">zdjęcia, kolory i tkaniny na jednej tablicy</p><p class="pasek-stan" id="pasekStan"></p><button type="button" class="kapsula druga mala" id="lookDodaj" data-look-dodaj>Dodaj do looku</button></div>
   </header>
   <p class="wstep" data-wstep="moodboard">Układaj zdjęcia, teksty, kolory i tkaniny palcem albo Pencilem. Dostaniesz PNG do druku i paletę z tablicy.</p>
 
@@ -2008,6 +2012,18 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     } else delete t.trendy;
     return t;
   }
+  // „Dodaj do looku” (look-dodaj.js): odnośnik do bieżącej tablicy, nie kopia. Tablica jest już w bazie (zapis sam po każdej
+  // zmianie); czekająca zmiana zapisuje się przed dodaniem. Podpina się po arkusz.js (DOMContentLoaded).
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!window.LookDodaj) { $('lookDodaj').hidden = true; return; }
+    LookDodaj.przycisk($('lookDodaj'), async () => {
+      if (!T) return { blad: 'Najpierw otwórz tablicę.' };
+      if (!db) return { blad: 'Tablice nie zapisują się w tym trybie przeglądania. Wyłącz tryb prywatny.' };
+      if (!T.el.length) return { blad: 'Najpierw dodaj coś do tablicy.' };
+      if (zapisT) await zapiszTeraz();
+      return Looki.odnosnik.moodboard(T.id, T.nazwa || 'Moodboard');
+    }, { toast });
+  });
   async function start() {
     try { db = await otworzBaze(); } catch (e) { db = null; toast('Tablice nie zapiszą się w tym trybie przeglądania. Wyłącz tryb prywatny.'); }
     tablice = (await dbAll('tablice').catch(() => [])) || [];
@@ -2046,6 +2062,8 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
 </script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script>document.querySelectorAll('.naglowek-narzedzia [data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
 <script src="dotyk.js"></script>
 <script src="procreate.js"></script>
