@@ -22,6 +22,21 @@
 //   kroki(el?)           podpina przyciski [data-krok] w .suwak-krok (też samo przy starcie)
 //   zamknij()            zamyka otwarte potwierdzenie (wynik false) i otwarte menu
 //
+// Komponenty redesignu (pracownia.css, sekcja 15; kontrakt w DESIGN.md „Komponenty”):
+//   modal(dialog, {sprawdz, zrodlo})                                    → Promise<'utworz'|null>
+//       Otwiera dialog.arkusz-modal (showModal). Przyciski [data-wynik] w .am-pasek: „utworz” kończy z 'utworz'
+//       (gdy sprawdz() zwróci false, arkusz zostaje otwarty), każdy inny wynik, Escape i dotknięcie zasłony kończą z null.
+//       Fokus: pierwsze pole w .am-tresc, po zamknięciu wraca na zrodlo (domyślnie element, który miał fokus).
+//       Zamknięcie animuje Ruch.zamknijArkusz(dialog), gdy ruch.js jest załadowany; inaczej klasa .zamyka (CSS).
+//   segment(el?)         podpina .segment (samo przy starcie): dotyk i strzałki/Home/End ustawiają aria-checked
+//                        (roving tabindex), zdarzenie 'zmiana' na .segment z detail {wartosc, przycisk}; karb, jeśli jest.
+//   karb(kontener, cel?) ustawia .karb kontenera pod zaznaczonym dzieckiem (albo pod cel); ruch robi Ruch.karb,
+//                        bez ruch.js zmienna --karb-x i przejście CSS.
+//   szyj(el, {od, doK, ms})  → Promise   przeszywa .scieg (Ruch.szyj); bez ruch.js linia staje od razu na doK.
+//   animuj(el, klatki, opcje) → Animation|null   Ruch.animuj; bez ruch.js nic (stan końcowy ustawia strona).
+//   malo()               true przy prefers-reduced-motion: reduce
+//   Animacje robi ruch.js (window.Ruch); tu są tylko cienkie wywołania z bezpiecznym zachowaniem bez niego.
+//
 // Notka pierwszego uruchomienia: każdy element [data-wstep="id"] dostaje przycisk „Rozumiem”. Dotknięcie zapisuje
 // {id: ms} w localStorage['pracownia-wstepy'] i chowa notkę; przy następnych wizytach notka jest schowana od razu.
 // Gdy notka jest schowana, „O tym narzędziu” pokazuje ją znowu: ostatnia pozycja menu w pasku albo cichy przycisk
@@ -314,11 +329,143 @@
     odswiezLink();
   }
 
-  function start() { wstepy(); menu(); kroki(); }
+  /* ---------------- ruch: cienkie wywołania window.Ruch ---------------- */
+  const mmMalo = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function malo() { return !!(mmMalo && mmMalo.matches); }
+  function ruch(nazwa) { const R = window.Ruch; return R && typeof R[nazwa] === 'function' ? R[nazwa].bind(R) : null; }
+  function animuj(e, klatki, opcje) { const f = ruch('animuj'); return f ? f(e, klatki, opcje) : null; }
+  function scieg(e, u) {
+    // stan końcowy ściegu bez animacji: okno przesunięte do u, nitka w przeciwną stronę (linia stoi w miejscu)
+    const okno = e.querySelector('.scieg-okno'), nitka = e.querySelector('.scieg-nitka');
+    if (okno) okno.style.transform = 'translateX(' + ((u - 1) * 100) + '%)';
+    if (nitka) nitka.style.transform = 'translateX(' + (-(u - 1) * 100) + '%)';
+  }
+  function szyj(e, o) {
+    o = o || {};
+    const doK = Math.max(0, Math.min(1, o.doK == null ? 1 : +o.doK));
+    const f = ruch('szyj');
+    if (f && !malo()) return Promise.resolve(f(e, Object.assign({}, o, { doK: doK }))).catch(() => scieg(e, doK));
+    scieg(e, doK);
+    return Promise.resolve();
+  }
+  const ZAZNACZONE = '[aria-current]:not([aria-current="false"]),[aria-checked="true"],[aria-selected="true"],[aria-pressed="true"]';
+  function karb(kontener, cel) {
+    if (!kontener) return Promise.resolve();
+    const k = kontener.querySelector(':scope > .karb');
+    cel = cel || Array.from(kontener.children).find((c) => c !== k && c.matches(ZAZNACZONE));
+    if (!k) return Promise.resolve();
+    k.hidden = !cel;
+    if (!cel) return Promise.resolve();
+    const f = ruch('karb');
+    if (f) return Promise.resolve(f(kontener, { cel: cel, karb: k }));
+    const x = cel.offsetLeft + cel.offsetWidth / 2 - (k.offsetWidth || 8) / 2;
+    k.style.setProperty('--karb-x', x + 'px');
+    return Promise.resolve();
+  }
+
+  /* ---------------- kontrolka segmentowa ---------------- */
+  function opcjeSeg(s) { return Array.from(s.querySelectorAll(':scope > button')); }
+  function wybierz(s, b, zrodlo) {
+    if (!b || b.disabled) return;
+    const byla = b.getAttribute('aria-checked') === 'true';
+    opcjeSeg(s).forEach((x) => { const on = x === b; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; });
+    karb(s, b);
+    if (zrodlo === 'klawisz') b.focus();
+    if (!byla) s.dispatchEvent(new CustomEvent('zmiana', { bubbles: true, detail: { wartosc: b.value || b.textContent.trim(), przycisk: b } }));
+  }
+  function segment(korzen) {
+    (korzen && korzen.matches && korzen.matches('.segment') ? [korzen] : Array.from((korzen || document).querySelectorAll('.segment'))).forEach((s) => {
+      if (s.dataset.arkusz) { karb(s); return; }
+      s.dataset.arkusz = '1';
+      if (!s.getAttribute('role')) s.setAttribute('role', 'radiogroup');
+      const op = opcjeSeg(s);
+      let jest = op.find((b) => b.getAttribute('aria-checked') === 'true') || op[0];
+      op.forEach((b) => {
+        if (!b.getAttribute('type')) b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(b === jest));
+        b.tabIndex = b === jest ? 0 : -1;
+      });
+      s.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b && b.parentElement === s) wybierz(s, b); });
+      s.addEventListener('keydown', (ev) => {
+        const lista = opcjeSeg(s).filter((b) => !b.disabled);
+        const i = lista.indexOf(document.activeElement);
+        if (i < 0) return;
+        let n = null;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') n = lista[(i + 1) % lista.length];
+        else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') n = lista[(i - 1 + lista.length) % lista.length];
+        else if (ev.key === 'Home') n = lista[0];
+        else if (ev.key === 'End') n = lista[lista.length - 1];
+        if (n) { ev.preventDefault(); wybierz(s, n, 'klawisz'); }
+      });
+      karb(s);
+    });
+  }
+
+  /* ---------------- arkusz (modal) ---------------- */
+  function modal(dlg, o) {
+    o = o || {};
+    if (!dlg || typeof dlg.showModal !== 'function') return Promise.resolve(null);
+    if (dlg.open) return Promise.resolve(null);
+    const zrodlo = o.zrodlo || document.activeElement;
+    zamknijMenu();
+    return new Promise((gotowe) => {
+      let koniec = false;
+      function zamknij(wynik) {
+        if (koniec) return;
+        koniec = true;
+        dlg.removeEventListener('click', klik);
+        dlg.removeEventListener('cancel', anuluj);
+        const f = ruch('zamknijArkusz');
+        const anim = f && !malo() ? Promise.resolve(f(dlg)).catch(() => {}) : new Promise((ok) => {
+          if (malo() || !dlg.getAnimations) { ok(); return; }
+          dlg.classList.add('zamyka');
+          const t = setTimeout(ok, 320);
+          dlg.addEventListener('animationend', function k() { clearTimeout(t); dlg.removeEventListener('animationend', k); ok(); });
+        });
+        anim.then(() => {
+          dlg.classList.remove('zamyka');
+          if (dlg.open) dlg.close(wynik || '');
+          if (zrodlo && zrodlo.focus && document.contains(zrodlo)) { try { zrodlo.focus({ preventScroll: true }); } catch (e) {} }
+          gotowe(wynik);
+        });
+      }
+      function klik(ev) {
+        const b = ev.target.closest('[data-wynik]');
+        if (b && dlg.contains(b)) {
+          const w = b.dataset.wynik;
+          if (w === 'utworz') { if (o.sprawdz && o.sprawdz() === false) return; zamknij('utworz'); }
+          else zamknij(null);
+          return;
+        }
+        // dotknięcie zasłony: klik trafia w sam dialog poza jego prostokątem
+        if (ev.target === dlg) {
+          const r = dlg.getBoundingClientRect();
+          if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) zamknij(null);
+        }
+      }
+      function anuluj(ev) { ev.preventDefault(); zamknij(null); }
+      dlg.addEventListener('click', klik);
+      dlg.addEventListener('cancel', anuluj);
+      dlg.showModal();
+      const f = ruch('otworzArkusz');
+      dlg.classList.toggle('ruch-js', !!(f && !malo()));
+      if (f && !malo()) { try { f(dlg); } catch (e) {} }
+      const pole = dlg.querySelector('.am-tresc input:not([type=hidden]),.am-tresc select,.am-tresc textarea,.am-tresc button');
+      if (pole) { try { pole.focus(); } catch (e) {} }
+    });
+  }
+
+  function start() {
+    wstepy(); menu(); kroki(); segment();
+    document.querySelectorAll('.scieg[data-postep]').forEach((e) => scieg(e, Math.max(0, Math.min(1, parseFloat(e.dataset.postep) || 0))));
+    document.querySelectorAll('.pasek-kart').forEach((n) => karb(n));
+  }
   // skrypt stoi na końcu strony: schowaj przeczytane notki od razu, zanim strona się narysuje (bez mignięcia)
   (function ukryjOdRazu() { const v = czytaj(); notki().forEach((n) => { if (v[n.dataset.wstep]) n.hidden = true; }); })();
   window.Arkusz = {
     potwierdz, zapytaj, pokazTekst, stan, pokazWstep, menu, kroki,
+    modal, segment, karb, szyj, animuj, malo,
     zamknij() { if (otwarte) otwarte.zamknij(undefined); zamknijMenu(); },
     KLUCZ,
   };

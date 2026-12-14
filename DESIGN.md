@@ -1,8 +1,10 @@
-# Pracownia: zasady wyglądu („Arkusz”)
+# Pracownia: zasady wyglądu („Arkusz nocą”)
 
 To jest przewodnik dla każdego, kto dodaje albo poprawia stronę w Pracowni. Cały wygląd jest w `pracownia.css`. Strona podpina ten plik i używa klas opisanych niżej. Własny `<style>` na stronie jest tylko na układ specyficzny dla narzędzia (np. siatka podglądu), nigdy na nowe kolory, kroje pisma ani nowe wersje przycisków.
 
-Pierwowzór to **arkusz wykrojów**: biały papier z siatką kropek, wszystkie linie rysowane różowym tuszem, tekst i przyciski czarnym. Róż jest płaski i zdecydowany, obok niego stoi czysta biel i czerń. Zamiast ikon pokazujemy prawdziwy wynik narzędzia: sylwetkę, raport pepitki, formę spódnicy, próbki palety, liczby z tabeli. Narzędzie jest gęste i spokojne: spis, płótno, małe panele, bez belki reklamowej.
+**Arkusz nocą** (redesign 2026, wersja 2 „Arkusza”): pracownia wieczorem. Tło nocne z kropkową siatką jak papier konstrukcyjny, zaokrąglone tafle, róż nitki na liniach, piktogramach i nagłówkach, fuksja na kapsułach, żółta kreda raz na ekran. Wzorce iPadOS: pływający pasek kart, listy grupowane, kapsuły, kontrolki segmentowe, arkusz z „Anuluj” i „Utwórz”, panel inspektora. Wyróżnik: **sześć etapów** pracy nad lookiem, każdy z własnym rodzajem linii. Zamiast ikon nadal pokazujemy prawdziwy wynik narzędzia, gdy się da: sylwetkę, raport pepitki, formę, próbki palety.
+
+Stan przejścia: faza 1 (fundament) jest w `pracownia.css`: tokeny, przemalowane stare klasy i nowe komponenty (sekcja 15). Strony mają jeszcze stary układ (`header.pasek`, `.uklad`), przebudowa idzie w fazach 2 i 3; stare klasy działają i wyglądają już po nowemu. Nowy kod używa nowych tokenów i komponentów.
 
 ## Szablon strony
 
@@ -19,7 +21,7 @@ Pierwowzór to **arkusz wykrojów**: biały papier z siatką kropek, wszystkie l
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F2F2F5" media="(prefers-color-scheme: light)">   <!-- strony sprzed przebudowy mają jeszcze #FFFFFF -->
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
@@ -49,99 +51,241 @@ Druga linia skryptu pokazuje „Jest nowa wersja Pracowni. Odśwież”, gdy now
 
 Pasek ma 56 px i przykleja się do górnej krawędzi; praca zaczyna się zaraz pod nim. Notka `.wstep` widać tylko do pierwszego „Rozumiem” i ma najwyżej dwa wiersze przy 1180 px. Podgląd (płótno, rysunek, wynik) w żadnej orientacji nie zaczyna się niżej niż 200 px od góry strony. `arkusz.js` ładuje każda strona poza `index.html`, przed linią rejestracji service workera.
 
-Każdą nową stronę i każdy nowy plik (także z `vendor/`) dopisz do listy `PLIKI` w `sw.js` i podbij `WERSJA`. Nową stronę dopisz też jako wiersz spisu na `index.html` (patrz „Ekran startowy”).
+Każdy nowy plik (także z `vendor/`) dodaj do git i dopisz do `PLIKI` w `sw.js` (`python3 dev/zbuduj_sw.py --pisz`). `WERSJA` podbija tylko integrator przed wydaniem. Nową stronę dopisz też jako wiersz spisu na `index.html` (patrz „Ekran startowy”).
+
 
 ## Tokeny
 
-Używaj zmiennych, nie wpisuj kolorów na sztywno. Tryb ciemny („kalka nocą”) działa sam przez `prefers-color-scheme` oraz `data-theme="dark"|"light"` na `<html>`.
+Używaj zmiennych, nie wpisuj kolorów na sztywno. Tryb ciemny (wzór z makiet) i jasny (ten sam zestaw ról) działają według ustawienia systemu (`prefers-color-scheme`) oraz `data-theme="dark"|"light"` na `<html>`. Oba muszą działać.
 
 ### Kolor
 
 | Token | Jasny | Ciemny | Do czego |
 |---|---|---|---|
-| `--papier` | `#FFFFFF` | `#15161B` | tło strony, z siatką kropek |
-| `--biel` | `#FFFFFF` | `#1D1F26` | pola formularza |
-| `--tiul` | `#FFE1EF` | `#3A1B2B` | zaznaczony wiersz, notka, hover |
-| `--nitka` | `#FF2E93` | `#FF5CA8` | linie tabel i podziały: różowy tusz |
-| `--nitka-mocna` | `#141414` | `#F4F4F4` | ramki pól i przycisków |
-| `--atrament` | `#141414` | `#F4F4F4` | tekst, przycisk główny |
-| `--atrament-2` | `#5B5B5B` | `#A9AAB3` | tekst drugorzędny, podpisy |
-| `--roz-linia` | `#FF2E93` | `#FF5CA8` | linie, rysunki, znak, tekst **od 24 px wzwyż** |
-| `--fuksja` | `#D6006E` | `#FF5CA8` | mały różowy tekst, fokus, wartości suwaków (ok. 5:1 na bieli) |
-| `--fuksja-mocna` | `#A80055` | `#FF8CC2` | wciśnięcie |
-| `--na-fuksji` | `#FFFFFF` | `#15161B` | tekst na fuksji |
-| `--kreda-zolta` | `#FFE14A` | `#FFE14A` | „dziś”, aktywna zakładka. **Raz na ekran** |
-| `--na-kredzie` | `#141414` | `#141414` | tekst na żółtej kredzie |
+| `--tlo` | `#F2F2F5` | `#15161B` | tło strony z kropkową siatką (robi `body`) |
+| `--tlo-kropka` | `#D4D4DA` | `#2C2D36` | kropki siatki |
+| `--karta` | `#FFFFFF` | `#1E1F26` | tafla, lista grupowana, inspektor, arkusz, pola |
+| `--karta-2` | `#F4F4F6` | `#2A2B33` | wciśnięty wiersz, wnętrze tafli |
+| `--rama` | `#E3E3E8` | `#2E2F38` | linie między wierszami, obrys tafli, podziały |
+| `--rama-mocna` | `#C9C9D0` | `#3A3B45` | obrys pól, przerywana ramka pustego stanu |
+| `--pole-tlo` | szary 12% | szary 24% | szukanie, tło segmentu, kapsuła drugorzędna |
+| `--segment-wybrany` | `#FFFFFF` | `#5B5C66` | zaznaczona opcja segmentu |
+| `--szklo` | biel 90% | `#282932` 92% | pływający pasek kart (z rozmyciem tła) |
+| `--tekst` | `#141414` | `#FFFFFF` | tekst |
+| `--tekst-2` | `#5B5B66` | `#A1A1AA` | opis, podpis |
+| `--tekst-3` | `#8A8B95` | `#6B6C76` | tylko strzałki wierszy i znaki pomocnicze, nigdy treść |
+| `--akcent` | `#FF2E93` | `#FF5CA8` | róż nitki: linie, linie etapów, piktogramy, nagłówki **od 24 px** |
+| `--akcent-tekst` | `#D6006E` | `#FF5CA8` | akcent w tekście poniżej 24 px, fokus, link powrotu |
+| `--akcent-tlo` | `#FFE1EF` | `#3A1B2B` | zaznaczony wiersz, włączony zeton, notka |
+| `--przycisk` | `#D6006E` | `#D6006E` | fuksja: kapsuła główna, bieżąca karta |
+| `--przycisk-wcisniety` | `#A80055` | `#A80055` | `:active` i hover kapsuły |
+| `--na-przycisku` | `#FFFFFF` | `#FFFFFF` | tekst na kapsule (5:1) |
+| `--kreda-zolta`, `--na-kredzie` | `#FFE14A`, `#141414` | jw. | **jeden akcent na ekran**: wyzwanie |
 | `--zielen`, `--zielen-tlo` | `#2F6B4C`, `#DDEFE4` | `#8FD1A9`, `#1C3327` | tylko stan „zrobione / opanowane” |
 | `--blad` | `#C4001A` | `#FF8FA3` | błędy |
-| `--satyna` | płaski róż | płaski róż | tylko 5-pikselowy pasek u góry strony (robi go `body`) |
-| `--kreda` | `#FFFFFF` | `#FFFFFF` | biały tekst na kolorze |
-| `--cien-1`, `--cien-2` | `none` | `none` | cieni nie ma; tokeny zostają dla zgodności |
+| `--zaslona` | czerń 28% | czerń 45% | tło pod arkuszem |
+| `--cien-arkusz` | miękki | miękki | **jedyny cień**: arkusz (modal) |
+| `--fokus` | obwódka `--akcent-tekst` | jw. | `box-shadow` fokusu z klawiatury |
 
-Tusz na płótnie: `--plotno-linia` (`#FF2E93`), `--plotno-fuksja` (`#D6006E`), `--plotno-tiul` (`#FFE1EF`), `--plotno-jasny` (`#FFB0D3`, jasny akcent: wątek w splotach, lewa strona tkaniny w szwach) oraz `--plotno-noc-linia` (`#FF5CA8`) i `--plotno-noc-tiul` (`#3A1B2B`) dla eksportu na ciemnym tle. Są takie same w trybie jasnym i ciemnym, bo płótna i podglądy zostają białe. Rysunek na płótnie bierze je przez `Kolor.plotno()` w chwili rysowania (`ARCHITEKTURA.md` 4.1b); CSS rysunku na białym podglądzie pisze `var(--plotno-…)`.
+Tusz na płótnie bez zmian: `--plotno-linia` (`#FF2E93`), `--plotno-fuksja` (`#D6006E`), `--plotno-tiul` (`#FFE1EF`), `--plotno-jasny` (`#FFB0D3`), `--plotno-noc-linia` (`#FF5CA8`), `--plotno-noc-tiul` (`#3A1B2B`). Są takie same w obu trybach, bo **płótna i podglądy zostają białe** (`#fff`). Rysunek na płótnie bierze je przez `Kolor.plotno()` w chwili rysowania (`ARCHITEKTURA.md` 4.1b); CSS rysunku na białym podglądzie pisze `var(--plotno-…)`.
+
+**Stare nazwy** (strony sprzed redesignu) wskazują na nowe i przemalowują się same: `--papier`→`--tlo`, `--biel`→`--karta`, `--tiul`/`--satyna-jasna`→`--akcent-tlo`, `--nitka`→`--rama` (podziały są teraz szare, róż zostaje dla linii etapów i rysunków), `--nitka-mocna`→`--rama-mocna`, `--atrament`→`--tekst`, `--atrament-2`→`--tekst-2`, `--roz-linia`→`--akcent`, `--fuksja`→`--akcent-tekst`, `--szeryf`→`--naglowek`, `--bezszeryf`→`--tekstowy`, `--ruch`→`--t-szybki`, `--krzywa`→`--k-wyjscie`. W nowym kodzie pisz tylko nowe nazwy.
 
 ### Kolor aplikacji: róż albo tiffany
 
-Każdy iPad ma swój kolor Pracowni: róż (domyślny) albo tiffany. Wybór jest ustawieniem urządzenia (`pracownia-kolor`, poza kopią), przełącznik „Kolor Pracowni” stoi w stopce spisu na ekranie startowym, a `…/pracownia/?kolor=tiffany` (albo `?kolor=roz`) ustawia go z adresu. `kolor.js` wpisuje `data-kolor="tiffany"` na `<html>` (róż = brak atrybutu), a `pracownia.css` podmienia wtedy tylko akcent:
+Każdy iPad ma swój kolor Pracowni: róż (domyślny) albo tiffany. Wybór jest ustawieniem urządzenia (`pracownia-kolor`, poza kopią), przełącznik „Kolor Pracowni” stoi w stopce spisu na ekranie startowym (w fazie 2: Szuflada), a `…/pracownia/?kolor=tiffany` (albo `?kolor=roz`) ustawia go z adresu. `kolor.js` wpisuje `data-kolor="tiffany"` na `<html>` (róż = brak atrybutu), a `pracownia.css` podmienia wtedy tylko akcent i wypełnienie kapsuły:
 
 | Token | Tiffany jasny | Tiffany ciemny |
 |---|---|---|
-| `--nitka`, `--roz-linia` | `#0E9A94` (3,46:1 na bieli, jak `#FF2E93`) | `#81D8D0` |
-| `--fuksja` | `#007A75` (5,2:1, jak `#D6006E`) | `#81D8D0` |
-| `--fuksja-mocna` | `#005F5B` | `#B4E9E3` |
-| `--na-fuksji` | `#FFFFFF` | `#15161B` |
-| `--tiul`, `--satyna-jasna` | `#D5F3EF` | `#123B39` |
+| `--akcent` | `#0E9A94` (3,46:1 na bieli, jak `#FF2E93`) | `#81D8D0` |
+| `--akcent-tekst` | `#007A75` (5,2:1, jak `#D6006E`) | `#81D8D0` |
+| `--akcent-tlo` | `#D5F3EF` | `#123B39` |
+| `--przycisk`, `--przycisk-wcisniety` | `#007A75`, `#005F5B` | jak jasny |
 | `--plotno-linia`, `--plotno-fuksja`, `--plotno-tiul`, `--plotno-jasny` | `#0E9A94`, `#007A75`, `#D5F3EF`, `#9FE0D9` | jak jasny |
 | `--plotno-noc-linia`, `--plotno-noc-tiul` | `#81D8D0`, `#123B39` | jak jasny |
 
-Żółć (`--kreda-zolta`), zieleń, czerwień błędu, papier i atrament są wspólne. Zasada „mały tekst w akcencie tylko `--fuksja`” obowiązuje tak samo: tekst tiffany poniżej 24 px to `--fuksja`, nigdy `#0E9A94`. Prawdziwy Tiffany `#81D8D0` jest tłem ikony (`ikony/*-tiffany.png`: czarne P, białe linie spódnicy) i akcentem w trybie ciemnym; na bieli ma 1,7:1, więc nie stoi tam jako linia ani tekst.
+Żółć, zieleń, czerwień błędu, tła i tekst są wspólne. Tekst w akcencie poniżej 24 px to zawsze `--akcent-tekst`, nigdy `--akcent` w trybie jasnym. Prawdziwy Tiffany `#81D8D0` jest tłem ikony (`ikony/*-tiffany.png`) i akcentem w trybie ciemnym; na bieli ma 1,7:1, więc nie stoi tam jako linia ani tekst.
 
 Akcent nigdy nie jest wpisany na sztywno: CSS bierze tokeny, płótno `Kolor.plotno()`. Róż zostaje różem tylko tam, gdzie jest treścią, a nie barwą aplikacji: nazwane kolory i palety (słownik kolorów, „Pastele”, wzory i motywy we Wzorach, kolory tekstu, szpilek i tkanin na moodboardzie, „pudrowy róż” jako pierwszy kolor w polach wyboru, domyślne kolory metki w Metkach), kolory gry „Kolory”, motyw planszy „Różowy papier”, kolor linii „Róż” w Skanie, kolory wyzwań, próby i testowa paleta w Diagnostyce, czerwona poświata błędu w Układzie. Pliki w `pakiet/` i zrzuty w `instalacja/` są gotowymi plikami w różu.
 
-Stare nazwy (`--bg`, `--ink`, `--rose`, `--line`, `--card`, `--muted`, `--accent`, `--panel`, `--accent-ink`, `--cien-*`, `--r-*` …) zniknęły w Zamknięciu przejścia „układ”: pisz tylko nazwy z tej tabeli.
-
 ### Krój pisma
-
-Jedna rodzina, **Sofia Sans** (Lettersoup, SIL OFL 1.1, `fonty/OFL-SofiaSans.txt`), w trzech szerokościach. Pliki są przycięte do łaciny z polskimi znakami (`pyftsubset`, woff2) i leżą w `fonty/`. Żadnych zewnętrznych fontów ani CDN w czasie działania.
 
 | Token | Krój | Do czego |
 |---|---|---|
-| `--szeryf` | Sofia Sans Extra Condensed 800 | znak „Pracownia”, `h1`, nazwy dwóch głównych narzędzi, duże liczby (`.wynik`). Nazwa tokenu jest historyczna |
-| `--waski` | Sofia Sans Condensed 700 | `h2`, zakładki, nazwy narzędzi w spisie i na kaflach, puste stany |
-| `--bezszeryf` | Sofia Sans 400–700 | tekst, pola, przyciski, etykiety |
+| `--naglowek` | Sofia Sans Extra Condensed 800 (Lettersoup, SIL OFL 1.1, `fonty/OFL-SofiaSans.txt`, lokalnie w `fonty/`, plik zmienny z polskimi znakami) | tytuł ekranu i narzędzia, tytuł tafli, nazwy na kaflach, duże liczby (`.wynik`) |
+| `--tekstowy` | systemowy: SF na iPadzie (`-apple-system`), drugi wybór Sofia Sans (lokalnie) | cały tekst, pola, kapsuły, etykiety |
+| `--waski` | Sofia Sans Condensed 700 | tylko stare `h2` i stare kafle do czasu przebudowy |
 
-Jedna skala dla całej Pracowni:
+Żadnych zewnętrznych fontów ani CDN w czasie działania.
 
 | Token | px | Do czego |
 |---|---|---|
-| `--t-xs` | 14 | podpowiedzi pod polami, podpisy, stopka, liczby miarki. **Najmniejszy tekst w interfejsie** |
-| `--t-s` | 15 | przyciski `.mala`, tabele, `.male`, `.seg` |
-| `--t-m` | 17 | tekst, przyciski, `h3` (sekcja panelu), notka `.wstep` |
-| `--t-l` | 19 | zakładki |
-| `--t-xl` | 24 | nazwa na kaflu, tytuł pustego stanu |
-| `--t-2xl` | 30 | `h2` (sekcja treści) |
-| `--t-pasek` | 36 | `h1` w pasku narzędzia (30 poniżej 700 px) |
-| `--t-3xl` | 52–84 | tylko `index.html`: znak i nazwy główne |
-| `.wynik` | 40–60 | duża liczba wyniku |
+| `--t-xs` | 14 | podpis, podpowiedź, nagłówek sekcji inspektora, stopka. **Najmniejszy tekst w interfejsie** (makiety mają 13 px: w kodzie zawsze 14) |
+| `--t-s` | 15 | wiersz listy, segment, zeton, kapsuła `.mala`, tabele |
+| `--t-m` | 17 | tekst, pola, kapsuły, pasek arkusza |
+| `--t-l`, `--t-xl` | 19, 24 | stare zakładki; tytuł pustego stanu i nazwa na kaflu |
+| `--t-tytul` | 34 | tytuł tafli i sekcji (`.tafla-tytul`, `.lg-tytul`), Extra Condensed 800 w `--akcent` |
+| `--t-ekran` | 56–68 | tytuł ekranu i narzędzia (`.tytul-ekranu`, `.nn-tytul h1`), Extra Condensed 800 w `--akcent` |
+| `--t-2xl`, `--t-pasek`, `--t-3xl`, `--t-hero` | 30, 36, 52–84, 96–150 | tylko stare strony (`h2`, `header.pasek h1`, dzisiejszy `index.html`) |
 
-- `h1` jest jeden na stronę i stoi w pasku: różowy, Extra Condensed 800, cały tytuł jednym krojem i kolorem. Tytuł w pasku jest równy nazwie wiersza w spisie.
-- Sekcja treści to `h2` 30/700 Condensed z czarną linią 2 px nad nim. Sekcja w panelu ustawień to `h3` 17/700 Sofia Sans. Nie ma `h2` 24 px ani `h3` 15 i 19 px.
-- Grubości: 400, 600, 700, 800. Extra Condensed tylko 800, Condensed tylko 700.
+- Jeden tytuł na ekran, cały jednym krojem i kolorem, bez wyróżniania jednego słowa.
+- Grubości: tekst 400, 500, 600; nagłówki 800. Bez kursywy w wąskich krojach.
 - Żadnego `font-size` poniżej 14 px w stylach stron. Wyjątki: treść wewnątrz płócien i podglądów (to praca użytkowniczki) i makiety cudzych aplikacji w `instalacja.html`.
-- Wąskie kroje nie mają kursywy i nie piszemy `italic`. Liczba albo cena to `.wynik` lub `font:800 … var(--szeryf)`, etykieta („Look 1”, numer dnia) to `font:700 … var(--waski)`. (Alias `@font-face` z `font-style:italic` zostaje tylko do czasu, aż żadna strona nie ma już `italic`.)
-- Eksport PNG rysowany na płótnie (karty w `kolory.html` i `wyzwanie.html`, lineup w `kolekcja.html`, opisy na moodboardzie) też jest w Sofia Sans: przed rysowaniem załaduj pliki z `fonty/` przez `FontFace`, inaczej Safari narysuje krój zastępczy. Bodoni Moda i Jost zostają w `fonty/` wyłącznie jako kroje do wyboru dla napisów użytkownika na moodboardzie. W interfejsie ich nie używaj.
-- `drawImage` z wycinkiem źródła (9 argumentów): przytnij wycinek do `[0, szerokość] × [0, wysokość]` obrazu i tak samo przytnij cel. WebKit nie rysuje nic, gdy wycinek choć o ułamek piksela wychodzi poza obraz (Chromium przycina sam). Wzór: `rysujWycinek` w `portfolio.html`.
+- Eksport PNG rysowany na płótnie (karty w `kolory.html` i `wyzwanie.html`, lineup w `kolekcja.html`, opisy na moodboardzie) jest w Sofia Sans: przed rysowaniem załaduj pliki z `fonty/` przez `FontFace`, inaczej Safari narysuje krój zastępczy. Systemowego SF nie rysujemy na płótnie (wynik ma wyglądać tak samo na każdym urządzeniu). Bodoni Moda i Jost zostają w `fonty/` wyłącznie jako kroje do wyboru dla napisów użytkownika na moodboardzie.
+- `drawImage` z wycinkiem źródła (9 argumentów): przytnij wycinek do `[0, szerokość] × [0, wysokość]` obrazu i tak samo przytnij cel. Wzór: `rysujWycinek` w `portfolio.html`.
 
-### Odstępy, kształty, ruch
+### Odstępy, promienie, cień
 
-- Odstępy co 4 px: `--o-1` 4 · `--o-2` 8 · `--o-3` 12 · `--o-4` 16 · `--o-5` 24 · `--o-6` 32 · `--o-7` 48 · `--o-8` 64 · `--o-9` 96.
-- Promienie `--r-s`, `--r-m`, `--r-l`, `--r-pill` mają wartość 0. Wszystko jest prostokątne.
-- Linie: 1,5 px (`--linia`) dla ramek i podziałów, 2 px czarna nad `h2` i kartą, 1 px różowa między wierszami tabel.
-- Ruch: brak ruchu samoczynnego. Hover zmienia tło od razu (`--ruch-szybki` 60 ms), przyciski odwracają kolory. Przy `prefers-reduced-motion` wszystko się wyłącza samo.
-- **Hover tylko pod `@media (hover:hover)`.** Na iPadzie palcem `:hover` zostaje na dotkniętym przycisku do następnego dotknięcia (różowy przycisk w spoczynku). Dotyk widzi `:active`, osobną regułę poza zapytaniem. Dotyczy `pracownia.css` i każdego `<style>` strony.
-- Cel dotyku: `--dotyk` 44 px minimum. Wysokości przycisków są dwie: 48 (`.btn`) i 44 (`.btn.mala`, `.seg`, przyciski w pasku). Pole wyboru i radio w `<label>` mają całą etykietę jako cel 44 px (robi to CSS).
+- Odstępy co 4 px: `--o-1` 4 · `--o-2` 8 · `--o-3` 12 · `--o-4` 16 · `--o-5` 24 · `--o-6` 32 · `--o-7` 48 · `--o-8` 64 · `--o-9` 96. Między taflami 18 px (jak w makietach) albo `--o-4`.
+- Promienie: `--r-male` 6 (miniatura w wierszu, próbka koloru), `--r-pole` 10 (pole, segment, notka), `--r-karta` 12 (tafla, lista grupowana, inspektor, ramka płótna, menu), `--r-arkusz` 16 (arkusz), `--r-kapsula` pełny (kapsuła, zeton, pasek kart, znaczek).
+- Linie: 1 px `--rama` między wierszami i wokół tafli, 1,5 px przerywana dla strefy pliku i pustego stanu, linie etapów według tabeli niżej.
+- Cień: tylko `--cien-arkusz` pod arkuszem (modal). Tafle, menu, kapsuły, toast: bez cienia.
+- Cel dotyku: `--dotyk` 44 px minimum, kapsuła `--przycisk-h` 48 px (`.mala` 44). Gdzie element jest niższy (pigułka segmentu 38 px, zeton 34 px, karta w pasku 40 px), cel dotyku dopełnia niewidoczne `::after` do 44 px; nie zdejmuj go.
+- **Hover tylko pod `@media (hover:hover)`.** Na iPadzie palcem `:hover` zostaje na dotkniętym przycisku. Dotyk widzi `:active`.
+
+### Sześć etapów
+
+Etap mówi, gdzie w drodze od pomysłu do pokazu jest look albo narzędzie. Każdy etap ma własny rodzaj linii, zawsze w jednym kolorze `--akcent`. Rodzaj linii jest jedyną różnicą, więc rozróżnia je też osoba, która nie widzi różnicy kolorów.
+
+| Etap | Klasa | Linia | Narzędzia (mapa w planie redesignu) |
+|---|---|---|---|
+| 1 Pomysł | `.etap-1` | ciągła 3 px | Inspiracje, Moodboard, Kolory, Wzory |
+| 2 Rysunek | `.etap-2` | kreskowana 3 px | Sylwetka, Skan szkicu, Rysunek techniczny |
+| 3 Materiał | `.etap-3` | kropkowana 4 px | Tkaniny, Szwy |
+| 4 Forma | `.etap-4` | podwójna 6 px | Wymiary, Formy, Układ, Druk A4, Projektor |
+| 5 Przymiarka | `.etap-5` | kreskowana 2 px | Przymierzalnia 3D (widok looku) |
+| 6 Pokaz | `.etap-6` | ciągła 6 px | Plan kolekcji, Wycena, Metki, Portfolio |
+
+- Klasa `.etap-N` ustawia `--etap-styl` i `--etap-gr` (dziedziczone). Czytają je `.linia-etapu` i `.scieg`; własny element pisze `border-top: var(--etap-gr) var(--etap-styl) var(--akcent)`.
+- Etap jeszcze niezaczęty: ta sama linia w `--rama-mocna` (`.linia-etapu.przyszly`). Etap zrobiony nie zmienia koloru: postęp pokazuje długość przeszytej linii (ścieg).
+- Linie etapów nie są ozdobą: stoją w nagłówku narzędzia, na pasku postępu looku i w zakładkach etapów. Nie rysuj ich jako ramek tafli.
+- `kolekcja.html` ma własną klasę `.etap` (przycisk etapu w looku, bez cyfry): to inna rzecz.
+
+### Ruch
+
+Wzór: `../pracownia-plany/redesign/motion-plan.md`. Tokeny: `--t-dotyk` 100 ms, `--t-szybki` 160, `--t-sredni` 240, `--t-panel` 360, `--t-scieg` 320; krzywe `--k-wyjscie` (wejścia), `--k-ruch` (z A do B), `--k-zejscie` (zamykanie), `--k-scieg` (liniowo), `--k-sprezyna` (karb, arkusz, upuszczenie), `--k-sprezyna-zywa` (tylko „Etap zaliczony”).
+
+- Nic w zwykłej pracy nie trwa dłużej niż 400 ms. Animujemy tylko `transform` i `opacity`.
+- Wciśnięcie kapsuły, karty i wiersza: skala 0,97 w `--t-dotyk`, powrót `--t-szybki` (robi CSS).
+- Bez ruchu na płótnie, pod rysikiem, przy przeciąganiu (1:1), w długich listach i w liczbach z pieniędzmi i wymiarami. Bez animacji wejścia całych ekranów poza tym, co opisuje plan ruchu (ścieg przy pierwszym wejściu dnia, arkusz, karb).
+- **Ograniczony ruch** (`prefers-reduced-motion: reduce`): wszystkie `--t-*` mają 0 ms, sprężyny są liniowe, a globalna reguła skraca każde przejście i animację CSS. Skala przy wciśnięciu zamienia się na krycie. W JS sprawdzaj `Arkusz.malo()`.
+- Animacje w JS robi `ruch.js` (`window.Ruch`). `arkusz.js` woła go cienko (`Arkusz.szyj`, `Arkusz.karb`, `Arkusz.animuj`, otwarcie i zamknięcie arkusza), a bez niego ustawia od razu stan końcowy. API: `ARCHITEKTURA.md` 4.1a.
 
 ## Komponenty
+
+Najpierw komponenty redesignu (sekcja 15 w `pracownia.css`), potem stare klasy, które dalej działają i wyglądają po nowemu. Nazwy klas komponentów są zamrożone: wolno dopisywać nowe, nie wolno zmieniać istniejących. Każdy ma fokus z klawiatury, cel dotyku co najmniej 44 px i działa w obu trybach i obu akcentach. Katalog do przeglądu leży poza repo (`../pracownia-plany/redesign-dowody/komponenty.html`).
+
+### Tafla i tytuł ekranu
+```html
+<h1 class="tytul-ekranu">Moja kolekcja</h1>
+<section class="tafla"><h2 class="tafla-tytul">Teczka</h2>…</section>
+```
+Tafla: `--karta`, obrys 1 px `--rama`, promień 12, odstęp 16. `.tafla.bez-odstepu`: lista w środku dochodzi do krawędzi. Tytuł tafli 34 px Extra Condensed w `--akcent`.
+
+### Pasek kart
+```html
+<nav class="pasek-kart plywajacy" aria-label="Karty">
+  <a href="./" aria-current="page">Praca</a><a href="…">Nauka</a><a href="…">Szuflada</a>
+  <span class="karb" aria-hidden="true"><span class="karb-lot"><span class="karb-ksztalt"></span></span><i class="karb-puls"></i></span>
+</nav>
+```
+Trzy karty w kapsule ze szkła (`--szklo` z rozmyciem). Bieżąca: `aria-current="page"` (albo `role=tab` i `aria-selected="true"`), wypełniona `--przycisk`. `.plywajacy` przykleja pasek u góry. Zmiana karty: treść tylko krycie, bez wjazdu z boku. Karb pod bieżącą kartą ustawia `Arkusz.karb(nav)`.
+
+### Nagłówek narzędzia z linią etapu
+```html
+<header class="naglowek-narzedzia">
+  <div class="nn-gora">
+    <a class="nn-wroc" href="./">Praca</a>
+    <div class="nn-etap etap-3"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 3: Materiał</span></div>
+    <div class="nn-akcje"><button class="kapsula mala druga" type="button" data-wyslij>Wyślij PNG</button></div>
+  </div>
+  <div class="nn-tytul"><h1>Tkaniny</h1><p class="nn-opis">65 tkanin i dzianin: splot, gramatura, igła, pranie</p></div>
+</header>
+```
+Górny rząd 52 px: powrót w `--akcent-tekst` ze strzałką w CSS (nazwa karty, z której się przyszło), na środku linia etapu 160 px z podpisem, po prawej eksport. Pod spodem tytuł 56–68 px i opis jednym zdaniem. Poniżej 700 px linia etapu znika. Zastąpi `header.pasek` przy przebudowie stron (faza 3); notka `p.wstep[data-wstep]` stoi pod nim tak jak dziś.
+
+### Linia etapu, ścieg, karb
+```html
+<i class="linia-etapu etap-4" aria-hidden="true"></i>
+<div class="scieg etap-2" data-postep="0.6"><div class="scieg-okno"><div class="scieg-nitka"></div></div><i class="scieg-igla"></i></div>
+<span class="karb" aria-hidden="true"><span class="karb-lot"><span class="karb-ksztalt"></span></span><i class="karb-puls"></i></span>
+```
+Ścieg to linia etapu odsłaniana od lewej (postęp looku, eksport, kopia). Bez JS `arkusz.js` stawia go od razu na `data-postep`; `Arkusz.szyj(el, {od, doK})` przeszywa go z igłą. Karb to trójkątny znacznik 8 × 6 px pod bieżącą opcją (pasek kart, segment, zakładki etapów); kontener ma `position:relative`. Karb nie świeci i nie pulsuje poza „Etapem zaliczonym”.
+
+### Lista grupowana
+```html
+<section class="lista-grupowana" aria-labelledby="g-pakiet">
+  <h2 class="lg-tytul" id="g-pakiet">Pakiet na iPada</h2>
+  <a class="lg-wiersz" href="pakiet.html">
+    <span class="lg-min"><img src="…" alt=""></span>
+    <span class="lg-tekst"><b>Pędzle</b><small>do Procreate</small></span>
+    <span class="lg-wartosc">12</span>
+  </a>
+</section>
+```
+Wiersz min. 48 px, linie 1 px `--rama`, strzałka w `--tekst-3` (tylko `a`; `.bez-strzalki` ją zdejmuje, `button.lg-wiersz` jej nie ma). Miniatura 40 px z promieniem 6: prawdziwy wynik, a dopiero bez niego piktogram. Zaznaczony: `aria-current` albo `aria-selected="true"`, tło `--akcent-tlo`.
+
+### Kapsuła
+```html
+<button class="kapsula" type="button">Utwórz look</button>
+<button class="kapsula druga" type="button" data-wyslij>Wyślij PNG</button>
+<button class="kapsula cicha" type="button">Wyczyść</button>
+<button class="kapsula mala druga" type="button">…</button>
+<button class="kapsula kwadrat druga" type="button" aria-label="Dodaj"><svg class="piktogram">…</svg></button>
+```
+Główna: fuksja `--przycisk`, biały tekst, 48 px, **jedna w kadrze**. Druga: `--pole-tlo`. Cicha: tekst w `--akcent-tekst`. `.mala` 44 px, `.kwadrat` okrągła 44 × 44 (zawsze z `aria-label`). Wciśnięcie: `--przycisk-wcisniety` i skala 0,97. Wyłączona: `disabled`, krycie 40%.
+
+### Kontrolka segmentowa
+```html
+<div class="segment" role="radiogroup" aria-label="Rodzaj">
+  <button type="button" role="radio" aria-checked="true" value="wszystkie">Wszystkie</button>
+  <button type="button" role="radio" aria-checked="false" value="tkaniny">Tkaniny</button>
+</div>
+```
+2–4 opcje w jednym rzędzie, tło `--pole-tlo`, zaznaczona pigułka `--segment-wybrany`. `arkusz.js` podpina sam: dotyk, strzałki, Home i End, jeden przystanek tabulatora. Strona słucha zdarzenia `zmiana` (`detail: {wartosc, przycisk}`). Więcej opcji albo opcje do włączania kilku naraz: zetony.
+
+### Zeton
+```html
+<div class="zetony"><button class="zeton" type="button" aria-pressed="true">Wełna</button><button class="zeton" type="button" aria-pressed="false">Len</button></div>
+<span class="zeton">PDF</span>
+```
+Kapsuła 34 px z obrysem `--rama-mocna` (cel dotyku 44 px). Włączony: `aria-pressed="true"`, tło `--akcent-tlo`, obrys `--akcent`. Filtr i etykieta. (Klasa `.chip` jest zajęta w `kolekcja.html`.)
+
+### Suwak
+Globalny `input[type=range]`: tor 4 px `--rama-mocna`, wypełnienie w `--akcent` do `--wypelnienie` (ustaw z JS, wzór niżej w „Suwak (palec i Apple Pencil)”), okrągła biała główka 28 px, która przy dotyku rośnie do 1,15. Cała kontrolka ma 44 px. Etykieta `label.suwak` z wartością w `output` (`--akcent-tekst`). Gdzie liczy się dokładność: `.suwak-krok` z [−] [+].
+
+### Arkusz (modal)
+```html
+<dialog class="arkusz-modal" id="nowy-look" aria-labelledby="nl-t">
+  <div class="am-pasek">
+    <button type="button" class="am-anuluj" data-wynik="anuluj">Anuluj</button>
+    <h2 id="nl-t">Nowy look</h2>
+    <button type="button" class="am-utworz" data-wynik="utworz">Utwórz</button>
+  </div>
+  <div class="am-tresc">…</div>
+</dialog>
+```
+```js
+const wynik = await Arkusz.modal(dlg, {sprawdz: () => nazwa.value.trim() !== ''});   // 'utworz' | null
+```
+Arkusz na środku (do 640 px), promień 16, jedyny cień, zasłona `--zaslona`. Pasek 56 px: „Anuluj” po lewej, tytuł, czynność po prawej (czasownik: „Utwórz”, „Zapisz”, „Dodaj”). Escape i dotknięcie zasłony = Anuluj. Fokus na pierwszym polu, po zamknięciu wraca na przycisk, który arkusz otworzył. Bez `<form method="dialog">` (CSP `form-action 'none'`). Do pytań w miejscu (usuń, zmień nazwę) dalej `Arkusz.potwierdz` i `Arkusz.zapytaj`.
+
+### Panel inspektora
+```html
+<aside class="inspektor" aria-label="Ustawienia">
+  <section class="in-sekcja"><h3>Rozmiar</h3>…</section>
+  <section class="in-sekcja"><h3>Kolor</h3>…</section>
+</aside>
+```
+Tafla z sekcjami rozdzielonymi linią, nagłówek sekcji 14 px w `--tekst-2` (zdaniem, nie WIELKIMI LITERAMI). Szerokość (zwykle 300 px) i stronę (ręka z rysikiem) daje strona.
+
+### Piktogram
+```html
+<svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#sylwetka"></use></svg>
+```
+Sprite `ikony/piktogramy.svg` (piktogramy 48 × 48 z Affinity, `id` = nazwa pliku) dopina integrator. 24 px, `.sredni` 32, `.duzy` 48; kreska `currentColor`, domyślnie `--akcent`. Piktogram tylko tam, gdzie nie ma prawdziwego wyniku do pokazania. Bez emoji.
+
+## Stare klasy (działają, przemalowane)
 
 ### Pasek narzędzia
 ```html
@@ -152,13 +296,13 @@ Jedna skala dla całej Pracowni:
   <div class="pasek-akcje">…</div>                     <!-- opcjonalnie: eksport -->
 </header>
 ```
-Jeden niski pasek na każdej stronie poza ekranem startowym: 56 px, przyklejony do górnej krawędzi (pod zegarem w trybie aplikacji też jest papier), tło i różowa linia na całą szerokość okna. Powrót to pogrubiony tekst z różowym podkreśleniem i strzałką rysowaną w CSS; tytuł oddziela od niego pionowa różowa kreska. Pasek nigdy się nie zawija: gdy brakuje miejsca, najpierw znika stan (poniżej 1000 px), potem „Więcej formatów” skraca się do „Więcej” (poniżej 900 px), na końcu tytuł dostaje wielokropek. Poniżej 700 px (Split View, telefon) `.pasek-akcje` schodzi do paska przy dolnej krawędzi; to ten sam DOM. Strony z własną nawigacją w środku (gra, lekcja) używają tego samego paska, a `a.wroc` prowadzi wtedy do listy. Gdy strona chowa pasek (`hidden`), notka znika razem z nim.
+Jeden niski pasek na każdej stronie sprzed przebudowy (do fazy 3, potem `naglowek-narzedzia`): 56 px, przyklejony do górnej krawędzi (pod zegarem w trybie aplikacji też jest tło), tło i linia `--rama` na całą szerokość okna. Powrót to tekst w `--akcent-tekst` ze strzałką rysowaną w CSS, obok tytuł w `--akcent`. Pasek nigdy się nie zawija: gdy brakuje miejsca, najpierw znika stan (poniżej 1000 px), potem „Więcej formatów” skraca się do „Więcej” (poniżej 900 px), na końcu tytuł dostaje wielokropek. Poniżej 700 px (Split View, telefon) `.pasek-akcje` schodzi do paska przy dolnej krawędzi; to ten sam DOM. Strony z własną nawigacją w środku (gra, lekcja) używają tego samego paska, a `a.wroc` prowadzi wtedy do listy. Gdy strona chowa pasek (`hidden`), notka znika razem z nim.
 
 ### Notka pierwszego uruchomienia
 ```html
 <p class="wstep" data-wstep="formy">Wybierz model, wpisz wymiary i wyślij formę na A4.</p>
 ```
-Stoi zaraz pod paskiem i wisi pod jego linią (blade różowe tło bez obramowania, tekst 17 px). `arkusz.js` dopisuje „Rozumiem”; dotknięcie zapisuje `{id: czas}` w `pracownia-wstepy` i chowa notkę na stałe. „O tym narzędziu” pokazuje ją znowu: ostatnia pozycja menu w pasku albo cichy przycisk w stopce. Jedno lub dwa zdania, najwyżej dwa wiersze przy 1180 px. Bez JS to zwykły akapit.
+Stoi zaraz pod paskiem (tło `--akcent-tlo`, promień 10, tekst 17 px). `arkusz.js` dopisuje „Rozumiem”; dotknięcie zapisuje `{id: czas}` w `pracownia-wstepy` i chowa notkę na stałe. „O tym narzędziu” pokazuje ją znowu: ostatnia pozycja menu w pasku albo cichy przycisk w stopce. Jedno lub dwa zdania, najwyżej dwa wiersze przy 1180 px. Bez JS to zwykły akapit.
 
 ### Pasek eksportu i menu
 ```html
@@ -175,9 +319,9 @@ Stoi zaraz pod paskiem i wisi pod jego linią (blade różowe tło bez obramowan
   </details>
 </div>
 ```
-Eksport mieszka w pasku, nie na dnie kolumny. W pasku jest dokładnie jeden przycisk z najczęstszym plikiem i najwyżej jedno menu. Pozostałe formaty, druk i „Otwórz Procreate” są w menu. Pozycje menu mają 48 px, tekst do lewej, różową linię 1 px między sobą, bez cienia. `arkusz.js` zamyka menu po wyborze, po dotknięciu poza nim i po Escape; „O tym narzędziu” dopisuje sam na końcu menu w pasku. To samo `details.menu` „Więcej” służy przy wierszach (look, strona portfolio) zamiast rzędu cichych linków. Menu dorysowane skryptem: `Arkusz.menu(el)`.
+Eksport mieszka w pasku, nie na dnie kolumny. W pasku jest dokładnie jeden przycisk z najczęstszym plikiem i najwyżej jedno menu. Pozostałe formaty, druk i „Otwórz Procreate” są w menu. Menu to tafla z promieniem 12 i obrysem `--rama-mocna`, bez cienia; pozycje mają 48 px, tekst do lewej, linię 1 px `--rama` między sobą. `arkusz.js` zamyka menu po wyborze, po dotknięciu poza nim i po Escape; „O tym narzędziu” dopisuje sam na końcu menu w pasku. To samo `details.menu` „Więcej” służy przy wierszach (look, strona portfolio) zamiast rzędu cichych linków. Menu dorysowane skryptem: `Arkusz.menu(el)`.
 
-Przycisk leżący **na** białym podglądzie (np. „Pełny podgląd”) ma klasę `.na-podgladzie`: biel, czarny tekst i ramka w obu trybach.
+Przycisk leżący **na** białym podglądzie (np. „Pełny podgląd”) ma klasę `.na-podgladzie`: biała kapsuła z czarnym tekstem w obu trybach.
 
 ### Lista tablic w menu („Dodaj do tablicy”)
 ```html
@@ -185,7 +329,7 @@ Przycisk leżący **na** białym podglądzie (np. „Pełny podgląd”) ma klas
   <div class="menu-lista tablice-lista" role="group" aria-label="Tablice w Moodboardzie"></div></details>
 <p class="male" hidden></p>   <!-- „Jest na tablicy „…”.” z linkiem „Otwórz tablicę” -->
 ```
-To samo `details.menu`, a pozycja ma 64 px: miniatura tablicy 64 × 48 (bez miniatury biały prostokąt w proporcji formatu, „Nowa tablica” w przerywanej różowej ramce), nazwa i szary opis („A3 poziomo, 3 elementy”). Tablica, na której element już jest, jest wyłączona („Ten obraz już tu jest”). Przy jednej tablicy albo żadnej przycisk dodaje od razu, więc menu ma klasę `.bez-wyboru` (bez strzałki). Listę rysuje i przełącza `TablicaDodaj` (`ARCHITEKTURA.md` 4.20), wygląd jest w `pracownia.css` (8h); strona ustawia tylko miejsce listy (pod przyciskiem albo nad podglądem).
+To samo `details.menu`, a pozycja ma 64 px: miniatura tablicy 64 × 48 (bez miniatury biały prostokąt w proporcji formatu, „Nowa tablica” w przerywanej ramce `--akcent`), nazwa i szary opis („A3 poziomo, 3 elementy”). Tablica, na której element już jest, jest wyłączona („Ten obraz już tu jest”). Przy jednej tablicy albo żadnej przycisk dodaje od razu, więc menu ma klasę `.bez-wyboru` (bez strzałki). Listę rysuje i przełącza `TablicaDodaj` (`ARCHITEKTURA.md` 4.20), wygląd jest w `pracownia.css` (8h); strona ustawia tylko miejsce listy (pod przyciskiem albo nad podglądem).
 
 ### Plik z Pakietu
 Wiersz `article.poz`: miniatura prawdziwego pliku 48 px (próbki palety, obraz, w narzędziach też pierwsza strona PDF i mozaika ZIP; do tego czasu format pliku: „PSD”, „PDF” albo „Pędzel”, bez wersalików z CSS), nazwa ze znaczkiem „nowe”, pod nią format, rozmiar i „wysłano 9.12”, po prawej `.btn.alt.mala` „Wyślij do Procreate” / „Wyślij do Plików” (po wysyłce `.btn.cichy` „Wyślij jeszcze raz”). W wąskim panelu kafle `.kafle-pakietu`: miniatura z nazwą i stanem to jeden przycisk `.plik-kafel`. Niegotowy plik: „Przygotowuję N%”, potem „Gotowe. Dotknij jeszcze raz…”. Wstawia `Pakiet.wstaw` (`ARCHITEKTURA.md` 4.8), wygląd jest w `pracownia.css` (8g); strona daje tylko linię nad listą i koniec listy. Klasy `.poz`, `.plik-kafel` i `.kafle-pakietu` są zajęte przez ten komponent.
@@ -196,7 +340,7 @@ if (!await Arkusz.potwierdz(btn, {pytanie: 'Usunąć kolekcję „Kreda i jedwab
 const nazwa = await Arkusz.zapytaj(btn, {pytanie: 'Nazwa tablicy', wartosc: t.nazwa});   // null = Anuluj
 Arkusz.pokazTekst(btn, {opis: 'Link do tego wzoru', tekst: url});                          // pole z „Kopiuj”
 ```
-Zamiast `confirm()`, `prompt()` i `alert()`. Zaraz za kotwicą (przycisk albo wiersz; w rzędzie przycisków: pod rzędem) pojawia się `div.uwaga.potwierdz[role=alertdialog]`: pytanie, czarny przycisk z nazwą czynności („Usuń kolekcję”, nigdy „OK” ani „Tak”) i `.alt` „Zostaw”. Czarny jest tylko przycisk czynności. Fokus na „Zostaw”, Escape = „Zostaw”, otwarte jest jedno, kotwica jest na ten czas wyłączona, po zamknięciu fokus wraca na nią. Tekst pytania idzie przez `textContent` (nazwy pochodzą od użytkowniczki i z kopii).
+Zamiast `confirm()`, `prompt()` i `alert()`. Zaraz za kotwicą (przycisk albo wiersz; w rzędzie przycisków: pod rzędem) pojawia się `div.uwaga.potwierdz[role=alertdialog]`: pytanie, kapsuła główna z nazwą czynności („Usuń kolekcję”, nigdy „OK” ani „Tak”) i `.alt` „Zostaw”. Główna (fuksja) jest tylko kapsuła czynności. Fokus na „Zostaw”, Escape = „Zostaw”, otwarte jest jedno, kotwica jest na ten czas wyłączona, po zamknięciu fokus wraca na nią. Tekst pytania idzie przez `textContent` (nazwy pochodzą od użytkowniczki i z kopii).
 
 ### Podgląd i scena
 ```html
@@ -205,10 +349,10 @@ Zamiast `confirm()`, `prompt()` i `alert()`. Zaraz za kotwicą (przycisk albo wi
   <div class="scena"><div class="podglad"><canvas …></canvas></div></div>
 </div>
 ```
-`.scena` to komórka podglądu, bezpośrednie dziecko `.uklad`. Od 900 px przykleja się pod paskiem i nie jest wyższa niż ekran. Poniżej 900 px staje się pierwsza, przyklejona pod paskiem, najwyżej 46% wysokości ekranu, z różową linią pod spodem. **W pionie zawsze najpierw podgląd, potem ustawienia**; podgląd nie zaczyna się niżej niż 200 px od góry (pasek narzędzi płótna wlicza się w te 200 px). `.scena > .podglad` to ramka płótna: biała w obu trybach, różowa linia, bez promienia. Treść wyższa niż scena przewija się w scenie (`overflow:auto`), nie nachodzi na panel. `.scena.pelna` ma prawdziwą wysokość (poziomo do dołu okna, pionowo 46%), a `.podglad` w niej wypełnia resztę miejsca (Formy).
+`.scena` to komórka podglądu, bezpośrednie dziecko `.uklad`. Od 900 px przykleja się pod paskiem i nie jest wyższa niż ekran. Poniżej 900 px staje się pierwsza, przyklejona pod paskiem, najwyżej 46% wysokości ekranu, z linią `--rama` pod spodem. **W pionie zawsze najpierw podgląd, potem ustawienia**; podgląd nie zaczyna się niżej niż 200 px od góry (pasek narzędzi płótna wlicza się w te 200 px). `.scena > .podglad` to ramka płótna: biała w obu trybach, obrys `--rama`, promień 12. Treść wyższa niż scena przewija się w scenie (`overflow:auto`), nie nachodzi na panel. `.scena.pelna` ma prawdziwą wysokość (poziomo do dołu okna, pionowo 46%), a `.podglad` w niej wypełnia resztę miejsca (Formy).
 
 ### Próbka koloru
-`<button class="kolor" type="button" style="background:#722F37" aria-label="Wino" aria-pressed="false"></button>`: kwadrat 44 × 44, ramka `--nitka-mocna`, bez promienia. Zaznaczona (`aria-pressed="true"`, `.on`): czarny obrys 2 px z odstępem. Działa na `button`, `a`, `label` i `i` (próbka do oglądania).
+`<button class="kolor" type="button" style="background:#722F37" aria-label="Wino" aria-pressed="false"></button>`: kwadrat 44 × 44, obrys `--rama-mocna`, promień 6. Zaznaczona (`aria-pressed="true"`, `.on`): obrys 2 px w `--tekst` z odstępem. Działa na `button`, `a`, `label` i `i` (próbka do oglądania).
 
 ### Suwak z krokami
 ```html
@@ -221,10 +365,10 @@ Zamiast `confirm()`, `prompt()` i `alert()`. Zaraz za kotwicą (przycisk albo wi
 Tam, gdzie liczy się dokładność (obrót, rozmiar, siła, odstęp liter, kadr). Krok o `step` w dół i w górę, z `input` i `change`; obsługuje `arkusz.js` (dorysowane później: `Arkusz.kroki(el)`).
 
 ### Kwadrat (usuń wiersz)
-`<button class="btn alt kwadrat" type="button" aria-label="Usuń tkaninę"></button>`: 44 × 44, pusty przycisk rysuje × w CSS. Zastępuje okrągłe „×” i `.x`.
+`<button class="btn alt kwadrat" type="button" aria-label="Usuń tkaninę"></button>`: okrągły 44 × 44, pusty przycisk rysuje × w CSS.
 
 ### Znaczek stanu
-`<span class="znaczek">nowe</span>`: ramka 1,5 px, 14/700, wysokość 24 px. `.znaczek.ok` (zieleń, „opanowane”), `.znaczek.nowe` (tło `--tiul`).
+`<span class="znaczek">nowe</span>`: kapsuła 24 px z obrysem `--rama-mocna`, 14/600. `.znaczek.ok` (zieleń, „opanowane”), `.znaczek.nowe` (tło `--akcent-tlo`).
 
 ### Cele dotyku: drobne
 - `.lista-linkow a`: każdy link na liście (źródła) jest wierszem 44 px.
@@ -232,18 +376,18 @@ Tam, gdzie liczy się dokładność (obrót, rozmiar, siła, odstęp liter, kadr
 
 ### Przyciski
 ```html
-<button class="btn" data-wyslij>Wyślij PNG</button>   <!-- główny: czarny, jeden w kadrze -->
-<button class="btn alt">Zapisz paletę</button>        <!-- drugorzędny: czarna ramka -->
-<button class="btn cichy">Wyczyść</button>            <!-- tekstowy z różowym podkreśleniem -->
-<button class="btn mala">…</button>                   <!-- mniejszy, 44 px -->
+<button class="btn" data-wyslij>Wyślij PNG</button>   <!-- = .kapsula: fuksja, jedna w kadrze -->
+<button class="btn alt">Zapisz paletę</button>        <!-- = .kapsula.druga -->
+<button class="btn cichy">Wyczyść</button>            <!-- = .kapsula.cicha -->
+<button class="btn mala">…</button>                   <!-- 44 px -->
 <div class="przyciski">…</div>                        <!-- rząd przycisków -->
 ```
-Hover (tylko mysz, `@media (hover:hover)`) i `:active` (dotyk): główny dostaje tło `--roz-linia` i czarny tekst, `.alt` i `.cichy` tło `--tiul`. Wyłączony: atrybut `disabled` (krycie 40%). Przycisk nigdy nie jest różowy w spoczynku.
+Stary `.btn` wygląda jak kapsuła; w nowym kodzie pisz `.kapsula`. Wciśnięcie i hover (tylko mysz): `--przycisk-wcisniety`, `.alt` tło `--rama-mocna`, `.cichy` tło `--pole-tlo`.
 
-**Jeden czarny przycisk w kadrze.** Gdy strona kończy się plikiem (Sylwetka, Wzory, Rysunek techniczny, Formy, Moodboard, Metki, Portfolio, Skan, Druk wykroju, Układ), czarny jest eksport w pasku, a wszystko niżej to `.alt` albo `.cichy`. Gdy główną czynnością jest dopisywanie (Kalendarz „Dodaj termin”, Plan kolekcji „Dodaj look”, Wymiary, Wycena, Pakiet), czarny zostaje ten przycisk, a eksport w pasku jest `.btn.alt.mala`. W otwartym potwierdzeniu czarny jest tylko przycisk czynności.
+**Jedna kapsuła główna w kadrze.** Gdy strona kończy się plikiem (Sylwetka, Wzory, Rysunek techniczny, Formy, Moodboard, Metki, Portfolio, Skan, Druk wykroju, Układ), główny jest eksport w pasku, a wszystko niżej to `.alt` albo `.cichy`. Gdy główną czynnością jest dopisywanie (Kalendarz „Dodaj termin”, Plan kolekcji „Dodaj look”, Wymiary, Wycena, Pakiet), główny zostaje ten przycisk, a eksport w pasku jest `.btn.alt.mala`. W otwartym potwierdzeniu główny jest tylko przycisk czynności (`html[data-pyta]` gasi inne).
 
 ### Pola
-`input[type=text|number|search|email|url|date]`, `select`, `textarea` są ostylowane globalnie: czarna ramka 1,5 px, białe tło, liczby tabelaryczne. Fokus: ramka i obwódka w `--fuksja`.
+`input[type=text|number|search|email|url|date]`, `select`, `textarea` są ostylowane globalnie: 48 px, tło `--karta` (w arkuszu `--tlo`), obrys 1 px `--rama-mocna`, promień 10, liczby tabelaryczne. Fokus: obrys w `--akcent-tekst`.
 ```html
 <div class="pola">
   <label class="pole"><span>Obwód talii</span><input type="number" value="70" inputmode="decimal">podpowiedź pod polem</label>
@@ -251,7 +395,7 @@ Hover (tylko mysz, `@media (hover:hover)`) i `:active` (dotyk): główny dostaje
 ```
 
 ### Suwak (palec i Apple Pencil)
-`input[type=range]` jest ostylowany globalnie: czarny tor 2 px jak linia miarki, różowe wypełnienie do wartości, główka jako pionowa kreska (widać 4 px, pole chwytu 24 × 30 px, cała kontrolka 44 px wysokości).
+`input[type=range]` jest ostylowany globalnie (patrz „Suwak” wyżej): tor 4 px, wypełnienie w `--akcent` do wartości, okrągła biała główka 28 px, cała kontrolka 44 px.
 ```html
 <label class="suwak"><span>Szerokość ramion <output>1,00</output></span>
   <input type="range" min="0.8" max="1.25" step="0.01"></label>
@@ -263,7 +407,7 @@ document.querySelectorAll('input[type=range]').forEach(r => { wypelnij(r); r.add
 ```
 
 ### Przełącznik segmentowy
-Komórki w czarnej ramce, zaznaczona ma czarne tło. Ramki nachodzą na siebie, więc zawijanie do drugiego wiersza nie psuje siatki.
+Stary `.seg` wygląda jak `.segment` (tło `--pole-tlo`, zaznaczona pigułka), ale zawija się do drugiego wiersza i nie ma obsługi klawiatury z `arkusz.js`. W nowym kodzie: `.segment` albo zetony.
 ```html
 <div class="seg" role="group" aria-label="Widok">
   <button aria-pressed="true">Przód</button><button aria-pressed="false">Tył</button><button aria-pressed="false">Bok</button>
@@ -272,15 +416,15 @@ Komórki w czarnej ramce, zaznaczona ma czarne tło. Ramki nachodzą na siebie, 
 Zaznaczenie: `aria-pressed="true"`, `aria-selected="true"`, `aria-checked="true"` albo klasa `.on`.
 
 ### Strefa pliku
-Przerywana różowa ramka jak linia cięcia na wykroju.
+Przerywana ramka w `--akcent` jak linia cięcia na wykroju, promień 12.
 ```html
 <label class="drop">Dotknij, aby wybrać zdjęcie<small>PNG lub JPG, zostaje na iPadzie</small>
   <input type="file" accept="image/*"></label>
 ```
-Podczas przeciągania dodaj klasę `.nad`, tło zmienia się na `--tiul`.
+Podczas przeciągania dodaj klasę `.nad`, tło zmienia się na `--akcent-tlo`.
 
 ### Zakładki
-Zwykły tekst Condensed 19 px, pod całością różowa linia. Aktywna zakładka stoi na żółtej kredzie. To jedyne użycie żółci na stronie narzędzia.
+Zwykły tekst Condensed 19 px w `--tekst-2`, pod całością linia `--rama`. Aktywna zakładka ma `--tekst` i linię 3 px w `--akcent` pod spodem. Żółć jest tylko dla wyzwania; zakładki etapów w widoku looku (faza 2) dostaną linie etapów i karb.
 ```html
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true">Lista</button>
@@ -290,19 +434,19 @@ Zwykły tekst Condensed 19 px, pod całością różowa linia. Aktywna zakładka
 
 ### Karta, kafel, notatka, układ
 ```html
-<div class="card">…</div>                  <!-- panel: czarna linia u góry, bez tła i ramki -->
-<div class="uwaga"><b>Uwaga.</b> …</div>   <!-- notka: blade różowe tło, bez paska z boku -->
-<div class="uklad">panel | podgląd</div>   <!-- od 900 px: ustawienia 320 px | praca, między nimi różowa linia -->
+<div class="card">…</div>                  <!-- stary panel: linia --rama u góry; nowy kod: .tafla -->
+<div class="uwaga"><b>Uwaga.</b> …</div>   <!-- notka: tło --akcent-tlo, promień 10 -->
+<div class="uklad">panel | podgląd</div>   <!-- od 900 px: ustawienia 320 px | praca, między nimi linia --rama -->
 <div class="kafle">
   <a class="kafel" href="…"><svg …/><span><b>Tytuł</b><small>Co robi, jednym zdaniem.</small></span></a>
 </div>
 ```
-Kafle poza ekranem startowym to komórki tabeli z różowych linii, bez cieni i zaokrągleń. Zaznaczony kafel (`aria-pressed="true"`, `.on`): tło `--tiul`. Ikony w kafelkach: kontur w `--roz-linia`, akcent `.r` w `--atrament`. Lepiej niż ikona: miniatura prawdziwego wyniku.
+Kafle poza ekranem startowym to komórki tabeli z linii `--rama`. Zaznaczony kafel (`aria-pressed="true"`, `.on`): tło `--akcent-tlo` i obrys `--akcent`. Ikony w kafelkach: kontur w `--akcent`, akcent `.r` w `--tekst`. Lepiej niż ikona: miniatura prawdziwego wyniku.
 
 Podglądy i płótna (`canvas`, rysunki SVG) zostają na białym tle `#fff`, także w trybie ciemnym, żeby kolory projektów były prawdziwe.
 
 ### Miarka (postęp)
-Pasek postępu to miarka: czarna linia u góry, kreska co działkę, dłuższa co piątą, przebyta część jako różowy pasek, znacznik jako czarna pionowa kreska.
+Pasek postępu to miarka: linia `--tekst` u góry, kreska co działkę, dłuższa co piątą, przebyta część w `--akcent`, znacznik jako pionowa kreska. (Postęp looku w fazie 2: ścieg w linii etapu.)
 ```html
 <div class="tasma" style="--wartosc:.4" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="12" aria-label="Postęp">
   <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i><i>15</i><i>20</i><i>25</i><i>30</i></span>
@@ -315,7 +459,7 @@ Pasek postępu to miarka: czarna linia u góry, kreska co działkę, dłuższa c
 ```html
 <div class="pusto"><strong>Tu pojawi się paleta</strong>Najpierw wybierz zdjęcie.</div>
 ```
-Przerywana różowa ramka. Pusty stan mówi, co zrobić, a nie że czegoś brakuje.
+Przerywana ramka `--rama-mocna`, promień 12, rysunek albo piktogram w `--akcent`, tytuł 24 px Extra Condensed. `.pusto.w-tafli`: poziomy wariant w tafli. Pusty stan mówi, co zrobić, a nie że czegoś brakuje.
 
 **Pusty wynik szukania** (filtr, szukanie): zawsze ten sam blok, nigdy po swojemu ani wcale:
 ```html
@@ -327,24 +471,24 @@ Przerywana różowa ramka. Pusty stan mówi, co zrobić, a nie że czegoś braku
 ```html
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 ```
-Czarny prostokąt. Pokaż klasą `.on`, schowaj po ok. 2 s. Po wysyłce tekst daje `Aplikacje.komunikat(wynik, 'PNG')`: „Wysłano PNG”, „Pobieram PNG. Plik trafi do folderu Pobrane w Plikach.” (Safari jeszcze pyta o pobranie, więc toast nie twierdzi, że plik już jest), a po anulowaniu arkusza nic.
+Prostokąt `--tekst` z tekstem `--tlo`, promień 12. Pokaż klasą `.on`, schowaj po ok. 2 s. Po wysyłce tekst daje `Aplikacje.komunikat(wynik, 'PNG')`: „Wysłano PNG”, „Pobieram PNG. Plik trafi do folderu Pobrane w Plikach.” (Safari jeszcze pyta o pobranie, więc toast nie twierdzi, że plik już jest), a po anulowaniu arkusza nic.
 
 ### Tabele, drobne
-`table` ostylowane globalnie: nagłówek 700 z czarną linią 2 px, wiersze rozdzielone różową linią 1 px, liczby tabelaryczne (`td.liczba` wyrównuje do prawej). Tabela nie stoi w karcie. `.male`: drobny tekst drugorzędny. `.wynik`: duża liczba Extra Condensed. `.ukryj`: ukrycie. `.sr`: tylko dla czytnika ekranu.
+`table` ostylowane globalnie: nagłówek 600 w `--tekst-2` z linią `--rama-mocna`, wiersze rozdzielone linią `--rama`, liczby tabelaryczne (`td.liczba` wyrównuje do prawej). Tabela nie stoi w karcie. `.male`: drobny tekst drugorzędny. `.wynik`: duża liczba Extra Condensed. `.ukryj`: ukrycie. `.sr`: tylko dla czytnika ekranu.
 
 ### Zwijane: grupa opcji i „Szczegóły”
 ```html
 <details class="grupa" open><summary>Krój i długość <span class="ile">trapezowy, mini</span></summary>…</details>
 <details class="szczegoly"><summary>Szczegóły</summary><p class="male">OKLCH 62% 0,21 354</p></details>
 ```
-`details.grupa`: zwijana grupa opcji w panelu (Wzory, Formy, Rysunek techniczny). Nagłówek to cały wiersz 44 px, różowa linia nad grupą, strzałka po prawej jak w menu, bieżący wybór szarym w `.ile` (do prawej) albo `small`; `h3` w `summary` też działa. `details.szczegoly`: zamknięte dane techniczne (OKLCH, progi kontrastu, kod dla innych programów), nagłówek 44 px. Tylko te dwie klasy; własne zwijane sekcje na stronach przenieś na nie.
+`details.grupa`: zwijana grupa opcji w panelu (Wzory, Formy, Rysunek techniczny). Nagłówek to cały wiersz 44 px, linia `--rama` nad grupą, strzałka po prawej jak w menu, bieżący wybór szarym w `.ile` (do prawej) albo `small`; `h3` w `summary` też działa. `details.szczegoly`: zamknięte dane techniczne (OKLCH, progi kontrastu, kod dla innych programów), nagłówek 44 px. Tylko te dwie klasy; własne zwijane sekcje na stronach przenieś na nie.
 
 ### Znacznik trudności
 `<span class="trud" aria-label="Trudność 2 z 3"><i class="on"></i><i class="on"></i><i></i></span>`: trzy kwadraty 10 px, pełne `.on` (Tkaniny, Szwy).
 
 ### Schowane i zajęte
 - Atrybut `hidden` zawsze chowa element (`[hidden]{display:none!important}` w systemie), także `.btn`, pozycje menu i `.pasek-akcje`. Nie dopisuj na stronach własnych reguł `[hidden]`.
-- Przy otwartym `Arkusz.potwierdz/zapytaj/pokazTekst` `<html>` ma `data-pyta`: inne czarne przyciski na stronie (eksport w pasku, „Dodaj look”) same wyglądają jak `.alt`, więc w kadrze czarny jest tylko przycisk pytania. Nie gaś ich skryptem.
+- Przy otwartym `Arkusz.potwierdz/zapytaj/pokazTekst` `<html>` ma `data-pyta`: inne główne przyciski na stronie (eksport w pasku, „Dodaj look”) same wyglądają jak `.alt`, więc w kadrze główny jest tylko przycisk pytania. Nie gaś ich skryptem.
 - Pozycja menu w dwóch krokach (`Aplikacje.przyciskWysylki` w `details.menu`): menu zostaje otwarte, póki plik się robi (`aria-busy`) i póki czeka na drugie dotknięcie (`data-gotowy`, napis „Wyślij gotowy …”); zamyka się po wysyłce albo błędzie. Bez `stopPropagation` na stronach.
 
 ### Stare nazwy (usunięte w Zamknięciu przejścia „układ”)
@@ -367,6 +511,8 @@ Aliasy (`.naglowek`, `.top`, `.lead`, `.eyebrow`, `.btn.ghost/.secondary/.quiet/
 | własna ramka i własne przyklejanie podglądu | `.scena > .podglad` w `.uklad` |
 
 ## Ekran startowy
+
+> **Do zmiany w fazie 2.** Obecny start (spis z przypiętymi wierszami, generator B8) zastąpi start „Moja kolekcja” z kartami Praca, Nauka, Szuflada (makiety `Main`, `StartPion`, `Nauka`, `Szuflada`). Do tego czasu poniższe reguły i test B8 obowiązują dla dzisiejszego `index.html`; jego lokalne style (żółte wyzwanie, róż w liniach spisu) zostają do przebudowy.
 
 `index.html` nie ma paska narzędzia ani belki reklamowej. Poziomo dwie kolumny: wąska (372 px, na iPadzie 1024 px 320 px) z dniem, szeroka ze spisem. Pionowo dzień leży w pasie u góry (do ok. 300 px), spis pod nim, a inspiracja dnia i zdanie o instalacji schodzą pod spis.
 
@@ -406,37 +552,41 @@ Wiersze składa skrypt spoza repo (`../pracownia-plany/uklad-dowody/B8/buduj_ind
 
 Nowy plik na ekranie startowym dopisuj do `PLIKI` w `sw.js` w tym samym commicie: brakujący plik na liście przerywa instalację całej pamięci offline.
 
-## Jedyny głośny element
+## Wyróżniki
 
-**Rysunek wykroju**: przód i tył spódnicy nachodzące na siebie, w trzech rodzajach kreski (ciągła, przerywana, kreska-kropka dla rozmiarów 36, 38, 40), z nitką prostą i numerami części. Stoi na dole lewej kolumny ekranu startowego (poziomo) i znika pod jej krawędzią; w pionie go nie ma. Bez niego układ zamienia się w suchą tabelkę, więc go nie usuwaj. Na stronach narzędzi może się pojawić w pustym stanie, w kresce `--roz-linia`.
-
-Drugi, cichy motyw to **miarka** jako pasek postępu (`.tasma`) i główka suwaka.
+- **Sześć linii etapów** (tabela w „Tokeny”): jedyny ozdobny element nowego wyglądu. Stoją w nagłówku narzędzia, w pasku postępu looku i w zakładkach etapów.
+- **Ścieg i karb** (plan ruchu): linia jest przeszywana, a nie wjeżdża; trójkątny karb jak na formie krawieckiej wskazuje bieżącą opcję.
+- **Rysunek wykroju** na dzisiejszym ekranie startowym zostaje do fazy 2; potem może wrócić w pustych stanach, w kresce `--akcent`.
+- Cichy motyw **miarki** (`.tasma`) zostaje w starych stronach.
 
 ## Tak / nie
 
 Tak:
-- Róż jako tusz: linie, znak, rysunki, podkreślenia linków, duże nazwy. Nigdy jako tło strony ani wypełnienie przycisku w spoczynku.
-- `#FF2E93` (`--roz-linia`) tylko na liniach i tekście od 24 px. Mniejszy różowy tekst zawsze w `--fuksja` (`#D6006E`). To samo w kolorze tiffany: `#0E9A94` od 24 px, mniejszy tekst `#007A75`.
-- Przycisk główny jest czarny. Jeden na grupę, reszta `.alt` albo `.cichy`.
-- Żółta kreda raz na ekran: wyzwanie dnia na starcie, aktywna zakładka na stronie narzędzia.
-- Prawdziwy wynik narzędzia zamiast ikony.
-- Wszystko, co się dotyka, ma co najmniej 44 px. Fokus z klawiatury jest widoczny (robi to CSS, nie wyłączaj go).
+- Róż nitki (`--akcent`) jako tusz: linie etapów, piktogramy, rysunki, nagłówki od 24 px. Mniejszy tekst w akcencie zawsze `--akcent-tekst`.
+- Fuksja (`--przycisk`) na kapsule głównej i bieżącej karcie. Jedna kapsuła główna w kadrze, reszta `.druga` albo `.cicha`.
+- Tafle zaokrąglone 12 px, kapsuły pełne, arkusz 16 px z jedynym cieniem.
+- Żółta kreda raz na ekran: wyzwanie dnia.
+- Prawdziwy wynik narzędzia zamiast piktogramu, gdy się da.
+- Wszystko, co się dotyka, ma co najmniej 44 px (kapsuła 48). Fokus z klawiatury jest widoczny (robi to CSS, nie wyłączaj go).
+- Oba tryby (jasny i ciemny) i oba akcenty (róż, tiffany) sprawdzone na zrzutach. Płótna i podglądy białe.
 
 Nie:
-- Żadnych gradientów (także „satyny”), cieni i zaokrągleń.
-- Żadnego paska z jednej strony pola (gruby `border-left` przy notce, karcie, wybranej pozycji menu): wyróżnia tło `--tiul`, pełna linia albo słowo. Kreska oddzielająca nazwę w pasku to linia podziału, nie pasek.
+- Żadnych gradientów barwnych (także „satyny”), poświaty, świecących obwódek, rozmytych kul. Rozmycie tylko pod szkłem paska kart.
+- Żadnych cieni poza arkuszem (modalem). Tafle, menu, kapsuły i toasty są płaskie.
 - Żadnej żółci w więcej niż jednym miejscu na ekranie.
-- Żadnych etykiet WIELKIMI LITERAMI z rozstrzelonymi literami nad nagłówkami. Skróty formatów (PNG, PDF) to nie etykiety.
+- Żadnych etykiet WIELKIMI LITERAMI (z rozstrzelonymi literami czy bez) nad nagłówkami, w sekcjach inspektora, na zetonach. Skróty formatów (PNG, PDF) to nie etykiety.
+- Żadnych emoji w interfejsie: piktogramy z `ikony/piktogramy.svg` albo rysunek.
+- Żadnego paska z jednej strony pola (gruby `border-left` przy notce, karcie, wybranej pozycji): wyróżnia tło `--akcent-tlo`.
 - Żadnych ciągów „A · B · C” w interfejsie. Pisz zdaniem albo przecinkami.
-- Żadnej strzałki „→” doklejanej do przycisków i linków.
+- Żadnej strzałki „→” doklejanej do przycisków i linków (strzałka wiersza listy jest rysowana w CSS).
 - Żadnego wyróżniania jednego słowa w nagłówku kursywą lub kolorem.
-- Żadnych numerów 01 / 02 / 03, chyba że treść naprawdę jest kolejnością (np. dni planu).
-- Żadnych nowych kolorów poza tokenami. Żadnych emoji w interfejsie.
-- Żadnego ruchu samoczynnego i animacji wejścia.
+- Żadnych numerów 01 / 02 / 03, chyba że treść naprawdę jest kolejnością (dni planu, etapy 1–6).
+- Żadnych nowych kolorów poza tokenami. Akcentu nie wpisuj na sztywno.
+- Żadnego ruchu ponad plan ruchu: bez animacji wejścia całych ekranów, kaskad w listach, ruchu na płótnie i pod rysikiem, odliczania liczb. Przy ograniczonym ruchu nic się nie przesuwa.
 - Żadnych zewnętrznych zasobów w czasie działania (fonty, skrypty, obrazy). Wszystko lokalnie i w `sw.js`.
-- Żadnych imion ani danych osobowych w plikach (repozytorium jest publiczne).
-- Żadnych okien systemowych `confirm()`, `prompt()`, `alert()`: zawsze `Arkusz.potwierdz`, `Arkusz.zapytaj`, `Arkusz.pokazTekst`.
-- Żadnego „Pobierz …” wpisanego na stałe w przycisku: przycisk mówi „Wyślij …” z `data-wyslij`, a `Aplikacje.etykiety()` sam zmienia go na „Pobierz …” tam, gdzie nie ma arkusza udostępniania.
+- Żadnych imion ani danych osobowych w plikach (repozytorium jest publiczne). Makiety pokazują profil z imieniem: w kodzie tylko nazwa wpisana przez użytkowniczkę.
+- Żadnych okien systemowych `confirm()`, `prompt()`, `alert()`: `Arkusz.potwierdz`, `Arkusz.zapytaj`, `Arkusz.pokazTekst`, a do formularza `Arkusz.modal`.
+- Żadnego „Pobierz …” wpisanego na stałe w przycisku: przycisk mówi „Wyślij …” z `data-wyslij`.
 - Żadnego `:hover` poza `@media (hover:hover)`, żadnego tekstu poniżej 14 px.
 
 ## Teksty
