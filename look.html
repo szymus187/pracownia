@@ -197,6 +197,7 @@
     var box = $('etapNarzedzia'); box.textContent = '';
     e.narzedzia.slice(1).forEach(function (n) {
       var a = el('a', 'lg-wiersz'); a.href = LM.zKontekstem(n.href, look);
+      var pk = window.Arkusz && Arkusz.piktogram ? Arkusz.piktogram(n.id || n.href) : null; if (pk) a.appendChild(pk);
       var t = el('span', 'lg-tekst'); t.appendChild(el('b', '', n.nazwa)); a.appendChild(t); box.appendChild(a);
     });
     box.hidden = !box.children.length;

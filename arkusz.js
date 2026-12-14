@@ -466,11 +466,35 @@
     document.querySelectorAll('.scieg[data-postep]').forEach((e) => scieg(e, Math.max(0, Math.min(1, parseFloat(e.dataset.postep) || 0))));
     document.querySelectorAll('.pasek-kart').forEach((n) => karb(n));
   }
+  /* ---------------- piktogram narzędzia ---------------- */
+  // ten sam piktogram co w kolumnie etapu na starcie: w nagłówku narzędzia przed h1, w widoku looku przy narzędziach etapu
+  const PIKTOGRAMY = { inspiracje: 'n01-inspiracje', moodboard: 'n02-moodboard', kolory: 'n03-kolory', 'generator-wzorow': 'n04-wzory',
+    'generator-sylwetki': 'n05-sylwetka', skan: 'n06-skan-szkicu', 'rysunek-techniczny': 'n07-rysunek-techniczny', tkaniny: 'n08-tkaniny',
+    szwy: 'n09-szwy', pomiary: 'n10-wymiary', formy: 'n11-formy', uklad: 'n12-uklad-na-tkaninie', 'wykroje-a4': 'n13-druk-a4',
+    projektor: 'n14-projektor', przymierzalnia: 'n15-przymierzalnia-3d', kolekcja: 'n16-plan-kolekcji', wycena: 'n17-wycena',
+    marka: 'n18-metki', portfolio: 'n19-portfolio' };
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function piktogram(narzedzie, klasa) {
+    const id = PIKTOGRAMY[String(narzedzie || '').replace(/\.html.*$/, '').replace(/^.*\//, '')];
+    if (!id) return null;
+    const svg = document.createElementNS(SVGNS, 'svg'), use = document.createElementNS(SVGNS, 'use');
+    svg.setAttribute('class', 'piktogram' + (klasa ? ' ' + klasa : '')); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    use.setAttribute('href', 'ikony/piktogramy.svg#' + id + (/duzy/.test(klasa || '') ? '' : '-24'));
+    svg.appendChild(use); return svg;
+  }
+  (function piktogramNaglowka() {
+    const nowy = document.querySelector('header.naglowek-narzedzia .nn-tytul>h1');
+    const h1 = nowy || document.querySelector('header.pasek>h1');
+    if (!h1 || h1.parentElement.querySelector('.nn-piktogram')) return;
+    const nazwa = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+    const p = piktogram(nazwa, nowy ? 'duzy nn-piktogram' : 'nn-piktogram');
+    if (p) h1.parentElement.insertBefore(p, h1);
+  })();
   // skrypt stoi na końcu strony: schowaj przeczytane notki od razu, zanim strona się narysuje (bez mignięcia)
   (function ukryjOdRazu() { const v = czytaj(); notki().forEach((n) => { if (v[n.dataset.wstep]) n.hidden = true; }); })();
   window.Arkusz = {
     potwierdz, zapytaj, pokazTekst, stan, pokazWstep, menu, kroki,
-    modal, segment, karb, szyj, animuj, malo,
+    modal, segment, karb, szyj, animuj, malo, piktogram,
     zamknij() { if (otwarte) otwarte.zamknij(undefined); zamknijMenu(); },
     KLUCZ,
   };

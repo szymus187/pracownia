@@ -396,6 +396,7 @@ input[type=range]:disabled{opacity:.4;cursor:not-allowed}
 .kafel[aria-pressed="true"],.kafel.on,.kafel[aria-selected="true"]{background:var(--akcent-tlo);box-shadow:inset 0 0 0 2px var(--akcent)}
 .kafel svg{width:100%;height:auto;fill:none;stroke:var(--roz-linia);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .kafel svg .r{stroke:var(--atrament)}
+.kafel svg.piktogram{width:28px;height:28px;stroke:currentColor;stroke-width:1.8}
 .kafel b{display:block;font:800 var(--t-xl)/1.05 var(--naglowek);letter-spacing:-.005em}
 .kafel small{display:block;color:var(--atrament-2);font-size:var(--t-s);line-height:1.35;margin-top:3px}
 
@@ -725,6 +726,7 @@ td.liczba,th.liczba{text-align:right}
 .nn-etap>.linia-etapu{width:100%}
 .nn-akcje{justify-self:end;display:flex;gap:var(--o-2);align-items:center}
 .nn-tytul{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--o-2) var(--o-4);padding:10px 2px 14px}
+.nn-tytul>.nn-piktogram{align-self:center;width:44px;height:44px;margin-right:calc(var(--o-2) * -1)}
 .nn-tytul>h1{margin:0;font:800 var(--t-ekran)/.9 var(--naglowek);letter-spacing:-.008em;color:var(--akcent)}
 .nn-opis{margin:0;font-size:var(--t-s);color:var(--tekst-2)}
 .nn-tytul>.pasek-stan{display:block;flex:0 1 auto;font-size:var(--t-s);color:var(--tekst-2)}
