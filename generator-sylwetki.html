@@ -18,253 +18,264 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* Tylko układ narzędzia. Kolory, kroje, przyciski, pasek i menu pochodzą z pracownia.css. */
-:root{
-  --kartka:#ffffff; /* kartka A4 to podgląd wydruku: biała także w trybie ciemnym */
-  --m:16px;         /* margines i odstęp */
-  --nad:77px;       /* górna krawędź .app w dokumencie (pasek + notka); skrypt mierzy ją na bieżąco */
-  --wys:calc(100dvh - var(--nad) - var(--m) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  --szer:calc(100vw - 2 * var(--m) - env(safe-area-inset-left) - env(safe-area-inset-right));
-  /* szerokość pola kartki: pionowe A4 na pełną wysokość, ale zostaw miejsce na panel(e) */
-  --papW:min(calc(var(--wys) * 0.7071), calc(var(--szer) - var(--m) - 340px));
+/* ---- Ekran narzędzia (redesign, fala A). Wspólne dla Sylwetki, Form, Tkanin i Przymierzalni:
+   propozycja do pracownia.css w notatce fala-a-integracja.md (.narz, .narz-praca, .plotno-karta, .narz-inspektor). ---- */
+.narz{font-family:var(--tekstowy);color:var(--tekst);display:flex;flex-direction:column;min-height:100dvh;
+  padding:12px max(28px,env(safe-area-inset-right)) 22px max(28px,env(safe-area-inset-left))}
+.narz .naglowek-narzedzia{flex:none;margin:0}
+.narz .nn-tytul{padding:6px 2px 12px}
+.narz .nn-opis{flex:1 1 200px;min-width:0}
+.narz .wstep[data-wstep]{flex:none;margin:0 0 var(--o-3);border:0;border-radius:var(--r-karta);background:var(--akcent-tlo);color:var(--tekst);font-family:var(--tekstowy)}
+.narz-praca{flex:1 1 auto;min-height:0;display:flex;gap:var(--o-4)}
+.plotno-karta{position:relative;flex:1 1 auto;min-width:0;border:1px solid var(--rama);border-radius:var(--r-karta);overflow:hidden;
+  background-color:var(--karta);background-image:radial-gradient(circle,var(--tlo-kropka) 1.2px,transparent 1.3px);background-size:22px 22px}
+.inspektor.narz-inspektor{flex:none;width:320px;display:flex;flex-direction:column;min-height:0}
+.in-przewijane{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.in-dol{flex:none;display:flex;flex-wrap:wrap;gap:var(--o-2);padding:var(--o-3) var(--o-4) var(--o-4);border-top:1px solid var(--rama)}
+.in-dol>*{flex:1 1 auto}
+.in-sekcja>h3,.in-etyk{margin:0;font:600 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
+.in-wiersz{display:flex;align-items:baseline;justify-content:space-between;gap:var(--o-3)}
+.in-wiersz output,.in-wartosc{font:600 var(--t-m)/1 var(--tekstowy);color:var(--tekst);font-variant-numeric:tabular-nums}
+.narz .segment{width:100%}
+.narz .male{font-size:var(--t-xs);line-height:1.4;color:var(--tekst-2)}
+.narz .male a{color:var(--akcent-tekst)}
+/* eksport w nagłówku: kapsuła z ikoną udostępniania (maska, więc tekst przycisku może zmieniać skrypt) */
+.nn-akcje [data-wyslij].kapsula::before{content:"";flex:none;width:16px;height:18px;margin-left:-2px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 15V2M5.5 6.5L10 2l4.5 4.5M6 10H3v12h14V10h-3'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 15V2M5.5 6.5L10 2l4.5 4.5M6 10H3v12h14V10h-3'/%3E%3C/svg%3E") center/contain no-repeat}
+.nn-akcje [aria-busy="true"]{cursor:progress;opacity:.7}
+/* menu „Więcej formatów” jako tafla */
+.narz details.menu>summary.kapsula{gap:6px}
+.narz details.menu[open]>summary.kapsula{background:var(--rama-mocna)}
+.narz .menu-lista{top:calc(100% + 6px);border:1px solid var(--rama-mocna);border-radius:var(--r-karta);background:var(--karta);overflow:hidden}
+.narz .menu-lista>button,.narz .menu-lista>a{border-top-color:var(--rama);color:var(--tekst);font:500 var(--t-m)/1.2 var(--tekstowy)}
+.narz .menu-lista>button:active,.narz .menu-lista>a:active{background:var(--karta-2)}
+.narz .menu-lista>p{border-top-color:var(--rama);color:var(--tekst-2);font-family:var(--tekstowy)}
+/* suwak z kontraktu (tor 4 px zaokrąglony, okrągła biała główka 28 px); do usunięcia, gdy wejdzie globalnie */
+.narz input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+  background:linear-gradient(var(--akcent),var(--akcent)) 0 0/var(--wypelnienie) 100% no-repeat,var(--rama-mocna)}
+.narz input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px;border-radius:50%;border:1px solid var(--rama-mocna);background:#fff}
+.narz input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1.15)}
+.narz input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rama-mocna)}
+.narz input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--akcent)}
+.narz input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:1px solid var(--rama-mocna);background:#fff}
+.narz input[type=checkbox]{accent-color:var(--przycisk)}
+/* zwijane grupy w inspektorze */
+.narz details.grupa{border-top:1px solid var(--rama)}
+.narz details.grupa>summary{font:600 var(--t-m)/1.3 var(--tekstowy);color:var(--tekst)}
+.narz details.grupa>summary :is(small,.ile){font-family:var(--tekstowy);color:var(--tekst-2)}
+.narz .in-sekcja>details.grupa:first-child{border-top:0}
+/* pola liczb */
+.narz label.pole>span:first-child,.narz .pole>span:first-child{font:500 var(--t-s)/1.25 var(--tekstowy);color:var(--tekst)}
+.narz .pole input,.narz input[type=number],.narz input[type=text],.narz input[type=search],.narz select{border-radius:var(--r-pole);border:1px solid var(--rama-mocna);background:var(--karta);color:var(--tekst);font-family:var(--tekstowy)}
+@media (min-width:900px) and (orientation:landscape){
+  .narz{height:100dvh}
 }
-body{min-height:100dvh}
-/* cały ekran: pasek u góry, pod nim kartka i panele bez przewijania strony */
-.ekran{padding:5px var(--m) 0}
-.ekran > header.pasek{margin-bottom:var(--m)}
-.app{display:grid;grid-template-columns:var(--papW) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:var(--m);
-  padding:0 0 var(--m);height:calc(100dvh - var(--nad) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
-.lewa,.prawa{display:flex;flex-direction:column;gap:var(--m);min-height:0}
-.lewa{grid-column:1}.prawa{grid-column:2}
+/* pion (820 × 1180) i węższe: płótno na górze, inspektor pod nim, strona się przewija */
+@media (orientation:portrait),(max-width:899px){
+  .narz-praca{flex-direction:column}
+  .plotno-karta{flex:none;height:min(60dvh,680px)}
+  .inspektor.narz-inspektor{width:auto}
+  .in-przewijane{overflow:visible}
+}
+@media (max-width:699px){.narz{padding:8px 12px 16px}}
+/* stare .btn i .seg tworzone przez skrypty narzędzia: wygląd kapsuły i segmentu (do usunięcia po przemalowaniu globalnym) */
+.narz .btn{border:0;border-radius:var(--r-kapsula);background:var(--przycisk);color:var(--na-przycisku);font-family:var(--tekstowy);font-weight:600}
+.narz .btn.alt{background:var(--pole-tlo);color:var(--tekst)}
+.narz .btn.cichy{background:transparent;color:var(--akcent-tekst);text-decoration:none}
+.narz .btn:active{background:var(--przycisk-wcisniety);color:var(--na-przycisku)}
+.narz .btn.alt:active{background:var(--rama-mocna);color:var(--tekst)}
+.narz .btn.cichy:active{background:var(--pole-tlo);color:var(--akcent-tekst)}
+.narz .seg{display:flex;flex-wrap:nowrap;gap:0;padding:3px;border-radius:var(--r-pole);background:var(--pole-tlo)}
+.narz .seg button{flex:1 1 0;min-height:38px;min-width:var(--dotyk);margin:0;padding:0 var(--o-2);border:0;border-radius:8px;background:transparent;color:var(--tekst);font:400 var(--t-s)/1 var(--tekstowy)}
+.narz .seg button:is(.on,[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]){background:var(--segment-wybrany);color:var(--tekst);font-weight:600;box-shadow:0 0 0 1px var(--rama-mocna)}
+.narz .in-stopka:empty{display:none}
+.narz .in-stopka{padding:0 var(--o-4) var(--o-3)}
 
-/* pole kartki: stały rozmiar pionowego A4, więc zmiana zestawu nie przesuwa paneli */
-.stage{flex:none;width:var(--papW);height:calc(var(--papW) * 1.4142);display:flex;align-items:center;justify-content:center}
-.stage.poziomo{align-items:flex-start}
-.paper{background:var(--kartka);border:var(--linia) solid var(--roz-linia);border-radius:0;width:100%;aspect-ratio:210/297}
-.paper.poziomo{aspect-ratio:297/210}
+/* Tylko układ narzędzia. Kolory, pismo i komponenty z pracownia.css (kontrakt redesignu). */
+:root{--kartka:#ffffff} /* kartka A4 to podgląd wydruku: biała także w trybie ciemnym */
+/* płótno: kartka A4 na środku tafli w kropki; rozmiar z jednostek kontenera, więc zmiana zestawu nie przesuwa inspektora */
+.stage{display:flex;align-items:center;justify-content:center;padding:20px;container-type:size}
+.paper{background:var(--kartka);border:1px solid var(--rama);border-radius:2px;width:min(100cqw,calc(100cqh * .7071));aspect-ratio:210/297}
+.paper.poziomo{width:min(100cqw,calc(100cqh * 1.4142));aspect-ratio:297/210}
 .paper svg{width:100%;height:100%;display:block}
 
-/* karty z ustawieniami: nie wyższe niż ekran, przewijają się w środku */
-.panel{min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 16px}
-.panel > :first-child{margin-top:0}
-.panel > .blok:first-child{padding-top:0}
+.etyk{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0}
+.etyk-t{font:600 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
 
-.blok{padding:12px 0 0}
-.blok + .blok{margin-top:4px}
-.etyk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
-.etyk-t{font:600 var(--t-s)/1.25 var(--bezszeryf);color:var(--atrament-2)}
-
-/* zakładki trybu */
-.panel .tabs{margin:0 0 10px}
-
-/* presety i zapisane proporcje: wybrany ma tło tiulu, nie czerń (czarny w kadrze jest jeden: wysyłka) */
-.presety{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
-.presety .btn{padding:0 14px}
-.presety .btn[aria-pressed="true"]{background:var(--tiul);box-shadow:inset 0 0 0 1px var(--atrament)}
-.ulub{display:inline-flex;align-items:center}
-.ulub .usun{margin-left:calc(-1 * var(--linia))}
-.akcje{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px}
-.akcje .btn{padding:0 12px}
-.ulub-form{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin:4px 0 8px}
-.ulub-form input{min-height:44px}
+/* gotowe proporcje i ulubione: żetony */
+.presety{display:flex;flex-wrap:wrap;gap:0 var(--o-2)}
+.ulub{display:inline-flex;align-items:center;gap:2px}
+.presety .usun{min-height:var(--dotyk);border-radius:var(--r-kapsula);border:0;background:transparent;color:var(--tekst-2)}
+.akcje{display:flex;flex-wrap:wrap;gap:var(--o-1) var(--o-2)}
+.ulub-form{display:grid;grid-template-columns:1fr auto auto;gap:6px}
+.ulub-form input{min-height:44px;padding:0 12px}
 .ulub-form[hidden]{display:none}
 
 /* suwak z krokami − / + */
-.cecha{margin:0 0 4px}
-.cecha .suwak>span{min-height:20px}
-.cecha output{white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:2px 0 2px 8px}
+.cecha{display:grid;gap:2px}
+.cecha.suwak>span{display:flex;justify-content:space-between;align-items:baseline;font:500 var(--t-s)/1.25 var(--tekstowy);color:var(--tekst)}
+.cecha.suwak>span label{font:inherit;color:inherit}
+.cecha output{font:600 var(--t-m)/1 var(--tekstowy);color:var(--tekst);white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding:2px 0 2px 8px}
 .krokowy{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}
-.krok.btn{width:44px;min-width:44px;padding:0;font-size:24px;font-weight:400;touch-action:manipulation}
-.podpowiedz{margin:6px 0 0}
+.krok.kapsula{width:44px;min-width:44px;padding:0;font-size:22px;font-weight:400}
+.podpowiedz{margin:0}
 
 /* wymiary */
-.panel .pola{grid-template-columns:1fr 1fr;gap:8px 12px}
-.panel .pole input{min-height:44px;padding:8px 12px}
-.panel .pole{align-content:end}
+.in-sekcja .pola{grid-template-columns:1fr 1fr;gap:8px 12px}
+.in-sekcja .pole input{min-height:44px;padding:8px 12px}
+.in-sekcja .pole{align-content:end}
 
-/* przełączniki */
-.panel .seg{display:flex}
-.panel .seg button{min-height:44px;padding:0 12px}
-.rzad{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.rzad .seg{flex:1 1 auto}
-.panel .seg button[aria-disabled="true"]{opacity:.45;pointer-events:none}
-.check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:var(--t-s);line-height:1.25;cursor:pointer}
+.segment>button[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--t-s);line-height:1.25;cursor:pointer}
 .check input{flex:none}
-.opcje{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-top:4px}
-.opcje .check{gap:10px}
+.opcje{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
 
-/* instrukcja: rozwija się w panelu, który przewija się w środku (nic jej nie zasłania) */
-#jak{border-top:1px solid var(--nitka);margin-top:8px}
-#jak > summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:600 var(--t-s)/1.2 var(--bezszeryf);color:var(--fuksja)}
+/* instrukcja Procreate: rozwija się w inspektorze */
+#jak{margin:0}
+#jak > summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:600 var(--t-s)/1.2 var(--tekstowy);color:var(--akcent-tekst)}
 #jak > summary::-webkit-details-marker{display:none}
-#jak > summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin:0 4px 0 2px;transition:transform var(--ruch-szybki)}
+#jak > summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin:0 4px 0 2px;transition:transform var(--t-szybki) var(--k-wyjscie)}
 #jak[open] > summary::before{transform:rotate(45deg)}
 #jak ol{margin:0 0 8px;padding-left:20px}
 #jak li{margin:2px 0}
 #jak p{margin:0 0 10px}
+.toast.blad{background:var(--blad);color:#fff}
 
-.wiersz{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;column-gap:8px}
-.wiersz .etyk{margin:0}
-.panel-b .cecha.suwak{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;column-gap:8px}
-.panel-b .cecha.suwak>span{flex-direction:column;align-items:flex-start;gap:2px}
-.panel-b .cecha.suwak>span label{font:600 var(--t-s)/1.25 var(--bezszeryf);color:var(--atrament-2)}
-.panel-b .cecha output{padding:0;font-size:var(--t-xs)}
-.pasek-akcje .btn[aria-busy="true"],.menu-lista>button[aria-busy="true"]{cursor:progress;opacity:.7}
-.toast.blad{background:var(--blad);color:var(--biel)}
-
-/* gotowe pozy z Pakietu (Pakiet.wstaw, układ „kafle”; kafel: pracownia.css, 8g): miniatura prawdziwego PSD jest przyciskiem wysyłki */
-#pozy-pakietu{margin-top:8px}
+/* gotowe pozy z Pakietu (Pakiet.wstaw, układ „kafle”): miniatura prawdziwego PSD jest przyciskiem wysyłki */
 #pozy-pakietu > p{margin:0 0 8px}
-.wszystkie-pozy{margin-top:8px;padding-left:0;padding-right:0}
+.wszystkie-pozy{margin-top:8px}
 
-/* iPad poziomo: kartka | proporcje | widok */
-@media (min-width:700px) and (orientation:landscape){
-  :root{--papW:min(calc(var(--wys) * 0.7071), calc(var(--szer) - 3 * var(--m) - 2 * 270px))}
-  .app{grid-template-columns:var(--papW) minmax(0,1fr) minmax(0,1fr)}
-  .lewa,.prawa{display:contents}
-  .stage{grid-column:1;grid-row:1;align-self:start}
-  .panel{align-self:start}
-  .panel-a{grid-column:2;grid-row:1}
-  .panel-b{grid-column:3;grid-row:1}
-  .panel{padding-left:18px;padding-right:18px}
-  .wiersz{display:block}.wiersz .etyk{margin:0 0 6px}
-  .panel-b .cecha.suwak{display:block}.panel-b .cecha.suwak>span{flex-direction:row;align-items:baseline}.panel-b .cecha output{font-size:var(--t-s)}
-}
-
-/* telefon i Split View (poza celem): jedna kolumna, strona się przewija */
-@media (max-width:699px){
-  .app{grid-template-columns:minmax(0,1fr);height:auto}
-  .lewa,.prawa{display:contents}
-  .stage{order:1;width:100%;height:auto}.panel-a{order:3}.panel-b{order:2}
-  .panel{max-height:none;overflow:visible}
+@media (orientation:portrait),(max-width:899px){
+  .plotno-karta.stage{height:min(62dvh,720px)}
 }
 @media print{
-  .panel,.ekran > header.pasek,.wstep{display:none}
-  .ekran,.app{display:block;padding:0;height:auto}
+  .inspektor,.naglowek-narzedzia,.wstep{display:none}
+  .narz,.narz-praca{display:block;padding:0;height:auto}
+  .plotno-karta{border:0;background:none;padding:0;height:auto}
   .paper{border:0;width:100%}
 }
 </style>
 </head>
 <body>
-<div class="ekran">
-<header class="pasek">
-  <a class="wroc" href="./">Pracownia</a>
-  <h1>Sylwetka</h1>
-  <p class="pasek-stan" id="pasekStan"></p>
-  <div class="pasek-akcje">
-    <button class="btn mala" id="png" type="button" data-wyslij>Wyślij PNG</button>
-    <details class="menu" id="menu-pliki">
-      <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
-      <div class="menu-lista" id="menu-lista">
-        <button type="button" id="svg" data-wyslij>Wyślij SVG</button>
-        <button type="button" id="psd" data-wyslij>Wyślij PSD do Procreate</button>
-        <button type="button" id="kopiuj" hidden>Kopiuj PNG</button>
-        <p id="menu-opis">W oknie wybierz aplikację albo Zachowaj w Plikach. PSD otwiera się w Procreate z zablokowanymi warstwami Papier, Siatka i Sylwetka oraz grupą Ubranie: Kolor, Cienie (tryb Pomnóż) i Szkic.</p>
-      </div>
-    </details>
+<div class="narz ekran">
+<header class="naglowek-narzedzia">
+  <div class="nn-gora">
+    <a class="nn-wroc" href="./">Praca</a>
+    <div class="nn-etap etap-2"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 2: Rysunek</span></div>
+    <div class="nn-akcje">
+      <button class="kapsula mala" id="png" type="button" data-wyslij>Wyślij PNG</button>
+      <details class="menu" id="menu-pliki">
+        <summary class="kapsula mala druga">Więcej<span class="dl"> formatów</span></summary>
+        <div class="menu-lista" id="menu-lista">
+          <button type="button" id="svg" data-wyslij>Wyślij SVG</button>
+          <button type="button" id="psd" data-wyslij>Wyślij PSD do Procreate</button>
+          <button type="button" id="kopiuj" hidden>Kopiuj PNG</button>
+          <p id="menu-opis">W oknie wybierz aplikację albo Zachowaj w Plikach. PSD otwiera się w Procreate z zablokowanymi warstwami Papier, Siatka i Sylwetka oraz grupą Ubranie: Kolor, Cienie (tryb Pomnóż) i Szkic.</p>
+        </div>
+      </details>
+    </div>
   </div>
+  <div class="nn-tytul"><h1>Sylwetka</h1><p class="nn-opis" id="pasekStan"></p></div>
 </header>
 <p class="wstep" data-wstep="generator-sylwetki">Sylwetka techniczna do rysowania ubrań: A4, 300 dpi, przezroczyste tło. Ustaw proporcje i wyślij ją do Procreate.</p>
-<div class="app" id="app">
- <div class="lewa">
-  <main class="stage" id="stage"><div class="paper podglad" id="paper" role="img" aria-label="Podgląd sylwetki na kartce A4"></div></main>
-  <aside class="panel card panel-b" aria-label="Widok i linia">
-      <section class="blok wiersz">
-        <div class="etyk"><span class="etyk-t" id="l-widok">Widok</span></div>
-        <div class="seg" role="group" aria-labelledby="l-widok" aria-label="Widok sylwetki">
-          <button type="button" data-view="front">Przód</button><button type="button" data-view="back">Tył</button><button type="button" data-view="side">Bok</button>
-        </div>
-      </section>
+<div class="narz-praca app" id="app">
+  <main class="plotno-karta stage" id="stage"><div class="paper podglad" id="paper" role="img" aria-label="Podgląd sylwetki na kartce A4"></div></main>
+  <aside class="inspektor narz-inspektor" aria-label="Ustawienia sylwetki">
+   <div class="in-przewijane">
+    <section class="in-sekcja panel-a" aria-label="Proporcje">
+      <div class="segment" role="tablist" aria-label="Sposób ustawiania proporcji">
+        <button type="button" role="tab" id="tab-suwaki" aria-controls="tryb-suwaki" data-mode="suwaki">Suwaki</button>
+        <button type="button" role="tab" id="tab-wymiary" aria-controls="tryb-wymiary" data-mode="wymiary">Z wymiarów</button>
+      </div>
 
-      <section class="blok wiersz">
-        <div class="etyk"><span class="etyk-t" id="l-zestaw">Sylwetek na kartce</span></div>
-        <div class="seg" role="group" aria-labelledby="l-zestaw">
-          <button type="button" data-set="1" aria-label="Jedna sylwetka">1</button><button type="button" data-set="3" aria-label="Trzy sylwetki obok siebie">3</button><button type="button" data-set="5" aria-label="Pięć sylwetek obok siebie">5</button><button type="button" data-set="3w" aria-label="Przód, bok i tył tej samej sylwetki">3 widoki</button>
-        </div>
-      </section>
+      <div class="presety" id="presety" role="group" aria-label="Typ figury"></div>
+      <div class="akcje" id="akcje">
+        <button class="kapsula mala druga" id="ulub-dodaj" type="button">Zapisz jako ulubione</button>
+        <button class="kapsula mala cicha" id="reset" type="button">Przywróć domyślne proporcje</button>
+      </div>
+      <form class="ulub-form" id="ulub-form" hidden>
+        <input type="text" id="ulub-nazwa" maxlength="24" placeholder="Nazwa, np. Kolekcja zima" aria-label="Nazwa ulubionych proporcji">
+        <button class="kapsula mala druga" type="submit">Zapisz</button>
+        <button class="kapsula mala cicha" type="button" id="ulub-anuluj">Anuluj</button>
+      </form>
 
-      <section class="blok">
-        <div class="cecha suwak"><span><label for="stroke">Linia</label><output id="o-stroke" for="stroke"></output></span>
-          <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="stroke" data-step="-1" aria-label="Cieńsza linia">−</button>
-          <input id="stroke" type="range" min="2" max="14" step="1"><button class="btn alt mala krok" type="button" data-k="stroke" data-step="1" aria-label="Grubsza linia">+</button></div></div>
-        <div class="opcje">
-          <label class="check"><input id="grid" type="checkbox"> Siatka na ekranie</label>
-          <label class="check"><input id="gridExport" type="checkbox"> Siatka w pliku</label>
-          <label class="check" title="Plik z linią w 35% krycia, gotowy podkład do odrysowania"><input id="trace" type="checkbox"> Jasna linia w pliku</label>
-          <label class="check" title="Plik na białym tle, do druku"><input id="white" type="checkbox"> Białe tło w pliku</label>
-          <label class="check" id="flip-l"><input id="flip" type="checkbox"> Profil w lewo</label>
+      <div id="tryb-suwaki" role="tabpanel" aria-labelledby="tab-suwaki">
+        <div class="cecha suwak"><span><label for="heads">Liczba głów</label><output id="o-heads" for="heads"></output></span>
+          <div class="krokowy"><button class="kapsula mala druga krok" type="button" data-k="heads" data-step="-1" aria-label="Mniej głów">−</button>
+          <input id="heads" type="range" min="8" max="10" step="0.1"><button class="kapsula mala druga krok" type="button" data-k="heads" data-step="1" aria-label="Więcej głów">+</button></div></div>
+        <div class="cecha suwak"><span><label for="shoulders">Ramiona</label><output id="o-shoulders" for="shoulders"></output></span>
+          <div class="krokowy"><button class="kapsula mala druga krok" type="button" data-k="shoulders" data-step="-1" aria-label="Węższe ramiona">−</button>
+          <input id="shoulders" type="range" min="0.8" max="1.25" step="0.01"><button class="kapsula mala druga krok" type="button" data-k="shoulders" data-step="1" aria-label="Szersze ramiona">+</button></div></div>
+        <div class="cecha suwak"><span><label for="waist">Talia</label><output id="o-waist" for="waist"></output></span>
+          <div class="krokowy"><button class="kapsula mala druga krok" type="button" data-k="waist" data-step="-1" aria-label="Węższa talia">−</button>
+          <input id="waist" type="range" min="0.75" max="1.35" step="0.01"><button class="kapsula mala druga krok" type="button" data-k="waist" data-step="1" aria-label="Szersza talia">+</button></div></div>
+        <div class="cecha suwak"><span><label for="hips">Biodra</label><output id="o-hips" for="hips"></output></span>
+          <div class="krokowy"><button class="kapsula mala druga krok" type="button" data-k="hips" data-step="-1" aria-label="Węższe biodra">−</button>
+          <input id="hips" type="range" min="0.8" max="1.3" step="0.01"><button class="kapsula mala druga krok" type="button" data-k="hips" data-step="1" aria-label="Szersze biodra">+</button></div></div>
+        <div class="cecha suwak"><span><label for="legs">Długość nóg</label><output id="o-legs" for="legs"></output></span>
+          <div class="krokowy"><button class="kapsula mala druga krok" type="button" data-k="legs" data-step="-1" aria-label="Krótsze nogi">−</button>
+          <input id="legs" type="range" min="0.9" max="1.1" step="0.01"><button class="kapsula mala druga krok" type="button" data-k="legs" data-step="1" aria-label="Dłuższe nogi">+</button></div></div>
+        <p class="male podpowiedz">Dotknij dwa razy wartość, żeby ją przywrócić.</p>
+      </div>
+
+      <div id="tryb-wymiary" role="tabpanel" aria-labelledby="tab-wymiary" hidden>
+        <div class="pola" id="pola-wymiary"></div>
+        <p class="male" style="margin:8px 0 6px">Wpisz w centymetrach. Obwody zmieniają szerokości rysunku tylko orientacyjnie; obwód biustu nie wpływa na rysunek. Człowiek ma około 7,5 głowy wysokości, a sylwetkę do rysowania mody się wydłuża, więc liczbę głów wybierasz tutaj:</p>
+        <div class="segment" role="group" aria-label="Styl sylwetki" id="styl-glow">
+          <button type="button" data-heads="8">8 głów</button><button type="button" data-heads="9">9 głów</button><button type="button" data-heads="10">10 głów</button>
         </div>
-        <div id="przenies-sylwetka"></div>
-        <details class="male" id="jak">
-          <summary>Jak użyć w Procreate</summary>
-          <ol>
-            <li>Wyślij PNG i w oknie wybierz Zachowaj obraz.</li>
-            <li>W Procreate: Czynności (klucz), Dodaj, Wstaw zdjęcie.</li>
-            <li>Zmniejsz krycie warstwy do około 30% i zablokuj ją. Albo zaznacz „Jasna linia w pliku”, wtedy nie musisz zmieniać krycia.</li>
-            <li>Rysuj ubranie na nowej warstwie powyżej.</li>
-          </ol>
-          <p>„Wyślij PSD do Procreate” (w menu Więcej formatów) daje pracę z warstwami Papier, Siatka i Sylwetka (przygaszone i zablokowane, więc ich nie zamażesz) oraz grupą Ubranie z warstwami Kolor, Cienie (tryb Pomnóż, cień kładziesz zwykłym szarym) i Szkic. Rysuj na warstwie Szkic, koloruj pod nią. Otwórz PSD w Procreate przez Galeria, Importuj albo ikonę Procreate w oknie wysyłania: warstwy zostają. „Wstaw plik” na otwartym płótnie złączy je w jedną.</p>
-          <p>Płótno A4 300 dpi (2480 × 3508 px) pasuje 1:1. Kilka sylwetek trafia na A4 poziomo (3508 × 2480 px). Strona działa bez internetu.</p>
-        </details>
-        <details class="grupa" id="pozy-pakietu">
-          <summary>Gotowe pozy z Pakietu <span class="ile" id="pozy-ile"></span></summary>
-          <p class="male">Manekin 3D w pozach i typach figury, dobrane do widoku na kartce. Dotknij miniatury i w oknie wybierz Procreate: PSD otworzy się z warstwami, model 3D jako praca 3D.</p>
-          <div class="kafle-pakietu" id="pozy-lista"></div>
-          <a class="btn cichy mala wszystkie-pozy" href="pakiet.html#g-pozy">Wszystkie pozy w Pakiecie</a>
-        </details>
-      </section>
+        <div class="akcje" style="margin-top:8px"><button class="kapsula mala druga" type="button" id="z-pomiarow" hidden>Wczytaj z Wymiarów</button></div>
+      </div>
+    </section>
+
+    <section class="in-sekcja panel-b" aria-label="Widok">
+      <h3 id="l-widok">Widok</h3>
+      <div class="segment" role="group" aria-labelledby="l-widok">
+        <button type="button" data-view="front">Przód</button><button type="button" data-view="back">Tył</button><button type="button" data-view="side">Bok</button>
+      </div>
+      <h3 id="l-zestaw">Sylwetek na kartce</h3>
+      <div class="segment" role="group" aria-labelledby="l-zestaw">
+        <button type="button" data-set="1" aria-label="Jedna sylwetka">1</button><button type="button" data-set="3" aria-label="Trzy sylwetki obok siebie">3</button><button type="button" data-set="5" aria-label="Pięć sylwetek obok siebie">5</button><button type="button" data-set="3w" aria-label="Przód, bok i tył tej samej sylwetki">3 widoki</button>
+      </div>
+    </section>
+
+    <section class="in-sekcja" aria-label="Linia i plik">
+      <div class="cecha suwak"><span><label for="stroke">Linia</label><output id="o-stroke" for="stroke"></output></span>
+        <div class="krokowy"><button class="kapsula mala druga krok" type="button" data-k="stroke" data-step="-1" aria-label="Cieńsza linia">−</button>
+        <input id="stroke" type="range" min="2" max="14" step="1"><button class="kapsula mala druga krok" type="button" data-k="stroke" data-step="1" aria-label="Grubsza linia">+</button></div></div>
+      <div class="opcje">
+        <label class="check"><input id="grid" type="checkbox"> Siatka na ekranie</label>
+        <label class="check"><input id="gridExport" type="checkbox"> Siatka w pliku</label>
+        <label class="check" title="Plik z linią w 35% krycia, gotowy podkład do odrysowania"><input id="trace" type="checkbox"> Jasna linia w pliku</label>
+        <label class="check" title="Plik na białym tle, do druku"><input id="white" type="checkbox"> Białe tło w pliku</label>
+        <label class="check" id="flip-l"><input id="flip" type="checkbox"> Profil w lewo</label>
+      </div>
+      <div id="przenies-sylwetka"></div>
+    </section>
+
+    <section class="in-sekcja" aria-label="Procreate i Pakiet">
+      <details class="male" id="jak">
+        <summary>Jak użyć w Procreate</summary>
+        <ol>
+          <li>Wyślij PNG i w oknie wybierz Zachowaj obraz.</li>
+          <li>W Procreate: Czynności (klucz), Dodaj, Wstaw zdjęcie.</li>
+          <li>Zmniejsz krycie warstwy do około 30% i zablokuj ją. Albo zaznacz „Jasna linia w pliku”, wtedy nie musisz zmieniać krycia.</li>
+          <li>Rysuj ubranie na nowej warstwie powyżej.</li>
+        </ol>
+        <p>„Wyślij PSD do Procreate” (w menu Więcej formatów) daje pracę z warstwami Papier, Siatka i Sylwetka (przygaszone i zablokowane, więc ich nie zamażesz) oraz grupą Ubranie z warstwami Kolor, Cienie (tryb Pomnóż, cień kładziesz zwykłym szarym) i Szkic. Rysuj na warstwie Szkic, koloruj pod nią. Otwórz PSD w Procreate przez Galeria, Importuj albo ikonę Procreate w oknie wysyłania: warstwy zostają. „Wstaw plik” na otwartym płótnie złączy je w jedną.</p>
+        <p>Płótno A4 300 dpi (2480 × 3508 px) pasuje 1:1. Kilka sylwetek trafia na A4 poziomo (3508 × 2480 px). Strona działa bez internetu.</p>
+      </details>
+      <details class="grupa" id="pozy-pakietu">
+        <summary>Gotowe pozy z Pakietu <span class="ile" id="pozy-ile"></span></summary>
+        <p class="male">Manekin 3D w pozach i typach figury, dobrane do widoku na kartce. Dotknij miniatury i w oknie wybierz Procreate: PSD otworzy się z warstwami, model 3D jako praca 3D.</p>
+        <div class="kafle-pakietu" id="pozy-lista"></div>
+        <a class="kapsula mala druga wszystkie-pozy" href="pakiet.html#g-pozy">Wszystkie pozy w Pakiecie</a>
+      </details>
+    </section>
+    <footer class="in-stopka"></footer>
+   </div>
   </aside>
- </div>
- <div class="prawa">
-
-    <aside class="panel card panel-a" aria-label="Proporcje sylwetki">
-      <section class="blok" aria-label="Proporcje">
-        <div class="tabs" role="tablist" aria-label="Sposób ustawiania proporcji">
-          <button type="button" role="tab" id="tab-suwaki" aria-controls="tryb-suwaki" data-mode="suwaki">Suwaki</button>
-          <button type="button" role="tab" id="tab-wymiary" aria-controls="tryb-wymiary" data-mode="wymiary">Z wymiarów</button>
-        </div>
-
-        <div class="presety" id="presety" role="group" aria-label="Gotowe proporcje"></div>
-        <div class="akcje" id="akcje">
-          <button class="btn alt mala" id="ulub-dodaj" type="button">Zapisz jako ulubione</button>
-          <button class="btn cichy mala" id="reset" type="button">Przywróć domyślne proporcje</button>
-        </div>
-        <form class="ulub-form" id="ulub-form" hidden>
-          <input type="text" id="ulub-nazwa" maxlength="24" placeholder="Nazwa, np. Kolekcja zima" aria-label="Nazwa ulubionych proporcji">
-          <button class="btn alt mala" type="submit">Zapisz</button>
-          <button class="btn cichy mala" type="button" id="ulub-anuluj">Anuluj</button>
-        </form>
-
-        <div id="tryb-suwaki" role="tabpanel" aria-labelledby="tab-suwaki">
-          <div class="cecha suwak"><span><label for="heads">Wzrost w głowach</label><output id="o-heads" for="heads"></output></span>
-            <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="heads" data-step="-1" aria-label="Mniej głów">−</button>
-            <input id="heads" type="range" min="8" max="10" step="0.1"><button class="btn alt mala krok" type="button" data-k="heads" data-step="1" aria-label="Więcej głów">+</button></div></div>
-          <div class="cecha suwak"><span><label for="shoulders">Ramiona</label><output id="o-shoulders" for="shoulders"></output></span>
-            <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="shoulders" data-step="-1" aria-label="Węższe ramiona">−</button>
-            <input id="shoulders" type="range" min="0.8" max="1.25" step="0.01"><button class="btn alt mala krok" type="button" data-k="shoulders" data-step="1" aria-label="Szersze ramiona">+</button></div></div>
-          <div class="cecha suwak"><span><label for="waist">Talia</label><output id="o-waist" for="waist"></output></span>
-            <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="waist" data-step="-1" aria-label="Węższa talia">−</button>
-            <input id="waist" type="range" min="0.75" max="1.35" step="0.01"><button class="btn alt mala krok" type="button" data-k="waist" data-step="1" aria-label="Szersza talia">+</button></div></div>
-          <div class="cecha suwak"><span><label for="hips">Biodra</label><output id="o-hips" for="hips"></output></span>
-            <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="hips" data-step="-1" aria-label="Węższe biodra">−</button>
-            <input id="hips" type="range" min="0.8" max="1.3" step="0.01"><button class="btn alt mala krok" type="button" data-k="hips" data-step="1" aria-label="Szersze biodra">+</button></div></div>
-          <div class="cecha suwak"><span><label for="legs">Długość nóg</label><output id="o-legs" for="legs"></output></span>
-            <div class="krokowy"><button class="btn alt mala krok" type="button" data-k="legs" data-step="-1" aria-label="Krótsze nogi">−</button>
-            <input id="legs" type="range" min="0.9" max="1.1" step="0.01"><button class="btn alt mala krok" type="button" data-k="legs" data-step="1" aria-label="Dłuższe nogi">+</button></div></div>
-          <p class="male podpowiedz">Dotknij dwa razy wartość, żeby ją przywrócić.</p>
-        </div>
-
-        <div id="tryb-wymiary" role="tabpanel" aria-labelledby="tab-wymiary" hidden>
-          <div class="pola" id="pola-wymiary"></div>
-          <p class="male" style="margin:8px 0 6px">Wpisz w centymetrach. Obwody zmieniają szerokości rysunku tylko orientacyjnie; obwód biustu nie wpływa na rysunek. Człowiek ma około 7,5 głowy wysokości, a sylwetkę do rysowania mody się wydłuża, więc liczbę głów wybierasz tutaj:</p>
-          <div class="seg" role="group" aria-label="Styl sylwetki" id="styl-glow">
-            <button type="button" data-heads="8">8 głów</button><button type="button" data-heads="9">9 głów</button><button type="button" data-heads="10">10 głów</button>
-          </div>
-          <div class="akcje" style="margin-top:8px"><button class="btn alt mala" type="button" id="z-pomiarow" hidden>Wczytaj z Wymiarów</button></div>
-        </div>
-      </section>
-    </aside>
- </div>
 </div>
 </div>
 <div class="toast" id="status" role="status" aria-live="polite"></div>
@@ -731,11 +742,11 @@ body{min-height:100dvh}
   function renderPresets() {
     var h = '';
     PRESETS.forEach(function (p, i) {
-      h += '<button class="btn alt mala" type="button" data-preset="' + i + '" aria-pressed="' + samePreset(p.v) + '">' + p.name + '</button>';
+      h += '<button class="zeton" type="button" data-preset="' + i + '" aria-pressed="' + samePreset(p.v) + '">' + p.name + '</button>';
     });
     favs.forEach(function (f, i) {
       var nm = f.name.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
-      h += '<span class="ulub"><button class="btn alt mala" type="button" data-fav="' + i + '" aria-pressed="' + samePreset(f, true) + '">' + nm + '</button>' +
+      h += '<span class="ulub"><button class="zeton" type="button" data-fav="' + i + '" aria-pressed="' + samePreset(f, true) + '">' + nm + '</button>' +
         '<button class="btn alt mala kwadrat usun" type="button" data-usun="' + i + '" aria-label="Usuń ulubione ' + nm + '"></button></span>';
     });
     if (presetBox.innerHTML !== h) presetBox.innerHTML = h;
@@ -1140,7 +1151,7 @@ body{min-height:100dvh}
   }
   if (window.ResizeObserver) {
     var ro = new ResizeObserver(zmierzGore);
-    ro.observe(document.querySelector('header.pasek'));
+    ro.observe(document.querySelector('.naglowek-narzedzia'));
     var nt = document.querySelector('.wstep[data-wstep]'); if (nt) ro.observe(nt);
   }
   window.addEventListener('resize', zmierzGore);
