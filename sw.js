@@ -122,6 +122,8 @@ const PLIKI = [
   "ikony/ikona-512.png",
   "ikony/ikona-maska-512-tiffany.png",
   "ikony/ikona-maska-512.png",
+  "ikony/piktogramy.svg",
+  "ikony/puste.svg",
   // fonty (Bodoni Moda i Jost: tylko do eksportu PNG na canvas, nie do interfejsu)
   "fonty/bodoni-moda-latin-ext-opsz-italic.woff2",
   "fonty/bodoni-moda-latin-ext-opsz-normal.woff2",

@@ -51,7 +51,7 @@ Druga linia skryptu pokazuje „Jest nowa wersja Pracowni. Odśwież”, gdy now
 
 Pasek ma 56 px i przykleja się do górnej krawędzi; praca zaczyna się zaraz pod nim. Notka `.wstep` widać tylko do pierwszego „Rozumiem” i ma najwyżej dwa wiersze przy 1180 px. Podgląd (płótno, rysunek, wynik) w żadnej orientacji nie zaczyna się niżej niż 200 px od góry strony. `arkusz.js` ładuje każda strona poza `index.html`, przed linią rejestracji service workera.
 
-Każdy nowy plik (także z `vendor/`) dodaj do git i dopisz do `PLIKI` w `sw.js` (`python3 dev/zbuduj_sw.py --pisz`). `WERSJA` podbija tylko integrator przed wydaniem. Nową stronę dopisz też jako wiersz spisu na `index.html` (patrz „Ekran startowy”).
+Każdy nowy plik (także z `vendor/`) dodaj do git i dopisz do `PLIKI` w `sw.js` (`python3 dev/zbuduj_sw.py --pisz`). `WERSJA` podbija tylko integrator przed wydaniem. Nowe narzędzie dopisz też do kolumny etapu i szukania na `index.html` przez generator (patrz „Ekran startowy”).
 
 
 ## Tokeny
@@ -512,43 +512,23 @@ Aliasy (`.naglowek`, `.top`, `.lead`, `.eyebrow`, `.btn.ghost/.secondary/.quiet/
 
 ## Ekran startowy
 
-> **Do zmiany w fazie 2.** Obecny start (spis z przypiętymi wierszami, generator B8) zastąpi start „Moja kolekcja” z kartami Praca, Nauka, Szuflada (makiety `Main`, `StartPion`, `Nauka`, `Szuflada`). Do tego czasu poniższe reguły i test B8 obowiązują dla dzisiejszego `index.html`; jego lokalne style (żółte wyzwanie, róż w liniach spisu) zostają do przebudowy.
+`index.html` to start „Moja kolekcja”, pierwsza z trzech kart: Praca (start), Nauka (`nauka.html`), Szuflada (`szuflada.html`). Makiety: `Main`, `StartPion`, `Nauka`, `Szuflada` (`../pracownia-plany/redesign/makiety/`).
 
-`index.html` nie ma paska narzędzia ani belki reklamowej. Poziomo dwie kolumny: wąska (372 px, na iPadzie 1024 px 320 px) z dniem, szeroka ze spisem. Pionowo dzień leży w pasie u góry (do ok. 300 px), spis pod nim, a inspiracja dnia i zdanie o instalacji schodzą pod spis.
+**Pierwszy ekran.** W obu orientacjach 1180 × 820 i 820 × 1180, a także przy 1024 × 768, bez przewijania widać: pasek kart z szukaniem, tytuł z „Nowy look” (jedyna fuksja na ekranie) i „Wróć do pracy” (gdy jest co wznowić), wyzwanie dnia (jedyna żółć), Plan na 30 dni, looki albo zaproszenie z rysunkiem i nagłówki sześciu kolumn etapów. Żadnych przykładowych liczb: każda wartość pochodzi z prawdziwych danych albo jest rysunkiem. Test: `../pracownia-plany/uklad-dowody/B8/test_b8.py`.
 
-**Pierwszy ekran.** W obu orientacjach 1180 × 820 i 820 × 1180 (także 1024 × 768) bez przewijania widać: wyzwanie dnia, pole szukania, całe „Wróć do pracy” (trzy wiersze albo zaproszenie), cztery przypięte narzędzia i co najmniej cztery wiersze spisu. Tego pilnuj przy każdej zmianie (test: `../pracownia-plany/uklad-dowody/B8/test_b8.py`, uruchamiany `../pracownia-plany/.venv/bin/python`).
+**Od góry:**
 
-**Spis, od góry:**
+1. **Góra kart**: znak „Pracownia”, pływający pasek kart Praca / Nauka / Szuflada z karbem, pole szukania 44 px. Szukanie filtruje narzędzia, pliki Pakietu, tkaniny, szwy, Słownik mody, Inspiracje i lekcje; pusty wynik to `.pusto` z ilustracją „brak wyników”. Adres `#szukaj=`.
+2. **Moja kolekcja**: looki bieżącej kolekcji (`LookiMost` nad `Looki.lista()`), każdy z miniaturą albo piktogramem, nazwą, tkaniną, paskiem sześciu etapów i podpowiedzią „dalej …”. Widać 3, „Wszystkie looki: N” rozwija resztę. Bez looków: zaproszenie z ilustracją „pierwszy look” i „Utwórz pierwszy look”. Paski etapów szyją się (`Ruch.startScieg`) tylko przy pierwszym otwarciu dnia, przy ograniczonym ruchu wcale.
+3. **Nowy look**: arkusz (`Arkusz.modal`) z sześcioma punktami startu z `Looki.STARTY`; adres `#nowy=<start>`.
+4. **Na dziś** (prawa kolumna, w pionie pod looki): wyzwanie dnia z paskiem w kolorze dnia i „Zrób z tego look”, Plan na 30 dni jako linijka z tytułem następnego dnia z `plan30.json`, przypomnienie o kopii i nowości tylko wtedy, gdy trzeba.
+5. **Narzędzia według drogi ubrania**: sześć kolumn etapów z linią etapu, w każdej wiersze 44 px z piktogramem 24 px (`ikony/piktogramy.svg#<id>-24`) i nazwą.
 
-1. **Szukanie**: zwykłe `input[type=search]` 48 px (pismo 17 px, Safari nie powiększa strony), przyklejone u góry spisu. Filtruje przy pisaniu po nazwie, opisie i `data-szukaj` (synonimy wiersza), bez polskich znaków i wielkości liter, wszystkie słowa muszą pasować. W trakcie szukania znikają „Wróć do pracy”, nazwy sekcji i stopka: zostaje płaska lista trafień. Pusty wynik: `.pusto` „Nic nie pasuje” z „Pokaż wszystko”. Osiem stron bez własnego wiersza (Podgląd wzoru, Paleta ze zdjęcia, Kalkulator płótna, Tabela rozmiarów, Zestawienie kolekcji, Wyzwanie dnia, Nowości, Diagnostyka) stoi w DOM jako `a.kafel[hidden][data-tylko-szukanie]` i pokazuje się tylko w wynikach, z adresem gospodarza.
-2. **Wróć do pracy**: trzy ostatnio zmienione obiekty (nie narzędzia) z `Ostatnie.lista(3)`: nazwa, narzędzie i stan („Plan kolekcji, 3 looki”), kiedy, miniatura (a bez niej rysunek narzędzia). Dotknięcie otwiera narzędzie na tym obiekcie (`#otworz=<id>`, `#o=…`, `wznow` z Teczki). Bez niczego zapisanego: jedno zaproszenie 72 px „Zacznij od sylwetki.” z linkiem „Jak zainstalować pędzle i aplikację”.
-3. **Przypięte**: najwyżej cztery wiersze 72 px z dużą różową nazwą (nazwa dłuższa niż 13 znaków jest mniejsza, `data-dluga`). Domyślnie Sylwetka, Wzory, Rysunek techniczny, Formy. Przypięty wiersz znika ze swojej grupy. „Ułóż spis” (na marginesie sekcji) włącza tryb, w którym cały wiersz jest przełącznikiem z napisem „Przypnij” albo „Odepnij”, a pole szukania zamienia się w zdanie i czarne „Gotowe”. Piąte przypięcie jest zablokowane ze zdaniem „Odepnij jedno, żeby przypiąć kolejne.” Stan: `pracownia-start`.
-4. **Pięć grup, 27 wierszy**, nazwa grupy na marginesie (przyklejona pod szukaniem do końca swojej grupy):
+Start składa skrypt spoza repo (`../pracownia-plany/uklad-dowody/B8/buduj_index.py`, tablice `ETAPY`, `NARZEDZIA`, `PIKTOGRAMY`); po zmianie uruchom go i `test_b8.py`, nie edytuj `index.html` ręcznie.
 
-| Grupa | Wiersze (w tej kolejności) |
-|---|---|
-| Rysunek i kolor | Sylwetka, Rysunek techniczny, Skan szkicu, Wzory, Kolory |
-| Krój i szyj | Formy, Układ na tkaninie, Druk wykroju na A4, Wymiary, Tkaniny, Szwy i wykończenia, Przeliczniki |
-| Kolekcja | Inspiracje, Moodboard, Plan kolekcji, Portfolio, Wycena modelu, Metki, Kalendarz |
-| Nauka | Ilustracja modowa, Plan na 30 dni, Słownik mody, Gry |
-| Pliki i iPad | Teczka, Pakiet na iPada, Kopia zapasowa, Jak zainstalować |
+**Widok looku** (`look.html#id=…&etap=…`): sześć zakładek etapów z linią i karbem (też strzałki), białe płótno ze szkicem albo podpisanym rysunkiem zastępczym, karta etapu z wejściem do jego narzędzi (z `?look=<id>`) i panel „W tym looku”. Zaliczenie etapu: `Ruch.etapZaliczony`.
 
-5. **Stopka spisu**: ciche linki „Nowości” i „Coś nie działa” (Diagnostyka), 44 px, a przy prawej krawędzi „Kolor Pracowni” z `.seg` „Róż” / „Tiffany” (próbka koloru w przycisku). W trakcie szukania stopka znika.
-
-**Wiersz** ma co najmniej 48 px: nazwa, opis w jednym zdaniu (do ok. 60 znaków), formaty (tylko PNG, PDF, PSD, SVG; w pionie i na iPadzie 1024 px tylko w przypiętych), próbka. **Próbka to prawdziwa wartość z prawdziwego źródła albo rysunek**, nigdy przykład ani zero udające wynik: Plan kolekcji „3 looki” i paleta bieżącej kolekcji, miniatura bieżącej tablicy, „9 stron”, „2 wyceny”, „biust 90, talia 70, biodra 98” (tylko gdy są wszystkie trzy), próbki ostatniej palety, „0,8 m”, nazwa marki na metce, „12 z 179”, liczba plików w Teczce, stan Pakietu („50 plików”, „pobrane 12 z 50”, „2 do zaktualizowania” tylko dla pobranych), data kopii, najbliższy termin. Liczniki postępu („0 z 30”, „0 z 10 lekcji”) i stałe wyniki narzędzia („5/8" = 1,59 cm”, „179 haseł”) są prawdziwe także przy zerze. Wartości liczy `ostatnie.js` (`Ostatnie.liczniki()`) i moduły z ich własnych kluczy; wiersze rysują się od razu, wartości dopisują się po odczycie. Po powrocie gestem cofania (`pageshow` z `persisted`) wszystko liczy się od nowa.
-```html
-<a class="kafel" href="nowe.html" data-id="nowe" data-szukaj="synonimy po spacji">
-  <span><b>Nazwa</b><small>Co robi, jednym zdaniem do ok. 60 znaków.</small></span>
-  <span class="pliki"><i>PNG</i></span>
-  <span class="probka" data-probka="nowe">rysunek w kresce .m (róż) / .k (czerń) albo krótka liczba</span>
-  <span class="przypnij" aria-hidden="true"></span>
-</a>
-```
-Wiersze składa skrypt spoza repo (`../pracownia-plany/uklad-dowody/B8/buduj_index.py`); przy ręcznej zmianie `index.html` zachowaj ten kształt, bo na `data-id` i `data-probka` wiszą przypinanie, szukanie i wartości.
-
-**Lewa kolumna**, od góry: znak „Pracownia”, wyzwanie dnia (jedyna żółć na ekranie, kolor dnia jako pasek przy prawej krawędzi), plan na 30 dni z miarką, postępy (`Postepy.wstaw`), zdania tylko wtedy, gdy trzeba (kopia starsza niż 7 dni: `Kopia.przypomnienie`; nowości od ostatniej wizyty: `Nowosci.wstaw`, nigdy przy pierwszym uruchomieniu), najbliższe terminy (`Kalendarz.najblizsze`, 3 poziomo, 2 pionowo; poziomo skrypt zdejmuje terminy, dopóki rysunek wykroju ma mniej niż 72 px), inspiracja dnia, skróty „Otwórz w”, zdanie z linkiem „Jak zainstalować”, na dole rysunek wykroju.
-
-**Powrót**: przy `pagehide` start zapisuje `scrollY` w `sessionStorage['pracownia-start-przewin']` i po powrocie z innej strony Pracowni wraca na tę pozycję.
+**Puste stany**: ilustracje 240 × 180 z `ikony/puste.svg` (`<svg class="pusto-ilu" viewBox="0 0 240 180"><use href="ikony/puste.svg#pusta-teczka"></use></svg>`): `pusta-teczka`, `pierwszy-look`, `brak-lookow`, `brak-wynikow`, `brak-kopii`. Kreska w akcencie, wypełnienie `--akcent-tlo`, kreda w `--pusto-kreda` (domyślnie żółta; na ekranie z innym żółtym elementem ustaw `--pusto-kreda: var(--akcent)`).
 
 Nowy plik na ekranie startowym dopisuj do `PLIKI` w `sw.js` w tym samym commicie: brakujący plik na liście przerywa instalację całej pamięci offline.
 

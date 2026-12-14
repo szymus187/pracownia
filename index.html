@@ -85,8 +85,10 @@
 .pasek-looku>*{min-width:0}
 .wiecej-lookow{align-self:flex-start;margin:4px 8px 8px}
 /* pierwszy look: rysunek i jedno zaproszenie zamiast pustej listy */
-.zaproszenie{flex:1;display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--o-5);align-items:center;padding:var(--o-5)}
-.zaproszenie svg{width:150px;height:170px;fill:none;stroke:var(--akcent);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.zaproszenie{flex:1;display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--o-5);align-items:center;padding:var(--o-5)}
+.zaproszenie svg.pusto-ilu{width:200px;height:150px}
+/* na starcie żółć ma wyzwanie dnia, więc kreda w ilustracjach bierze akcent */
+body{--pusto-kreda:var(--akcent)}
 .zaproszenie svg .k{stroke:var(--tekst-2);stroke-width:1.2}
 .zaproszenie svg .sz{stroke-dasharray:3 3}
 .zaproszenie h2{margin:0 0 var(--o-2);padding:0;border:0;font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
@@ -122,7 +124,7 @@
 .kolumna{background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta);overflow:hidden;min-width:0}
 .kolumna-gora{display:flex;flex-direction:column;gap:7px;padding:10px 12px 8px}
 .kolumna h3{margin:0;font:800 23px/1 var(--naglowek);color:var(--akcent)}
-.kolumna a{display:flex;align-items:center;min-height:var(--dotyk);padding:6px 12px;border-top:1px solid var(--rama);color:var(--tekst);font:400 var(--t-s)/1.2 var(--tekstowy);text-decoration:none}
+.kolumna a{display:flex;align-items:center;gap:10px;min-height:var(--dotyk);padding:6px 12px;border-top:1px solid var(--rama);color:var(--tekst);font:400 var(--t-s)/1.2 var(--tekstowy);text-decoration:none}
 .kolumna a:active{background:var(--karta-2)}
 .kolumna a:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--akcent-tekst)}
 .stopka{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--o-4);margin-top:var(--o-4)}
@@ -276,12 +278,12 @@
 
       <div class="etapy-gora"><h2>Narzędzia według drogi ubrania</h2><span>Każdy etap ma swoją linię, jak rozmiary na arkuszu wykrojów.</span></div>
       <div class="etapy" id="etapy">
-        <section class="kolumna etap-1" aria-labelledby="et-1"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-1">1. Pomysł</h3></div><a href="inspiracje.html" data-narzedzie="inspiracje">Inspiracje</a><a href="moodboard.html" data-narzedzie="moodboard">Moodboard</a><a href="kolory.html" data-narzedzie="kolory">Kolory</a><a href="generator-wzorow.html" data-narzedzie="generator-wzorow">Wzory</a></section>
-        <section class="kolumna etap-2" aria-labelledby="et-2"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-2">2. Rysunek</h3></div><a href="generator-sylwetki.html" data-narzedzie="generator-sylwetki">Sylwetka</a><a href="skan.html" data-narzedzie="skan">Skan szkicu</a><a href="rysunek-techniczny.html" data-narzedzie="rysunek-techniczny">Rysunek techniczny</a></section>
-        <section class="kolumna etap-3" aria-labelledby="et-3"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-3">3. Materiał</h3></div><a href="tkaniny.html" data-narzedzie="tkaniny">Tkaniny</a><a href="szwy.html" data-narzedzie="szwy">Szwy</a></section>
-        <section class="kolumna etap-4" aria-labelledby="et-4"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-4">4. Forma</h3></div><a href="pomiary.html" data-narzedzie="pomiary">Wymiary</a><a href="formy.html" data-narzedzie="formy">Formy</a><a href="uklad.html" data-narzedzie="uklad">Układ</a><a href="wykroje-a4.html" data-narzedzie="wykroje-a4">Druk A4</a><a href="projektor.html" data-narzedzie="projektor">Projektor</a></section>
-        <section class="kolumna etap-5" aria-labelledby="et-5"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-5">5. Przymiarka</h3></div><a href="przymierzalnia.html" data-narzedzie="przymierzalnia">Przymierzalnia 3D</a></section>
-        <section class="kolumna etap-6" aria-labelledby="et-6"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-6">6. Pokaz</h3></div><a href="kolekcja.html" data-narzedzie="kolekcja">Plan kolekcji</a><a href="wycena.html" data-narzedzie="wycena">Wycena</a><a href="marka.html" data-narzedzie="marka">Metki</a><a href="portfolio.html" data-narzedzie="portfolio">Portfolio</a></section>
+        <section class="kolumna etap-1" aria-labelledby="et-1"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-1">1. Pomysł</h3></div><a href="inspiracje.html" data-narzedzie="inspiracje"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n01-inspiracje-24"></use></svg>Inspiracje</a><a href="moodboard.html" data-narzedzie="moodboard"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n02-moodboard-24"></use></svg>Moodboard</a><a href="kolory.html" data-narzedzie="kolory"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n03-kolory-24"></use></svg>Kolory</a><a href="generator-wzorow.html" data-narzedzie="generator-wzorow"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n04-wzory-24"></use></svg>Wzory</a></section>
+        <section class="kolumna etap-2" aria-labelledby="et-2"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-2">2. Rysunek</h3></div><a href="generator-sylwetki.html" data-narzedzie="generator-sylwetki"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n05-sylwetka-24"></use></svg>Sylwetka</a><a href="skan.html" data-narzedzie="skan"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n06-skan-szkicu-24"></use></svg>Skan szkicu</a><a href="rysunek-techniczny.html" data-narzedzie="rysunek-techniczny"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n07-rysunek-techniczny-24"></use></svg>Rysunek techniczny</a></section>
+        <section class="kolumna etap-3" aria-labelledby="et-3"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-3">3. Materiał</h3></div><a href="tkaniny.html" data-narzedzie="tkaniny"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n08-tkaniny-24"></use></svg>Tkaniny</a><a href="szwy.html" data-narzedzie="szwy"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n09-szwy-24"></use></svg>Szwy</a></section>
+        <section class="kolumna etap-4" aria-labelledby="et-4"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-4">4. Forma</h3></div><a href="pomiary.html" data-narzedzie="pomiary"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n10-wymiary-24"></use></svg>Wymiary</a><a href="formy.html" data-narzedzie="formy"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n11-formy-24"></use></svg>Formy</a><a href="uklad.html" data-narzedzie="uklad"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n12-uklad-na-tkaninie-24"></use></svg>Układ</a><a href="wykroje-a4.html" data-narzedzie="wykroje-a4"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n13-druk-a4-24"></use></svg>Druk A4</a><a href="projektor.html" data-narzedzie="projektor"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n14-projektor-24"></use></svg>Projektor</a></section>
+        <section class="kolumna etap-5" aria-labelledby="et-5"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-5">5. Przymiarka</h3></div><a href="przymierzalnia.html" data-narzedzie="przymierzalnia"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n15-przymierzalnia-3d-24"></use></svg>Przymierzalnia 3D</a></section>
+        <section class="kolumna etap-6" aria-labelledby="et-6"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-6">6. Pokaz</h3></div><a href="kolekcja.html" data-narzedzie="kolekcja"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n16-plan-kolekcji-24"></use></svg>Plan kolekcji</a><a href="wycena.html" data-narzedzie="wycena"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n17-wycena-24"></use></svg>Wycena</a><a href="marka.html" data-narzedzie="marka"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n18-metki-24"></use></svg>Metki</a><a href="portfolio.html" data-narzedzie="portfolio"><svg class="piktogram" aria-hidden="true"><use href="ikony/piktogramy.svg#n19-portfolio-24"></use></svg>Portfolio</a></section>
       </div>
       <div class="stopka"><a href="nowosci.html">Nowości</a><a href="diagnostyka.html">Coś nie działa</a><a href="instalacja.html">Jak zainstalować</a>
         <p class="install" id="install">Dodaj do ekranu: w Safari dotknij Udostępnij, potem Do ekranu głównego.</p></div>
@@ -330,7 +332,7 @@
         <a class="lg-wiersz kafel" href="diagnostyka.html" data-id="diagnostyka" data-szukaj="błąd nie działa raport problem pomoc" data-tylko-szukanie hidden><span><b>Diagnostyka</b><small>Co działa na tym iPadzie. Raport do wysłania.</small></span><span class="pliki"></span></a>
       </section>
       <div class="zasoby" id="zasoby"></div>
-      <div class="pusto" id="nic" hidden><strong>Nic nie pasuje</strong>Szukanie obejmuje narzędzia, pliki Pakietu, tkaniny, szwy, Słownik mody, Inspiracje i lekcje ilustracji. Spróbuj innego słowa albo wróć do całego spisu.<button class="kapsula mala druga" type="button" id="wszystko">Pokaż wszystko</button></div>
+      <div class="pusto" id="nic" hidden><svg class="pusto-ilu" viewBox="0 0 240 180" aria-hidden="true"><use href="ikony/puste.svg#brak-wynikow"></use></svg><strong>Nic nie pasuje</strong>Szukanie obejmuje narzędzia, pliki Pakietu, tkaniny, szwy, Słownik mody, Inspiracje i lekcje ilustracji. Spróbuj innego słowa albo wróć do całego spisu.<button class="kapsula mala druga" type="button" id="wszystko">Pokaż wszystko</button></div>
     </div>
   </main>
 </div>
@@ -436,15 +438,13 @@
     });
     return a;
   }
-  var ZAPROSZENIE = '<path class="k" d="M75 10a8 8 0 1 1 0 16 8 8 0 1 1 0-16zM75 26v10"/><path class="k" d="M63 38c4-2 20-2 24 0l4 30-6 4H65l-6-4z"/>' +
-    '<path d="M64 72l-16 84h54l-16-84z"/><path class="sz" d="M75 72v84M56 118h38"/><path class="k sz" d="M38 46l-14 30M112 46l14 30"/>';
   function rysujLooki() {
     var box = $('looki'); box.textContent = '';
     var wToku = looki.filter(function (l) { return !l.uszyty; }).length;
     $('ileLookow').textContent = looki.length ? wToku + ' ' + odm(wToku, 'look', 'looki', 'looków') + ' w toku' : '';
     if (!looki.length) {
       var z = el('div', 'zaproszenie');
-      z.appendChild(svg('0 0 150 170', ZAPROSZENIE));
+      z.insertAdjacentHTML('beforeend', '<svg class="pusto-ilu" viewBox="0 0 240 180" aria-hidden="true"><use href="ikony/puste.svg#pierwszy-look"></use></svg>');
       var t = el('div'); t.append(el('h2', '', 'Zacznij pierwszy look'),
         el('p', '', 'Look łączy szkic, tkaninę, formę i przymiarkę jednego ubrania. Linia pokaże, które etapy już są.'));
       var b = el('button', 'kapsula druga', 'Utwórz pierwszy look'); b.type = 'button'; b.addEventListener('click', function () { otworzArkusz(); });

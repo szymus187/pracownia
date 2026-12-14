@@ -286,7 +286,7 @@
     document.querySelectorAll('#widok button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === st.widok)));
     if (!st.wpisy.length) {
       $('licznik').textContent = '';
-      el.innerHTML = '<div class="pusto"><svg viewBox="0 0 64 56" aria-hidden="true"><path d="M4 14h56v38H4z"/><path d="M24 14V7h16v7"/><path d="M4 28h56" stroke-dasharray="4 3"/></svg>' +
+      el.innerHTML = '<div class="pusto"><svg class="pusto-ilu" viewBox="0 0 240 180" aria-hidden="true"><use href="ikony/puste.svg#pusta-teczka"></use></svg>' +
         '<strong>Teczka zapełnia się sama</strong>Wyślij albo pobierz plik z dowolnego narzędzia, na przykład sylwetkę, wzór, formę albo paletę. Trafi tu z datą i miniaturą.' +
         '<a class="btn alt mala" href="./">Otwórz spis narzędzi</a></div>';
       return;

@@ -587,6 +587,8 @@ details.menu.bez-wyboru>summary::after{display:none}
 .pusto strong{display:block;font:800 var(--t-xl)/1.1 var(--naglowek);font-style:normal;color:var(--tekst)}
 .pusto svg{width:56px;height:56px;fill:none;stroke:var(--akcent);stroke-width:1.6}
 .pusto svg.piktogram{width:48px;height:48px}
+/* ilustracja pustego stanu z ikony/puste.svg (240 × 180, Affinity): kreska akcentu, wypełnienie --akcent-tlo, jedna kreda */
+.pusto svg.pusto-ilu,svg.pusto-ilu{width:200px;height:150px;max-width:100%;color:var(--akcent);fill:none;stroke:currentColor;stroke-width:2.25}
 .pusto .btn{margin-top:var(--o-2)}
 
 /* ---------- 11. Komunikat (toast) ---------- */
