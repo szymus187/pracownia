@@ -16,122 +16,148 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
-/* arkusz „Ustawienia”: rozwija się pod paskiem na całą jego szerokość */
-header.pasek .ustawienia{flex:none;position:static}
-header.pasek .ustawienia>summary{list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none}
-header.pasek .ustawienia>summary::-webkit-details-marker{display:none}
-header.pasek .ustawienia[open]>summary.btn{background:var(--tiul)}
-header.pasek .ustawienia>summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
-header.pasek .ustawienia[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
-/* stan portfolio stoi tuż przy „Ustawienia”, akcje pliku na prawo */
-header.pasek #pasekStan{flex:0 1 auto}
-.ustawienia-panel{position:absolute;left:0;right:0;top:100%;z-index:42;overflow:auto;overscroll-behavior:contain;
-  max-height:calc(100vh - var(--pod-paskiem) - var(--o-5));max-height:calc(100dvh - var(--pod-paskiem) - var(--o-5));
-  padding:var(--o-4) var(--o-5) var(--o-5);background:var(--papier);border:var(--linia) solid var(--atrament);border-top:0}
-.ustawienia-panel h3{margin:0 0 var(--o-3)}
+/* Układ tylko tej strony (redesign, etap 6 Pokaz): stół z białym podglądem strony i paskiem miniatur pod nim,
+   inspektor treści 300 px po prawej. Tokeny i komponenty: pracownia.css (kontrakt redesignu). */
+.wrap{max-width:1180px}
+/* „Ustawienia”: arkusz rozwija się pod nagłówkiem na całą jego szerokość */
+.naglowek-narzedzia{position:relative}
+.naglowek-narzedzia .ustawienia{flex:none;position:static}
+.naglowek-narzedzia .ustawienia>summary{list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.naglowek-narzedzia .ustawienia>summary::-webkit-details-marker{display:none}
+.naglowek-narzedzia .ustawienia[open]>summary{background:var(--akcent-tlo)}
+.naglowek-narzedzia .ustawienia>summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.naglowek-narzedzia .ustawienia[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
+.ustawienia-panel{position:absolute;left:0;right:0;top:56px;z-index:42;overflow:auto;overscroll-behavior:contain;
+  max-height:calc(100dvh - 72px);padding:var(--o-4) var(--o-5) var(--o-5);background:var(--karta);color:var(--tekst);
+  border:1px solid var(--rama-mocna);border-radius:var(--r-arkusz);box-shadow:var(--cien-arkusz)}
+.ustawienia-panel h3{margin:0 0 var(--o-3);font:600 var(--t-m)/1.2 var(--tekstowy);color:var(--tekst)}
 .ust-siatka{display:grid;gap:var(--o-5)}
 @media (min-width:900px){.ust-siatka{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);column-gap:var(--o-6)}}
 .ust-siatka>section{display:grid;gap:var(--o-4);align-content:start}
 .wybor{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(200px,1fr));align-items:end}
 .ust-siatka .przyciski{margin:0}
 .motywy{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.motywy .kafel{color:var(--atrament);grid-template-columns:104px 1fr;min-height:88px;cursor:pointer;font:inherit;text-align:left;width:100%}
-.motywy canvas{display:block;width:104px;height:auto;outline:1px solid var(--nitka)}
+.motywy .kafel{color:var(--tekst);grid-template-columns:104px 1fr;min-height:88px;cursor:pointer;font:inherit;text-align:left;width:100%}
+.motywy canvas{display:block;width:104px;height:auto;border-radius:var(--r-male);outline:1px solid var(--rama)}
 .opcja{display:flex;gap:var(--o-2);align-items:center;min-height:var(--dotyk);font-size:var(--t-s);cursor:pointer}
-.ust-pdf{border-top:var(--linia) solid var(--atrament);padding-top:var(--o-4)}
+.ust-pdf{border-top:1px solid var(--rama);padding-top:var(--o-4)}
 .ust-pdf .uwaga{margin:0}
 #ostrzezenia{display:grid;gap:var(--o-2)}
 #ostrzezenia:empty{display:none}
 .lista-ostrzezen{margin:0;padding-left:1.2em}
 
-/* zakładki i licznik stron w jednym wierszu */
-.zakladki-rzad{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--o-4);margin:0 0 var(--o-3);border-bottom:var(--linia) solid var(--roz-linia)}
-.zakladki-rzad .tabs{margin:0;border-bottom:0}
-.licznik{margin:0 0 0 auto;font-size:var(--t-s);color:var(--atrament-2);font-variant-numeric:tabular-nums}
+/* zakładki Strony / Kolekcje jako kontrolka segmentowa, obok stan portfolio i licznik stron */
+.zakladki-rzad{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2) var(--o-4);margin:0 0 var(--o-4)}
+.zakladki-rzad .tabs{display:inline-flex;gap:0;margin:0;padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo)}
+.zakladki-rzad .tabs button{min-height:38px;min-width:120px;padding:0 var(--o-4);border:0;border-radius:calc(var(--r-pole) - 2px);background:transparent;
+  color:var(--tekst);font:500 var(--t-s)/1 var(--tekstowy);cursor:pointer}
+.zakladki-rzad .tabs button{position:relative}
+/* widoczne 38 px, cel dotyku 44 px jak w kontrolce segmentowej */
+.zakladki-rzad .tabs button::after{content:"";display:block;position:absolute;inset:-3px 0;background:none;border:0;height:auto}
+.zakladki-rzad .tabs [aria-selected="true"],.zakladki-rzad .tabs [aria-selected="true"]:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600}
+.zakladki-rzad .tabs button:focus-visible{outline:none;box-shadow:var(--fokus)}
+.stan-portfolio{margin:0;font-size:var(--t-s);color:var(--tekst-2)}
+.licznik{margin:0 0 0 auto;font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
 .eksport-stan{display:grid;gap:var(--o-2);margin:0 0 var(--o-3)}
 .eksport-stan p{margin:0}
 
-/* Strony: lista stron | podgląd | treść strony (.uklad.trzy z pracownia.css) */
-.panel-stron{display:grid;gap:var(--o-4);align-content:start;min-width:0}
-.strony{display:grid;gap:var(--o-3)}
-.str{display:grid;gap:4px;padding:4px;border:0;background:transparent;color:var(--atrament);text-align:left;cursor:pointer;
-  font:600 var(--t-xs)/1.25 var(--bezszeryf);min-height:var(--dotyk);min-width:0}
-.str canvas{display:block;width:100%;height:auto;outline:1px solid var(--nitka)}
-.str:active{background:var(--tiul)}
-.str[aria-pressed="true"]{background:var(--tiul);outline:2px solid var(--atrament);outline-offset:-2px}
-.str .pomin{color:var(--atrament-2);font-weight:400}
-.str span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dodaj-strone{display:grid;gap:var(--o-3);align-items:end}
-.uklad>.scena{display:flex;flex-direction:column;gap:var(--o-2);min-width:0;max-height:none}
-.scena>.podglad{align-self:center;width:100%}
-.scena>.podglad canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
-.scena>p{margin:0}
-.akcje-strony{margin:0;gap:var(--o-2)}
-.akcje-strony>details.menu{margin-left:auto}
-.panel-tresc{min-width:0}
-.panel-tresc>h3:first-child{margin-top:0}
+/* Strony: stół (podgląd + miniatury) | inspektor treści 300 px */
+.portfolio-uklad{display:grid;gap:var(--o-4);grid-template-columns:minmax(0,1fr);grid-template-areas:"scena" "strony" "tresc"}
+.portfolio-uklad>.scena{grid-area:scena}
+.portfolio-uklad>.panel-stron{grid-area:strony}
+.portfolio-uklad>.panel-tresc{grid-area:tresc}
 @media (min-width:900px){
-  .panel-stron{position:sticky;top:calc(var(--pod-paskiem) + var(--o-3));overflow:auto;overscroll-behavior:contain;padding-right:4px;
-    max-height:calc(100vh - var(--pod-paskiem) - var(--o-5));max-height:calc(100dvh - var(--pod-paskiem) - var(--o-5))}
-  .scena>.podglad{width:min(100%, calc((100vh - var(--pod-paskiem) - 150px) * 1.4142));width:min(100%, calc((100dvh - var(--pod-paskiem) - 150px) * 1.4142))}
+  .portfolio-uklad{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"scena tresc" "strony tresc";grid-template-rows:auto 1fr;column-gap:var(--o-4);row-gap:0;align-items:start}
+}
+/* stół: obrys tafli, kropki tła prześwitują; podgląd biały */
+.scena{display:flex;flex-direction:column;align-items:center;gap:var(--o-2);min-width:0;padding:var(--o-4);
+  border:1px solid var(--rama);border-bottom:0;border-radius:var(--r-karta) var(--r-karta) 0 0}
+.scena>.podglad{width:100%;background:#fff;border:0;border-radius:var(--r-male);overflow:hidden}
+.scena>.podglad canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+.scena>p{margin:0;align-self:stretch;text-align:center}
+.akcje-strony{margin:0;gap:var(--o-2);justify-content:center;flex-wrap:wrap}
+@media (min-width:900px){
+  .scena>.podglad{width:min(100%, calc((100dvh - 440px) * 1.4142))}
 }
 @media (max-width:899px){
-  .uklad>.scena{padding-bottom:var(--o-2)}
-  .scena>.podglad{width:min(100%, calc((46vh - 112px) * 1.4142));width:min(100%, calc((46dvh - 112px) * 1.4142))}
-  .strony{display:flex;overflow-x:auto;padding-bottom:var(--o-2);-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-  .strony .str{flex:0 0 136px}
-  .dodaj-strone{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .scena>.podglad{width:min(100%, calc((46dvh - 112px) * 1.4142))}
+}
+/* pasek miniatur pod podglądem, jak w makiecie; ostatnia komórka to dodawanie strony */
+.panel-stron{display:grid;gap:var(--o-3);min-width:0;padding:0 var(--o-4) var(--o-4);border:1px solid var(--rama);border-top:0;border-radius:0 0 var(--r-karta) var(--r-karta)}
+.strony{display:flex;gap:var(--o-2);overflow-x:auto;padding:var(--o-2);margin:0 auto;max-width:100%;border-radius:14px;background:var(--szklo);
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.str{flex:0 0 96px;display:grid;gap:4px;padding:4px;border:0;border-radius:var(--r-male);background:transparent;color:var(--tekst);text-align:left;cursor:pointer;
+  font:600 var(--t-xs)/1.25 var(--tekstowy);min-height:var(--dotyk);min-width:0}
+.str canvas{display:block;width:100%;height:auto;border-radius:4px;background:#fff}
+.str:active{background:var(--karta-2)}
+.str[aria-pressed="true"] canvas{outline:3px solid var(--akcent);outline-offset:0}
+.str[aria-pressed="true"]{color:var(--akcent-tekst)}
+.str:focus-visible{outline:none;box-shadow:var(--fokus)}
+.str .pomin{color:var(--tekst-2);font-weight:400}
+.str span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dodaj-strone{display:grid;gap:var(--o-3);align-items:end;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.dodaj-strone .pole{margin:0}
+/* inspektor treści strony */
+.panel-tresc{min-width:0;padding:var(--o-4);display:grid;gap:var(--o-3);align-content:start}
+.panel-tresc>h3,#slotyBlok>h3{margin:0;font:600 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
+#slotyBlok{display:grid;gap:var(--o-3);padding-top:var(--o-4);border-top:1px solid var(--rama)}
+#slotyBlok>.przyciski{margin:0!important}
+@media (min-width:900px){
+  .panel-tresc{position:sticky;top:var(--o-3);max-height:calc(100dvh - var(--o-5));overflow:auto;overscroll-behavior:contain}
 }
 .pola-strony{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .pola-strony .szeroko{grid-column:1/-1}
 .slot-ust{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:var(--o-3);align-items:end}
 .slot-ust .szeroko{grid-column:1/-1}
-.kadr{margin-top:var(--o-4);border-top:1px solid var(--nitka)}
-.kadr>summary{display:flex;align-items:center;min-height:var(--dotyk);list-style:none;cursor:pointer;font:700 var(--t-m)/1.2 var(--bezszeryf);color:var(--atrament)}
+.kadr{margin-top:0;border-top:1px solid var(--rama)}
+.kadr>summary{display:flex;align-items:center;min-height:var(--dotyk);list-style:none;cursor:pointer;font:600 var(--t-m)/1.2 var(--tekstowy);color:var(--tekst)}
 .kadr>summary::-webkit-details-marker{display:none}
 .kadr>summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 var(--o-3);border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .kadr[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
-.kadr>summary:active{background:var(--tiul)}
+.kadr>summary:active{background:var(--karta-2)}
 .kadr .slot-ust{margin-top:0}
 .materialy{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:var(--o-2);margin:var(--o-3) 0}
-.material{position:relative;display:grid;gap:2px;padding:0;border:0;background:transparent;color:var(--atrament);cursor:pointer;text-align:left;font:400 var(--t-xs)/1.2 var(--bezszeryf);min-width:0}
-.material i{display:block;aspect-ratio:1;background:#fff;outline:1px solid var(--nitka)}
+.material{position:relative;display:grid;gap:2px;padding:0;border:0;background:transparent;color:var(--tekst);cursor:pointer;text-align:left;font:400 var(--t-xs)/1.2 var(--tekstowy);min-width:0}
+.material i{display:block;aspect-ratio:1;background:#fff;border-radius:var(--r-male);overflow:hidden;outline:1px solid var(--rama)}
 .material img{display:block;width:100%;height:100%;object-fit:contain}
-.material span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--atrament-2)}
-.material:active i{outline:2px solid var(--fuksja)}
-.material[aria-pressed="true"] i{outline:3px solid var(--atrament);outline-offset:-1px}
+.material span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tekst-2)}
+.material:active i{outline:2px solid var(--akcent)}
+.material[aria-pressed="true"] i{outline:3px solid var(--akcent);outline-offset:-1px}
+.material:focus-visible{outline:none;box-shadow:var(--fokus);border-radius:var(--r-male)}
 .projekt{margin-top:var(--o-6)}
 .projekt h2{margin-top:0}
 .paleta-kol{display:flex;flex-wrap:wrap;gap:var(--o-2);margin:var(--o-3) 0}
-.kolor-chip{display:flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);padding:0 0 0 6px;border:1px solid var(--nitka);background:var(--biel);font-size:var(--t-s)}
-.kolor-chip i{width:32px;height:32px;border:1px solid var(--nitka)}
-.kolor-chip small{font-size:var(--t-xs);color:var(--atrament-2)}
-.chip-usun{min-width:var(--dotyk);min-height:var(--dotyk);border:0;background:transparent;color:var(--atrament-2);font:400 20px/1 var(--bezszeryf);cursor:pointer}
-.chip-usun:active{background:var(--tiul);color:var(--fuksja)}
+.kolor-chip{display:flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);padding:0 0 0 6px;border:1px solid var(--rama);border-radius:var(--r-kapsula);background:var(--karta);font-size:var(--t-s)}
+.kolor-chip i{width:32px;height:32px;border-radius:50%;border:1px solid var(--rama)}
+.kolor-chip small{font-size:var(--t-xs);color:var(--tekst-2)}
+.chip-usun{min-width:var(--dotyk);min-height:var(--dotyk);border:0;border-radius:var(--r-kapsula);background:transparent;color:var(--tekst-2);font:400 20px/1 var(--tekstowy);cursor:pointer}
+.chip-usun:active{background:var(--pole-tlo);color:var(--akcent-tekst)}
+.chip-usun:focus-visible{outline:none;box-shadow:var(--fokus)}
 .mat-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--o-3);margin:var(--o-3) 0}
 .mat-lista figure{margin:0;display:grid;gap:2px}
-.mat-lista i{display:block;aspect-ratio:1;background:#fff;outline:1px solid var(--nitka)}
+.mat-lista i{display:block;aspect-ratio:1;background:#fff;border-radius:var(--r-male);overflow:hidden;outline:1px solid var(--rama)}
 .mat-lista img{display:block;width:100%;height:100%;object-fit:contain}
-.mat-lista figcaption{font-size:var(--t-xs);color:var(--atrament-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mat-lista figcaption{font-size:var(--t-xs);color:var(--tekst-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kolekcje-dodaj{align-items:end}
 .kolekcje-dodaj .pole{flex:1 1 260px;max-width:420px}
 @media (hover:hover){
-  .str:hover{background:var(--tiul)}
-  .material:hover i{outline:2px solid var(--fuksja)}
-  .chip-usun:hover{background:var(--tiul);color:var(--fuksja)}
-  .kadr>summary:hover{background:var(--tiul)}
+  .str:hover{background:var(--karta-2)}
+  .zakladki-rzad .tabs button:not([aria-selected="true"]):hover{background:var(--karta-2)}
+  .material:hover i{outline:2px solid var(--akcent)}
+  .chip-usun:hover{background:var(--pole-tlo);color:var(--akcent-tekst)}
+  .kadr>summary:hover{background:var(--karta-2)}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="pasek">
-    <a class="wroc" href="./">Pracownia</a>
-    <h1>Portfolio</h1>
-    <p class="pasek-stan" id="pasekStan"></p>
+  <header class="naglowek-narzedzia">
+   <div class="nn-gora">
+    <a class="nn-wroc" href="./">Praca</a>
+    <div class="nn-etap etap-6"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 6: Pokaz</span></div>
+    <div class="nn-akcje">
     <details class="ustawienia" id="ustawienia">
-      <summary class="btn cichy mala">Ustawienia</summary>
+      <summary class="kapsula mala druga">Ustawienia</summary>
       <div class="ustawienia-panel" role="group" aria-label="Ustawienia portfolio">
         <div class="ust-siatka">
           <section aria-labelledby="hPort">
@@ -141,8 +167,8 @@ header.pasek #pasekStan{flex:0 1 auto}
               <label class="pole"><span>Nazwa wersji</span><input type="text" id="pNazwa" maxlength="60" placeholder="np. Portfolio na rekrutację"></label>
             </div>
             <div class="przyciski">
-              <button class="btn alt mala" type="button" id="nowePortfolio">Nowe portfolio</button>
-              <button class="btn cichy mala" type="button" id="usunPortfolio">Usuń portfolio</button>
+              <button class="kapsula mala druga" type="button" id="nowePortfolio">Nowe portfolio</button>
+              <button class="kapsula mala cicha" type="button" id="usunPortfolio">Usuń portfolio</button>
             </div>
             <div class="pole"><span>Format</span>
               <div class="seg" role="group" aria-label="Format" id="format">
@@ -160,15 +186,14 @@ header.pasek #pasekStan{flex:0 1 auto}
           <section aria-labelledby="hStyl">
             <h3 id="hStyl">Styl stron</h3>
             <div class="kafle motywy" id="motywy" role="group" aria-label="Styl stron"></div>
-            <div class="przyciski"><button class="btn alt mala" type="button" id="zamknijUst">Gotowe</button></div>
+            <div class="przyciski"><button class="kapsula mala" type="button" id="zamknijUst">Gotowe</button></div>
           </section>
         </div>
       </div>
     </details>
-    <div class="pasek-akcje">
-      <button class="btn mala" type="button" id="glowny" disabled>Przygotuj PDF</button>
+      <button class="kapsula mala" type="button" id="glowny" disabled>Przygotuj PDF</button>
       <details class="menu">
-        <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
+        <summary class="kapsula mala druga" aria-label="Więcej formatów">PNG</summary>
         <div class="menu-lista">
           <button type="button" id="pngStrony" data-wyslij>Wyślij PNG strony</button>
           <button type="button" id="pngWszystkie" data-wyslij>Wyślij PNG wszystkich stron</button>
@@ -177,6 +202,8 @@ header.pasek #pasekStan{flex:0 1 auto}
         </div>
       </details>
     </div>
+   </div>
+   <div class="nn-tytul"><h1>Portfolio</h1><p class="nn-opis">kolekcje, moodboardy i rysunki w jednym PDF</p></div>
   </header>
   <p class="wstep" data-wstep="portfolio">Złóż portfolio z kolekcji, moodboardów, rysunków i zdjęć. Dostaniesz PDF na A4 albo A3 i PNG każdej strony.</p>
 
@@ -185,6 +212,7 @@ header.pasek #pasekStan{flex:0 1 auto}
       <button role="tab" aria-selected="true" aria-controls="tStrony" id="zStrony">Strony</button>
       <button role="tab" aria-selected="false" aria-controls="tProjekty" id="zProjekty">Kolekcje</button>
     </div>
+    <p class="stan-portfolio" id="pasekStan"></p>
     <p class="licznik" id="licznik" aria-live="polite"></p>
   </div>
   <div class="eksport-stan ukryj" id="eksportStan">
@@ -196,24 +224,24 @@ header.pasek #pasekStan{flex:0 1 auto}
   </div>
 
   <section id="tStrony" role="tabpanel" aria-labelledby="zStrony">
-    <div class="uklad trzy">
+    <div class="portfolio-uklad">
       <div class="panel-stron">
         <div class="strony" id="strony" role="group" aria-label="Strony portfolio"></div>
         <div class="dodaj-strone">
           <label class="pole"><span>Nowa strona</span><select id="nowaTyp"></select></label>
           <label class="pole" id="nowaProjektL"><span>Kolekcja</span><select id="nowaProjekt"></select></label>
-          <button class="btn alt mala" type="button" id="dodajStrone">Dodaj stronę</button>
+          <button class="kapsula mala druga" type="button" id="dodajStrone">Dodaj stronę</button>
         </div>
       </div>
       <div class="scena">
         <div class="podglad"><canvas id="podglad" width="1188" height="840" role="img" aria-label="Podgląd strony"></canvas></div>
         <p class="male" id="podgladInfo"></p>
         <div class="przyciski akcje-strony" id="akcjeStrony">
-          <button class="btn alt mala" type="button" id="wczesniej">Wcześniej</button>
-          <button class="btn alt mala" type="button" id="pozniej">Później</button>
-          <button class="btn alt mala" type="button" id="pomin" aria-pressed="false">Pomiń w PDF</button>
+          <button class="kapsula mala druga" type="button" id="wczesniej">Wcześniej</button>
+          <button class="kapsula mala druga" type="button" id="pozniej">Później</button>
+          <button class="kapsula mala druga" type="button" id="pomin" aria-pressed="false">Pomiń w PDF</button>
           <details class="menu" id="menuStrony">
-            <summary class="btn alt mala">Więcej</summary>
+            <summary class="kapsula mala druga">Więcej</summary>
             <div class="menu-lista">
               <button type="button" id="duplikujStrone">Duplikuj stronę</button>
               <button type="button" id="usunStrone">Usuń stronę</button>
@@ -221,15 +249,15 @@ header.pasek #pasekStan{flex:0 1 auto}
           </details>
         </div>
       </div>
-      <div class="panel-tresc">
+      <aside class="inspektor panel-tresc" aria-label="Treść strony">
         <h3>Treść strony</h3>
         <div class="pola pola-strony" id="polaStrony"></div>
         <div id="slotyBlok">
           <h3>Obrazy</h3>
           <div class="przyciski" style="margin:var(--o-2) 0">
             <div class="seg" role="group" aria-label="Miejsce na obraz" id="sloty"></div>
-            <button class="btn cichy mala" type="button" id="dodajMiejsce">Dodaj miejsce</button>
-            <button class="btn cichy mala" type="button" id="usunMiejsce">Usuń miejsce</button>
+            <button class="kapsula mala cicha" type="button" id="dodajMiejsce">Dodaj miejsce</button>
+            <button class="kapsula mala cicha" type="button" id="usunMiejsce">Usuń miejsce</button>
           </div>
           <div class="slot-ust" id="slotUst"></div>
           <div class="przyciski" style="margin:var(--o-4) 0 0">
@@ -245,7 +273,7 @@ header.pasek #pasekStan{flex:0 1 auto}
             <div class="slot-ust" id="kadrUst"></div>
           </details>
         </div>
-      </div>
+      </aside>
     </div>
   </section>
 
@@ -253,8 +281,8 @@ header.pasek #pasekStan{flex:0 1 auto}
     <p class="male">Każda kolekcja w portfolio ma otwarcie, moodboard, paletę, szkice, lineup, rysunki techniczne i zdjęcia. Plan kolekcji tylko czytam, nic w nim nie zmieniam.</p>
     <div class="przyciski kolekcje-dodaj">
       <label class="pole"><span>Kolekcja z Planu kolekcji</span><select id="zKolekcji"></select></label>
-      <button class="btn alt" type="button" id="dodajZKolekcji">Dodaj z planu</button>
-      <button class="btn cichy" type="button" id="dodajPusty">Dodaj pustą kolekcję</button>
+      <button class="kapsula druga" type="button" id="dodajZKolekcji">Dodaj z planu</button>
+      <button class="kapsula cicha" type="button" id="dodajPusty">Dodaj pustą kolekcję</button>
     </div>
     <div id="projekty"></div>
     <div class="pusto ukryj" id="projektyPusto"><strong>Tu pojawią się kolekcje</strong>Dodaj kolekcję z Planu kolekcji albo pustą.</div>
