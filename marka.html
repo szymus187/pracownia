@@ -126,6 +126,8 @@
   .plotno{height:min(26dvh,320px)}
   .panel{grid-template-columns:minmax(0,1fr)}
 }
+/* „Dodaj do „Nazwa looku”” przy ?look=: długa nazwa skraca się wielokropkiem, nagłówek się nie rozpycha */
+[data-look-dodaj]{display:block;max-width:min(320px,33vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--dotyk)}
 </style>
 </head>
 <body>
@@ -134,7 +136,7 @@
   <div class="nn-gora">
     <a class="nn-wroc" href="./">Praca</a>
     <div class="nn-etap etap-6"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 6: Pokaz</span></div>
-    <div class="nn-akcje"></div>
+    <div class="nn-akcje"><button class="kapsula mala druga" type="button" id="doLooku" data-look-dodaj>Dodaj do looku</button></div>
   </div>
   <div class="nn-tytul"><h1>Metki</h1><p class="nn-opis">metka, skład z praniem, rozmiary i hangtag do druku</p></div>
 </header>
@@ -219,6 +221,8 @@
 <script src="wklej.js"></script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -1133,8 +1137,33 @@ function nazwaPliku(id, ext, dopisek) {
 }
 function linkWznow() { const z = kopia(S); delete z.skala; return 'marka.html#m=' + encodeURIComponent(JSON.stringify(z)); }
 function meta(opis) { return {opis, tagi: ['metki', nazwaTypu(typ())], wznow: linkWznow()}; }
+// „Dodaj do looku”: adres stanu metek jak linkWznow, ale tylko pola różne od domyślnych (scal uzupełnia resztę),
+// bo odnośnik looku mieści najwyżej 4000 znaków; nawiasy, cudzysłowy i dwukropki zostają niezakodowane
+function roznica(a, d) {
+  if (Array.isArray(a) || a === null || typeof a !== 'object' || d === null || typeof d !== 'object' || Array.isArray(d)) return JSON.stringify(a) === JSON.stringify(d) ? undefined : a;
+  const w = {};
+  for (const k of Object.keys(a)) { const r = roznica(a[k], d[k]); if (r !== undefined) w[k] = r; }
+  return Object.keys(w).length ? w : undefined;
+}
+function linkLooku() {
+  const z = roznica(kopia(S), DOMYSLNE) || {};
+  delete z.skala; delete z.skalaV;
+  if (!S.zmiana) zapisz(); // pierwszy zapis daje czas zmiany; ten sam stan drugi raz to ten sam adres („Już jest”)
+  z.zmiana = S.zmiana;
+  const kod = encodeURIComponent(JSON.stringify(z)).replace(/%(7B|7D|22|3A|2C|5B|5D)/g, (x) => decodeURIComponent(x));
+  return 'marka.html#m=' + kod;
+}
+function podpisLooku() {
+  const n = String(S.nazwa || '').trim();
+  return nazwaTypu(typ()) + (n && n !== DOMYSLNE.nazwa ? ', ' + n : '');
+}
 const wyslany = (w, co) => toast(Aplikacje.komunikat(w, co));
 // PNG i SVG powstają synchronicznie w dotknięciu (kontury liter są gotowe), więc arkusz udostępniania otworzy się od razu
+if (window.LookDodaj) LookDodaj.przycisk($('doLooku'), () => {
+  const adres = linkLooku();
+  if (adres.length > 4000) return {blad: 'Te metki mają za dużo zmian na jeden odnośnik. Wyślij PDF, a w Teczce dodaj go do looku.'};
+  return Looki.odnosnik.adres('marka', adres, podpisLooku());
+}, {toast});
 $('png').addEventListener('click', () => {
   if (typ() === 'arkusz') { toast('Arkusz A4 wyślesz jako PDF. PNG robisz z jednej metki.'); return; }
   const M = kontekst(), w = widokTypu(), sc = w === 'ubranie' ? Mt.makieta(M, typ(), S.ubranie) : scenaTypu(M, typ(), w);

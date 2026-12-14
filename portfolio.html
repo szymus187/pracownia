@@ -147,6 +147,8 @@
   .chip-usun:hover{background:var(--pole-tlo);color:var(--akcent-tekst)}
   .kadr>summary:hover{background:var(--karta-2)}
 }
+/* „Dodaj do „Nazwa looku”” przy ?look=: długa nazwa skraca się wielokropkiem, nagłówek się nie rozpycha */
+[data-look-dodaj]{display:block;max-width:min(320px,40vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--dotyk)}
 </style>
 </head>
 <body>
@@ -213,6 +215,7 @@
       <button role="tab" aria-selected="false" aria-controls="tProjekty" id="zProjekty">Kolekcje</button>
     </div>
     <p class="stan-portfolio" id="pasekStan"></p>
+    <button class="kapsula mala druga" type="button" id="doLooku" data-look-dodaj>Dodaj do looku</button>
     <p class="licznik" id="licznik" aria-live="polite"></p>
   </div>
   <div class="eksport-stan ukryj" id="eksportStan">
@@ -1331,6 +1334,16 @@
   // Bez arkusza (komputer) plik pobiera się od razu po przygotowaniu.
   let gotowy = null, pracuje = false, ostatnieMb = null;   // gotowy: {rodzaj: 'pdf'|'pngStrony'|'png', blob|pliki, nazwa, co, etykieta, info}
   const meta = () => ({ wznow: 'portfolio.html#otworz=' + encodeURIComponent(P.id) });
+  // „Dodaj do looku”: odnośnik do bieżącego portfolio (baza pracownia-portfolio), najpierw zwykły zapis.
+  // Podpinany po wczytaniu strony, bo arkusz.js i look-dodaj.js stoją pod tym skryptem.
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.LookDodaj) LookDodaj.przycisk($('doLooku'), async () => {
+      if (!P) return { blad: 'Portfolio jeszcze się wczytuje. Spróbuj za chwilę.' };
+      if (!db) return { blad: 'Portfolio nie zapisze się w tym trybie przeglądania. Wyłącz tryb prywatny.' };
+      await zapiszTeraz();
+      return Looki.odnosnik.portfolio(P.id, (P.nazwa || '').trim() || 'Bez nazwy');
+    }, { toast });
+  });
   function etykietaGlowna() {
     if (!P) return;
     const g = $('glowny'), ile = stronyDoEksportu().length;
@@ -1589,6 +1602,8 @@
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
 <script src="dotyk.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script src="procreate.js"></script>
 <script>Dotyk.chron(document.getElementById('podglad'));</script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>

@@ -134,6 +134,8 @@
   #arkusz .podsum b{font:800 14pt/1.2 var(--naglowek)}
   #arkusz .stopka{margin-top:6mm;color:#5B5B66;font-size:8.5pt}
 }
+/* „Dodaj do „Nazwa looku”” przy ?look=: długa nazwa skraca się wielokropkiem, nagłówek się nie rozpycha */
+[data-look-dodaj]{display:block;max-width:min(240px,22vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--dotyk)}
 </style>
 </head>
 <body>
@@ -143,6 +145,7 @@
     <a class="nn-wroc" href="./">Praca</a>
     <div class="nn-etap etap-6"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 6: Pokaz</span></div>
     <div class="nn-akcje">
+      <button class="kapsula mala druga" type="button" id="doLooku" data-look-dodaj>Dodaj do looku</button>
       <button class="kapsula mala druga" type="button" id="drukuj">Drukuj</button>
       <details class="menu">
         <summary class="kapsula mala druga">CSV</summary>
@@ -267,6 +270,8 @@
 <script src="aplikacje.js"></script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script>
 (function(){
 'use strict';
@@ -538,6 +543,11 @@ function arkusz() {
   $('arkusz').innerHTML = h;
 }
 $('drukuj').addEventListener('click', function () { zapisz(); arkusz(); window.print(); });
+// „Dodaj do looku”: odnośnik do bieżącego modelu (lista modeli w pracownia-wycena), najpierw zwykły zapis
+if (window.LookDodaj) LookDodaj.przycisk($('doLooku'), function () {
+  zapisz();
+  return Looki.odnosnik.model(m.id, (m.nazwa || '').trim() || 'Bez nazwy');
+}, {toast: toast});
 var motyw = null; // druk zawsze w jasnych barwach systemu (biała kartka)
 addEventListener('beforeprint', function () { arkusz(); motyw = document.documentElement.getAttribute('data-theme'); document.documentElement.setAttribute('data-theme', 'light'); });
 addEventListener('afterprint', function () { if (motyw) document.documentElement.setAttribute('data-theme', motyw); else document.documentElement.removeAttribute('data-theme'); });
