@@ -177,6 +177,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
       <a class="nn-wroc" href="./">Praca</a>
       <div class="nn-etap etap-2"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 2: Rysunek</span></div>
       <div class="nn-akcje pasek-akcje">
+      <button type="button" class="kapsula mala druga" data-look-dodaj id="lookDodaj">Dodaj do looku</button>
       <button class="btn mala" id="png" type="button" data-wyslij>Wyślij PNG</button>
       <details class="menu" id="menu-pliki">
         <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
@@ -332,9 +333,14 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   // „Otwórz ponownie” z Teczki: #o=<opcje JSON>&w=<widok>, z wzorem tkaniny jak w adresie Wzorów (k, c, p) albo kf=<kafelek z bazy>,
   // do tego cm i obr; R.popraw odrzuca wartości spoza list. „Użyj w Rysunku technicznym” we Wzorach: #k=…&c=…&p=… (wzór biblioteki)
   // albo #wlasny (własny kafelek z nzp.wzKafel): ubranie zostaje, zmienia się tylko wzór.
-  let zHasha = null, zWzorow = null;
+  let zHasha = null, zWzorow = null, zProjektu = null;
   try {
     const hh = location.hash;
+    // „W tym looku” (widok looku): #projekt=<nazwa> otwiera zapisany rysunek o tej nazwie
+    if (/^#projekt=/.test(hh)) {
+      zProjektu = new URLSearchParams(hh.slice(1)).get('projekt');
+      history.replaceState(null, '', location.pathname + location.search);
+    }
     if (/^#o=/.test(hh)) {
       const h = new URLSearchParams(hh.slice(1));
       zHasha = {opcje: JSON.parse(h.get('o')), widok: h.get('w'), wyp: wypelnienieZAdresu(h)};
@@ -1287,22 +1293,62 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
       const li = document.createElement('li');
       li.innerHTML = '<span>' + esc(p.nazwa) + '<small>' + esc(R.opis(p.opcje) + (p.wypelnienie ? ', wzór ' + nazwaWzoru(poprawWypelnienie(p.wypelnienie)) : '')) + '</small></span>';
       const w = document.createElement('button'); w.type = 'button'; w.className = 'btn cichy mala'; w.textContent = 'Wczytaj';
-      w.addEventListener('click', () => { st.o = R.popraw(p.opcje); if (p.karta) Object.assign(st.karta, p.karta); st.wzor = poprawWypelnienie(p.wypelnienie); odswiezWzor(); ['model', 'kolekcja', 'rozmiar', 'tkanina', 'autor'].forEach((k) => { $('k-' + k).value = st.karta[k] || ''; }); zmiana(); toast('Wczytano rysunek „' + p.nazwa + '”'); });
+      w.addEventListener('click', () => { wczytajProjekt(p); toast('Wczytano rysunek „' + p.nazwa + '”'); });
       const u = document.createElement('button'); u.type = 'button'; u.className = 'btn cichy mala'; u.textContent = 'Usuń';
       u.setAttribute('aria-label', 'Usuń rysunek ' + p.nazwa);
       u.addEventListener('click', () => { st.projekty = st.projekty.filter((x) => x !== p); zapisz(); rysujProjekty(); sprzatnijKafle(); toast('Usunięto rysunek „' + p.nazwa + '”'); });
       li.append(w, u); ul.appendChild(li);
     });
   }
-  $('f-zapisz').addEventListener('submit', (e) => {
-    e.preventDefault();
+  // biezacyProjekt: nazwa rysunku ostatnio wczytanego albo zapisanego (do „Dodaj do looku”)
+  let biezacyProjekt = null;
+  function wczytajProjekt(p) {
+    st.o = R.popraw(p.opcje); if (p.karta) Object.assign(st.karta, p.karta); st.wzor = poprawWypelnienie(p.wypelnienie); odswiezWzor();
+    ['model', 'kolekcja', 'rozmiar', 'tkanina', 'autor'].forEach((k) => { $('k-' + k).value = st.karta[k] || ''; });
+    zmiana(); biezacyProjekt = p.nazwa;
+  }
+  function zapiszProjekt() {
     const n = $('nazwa-projektu').value.trim() || st.karta.model.trim() || R.opis(st.o).split(',')[0];
     const ist = st.projekty.find((p) => p.nazwa === n);
     const wpis = {nazwa: n, data: Date.now(), opcje: JSON.parse(JSON.stringify(st.o)), karta: Object.assign({}, st.karta), wypelnienie: st.wzor ? JSON.parse(JSON.stringify(st.wzor)) : null};
     if (ist) Object.assign(ist, wpis); else st.projekty.unshift(wpis);
     st.projekty = st.projekty.slice(0, 40);
     zapisz(); rysujProjekty(); $('nazwa-projektu').value = '';
-    toast('Zapisano rysunek „' + n + '”');
+    biezacyProjekt = n;
+    return n;
+  }
+  $('f-zapisz').addEventListener('submit', (e) => {
+    e.preventDefault();
+    toast('Zapisano rysunek „' + zapiszProjekt() + '”');
+  });
+  // ten sam rysunek co na ekranie: opcje, karta i wzór tkaniny bez zmian od zapisu
+  const KARTA_POLA = ['model', 'kolekcja', 'rozmiar', 'tkanina', 'autor'];
+  function takiSam(p) {
+    if (!p) return false;
+    const k = p.karta || {};
+    return JSON.stringify(R.popraw(p.opcje)) === JSON.stringify(st.o) &&
+      JSON.stringify(poprawWypelnienie(p.wypelnienie)) === JSON.stringify(st.wzor) &&
+      KARTA_POLA.every((x) => String(k[x] || '') === String(st.karta[x] || ''));
+  }
+  // „Dodaj do looku”: bieżący zapisany rysunek; niezapisany najpierw zapisuje się zwykłym zapisem (jak „Zapisz rysunek”)
+  let zapisanoDoLooku = null;
+  function odnosnikLooku() {
+    zapisanoDoLooku = null;
+    let p = st.projekty.find((x) => x.nazwa === biezacyProjekt);
+    if (!takiSam(p)) p = st.projekty.find(takiSam);
+    let n = p ? p.nazwa : null;
+    if (!n) { n = zapiszProjekt(); zapisanoDoLooku = n; }
+    else biezacyProjekt = n;
+    return Looki.odnosnik.rysunek(n);
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const b = $('lookDodaj');
+    if (!window.LookDodaj) { b.hidden = true; return; }
+    LookDodaj.przycisk(b, odnosnikLooku, {toast: (t) => {
+      // rysunek zapisany przed dodaniem: oba fakty w jednym komunikacie
+      if (zapisanoDoLooku && /^(Dodano|Już jest)/.test(t)) t = 'Zapisano rysunek „' + zapisanoDoLooku + '”. ' + t + '.';
+      zapisanoDoLooku = null; toast(t);
+    }});
   });
 
   // dla testów i dla innych stron
@@ -1312,6 +1358,11 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   if ($('b-wzor').open) odswiezMoje();
   if (st.wzor && st.wzor.kafel) zmianaWzoru();
   if (zHasha) { zapisz(); toast('Otworzono rysunek z Teczki'); }
+  if (zProjektu != null) {
+    const p = st.projekty.find((x) => x.nazwa === zProjektu);
+    if (p) { wczytajProjekt(p); toast('Otworzono rysunek „' + p.nazwa + '”'); }
+    else toast('Nie ma już rysunku „' + zProjektu + '”. Wybierz inny w Zapisanych rysunkach.', true);
+  }
   // z Wzorów („Użyj w Rysunku technicznym”): grupa Wzór tkaniny otwarta i widoczna
   if (zWzorow) {
     $('b-wzor').open = true;
@@ -1364,6 +1415,8 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
 </script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script>document.querySelectorAll('.naglowek-narzedzia [data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
 <script src="dotyk.js"></script>
 <script src="pelny-podglad.js"></script>
