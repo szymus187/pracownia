@@ -14,570 +14,615 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pracownia">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F2F2F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonty/sofia-sans-extra-condensed.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonty/sofia-sans-condensed.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* Ekran startowy (DESIGN.md, „Ekran startowy”). Lewa kolumna to dzień: znak, wyzwanie, plan, postępy, terminy,
-   inspiracja, aplikacje i rysunek wykroju; stoi w miejscu na wysokość ekranu. Prawa to spis: szukanie,
-   „Wróć do pracy”, cztery przypięte narzędzia i 27 wierszy w pięciu grupach. Nazwa sekcji stoi na marginesie.
-   Szukanie pokazuje pod narzędziami także zasoby (szukaj-zasoby.js, ładowany przy pierwszym użyciu pola). */
-.strona{display:grid;grid-template-columns:372px minmax(0,1fr);align-items:start;min-height:100vh;min-height:100dvh}
+/* Start „Moja kolekcja” (makiety Main i StartPion; plan redesignu, faza 2). Góra: znak, pływający pasek kart
+   Praca / Nauka / Szuflada i szukanie. Pod nią tytuł, „Wróć do pracy” i „Nowy look”, lista looków z paskiem
+   sześciu etapów, „Na dziś” (wyzwanie dnia i Plan na 30 dni) i narzędzia w sześciu kolumnach etapów.
+   Szukanie chowa kolekcję i pokazuje płaską listę narzędzi, a pod nią zasoby (szukaj-zasoby.js).
+   Wspólne klasy góry (.gora, .znak-maly, .szukaj-pole) stoją też w nauka.html i szuflada.html: propozycja do pracownia.css. */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+::view-transition-group(look-miniatura),::view-transition-group(look-nazwa){animation-duration:var(--t-panel);animation-timing-function:var(--k-ruch)}
+.start{max-width:1240px;margin:0 auto;padding:12px 28px 32px}
+/* ----- góra: znak, karty, szukanie ----- */
+.gora{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--o-4);min-height:56px;margin:0 -28px;padding:4px 28px;background:var(--tlo)}
+.znak-maly{justify-self:start;display:inline-flex;align-items:center;min-height:var(--dotyk);font:800 38px/1 var(--naglowek);letter-spacing:-.008em;color:var(--akcent);text-decoration:none}
+.gora .pasek-kart{justify-self:center}
+.szukaj-pole{justify-self:end;position:relative;display:flex;align-items:center;width:240px;min-height:var(--dotyk)}
+.szukaj-pole svg{position:absolute;left:12px;top:50%;width:16px;height:16px;margin-top:-8px;fill:none;stroke:var(--tekst-2);stroke-width:2.2;pointer-events:none}
+.szukaj-pole input{width:100%;height:44px;min-height:44px;padding:0 12px 0 36px;border:0;border-radius:var(--r-kapsula);background:var(--pole-tlo);color:var(--tekst);font:400 17px/1 var(--tekstowy);-webkit-appearance:none;appearance:none}
+.szukaj-pole input::placeholder{color:var(--tekst-2)}
+.szukaj-pole input:focus-visible{box-shadow:var(--fokus)}
+.szukaj-pole input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 
-/* ----- lewa kolumna ----- */
-.bok{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:12px;padding:10px 24px 0;border-right:var(--linia) solid var(--roz-linia);overflow:hidden}
-.bok>*{position:relative;z-index:1}
-.znak{margin:0 0 0 -5px;font:800 108px/.8 var(--szeryf);letter-spacing:-.012em;color:var(--roz-linia);border:0;padding:0}
-
-/* wyzwanie dnia: jedyna żółć na ekranie. Kartę wstawia wyzwanie-dnia.js ze stylami w atrybucie, stąd !important */
-.wyzwanie-dnia:empty{display:none}
-.wyzwanie-dnia .wyzwanie-karta{display:grid!important;grid-template-columns:minmax(0,1fr) 18px!important;gap:12px!important;align-items:start!important;
-  padding:9px 0 12px 12px!important;border:0!important;border-radius:0!important;background:var(--kreda-zolta)!important;color:var(--na-kredzie)!important}
-.wyzwanie-karta>span:first-child{order:2;width:18px!important;height:auto!important;align-self:stretch;margin:-9px 0 -12px 0;border-radius:0!important;box-shadow:inset 1.5px 0 0 #141414!important}
-.wyzwanie-karta>span:last-child>span:first-child{font:600 14px/1.2 var(--bezszeryf)!important;color:#141414!important}
-.wyzwanie-karta>span:last-child>span:last-child{font:700 22px/1.04 var(--waski)!important;letter-spacing:-.005em;margin-top:5px!important;color:#141414!important}
-.wyzwanie-karta:active{background:#FFD81A!important}
-
-/* plan na 30 dni: dzień i miarka */
-.dzien{display:flex;flex-direction:column;gap:12px}
-.plan{display:block;color:inherit;text-decoration:none}
-.plan b{font:800 34px/.9 var(--szeryf);letter-spacing:-.005em}
-.plan small{margin-left:6px;font-size:14px;color:var(--atrament-2)}
-.plan .tasma{margin-top:8px}
-.postepy:empty{display:none}
-.postepy{min-height:var(--dotyk)}
-
-/* zdania „tylko gdy trzeba”: kopia starsza niż 7 dni, nowości od ostatniej wizyty */
-.zdanie{margin:-4px 0 0;font-size:14px;line-height:1.3;color:var(--fuksja)}
+/* ----- tytuł ----- */
+.tytul-rzad{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--o-3) var(--o-4);flex-wrap:wrap;padding:6px 2px 12px}
+.tytul-lewy{display:flex;align-items:baseline;gap:var(--o-4);flex-wrap:wrap;min-width:0}
+.ile-lookow{font-size:var(--t-s);color:var(--tekst-2)}
+.tytul-prawy{display:flex;align-items:center;gap:var(--o-2);flex-wrap:wrap;justify-content:flex-end}
+.kapsula .plus{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4}
+/* wróć do pracy: drugorzędna kapsuła z ostatnim obiektem (look albo zapis narzędzia) */
+.wroc-praca{display:inline-flex;align-items:center;gap:10px;min-height:var(--dotyk);max-width:360px;padding:0 16px 0 6px;border-radius:var(--r-kapsula);
+  background:var(--pole-tlo);color:var(--tekst);text-decoration:none;font:400 var(--t-s)/1.15 var(--tekstowy)}
+.wroc-praca:active{background:var(--rama-mocna)}
+.wroc-praca:focus-visible{box-shadow:var(--fokus)}
+.wroc-praca .wp-min{flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#fff}
+.wroc-praca .wp-min img{width:100%;height:100%;object-fit:cover}
+.wroc-praca .wp-min svg{width:26px;height:26px}
+.wroc-praca span:last-child{display:flex;flex-direction:column;min-width:0}
+.wroc-praca b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wroc-praca small{font-size:var(--t-xs);color:var(--tekst-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zdania{display:flex;flex-wrap:wrap;gap:0 var(--o-4);margin:-6px 2px 8px}
+.zdanie{margin:0;font-size:var(--t-xs);line-height:1.35;color:var(--akcent-tekst)}
 .zdanie a{color:inherit}
 
-/* najbliższe terminy (kalendarz.js wstawia listę i własny styl): jeden wiersz 44 px na termin */
-#kalendarz-start:empty{display:none}
-#kalendarz-start .kal-najblizsze a{grid-template-columns:86px minmax(0,1fr);min-height:44px;padding:0;align-items:center}
-#kalendarz-start .kal-najblizsze small{display:none}
-#kalendarz-start .kal-najblizsze .po b{color:var(--fuksja)}
-.bok.terminy #inspiracja-dnia .insp-dnia{grid-template-columns:36px minmax(0,1fr)}
-.bok.terminy #inspiracja-dnia .insp-dnia img{width:36px;height:45px}
-.bok.terminy #inspiracja-dnia .insp-dnia small{display:none}
-@media (orientation:landscape) and (min-width:1001px){.bok.terminy .gdzie-reszta{display:none}}
+/* ----- looki i „Na dziś” ----- */
+.glowny{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:stretch}
+.looki{display:flex;flex-direction:column;min-height:258px}
+.look-wiersz{display:flex;align-items:center;gap:16px;min-height:86px;padding:0 16px;color:var(--tekst);text-decoration:none}
+.look-wiersz:active{background:var(--karta-2)}
+.look-wiersz:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--akcent-tekst)}
+.look-min{flex:none;width:60px;height:60px;border-radius:var(--r-male);display:grid;place-items:center;overflow:hidden;background:var(--akcent-tlo);color:var(--akcent)}
+.look-min.obraz{background:#fff}
+.look-min img{width:100%;height:100%;object-fit:cover;display:block}
+.look-min svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.look-min svg .sz{stroke-dasharray:2 2}
+.look-srodek{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid var(--rama);align-self:stretch;justify-content:center}
+.look-wiersz:last-of-type .look-srodek{border-bottom:0}
+.look-nazwa{display:flex;align-items:baseline;gap:10px;min-width:0}
+.look-nazwa b{font:800 27px/1 var(--naglowek);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.look-nazwa small{font-size:var(--t-s);color:var(--tekst-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.look-etap{font-size:var(--t-s);color:var(--tekst-2)}
+.look-etap em{font-style:normal;font-weight:600;color:var(--akcent-tekst)}
+.look-wiersz::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid var(--tekst-3);border-width:2.2px 2.2px 0 0;transform:rotate(45deg)}
+/* pasek sześciu etapów: gotowy etap szyty (.scieg), reszta szara linia (.linia-etapu.przyszly) */
+.pasek-looku{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;align-items:center}
+.pasek-looku>*{min-width:0}
+.wiecej-lookow{align-self:flex-start;margin:4px 8px 8px}
+/* pierwszy look: rysunek i jedno zaproszenie zamiast pustej listy */
+.zaproszenie{flex:1;display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--o-5);align-items:center;padding:var(--o-5)}
+.zaproszenie svg{width:150px;height:170px;fill:none;stroke:var(--akcent);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.zaproszenie svg .k{stroke:var(--tekst-2);stroke-width:1.2}
+.zaproszenie svg .sz{stroke-dasharray:3 3}
+.zaproszenie h2{margin:0 0 var(--o-2);padding:0;border:0;font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
+.zaproszenie p{margin:0 0 var(--o-4);font-size:var(--t-m);line-height:1.35;color:var(--tekst-2);max-width:42ch}
 
-/* inspiracja dnia: inspiracje-dnia.js wstawia własny styl, tu go nadpisujemy */
-#inspiracja-dnia:empty{display:none}
-#inspiracja-dnia .insp-dnia{grid-template-columns:48px minmax(0,1fr);gap:12px;margin:0;padding:0;align-items:start}
-#inspiracja-dnia .insp-dnia img{width:48px;height:60px;border:1px solid var(--roz-linia);border-radius:0;background:#fff}
-#inspiracja-dnia .insp-dnia b{font:700 14px/1.2 var(--bezszeryf);color:var(--atrament-2)}
-#inspiracja-dnia .insp-dnia span span{margin-top:1px;font:700 17px/1.1 var(--waski);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-#inspiracja-dnia .insp-dnia small{font-size:14px;margin-top:2px;line-height:1.25}
+.na-dzis{display:flex;flex-direction:column;gap:12px;min-width:0}
+/* wyzwanie dnia: jedyna żółć na ekranie; pasek po prawej w kolorze dnia (prawdziwy kolor zadania, treść, nie barwa aplikacji) */
+.wyzwanie{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px 26px 14px 16px;border-radius:var(--r-karta);overflow:hidden;background:var(--kreda-zolta);color:var(--na-kredzie)}
+.wyzwanie::after{content:"";position:absolute;top:0;right:0;bottom:0;width:8px;background:var(--kolor-dnia,transparent)}
+.wyzwanie .wz-etykieta{font:600 var(--t-xs)/1.2 var(--tekstowy)}
+.wyzwanie a.wz-tekst{display:block;font:800 23px/1.04 var(--naglowek);color:var(--na-kredzie);text-decoration:none}
+.wyzwanie a.wz-tekst:focus-visible{box-shadow:0 0 0 2px var(--na-kredzie);border-radius:4px}
+.wyzwanie .kapsula{background:var(--na-kredzie);color:var(--kreda-zolta);min-height:var(--dotyk)}
+.wyzwanie .kapsula:active{background:var(--na-kredzie);opacity:.85}
+.plan{display:flex;flex-direction:column;gap:8px;padding:12px 16px;color:var(--tekst);text-decoration:none}
+.plan:active{background:var(--karta-2)}
+.plan:focus-visible{box-shadow:var(--fokus)}
+.plan-gora{display:flex;align-items:baseline;justify-content:space-between;gap:var(--o-2)}
+.plan-gora b{font:800 24px/1 var(--naglowek)}
+.plan-gora small{font-size:var(--t-xs);color:var(--tekst-2)}
+.linijka{display:block;width:100%;height:30px;overflow:visible}
+.linijka .os,.linijka .dl{stroke:var(--tekst);stroke-width:1.2}
+.linijka .kr{stroke:var(--tekst-3);stroke-width:1}
+.linijka .zr{stroke:var(--akcent);stroke-width:4}
+.linijka text{font:400 14px var(--tekstowy);fill:var(--tekst-2)}
+.plan-dzis{font-size:var(--t-s);line-height:1.3}
 
-/* skróty do aplikacji */
-.aplikacje{display:flex;flex-wrap:nowrap;align-items:baseline;gap:0 10px}
-.aplikacje>span{font-size:14px;color:var(--atrament-2);white-space:nowrap}
-.aplikacje .przyciski{flex:1 1 0;min-width:0;margin:0 0 0 -2px;gap:0 12px}
-.aplikacje .btn{min-height:var(--dotyk);padding:0 2px;font-size:15px}
-.gdzie{margin:0;font-size:14px;line-height:1.35;color:var(--atrament-2)}
-.gdzie a{font-weight:600;color:var(--atrament)}
-.install{display:none;margin:0;font-size:14px;color:var(--atrament-2)}
+/* ----- narzędzia w sześciu kolumnach etapów ----- */
+.etapy-gora{display:flex;align-items:baseline;justify-content:space-between;gap:var(--o-4);flex-wrap:wrap;padding:18px 2px 8px}
+.etapy-gora h2{margin:0;padding:0;border:0;font:800 var(--t-tytul)/1 var(--naglowek);color:var(--tekst)}
+.etapy-gora span{font-size:var(--t-xs);color:var(--tekst-2)}
+.etapy{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:start}
+.kolumna{background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta);overflow:hidden;min-width:0}
+.kolumna-gora{display:flex;flex-direction:column;gap:7px;padding:10px 12px 8px}
+.kolumna h3{margin:0;font:800 23px/1 var(--naglowek);color:var(--akcent)}
+.kolumna a{display:flex;align-items:center;min-height:var(--dotyk);padding:6px 12px;border-top:1px solid var(--rama);color:var(--tekst);font:400 var(--t-s)/1.2 var(--tekstowy);text-decoration:none}
+.kolumna a:active{background:var(--karta-2)}
+.kolumna a:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--akcent-tekst)}
+.stopka{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--o-4);margin-top:var(--o-4)}
+.stopka a{display:inline-flex;align-items:center;min-height:var(--dotyk);font-size:var(--t-s);font-weight:600;color:var(--tekst);text-decoration-color:var(--akcent)}
+.install{display:none;margin:0;font-size:var(--t-xs);color:var(--tekst-2)}
 .install.widac{display:block}
 
-/* rysunek wykroju: przód i tył spódnicy w trzech rozmiarach, jak na arkuszu wykrojów */
-.wykroj{flex:1 1 0;min-height:110px;width:calc(100% + 40px);margin:-6px -16px 0 -24px;z-index:0!important}
-.wykroj path,.wykroj line{fill:none;stroke:var(--roz-linia);stroke-width:1.5;vector-effect:non-scaling-stroke}
-.wykroj .t{stroke:var(--atrament);stroke-width:1.2}
-.wykroj text{font:600 12px var(--bezszeryf);fill:var(--fuksja)}
-
-/* ----- spis ----- */
-.spis{padding:0 24px 32px 0;min-width:0}
-/* szukanie: przyklejone u góry spisu, zwykłe pole 48 px, pismo 17 px (Safari nie powiększa strony) */
-.szukaj{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:var(--o-3);height:64px;padding:8px 0 8px 20px;background:var(--papier)}
-.szukaj input{flex:1 1 auto;min-width:0;height:48px;padding-left:40px;font-size:17px;
-  background-image:radial-gradient(circle at 17px 21px,transparent 6.5px,var(--atrament) 7px 8.5px,transparent 9px),linear-gradient(45deg,transparent 47%,var(--atrament) 47% 53%,transparent 53%);
-  background-size:100% 100%,7px 7px;background-position:0 0,24px 28px;background-repeat:no-repeat}
-.szukaj input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:44px;height:44px;margin-right:-10px;cursor:pointer;
-  background:linear-gradient(45deg,transparent 46%,var(--atrament) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--atrament) 46% 54%,transparent 54%);
-  background-size:14px 14px;background-position:center;background-repeat:no-repeat}
-
-.uklad-info,#gotowe{display:none}
-.uklada .szukaj input{display:none}
-.uklada .uklad-info{display:block;flex:1 1 auto;min-width:0;margin:0;font-size:15px;line-height:1.3;color:var(--atrament)}
-.uklada #gotowe{display:inline-flex}
-.sekcja{display:flex;border-top:2px solid var(--atrament)}
-/* nazwa sekcji na marginesie: jedzie przyklejona pod szukaniem do końca swojej sekcji */
-.sekcja>h2,.sekcja>.margines{position:sticky;top:64px;align-self:flex-start;flex:0 0 112px;margin:0;padding:14px 10px 10px 20px;border:0}
-.sekcja h2{font:700 15px/1.1 var(--waski);letter-spacing:0;color:var(--atrament);border:0;margin:0;padding:0}
-.sekcja>h2{padding:14px 10px 10px 20px}
-.margines{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.margines .btn{margin-left:-8px}
-.margines p{margin:0;font-size:14px;line-height:1.25;color:var(--fuksja)}
-.spis .kafle{flex:1 1 auto;display:flex;flex-direction:column;border:0;min-width:0}
-.spis .kafel{display:grid;grid-template-columns:200px minmax(0,1fr) 92px 116px;gap:0 12px;align-items:center;
-  min-height:48px;padding:5px 0 5px 10px;border:0;border-bottom:1px solid var(--nitka);background:var(--papier);transition:none}
-.spis .kafel:last-child{border-bottom:0}
-.spis .kafel:active{background:var(--tiul)}
-.spis .kafel:focus-visible{box-shadow:inset 0 0 0 2px var(--fuksja)}
-.spis .kafel>span:first-child{display:contents}
-.spis .kafel b{font:700 24px/1 var(--waski);letter-spacing:-.008em}
-.spis .kafel small{margin:0;font-size:14px;line-height:1.15;color:var(--atrament-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.pliki{display:flex;gap:3px;font:700 14px/1 var(--waski);white-space:nowrap}
-.pliki i{font-style:normal;border:1.2px solid var(--atrament);padding:2px 4px 1px}
-.probka{justify-self:end;text-align:right;font:700 15px/1.08 var(--waski);color:var(--fuksja);white-space:nowrap;font-variant-numeric:tabular-nums}
-.spis .probka svg{display:block;margin-left:auto;width:auto;height:auto;fill:none;stroke:none}
-.probka img{display:block}
-.probka .m{fill:none;stroke:var(--roz-linia);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
-.probka .k{fill:none;stroke:var(--atrament);stroke-width:1.1;vector-effect:non-scaling-stroke}
-.probka .duzy{font:800 30px/1 var(--szeryf);color:var(--roz-linia)}
-.spis .probka .croquis{height:62px;width:93px}
-.croquis .z{fill:none;stroke:var(--roz-linia);stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
-.croquis .d{fill:none;stroke:var(--roz-linia);stroke-width:1px;vector-effect:non-scaling-stroke;stroke-linecap:round}
-.croquis .mi{stroke:var(--atrament);stroke-width:1px;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
-.chipy{display:inline-grid;grid-template-columns:repeat(6,15px);gap:2px;vertical-align:middle}
-.chipy i{height:28px}
-.insp-pasek{display:flex;gap:3px;justify-content:flex-end}
-.insp-pasek img{width:26px;height:32px;object-fit:cover;background:#fff;border:1px solid var(--roz-linia)}
-/* żywe wartości: próbki palety, miniatura tablicy, nazwa marki na metce */
-.probki{display:inline-flex;gap:0;vertical-align:middle;border:1px solid var(--atrament)}
-.probki i{width:16px;height:28px}
-.probka .z-liczba{display:flex;align-items:center;justify-content:flex-end;gap:8px}
-.mini-tablica{width:64px;height:40px;object-fit:cover;background:#fff;border:1px solid var(--roz-linia)}
-.metka{display:inline-block;max-width:112px;padding:6px 10px;border:1.5px solid var(--roz-linia);font:800 16px/1 var(--szeryf);letter-spacing:.04em;color:var(--atrament);overflow:hidden;text-overflow:ellipsis}
-
-/* przypięte: duże różowe nazwy, wiersz 72 px, opis i formaty pod sobą */
-.przypiete .kafel{min-height:72px;grid-template-columns:276px minmax(0,1fr) 120px;grid-template-areas:"n o p" "n f p";gap:3px 12px;padding:6px 0 6px 10px}
-.przypiete .kafel b{grid-area:n;white-space:nowrap;font:800 46px/.82 var(--szeryf);letter-spacing:-.01em;color:var(--roz-linia);overflow:hidden;text-overflow:ellipsis}
-.przypiete .kafel small{grid-area:o;align-self:end;font-size:14.5px;line-height:1.2;color:var(--atrament);-webkit-line-clamp:2}
-.przypiete .kafel .pliki{grid-area:f;align-self:start}
-.przypiete .kafel .probka{grid-area:p}
-.przypiete .kafel .przypnij{grid-area:p}
-/* długa nazwa (ponad 13 znaków) w przypiętych: mniejsza, żeby się nie ucinała */
-.przypiete .kafel[data-dluga] b{font-size:36px;line-height:.86}
-
-/* wróć do pracy: obiekt, narzędzie i stan, kiedy, miniatura */
-.praca .kafel{grid-template-columns:200px minmax(0,1fr) 92px 116px}
-.praca .kafel b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.praca .kiedy{font:600 14px/1.15 var(--bezszeryf);color:var(--atrament-2);white-space:nowrap}
-.praca .probka.rys svg{max-height:36px;width:auto}
-.praca .probka.rys .croquis{height:40px;width:60px}
-.praca .probka img{width:48px;height:36px;object-fit:cover;background:#fff;border:1px solid var(--roz-linia)}
-/* pierwsze uruchomienie: jedno zaproszenie 72 px zamiast pustych wierszy */
-.zaproszenie{display:flex;align-items:center;gap:8px 20px;min-height:72px;padding:6px 0 6px 10px}
-.zaproszenie>a:first-child{flex:1 1 auto;min-width:0;display:grid;gap:4px;min-height:60px;align-content:center;color:inherit;text-decoration:none}
-.zaproszenie>a:first-child:active{background:var(--tiul)}
-.zaproszenie b{font:800 34px/.9 var(--szeryf);color:var(--roz-linia)}
-.zaproszenie small{font-size:14.5px;line-height:1.2;color:var(--atrament)}
-.zaproszenie>a+a{flex:none;display:inline-flex;align-items:center;min-height:var(--dotyk);font-size:15px;font-weight:600;max-width:190px;line-height:1.2}
-
-/* ułóż spis: wiersz to przełącznik, po prawej „Przypnij” albo „Odepnij” */
-.przypnij{display:none}
-.uklada .kafel .pliki,.uklada .kafel .probka{display:none}
-.uklada .kafel .przypnij{display:inline-flex;grid-column:3/5;justify-self:end;align-items:center;min-height:var(--dotyk);padding:0 var(--o-2);
-  font:700 var(--t-s)/1 var(--bezszeryf);text-decoration:underline;text-decoration-color:var(--roz-linia);text-decoration-thickness:1.5px;text-underline-offset:5px}
-.uklada .przypiete .kafel .przypnij{grid-area:p}
-.uklada .kafel[aria-disabled="true"]{cursor:not-allowed}
-.uklada .kafel[aria-disabled="true"] .przypnij{opacity:.4}
-.uklada .praca{display:none}
-
-/* szukanie: płaska lista trafień, bez nazw sekcji i bez „Wróć do pracy” */
-.szuka .praca,.szuka .sekcja>h2,.szuka .sekcja>.margines,.szuka .stopka-spisu{display:none}
-.szuka .sekcja{border-top:0}
-.szuka .sekcja:not(:has(.kafel:not([hidden]))){display:none}
-.szuka .kafle{margin-left:112px}
-.szuka .przypiete .kafel{min-height:48px;grid-template-columns:200px minmax(0,1fr) 92px 116px;grid-template-areas:none;gap:0 12px;padding:5px 0 5px 10px}
-.szuka .przypiete .kafel b{grid-area:auto;font:700 24px/1 var(--waski);color:var(--atrament);white-space:normal}
-.szuka .przypiete .kafel :is(small,.pliki,.probka){grid-area:auto;align-self:center}
-.szuka .spis .kafel{border-bottom:1px solid var(--nitka)}
-#nic{margin:8px 0 0 112px}
-.tylko-szukanie{display:none}
-.szuka .tylko-szukanie{display:flex}
-/* zasoby w wynikach (szukaj-zasoby.js): pod narzędziami grupy Pakiet, Tkaniny, Szwy, Słownik mody, Inspiracje,
-   Ilustracja modowa; nazwa grupy na marginesie jak w spisie, wiersz to link prosto do pozycji */
-.zasoby{display:none}
-.szuka .zasoby{display:block}
-.zasoby-grupa{display:flex;border-top:2px solid var(--atrament)}
-.zasoby-grupa>h2{position:sticky;top:64px;align-self:flex-start;flex:0 0 112px;margin:0;padding:14px 10px 10px 20px;border:0;font:700 15px/1.1 var(--waski);letter-spacing:0;color:var(--atrament)}
-.zasoby-lista{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
-.zasob{display:grid;grid-template-columns:200px minmax(0,1fr) 116px;gap:0 12px;align-items:center;min-height:52px;padding:5px 0 5px 10px;
-  border-bottom:1px solid var(--nitka);color:var(--atrament);text-decoration:none;scroll-margin-top:72px}
-.zasob:active{background:var(--tiul)}
-.zasob:focus-visible{outline:2px solid var(--fuksja);outline-offset:-2px}
+/* ----- szukanie: płaska lista narzędzi, pod nią zasoby ----- */
+.wyniki{display:none}
+.szuka .kolekcja-widok{display:none}
+.szuka .wyniki{display:block}
+.wyniki-lista .kafel{display:grid;grid-template-columns:220px minmax(0,1fr) auto;gap:0 var(--o-3);align-items:center}
+.wyniki-lista .kafel b{font:800 24px/1 var(--naglowek);color:var(--tekst)}
+.wyniki-lista .kafel small{font-size:var(--t-xs);color:var(--tekst-2);line-height:1.3}
+.wyniki-lista .kafel .pliki{display:flex;gap:4px}
+.wyniki-lista .kafel .pliki i{font-style:normal}
+.wyniki-lista .kafel>span:first-child{display:contents}
+.wyniki .lista-grupowana+.zasoby,.wyniki .zasoby:not(:empty){margin-top:var(--o-4)}
+.zasoby-grupa{background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta);overflow:hidden;margin-bottom:var(--o-3)}
+.zasoby-grupa>h2{margin:0;padding:var(--o-3) var(--o-4) var(--o-2);border:0;font:800 24px/1 var(--naglowek);color:var(--akcent)}
+.zasoby-lista{display:flex;flex-direction:column}
+.zasob{display:grid;grid-template-columns:220px minmax(0,1fr) 64px;gap:0 var(--o-3);align-items:center;min-height:52px;padding:5px var(--o-4);
+  border-top:1px solid var(--rama);color:var(--tekst);text-decoration:none;scroll-margin-top:72px}
+.zasob:active{background:var(--karta-2)}
+.zasob:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--akcent-tekst)}
 .zasob .zasob-tekst{display:contents}
-.zasob b{font:700 17px/1.15 var(--bezszeryf);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.zasob small{margin:0;font-size:14px;line-height:1.2;color:var(--atrament-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.zasob b{font:600 var(--t-s)/1.2 var(--tekstowy);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.zasob small{font-size:var(--t-xs);line-height:1.25;color:var(--tekst-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .zasob-mini{grid-column:3;justify-self:end;display:flex}
-.zasob-mini img{display:block;height:40px;object-fit:cover;background:#fff;border:1px solid var(--roz-linia)}
-.zasob-tkanina{display:block;width:40px;height:40px;border:1px solid var(--nitka-mocna);background-size:80px 80px;background-repeat:repeat}
+.zasob-mini img{display:block;height:40px;object-fit:cover;background:#fff;border-radius:var(--r-male)}
+.zasob-tkanina{display:block;width:40px;height:40px;border-radius:var(--r-male);border:1px solid var(--rama-mocna);background-size:80px 80px;background-repeat:repeat}
 .zasob-tkanina.mnoz{background-blend-mode:multiply}
 .zasob-tkanina.ekran{background-blend-mode:screen}
-.zasoby-wiecej{align-self:flex-start;margin:2px 0 4px 2px}
+.zasoby-wiecej{margin:2px var(--o-3) var(--o-2)}
 .szuka .kafel{scroll-margin-top:72px}
+#nic{margin-top:var(--o-4)}
 
-.stopka-spisu{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--o-4);margin:0 0 0 112px;padding:4px 0 0 2px;border-top:1px solid var(--nitka)}
-.stopka-spisu a{display:inline-flex;align-items:center;min-height:var(--dotyk);font-size:15px;font-weight:600}
-/* kolor tego iPada (kolor.js): skromnie na końcu stopki; próbka to prawdziwy kolor, nie token, bo pokazuje wybór */
-.kolor-pracowni{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-left:auto;font-size:15px;color:var(--atrament-2)}
-.kolor-pracowni .seg button{display:inline-flex;align-items:center;gap:8px}
-.kolor-probka{display:inline-block;width:12px;height:12px;border:1px solid currentColor}
-.kolor-probka.roz{background:#FF2E93}
-.kolor-probka.tiffany{background:#81D8D0}
-#pod-spisem:empty{display:none}
+/* ----- arkusz „Nowy look” ----- */
+.nl-pole{display:flex;flex-direction:column;gap:6px}
+.nl-pole>span,.nl-start>legend{font-size:var(--t-xs);color:var(--tekst-2)}
+.nl-pole input{min-height:48px;padding:0 14px;border:1px solid var(--rama-mocna);border-radius:var(--r-pole);font:400 17px/1 var(--tekstowy);color:var(--tekst)}
+.nl-start{margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px}
+.nl-opcje{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nl-opcja{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:132px;padding:14px;border:1px solid var(--rama-mocna);border-radius:var(--r-karta);
+  background:var(--karta);color:var(--tekst);text-align:left;font:400 var(--t-xs)/1.3 var(--tekstowy);cursor:pointer;transition:border-color var(--t-szybki) linear,background-color var(--t-szybki) linear}
+.nl-opcja svg{width:34px;height:34px;fill:none;stroke:var(--akcent);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;margin-bottom:4px}
+.nl-opcja b{font:800 24px/1 var(--naglowek)}
+.nl-opcja small{font-size:var(--t-xs);color:var(--tekst-2);line-height:1.3}
+.nl-opcja[aria-checked="true"]{border:2px solid var(--akcent);padding:13px;background:var(--akcent-tlo)}
+.nl-opcja:focus-visible{outline:none;box-shadow:var(--fokus)}
+.nl-opcja:active{transform:scale(.98)}
+.nl-uwaga{margin:0;font-size:var(--t-xs);color:var(--tekst-2)}
+.nl-blad{margin:0;font-size:var(--t-s);color:var(--blad)}
 
 @media (hover:hover){
-  .spis .kafel:hover,.zaproszenie>a:first-child:hover,.zasob:hover{background:var(--tiul)}
-  .wyzwanie-karta:hover{background:#FFD81A!important}
-  .plan:hover b{color:var(--fuksja)}
-  #inspiracja-dnia .insp-dnia:hover span span{text-decoration:underline;text-decoration-color:var(--roz-linia);text-decoration-thickness:1.5px}
+  .look-wiersz:hover,.plan:hover,.kolumna a:hover,.zasob:hover{background:var(--karta-2)}
+  .wroc-praca:hover{background:var(--rama-mocna)}
+  .wyzwanie a.wz-tekst:hover{text-decoration:underline;text-decoration-thickness:1.5px}
+  .nl-opcja:hover{border-color:var(--akcent)}
 }
 
-/* ----- iPad pionowo: dzień w pasie u góry (do ok. 300 px), spis pod nim; inspiracja i instalacja pod spisem ----- */
-@media (orientation:portrait),(max-width:1000px){
-  .strona{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
-  .bok{position:relative;height:auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px 28px;align-content:start;
-    padding:8px 24px 12px;border-right:0;border-bottom:var(--linia) solid var(--roz-linia)}
-  .znak{grid-column:1;grid-row:1;font-size:118px}
-  .wyzwanie-dnia{grid-column:1;grid-row:2}
-  .dzien{grid-column:2;grid-row:1/3;align-self:start;margin-top:8px}
-  #kalendarz-start{grid-column:2;grid-row:3}
-  .aplikacje{grid-column:1;grid-row:3;align-self:end}
-  .plan small{display:block;margin:4px 0 0}
-  .wykroj{display:none}
-  .spis{padding:0 24px 32px}
-  .szukaj{padding-left:0}
-  .sekcja>h2,.sekcja>.margines{flex-basis:100px;padding-left:0}
-  .sekcja>h2{padding:14px 10px 10px 0}
-  .szuka .kafle,#nic,.stopka-spisu{margin-left:100px}
-  .spis .kafel,.praca .kafel,.szuka .przypiete .kafel{grid-template-columns:190px minmax(0,1fr) 116px}
-  .zasoby-grupa>h2{flex-basis:100px;padding-left:0}
-  .zasob{grid-template-columns:190px minmax(0,1fr) 116px}
-  .spis .kafel .pliki{display:none}
-  .uklada .kafel .przypnij{grid-column:3}
-  .przypiete .kafel{grid-template-columns:276px minmax(0,1fr) 116px}
-  .przypiete .kafel .pliki{display:flex}
-  .praca .kiedy{display:none}
-  #pod-spisem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px;align-items:start;margin:0 24px 32px;padding-top:16px;border-top:var(--linia) solid var(--roz-linia)}
-  #pod-spisem .insp-dnia{grid-template-columns:48px minmax(0,1fr)}
+/* ----- mniejszy iPad poziomo (1024 × 768) ----- */
+@media (min-width:1001px) and (max-width:1179px){
+  .start{padding:10px 20px 28px}
+  .gora{margin:0 -20px;padding:4px 20px}
+  .glowny{grid-template-columns:minmax(0,1fr) 270px}
+  .szukaj-pole{width:200px}
+  .tytul-ekranu{font-size:58px}
+  .look-wiersz{min-height:78px}
+  .looki{min-height:234px}
+  .wyzwanie a.wz-tekst{font-size:21px}
+  .kolumna h3{font-size:21px}
+  .etapy{gap:10px}
 }
-/* mniejszy iPad poziomo (1024 × 768) i okno dzielone szersze niż 1000 px: węższa kolumna dnia, bez formatów w zwykłych wierszach */
-@media (min-width:1001px) and (max-width:1179px) and (orientation:landscape){
-  .strona{grid-template-columns:320px minmax(0,1fr)}
-  .bok{padding:10px 20px 0}
-  .znak{font-size:92px}
-  .sekcja>h2,.sekcja>.margines{flex-basis:100px;padding-left:16px}
-  .szuka .kafle,#nic,.stopka-spisu{margin-left:100px}
-  .spis .kafel,.praca .kafel,.szuka .przypiete .kafel{grid-template-columns:184px minmax(0,1fr) 110px}
-  .zasoby-grupa>h2{flex-basis:100px;padding-left:16px}
-  .zasob{grid-template-columns:184px minmax(0,1fr) 110px}
-  .spis .kafel .pliki{display:none}
-  .uklada .kafel .przypnij{grid-column:3}
-  .praca .kiedy{display:none}
-  .przypiete .kafel{grid-template-columns:236px minmax(0,1fr) 112px}
-  .przypiete .kafel .pliki{display:flex}
-  .przypiete .kafel b{font-size:40px}
-  .przypiete .kafel[data-dluga] b{font-size:32px}
-  .spis .probka .croquis{height:56px;width:84px}
+/* ----- iPad pionowo: looki na całą szerokość, „Na dziś” w dwóch taflach obok siebie, etapy w trzech kolumnach ----- */
+@media (orientation:portrait),(max-width:1000px){
+  .start{padding:12px 24px 32px}
+  .gora{margin:0 -24px;padding:4px 24px}
+  .szukaj-pole{width:200px}
+  .tytul-rzad{align-items:flex-end}
+  .tytul-lewy{flex-direction:column;align-items:flex-start;gap:4px}
+  .glowny{grid-template-columns:minmax(0,1fr)}
+  .looki{min-height:0}
+  .na-dzis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  .look-wiersz{min-height:80px}
+  .etapy{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wyniki-lista .kafel{grid-template-columns:190px minmax(0,1fr)}
+  .wyniki-lista .kafel .pliki{display:none}
+  .zasob{grid-template-columns:190px minmax(0,1fr) 56px}
 }
 /* telefon albo wąskie okno dzielone */
 @media (max-width:700px){
-  .bok{grid-template-columns:minmax(0,1fr);padding:8px 16px 16px}
-  .znak{font-size:88px}
-  .bok>*{grid-column:1!important;grid-row:auto!important}
-  .dzien{margin-top:0}
-  .spis{padding:0 16px 24px}
-  .sekcja{flex-direction:column}
-  .sekcja>h2,.sekcja>.margines{position:static;flex:none;padding:12px 0 4px}
-  .margines{flex-direction:row;align-items:center;flex-wrap:wrap;gap:0 12px}
-  .szuka .kafle,#nic,.stopka-spisu{margin-left:0}
-  .spis .kafel,.praca .kafel,.przypiete .kafel,.szuka .przypiete .kafel{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;grid-template-areas:none;padding:8px 0;min-height:var(--dotyk)}
-  .spis .kafel b,.spis .kafel small{grid-area:auto;grid-column:1}
-  .probka,.przypiete .kafel .probka,.uklada .kafel .przypnij,.uklada .przypiete .kafel .przypnij{grid-area:auto;grid-column:2;grid-row:1/3}
-  .przypiete .kafel .pliki{display:none}
-  .przypiete .kafel b{font-size:40px;white-space:normal}
-  .zasoby-grupa{flex-direction:column}
-  .zasoby-grupa>h2{position:static;flex:none;padding:12px 0 4px}
-  .zasob{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;padding:8px 0}
-  .zasob b,.zasob small{grid-column:1}
-  .zasob-mini{grid-column:2;grid-row:1/3}
-  .spis .probka .croquis{height:56px;width:84px}
-  #pod-spisem{grid-template-columns:minmax(0,1fr);margin:0 16px 24px}
-  .zaproszenie{flex-wrap:wrap}
+  .start{padding:8px 16px 24px}
+  .gora{grid-template-columns:1fr auto;margin:0 -16px;padding:4px 16px;row-gap:4px}
+  .znak-maly{font-size:30px}
+  .szukaj-pole{grid-column:1/-1;width:100%}
+  .na-dzis{grid-template-columns:minmax(0,1fr)}
+  .etapy{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .zaproszenie{grid-template-columns:minmax(0,1fr)}
+  .zaproszenie svg{width:110px;height:120px}
+  .wroc-praca{max-width:100%}
+  .look-nazwa{flex-direction:column;align-items:flex-start;gap:2px}
+  .nl-opcje{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wyniki-lista .kafel,.zasob{grid-template-columns:minmax(0,1fr) auto}
+  .wyniki-lista .kafel small,.zasob small{grid-column:1}
 }
+@media (max-width:500px){.gora .pasek-kart>a{padding:0 12px}}
 </style>
 </head>
 <body>
-<div class="strona">
-  <header class="bok">
-    <h1 class="znak">Pracownia</h1>
-    <div id="wyzwanie-dnia" class="wyzwanie-dnia"></div>
-    <div class="dzien">
-      <a class="plan" id="plan" href="plan-30-dni.html">
-        <b id="planDzien">Plan na 30 dni</b><small id="planOpis">Zacznij od dnia 1.</small>
-        <span class="tasma" id="planTasma" style="--wartosc:0" role="progressbar" aria-label="Postęp planu na 30 dni" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
-          <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>5</i><i>10</i><i>15</i><i>20</i><i>25</i><i>30</i></span>
-        </span>
-      </a>
-      <div id="postepy" class="postepy" aria-label="Postępy"></div>
-      <p class="zdanie" id="kopiaPrzypomnienie" hidden></p>
-      <p class="zdanie" id="nowosciStart" hidden></p>
-    </div>
-    <div id="kalendarz-start"></div>
-    <div id="inspiracja-dnia"></div>
-    <nav class="aplikacje" aria-label="Otwórz w aplikacji">
-      <span>Otwórz w</span>
-      <div class="przyciski" data-aplikacje="procreate,affinity,canva,goodnotes,pinterest"></div>
+<div class="start">
+  <header class="gora">
+    <a class="znak-maly" href="./" aria-label="Pracownia, start">Pracownia</a>
+    <nav class="pasek-kart" aria-label="Karty">
+      <a href="./" aria-current="page">Praca</a><a href="nauka.html">Nauka</a><a href="szuflada.html">Szuflada</a>
+      <span class="karb" aria-hidden="true"><span class="karb-lot"><span class="karb-ksztalt"></span></span><i class="karb-puls"></i></span>
     </nav>
-    <p class="gdzie"><a href="instalacja.html">Jak zainstalować</a> pędzle, palety i aplikację.<span class="gdzie-reszta"> Działa bez internetu po pierwszym otwarciu.</span></p>
-    <p class="install" id="install">Dodaj do ekranu: w Safari dotknij Udostępnij, potem Do ekranu głównego.</p>
-    <svg class="wykroj" viewBox="0 30 420 380" preserveAspectRatio="xMinYMin slice" aria-hidden="true" focusable="false">
-      <path d="M70 60c40 10 90 10 130 2l38 320H40z"/>
-      <path d="M60 52c44 12 104 12 150 2l42 336H28z" stroke-dasharray="10 5"/>
-      <path d="M50 44c48 14 118 14 170 2l46 352H16z" stroke-dasharray="14 4 2 4"/>
-      <path d="M128 68l8 62 8-62"/>
-      <path d="M190 120c36 8 84 8 122 0l30 272H170z"/>
-      <path d="M182 112c40 10 96 10 138 0l34 290H160z" stroke-dasharray="10 5"/>
-      <path d="M246 126l6 54 6-54"/>
-      <line class="t" x1="96" y1="150" x2="96" y2="330"/><path class="t" d="M91 160l5-10 5 10M91 320l5 10 5-10"/>
-      <text x="104" y="246">nitka prosta</text>
-      <text x="76" y="92">1 przód</text><text x="262" y="150">2 tył</text>
-      <text x="268" y="380">36</text><text x="296" y="380">38</text><text x="324" y="380">40</text>
-    </svg>
+    <div class="szukaj-pole" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <label class="sr" for="szukaj">Szukaj w Pracowni</label>
+      <input type="search" id="szukaj" placeholder="Szukaj" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    </div>
   </header>
 
-  <main class="spis" id="spis">
-    <div class="szukaj" role="search">
-      <label class="sr" for="szukaj">Szukaj w Pracowni</label>
-      <input type="search" id="szukaj" placeholder="Szukaj: croquis, pepitka, dresówka, hangtag" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-      <p class="uklad-info" id="ukladInfo">Dotknij wiersza, żeby go przypiąć albo odpiąć. Przypięte stoją na górze spisu, najwyżej cztery.</p>
-      <button class="btn mala" type="button" id="gotowe">Gotowe</button>
+  <main id="spis">
+    <div class="kolekcja-widok" id="kolekcja-widok">
+      <div class="tytul-rzad">
+        <div class="tytul-lewy"><h1 class="tytul-ekranu">Moja kolekcja</h1><span class="ile-lookow" id="ileLookow"></span></div>
+        <div class="tytul-prawy">
+          <a class="wroc-praca" id="praca" href="./" hidden><span class="wp-min" id="pracaMin" aria-hidden="true"></span><span><b id="pracaNazwa"></b><small id="pracaOpis"></small></span></a>
+          <button class="kapsula" type="button" id="nowyLook"><svg class="plus" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>Nowy look</button>
+        </div>
+      </div>
+      <div class="zdania"><p class="zdanie" id="kopiaPrzypomnienie" hidden></p><p class="zdanie" id="nowosciStart" hidden></p></div>
+
+      <div class="glowny">
+        <section class="tafla bez-odstepu looki" id="looki" aria-label="Looki w toku"></section>
+        <aside class="na-dzis" aria-label="Na dziś">
+          <div class="wyzwanie" id="wyzwanie">
+            <span class="wz-etykieta" id="wyzwanieEtykieta">Wyzwanie dnia</span>
+            <a class="wz-tekst" id="wyzwanieTekst" href="wyzwanie.html">Wyzwanie dnia</a>
+            <button class="kapsula mala" type="button" id="wyzwanieLook">Zrób z tego look</button>
+          </div>
+          <a class="tafla plan" id="plan" href="plan-30-dni.html">
+            <span class="plan-gora"><b>Plan na 30 dni</b><small id="planDzien">0 z 30</small></span>
+            <svg class="linijka" id="planLinijka" role="img" aria-label="Plan na 30 dni"></svg>
+            <span class="plan-dzis" id="planDzis">Zacznij od dnia 1.</span>
+          </a>
+        </aside>
+      </div>
+
+      <div class="etapy-gora"><h2>Narzędzia według drogi ubrania</h2><span>Każdy etap ma swoją linię, jak rozmiary na arkuszu wykrojów.</span></div>
+      <div class="etapy" id="etapy">
+        <section class="kolumna etap-1" aria-labelledby="et-1"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-1">1. Pomysł</h3></div><a href="inspiracje.html" data-narzedzie="inspiracje">Inspiracje</a><a href="moodboard.html" data-narzedzie="moodboard">Moodboard</a><a href="kolory.html" data-narzedzie="kolory">Kolory</a><a href="generator-wzorow.html" data-narzedzie="generator-wzorow">Wzory</a></section>
+        <section class="kolumna etap-2" aria-labelledby="et-2"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-2">2. Rysunek</h3></div><a href="generator-sylwetki.html" data-narzedzie="generator-sylwetki">Sylwetka</a><a href="skan.html" data-narzedzie="skan">Skan szkicu</a><a href="rysunek-techniczny.html" data-narzedzie="rysunek-techniczny">Rysunek techniczny</a></section>
+        <section class="kolumna etap-3" aria-labelledby="et-3"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-3">3. Materiał</h3></div><a href="tkaniny.html" data-narzedzie="tkaniny">Tkaniny</a><a href="szwy.html" data-narzedzie="szwy">Szwy</a></section>
+        <section class="kolumna etap-4" aria-labelledby="et-4"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-4">4. Forma</h3></div><a href="pomiary.html" data-narzedzie="pomiary">Wymiary</a><a href="formy.html" data-narzedzie="formy">Formy</a><a href="uklad.html" data-narzedzie="uklad">Układ</a><a href="wykroje-a4.html" data-narzedzie="wykroje-a4">Druk A4</a><a href="projektor.html" data-narzedzie="projektor">Projektor</a></section>
+        <section class="kolumna etap-5" aria-labelledby="et-5"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-5">5. Przymiarka</h3></div><a href="przymierzalnia.html" data-narzedzie="przymierzalnia">Przymierzalnia 3D</a></section>
+        <section class="kolumna etap-6" aria-labelledby="et-6"><div class="kolumna-gora"><i class="linia-etapu" aria-hidden="true"></i><h3 id="et-6">6. Pokaz</h3></div><a href="kolekcja.html" data-narzedzie="kolekcja">Plan kolekcji</a><a href="wycena.html" data-narzedzie="wycena">Wycena</a><a href="marka.html" data-narzedzie="marka">Metki</a><a href="portfolio.html" data-narzedzie="portfolio">Portfolio</a></section>
+      </div>
+      <div class="stopka"><a href="nowosci.html">Nowości</a><a href="diagnostyka.html">Coś nie działa</a><a href="instalacja.html">Jak zainstalować</a>
+        <p class="install" id="install">Dodaj do ekranu: w Safari dotknij Udostępnij, potem Do ekranu głównego.</p></div>
     </div>
-    <section class="sekcja praca" id="praca" aria-label="Wróć do pracy" hidden>
-      <h2>Wróć do pracy</h2>
-      <div class="kafle" id="pracaLista"></div>
-    </section>
-    <section class="sekcja przypiete" id="przypiete" aria-label="Przypięte">
-      <div class="margines">
-        <h2>Przypięte</h2>
-        <button class="btn cichy mala" type="button" id="uloz" aria-pressed="false">Ułóż spis</button>
-        <p id="limit" hidden>Odepnij jedno, żeby przypiąć kolejne.</p>
-      </div>
-      <div class="kafle" id="przypieteLista"></div>
-    </section>
-    <section class="sekcja grupa-spisu" id="g-rysunek" aria-label="Rysunek i kolor">
-      <h2>Rysunek i kolor</h2>
-      <div class="kafle">
-        <a class="kafel" href="generator-sylwetki.html" data-id="generator-sylwetki" data-szukaj="croquis figura manekin postać ciało proporcje szablon"><span><b>Sylwetka</b><small>Croquis 8–10 głów: przód, tył i bok, suwaki proporcji.</small></span><span class="pliki"><i>PNG</i><i>SVG</i><i>PSD</i></span><span class="probka" data-probka="generator-sylwetki"><svg class="croquis" viewBox="20 200 2320 1550" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" focusable="false"><g class="miary"><path class="mi" d="M0 695.9H2360M0 925.4H2360M0 1161.8H2360M0 1422H2360"/></g><g class="sylwetki"><g transform="translate(-800 0)"><g>
-<path class="z" d="M1240 230C1265.9 230 1296.6 228.7 1316 245.8C1337.3 264.6 1343.1 296.9 1347.7 325C1352.8 356.3 1348.6 388.6 1344.5 420C1341.1 445.9 1335.1 471.7 1325.5 496C1319 512.3 1306.5 525.5 1297 540.3C1294.9 550.9 1291.3 561.2 1290.7 572C1289.7 589.9 1284.3 609.7 1292.2 625.8C1300.5 642.6 1317.7 654.9 1335 662.2C1362.8 673.9 1394.1 674.9 1423.6 681.2C1446.9 686.1 1471.4 686.7 1493.3 695.9C1508.3 702.1 1525.1 711.3 1531.3 726.3C1546.2 762.3 1548.4 802.4 1553.5 841C1560 891.4 1561.6 942.3 1566.1 993C1571.1 1049.2 1575.3 1105.6 1582 1161.8C1588 1212.6 1599.5 1262.7 1604.1 1313.7C1611.1 1390 1610.8 1466.8 1616.8 1543.2C1619.2 1573.8 1627.7 1603.8 1629.5 1634.4C1631.4 1668.1 1632.4 1702.2 1627.9 1735.7C1624.9 1757.9 1621.2 1782.2 1607.3 1799.8C1602.3 1806.2 1588 1797.3 1585.1 1789.7C1575.4 1764.2 1576.1 1735.8 1572.5 1708.7C1568.7 1680.6 1564.1 1652.6 1563 1624.3C1562 1599.5 1568.1 1574.7 1566.1 1550C1560.7 1482.2 1549.1 1415 1540.8 1347.4C1533.2 1285.6 1525.8 1223.7 1518.6 1161.8C1512.1 1105.5 1507.2 1049.1 1499.6 993C1494.6 955.6 1490 918 1480.6 881.5C1477.7 870.2 1469 861.3 1463.2 851.2C1461.1 870.3 1459.2 889.4 1456.9 908.6C1454.4 928.8 1453.6 949.4 1449 969.3C1440.4 1005.9 1426.9 1041.1 1417.3 1077.4C1410 1105.2 1397.4 1132.9 1398.3 1161.8C1399.6 1202 1411.1 1241.7 1423.6 1279.9C1439.7 1328.7 1472.6 1371.6 1483.8 1421.7C1493.1 1463.4 1486.3 1507.3 1483.8 1550C1479.9 1617.7 1471.6 1685.1 1464.8 1752.6C1456.8 1831.4 1450.3 1910.4 1439.5 1988.9C1428.6 2068 1406.4 2145.6 1399.9 2225.2C1395.3 2281.3 1405 2337.7 1406.2 2394C1407.1 2433.4 1408.4 2472.8 1406.2 2512.2C1401.5 2596.7 1393.2 2681 1385.7 2765.4C1377.4 2857.7 1364.4 2949.7 1358.7 3042.2C1357.5 3062.5 1362.2 3082.8 1365.1 3103C1368.6 3127.8 1376.8 3152.1 1377.7 3177.2C1378.4 3194.3 1378.6 3213.2 1369.8 3227.9C1364.6 3236.5 1351.4 3237.4 1341.3 3238C1330.5 3238.6 1316.3 3239.8 1309.7 3231.2C1300.5 3219.5 1301.6 3202.2 1301.7 3187.4C1302.1 3153.5 1311.5 3120 1311.2 3086.1C1311 3057.7 1301.7 3030 1300.2 3001.7C1296.4 2934.2 1297.8 2866.6 1295.4 2799.1C1292.6 2720.3 1285.8 2641.6 1284.3 2562.8C1283.1 2495.3 1286.9 2427.8 1287.5 2360.2C1287.9 2315.2 1288.9 2270.2 1287.5 2225.2C1284.7 2135.1 1280.1 2045.1 1274.8 1955.1C1270.6 1881.9 1265.8 1808.7 1259 1735.7C1254.2 1684.9 1246.3 1634.4 1240 1583.8C1233.7 1634.4 1225.8 1684.9 1221 1735.7C1214.2 1808.7 1209.4 1881.9 1205.2 1955.1C1199.9 2045.1 1195.3 2135.1 1192.5 2225.2C1191.1 2270.2 1192.1 2315.2 1192.5 2360.2C1193.1 2427.8 1196.9 2495.3 1195.7 2562.8C1194.2 2641.6 1187.4 2720.3 1184.6 2799.1C1182.2 2866.6 1183.6 2934.2 1179.8 3001.7C1178.3 3030 1169 3057.7 1168.8 3086.1C1168.5 3120 1177.9 3153.5 1178.3 3187.4C1178.4 3202.2 1179.5 3219.5 1170.3 3231.2C1163.7 3239.8 1149.5 3238.6 1138.7 3238C1128.6 3237.4 1115.4 3236.5 1110.2 3227.9C1101.4 3213.2 1101.6 3194.3 1102.3 3177.2C1103.2 3152.1 1111.4 3127.8 1114.9 3103C1117.8 3082.8 1122.5 3062.5 1121.3 3042.2C1115.6 2949.7 1102.6 2857.7 1094.3 2765.4C1086.8 2681 1078.5 2596.7 1073.8 2512.2C1071.6 2472.8 1072.9 2433.4 1073.8 2394C1075 2337.7 1084.7 2281.3 1080.1 2225.2C1073.6 2145.6 1051.4 2068 1040.5 1988.9C1029.7 1910.4 1023.2 1831.4 1015.2 1752.6C1008.4 1685.1 1000.1 1617.7 996.2 1550C993.7 1507.3 986.9 1463.4 996.2 1421.7C1007.4 1371.6 1040.3 1328.7 1056.4 1279.9C1068.9 1241.7 1080.4 1202 1081.7 1161.8C1082.6 1132.9 1070 1105.2 1062.7 1077.4C1053.1 1041.1 1039.6 1005.9 1031 969.3C1026.4 949.4 1025.6 928.8 1023.1 908.6C1020.8 889.4 1018.9 870.3 1016.8 851.2C1011 861.3 1002.3 870.2 999.4 881.5C990 918 985.4 955.6 980.4 993C972.8 1049.1 967.9 1105.5 961.4 1161.8C954.2 1223.7 946.8 1285.6 939.2 1347.4C930.9 1415 919.3 1482.2 913.9 1550C911.9 1574.7 918 1599.5 917 1624.3C915.9 1652.6 911.3 1680.6 907.5 1708.7C903.9 1735.8 904.6 1764.2 894.9 1789.7C892 1797.3 877.7 1806.2 872.7 1799.8C858.8 1782.2 855.1 1757.9 852.1 1735.7C847.6 1702.2 848.6 1668.1 850.5 1634.4C852.3 1603.8 860.8 1573.8 863.2 1543.2C869.2 1466.8 868.9 1390 875.9 1313.7C880.5 1262.7 892 1212.6 898 1161.8C904.7 1105.6 908.9 1049.2 913.9 993C918.4 942.3 920 891.4 926.5 841C931.6 802.4 933.8 762.3 948.7 726.3C954.9 711.3 971.7 702.1 986.7 695.9C1008.6 686.7 1033.1 686.1 1056.4 681.2C1085.9 674.9 1117.2 673.9 1145 662.2C1162.3 654.9 1179.5 642.6 1187.8 625.8C1195.7 609.7 1190.3 589.9 1189.3 572C1188.7 561.2 1185.1 550.9 1183 540.3C1173.5 525.5 1161 512.3 1154.5 496C1144.9 471.7 1138.9 445.9 1135.5 420C1131.4 388.6 1127.2 356.3 1132.3 325C1136.9 296.9 1142.7 264.6 1164 245.8C1183.4 228.7 1214.1 230 1240 230Z"/>
-<path class="d" d="M1183 540.3C1202 548.7 1219.2 565.6 1240 565.6C1260.8 565.6 1278 548.7 1297 540.3"/>
-<path class="d" d="M1252.7 702.6C1271.7 697.1 1289.9 687.6 1309.7 685.9C1330.8 684.2 1351.9 690.3 1373 692.5"/>
-<path class="d" d="M1227.3 702.6C1208.3 697.1 1190.1 687.6 1170.3 685.9C1149.2 684.2 1128.1 690.3 1107 692.5"/>
-<path class="d" d="M1439.5 881.5C1434.7 913.1 1440.1 947.9 1425.2 976.1C1413.9 997.7 1390.6 1015.3 1366.7 1020C1344.9 1024.2 1320.9 1013.3 1303.3 999.7C1288 987.9 1284.3 965.9 1274.8 949.1"/>
-<path class="d" d="M1040.5 881.5C1045.3 913.1 1039.9 947.9 1054.8 976.1C1066.1 997.7 1089.4 1015.3 1113.3 1020C1135.1 1024.2 1159.1 1013.3 1176.7 999.7C1192 987.9 1195.7 965.9 1205.2 949.1"/>
-<path class="d" d="M1240 1212.4C1240 1219.1 1240 1225.9 1240 1232.7"/>
-<path class="d" d="M1430 1462.2C1401.5 1483.6 1374.5 1507.2 1344.5 1526.4C1321.5 1541 1295.9 1551.1 1271.7 1563.5"/>
-<path class="d" d="M1050 1462.2C1078.5 1483.6 1105.5 1507.2 1135.5 1526.4C1158.5 1541 1184.1 1551.1 1208.3 1563.5"/>
-<path class="d" d="M1312.8 2259C1323.4 2265.7 1332 2279.2 1344.5 2279.2C1357 2279.2 1365.6 2265.7 1376.2 2259"/>
-<path class="d" d="M1167.2 2259C1156.6 2265.7 1148 2279.2 1135.5 2279.2C1123 2279.2 1114.4 2265.7 1103.8 2259"/>
-</g></g><g transform="translate(-82 0)"><defs><mask id="croquis-bez-reki" maskUnits="userSpaceOnUse" x="0" y="0" width="2480" height="3508"><rect width="2480" height="3508" fill="#fff"/><path d="M1202 689.1C1221.8 683.7 1247.3 695.8 1259 712.7C1273.9 734.4 1271.4 764.2 1271.7 790.4C1272.4 863.6 1264.7 936.7 1262.2 1009.8C1260.4 1060.5 1256.2 1111.2 1259 1161.8C1261.5 1207.1 1277 1251.4 1278 1296.8C1279.1 1347.6 1269.8 1398.1 1265.3 1448.7C1262.4 1482.5 1255.3 1516.1 1255.8 1550C1256.4 1589.6 1267.9 1628.5 1268.5 1668.2C1269 1702.1 1266.6 1736.4 1259 1769.4C1255.8 1783.5 1250.3 1811.7 1236.8 1806.6C1218.6 1799.6 1217.8 1771.8 1214.7 1752.6C1209.2 1719.2 1211.5 1685.1 1211.5 1651.3C1211.5 1617.5 1216.4 1583.7 1214.7 1550C1211.1 1482.3 1201.3 1415 1195.7 1347.4C1190.8 1289 1186.3 1230.5 1183 1171.9C1180 1117.9 1180.6 1063.8 1176.7 1009.8C1172.2 947.8 1161.3 886.3 1157.7 824.2C1156 796.1 1152.1 766.5 1160.8 739.8C1167.6 719.1 1181 694.9 1202 689.1Z" fill="#000"/></mask></defs>
-<g>
-<g mask="url(#croquis-bez-reki)"><path class="z" d="M1224.2 230C1258.3 230 1293.2 245.9 1319.2 268C1339.6 285.5 1344.5 315.6 1354 340.8C1358.9 353.9 1358.3 368.5 1361.9 382C1363.6 388.6 1366.4 395 1369.8 401C1375.4 410.9 1382.5 420 1388.8 429.5C1380.9 433.7 1373 437.9 1365.1 442.1C1366.1 451.6 1369.4 461.2 1368.2 470.6C1366.7 482.7 1360.3 493.7 1357.2 505.5C1355 513.8 1358.3 524.5 1352.4 530.8C1341.1 542.9 1323.9 547.7 1309.7 556.1C1301.2 563.5 1287.5 567.5 1284.3 578.3C1278.3 598.5 1282.7 620.6 1284.3 641.6C1285.9 661 1289.4 680.3 1293.8 699.2C1301 729.9 1306.9 761.3 1319.2 790.4C1338.8 837.1 1384.6 875 1388.8 925.4C1391.7 960.1 1351.9 984.7 1338.2 1016.6C1327.5 1041.3 1320.6 1067.7 1316 1094.2C1312.1 1116.4 1310.7 1139.3 1312.8 1161.8C1317.1 1207.2 1329.5 1251.5 1335 1296.8C1339 1330.4 1341.3 1364.3 1341.3 1398.1C1341.3 1448.8 1333 1499.4 1335 1550C1337.2 1606.6 1352.8 1662.2 1354 1718.8C1355.9 1808.9 1352 1899.1 1344.5 1988.9C1338.3 2062.5 1322.7 2135.1 1312.8 2208.3C1309 2236.4 1305.2 2264.5 1303.3 2292.7C1298.9 2360.2 1297 2427.8 1293.8 2495.3C1288.6 2607.8 1282.3 2720.3 1278 2832.9C1275 2911.6 1261.1 2991.1 1271.7 3069.2C1275.4 3096.5 1299.8 3117.1 1319.2 3136.7C1342.5 3160.4 1370.6 3179.1 1398.3 3197.5C1414 3207.9 1435 3210.1 1449 3222.8C1453 3226.5 1444.8 3232.9 1442.6 3238C1385.7 3238 1328.7 3238 1271.7 3238C1244.2 3238 1216.8 3238 1189.3 3238C1183 3224.5 1170.3 3212.4 1170.3 3197.5C1170.3 3165.3 1185.2 3134.8 1189.3 3103C1193.7 3069.4 1196.9 3035.5 1195.7 3001.7C1192.7 2922.7 1185.8 2843.9 1176.7 2765.4C1166.8 2680.6 1142.4 2597.4 1138.7 2512.2C1136 2450 1149.5 2388.2 1157.7 2326.5C1162.2 2292.4 1177.3 2259.5 1176.7 2225.2C1175.2 2146 1159.8 2067.7 1151.3 1988.9C1142.9 1910.1 1135 1831.3 1126 1752.6C1120.2 1701.9 1114.4 1651.1 1107 1600.6C1099.6 1549.8 1081.7 1500.1 1081.7 1448.7C1081.7 1397.4 1095.3 1346.8 1107 1296.8C1116.5 1256.5 1140.9 1219.8 1145 1178.6C1150.6 1122.6 1141 1065.9 1135.5 1009.8C1130.5 958.9 1113.3 909.1 1113.3 857.9C1113.3 812.3 1124.1 767 1135.5 722.9C1144.2 689.2 1165.6 659.6 1173.5 625.8C1179.5 600.1 1182.9 572.3 1176.7 546.6C1170.8 522.7 1148.9 505.7 1138.7 483.3C1122.4 447.4 1099.3 411.9 1097.5 372.5C1095.9 336.1 1105 295.2 1129.2 268C1151.8 242.5 1190.1 230 1224.2 230Z"/>
-<path class="d" d="M1233.7 375.7C1225.2 372.5 1215.4 360.6 1208.3 366.2C1197.9 374.3 1195.7 391 1197.3 404.1C1199.1 420.3 1204.6 439 1217.8 448.5C1224.5 453.3 1230.5 437.9 1236.8 432.6"/>
-<path class="d" d="M1306.5 2174.6C1300.2 2193.7 1288.1 2211.8 1287.5 2232C1287 2250.7 1298 2268 1303.3 2286"/>
-</g><path class="z" d="M1202 689.1C1221.8 683.7 1247.3 695.8 1259 712.7C1273.9 734.4 1271.4 764.2 1271.7 790.4C1272.4 863.6 1264.7 936.7 1262.2 1009.8C1260.4 1060.5 1256.2 1111.2 1259 1161.8C1261.5 1207.1 1277 1251.4 1278 1296.8C1279.1 1347.6 1269.8 1398.1 1265.3 1448.7C1262.4 1482.5 1255.3 1516.1 1255.8 1550C1256.4 1589.6 1267.9 1628.5 1268.5 1668.2C1269 1702.1 1266.6 1736.4 1259 1769.4C1255.8 1783.5 1250.3 1811.7 1236.8 1806.6C1218.6 1799.6 1217.8 1771.8 1214.7 1752.6C1209.2 1719.2 1211.5 1685.1 1211.5 1651.3C1211.5 1617.5 1216.4 1583.7 1214.7 1550C1211.1 1482.3 1201.3 1415 1195.7 1347.4C1190.8 1289 1186.3 1230.5 1183 1171.9C1180 1117.9 1180.6 1063.8 1176.7 1009.8C1172.2 947.8 1161.3 886.3 1157.7 824.2C1156 796.1 1152.1 766.5 1160.8 739.8C1167.6 719.1 1181 694.9 1202 689.1Z"/></g></g><g transform="translate(681 0)"><g>
-<path class="z" d="M1240 230C1265.9 230 1296.6 228.7 1316 245.8C1337.3 264.6 1343.1 296.9 1347.7 325C1352.8 356.3 1348.6 388.6 1344.5 420C1341.1 445.9 1335.1 471.7 1325.5 496C1319 512.3 1306.5 525.5 1297 540.3C1294.9 550.9 1291.3 561.2 1290.7 572C1289.7 589.9 1284.3 609.7 1292.2 625.8C1300.5 642.6 1317.7 654.9 1335 662.2C1362.8 673.9 1394.1 674.9 1423.6 681.2C1446.9 686.1 1471.4 686.7 1493.3 695.9C1508.3 702.1 1525.1 711.3 1531.3 726.3C1546.2 762.3 1548.4 802.4 1553.5 841C1560 891.4 1561.6 942.3 1566.1 993C1571.1 1049.2 1575.3 1105.6 1582 1161.8C1588 1212.6 1599.5 1262.7 1604.1 1313.7C1611.1 1390 1610.8 1466.8 1616.8 1543.2C1619.2 1573.8 1627.7 1603.8 1629.5 1634.4C1631.4 1668.1 1632.4 1702.2 1627.9 1735.7C1624.9 1757.9 1621.2 1782.2 1607.3 1799.8C1602.3 1806.2 1588 1797.3 1585.1 1789.7C1575.4 1764.2 1576.1 1735.8 1572.5 1708.7C1568.7 1680.6 1564.1 1652.6 1563 1624.3C1562 1599.5 1568.1 1574.7 1566.1 1550C1560.7 1482.2 1549.1 1415 1540.8 1347.4C1533.2 1285.6 1525.8 1223.7 1518.6 1161.8C1512.1 1105.5 1507.2 1049.1 1499.6 993C1494.6 955.6 1490 918 1480.6 881.5C1477.7 870.2 1469 861.3 1463.2 851.2C1461.1 870.3 1459.2 889.4 1456.9 908.6C1454.4 928.8 1453.6 949.4 1449 969.3C1440.4 1005.9 1426.9 1041.1 1417.3 1077.4C1410 1105.2 1397.4 1132.9 1398.3 1161.8C1399.6 1202 1411.1 1241.7 1423.6 1279.9C1439.7 1328.7 1472.6 1371.6 1483.8 1421.7C1493.1 1463.4 1486.3 1507.3 1483.8 1550C1479.9 1617.7 1471.6 1685.1 1464.8 1752.6C1456.8 1831.4 1450.3 1910.4 1439.5 1988.9C1428.6 2068 1406.4 2145.6 1399.9 2225.2C1395.3 2281.3 1405 2337.7 1406.2 2394C1407.1 2433.4 1408.4 2472.8 1406.2 2512.2C1401.5 2596.7 1393.2 2681 1385.7 2765.4C1377.4 2857.7 1364.4 2949.7 1358.7 3042.2C1357.5 3062.5 1362.2 3082.8 1365.1 3103C1368.6 3127.8 1376.8 3152.1 1377.7 3177.2C1378.4 3194.3 1378.6 3213.2 1369.8 3227.9C1364.6 3236.5 1351.4 3237.4 1341.3 3238C1330.5 3238.6 1316.3 3239.8 1309.7 3231.2C1300.5 3219.5 1301.6 3202.2 1301.7 3187.4C1302.1 3153.5 1311.5 3120 1311.2 3086.1C1311 3057.7 1301.7 3030 1300.2 3001.7C1296.4 2934.2 1297.8 2866.6 1295.4 2799.1C1292.6 2720.3 1285.8 2641.6 1284.3 2562.8C1283.1 2495.3 1286.9 2427.8 1287.5 2360.2C1287.9 2315.2 1288.9 2270.2 1287.5 2225.2C1284.7 2135.1 1280.1 2045.1 1274.8 1955.1C1270.6 1881.9 1265.8 1808.7 1259 1735.7C1254.2 1684.9 1246.3 1634.4 1240 1583.8C1233.7 1634.4 1225.8 1684.9 1221 1735.7C1214.2 1808.7 1209.4 1881.9 1205.2 1955.1C1199.9 2045.1 1195.3 2135.1 1192.5 2225.2C1191.1 2270.2 1192.1 2315.2 1192.5 2360.2C1193.1 2427.8 1196.9 2495.3 1195.7 2562.8C1194.2 2641.6 1187.4 2720.3 1184.6 2799.1C1182.2 2866.6 1183.6 2934.2 1179.8 3001.7C1178.3 3030 1169 3057.7 1168.8 3086.1C1168.5 3120 1177.9 3153.5 1178.3 3187.4C1178.4 3202.2 1179.5 3219.5 1170.3 3231.2C1163.7 3239.8 1149.5 3238.6 1138.7 3238C1128.6 3237.4 1115.4 3236.5 1110.2 3227.9C1101.4 3213.2 1101.6 3194.3 1102.3 3177.2C1103.2 3152.1 1111.4 3127.8 1114.9 3103C1117.8 3082.8 1122.5 3062.5 1121.3 3042.2C1115.6 2949.7 1102.6 2857.7 1094.3 2765.4C1086.8 2681 1078.5 2596.7 1073.8 2512.2C1071.6 2472.8 1072.9 2433.4 1073.8 2394C1075 2337.7 1084.7 2281.3 1080.1 2225.2C1073.6 2145.6 1051.4 2068 1040.5 1988.9C1029.7 1910.4 1023.2 1831.4 1015.2 1752.6C1008.4 1685.1 1000.1 1617.7 996.2 1550C993.7 1507.3 986.9 1463.4 996.2 1421.7C1007.4 1371.6 1040.3 1328.7 1056.4 1279.9C1068.9 1241.7 1080.4 1202 1081.7 1161.8C1082.6 1132.9 1070 1105.2 1062.7 1077.4C1053.1 1041.1 1039.6 1005.9 1031 969.3C1026.4 949.4 1025.6 928.8 1023.1 908.6C1020.8 889.4 1018.9 870.3 1016.8 851.2C1011 861.3 1002.3 870.2 999.4 881.5C990 918 985.4 955.6 980.4 993C972.8 1049.1 967.9 1105.5 961.4 1161.8C954.2 1223.7 946.8 1285.6 939.2 1347.4C930.9 1415 919.3 1482.2 913.9 1550C911.9 1574.7 918 1599.5 917 1624.3C915.9 1652.6 911.3 1680.6 907.5 1708.7C903.9 1735.8 904.6 1764.2 894.9 1789.7C892 1797.3 877.7 1806.2 872.7 1799.8C858.8 1782.2 855.1 1757.9 852.1 1735.7C847.6 1702.2 848.6 1668.1 850.5 1634.4C852.3 1603.8 860.8 1573.8 863.2 1543.2C869.2 1466.8 868.9 1390 875.9 1313.7C880.5 1262.7 892 1212.6 898 1161.8C904.7 1105.6 908.9 1049.2 913.9 993C918.4 942.3 920 891.4 926.5 841C931.6 802.4 933.8 762.3 948.7 726.3C954.9 711.3 971.7 702.1 986.7 695.9C1008.6 686.7 1033.1 686.1 1056.4 681.2C1085.9 674.9 1117.2 673.9 1145 662.2C1162.3 654.9 1179.5 642.6 1187.8 625.8C1195.7 609.7 1190.3 589.9 1189.3 572C1188.7 561.2 1185.1 550.9 1183 540.3C1173.5 525.5 1161 512.3 1154.5 496C1144.9 471.7 1138.9 445.9 1135.5 420C1131.4 388.6 1127.2 356.3 1132.3 325C1136.9 296.9 1142.7 264.6 1164 245.8C1183.4 228.7 1214.1 230 1240 230Z"/>
-<path class="d" d="M1240 746.5C1240 896.2 1240 1045.8 1240 1195.5"/>
-<path class="d" d="M1240 1387.9C1240 1452.1 1240 1516.2 1240 1580.4"/>
-<path class="d" d="M1303.3 780.3C1309.7 825.3 1303.6 873.9 1322.3 915.3C1333.2 939.3 1364.5 946.8 1385.7 962.6"/>
-<path class="d" d="M1176.7 780.3C1170.3 825.3 1176.4 873.9 1157.7 915.3C1146.8 939.3 1115.5 946.8 1094.3 962.6"/>
-<path class="d" d="M1249.5 1580.4C1280.1 1592.8 1308.4 1619.9 1341.3 1617.5C1377.1 1614.9 1404.6 1583.8 1436.3 1566.9"/>
-<path class="d" d="M1230.5 1580.4C1199.9 1592.8 1171.6 1619.9 1138.7 1617.5C1102.9 1614.9 1075.4 1583.8 1043.7 1566.9"/>
-<path class="d" d="M1316 2238.7C1335 2238.7 1354 2238.7 1373 2238.7"/>
-<path class="d" d="M1164 2238.7C1145 2238.7 1126 2238.7 1107 2238.7"/>
-</g></g></g></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="rysunek-techniczny.html" data-id="rysunek-techniczny" data-szukaj="flat płaski karta techniczna specyfikacja wzór tkaniny wypełnienie print" data-dluga><span><b>Rysunek techniczny</b><small>Rysunek płaski ubrania, przód i tył, do karty technicznej.</small></span><span class="pliki"><i>PNG</i><i>SVG</i><i>PDF</i></span><span class="probka" data-probka="rysunek-techniczny"><svg width="116" height="60" viewBox="0 0 116 60" aria-hidden="true" focusable="false"><g transform="translate(2 4) scale(1.5)"><path class="m" d="M20 3l-12 6 4 8 5-2v18h22V15l5 2 4-8-12-6c-2 3-5 4-8 4s-6-1-8-4z"/><path class="k" d="M28 7v26" stroke-dasharray="2 2"/><path class="k" d="M24 11h2M24 17h2M24 23h2"/></g><g transform="translate(46 4) scale(1.5)"><path class="m" d="M20 3l-12 6 4 8 5-2v18h22V15l5 2 4-8-12-6c-2 2-5 3-8 3s-6-1-8-3z"/><path class="k" d="M17 9c4 2 18 2 22 0"/></g></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="skan.html" data-id="skan" data-szukaj="zdjęcie kartki linia szkic aparat ołówek"><span><b>Skan szkicu</b><small>Zdjęcie kartki na czystą linię: PNG 300 dpi i PSD.</small></span><span class="pliki"><i>PNG</i><i>PSD</i></span><span class="probka" data-probka="skan"><svg width="40" height="40" viewBox="0 0 40 52" aria-hidden="true" focusable="false"><path class="m" d="M6 8 34 4 36 48 4 46Z"/><path class="k" d="M20 12c-3 0-4 3-4 5s1 5 4 5 4-3 4-5-1-5-4-5M16 24l-5 18h18l-5-18"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="generator-wzorow.html" data-id="generator-wzorow" data-szukaj="pepitka kratka paski jodełka grochy print deseń raport kafelek"><span><b>Wzory</b><small>Pepitka, kratki, paski, jodełka albo własny kafelek.</small></span><span class="pliki"><i>PNG</i><i>SVG</i></span><span class="probka" data-probka="generator-wzorow"><svg width="124" height="62" aria-hidden="true" focusable="false"><defs><pattern id="pepitka" width="44" height="44" patternTransform="scale(.42)" patternUnits="userSpaceOnUse"><path fill="var(--roz-linia)" d="M0 0h22v22H0zM22 11L33 0h11L22 22zM11 22L0 33v11l22-22zM33 44l11-11v11z"/></pattern></defs><rect width="124" height="62" fill="url(#pepitka)"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="kolory.html" data-id="kolory" data-szukaj="paleta harmonie zdjęcie kolor procreate affinity ase próbki"><span><b>Kolory</b><small>Harmonie, paleta ze zdjęcia i zapisane palety.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="kolory"><svg width="100" height="24" viewBox="0 0 100 24" aria-hidden="true" focusable="false"><rect width="60" height="24" fill="#1F2A44"/><rect x="60" width="30" height="24" fill="#F1E4D3"/><rect x="90" width="10" height="24" style="fill:var(--plotno-linia)"/><rect class="k" x=".5" y=".5" width="99" height="23"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-      </div>
-    </section>
-    <section class="sekcja grupa-spisu" id="g-kroj" aria-label="Krój i szyj">
-      <h2>Krój i szyj</h2>
-      <div class="kafle">
-        <a class="kafel" href="formy.html" data-id="formy" data-szukaj="wykrój spódnica spodnie stanik konstrukcja t-shirt bluzka koszula sukienka"><span><b>Formy</b><small>Spódnice, spodnie, koszula i sukienka na miarę, 1:1 na A4.</small></span><span class="pliki"><i>PDF</i><i>SVG</i></span><span class="probka" data-probka="formy"><svg width="110" height="60" viewBox="0 0 110 60" aria-hidden="true" focusable="false"><path class="m" d="M10 4c9 2.5 27 2.5 36 0l9 52H2z"/><path class="m" d="M24 6l2 15 2-15"/><path class="m" d="M58 6c9 2.5 27 2.5 36 0l11 50H52z" stroke-dasharray="6 3"/><path class="m" d="M82 8l2 18 2-18"/><path class="k" d="M40 16v30M38 19l2-3 2 3M38 43l2 3 2-3"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="uklad.html" data-id="uklad" data-szukaj="zużycie metry belka ile kupić materiał" data-dluga><span><b>Układ na tkaninie</b><small>Elementy formy na belce: ile tkaniny kupić.</small></span><span class="pliki"><i>PDF</i><i>PNG</i></span><span class="probka" data-probka="uklad"><svg width="72" height="36" viewBox="0 0 72 36" aria-hidden="true" focusable="false"><rect class="k" x=".5" y=".5" width="71" height="35"/><path class="k" d="M1 18h70" stroke-dasharray="3 3"/><path class="m" d="M6 4c6 1.5 14 1.5 20 0l4 12H3zM34 4h13l3 12H31zM6 21c6 1.5 14 1.5 20 0l4 11H3zM36 21c5 1.5 11 1.5 16 0l3 11H33z"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="przymierzalnia.html" data-id="przymierzalnia" data-szukaj="przymierzalnia 3d clo symulacja tkanina manekin awatar figura dopasowanie mapa nacisk rozciągnięcie przymierz spódnica sandy penelope wzór wzory kafelek wklej własny" data-dluga><span><b>Przymierzalnia 3D</b><small>Spódnica z Form uszyta na manekinie z twoich wymiarów.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="przymierzalnia"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="k" d="M18 6h12M24 6v6M17 12c0 5 2 8 2 11h10c0-3 2-6 2-11z"/><path class="m" d="M19 23l-7 17h24l-7-17M15 33h18"/><path class="k" d="M24 40v4M19 44h10"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="wykroje-a4.html" data-id="wykroje-a4" data-szukaj="drukowanie kartki pdf a0 sklejanie drukarka" data-dluga><span><b>Druk wykroju na A4</b><small>PDF w formacie A0 na kartki A4, w skali 1:1.</small></span><span class="pliki"><i>PDF</i></span><span class="probka" data-probka="wykroje-a4"><svg width="56" height="36" viewBox="0 0 60 44" aria-hidden="true" focusable="false"><path class="k" d="M1 1h58v42H1zM15.5 1v42M30 1v42M44.5 1v42M1 22h58"/><path class="m" d="M5 39C16 20 34 8 56 5"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="projektor.html" data-id="projektor" data-szukaj="projektor rzutnik mata krojenie wykrój pdf skala kalibracja notch bez drukowania"><span><b>Projektor</b><small>Wykrój z PDF albo z Form na macie, w skali 1:1.</small></span><span class="pliki"></span><span class="probka" data-probka="projektor"><svg width="64" height="38" viewBox="0 0 64 38" aria-hidden="true" focusable="false"><rect class="k" x="25.5" y=".5" width="13" height="7"/><path class="k" d="M27 8L4 20M37 8l23 12" stroke-dasharray="2 3"/><path class="k" d="M.5 20.5h63v17H.5z"/><path class="m" d="M16 23h22l5 5-4 7H18l-3-5z"/><path class="k" d="M29 23v12" stroke-dasharray="1 3"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="pomiary.html" data-id="pomiary" data-szukaj="pomiary tabela rozmiarów stopniowanie miara obwód"><span><b>Wymiary</b><small>Profile wymiarów, rysunek, gdzie mierzyć, tabela rozmiarów.</small></span><span class="pliki"><i>PDF</i></span><span class="probka" data-probka="pomiary"><svg width="96" height="30" viewBox="0 0 96 30" aria-hidden="true" focusable="false"><path class="m" d="M2 7h92v15H2z"/><path class="k" d="M8 7v7M15 7v4M22 7v4M29 7v4M36 7v7M43 7v4M50 7v4M57 7v4M64 7v7M71 7v4M78 7v4M85 7v4"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="tkaniny.html" data-id="tkaniny" data-szukaj="materiał splot gramatura dzianina bawełna jedwab wełna"><span><b>Tkaniny</b><small>65 tkanin i dzianin: splot, gramatura, igła, pranie.</small></span><span class="pliki"></span><span class="probka" data-probka="tkaniny"><svg width="56" height="32" viewBox="0 0 56 32" aria-hidden="true" focusable="false"><defs><pattern id="skosny" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><path d="M0 0h6v2.4H0z" fill="var(--roz-linia)"/></pattern></defs><rect width="56" height="32" fill="url(#skosny)"/><rect class="k" x=".5" y=".5" width="55" height="31"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="szwy.html" data-id="szwy" data-szukaj="szew wykończenie lamówka overlock obrębianie" data-dluga><span><b>Szwy i wykończenia</b><small>31 technik z przekrojem warstw i kolejnością szycia.</small></span><span class="pliki"></span><span class="probka" data-probka="szwy"><svg width="76" height="36" viewBox="0 0 76 36" aria-hidden="true" focusable="false"><path class="m" d="M2 7h52c10 0 10 11 0 11H18"/><path class="m" d="M2 29h52c10 0 10-11 0-11"/><path class="k" d="M6 18h40" stroke-dasharray="4 3"/><path class="k" d="M60 4v28" stroke-dasharray="1 3"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="przeliczniki.html" data-id="przeliczniki" data-szukaj="cale piksele dpi guziki płótno rozmiary buty igły zamki gramatura"><span><b>Przeliczniki</b><small>Cale, rozmiary, buty, igły, guziki, płótno i dpi.</small></span><span class="pliki"><i>PDF</i></span><span class="probka" data-probka="przeliczniki">5/8"<br>1,59 cm</span><span class="przypnij" aria-hidden="true"></span></a>
-      </div>
-    </section>
-    <section class="sekcja grupa-spisu" id="g-kolekcja" aria-label="Kolekcja">
-      <h2>Kolekcja</h2>
-      <div class="kafle">
-        <a class="kafel" href="inspiracje.html" data-id="inspiracje" data-szukaj="muzeum historia epoka suknia rycina moda dawna moodboard tablica"><span><b>Inspiracje</b><small>Suknie, detale i ryciny z otwartych zbiorów muzeów.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="inspiracje"><span class="insp-pasek"><img src="inspiracje/min/suknia-wizytowa-z-rekawami-gigot-1822-82085.jpg" alt="" loading="lazy" decoding="async"><img src="inspiracje/min/koronkowa-pelerynka-na-ramiona-1850-168733.jpg" alt="" loading="lazy" decoding="async"><img src="inspiracje/min/pomaranczowa-sukienka-z-kolnierzykiem-i-kies-1965-07-3-368.jpg" alt="" loading="lazy" decoding="async"></span></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="moodboard.html" data-id="moodboard" data-szukaj="tablica inspiracji kolaż nastrój trendy sezonu wgsn tagwalk tag-walk t-fashion fashion field notes fashion week tydzień mody wybiegi pokazy runway prognozy wzór deseń"><span><b>Moodboard</b><small>Zdjęcia, kolory i tkaniny na jednej tablicy A3.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="moodboard"><svg width="64" height="36" viewBox="0 0 64 36" aria-hidden="true" focusable="false"><defs><pattern id="tablica-paski" width="3.5" height="3.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0h3.5v1.4H0z" fill="var(--roz-linia)"/></pattern></defs><rect class="k" x=".5" y=".5" width="63" height="35"/><rect x="6" y="6" width="20" height="24" fill="url(#tablica-paski)" transform="rotate(-5 16 18)"/><rect x="30" y="5" width="13" height="13" fill="#C9A227"/><rect x="30" y="21" width="13" height="10" fill="#7A1F3D"/><path class="m" d="M47 8h11M47 13h8M47 18h11"/><circle cx="15" cy="7" r="2" fill="var(--atrament)"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="kolekcja.html" data-id="kolekcja" data-szukaj="lineup zestawienie plansza look kolekcja etapy"><span><b>Plan kolekcji</b><small>Looki, tkaniny, etapy i terminy. Lineup na A3.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="kolekcja"><svg width="56" height="36" viewBox="0 0 56 36" aria-hidden="true" focusable="false"><rect class="k" x=".5" y=".5" width="55" height="35"/><path class="m" d="M9 6h4l3 22H6zM22 6h4l2 9-1 13h-6l-1-13zM35 6h4l4 22H31zM48 6h-2l-1 22h6z"/><path class="k" d="M5 31h7M18 31h7M31 31h7M43 31h7"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="portfolio.html" data-id="portfolio" data-szukaj="prezentacja album strony"><span><b>Portfolio</b><small>Kolekcje, moodboardy i rysunki w jednym PDF.</small></span><span class="pliki"><i>PDF</i><i>PNG</i></span><span class="probka" data-probka="portfolio"><svg width="76" height="36" viewBox="0 0 76 36" aria-hidden="true" focusable="false"><rect class="k" x=".5" y="4.5" width="36" height="26"/><rect class="k" x="39.5" y="4.5" width="36" height="26"/><path class="m" d="M5 10h14M5 14h10"/><rect x="22" y="8" width="11" height="19" fill="var(--roz-linia)"/><path class="m" d="M45 25l5-9 4 5 4-12 5 16h9"/><path class="k" d="M44 27.5h27"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="wycena.html" data-id="wycena" data-szukaj="koszt cena marża vat hurt"><span><b>Wycena modelu</b><small>Koszt uszycia, marża i VAT. Cena na metce.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="wycena"><svg width="60" height="34" viewBox="0 0 60 34" aria-hidden="true" focusable="false"><path class="m" d="M12 3h46v28H12L3 17z"/><circle class="k" cx="12" cy="17" r="2.5"/><path class="k" d="M24 12h12M24 17h24M24 22h18"/><path class="m" d="M3 17c-2-8 4-15 10-14"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="marka.html" data-id="marka" data-szukaj="hangtag marka logo etykieta metka metki skład pranie symbole konserwacji rozmiar rozmiarówka naszywka skóra handmade naklejka flaga ean kod kreskowy drukarnia"><span><b>Metki</b><small>Metka, skład z praniem, rozmiary i hangtag do druku.</small></span><span class="pliki"><i>PDF</i><i>PNG</i><i>SVG</i></span><span class="probka" data-probka="marka"><svg width="70" height="30" viewBox="0 0 70 30" aria-hidden="true" focusable="false"><path class="m" d="M4 7h40v16H4z"/><path class="k" d="M10 7v16M38 7v16M15 13h18M18 17h12"/><path class="m" d="M52 5h10l4 4v18H48V9z"/><circle class="k" cx="57" cy="10" r="1.6"/><path class="k" d="M52 17h10M53 21h8"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="kalendarz.html" data-id="kalendarz" data-szukaj="terminy zajęcia oddanie ics przypomnienie"><span><b>Kalendarz</b><small>Terminy zajęć, oddań i kolekcji. Wyślesz je do Kalendarza.</small></span><span class="pliki"></span><span class="probka" data-probka="kalendarz"><svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true" focusable="false"><rect class="k" x=".5" y="5.5" width="45" height="34"/><path class="k" d="M.5 13.5h45M12 1v9M34 1v9"/><path class="m" d="M6 19h7v6H6zM19.5 19h7v6h-7zM33 19h7v6h-7zM6 30h7v5H6zM19.5 30h7v5h-7z"/><path class="m" d="M33.5 30.5l6 4.5M39.5 30.5l-6 4.5"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-      </div>
-    </section>
-    <section class="sekcja grupa-spisu" id="g-nauka" aria-label="Nauka">
-      <h2>Nauka</h2>
-      <div class="kafle">
-        <a class="kafel" href="ilustracja.html" data-id="ilustracja" data-szukaj="lekcje rysowanie kurs procreate" data-dluga><span><b>Ilustracja modowa</b><small>10 lekcji krok po kroku, od proporcji do warstw.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="ilustracja">0 z 10 lekcji</span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="plan-30-dni.html" data-id="plan-30-dni" data-szukaj="ćwiczenia codziennie nauka" data-dluga><span><b>Plan na 30 dni</b><small>Codziennie 20–30 minut: od sylwetki do kolekcji.</small></span><span class="pliki"></span><span class="probka" data-probka="plan-30-dni">0 z 30</span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="slownik.html" data-id="slownik" data-szukaj="angielski francuski fiszki hasła tłumaczenie"><span><b>Słownik mody</b><small>Polski, angielski, francuski. Hasła i fiszki.</small></span><span class="pliki"></span><span class="probka" data-probka="slownik">179 haseł</span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="gry.html" data-id="gry" data-szukaj="quiz zabawa nauka"><span><b>Gry</b><small>Materiały, epoki, słówka, kolory i szwy w 1–3 minuty.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="gry">5 gier</span><span class="przypnij" aria-hidden="true"></span></a>
-      </div>
-    </section>
-    <section class="sekcja grupa-spisu" id="g-pliki" aria-label="Pliki i iPad">
-      <h2>Pliki i iPad</h2>
-      <div class="kafle">
-        <a class="kafel" href="teczka.html" data-id="teczka" data-szukaj="historia pliki zapisane wysłane"><span><b>Teczka</b><small>Wszystko, co wysłano z Pracowni, od najnowszego.</small></span><span class="pliki"></span><span class="probka" data-probka="teczka">0 plików</span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="pakiet.html" data-id="pakiet" data-szukaj="pędzle palety szablony psd procreate goodnotes ściągi" data-dluga><span><b>Pakiet na iPada</b><small>Pędzle, palety, szablony i ściągi bez kabla.</small></span><span class="pliki"><i>PSD</i><i>PDF</i></span><span class="probka" data-probka="pakiet">50 plików</span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="kopia.html" data-id="kopia" data-szukaj="backup zapas przywróć bezpieczeństwo" data-dluga><span><b>Kopia zapasowa</b><small>Cała praca w jednym pliku. Przywrócisz ją w razie czego.</small></span><span class="pliki"></span><span class="probka" data-probka="kopia">brak kopii</span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="instalacja.html" data-id="instalacja" data-szukaj="instalacja ekran główny pędzle aplikacja dodaj" data-dluga><span><b>Jak zainstalować</b><small>Pracownia na ekranie głównym, pędzle i palety w aplikacjach.</small></span><span class="pliki"></span><span class="probka" data-probka="instalacja"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect class="k" x="7.5" y="1.5" width="25" height="37"/><path class="m" d="M20 8v15M14 17l6 6 6-6M13 30h14"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-      </div>
-    </section>
-    <section class="sekcja tylko-szukanie" aria-label="Inne strony">
-      <div class="kafle">
-        <a class="kafel" href="generator-wzorow.html#wlasny" data-id="podglad-wzoru" data-szukaj="własny kafelek raport ubranie" hidden data-tylko-szukanie><span><b>Podgląd wzoru</b><small>Własny kafelek na ubraniu, we Wzorach.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="podglad-wzoru"><svg width="44" height="34" viewBox="0 0 44 34" aria-hidden="true" focusable="false"><defs><pattern id="paski" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h4v1.6H0z" fill="var(--roz-linia)"/></pattern></defs><path d="M14 2l-11 6 4 7 5-2v19h20V13l5 2 4-7-11-6c-2 3-5 4-8 4s-6-1-8-4z" fill="url(#paski)"/><path class="k" d="M14 2l-11 6 4 7 5-2v19h20V13l5 2 4-7-11-6c-2 3-5 4-8 4s-6-1-8-4z"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="kolory.html#ze-zdjecia" data-id="paleta-ze-zdjecia" data-szukaj="kolory zdjęcie hex" hidden data-tylko-szukanie data-dluga><span><b>Paleta ze zdjęcia</b><small>Kolory wyciągnięte ze zdjęcia, w Kolorach.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="paleta-ze-zdjecia"><span class="chipy" aria-hidden="true"><i style="background:#E4002B"></i><i style="background:#F4E3D7"></i><i style="background:#2E3A2F"></i><i style="background:#C9A227"></i><i style="background:#7A1F3D"></i><i style="background:#141414"></i></span></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="przeliczniki.html#plotno" data-id="kalkulator-plotna" data-szukaj="dpi piksele płótno procreate rozdzielczość" hidden data-tylko-szukanie data-dluga><span><b>Kalkulator płótna</b><small>Centymetry i dpi na piksele, w Przelicznikach.</small></span><span class="pliki"></span><span class="probka" data-probka="kalkulator-plotna"><svg width="44" height="40" viewBox="0 0 44 40" aria-hidden="true" focusable="false"><rect class="k" x="8.5" y=".5" width="31" height="39"/><path class="m" d="M3 2v36M1 5l2-3 2 3M1 35l2 3 2-3"/><path class="k" d="M14 8h20M14 13h14"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="pomiary.html#tabela" data-id="tabela-rozmiarow" data-szukaj="rozmiary skoki stopniowanie" hidden data-tylko-szukanie data-dluga><span><b>Tabela rozmiarów</b><small>Rozmiar bazowy i własne skoki, w Wymiarach.</small></span><span class="pliki"></span><span class="probka" data-probka="tabela-rozmiarow"><svg width="60" height="34" viewBox="0 0 60 34" aria-hidden="true" focusable="false"><path class="k" d="M.5 .5h59v33H.5zM.5 11.5h59M20.5 .5v33M40.5 .5v33"/><path class="m" d="M4 22h12M24 22h12M44 22h12M4 28h10M24 28h10M44 28h10"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="kolekcja.html#lineup-rysunki" data-id="zestawienie-kolekcji" data-szukaj="lineup rysunki plansza" hidden data-tylko-szukanie data-dluga><span><b>Zestawienie kolekcji</b><small>Rysunki z podpisami na planszy, w Planie kolekcji.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="zestawienie-kolekcji"><svg width="56" height="36" viewBox="0 0 56 36" aria-hidden="true" focusable="false"><rect class="k" x=".5" y=".5" width="55" height="35"/><path class="m" d="M9 6h4l3 22H6zM22 6h4l2 9-1 13h-6l-1-13zM35 6h4l4 22H31zM48 6h-2l-1 22h6z"/><path class="k" d="M5 31h7M18 31h7M31 31h7M43 31h7"/></svg></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="wyzwanie.html" data-id="wyzwanie" data-szukaj="zadanie codzienne szkicownik" hidden data-tylko-szukanie><span><b>Wyzwanie dnia</b><small>Codziennie nowe zadanie do szkicownika.</small></span><span class="pliki"><i>PNG</i></span><span class="probka" data-probka="wyzwanie">nowe co dzień</span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="nowosci.html" data-id="nowosci" data-szukaj="zmiany co nowego aktualizacja wersja" hidden data-tylko-szukanie><span><b>Nowości</b><small>Co doszło w Pracowni, od najnowszego.</small></span><span class="pliki"></span><span class="probka" data-probka="nowosci"></span><span class="przypnij" aria-hidden="true"></span></a>
-        <a class="kafel" href="diagnostyka.html" data-id="diagnostyka" data-szukaj="błąd nie działa raport problem pomoc" hidden data-tylko-szukanie><span><b>Diagnostyka</b><small>Co działa na tym iPadzie. Raport do wysłania.</small></span><span class="pliki"></span><span class="probka" data-probka="diagnostyka"></span><span class="przypnij" aria-hidden="true"></span></a>
-      </div>
-    </section>
-    <div class="zasoby" id="zasoby"></div>
-    <div class="pusto" id="nic" hidden><strong>Nic nie pasuje</strong>Szukanie obejmuje narzędzia, pliki Pakietu, tkaniny, szwy, Słownik mody, Inspiracje i lekcje ilustracji. Spróbuj innego słowa albo wróć do całego spisu.<button class="btn alt" type="button" id="wszystko">Pokaż wszystko</button></div>
-    <div class="stopka-spisu"><a href="nowosci.html">Nowości</a><a href="diagnostyka.html">Coś nie działa</a>
-      <span class="kolor-pracowni"><span id="reka-etykieta">Ręka z rysikiem</span><span class="seg" role="group" aria-labelledby="reka-etykieta"><button type="button" data-reka-wybor="prawa" aria-pressed="true">Prawa</button><button type="button" data-reka-wybor="lewa" aria-pressed="false">Lewa</button></span></span>
-      <span class="kolor-pracowni"><span id="kolor-etykieta">Kolor Pracowni</span><span class="seg" role="group" aria-labelledby="kolor-etykieta"><button type="button" data-kolor-wybor="roz" aria-pressed="true"><i class="kolor-probka roz" aria-hidden="true"></i>Róż</button><button type="button" data-kolor-wybor="tiffany" aria-pressed="false"><i class="kolor-probka tiffany" aria-hidden="true"></i>Tiffany</button></span></span></div>
+
+    <div class="wyniki" id="wyniki">
+      <section class="lista-grupowana wyniki-lista" aria-label="Narzędzia">
+        <a class="lg-wiersz kafel" href="generator-sylwetki.html" data-id="generator-sylwetki" data-szukaj="croquis figura manekin postać ciało proporcje szablon" hidden><span><b>Sylwetka</b><small>Croquis 8–10 głów: przód, tył i bok, suwaki proporcji.</small></span><span class="pliki"><i class="zeton">PNG</i><i class="zeton">SVG</i><i class="zeton">PSD</i></span></a>
+        <a class="lg-wiersz kafel" href="rysunek-techniczny.html" data-id="rysunek-techniczny" data-szukaj="flat płaski karta techniczna specyfikacja wzór tkaniny wypełnienie print" hidden><span><b>Rysunek techniczny</b><small>Rysunek płaski ubrania, przód i tył, do karty technicznej.</small></span><span class="pliki"><i class="zeton">PNG</i><i class="zeton">SVG</i><i class="zeton">PDF</i></span></a>
+        <a class="lg-wiersz kafel" href="skan.html" data-id="skan" data-szukaj="zdjęcie kartki linia szkic aparat ołówek" hidden><span><b>Skan szkicu</b><small>Zdjęcie kartki na czystą linię: PNG 300 dpi i PSD.</small></span><span class="pliki"><i class="zeton">PNG</i><i class="zeton">PSD</i></span></a>
+        <a class="lg-wiersz kafel" href="generator-wzorow.html" data-id="generator-wzorow" data-szukaj="pepitka kratka paski jodełka grochy print deseń raport kafelek" hidden><span><b>Wzory</b><small>Pepitka, kratki, paski, jodełka albo własny kafelek.</small></span><span class="pliki"><i class="zeton">PNG</i><i class="zeton">SVG</i></span></a>
+        <a class="lg-wiersz kafel" href="kolory.html" data-id="kolory" data-szukaj="paleta harmonie zdjęcie kolor procreate affinity ase próbki" hidden><span><b>Kolory</b><small>Harmonie, paleta ze zdjęcia i zapisane palety.</small></span><span class="pliki"><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="formy.html" data-id="formy" data-szukaj="wykrój spódnica spodnie stanik konstrukcja t-shirt bluzka koszula sukienka" hidden><span><b>Formy</b><small>Spódnice, spodnie, koszula i sukienka na miarę, 1:1 na A4.</small></span><span class="pliki"><i class="zeton">PDF</i><i class="zeton">SVG</i></span></a>
+        <a class="lg-wiersz kafel" href="uklad.html" data-id="uklad" data-szukaj="zużycie metry belka ile kupić materiał" hidden><span><b>Układ na tkaninie</b><small>Elementy formy na belce: ile tkaniny kupić.</small></span><span class="pliki"><i class="zeton">PDF</i><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="przymierzalnia.html" data-id="przymierzalnia" data-szukaj="przymierzalnia 3d clo symulacja tkanina manekin awatar figura dopasowanie mapa nacisk rozciągnięcie przymierz spódnica sandy penelope" hidden><span><b>Przymierzalnia 3D</b><small>Spódnica z Form uszyta na manekinie z twoich wymiarów.</small></span><span class="pliki"><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="wykroje-a4.html" data-id="wykroje-a4" data-szukaj="drukowanie kartki pdf a0 sklejanie drukarka" hidden><span><b>Druk wykroju na A4</b><small>PDF w formacie A0 na kartki A4, w skali 1:1.</small></span><span class="pliki"><i class="zeton">PDF</i></span></a>
+        <a class="lg-wiersz kafel" href="projektor.html" data-id="projektor" data-szukaj="projektor rzutnik mata krojenie wykrój pdf skala kalibracja notch bez drukowania" hidden><span><b>Projektor</b><small>Wykrój z PDF albo z Form na macie, w skali 1:1.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="pomiary.html" data-id="pomiary" data-szukaj="pomiary tabela rozmiarów stopniowanie miara obwód" hidden><span><b>Wymiary</b><small>Profile wymiarów, rysunek, gdzie mierzyć, tabela rozmiarów.</small></span><span class="pliki"><i class="zeton">PDF</i></span></a>
+        <a class="lg-wiersz kafel" href="tkaniny.html" data-id="tkaniny" data-szukaj="materiał splot gramatura dzianina bawełna jedwab wełna" hidden><span><b>Tkaniny</b><small>65 tkanin i dzianin: splot, gramatura, igła, pranie.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="szwy.html" data-id="szwy" data-szukaj="szew wykończenie lamówka overlock obrębianie" hidden><span><b>Szwy i wykończenia</b><small>31 technik z przekrojem warstw i kolejnością szycia.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="przeliczniki.html" data-id="przeliczniki" data-szukaj="cale piksele dpi guziki płótno rozmiary buty igły zamki gramatura" hidden><span><b>Przeliczniki</b><small>Cale, rozmiary, buty, igły, guziki, płótno i dpi.</small></span><span class="pliki"><i class="zeton">PDF</i></span></a>
+        <a class="lg-wiersz kafel" href="inspiracje.html" data-id="inspiracje" data-szukaj="muzeum historia epoka suknia rycina moda dawna moodboard tablica" hidden><span><b>Inspiracje</b><small>Suknie, detale i ryciny z otwartych zbiorów muzeów.</small></span><span class="pliki"><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="moodboard.html" data-id="moodboard" data-szukaj="tablica inspiracji kolaż nastrój trendy sezonu wgsn tagwalk tag-walk t-fashion fashion field notes fashion week tydzień mody wybiegi pokazy runway prognozy wzór deseń" hidden><span><b>Moodboard</b><small>Zdjęcia, kolory i tkaniny na jednej tablicy A3.</small></span><span class="pliki"><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="kolekcja.html" data-id="kolekcja" data-szukaj="lineup zestawienie plansza look kolekcja etapy" hidden><span><b>Plan kolekcji</b><small>Looki, tkaniny, etapy i terminy. Lineup na A3.</small></span><span class="pliki"><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="portfolio.html" data-id="portfolio" data-szukaj="prezentacja album strony" hidden><span><b>Portfolio</b><small>Kolekcje, moodboardy i rysunki w jednym PDF.</small></span><span class="pliki"><i class="zeton">PDF</i><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="wycena.html" data-id="wycena" data-szukaj="koszt cena marża vat hurt" hidden><span><b>Wycena modelu</b><small>Koszt uszycia, marża i VAT. Cena na metce.</small></span><span class="pliki"><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="marka.html" data-id="marka" data-szukaj="hangtag marka logo etykieta metka metki skład pranie symbole konserwacji rozmiar rozmiarówka naszywka skóra handmade naklejka flaga ean kod kreskowy drukarnia" hidden><span><b>Metki</b><small>Metka, skład z praniem, rozmiary i hangtag do druku.</small></span><span class="pliki"><i class="zeton">PDF</i><i class="zeton">PNG</i><i class="zeton">SVG</i></span></a>
+        <a class="lg-wiersz kafel" href="kalendarz.html" data-id="kalendarz" data-szukaj="terminy zajęcia oddanie ics przypomnienie" hidden><span><b>Kalendarz</b><small>Terminy zajęć, oddań i kolekcji. Wyślesz je do Kalendarza.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="ilustracja.html" data-id="ilustracja" data-szukaj="lekcje rysowanie kurs procreate" hidden><span><b>Ilustracja modowa</b><small>10 lekcji krok po kroku, od proporcji do warstw.</small></span><span class="pliki"><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="plan-30-dni.html" data-id="plan-30-dni" data-szukaj="ćwiczenia codziennie nauka" hidden><span><b>Plan na 30 dni</b><small>Codziennie 20–30 minut: od sylwetki do kolekcji.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="slownik.html" data-id="slownik" data-szukaj="angielski francuski fiszki hasła tłumaczenie" hidden><span><b>Słownik mody</b><small>Polski, angielski, francuski. Hasła i fiszki.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="gry.html" data-id="gry" data-szukaj="quiz zabawa nauka" hidden><span><b>Gry</b><small>Materiały, epoki, słówka, kolory i szwy w 1–3 minuty.</small></span><span class="pliki"><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="teczka.html" data-id="teczka" data-szukaj="historia pliki zapisane wysłane" hidden><span><b>Teczka</b><small>Wszystko, co wysłano z Pracowni, od najnowszego.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="pakiet.html" data-id="pakiet" data-szukaj="pędzle palety szablony psd procreate goodnotes ściągi" hidden><span><b>Pakiet na iPada</b><small>Pędzle, palety, szablony i ściągi bez kabla.</small></span><span class="pliki"><i class="zeton">PSD</i><i class="zeton">PDF</i></span></a>
+        <a class="lg-wiersz kafel" href="kopia.html" data-id="kopia" data-szukaj="backup zapas przywróć bezpieczeństwo" hidden><span><b>Kopia zapasowa</b><small>Cała praca w jednym pliku. Przywrócisz ją w razie czego.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="instalacja.html" data-id="instalacja" data-szukaj="instalacja ekran główny pędzle aplikacja dodaj" hidden><span><b>Jak zainstalować</b><small>Pracownia na ekranie głównym, pędzle i palety w aplikacjach.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="generator-wzorow.html#wlasny" data-id="podglad-wzoru" data-szukaj="własny kafelek raport ubranie" data-tylko-szukanie hidden><span><b>Podgląd wzoru</b><small>Własny kafelek na ubraniu, we Wzorach.</small></span><span class="pliki"><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="kolory.html#ze-zdjecia" data-id="paleta-ze-zdjecia" data-szukaj="kolory zdjęcie hex" data-tylko-szukanie hidden><span><b>Paleta ze zdjęcia</b><small>Kolory wyciągnięte ze zdjęcia, w Kolorach.</small></span><span class="pliki"><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="przeliczniki.html#plotno" data-id="kalkulator-plotna" data-szukaj="dpi piksele płótno procreate rozdzielczość" data-tylko-szukanie hidden><span><b>Kalkulator płótna</b><small>Centymetry i dpi na piksele, w Przelicznikach.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="pomiary.html#tabela" data-id="tabela-rozmiarow" data-szukaj="rozmiary skoki stopniowanie" data-tylko-szukanie hidden><span><b>Tabela rozmiarów</b><small>Rozmiar bazowy i własne skoki, w Wymiarach.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="kolekcja.html#lineup-rysunki" data-id="zestawienie-kolekcji" data-szukaj="lineup rysunki plansza" data-tylko-szukanie hidden><span><b>Zestawienie kolekcji</b><small>Rysunki z podpisami na planszy, w Planie kolekcji.</small></span><span class="pliki"><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="wyzwanie.html" data-id="wyzwanie" data-szukaj="zadanie codzienne szkicownik" data-tylko-szukanie hidden><span><b>Wyzwanie dnia</b><small>Codziennie nowe zadanie do szkicownika.</small></span><span class="pliki"><i class="zeton">PNG</i></span></a>
+        <a class="lg-wiersz kafel" href="nauka.html" data-id="nauka" data-szukaj="nauka lekcje ranga punkty odznaki" data-tylko-szukanie hidden><span><b>Nauka</b><small>Plan na 30 dni, lekcje, Słownik mody, gry i ranga.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="szuflada.html" data-id="szuflada" data-szukaj="ustawienia ręka lewa prawa kolor róż tiffany pliki" data-tylko-szukanie hidden><span><b>Szuflada</b><small>Teczka, Pakiet, kopia, kalendarz i ustawienia.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="nowosci.html" data-id="nowosci" data-szukaj="zmiany co nowego aktualizacja wersja" data-tylko-szukanie hidden><span><b>Nowości</b><small>Co doszło w Pracowni, od najnowszego.</small></span><span class="pliki"></span></a>
+        <a class="lg-wiersz kafel" href="diagnostyka.html" data-id="diagnostyka" data-szukaj="błąd nie działa raport problem pomoc" data-tylko-szukanie hidden><span><b>Diagnostyka</b><small>Co działa na tym iPadzie. Raport do wysłania.</small></span><span class="pliki"></span></a>
+      </section>
+      <div class="zasoby" id="zasoby"></div>
+      <div class="pusto" id="nic" hidden><strong>Nic nie pasuje</strong>Szukanie obejmuje narzędzia, pliki Pakietu, tkaniny, szwy, Słownik mody, Inspiracje i lekcje ilustracji. Spróbuj innego słowa albo wróć do całego spisu.<button class="kapsula mala druga" type="button" id="wszystko">Pokaż wszystko</button></div>
+    </div>
   </main>
-  <div id="pod-spisem"></div>
 </div>
+
+<dialog class="arkusz-modal" id="nowy-look" aria-labelledby="nl-t">
+  <div class="am-pasek">
+    <button type="button" class="am-anuluj" data-wynik="anuluj">Anuluj</button>
+    <h2 id="nl-t">Nowy look</h2>
+    <button type="button" class="am-utworz" data-wynik="utworz">Utwórz</button>
+  </div>
+  <div class="am-tresc">
+    <label class="nl-pole"><span>Nazwa</span><input type="text" id="nlNazwa" maxlength="60" placeholder="np. Płaszcz na zimę" autocomplete="off" enterkeyhint="done"></label>
+    <fieldset class="nl-start"><legend>Zacznij od</legend>
+      <div class="nl-opcje" role="radiogroup" aria-label="Zacznij od" id="nlOpcje">
+        <button type="button" class="nl-opcja" role="radio" aria-checked="true" data-start="sylwetka"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 4a4 4 0 1 1 0 8 4 4 0 1 1 0-8zM24 12v14M18 16l-4 10M30 16l4 10M20 26l-2 18M28 26l2 18"/></svg><b>Sylwetka</b><small data-opis="sylwetka">szkic na croquis 8–10 głów</small></button>
+        <button type="button" class="nl-opcja" role="radio" aria-checked="false" data-start="szkic"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M8 6h22l8 8v28H8z"/><path d="M30 6v8h8M14 22c4-4 8 4 12 0s6 2 8 0M14 30c4-3 8 3 12 0" stroke-dasharray="2 2"/></svg><b>Zdjęcie szkicu</b><small data-opis="szkic">kartka na czystą linię</small></button>
+        <button type="button" class="nl-opcja" role="radio" aria-checked="false" data-start="moodboard"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M6 8h16v14H6zM26 8h16v8H26zM26 20h16v20H26zM6 26h16v14H6z"/></svg><b>Moodboard</b><small data-opis="moodboard">zdjęcia, kolory, tkaniny</small></button>
+        <button type="button" class="nl-opcja" role="radio" aria-checked="false" data-start="forma"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M12 6h24l4 36H8z"/><path d="M24 30v12M18 6l1 10M30 6l-1 10" stroke-dasharray="3 2"/></svg><b>Gotowa forma</b><small data-opis="forma">spódnica, spodnie, koszula</small></button>
+        <button type="button" class="nl-opcja" role="radio" aria-checked="false" data-start="wyzwanie"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 4l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/></svg><b>Wyzwanie dnia</b><small data-opis="wyzwanie">zadanie na dziś</small></button>
+        <button type="button" class="nl-opcja" role="radio" aria-checked="false" data-start="pusty"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M8 8h32v32H8z" stroke-dasharray="4 3"/><path d="M24 17v14M17 24h14"/></svg><b>Pusty look</b><small data-opis="pusty">uzupełnisz potem</small></button>
+      </div>
+    </fieldset>
+    <p class="nl-blad" id="nlBlad" role="alert" hidden></p>
+    <p class="nl-uwaga">Każdy etap uzupełnisz potem w dowolnej kolejności. Linia na liście pokaże, co już jest.</p>
+  </div>
+</dialog>
 <script src="aplikacje.js"></script>
 <script src="postepy.js"></script>
-<script src="pakiet.js"></script>
 <script src="kopia.js"></script>
 <script src="kolory-nazwy.js"></script>
 <script src="wyzwanie-dnia.js"></script>
-<script src="kalendarz.js"></script>
 <script src="nowosci.js"></script>
+
+<script src="looki-most.js"></script>
 <script src="ostatnie.js"></script>
 <script src="arkusz.js"></script>
-<script type="module">
-import { pokazInspiracjeDnia } from './inspiracje-dnia.js';
-pokazInspiracjeDnia(document.getElementById('inspiracja-dnia'));
-</script>
+
 <script>
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   function czytaj(k, dom) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? dom : v; } catch (e) { return dom; } }
-  function pisz(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function odm(n, a, b, c) { n = Math.abs(n); if (n === 1) return a; var d = n % 10, s = n % 100; return (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? b : c; }
   function el(tag, klasa, tekst) { var e = document.createElement(tag); if (klasa) e.className = klasa; if (tekst != null) e.textContent = String(tekst); return e; }
-  var probka = function (id) { return document.querySelector('[data-probka="' + id + '"]'); };
+  var NS = 'http://www.w3.org/2000/svg';
+  function svg(viewBox, wnetrze) { var s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', viewBox); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false'); s.innerHTML = wnetrze; return s; }
   var spis = $('spis');
-  // rysunki z wierszy, zapamiętane, zanim żywe wartości je zastąpią (dla „Wróć do pracy” bez miniatury)
-  var RYSUNKI = {};
-  document.querySelectorAll('[data-probka]').forEach(function (p) { if (p.querySelector('svg')) RYSUNKI[p.dataset.probka] = p.innerHTML; });
+  var LM = window.LookiMost, ETAPY = LM ? LM.ETAPY : [];
 
   /* ---------------- instalacja: zdanie tylko w Safari na iPadzie poza ekranem głównym ---------------- */
   var standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (ios && !standalone) $('install').classList.add('widac');
 
-  /* ---------------- przypięte (pracownia-start: {v:1, przypiete:[id strony]}) ---------------- */
-  var KLUCZ = 'pracownia-start', MAKS = 4, DOMYSLNE = ['generator-sylwetki', 'generator-wzorow', 'rysunek-techniczny', 'formy'];
-  var wiersze = Array.prototype.slice.call(document.querySelectorAll('.grupa-spisu .kafel[data-id]'));
-  var grupa = new Map(wiersze.map(function (w) { return [w, w.parentElement]; }));
-  var poId = new Map(wiersze.map(function (w) { return [w.dataset.id, w]; }));
-  var st = czytaj(KLUCZ, null);
-  var przypiete = st && Array.isArray(st.przypiete) ? st.przypiete.filter(function (id, i, a) { return poId.has(id) && a.indexOf(id) === i; }).slice(0, MAKS) : DOMYSLNE.slice();
-  function rozloz() {
-    wiersze.forEach(function (w) { if (przypiete.indexOf(w.dataset.id) < 0) grupa.get(w).appendChild(w); });
-    przypiete.forEach(function (id) { $('przypieteLista').appendChild(poId.get(id)); });
-    document.querySelectorAll('.grupa-spisu').forEach(function (s) { s.hidden = !s.querySelector('.kafel'); });
-    $('przypiete').hidden = !przypiete.length && !uklada;
-    if (uklada) oznaczUklad();
+  /* ---------------- rysunki looków: kształt z nazwy, gdy nie ma szkicu (makieta Main) ---------------- */
+  var KSZTALTY = {
+    kurtka: ['0 0 60 54', '<path d="M22 4h16l4 4 10 4 6 30h-8l-3-20v28H13V22l-3 20H2L8 12l10-4z"/><path class="sz" d="M30 8v42M13 46h34"/>'],
+    spodnica: ['0 0 44 58', '<path d="M8 3h28v6H8zM8 9l-3 46h34L36 9"/><path class="sz" d="M22 41v14"/>'],
+    sukienka: ['0 0 52 62', '<path d="M18 2l8 5 8-5 10 5 6 14-7 3-4-8v12l4 32H9l4-32V16l-4 8-7-3 6-14z"/><path class="sz" d="M26 7v21M13 28h26"/>'],
+    spodnie: ['0 0 44 60', '<path d="M7 3h30l3 54H27l-5-36-5 36H4z"/><path class="sz" d="M7 9h30M22 9v12"/>'],
+    gora: ['0 0 60 50', '<path d="M22 3c2 4 14 4 16 0l12 5 8 16-8 4-4-8v27H14V20l-4 8-8-4 8-16z"/><path class="sz" d="M30 7v40"/>'],
+    '': ['0 0 48 58', '<path d="M24 3a4 4 0 1 1 0 8 4 4 0 1 1 0-8z"/><path d="M18 14h12l3 14-3 4H18l-3-4z"/><path d="M18 32l-5 22h22l-5-22"/><path class="sz" d="M24 32v22"/>'],
+  };
+  function miniaturaLooku(l, box) {
+    box.textContent = ''; box.classList.remove('obraz');
+    if (l.miniatura) {
+      var im = el('img'); im.alt = ''; im.decoding = 'async';
+      im.src = typeof l.miniatura === 'string' ? l.miniatura : URL.createObjectURL(l.miniatura);
+      box.classList.add('obraz'); box.appendChild(im);
+    } else { var k = KSZTALTY[l.ksztalt] || KSZTALTY['']; box.appendChild(svg(k[0], k[1])); }
   }
-  var uklada = false;
-  function oznaczUklad() {
-    var pelne = przypiete.length >= MAKS;
-    wiersze.forEach(function (w) {
-      var jest = przypiete.indexOf(w.dataset.id) >= 0, nazwa = w.querySelector('b').textContent;
-      w.querySelector('.przypnij').textContent = jest ? 'Odepnij' : 'Przypnij';
-      w.setAttribute('aria-label', (jest ? 'Odepnij ' : 'Przypnij ') + nazwa);
-      if (!jest && pelne) w.setAttribute('aria-disabled', 'true'); else w.removeAttribute('aria-disabled');
+
+  /* ---------------- looki w toku ---------------- */
+  var LIMIT = 3, wszystkieWidac = false, looki = [];
+  function pasek(l) {
+    var p = el('div', 'pasek-looku'); p.setAttribute('role', 'img');
+    p.setAttribute('aria-label', 'Gotowe etapy: ' + l.gotowe.filter(Boolean).length + ' z 6');
+    ETAPY.forEach(function (e, i) {
+      if (l.gotowe[i]) {
+        var s = el('div', 'scieg etap-' + e.n); s.dataset.etap = e.n;
+        var o = el('div', 'scieg-okno'); o.appendChild(el('div', 'scieg-nitka')); s.append(o, el('i', 'scieg-igla'));
+        p.appendChild(s);
+      } else { var li = el('i', 'linia-etapu przyszly etap-' + e.n); p.appendChild(li); }
     });
-    $('limit').hidden = !pelne;
+    return p;
   }
-  function trybUkladania(tak) {
-    uklada = tak;
-    if (tak && $('szukaj').value) wyczyscSzukanie();
-    spis.classList.toggle('uklada', tak);
-    $('uloz').textContent = tak ? 'Gotowe' : 'Ułóż spis';
-    $('uloz').setAttribute('aria-pressed', String(tak));
-    wiersze.forEach(function (w) {
-      if (tak) { w.dataset.href = w.getAttribute('href'); w.removeAttribute('href'); w.setAttribute('role', 'button'); w.tabIndex = 0; }
-      else { if (w.dataset.href) w.setAttribute('href', w.dataset.href); w.removeAttribute('role'); w.removeAttribute('tabindex'); w.removeAttribute('aria-label'); w.removeAttribute('aria-disabled'); }
+  function etapTekst(l) {
+    if (l.gotowe.every(Boolean)) return [ETAPY[5].nazwa, 'wszystkie etapy gotowe'];
+    var e = ETAPY[l.biezacy];
+    return [e.nazwa, 'dalej ' + e.narzedzia[0].nazwa.toLowerCase()];
+  }
+  function wierszLooku(l) {
+    var a = el('a', 'look-wiersz'); a.href = LM.adres(l); a.dataset.look = l.id;
+    var m = el('span', 'look-min'); miniaturaLooku(l, m);
+    var s = el('span', 'look-srodek');
+    var n = el('span', 'look-nazwa'); n.append(el('b', '', l.nazwa)); if (l.opis) n.append(el('small', '', l.opis));
+    var t = etapTekst(l), et = el('span', 'look-etap', t[0] + ': '); et.appendChild(el('em', '', t[1]));
+    s.append(n, pasek(l), et);
+    a.append(m, s);
+    a.addEventListener('click', function () {
+      // M3: miniatura i nazwa przelatują do widoku looku (View Transitions między dokumentami; nazwy tylko na tym wierszu)
+      m.style.viewTransitionName = 'look-miniatura'; n.querySelector('b').style.viewTransitionName = 'look-nazwa';
     });
-    if (!tak) $('limit').hidden = true;
-    rozloz();
+    return a;
   }
-  $('uloz').addEventListener('click', function () { trybUkladania(!uklada); });
-  $('gotowe').addEventListener('click', function () { trybUkladania(false); $('uloz').focus({ preventScroll: true }); });
-  function przelacz(w) {
-    var id = w.dataset.id, i = przypiete.indexOf(id);
-    if (i >= 0) przypiete.splice(i, 1);
-    else if (przypiete.length < MAKS) przypiete.push(id);
-    else return;
-    pisz(KLUCZ, { v: 1, przypiete: przypiete });
-    rozloz();
+  var ZAPROSZENIE = '<path class="k" d="M75 10a8 8 0 1 1 0 16 8 8 0 1 1 0-16zM75 26v10"/><path class="k" d="M63 38c4-2 20-2 24 0l4 30-6 4H65l-6-4z"/>' +
+    '<path d="M64 72l-16 84h54l-16-84z"/><path class="sz" d="M75 72v84M56 118h38"/><path class="k sz" d="M38 46l-14 30M112 46l14 30"/>';
+  function rysujLooki() {
+    var box = $('looki'); box.textContent = '';
+    var wToku = looki.filter(function (l) { return !l.uszyty; }).length;
+    $('ileLookow').textContent = looki.length ? wToku + ' ' + odm(wToku, 'look', 'looki', 'looków') + ' w toku' : '';
+    if (!looki.length) {
+      var z = el('div', 'zaproszenie');
+      z.appendChild(svg('0 0 150 170', ZAPROSZENIE));
+      var t = el('div'); t.append(el('h2', '', 'Zacznij pierwszy look'),
+        el('p', '', 'Look łączy szkic, tkaninę, formę i przymiarkę jednego ubrania. Linia pokaże, które etapy już są.'));
+      var b = el('button', 'kapsula druga', 'Utwórz pierwszy look'); b.type = 'button'; b.addEventListener('click', function () { otworzArkusz(); });
+      t.appendChild(b); z.appendChild(t); box.appendChild(z);
+      return;
+    }
+    var pokaz = wszystkieWidac ? looki : looki.slice(0, LIMIT);
+    pokaz.forEach(function (l) { box.appendChild(wierszLooku(l)); });
+    if (looki.length > LIMIT) {
+      var w = el('button', 'kapsula cicha mala wiecej-lookow', wszystkieWidac ? 'Pokaż mniej' : 'Wszystkie looki: ' + looki.length);
+      w.type = 'button'; w.setAttribute('aria-expanded', String(wszystkieWidac));
+      w.addEventListener('click', function () { wszystkieWidac = !wszystkieWidac; rysujLooki(); });
+      box.appendChild(w);
+    }
+    szyjPaski();
   }
-  spis.addEventListener('click', function (ev) {
-    if (!uklada) return;
-    var w = ev.target.closest('.kafel[data-id]');
-    if (!w || !poId.has(w.dataset.id)) return;
-    ev.preventDefault();
-    przelacz(w);
+  // ścieg pasków (M1): raz dziennie, looki co 60 ms, gotowe odcinki od lewej. Bez ruch.js linie stoją od razu.
+  var szyte = false;
+  function szyjPaski() {
+    var R = window.Ruch;
+    if (szyte || !R || !R.szyj || !R.razDziennie) return;
+    szyte = true;
+    if (!R.razDziennie('start-looki')) return;
+    document.querySelectorAll('#looki .pasek-looku').forEach(function (p, k) {
+      var s = p.querySelectorAll('.scieg'), ms = s.length ? Math.max(90, Math.round(320 / s.length)) : 0;
+      s.forEach(function (o, j) { R.ustaw(o, 0); R.szyj(o, { od: 0, do: 1, ms: ms, opoznienie: k * 60 + j * ms }); });
+    });
+  }
+  function wczytajLooki() {
+    if (!LM) return Promise.resolve();
+    return LM.lista().then(function (l) { looki = l; rysujLooki(); }).catch(function (e) { looki = []; rysujLooki(); try { console.warn('Looki', e); } catch (_) {} });
+  }
+
+  /* ---------------- wyzwanie dnia ---------------- */
+  var wyzwanie = null;
+  function rysujWyzwanie() {
+    if (!window.WyzwanieDnia) { $('wyzwanie').hidden = true; return; }
+    wyzwanie = WyzwanieDnia.dzis();
+    var z = WyzwanieDnia.czyZrobione(wyzwanie), s = WyzwanieDnia.seria();
+    $('wyzwanieEtykieta').textContent = 'Wyzwanie dnia' + (z ? ', zrobione' : '') + (s ? ', seria: ' + s + ' ' + (s === 1 ? 'dzień' : 'dni') : '');
+    $('wyzwanieTekst').textContent = wyzwanie.zdania[0];
+    $('wyzwanie').style.setProperty('--kolor-dnia', wyzwanie.czesci.kolor.hex);
+    var op = document.querySelector('[data-opis="wyzwanie"]');
+    if (op) op.textContent = wyzwanie.czesci.ubranie + ', ' + wyzwanie.czesci.kolor.nazwa;
+  }
+  $('wyzwanieLook').addEventListener('click', function () { otworzArkusz('wyzwanie'); });
+
+  /* ---------------- Plan na 30 dni: linijka z odhaczonych dni, tytuł następnego dnia z plan30.json ---------------- */
+  // linijka 0–30 na całą szerokość tafli (co 5 dni dłuższa kreska, podpisy 0, 10, 20, 30), zrobione dni w akcencie
+  function linijka(s, ile) {
+    var w = Math.max(120, Math.round(s.getBoundingClientRect().width) || 268), x = function (d) { return (1 + d * (w - 2) / 30).toFixed(1); }, dl = '', kr = '', t = '';
+    for (var d = 0; d <= 30; d++) { if (d % 5) kr += 'M' + x(d) + ' 2v6'; else dl += 'M' + x(d) + ' 2v12'; }
+    [0, 10, 20, 30].forEach(function (d) { t += '<text x="' + x(d) + '" y="28" text-anchor="' + (d === 0 ? 'start' : d === 30 ? 'end' : 'middle') + '">' + d + '</text>'; });
+    s.setAttribute('viewBox', '0 0 ' + w + ' 30'); s.dataset.ile = ile;
+    s.innerHTML = '<path class="os" d="M1 2H' + (w - 1) + '"/><path class="dl" d="' + dl + '"/><path class="kr" d="' + kr + '"/>' +
+      (ile ? '<path class="zr" d="M1 2H' + x(ile) + '"/>' : '') + t;
+  }
+  addEventListener('resize', function () { var s = $('planLinijka'); if (s.dataset.ile != null) linijka(s, +s.dataset.ile); });
+  function rysujPlan() {
+    var zrob = czytaj('pracownia-plan30', {}) || {}, ile = 0, nast = 0;
+    for (var n = 1; n <= 30; n++) { if (zrob[n]) ile++; else if (!nast) nast = n; }
+    linijka($('planLinijka'), ile);
+    $('planLinijka').setAttribute('aria-label', 'Plan na 30 dni: ' + ile + ' z 30 dni');
+    $('planDzien').textContent = ile === 30 ? '30 z 30' : 'dzień ' + nast;
+    $('plan').href = 'plan-30-dni.html' + (nast ? '#d' + nast : '');
+    if (ile === 30) { $('planDzis').textContent = 'Wszystkie dni zrobione.'; return; }
+    fetch('plan30.json').then(function (r) { return r.json(); }).then(function (p) {
+      var d = null; (p.tygodnie || []).forEach(function (t) { (t.dni || []).forEach(function (x) { if (x.dzien === nast) d = x; }); });
+      if (d) $('planDzis').textContent = 'Dziś: ' + d.tytul.charAt(0).toLowerCase() + d.tytul.slice(1);
+    }).catch(function () {});
+  }
+
+  /* ---------------- wróć do pracy: ostatni look albo zapis narzędzia (ostatnie.js) ---------------- */
+  var MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
+  function kiedy(t) {
+    var d = new Date(t), dzis = new Date(); dzis.setHours(0, 0, 0, 0);
+    var dni = Math.round((dzis - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    if (dni <= 0) return 'dziś'; if (dni === 1) return 'wczoraj'; if (dni < 7) return dni + ' dni temu';
+    return d.getDate() + ' ' + MIES[d.getMonth()];
+  }
+  var PLIK = '<path d="M7 4h11l5 5v15H7z"/><path d="M18 4v5h5M10 14h10M10 18h7"/>';
+  function praca() {
+    if (!window.Ostatnie) return;
+    Ostatnie.lista(1).then(function (l) {
+      var w = l[0], a = $('praca');
+      if (!w) { a.hidden = true; return; }
+      a.href = w.href;
+      $('pracaNazwa').textContent = 'Wróć do pracy: ' + w.nazwa;
+      $('pracaOpis').textContent = w.narzedzie + (w.stan ? ', ' + w.stan : '') + ', ' + kiedy(w.kiedy);
+      var m = $('pracaMin'); m.textContent = '';
+      if (w.miniatura) { var im = el('img'); im.alt = ''; im.src = typeof w.miniatura === 'string' ? w.miniatura : URL.createObjectURL(w.miniatura); m.appendChild(im); }
+      else { var k = w.ksztalt != null ? KSZTALTY[w.ksztalt] || KSZTALTY[''] : ['0 0 30 28', PLIK]; var s = svg(k[0], k[1]); s.style.cssText = 'fill:none;stroke:var(--plotno-linia);stroke-width:1.6'; m.appendChild(s); }
+      a.hidden = false;
+    }).catch(function () {});
+  }
+
+  /* ---------------- arkusz „Nowy look” ---------------- */
+  var dlg = $('nowy-look'), opcje = Array.prototype.slice.call(document.querySelectorAll('.nl-opcja'));
+  function wybierz(b) { opcje.forEach(function (o) { var t = o === b; o.setAttribute('aria-checked', String(t)); o.tabIndex = t ? 0 : -1; }); }
+  opcje.forEach(function (b, i) {
+    b.addEventListener('click', function () { wybierz(b); });
+    b.addEventListener('keydown', function (ev) {
+      var d = { ArrowRight: 1, ArrowDown: 3, ArrowLeft: -1, ArrowUp: -3 }[ev.key];
+      if (!d) return; ev.preventDefault();
+      var j = (i + d + opcje.length) % opcje.length; wybierz(opcje[j]); opcje[j].focus();
+    });
   });
-  spis.addEventListener('keydown', function (ev) {
-    if (!uklada || (ev.key !== 'Enter' && ev.key !== ' ')) return;
-    var w = ev.target.closest('.kafel[data-id]');
-    if (w && poId.has(w.dataset.id)) { ev.preventDefault(); przelacz(w); }
-  });
-  rozloz();
+  wybierz(opcje[0]);
+  // Arkusz.modal (arkusz.js), a do czasu jego dopięcia ten sam kontrakt na zwykłym <dialog>
+  function modal(d, o) {
+    if (window.Arkusz && Arkusz.modal) return Arkusz.modal(d, o);
+    return new Promise(function (res) {
+      var skad = document.activeElement;
+      function koniec(w) { d.removeEventListener('click', klik); d.removeEventListener('cancel', anuluj); d.close(); if (skad && skad.focus) skad.focus(); res(w); }
+      function klik(ev) {
+        if (ev.target === d) return koniec(null);
+        var b = ev.target.closest('[data-wynik]'); if (!b) return;
+        if (b.dataset.wynik === 'anuluj') return koniec(null);
+        if (!o || !o.sprawdz || o.sprawdz() !== false) koniec('utworz');
+      }
+      function anuluj(ev) { ev.preventDefault(); koniec(null); }
+      d.addEventListener('click', klik); d.addEventListener('cancel', anuluj);
+      d.showModal();
+    });
+  }
+  var tworzy = false;
+  function otworzArkusz(start) {
+    if (dlg.open) return;
+    $('nlBlad').hidden = true;
+    $('nlNazwa').value = '';
+    var b = opcje.find(function (o) { return o.dataset.start === (start || 'sylwetka'); }) || opcje[0];
+    wybierz(b);
+    if (start === 'wyzwanie' && wyzwanie) $('nlNazwa').value = (wyzwanie.czesci.ubranie.charAt(0).toUpperCase() + wyzwanie.czesci.ubranie.slice(1) + ' ' + wyzwanie.czesci.kolor.nazwa).slice(0, 60);
+    modal(dlg, { sprawdz: function () { utworz(); return false; } }).then(function () {});
+    setTimeout(function () { $('nlNazwa').focus(); }, 30);
+  }
+  function utworz() {
+    if (tworzy) return;
+    if (!LM || !LM.mozeZapisac()) { $('nlBlad').textContent = 'Looków nie da się teraz zapisać. Odśwież Pracownię i spróbuj jeszcze raz.'; $('nlBlad').hidden = false; return; }
+    var start = (opcje.find(function (o) { return o.getAttribute('aria-checked') === 'true'; }) || opcje[0]).dataset.start;
+    tworzy = true; dlg.querySelector('.am-utworz').disabled = true;
+    LM.utworz({ nazwa: $('nlNazwa').value.trim(), start: start, wyzwanie: start === 'wyzwanie' ? wyzwanie : undefined }).then(function (w) {
+      tworzy = false; dlg.querySelector('.am-utworz').disabled = false;
+      zamknij(dlg);
+      if (w.adres && start !== 'wyzwanie') { location.href = LM.zKontekstem(w.adres, w.look); return; }
+      wszystkieWidac = false;
+      wczytajLooki().then(function () {
+        var r = document.querySelector('#looki .look-wiersz');
+        if (r && window.Arkusz && Arkusz.animuj) Arkusz.animuj(r, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+        praca();
+      });
+    }).catch(function (e) {
+      tworzy = false; dlg.querySelector('.am-utworz').disabled = false;
+      $('nlBlad').textContent = LM.komunikat(e); $('nlBlad').hidden = false;
+    });
+  }
+  function zamknij(d) { var a = d.querySelector('[data-wynik="anuluj"]'); if (d.open) { tworzy = true; a.click(); tworzy = false; } }
+  $('nlNazwa').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); utworz(); } });
+  $('nowyLook').addEventListener('click', function () { otworzArkusz(); });
 
   /* ---------------- szukanie: nazwa, opis i synonimy, bez polskich znaków i wielkości liter ---------------- */
   function bezZnakow(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l'); }
-  var wszystkie = Array.prototype.slice.call(document.querySelectorAll('main .kafel[data-id]'));
+  var wszystkie = Array.prototype.slice.call(document.querySelectorAll('#wyniki .kafel[data-id]'));
   var tekstWiersza = new Map(wszystkie.map(function (w) { return [w, bezZnakow(w.querySelector('b').textContent + ' ' + w.querySelector('small').textContent + ' ' + (w.dataset.szukaj || ''))]; }));
   var ileNarzedzi = 0;
   function szukaj() {
     var q = bezZnakow($('szukaj').value).trim(), slowa = q.split(/\s+/).filter(Boolean);
-    if (slowa.length && uklada) trybUkladania(false);
     spis.classList.toggle('szuka', slowa.length > 0);
     var ile = 0;
     wszystkie.forEach(function (w) {
-      var tylko = w.hasAttribute('data-tylko-szukanie');
-      var pasuje = slowa.length ? slowa.every(function (s) { return tekstWiersza.get(w).indexOf(s) >= 0; }) : !tylko;
-      w.hidden = !pasuje;
-      if (pasuje && slowa.length) ile++;
+      var pasuje = slowa.length > 0 && slowa.every(function (s) { return tekstWiersza.get(w).indexOf(s) >= 0; });
+      w.hidden = !pasuje; if (pasuje) ile++;
     });
+    document.querySelector('.wyniki-lista').hidden = !ile;
     ileNarzedzi = ile;
     pokazZasoby();
   }
-  // zasoby pod narzędziami: pliki Pakietu, tkaniny, szwy, hasła Słownika mody, obrazy Inspiracji, lekcje Ilustracji
-  // (szukaj-zasoby.js, ARCHITEKTURA.md 4.16b). Moduł i dane ładują się dopiero przy pierwszym użyciu pola.
+  // zasoby pod narzędziami (szukaj-zasoby.js, ARCHITEKTURA.md 4.16b): moduł i dane ładują się przy pierwszym użyciu pola
   var Zasoby = null, zasobyLaduja = null, zasobyBlad = false;
   function zaladujZasoby() {
     if (!zasobyLaduja) zasobyLaduja = import('./szukaj-zasoby.js').then(function (m) { Zasoby = m; return m.wczytaj(pokazZasoby); })
@@ -589,14 +634,12 @@ pokazInspiracjeDnia(document.getElementById('inspiracja-dnia'));
     var q = bezZnakow($('szukaj').value).trim(), n = 0;
     if (Zasoby) n = Zasoby.pokaz($('zasoby'), $('szukaj').value);
     else if (q) zaladujZasoby();
-    // „Nic nie pasuje” dopiero wtedy, gdy wszystkie źródła odpowiedziały
     var czeka = !zasobyBlad && !(Zasoby && Zasoby.gotowe());
     $('nic').hidden = !q || ileNarzedzi > 0 || n > 0 || czeka;
   }
   function wyczyscSzukanie() { $('szukaj').value = ''; szukaj(); }
-  // klawiatura: Enter albo strzałka w dół przenosi na pierwszy wynik, strzałki chodzą po wynikach, Escape wraca do pola
   function trafienia() {
-    return Array.prototype.slice.call(document.querySelectorAll('main .kafel:not([hidden]), #zasoby .zasob')).filter(function (e) { return e.offsetParent; });
+    return Array.prototype.slice.call(document.querySelectorAll('#wyniki .kafel:not([hidden]), #zasoby .zasob')).filter(function (e) { return e.offsetParent; });
   }
   $('szukaj').addEventListener('focus', zaladujZasoby);
   $('szukaj').addEventListener('input', szukaj);
@@ -604,14 +647,12 @@ pokazInspiracjeDnia(document.getElementById('inspiracja-dnia'));
   $('szukaj').addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') { wyczyscSzukanie(); return; }
     if ((ev.key === 'Enter' || ev.key === 'ArrowDown') && spis.classList.contains('szuka')) {
-      var t = trafienia();
-      if (t.length) { ev.preventDefault(); t[0].focus(); }
+      var t = trafienia(); if (t.length) { ev.preventDefault(); t[0].focus(); }
     }
   });
   spis.addEventListener('keydown', function (ev) {
-    if (uklada || !spis.classList.contains('szuka') || ev.target === $('szukaj')) return;
-    var w = ev.target.closest('.kafel, .zasob');
-    if (!w) return;
+    if (!spis.classList.contains('szuka') || ev.target === $('szukaj')) return;
+    var w = ev.target.closest('.kafel, .zasob'); if (!w) return;
     if (ev.key === 'Escape') { ev.preventDefault(); $('szukaj').focus(); return; }
     if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
     var t = trafienia(), j = t.indexOf(w) + (ev.key === 'ArrowDown' ? 1 : -1);
@@ -620,202 +661,34 @@ pokazInspiracjeDnia(document.getElementById('inspiracja-dnia'));
   });
   $('wszystko').addEventListener('click', function () { wyczyscSzukanie(); $('szukaj').focus(); });
 
-  // kolor tego iPada (kolor.js, DESIGN.md „Kolor aplikacji”): przełącznik w stopce spisu
-  var wyboryKoloru = document.querySelectorAll('[data-kolor-wybor]');
-  function pokazKolor() {
-    var k = window.Kolor ? Kolor.nazwa() : 'roz';
-    wyboryKoloru.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.kolorWybor === k)); });
+  /* ---------------- adres: #szukaj=<tekst> (szukanie z Nauki i Szuflady), #nowy=<start> (arkusz „Nowy look”) ---------------- */
+  function zAdresu() {
+    var h = location.hash.slice(1); if (!h) return;
+    var p = new URLSearchParams(h), wyczysc = false;
+    if (p.has('szukaj')) { $('szukaj').value = p.get('szukaj').slice(0, 80); szukaj(); $('szukaj').focus(); wyczysc = true; }
+    if (p.has('nowy')) { var s = p.get('nowy'); otworzArkusz(opcje.some(function (o) { return o.dataset.start === s; }) ? s : null); wyczysc = true; }
+    if (wyczysc) history.replaceState(null, '', location.pathname + location.search);
   }
-  wyboryKoloru.forEach(function (b) {
-    b.addEventListener('click', function () { if (window.Kolor) Kolor.ustaw(b.dataset.kolorWybor); pokazKolor(); });
-  });
-  addEventListener('pracownia-kolor', pokazKolor);
-  pokazKolor();
-  // ręka z rysikiem (kolor.js, Reka): lewa przenosi panel narzędzi na prawą stronę na każdej stronie
-  var wyboryReki = document.querySelectorAll('[data-reka-wybor]');
-  function pokazReke() {
-    var r = window.Reka ? Reka.nazwa() : 'prawa';
-    wyboryReki.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.rekaWybor === r)); });
-  }
-  wyboryReki.forEach(function (b) {
-    b.addEventListener('click', function () { if (window.Reka) Reka.ustaw(b.dataset.rekaWybor); pokazReke(); });
-  });
-  addEventListener('pracownia-reka', pokazReke);
-  pokazReke();
 
-  /* ---------------- pionowo: inspiracja dnia i zdanie o instalacji schodzą pod spis ---------------- */
-  var pion = matchMedia('(orientation:portrait),(max-width:1000px)');
-  function przenies() {
-    var bok = document.querySelector('.bok'), ins = $('inspiracja-dnia'), gdz = document.querySelector('.gdzie'), inst = $('install');
-    if (pion.matches) [ins, gdz, inst].forEach(function (e) { $('pod-spisem').appendChild(e); });
-    else { bok.insertBefore(ins, document.querySelector('.aplikacje')); bok.insertBefore(gdz, document.querySelector('.wykroj')); bok.insertBefore(inst, document.querySelector('.wykroj')); }
-  }
-  przenies();
-  if (pion.addEventListener) pion.addEventListener('change', przenies); else if (pion.addListener) pion.addListener(przenies);
-
-  /* ---------------- wartości w wierszach: zawsze z prawdziwego źródła, bez danych zostaje rysunek ---------------- */
-  function tekst(id, t) { var p = probka(id); if (p && t != null) p.textContent = t; }
-  function probki(kolory) {
-    var s = el('span', 'probki'); s.setAttribute('aria-hidden', 'true');
-    kolory.forEach(function (h) { var i = el('i'); i.style.background = h; s.appendChild(i); });
-    return s;
-  }
-  function planIlustracja() {
-    var zrob = czytaj('pracownia-plan30', {}) || {}, ile = 0, nast = 0;
-    for (var n = 1; n <= 30; n++) { if (zrob[n]) ile++; else if (!nast) nast = n; }
-    var t = $('planTasma');
-    t.style.setProperty('--wartosc', ile / 30); t.setAttribute('aria-valuenow', ile); t.setAttribute('aria-valuetext', ile + ' z 30 dni');
-    $('planDzien').textContent = ile === 0 ? 'Plan na 30 dni' : ile === 30 ? '30 z 30' : 'Dzień ' + nast;
-    $('planOpis').textContent = ile === 30 ? 'Wszystkie dni zrobione.' : ile === 0 ? 'Zacznij od dnia 1.' : 'z 30. Zrobione: ' + ile + '.';
-    $('plan').href = 'plan-30-dni.html' + (nast ? '#d' + nast : '');
-    tekst('plan-30-dni', ile + ' z 30');
-    var il = czytaj('pracownia-ilustracja-v1', {}) || {};
-    tekst('ilustracja', Object.keys(il.zrobione || {}).length + ' z 10 lekcji');
-    var pz = czytaj('pracownia-przymierzalnia', null);
-    if (pz && typeof pz === 'object' && (pz.forma === 'sandy' || pz.forma === 'penelope'))
-      tekst('przymierzalnia', (pz.forma === 'sandy' ? 'z koła' : 'ołówkowa') + (typeof pz.tkaninaNazwa === 'string' && pz.tkaninaNazwa ? ', ' + pz.tkaninaNazwa.slice(0, 30) : ''));
-  }
-  function liczniki() {
-    if (!window.Ostatnie) return;
-    Ostatnie.liczniki().then(function (L) {
-      var p;
-      if (L.kolekcja && (p = probka('kolekcja'))) {
-        p.textContent = '';
-        var z = el('span', 'z-liczba');
-        if (L.kolekcja.looki) z.appendChild(el('span', '', L.kolekcja.looki + ' ' + odm(L.kolekcja.looki, 'look', 'looki', 'looków')));
-        if (L.kolekcja.paleta.length) z.appendChild(probki(L.kolekcja.paleta));
-        p.appendChild(z);
-      }
-      if (L.moodboard && (p = probka('moodboard'))) { var im = el('img', 'mini-tablica'); im.alt = ''; im.src = L.moodboard.miniatura; p.textContent = ''; p.appendChild(im); }
-      if (L.portfolio) tekst('portfolio', L.portfolio.strony + ' ' + odm(L.portfolio.strony, 'strona', 'strony', 'stron'));
-      if (L.wycena) tekst('wycena', L.wycena.ile + ' ' + odm(L.wycena.ile, 'wycena', 'wyceny', 'wycen'));
-      if (L.wymiary && (p = probka('pomiary'))) { p.textContent = ''; p.append('biust ' + L.wymiary.biust + ', talia ' + L.wymiary.talia, el('br'), 'biodra ' + L.wymiary.biodra); }
-      if (L.kolory && (p = probka('kolory'))) { p.textContent = ''; p.appendChild(probki(L.kolory.kolory)); }
-      if (L.uklad) tekst('uklad', String(Math.round(L.uklad.m * 100) / 100).replace('.', ',') + ' m');
-      if (L.slownik) tekst('slownik', L.slownik.umiem + ' z 179');
-      if (L.marka && (p = probka('marka'))) { p.textContent = ''; p.appendChild(el('span', 'metka', L.marka.nazwa)); }
-    }).catch(function () {});
-  }
-  function teczka() {
-    if (window.Aplikacje && Aplikacje.teczka && Aplikacje.teczka.liczba)
-      Aplikacje.teczka.liczba().then(function (n) { tekst('teczka', n + ' ' + odm(n, 'plik', 'pliki', 'plików')); }).catch(function () {});
-  }
-  function pakiet() {
-    if (!window.Pakiet || !Pakiet.podsumowanie) return;
-    function pokaz(s) {
-      if (!s || !s.wszystkie) return;
-      tekst('pakiet', s.doAktualizacji ? s.doAktualizacji + ' do zaktualizowania' : s.pobrane ? 'pobrane ' + s.pobrane + ' z ' + s.wszystkie : s.wszystkie + ' ' + odm(s.wszystkie, 'plik', 'pliki', 'plików'));
-    }
-    try { pokaz(Pakiet.podsumowanie()); } catch (e) {}
-    Pakiet.manifest().then(function (m) { pokaz(Pakiet.podsumowanie(m.lista)); }).catch(function () {});
-  }
+  /* ---------------- kopia i nowości: zdania tylko gdy trzeba ---------------- */
   function kopia() {
     if (!window.Kopia) return;
     try { Kopia.przypomnienie($('kopiaPrzypomnienie')); } catch (e) {}
-    // kończące się miejsce jest pilniejsze: nadpisuje to samo zdanie, gdy navigator.storage.estimate() odpowie
     try { Kopia.przypomnienieMiejsca($('kopiaPrzypomnienie')).catch(function () {}); } catch (e) {}
-    try { var o = Kopia.ostatnia(); tekst('kopia', o ? Kopia.kiedyTekst(o.kiedy) : 'brak kopii'); } catch (e) {}
-  }
-  function gry() { try { var n = Postepy.stan().punkty; if (n > 0) tekst('gry', n + ' pkt'); } catch (e) {} }
-
-  /* ---------------- wróć do pracy ---------------- */
-  var MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
-  function kiedy(t) {
-    var d = new Date(t), dzis = new Date(); dzis.setHours(0, 0, 0, 0);
-    var dni = Math.round((dzis - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
-    if (dni <= 0) return 'dziś';
-    if (dni === 1) return 'wczoraj';
-    if (dni < 7) return dni + ' dni temu';
-    return d.getDate() + ' ' + MIES[d.getMonth()];
-  }
-  var miniatury = [];
-  function praca() {
-    if (!window.Ostatnie) return;
-    Promise.all([Ostatnie.lista(3), Ostatnie.pierwszyRaz()]).then(function (r) {
-      var l = r[0], pierwszy = r[1], box = $('pracaLista');
-      miniatury.forEach(function (u) { URL.revokeObjectURL(u); }); miniatury = [];
-      box.textContent = '';
-      if (!l.length) {
-        // pierwsze uruchomienie (albo nic jeszcze nie zapisano): jedno zaproszenie zamiast pustych wierszy
-        var z = el('div', 'zaproszenie'), a = el('a'); a.href = 'generator-sylwetki.html';
-        a.append(el('b', '', 'Zacznij od sylwetki.'), el('small', '', 'Potem narysuj na niej ubranie w Procreate. Kolekcje, tablice i pliki pojawią się tutaj.'));
-        z.appendChild(a);
-        if (pierwszy) { var li = el('a', '', 'Jak zainstalować pędzle i aplikację'); li.href = 'instalacja.html'; z.appendChild(li); }
-        box.appendChild(z);
-      } else l.forEach(function (w) {
-        var a = el('a', 'kafel'); a.href = w.href;
-        var s = el('span'); s.append(el('b', '', w.nazwa), el('small', '', w.narzedzie + (w.stan ? ', ' + w.stan : '')));
-        var k = el('span', 'kiedy', kiedy(w.kiedy));
-        var p = el('span', 'probka');
-        if (w.miniatura) {
-          var im = el('img'); im.alt = '';
-          if (typeof w.miniatura === 'string') im.src = w.miniatura;
-          else { var u = URL.createObjectURL(w.miniatura); miniatury.push(u); im.src = u; }
-          p.appendChild(im);
-        } else {
-          // bez miniatury: rysunek tego narzędzia ze spisu (jak w jego wierszu)
-          if (RYSUNKI[w.klucz]) { p.innerHTML = RYSUNKI[w.klucz]; p.classList.add('rys'); }
-        }
-        a.append(s, k, p); box.appendChild(a);
-      });
-      $('praca').hidden = false;
-    }).catch(function () {});
   }
 
-  function wszystko() { planIlustracja(); liczniki(); teczka(); pakiet(); kopia(); gry(); praca(); }
-  wszystko();
-  if (window.Postepy) { try { Postepy.wstaw($('postepy')); Postepy.subscribe(gry); } catch (e) {} }
-  if (window.WyzwanieDnia) WyzwanieDnia.wstaw('#wyzwanie-dnia', { href: 'wyzwanie.html' });
+  function wszystko() { rysujPlan(); rysujWyzwanie(); kopia(); praca(); return wczytajLooki(); }
+  wszystko().then(zAdresu);
+  addEventListener('hashchange', zAdresu);
   if (window.Nowosci) Nowosci.wstaw($('nowosciStart')).catch(function () {});
+  if (LM && LM.sluchaj) LM.sluchaj(function () { wczytajLooki(); praca(); });
+  // karb pod bieżącą kartą (Arkusz.karb albo Ruch.karb, gdy są)
+  var nav = document.querySelector('.pasek-kart');
+  if (window.Arkusz && Arkusz.karb) Arkusz.karb(nav);
+  else if (window.Ruch && Ruch.karb) { Ruch.przygotujKarb(nav.querySelector('.karb')); Ruch.karb(nav.querySelector('.karb'), nav.querySelector('[aria-current]'), { natychmiast: true }); }
 
-  /* ---------------- najbliższe terminy w lewej kolumnie i stan Kalendarza w spisie ---------------- */
-  (function () {
-    if (!window.Kalendarz) return;
-    var kal = $('kalendarz-start'), bok = document.querySelector('.bok');
-    function dzisiaj() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-    function pokaz() {
-      return Kalendarz.najblizsze(kal, pion.matches ? 2 : 3).then(function (l) {
-        l = l || [];
-        if (!l.length) kal.innerHTML = '';
-        kal.querySelectorAll('.kiedy br').forEach(function (b) { b.replaceWith(' '); });
-        bok.classList.toggle('terminy', l.length > 0);
-        // poziomo lewa kolumna ma wysokość ekranu: rysunek wykroju zostaje (co najmniej 72 px)
-        var w = document.querySelector('.wykroj'), li;
-        if (getComputedStyle(bok).position === 'sticky')
-          while ((li = kal.querySelectorAll('li')).length > 1 && w.getBoundingClientRect().top + 72 > innerHeight) li[li.length - 1].remove();
-        var p = l.filter(function (x) { return x.poTerminie; }).length;
-        if (l.length) tekst('kalendarz', p ? p + ' po terminie' : l[0].dataW === dzisiaj() ? 'dziś termin' : 'najbliższy ' + l[0].dataW.slice(8) + '.' + l[0].dataW.slice(5, 7));
-      }).catch(function () {});
-    }
-    pokaz();
-    var t; function znowu() { clearTimeout(t); t = setTimeout(pokaz, 150); }
-    addEventListener('resize', znowu); addEventListener('load', znowu);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(znowu);
-    if (window.ResizeObserver) new ResizeObserver(znowu).observe($('inspiracja-dnia'));
-  })();
-
-  // w rzędzie „Otwórz w” same nazwy; pełne „Otwórz …” zostaje dla czytnika ekranu
-  function samaNazwa() { document.querySelectorAll('.aplikacje .btn').forEach(function (a) { if (a.getAttribute('aria-label')) return; a.setAttribute('aria-label', a.textContent); a.textContent = a.textContent.replace(/^Otwórz /, ''); }); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', samaNazwa); else samaNazwa();
-
-  /* ---------------- powrót ze strony narzędzia: ta sama pozycja spisu, świeże liczniki ---------------- */
-  var PRZEWIN = 'pracownia-start-przewin';
-  addEventListener('pagehide', function () { try { sessionStorage.setItem(PRZEWIN, String(Math.round(scrollY))); } catch (e) {} });
-  (function () {
-    var y = null;
-    try { y = sessionStorage.getItem(PRZEWIN); } catch (e) {}
-    var zTejStrony = false;
-    try { zTejStrony = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
-    if (y != null && zTejStrony && !location.hash) {
-      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-      var cel = Number(y) || 0;
-      var przewin = function () { if (Math.abs(scrollY - cel) > 2) scrollTo(0, cel); };
-      przewin(); requestAnimationFrame(przewin); addEventListener('load', przewin);
-    }
-  })();
   addEventListener('pageshow', function (ev) {
-    if (ev.persisted) wszystko();
-    // powrót z wyniku: przeglądarka mogła oddać tekst pola bez zdarzenia input
+    if (ev.persisted) { szyte = true; wszystko(); }
     if ($('szukaj').value.trim() && !spis.classList.contains('szuka')) szukaj();
   });
 })();

@@ -5,6 +5,7 @@
 //       Ostatnio zmienione obiekty (nie narzędzia), malejąco po czasie, najwyżej jeden wiersz na narzędzie:
 //       kolekcja (Plan kolekcji), tablica (Moodboard), portfolio, wycena, zapisany rysunek techniczny,
 //       a dla narzędzi bez własnych obiektów (Sylwetka, Wzory, Formy, Skan, Układ, Kolory…) ostatni plik z Teczki.
+//       Look (gdy jest model looków: LookiMost z looki.js) prowadzi do widoku looku; pole ksztalt to rysunek bez szkicu.
 //       href otwiera narzędzie na tym obiekcie (#otworz=<id>, #o=… albo `wznow` z Teczki).
 //   liczniki()    → Promise<{kolekcja, moodboard, portfolio, wycena, wymiary, kolory, uklad, slownik, marka}>
 //       Każde pole to obiekt albo null, gdy nie ma danych (wtedy wiersz zostaje przy rysunku):
@@ -170,7 +171,18 @@
     return out;
   }
 
-  const zrodla = () => [zKolekcji(), zMoodboardu(), zPortfolio(), Promise.resolve().then(zWyceny), Promise.resolve().then(zRysunku), Promise.resolve().then(zMarki), zTeczki()]
+  // looki (model looków przez looki-most.js): ostatnio zmieniony look prowadzi do look.html
+  async function zLookow() {
+    const L = g.LookiMost;
+    if (!L || !L.mozeZapisac()) return [];
+    const l = await L.lista();
+    return l.filter((x) => x.zmiana).slice(0, 1).map((x) => ({
+      nazwa: x.nazwa, narzedzie: 'Look', klucz: 'look', kiedy: x.zmiana, href: L.adres(x), miniatura: x.miniatura || null, ksztalt: x.ksztalt,
+      stan: x.gotowe.every(Boolean) ? 'wszystkie etapy' : 'etap ' + L.ETAPY[x.biezacy].nazwa.toLowerCase(),
+    }));
+  }
+
+  const zrodla = () => [zLookow(), zKolekcji(), zMoodboardu(), zPortfolio(), Promise.resolve().then(zWyceny), Promise.resolve().then(zRysunku), Promise.resolve().then(zMarki), zTeczki()]
     .map((p) => p.catch(() => []));
 
   async function lista(n) {

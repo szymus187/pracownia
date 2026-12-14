@@ -1,0 +1,187 @@
+// LookiMost: cienka warstwa między stronami szkieletu (start, look.html) a modelem looków.
+// Strony czytają looki tylko przez nią, więc model (window.Looki z looki.js) da się podmienić w jednym miejscu.
+//
+// API (window.LookiMost):
+//   ETAPY                       6 etapów drogi ubrania: {n, id, nazwa, styl, w, opis, narzedzia:[{id, href, nazwa}]}
+//   lista()   → Promise<[Look]> looki w toku, od ostatnio zmienionego
+//   wez(id)   → Promise<Look|null>
+//   mozeZapisac() → bool        czy model pozwala tworzyć looki i zmieniać etapy
+//   utworz({nazwa, start, wyzwanie}) → Promise<{look, adres}>  (tylko gdy mozeZapisac(); adres: narzędzie startu albo null)
+//   sluchaj(fn)                 fn() po zmianie looków w innej karcie albo narzędziu (gdy model to umie)
+//   adres(look, etap?)          adres widoku looku (look.html#id=…&etap=…)
+//   zKontekstem(href, look)     adres narzędzia z kontekstem looku (?look=<id>)
+// Look: {id, nazwa, opis, gotowe:[bool×6], biezacy:0–5 (pierwszy niegotowy, 5 gdy wszystkie), zmiana:ms,
+//        miniatura: Blob|dataURL|null, czesci:[{etap:0–5, rodzaj, co, href}], ksztalt, zrodlo}
+//
+// Źródła, w tej kolejności:
+//   1. window.Looki (looki.js, model looków). Gdy jest, warstwa tylko tłumaczy pola.
+//   2. Zapas, gdy modelu nie ma (looki.js się nie wczytał): looki z Planu kolekcji (baza pracownia-kolekcja, bieżąca
+//      kolekcja), tylko odczyt. Etapy jak w looki.js: odhaczone etapy Planu kolekcji (Moodboard → 1, Szkice i Rysunek
+//      techniczny → 2, Forma → 4, Próba → 5, Uszycie → 6), szkic → 2, tkaniny → 3. Nic tu nie zapisuje.
+(function (g) {
+  'use strict';
+
+  const ETAPY = [
+    { n: 1, id: 'pomysl', nazwa: 'Pomysł', styl: 'solid', w: 3, opis: 'Inspiracje, tablica nastroju, kolory i wzór tkaniny.',
+      narzedzia: [['inspiracje', 'inspiracje.html', 'Inspiracje'], ['moodboard', 'moodboard.html', 'Moodboard'], ['kolory', 'kolory.html', 'Kolory'], ['generator-wzorow', 'generator-wzorow.html', 'Wzory']] },
+    { n: 2, id: 'rysunek', nazwa: 'Rysunek', styl: 'dashed', w: 3, opis: 'Szkic na sylwetce, skan kartki i rysunek płaski.',
+      narzedzia: [['generator-sylwetki', 'generator-sylwetki.html', 'Sylwetka'], ['skan', 'skan.html', 'Skan szkicu'], ['rysunek-techniczny', 'rysunek-techniczny.html', 'Rysunek techniczny']] },
+    { n: 3, id: 'material', nazwa: 'Materiał', styl: 'dotted', w: 4, opis: 'Tkanina, igła, pranie i wykończenia szwów.',
+      narzedzia: [['tkaniny', 'tkaniny.html', 'Tkaniny'], ['szwy', 'szwy.html', 'Szwy']] },
+    { n: 4, id: 'forma', nazwa: 'Forma', styl: 'double', w: 6, opis: 'Wymiary, forma na miarę, układ na tkaninie i druk.',
+      narzedzia: [['pomiary', 'pomiary.html', 'Wymiary'], ['formy', 'formy.html', 'Formy'], ['uklad', 'uklad.html', 'Układ'], ['wykroje-a4', 'wykroje-a4.html', 'Druk A4'], ['projektor', 'projektor.html', 'Projektor']] },
+    { n: 5, id: 'przymiarka', nazwa: 'Przymiarka', styl: 'dashed', w: 2, opis: 'Forma uszyta z wybranej tkaniny na manekinie z twoich wymiarów.',
+      narzedzia: [['przymierzalnia', 'przymierzalnia.html', 'Przymierzalnia 3D']] },
+    { n: 6, id: 'pokaz', nazwa: 'Pokaz', styl: 'solid', w: 6, opis: 'Plan kolekcji, wycena, metki i portfolio.',
+      narzedzia: [['kolekcja', 'kolekcja.html', 'Plan kolekcji'], ['wycena', 'wycena.html', 'Wycena'], ['marka', 'marka.html', 'Metki'], ['portfolio', 'portfolio.html', 'Portfolio']] },
+  ].map((e) => Object.assign(e, { narzedzia: e.narzedzia.map(([id, href, nazwa]) => ({ id, href, nazwa })) }));
+
+  const liczba = (x) => (typeof x === 'number' && isFinite(x) ? x : Number(x) || 0);
+  function czytaj(k, dom) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? dom : v; } catch (e) { return dom; } }
+
+  // kształt rysunku z nazwy looku (rysunek zamiast pustej miniatury)
+  function ksztalt(t) {
+    t = String(t || '').toLowerCase();
+    if (/sp[oó]dnic/.test(t)) return 'spodnica';
+    if (/sukien|sukni/.test(t)) return 'sukienka';
+    if (/kurt|bomber|p[lł]aszcz|marynar|żakiet|zakiet|parka|kamizel/.test(t)) return 'kurtka';
+    if (/spodn|jeans|szort|legins/.test(t)) return 'spodnie';
+    if (/bluz|koszul|top|t-shirt|sweter|golf|kardigan/.test(t)) return 'gora';
+    return '';
+  }
+  function normalizuj(l) {
+    const gotowe = ETAPY.map((_, i) => !!(l.gotowe && l.gotowe[i]));
+    let biezacy = gotowe.indexOf(false); if (biezacy < 0) biezacy = ETAPY.length - 1;
+    return {
+      id: String(l.id), nazwa: String(l.nazwa || 'Look bez nazwy').slice(0, 80), opis: String(l.opis || '').slice(0, 80),
+      gotowe, biezacy, zmiana: liczba(l.zmiana), miniatura: l.miniatura || null,
+      czesci: Array.isArray(l.czesci) ? l.czesci.filter((c) => c && c.etap >= 0 && c.etap < 6) : [],
+      ksztalt: l.ksztalt || ksztalt(l.nazwa), zrodlo: l.zrodlo || 'looki', uszyty: !!l.uszyty, _szkic: l._szkic,
+    };
+  }
+
+  /* ---------------- zapas: Plan kolekcji (tylko odczyt) ---------------- */
+  function otworz(nazwa) {
+    return new Promise((res) => {
+      if (!g.indexedDB) return res(null);
+      let r, koniec = false;
+      const wynik = (v) => { if (!koniec) { koniec = true; res(v); } };
+      try { r = g.indexedDB.open(nazwa); } catch (e) { return wynik(null); }
+      r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };
+      r.onerror = (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); wynik(null); };
+      r.onblocked = () => wynik(null);
+      r.onsuccess = () => { const db = r.result; db.onversionchange = () => db.close(); wynik(db); };
+      setTimeout(() => wynik(null), 4000);
+    });
+  }
+  function wszystkie(db, mag) {
+    return new Promise((res) => {
+      if (!db || !db.objectStoreNames.contains(mag)) return res([]);
+      try { const q = db.transaction(mag, 'readonly').objectStore(mag).getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); }
+    });
+  }
+  function jeden(db, mag, id) {
+    return new Promise((res) => {
+      if (!db || id == null || !db.objectStoreNames.contains(mag)) return res(null);
+      try { const q = db.transaction(mag, 'readonly').objectStore(mag).get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (e) { res(null); }
+    });
+  }
+  async function zKolekcji(zMiniaturami) {
+    const db = await otworz('pracownia-kolekcja');
+    if (!db) return [];
+    try {
+      const kol = (await wszystkie(db, 'kolekcje')).filter((k) => k && k.id != null && Array.isArray(k.looki));
+      if (!kol.length) return [];
+      const id = czytaj('pracownia-kolekcja-biezaca', null);
+      const k = kol.find((x) => x.id === id) || kol.slice().sort((a, b) => liczba(b.zmiana) - liczba(a.zmiana))[0];
+      const out = [];
+      for (const l of k.looki) {
+        if (!l || l.id == null) continue;
+        const e = Math.max(0, Math.min(6, Math.round(liczba(l.etap))));
+        const tk = Array.isArray(l.tkaniny) ? l.tkaniny.filter((t) => typeof t === 'string' && t) : [];
+        // Plan kolekcji: 1 Moodboard, 2 Szkice, 3 Rysunek techniczny, 4 Forma, 5 Próba, 6 Uszycie (jak STARE_ETAPY w looki.js)
+        const gotowe = [e >= 1, e >= 2 || l.szkic != null, tk.length > 0, e >= 4, e >= 5, e >= 6];
+        const czesci = [];
+        if (e >= 1) czesci.push({ etap: 0, rodzaj: 'Plan kolekcji', co: 'Moodboard gotowy', href: 'kolekcja.html#otworz=' + encodeURIComponent(k.id) });
+        if (l.szkic != null) czesci.push({ etap: 1, rodzaj: 'Szkic', co: 'Rysunek w Planie kolekcji', href: 'kolekcja.html#otworz=' + encodeURIComponent(k.id) });
+        tk.forEach((t) => czesci.push({ etap: 2, rodzaj: 'Tkanina', co: t, href: 'tkaniny.html' }));
+        const nazwa = String(l.nazwa || '').trim() || 'Look ' + (k.looki.indexOf(l) + 1);
+        const look = {
+          id: String(l.id), nazwa, opis: tk[0] || String(k.nazwa || ''), gotowe, zmiana: liczba(k.zmiana), czesci, zrodlo: 'kolekcja',
+          miniatura: null,
+        };
+        if (zMiniaturami && l.szkic != null) {
+          const r = await jeden(db, 'obrazy', l.szkic);
+          if (r && r.buf) look.miniatura = new Blob([r.buf], { type: r.typ || 'image/jpeg' });
+        }
+        out.push(normalizuj(look));
+      }
+      return out;
+    } finally { try { db.close(); } catch (e) {} }
+  }
+
+  /* ---------------- model looków (looki.js) ---------------- */
+  const model = () => (g.Looki && typeof g.Looki.lista === 'function' ? g.Looki : null);
+  const RODZAJ = { kolekcja: 'Plan kolekcji', start: 'Start looku' };
+  function zModelu(l) {
+    const et = Array.isArray(l.etapy) ? l.etapy : [];
+    const czesci = [];
+    et.forEach((e, i) => (Array.isArray(e.zrodla) ? e.zrodla : []).forEach((z) => {
+      if (!z) return;
+      if (z.skad === 'odnosnik') {
+        const n = (ETAPY[i].narzedzia.find((x) => x.id === z.narzedzie) || {}).nazwa || (g.Aplikacje && Aplikacje.teczka && (Aplikacje.teczka.NARZEDZIA || {})[z.narzedzie]) || 'Narzędzie';
+        const href = (ETAPY.flatMap((x) => x.narzedzia).find((x) => x.id === z.narzedzie) || {}).href || (z.narzedzie ? z.narzedzie + '.html' : '');
+        czesci.push({ etap: i, rodzaj: n, co: String(z.podpis || n), href });
+      } else if (z.co === 'szkic') czesci.push({ etap: i, rodzaj: 'Szkic', co: 'Rysunek w Planie kolekcji', href: 'kolekcja.html#otworz=' + encodeURIComponent(l.kolekcja) });
+      else if (z.co === 'tkaniny') (l.tkaniny || []).forEach((t) => czesci.push({ etap: i, rodzaj: 'Tkanina', co: String(t), href: 'tkaniny.html' }));
+      else if (z.co === 'odhaczone') czesci.push({ etap: i, rodzaj: 'Plan kolekcji', co: String(z.nazwa || '') + ': odhaczone', href: 'kolekcja.html#otworz=' + encodeURIComponent(l.kolekcja) });
+      else if (z.co === 'wyzwanie') czesci.push({ etap: i, rodzaj: 'Wyzwanie dnia', co: String((l.startDane && l.startDane.data) || 'wyzwanie'), href: 'wyzwanie.html' });
+      else if (z.co === 'forma') czesci.push({ etap: i, rodzaj: 'Forma', co: String((l.startDane && l.startDane.nazwa) || z.forma || ''), href: 'formy.html#wzory' });
+      else czesci.push({ etap: i, rodzaj: RODZAJ[z.skad] || 'Look', co: String(z.co || ''), href: '' });
+    }));
+    const opis = (l.tkaniny && l.tkaniny[0]) || (l.start === 'wyzwanie' ? 'z wyzwania dnia' : '') || (l.ubrania && l.ubrania[0]) || '';
+    return normalizuj({ id: l.id, nazwa: l.nazwa || (l.nr ? 'Look ' + l.nr : ''), opis, gotowe: et.map((e) => !!e.ma), zmiana: l.zmiana, czesci,
+      ksztalt: ksztalt((l.nazwa || '') + ' ' + ((l.ubrania || []).join(' '))), zrodlo: 'looki', _szkic: l.szkic, kolekcja: l.kolekcja, uszyty: !!l.uszyty });
+  }
+  async function miniatury(looki) {
+    const z = looki.filter((l) => l._szkic != null);
+    if (z.length) {
+      const db = await otworz('pracownia-kolekcja');
+      try { for (const l of z) { const r = await jeden(db, 'obrazy', l._szkic); if (r && r.buf) l.miniatura = new Blob([r.buf], { type: r.typ || 'image/jpeg' }); } }
+      finally { try { db && db.close(); } catch (e) {} }
+    }
+    looki.forEach((l) => { delete l._szkic; });
+    return looki;
+  }
+
+  async function lista() {
+    const M = model();
+    if (M) return miniatury((await M.lista()).map(zModelu).sort((a, b) => b.zmiana - a.zmiana));
+    return (await zKolekcji(true)).sort((a, b) => b.zmiana - a.zmiana);
+  }
+  async function wez(id) {
+    const M = model();
+    if (M) { const l = await M.wez(String(id)); return l ? (await miniatury([zModelu(l)]))[0] : null; }
+    return (await lista()).find((l) => l.id === String(id)) || null;
+  }
+  const mozeZapisac = () => !!(model() && typeof model().utworz === 'function');
+  async function utworz(o) {
+    if (!mozeZapisac()) throw new Error('Brak modelu looków');
+    const w = await model().utworz(o);
+    return { look: w && w.look ? zModelu(w.look) : null, adres: w ? w.adres : null };
+  }
+  function sluchaj(fn) { const M = model(); if (M && typeof M.sluchaj === 'function') return M.sluchaj(fn); return () => {}; }
+  const komunikat = (e) => { const M = model(); return M && M.komunikat ? M.komunikat(e) : 'Nie udało się zapisać looku. Spróbuj jeszcze raz.'; };
+  function adres(look, etap) {
+    const p = new URLSearchParams({ id: look && look.id ? look.id : look });
+    if (etap != null) p.set('etap', ETAPY[etap] ? ETAPY[etap].id : etap);
+    return 'look.html#' + p.toString();
+  }
+  function zKontekstem(href, look) {
+    if (!look || look.zrodlo === 'kolekcja') return href;
+    const [sciezka, hash] = href.split('#');
+    return sciezka + (sciezka.includes('?') ? '&' : '?') + 'look=' + encodeURIComponent(look.id) + (hash ? '#' + hash : '');
+  }
+
+  g.LookiMost = { ETAPY, lista, wez, mozeZapisac, utworz, sluchaj, komunikat, adres, zKontekstem, ksztalt };
+})(window);
