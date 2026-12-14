@@ -569,6 +569,33 @@
           return { stan: odp && odp.ok ? 'PASS' : 'FAIL', wartosc: 'import działa (FreeSewing ' + (odp && odp.v) + '), ' + ms(teraz() - t) };
         } finally { if (w) w.terminate(); URL.revokeObjectURL(url); }
       } },
+    // Przymierzalnia 3D: obie spódnice na każdej dokładności, liczone w Workerze jak na stronie (figura EU 38, popelina);
+    // czas od zlecenia do spoczynku i liczba punktów symulacji, do porównania iPadów i wersji
+    { id: 'przymierzalnia', grupa: 'Wątki i biblioteki', nazwa: 'Przymierzalnia 3D: szycie spódnic (Worker)', limit: 240000,
+      async f() {
+        if (!window.Worker) return { stan: 'FAIL', wartosc: 'brak Worker: Przymierzalnia nie uszyje spódnicy' };
+        await wczytajSkrypt('tkanina.js'); await wczytajSkrypt('awatar.js');
+        const [FS, W3D, A, karty] = await Promise.all([formyFs(), import(u('wykroj-3d.js')), window.Awatar.wczytaj(u('awatar.bin')),
+          fetch(u('tkaniny.json')).then((r) => r.json()).then((j) => j.tkaniny || [])]);
+        const T = window.Tkanina, karta = karty.find((x) => x.id === 'popelina') || karty[0], par = T.parametryZKarty(karta, karty);
+        const m = Object.assign({}, FS.PRZYKLAD_EU38), aw = A.zbuduj(m), C = T.cialo(Object.assign({}, aw, { reka: A.reka }));
+        const szw = new T.Szwalnia(u('tkanina-worker.js')), czesci = [], NAZWY = { sandy: 'z koła', penelope: 'ołówkowa' }, POZ = { szybka: 'szybka', zwykla: 'zwykła', dokladna: 'dokładna' };
+        let najdluzej = 0;
+        try {
+          for (const forma of ['sandy', 'penelope']) {
+            const w = W3D.rozloz(await W3D.zForm(forma, m)), wiersz = [];
+            for (const poziom of ['szybka', 'zwykla', 'dokladna']) {
+              const t = teraz();
+              const W = await new Promise((ok, zle) => { szw.uszyj(w, C, par, { poziom, swiezo: true, gotowe: ok }).catch(zle); });
+              const czas = teraz() - t; najdluzej = Math.max(najdluzej, czas);
+              wiersz.push(POZ[poziom] + ' ' + ms(czas) + ' (' + W.nSym + ' pkt, ' + liczba(W.czas, 1) + ' s ruchu)');
+              await odpocznij();
+            }
+            czesci.push(NAZWY[forma] + ': ' + wiersz.join(', '));
+          }
+        } finally { szw.zamknij(); }
+        return { stan: najdluzej > 15000 ? 'WARN' : 'PASS', wartosc: czesci.join('; ') + (najdluzej > 15000 ? '; najdłuższe ponad 15 s' : '') };
+      } },
     { id: 'pdf-lib', grupa: 'Wątki i biblioteki', nazwa: 'pdf-lib: nowy PDF (vendor/pdf-lib-2.11.1)', limit: 30000,
       async f(k) {
         const t = teraz(), FS = await formyFs(), L = await FS.pdfLib(), wczyt = teraz() - t;

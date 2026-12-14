@@ -97,6 +97,7 @@ const PLIKI = [
   "swatches.js",
   "szukaj-zasoby.js",
   "tablica-dodaj.js",
+  "tkanina-worker.js",
   "tkanina.js",
   "uklad.js",
   "wklej.js",
