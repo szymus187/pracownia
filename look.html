@@ -121,7 +121,7 @@
   </main>
   <div class="pusto brak" id="brak" hidden><strong>Nie ma tego looku</strong>Mógł zostać usunięty w Planie kolekcji. Wróć do kolekcji i wybierz look jeszcze raz.<a class="kapsula mala druga" href="./">Moja kolekcja</a></div>
 </div>
-<!--LOOKI-->
+<script src="looki.js"></script>
 <script src="aplikacje.js"></script>
 <script src="looki-most.js"></script>
 <script src="arkusz.js"></script>
@@ -270,6 +270,13 @@
   wczytaj();
   if (LM.sluchaj) LM.sluchaj(function () { if (look) LM.wez(look.id).then(function (l) { if (l) { look = l; var w = wybrany; zakladki(); czesci(); podglad(); dalej(); wybierz(w, false); } }); });
   addEventListener('resize', function () { if (look) karb(); });
+  // przejście między dokumentami tylko z powrotem na start (M3); do narzędzi bez przejścia
+  addEventListener('pageswap', function (ev) {
+    var vt = ev.viewTransition; if (!vt) return;
+    [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (q) { if (q && q.catch) q.catch(function () {}); });
+    var cel = ev.activation && ev.activation.entry && ev.activation.entry.url || '';
+    if (!/\/(index\.html)?(#|$)/.test(cel.replace(location.origin, ''))) vt.skipTransition();
+  });
   addEventListener('hashchange', function () { var n = new URLSearchParams(location.hash.slice(1)); if (n.get('id') !== id) { id = n.get('id'); p = n; wczytaj(); } });
 })();
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

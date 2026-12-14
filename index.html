@@ -363,7 +363,7 @@
 <script src="kolory-nazwy.js"></script>
 <script src="wyzwanie-dnia.js"></script>
 <script src="nowosci.js"></script>
-
+<script src="looki.js"></script>
 <script src="looki-most.js"></script>
 <script src="ostatnie.js"></script>
 <script src="arkusz.js"></script>
@@ -687,6 +687,13 @@
   if (window.Arkusz && Arkusz.karb) Arkusz.karb(nav);
   else if (window.Ruch && Ruch.karb) { Ruch.przygotujKarb(nav.querySelector('.karb')); Ruch.karb(nav.querySelector('.karb'), nav.querySelector('[aria-current]'), { natychmiast: true }); }
 
+  // przejście między dokumentami (M3) tylko do widoku looku; inne strony go nie zamawiają, więc tu je pomijamy
+  addEventListener('pageswap', function (ev) {
+    var vt = ev.viewTransition; if (!vt) return;
+    [vt.ready, vt.finished, vt.updateCallbackDone].forEach(function (p) { if (p && p.catch) p.catch(function () {}); });
+    var cel = ev.activation && ev.activation.entry && ev.activation.entry.url || '';
+    if (!/\/look\.html/.test(cel) && !/\/(index\.html)?(#|$)/.test(cel.replace(location.origin, ''))) vt.skipTransition();
+  });
   addEventListener('pageshow', function (ev) {
     if (ev.persisted) { szyte = true; wszystko(); }
     if ($('szukaj').value.trim() && !spis.classList.contains('szuka')) szukaj();
