@@ -18,65 +18,53 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* Układ narzędzia. Kolory, kroje i komponenty pochodzą z pracownia.css (DESIGN.md).
-   Pasek u góry, pod nim panel 360 px i podgląd przyklejony pod paskiem; w pionie podgląd pierwszy (46% ekranu).
-   Strona przewija się cała (panel), podgląd stoi. Różowa kreska u góry leży nad paskiem, nie zabiera miejsca. */
-body{padding:env(safe-area-inset-top) 0 0;background-image:none}
-body::before{content:"";position:fixed;left:0;right:0;top:0;height:5px;background:var(--satyna);z-index:45;pointer-events:none}
-header.pasek{margin:0;padding:0 max(var(--o-4),env(safe-area-inset-right)) 0 max(var(--o-4),env(safe-area-inset-left))}
-.wstep[data-wstep]{margin:0}
-.app{display:grid;grid-template-columns:360px minmax(0,1fr);align-items:start}
-.app>aside{grid-column:1;grid-row:1;min-width:0;border-right:var(--linia) solid var(--roz-linia);
-  padding:var(--o-3) var(--o-4) calc(var(--o-8) + env(safe-area-inset-bottom)) max(var(--o-4),env(safe-area-inset-left))}
-.app>main{grid-column:2;grid-row:1;position:sticky;top:var(--pod-paskiem);height:calc(100vh - var(--pod-paskiem));height:calc(100dvh - var(--pod-paskiem));
-  overflow:hidden;min-height:0;touch-action:none;background:#fff}
-.app.pelny{grid-template-columns:minmax(0,1fr)}
+/* Układ narzędzia (makieta Wzory): nagłówek z linią etapu, pod nim wzór na całej tafli i inspektor po prawej.
+   W pionie wzór na górze (52%), inspektor pod nim. „Pełny podgląd” chowa inspektor. */
+.app>main{overflow:hidden;touch-action:none;background:#fff;border-color:var(--rama)}
+.app>aside{padding:var(--o-2) 0 var(--o-4)}
 .app.pelny>aside{display:none}
-.app.pelny>main{grid-column:1}
-@media (max-width:899px){
-  .app{grid-template-columns:minmax(0,1fr)}
-  .app>main{grid-column:1;grid-row:1;z-index:5;height:46vh;height:46dvh;border-bottom:var(--linia) solid var(--roz-linia)}
-  .app>aside{grid-column:1;grid-row:2;border-right:0;
-    padding:var(--o-3) max(var(--o-5),env(safe-area-inset-right)) calc(var(--o-8) + env(safe-area-inset-bottom)) max(var(--o-5),env(safe-area-inset-left))}
-  .app.pelny>main{height:calc(100vh - var(--pod-paskiem));height:calc(100dvh - var(--pod-paskiem))}
-}
+.app.pelny>main{flex:1 1 auto}
+.app>aside>.zrodlo,.app>aside>#panelBib>.przyciski,.app>aside>#panelBib>details.grupa,.app>aside>#panelWl{margin-left:var(--o-4);margin-right:var(--o-4)}
+.app details.grupa:first-of-type{border-top:0}
 
 /* panel: źródło na górze, potem zwijane sekcje z h3 */
-.zrodlo{display:flex;margin:0 0 var(--o-2)}
+.seg.zrodlo{display:flex;margin:var(--o-2) 0}
 .zrodlo button{flex:1 1 0}
 .app .przyciski{margin:var(--o-3) 0}
 .app details.grupa{margin-top:var(--o-3)}
-.etykieta{display:block;font:700 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament);margin:var(--o-4) 0 var(--o-2)}
+.etykieta{display:block;font:700 var(--t-s)/1.2 var(--tekstowy);color:var(--tekst);margin:var(--o-4) 0 var(--o-2)}
 .grupa>.etykieta:first-of-type{margin-top:var(--o-1)}
 .app .male{margin:var(--o-2) 0}
 
 /* miniatury wzorów */
 .wzory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--o-2)}
-.wzory button{aspect-ratio:1;min-width:72px;min-height:72px;padding:0;border:var(--linia) solid var(--nitka);border-radius:0;
+.wzory button{aspect-ratio:1;min-width:56px;min-height:56px;padding:0;border:1px solid var(--rama);border-radius:var(--r-pole);
   background:#fff;overflow:hidden;cursor:pointer}
 .wzory button span{display:block;width:100%;height:100%;background-size:50% 50%}
-.wzory button[aria-pressed="true"]{border-color:var(--atrament);outline:2px solid var(--atrament);outline-offset:2px}
+.wzory button[aria-pressed="true"]{border-color:var(--akcent);box-shadow:0 0 0 2px var(--akcent)}
+.wzory button:focus-visible{outline:none;box-shadow:var(--fokus)}
 @media (max-width:899px){.wzory{grid-template-columns:repeat(8,minmax(0,1fr))}}
 .nazwa-rzad{display:flex;align-items:center;justify-content:space-between;gap:var(--o-3);margin-top:var(--o-3)}
-.nazwa{font:700 var(--t-l)/1.2 var(--bezszeryf)}
+.nazwa{font:700 var(--t-l)/1.2 var(--tekstowy)}
 .ikona{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--dotyk);height:var(--dotyk);padding:0;
-  border:var(--linia) solid var(--atrament);border-radius:0;background:transparent;color:var(--fuksja);cursor:pointer}
+  border:0;border-radius:50%;background:var(--pole-tlo);color:var(--akcent-tekst);cursor:pointer}
+.ikona:focus-visible{outline:none;box-shadow:var(--fokus)}
 .ikona svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .ikona.pelne svg{fill:currentColor}
-.ikona:active{background:var(--tiul)}
+.ikona:active{background:var(--akcent-tlo)}
 
 /* zapisane: ulubione wzory i moje palety */
 .ulub{display:grid;grid-template-columns:repeat(auto-fill,64px);gap:var(--o-3) var(--o-2)}
 .ulub>div{display:grid;gap:2px}
-.ulub .mini{width:64px;height:64px;padding:0;border:var(--linia) solid var(--nitka);border-radius:0;background:#fff center/50% 50%;cursor:pointer}
+.ulub .mini{width:64px;height:64px;padding:0;border:1px solid var(--rama);border-radius:var(--r-pole);background:#fff center/50% 50%;cursor:pointer}
 .usun{display:inline-flex;align-items:center;justify-content:center;min-height:var(--dotyk);padding:0;border:0;border-radius:0;
-  background:transparent;color:var(--atrament-2);cursor:pointer}
+  background:transparent;color:var(--tekst-2);cursor:pointer}
 .usun svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
-.usun:active{color:var(--blad);background:var(--tiul)}
+.usun:active{color:var(--blad);background:var(--akcent-tlo)}
 
 /* kolory wzoru (wiersz: próbka, nazwa, HEX) */
 .kolor-wiersz{display:flex;align-items:center;gap:var(--o-3);min-height:52px;margin:var(--o-1) 0}
-.kolor-wiersz>span{flex:1;font:600 var(--t-s)/1.2 var(--bezszeryf)}
+.kolor-wiersz>span{flex:1;font:600 var(--t-s)/1.2 var(--tekstowy)}
 .app input.hex{width:7.6em;flex:0 0 auto;min-height:var(--dotyk);font-variant-numeric:tabular-nums;text-transform:uppercase;letter-spacing:.02em}
 .app input.hex[aria-invalid="true"],.app input.sett[aria-invalid="true"]{border-color:var(--blad)}
 .blad-tekst{color:var(--blad);font-size:var(--t-xs);margin:var(--o-1) 0 0}
@@ -85,10 +73,11 @@ header.pasek{margin:0;padding:0 max(var(--o-4),env(safe-area-inset-right)) 0 max
 /* palety: siatka z zawijaniem (poziomo 3 kolumny) */
 .palety{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:var(--o-2)}
 .paleta{display:grid;gap:6px;align-content:start;width:100%;min-height:56px;padding:6px;
-  border:1px solid var(--nitka);border-radius:0;background:transparent;color:var(--atrament);cursor:pointer;text-align:left;
-  font:600 var(--t-xs)/1.15 var(--bezszeryf)}
-.paleta:active{background:var(--tiul)}
-.paleta i{display:flex;width:100%;height:36px;overflow:hidden;border:1px solid var(--nitka)}
+  border:1px solid var(--rama);border-radius:var(--r-pole);background:var(--karta-2);color:var(--tekst);cursor:pointer;text-align:left;
+  font:500 var(--t-xs)/1.15 var(--tekstowy)}
+.paleta:focus-visible{outline:none;box-shadow:var(--fokus)}
+.paleta:active{background:var(--akcent-tlo)}
+.paleta i{display:flex;width:100%;height:36px;overflow:hidden;border-radius:var(--r-male)}
 .paleta i b{flex:1}
 .paleta-moja{display:grid;gap:2px}
 .paleta-moja .usun{width:100%}
@@ -106,26 +95,28 @@ header.pasek{margin:0;padding:0 max(var(--o-4),env(safe-area-inset-right)) 0 max
 .nad-podgladem{position:absolute;z-index:3;top:var(--o-3);left:var(--o-3);right:var(--o-3);display:flex;gap:var(--o-2);align-items:flex-start;pointer-events:none}
 .nad-podgladem>*{pointer-events:auto}
 #pelny{margin-left:auto;flex:none}
-.seg.na-podgladzie button{background:#fff;color:#141414;border-color:#141414}
-.seg.na-podgladzie button:active{background:var(--plotno-tiul);color:#141414}
-.seg.na-podgladzie button[aria-pressed="true"]{background:#141414;color:#fff}
+/* segment i przycisk na białym podglądzie: stałe kolory w obu trybach, jak kontrolka iOS na jasnym tle */
+.seg.na-podgladzie{background:#fff;box-shadow:0 0 0 1px #D4D4DA;flex-wrap:nowrap}
+.seg.na-podgladzie button{background:transparent;color:#141414}
+.seg.na-podgladzie button:active{background:#F2F2F5;color:#141414}
+.seg.na-podgladzie button[aria-pressed="true"]{background:#141414;color:#fff;box-shadow:none}
 
 /* własny kafelek: raport albo jedno ubranie naraz, pusty stan w ramce podglądu */
 #wlScena{position:absolute;inset:0;display:flex;flex-direction:column;padding:72px var(--o-5) var(--o-3);background:#fff;color:#141414}
 .wl-widok{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:var(--o-2)}
 #patRepeat{display:block;flex:1 1 auto;min-height:0;width:100%;height:100%;background:#fff}
 #patRepeat>rect:last-child{stroke:#5B5B5B;stroke-width:1;vector-effect:non-scaling-stroke}
-.wl-podpis{margin:0;font:400 var(--t-s)/1.35 var(--bezszeryf);color:#5B5B5B}
+.wl-podpis{margin:0;font:400 var(--t-s)/1.35 var(--tekstowy);color:#5B5B5B}
 .figury{flex:1 1 auto;min-height:0;display:flex}
 .figury figure{display:none;flex:1 1 auto;min-height:0;margin:0;grid-template-rows:minmax(0,1fr) auto;gap:var(--o-2)}
 .figury figure.on{display:grid}
 .figury svg{display:block;width:100%;height:100%;background:#fff}
-.figury figcaption{text-align:center;font:700 var(--t-s)/1.3 var(--bezszeryf);color:#141414}
+.figury figcaption{text-align:center;font:700 var(--t-s)/1.3 var(--tekstowy);color:#141414}
 .figury figcaption small{display:block;font-weight:400;font-size:var(--t-xs);color:#5B5B5B}
 .figury .cien{mix-blend-mode:multiply;pointer-events:none}
 .wl-pusto{position:absolute;z-index:2;inset:72px var(--o-5) var(--o-5);display:grid;place-items:center;align-content:center;gap:var(--o-2);
-  padding:var(--o-5);border:var(--linia) dashed var(--plotno-fuksja);background:#fff;color:#5B5B5B;font:400 var(--t-s)/1.4 var(--bezszeryf);text-align:center;cursor:pointer}
-.wl-pusto strong{display:block;font:700 var(--t-xl)/1.1 var(--waski);color:#141414}
+  padding:var(--o-5);border:var(--linia) dashed var(--plotno-fuksja);background:#fff;color:#5B5B5B;font:400 var(--t-s)/1.4 var(--tekstowy);text-align:center;cursor:pointer}
+.wl-pusto strong{display:block;font:700 var(--t-xl)/1.1 var(--naglowek);color:#141414}
 .wl-pusto:active{background:var(--plotno-tiul)}
 #wzor[data-kafel] .wl-pusto{display:none}
 #wzor:not([data-kafel]) .wl-podpis{visibility:hidden}
@@ -146,28 +137,112 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
 #panelWl .dalej{margin-bottom:var(--o-3)}
 /* twoje wzory: biblioteka własnych kafelków (moje-wzory.js), miniatury z prawdziwych obrazów na kolorze tkaniny */
 .moje{display:grid;grid-template-columns:repeat(auto-fill,64px);gap:var(--o-2);margin:var(--o-1) 0 0}
-.moje button{width:64px;height:64px;padding:0;border:var(--linia) solid var(--nitka);border-radius:0;background:#fff center/50% 50% repeat;cursor:pointer}
-.moje button[aria-pressed="true"]{border-color:var(--atrament);outline:2px solid var(--atrament);outline-offset:2px}
-.moje button:active{border-color:var(--fuksja)}
+.moje button{width:64px;height:64px;padding:0;border:1px solid var(--rama);border-radius:var(--r-pole);background:#fff center/50% 50% repeat;cursor:pointer}
+.moje button[aria-pressed="true"]{border-color:var(--akcent);box-shadow:0 0 0 2px var(--akcent)}
+.moje button:active{border-color:var(--akcent-tekst)}
 #mojeGrupa .przyciski{margin:var(--o-2) 0 0}
 @media (hover:hover){
-  .paleta:hover{border-color:var(--fuksja);background:var(--tiul)}
-  .usun:hover{color:var(--blad);background:var(--tiul)}
-  .ikona:hover{background:var(--tiul)}
-  .wzory button:hover{border-color:var(--fuksja)}
-  .moje button:hover{border-color:var(--fuksja)}
-  .seg.na-podgladzie button:hover{background:var(--plotno-tiul);color:#141414}
+  .paleta:hover{border-color:var(--akcent-tekst);background:var(--akcent-tlo)}
+  .usun:hover{color:var(--blad);background:var(--akcent-tlo)}
+  .ikona:hover{background:var(--akcent-tlo)}
+  .wzory button:hover{border-color:var(--akcent-tekst)}
+  .moje button:hover{border-color:var(--akcent-tekst)}
+  .seg.na-podgladzie button:hover{background:#F2F2F5;color:#141414}
   .seg.na-podgladzie button[aria-pressed="true"]:hover{background:#141414;color:#fff}
   .wl-pusto:hover{background:var(--plotno-tiul)}
 }
+/* ---- most redesignu (fala B): stary .btn, .seg, .tabs, pola i suwak w wyglądzie kontraktu (kapsuła, segment).
+   Do przeniesienia do pracownia.css przez integratora, potem ten blok znika. ---- */
+.btn{border:0;border-radius:var(--r-kapsula);background:var(--przycisk);color:var(--na-przycisku);font:600 var(--t-m)/1 var(--tekstowy);
+  text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform var(--t-szybki) var(--k-wyjscie),background-color var(--t-szybki) linear,opacity var(--t-szybki) linear}
+.btn:active{background:var(--przycisk-wcisniety);color:var(--na-przycisku);transform:scale(.97);transition-duration:var(--t-dotyk)}
+.btn:focus-visible{outline:none;box-shadow:var(--fokus)}
+.btn.alt,.btn.alt[aria-disabled="true"]:active{background:var(--pole-tlo);color:var(--tekst);border:0}
+.btn.alt:active{background:var(--rama-mocna);color:var(--tekst)}
+.btn.cichy,.btn.cichy[aria-disabled="true"]:active{background:transparent;color:var(--akcent-tekst);text-decoration:none;border:0}
+.btn.cichy:active{background:var(--pole-tlo);color:var(--akcent-tekst)}
+.btn.cichy.mala{padding:0 var(--o-3)}
+.btn.mala{font-size:var(--t-s)}
+.btn[aria-disabled="true"]:active{background:var(--przycisk);color:var(--na-przycisku)}
+.btn:disabled,.btn[aria-disabled="true"]{transform:none}
+.btn.na-podgladzie{background:#fff;color:#141414;border:1px solid #D4D4DA}
+.btn.na-podgladzie:active{background:var(--plotno-tiul);color:#141414}
+details.menu[open]>summary.btn.alt{background:var(--rama-mocna)}
+.menu-lista{border-radius:var(--r-karta);overflow:hidden}
+@media (prefers-reduced-motion: reduce){.btn:active{transform:none;opacity:.7}}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:var(--r-pole);background:var(--pole-tlo);min-height:var(--dotyk);box-sizing:border-box}
+.seg button{position:relative;flex:1 1 auto;min-height:38px;margin:0;padding:0 var(--o-3);border:0;border-radius:calc(var(--r-pole) - 2px);
+  background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);white-space:nowrap;transition:background-color var(--t-sredni) var(--k-sprezyna)}
+.seg button:active{background:var(--karta-2)}
+.seg button:focus-visible{outline:none;box-shadow:var(--fokus);z-index:1}
+.seg button.on,.seg button[aria-pressed="true"],.seg button[aria-selected="true"],.seg button[aria-checked="true"]{
+  background:var(--segment-wybrany);color:var(--tekst);font-weight:600;box-shadow:0 0 0 1px var(--rama-mocna)}
+.tabs{display:inline-flex;flex-wrap:nowrap;gap:2px;margin:0;padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo)}
+.tabs button,.tabs a{min-height:38px;padding:0 var(--o-4);border-radius:calc(var(--r-pole) - 2px);color:var(--tekst);font:400 var(--t-s)/1 var(--tekstowy)}
+.tabs button:active,.tabs a:active{background:var(--karta-2)}
+.tabs [aria-selected="true"],.tabs .on,.tabs [aria-selected="true"]:active,.tabs .on:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600;box-shadow:0 0 0 1px var(--rama-mocna)}
+.tabs button:focus-visible{outline:none;box-shadow:var(--fokus)}
+input[type=number],input[type=text],input[type=search],select,textarea{border-radius:var(--r-pole);border:1px solid var(--rama-mocna);background-color:var(--karta);font-family:var(--tekstowy)}
+input[type=color]{border-radius:var(--r-pole);border:1px solid var(--rama-mocna);background:var(--karta)}
+input[type=color]::-webkit-color-swatch{border-radius:calc(var(--r-pole) - 3px)}
+input[type=color]::-moz-color-swatch{border-radius:calc(var(--r-pole) - 3px)}
+input[type=checkbox],input[type=radio]{accent-color:var(--przycisk)}
+label.pole>span:first-child,.pole>span:first-child,.suwak>span{font:400 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
+.suwak output{font:600 var(--t-s)/1 var(--tekstowy);color:var(--tekst)}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+  background:linear-gradient(var(--akcent),var(--akcent)) 0 0/var(--wypelnienie) 4px no-repeat,var(--rama-mocna)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rama-mocna)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--akcent)}
+input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.3);
+  transition:transform var(--t-dotyk) var(--k-wyjscie)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.3)}
+input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1.15)}
+.drop{border-radius:var(--r-karta);border:1.5px dashed var(--rama-mocna);font-family:var(--tekstowy);font-weight:600}
+.drop.nad,.drop:active{background:var(--akcent-tlo);border-color:var(--akcent)}
+.pusto{border-radius:var(--r-karta)}
+.uwaga{border-radius:var(--r-pole)}
+.wstep[data-wstep]{margin:0 0 var(--o-3);border-radius:var(--r-pole);background:var(--akcent-tlo);font-size:var(--t-s)}
+@media (hover:hover){
+  .btn:hover{background:var(--przycisk-wcisniety);color:var(--na-przycisku)}
+  .btn.alt:hover{background:var(--rama-mocna);color:var(--tekst)}
+  .btn.cichy:hover{background:var(--pole-tlo);color:var(--akcent-tekst)}
+  .btn.na-podgladzie:hover{background:var(--plotno-tiul);color:#141414}
+  .btn:disabled:hover,.btn[aria-disabled="true"]:hover{background:var(--przycisk);color:var(--na-przycisku)}
+  .btn.alt:disabled:hover,.btn.alt[aria-disabled="true"]:hover{background:var(--pole-tlo);color:var(--tekst)}
+  .btn.cichy:disabled:hover,.btn.cichy[aria-disabled="true"]:hover{background:transparent;color:var(--akcent-tekst)}
+  .seg button:hover,.tabs button:hover{background:var(--karta-2)}
+  .seg button.on:hover,.seg button[aria-pressed="true"]:hover,.seg button[aria-selected="true"]:hover,.seg button[aria-checked="true"]:hover,
+  .tabs [aria-selected="true"]:hover{background:var(--segment-wybrany)}
+}
+/* ---- koniec mostu ---- */
+/* ---- ekran narzędzia jak w makietach (fala B): nagłówek, pod nim praca na całą wysokość okna: płótno | inspektor ---- */
+.ekran{box-sizing:border-box;display:flex;flex-direction:column;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:12px 28px 22px}
+.ekran>.naglowek-narzedzia{flex:none;margin:0;position:relative;z-index:30}
+.ekran>.wstep[data-wstep]{flex:none}
+.praca{flex:1 1 auto;min-height:0;display:flex;gap:var(--o-4)}
+.plotno-tafla{flex:1 1 auto;min-width:0;min-height:0;position:relative;overflow:hidden;border:1px solid var(--rama);border-radius:var(--r-karta);
+  background-color:var(--tlo);background-image:radial-gradient(circle,var(--tlo-kropka) 1.2px,transparent 1.3px);background-size:22px 22px;background-position:11px 11px}
+.praca>.inspektor{flex:none;width:320px;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.nn-tytul .pasek-stan{display:block;flex:1 1 0;min-width:12ch;margin:0;font-size:var(--t-s);color:var(--tekst-2)}
+.nn-akcje.pasek-akcje{margin-left:0}
+@media (max-width:899px){
+  .ekran{padding:8px 16px 16px}
+  .praca{flex-direction:column}
+  .praca>.plotno-tafla{flex:0 0 52%}
+  .praca>.inspektor{width:auto;flex:1 1 auto}
+}
+@media (max-width:699px){.ekran{height:auto;min-height:100dvh}.praca>.inspektor{overflow:visible}}
+/* ---- koniec układu ekranu ---- */
 </style>
 </head>
 <body>
-<header class="pasek">
-  <a class="wroc" href="./">Pracownia</a>
-  <h1>Wzory</h1>
-  <p class="pasek-stan" id="pasekStan"></p>
-  <div class="pasek-akcje">
+<div class="ekran">
+<header class="naglowek-narzedzia">
+  <div class="nn-gora">
+    <a class="nn-wroc" href="./">Praca</a>
+    <div class="nn-etap etap-1"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 1: Pomysł</span></div>
+    <div class="nn-akcje pasek-akcje">
     <button class="btn mala" id="png" type="button" data-wyslij>Wyślij PNG</button>
     <button class="btn mala" id="patPng" type="button" data-wyslij data-etykieta="Wyślij PNG" disabled>Wyślij PNG</button>
     <details class="menu" id="menu">
@@ -181,14 +256,37 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
         <button type="button" id="pedzel" data-wyslij>Wyślij pędzel do Plików</button>
         <p id="pedzelInstr">W oknie wybierz Zachowaj w Plikach, potem dotknij pliku w Plikach: Procreate otworzy się i wgra pędzel sam, do zestawu Zaimportowane w otwartej bibliotece pędzli. Nie widzisz go? Zsuń dwa palce na liście pędzli i wybierz drugą bibliotekę (Biblioteka Klasyczne albo Biblioteka Procreate). Ciemne miejsca wzoru to farba w kolorze pędzla, jasne zostają przezroczyste. Skalę wzoru zmienisz w Studiu pędzla: Tekstura, Skala.</p>
         <button type="button" id="link" data-bib>Kopiuj link do wzoru</button>
+        <button type="button" data-pokaz-wstep>O tym narzędziu</button>
       </div>
     </details>
+    </div>
   </div>
+  <div class="nn-tytul"><h1>Wzory</h1><p class="nn-opis">pepitka, kratki, paski, jodełka albo własny kafelek</p><p class="pasek-stan" id="pasekStan"></p></div>
 </header>
 <p class="wstep" data-wstep="generator-wzorow">Wybierz wzór z biblioteki albo wgraj własny kafelek. Plik powtarza się bez widocznych łączeń w Procreate i Affinity.</p>
 
-<div class="app" id="wzor">
-<aside id="panel" aria-label="Ustawienia wzoru">
+<div class="app praca" id="wzor">
+<main id="scena" class="plotno-tafla" aria-label="Podgląd wzoru">
+  <div id="podglad" role="img" aria-label="Podgląd wzoru"></div>
+  <div id="sylwetka" hidden></div>
+  <div id="wlScena">
+    <div class="wl-widok" id="wlRaport">
+      <svg id="patRepeat" viewBox="0 0 600 375" role="img" aria-label="Podgląd powtórzeń wzoru, około 60 cm szerokości tkaniny"></svg>
+      <p class="wl-podpis" id="patRepeatInfo">Podgląd ≈ 60 cm szerokości tkaniny. Najpierw wybierz kafelek.</p>
+    </div>
+    <div class="figury" id="garments" hidden></div>
+    <label class="wl-pusto" for="patFile"><strong>Tu pojawi się twój wzór</strong>Dotknij, żeby wybrać kafelek PNG lub JPG.</label>
+  </div>
+  <svg class="wz-defs" id="wzDefs" width="0" height="0" aria-hidden="true" focusable="false"><defs id="wzDefsIn"></defs></svg>
+  <div class="nad-podgladem">
+    <div class="seg na-podgladzie" role="group" aria-label="Podgląd" id="widok">
+      <button type="button" aria-pressed="true" data-v="plasko">Płasko</button><button type="button" aria-pressed="false" data-v="sukienka">Sukienka</button><button type="button" aria-pressed="false" data-v="tshirt">T-shirt</button>
+    </div>
+    <div class="seg na-podgladzie" role="group" aria-label="Podgląd na ubraniu" id="wlWidok"></div>
+    <button class="btn alt mala na-podgladzie" id="pelny" type="button" aria-pressed="false">Pełny podgląd</button>
+  </div>
+</main>
+<aside id="panel" class="inspektor" aria-label="Ustawienia wzoru">
   <div class="seg zrodlo" role="group" aria-label="Źródło wzoru" id="zrodlo">
     <button type="button" data-tab="biblioteka" aria-pressed="true">Z biblioteki</button><button type="button" data-tab="wlasny" aria-pressed="false">Własny kafelek</button>
   </div>
@@ -310,26 +408,8 @@ body[data-zrodlo="wlasny"] :is(#png,#podglad,#sylwetka,#widok,#menuDl,.menu-list
     </div>
   </div>
 </aside>
-<main id="scena" aria-label="Podgląd wzoru">
-  <div id="podglad" role="img" aria-label="Podgląd wzoru"></div>
-  <div id="sylwetka" hidden></div>
-  <div id="wlScena">
-    <div class="wl-widok" id="wlRaport">
-      <svg id="patRepeat" viewBox="0 0 600 375" role="img" aria-label="Podgląd powtórzeń wzoru, około 60 cm szerokości tkaniny"></svg>
-      <p class="wl-podpis" id="patRepeatInfo">Podgląd ≈ 60 cm szerokości tkaniny. Najpierw wybierz kafelek.</p>
-    </div>
-    <div class="figury" id="garments" hidden></div>
-    <label class="wl-pusto" for="patFile"><strong>Tu pojawi się twój wzór</strong>Dotknij, żeby wybrać kafelek PNG lub JPG.</label>
-  </div>
-  <svg class="wz-defs" id="wzDefs" width="0" height="0" aria-hidden="true" focusable="false"><defs id="wzDefsIn"></defs></svg>
-  <div class="nad-podgladem">
-    <div class="seg na-podgladzie" role="group" aria-label="Podgląd" id="widok">
-      <button type="button" aria-pressed="true" data-v="plasko">Płasko</button><button type="button" aria-pressed="false" data-v="sukienka">Sukienka</button><button type="button" aria-pressed="false" data-v="tshirt">T-shirt</button>
-    </div>
-    <div class="seg na-podgladzie" role="group" aria-label="Podgląd na ubraniu" id="wlWidok"></div>
-    <button class="btn alt mala na-podgladzie" id="pelny" type="button" aria-pressed="false">Pełny podgląd</button>
-  </div>
-</main>
+
+</div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1086,6 +1166,7 @@ pokazZrodlo(START_WLASNY ? 'wlasny' : 'biblioteka', false);
 })();
 </script>
 <script src="arkusz.js"></script>
+<script>document.querySelectorAll('.naglowek-narzedzia [data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
 <script src="dotyk.js"></script>
 <script>Dotyk.chron(document.getElementById('scena'), {cofnij: () => { const b = document.getElementById('cofnij'); if (b && !b.disabled && !b.hidden) b.click(); }}); Dotyk.skroty({cofnij: () => { const b = document.getElementById('cofnij'); if (b && !b.disabled && !b.hidden) b.click(); }});</script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
