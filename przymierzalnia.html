@@ -108,6 +108,16 @@
 .scena-mapa{flex:none;display:grid;justify-items:center;gap:var(--o-1)}
 .scena-mapa .segment{width:auto;max-width:100%}
 .scena-mapa .segment>button,.scena-pasek .segment>button{flex:0 0 auto;padding:0 16px}
+/* postać: lista jak tkaniny (nazwa i wymiary w wierszu), bez próbki */
+.po-lista{display:grid;grid-template-columns:1fr;border:1px solid var(--rama);border-radius:var(--r-pole);overflow:hidden}
+.po-lista button{display:block;width:100%;min-height:56px;padding:var(--o-2) var(--o-3);border:0;border-bottom:1px solid var(--rama);border-radius:0;
+  background:transparent;color:var(--tekst);text-align:left;font:inherit;cursor:pointer}
+.po-lista button:last-child{border-bottom:0}
+.po-lista button:active{background:var(--karta-2)}
+.po-lista button[aria-pressed="true"]{background:var(--akcent-tlo)}
+.po-lista button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--akcent-tekst)}
+.po-lista b{display:block;font-weight:600;font-size:var(--t-s);line-height:1.25}
+.po-lista small{display:block;font-size:var(--t-xs);color:var(--tekst-2);line-height:1.3}
 .scena-mapa .male{margin:0;text-align:center;max-width:60ch}
 /* inspektor */
 .in-sekcja>h3.in-tytul{font:800 var(--t-xl)/1 var(--naglowek);color:var(--akcent)}
@@ -149,6 +159,8 @@ details.szczegoly table{margin-top:var(--o-2);font-size:var(--t-xs)}
   .tk-lista button:hover{background:var(--karta-2)}
   .tk-lista button[aria-pressed="true"]:hover{background:var(--akcent-tlo)}
   .wz-siatka button:hover i{border-color:var(--akcent-tekst)}
+  .po-lista button:hover{background:var(--karta-2)}
+  .po-lista button[aria-pressed="true"]:hover{background:var(--akcent-tlo)}
 }
 @media (orientation:portrait),(max-width:899px){
   .plotno-karta.scena{height:min(64dvh,760px)}
@@ -196,10 +208,14 @@ details.szczegoly table{margin-top:var(--o-2);font-size:var(--t-xs)}
       <div class="segment" id="forma" role="group" aria-label="Spódnica">
         <button type="button" data-v="sandy" aria-pressed="true">Z koła</button><button type="button" data-v="penelope" aria-pressed="false">Ołówkowa</button>
       </div>
-      <p class="male" id="wymiaryOpis"></p>
       <canvas id="c2d" width="320" height="200" role="img" aria-label="Części wykroju na płasko"></canvas>
       <p class="male" id="wykrojOpis"></p>
 
+      </section>
+      <section class="in-sekcja">
+        <h3>Postać</h3>
+      <div class="po-lista" id="postac" role="group" aria-label="Postać"></div>
+      <p class="male" id="wymiaryOpis"></p>
       </section>
       <section class="in-sekcja">
         <h3>Tkanina</h3>
@@ -259,6 +275,7 @@ details.szczegoly table{margin-top:var(--o-2);font-size:var(--t-xs)}
 <script src="wklej.js"></script>
 <script src="tkanina.js"></script>
 <script src="awatar.js"></script>
+<script src="modele-3d.js"></script>
 <script src="looki.js"></script>
 <script src="look-dodaj.js"></script>
 <script type="module">
@@ -268,7 +285,7 @@ import * as W3D from './wykroj-3d.js';
 const $ = (id) => document.getElementById(id);
 const T = window.Tkanina, WR = window.WzoryRysuj, MW = window.MojeWzory;
 const KLUCZ = 'pracownia-przymierzalnia';
-const FORMY = ['sandy', 'penelope'], MAPY = ['brak', 'rozciagniecie', 'dopasowanie', 'nacisk'], WIDOKI = ['przod', 'bok', 'tyl'], DOKL = ['szybka', 'zwykla', 'dokladna'];
+const POSTACIE = ['awatar'].concat(FS.POSTACIE_3D.map((p) => p.id)), FORMY = ['sandy', 'penelope'], MAPY = ['brak', 'rozciagniecie', 'dopasowanie', 'nacisk'], WIDOKI = ['przod', 'bok', 'tyl'], DOKL = ['szybka', 'zwykla', 'dokladna'];
 const NAZWY_DOKL = {szybka: 'szybka', zwykla: 'zwykła', dokladna: 'dokładna'};
 const TEKST = {denim: 'jpg', tweed: 'jpg', 'dzianina-gladka': 'jpg', skora: 'jpg', len: 'jpg', sztruks: 'jpg', futro: 'jpg', 'satyna-blask': 'jpg', tiul: 'png', koronka: 'png'};
 const BUDZET_KLATKI = 10;   // ms symulacji w jednej klatce
@@ -297,6 +314,7 @@ function wczytajStan() {
   const st = {forma: FORMY.includes(z.forma) ? z.forma : 'sandy', tkanina: typeof z.tkanina === 'string' ? z.tkanina : 'popelina',
     mapa: MAPY.includes(z.mapa) ? z.mapa : 'brak', widok: WIDOKI.includes(z.widok) ? z.widok : 'przod',
     dokladnosc: DOKL.includes(z.dokladnosc) ? z.dokladnosc : null, wzor: poprawWzor(z.wzor),
+    postac: POSTACIE.includes(z.postac) ? z.postac : 'awatar',
     // nazwa tkaniny dla ekranu startowego („z koła, denim”); starsze zapisy jej nie mają
     tkaninaNazwa: typeof z.tkaninaNazwa === 'string' ? z.tkaninaNazwa.slice(0, 60) : null};
   bylZapis = Object.keys(z).length > 0;
@@ -306,6 +324,9 @@ function wczytajStan() {
     if (h.get('t')) st.tkanina = h.get('t');
     if (MAPY.includes(h.get('m'))) st.mapa = h.get('m');
     if (WIDOKI.includes(h.get('v'))) st.widok = h.get('v');
+    // postać: po=<id z FS.POSTACIE_3D>; pełny adres powrotu bez po to figura z wymiarów
+    if (POSTACIE.includes(h.get('po'))) st.postac = h.get('po');
+    else if (['f', 't', 'm', 'v'].every((k) => h.has(k))) st.postac = 'awatar';
     // wzór: k, c, p jak we Wzorach albo wl=<id> z twoich wzorów, do tego cm. Wzór zdejmuje tylko pełny adres powrotu
     // (wznow z Teczki ma zawsze f, t, m i v) bez wzoru; krótkie linki z innych narzędzi („Przymierz w 3D” z Form #f=…,
     // z Tkanin #t=…) zmieniają swoje pole, a wybrany wzór zostaje
@@ -322,13 +343,14 @@ const st = wczytajStan();
 addEventListener('hashchange', () => { if (location.hash.length > 1) location.reload(); });   // adres stanu w tej samej karcie
 if (zAdresu) zapisz();   // stan z adresu (Teczka, Wzory, Formy, Tkaniny) od razu jest zapisem, nie dopiero po pierwszej zmianie
 function zapisz() {
-  try { localStorage.setItem(KLUCZ, JSON.stringify({v: 1, forma: st.forma, tkanina: st.tkanina, tkaninaNazwa: st.tkaninaNazwa, mapa: st.mapa, widok: st.widok, dokladnosc: st.dokladnosc, wzor: st.wzor, zmiana: Date.now()})); bylZapis = true; } catch (e) { /* bez miejsca: stan do końca wizyty */ }
+  try { localStorage.setItem(KLUCZ, JSON.stringify({v: 1, forma: st.forma, tkanina: st.tkanina, tkaninaNazwa: st.tkaninaNazwa, mapa: st.mapa, widok: st.widok, dokladnosc: st.dokladnosc, wzor: st.wzor, postac: st.postac, zmiana: Date.now()})); bylZapis = true; } catch (e) { /* bez miejsca: stan do końca wizyty */ }
 }
 // „Denim”, „Gabardyna wełniana (…)” → „denim”, „gabardyna wełniana”
 const nazwaDoZapisu = (k) => T.krotkaNazwa(k).toLocaleLowerCase('pl-PL');
 // adres stanu (krój, tkanina, mapa, widok, wzór): względny dla „Dodaj do looku”, pełny dla Teczki
 function adresStanu() {
   const h = new URLSearchParams({f: st.forma, t: st.tkanina, m: st.mapa, v: st.widok});
+  if (st.postac !== 'awatar') h.set('po', st.postac);
   let s = h.toString();
   if (st.wzor && st.wzor.wzor) s += '&' + WR.parametryAdresu(st.wzor.wzor) + '&cm=' + st.wzor.cm;
   else if (st.wzor && st.wzor.kafel) s += '&' + new URLSearchParams({wl: st.wzor.kafel.id, cm: String(st.wzor.cm)}).toString();
@@ -346,7 +368,15 @@ let zrodloAwatara = null, awatar = null, cialo = null, wykroj = null, sim = null
 let symuluj = false, poziomAuto = null, kosztPomiaru = null, t0Ulozenia = 0, czasUlozenia = null, czasyKlatki = [];
 const GL_ZASOBY = {bufory: 0, tekstury: 0};
 
+// gotowe postacie (FS.POSTACIE_3D, formy-fs.js): rozmiary 34, 42, 46, petite, wysoka (figura z awatar.bin) i manekin krawiecki 38
+// z pliku modele/manekin.glb. Linie manekina to parametry, z których zbudowano model: talia 0,625 × 168 cm nad podłogą,
+// biodra 21 cm i biodra górne 12 cm pod talią; obwody tabeli Burdy 38 (biust 88, talia 70, biodra 94 cm).
+const MANEKIN = {adres: 'modele/manekin.glb', talia: 105, biodraGorne: 93, biodra: 84};
+const postacTeraz = () => FS.POSTACIE_3D.find((p) => p.id === st.postac) || null;
+const naManekinie = () => st.postac === 'manekin';
 function wymiary() {
+  const po = postacTeraz();
+  if (po) return {m: Object.assign({}, po.m), zrodlo: 'postac', postac: po};
   const S = window.PomiaryStore, prof = S && S.getActiveProfile ? S.getActiveProfile() : null;
   const potrzebne = FS.wzor(st.forma).pomiary;
   if (prof && prof.wartosci && potrzebne.every((k) => Number(prof.wartosci[k]) > 0)) return {m: Object.assign({}, prof.wartosci), zrodlo: 'profil', nazwa: prof.nazwa};
@@ -367,14 +397,14 @@ async function wykrojDla(id, m) {
 
 /* ---------- WebGL 1 ---------- */
 const cv = $('c3d');
-let gl = null, prog = {}, bufCialo = null, bufSp = null, tekstura = null, teksturaInfo = {sx: 1 / 8, sy: 1 / 8, tryb: 0};
+let gl = null, prog = {}, bryly = [], bufSp = null, tekstura = null, teksturaInfo = {sx: 1 / 8, sy: 1 / 8, tryb: 0};
 const VS_C = `attribute vec3 aP; attribute vec3 aN; uniform mat4 uM; varying vec3 vN; varying vec3 vP;
 void main(){ vN = aN; vP = aP; gl_Position = uM * vec4(aP, 1.0); }`;
-const FS_C = `precision mediump float; varying vec3 vN; varying vec3 vP; uniform vec3 uOko; uniform vec3 uL1; uniform vec3 uL2;
+const FS_C = `precision mediump float; varying vec3 vN; varying vec3 vP; uniform vec3 uOko; uniform vec3 uL1; uniform vec3 uL2; uniform vec3 uBarwa;
 void main(){ vec3 n = normalize(vN); vec3 v = normalize(uOko - vP);
  float d = 0.42 + 0.48 * max(dot(n, uL1), 0.0) + 0.14 * max(dot(n, uL2), 0.0) + 0.05 * n.y;
  float obrys = pow(1.0 - max(dot(n, v), 0.0), 4.0) * 0.2;
- gl_FragColor = vec4(vec3(clamp(d - obrys, 0.0, 1.0)) * vec3(0.93, 0.925, 0.92), 1.0); }`;
+ gl_FragColor = vec4(vec3(clamp(d - obrys, 0.0, 1.0)) * uBarwa, 1.0); }`;
 const VS_S = `attribute vec3 aP; attribute vec3 aN; attribute vec2 aUV; attribute vec4 aK; uniform mat4 uM; uniform vec2 uSkala;
 varying vec3 vN; varying vec3 vP; varying vec2 vUV; varying vec3 vK;
 void main(){ vN = aN; vP = aP; vUV = aUV * uSkala; vK = aK.rgb; gl_Position = uM * vec4(aP, 1.0); }`;
@@ -411,14 +441,29 @@ function initGL() {
   gl.enable(gl.DEPTH_TEST); gl.clearColor(1, 1, 1, 1);
   return true;
 }
+// bryły rysowane programem ciała: figura z wymiarów albo części manekina, do tego podest; każda z własnym kolorem
+const BARWA_CIALA = [0.93, 0.925, 0.92];
+let modelManekina = null, modelPodestu = null;
+function bryla(poz, nor, ind, barwa) {
+  const nv = poz.length / 3;
+  const i = nv <= 65535 ? (ind instanceof Uint16Array ? ind : Uint16Array.from(ind)) : (ext32 ? Uint32Array.from(ind) : null);
+  if (!i) throw new Error('Ten iPad nie narysuje tak dużego manekina.');
+  return {p: bufor(gl.ARRAY_BUFFER, poz), n: bufor(gl.ARRAY_BUFFER, nor), i: bufor(gl.ELEMENT_ARRAY_BUFFER, i),
+    ile: i.length, typ: i instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT, barwa};
+}
+// różowe i żółte elementy podestu malujemy kolorem Pracowni (róż albo tiffany), w chwili rysowania
+const barwaCzesci = (c) => (/^(roz|zolty)$/.test(c.material) ? 'akcent' : c.kolor);
 function wgrajCialo() {
   if (!gl || !awatar) return;
-  if (bufCialo) { usunBufor(bufCialo.p); usunBufor(bufCialo.n); usunBufor(bufCialo.i); }
-  const poz = new Float32Array(awatar.pozycje.length); for (let i = 0; i < poz.length; i++) poz[i] = awatar.pozycje[i] * 0.01;
-  const nv = poz.length / 3, ind = nv <= 65535 ? (awatar.indeksy16 || Uint16Array.from(awatar.indeksy)) : (ext32 ? Uint32Array.from(awatar.indeksy) : null);
-  if (!ind) throw new Error('Ten iPad nie narysuje tak dużego manekina.');
-  bufCialo = {p: bufor(gl.ARRAY_BUFFER, poz), n: bufor(gl.ARRAY_BUFFER, Float32Array.from(awatar.normalne)), i: bufor(gl.ELEMENT_ARRAY_BUFFER, ind),
-    ile: ind.length, typ: ind instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT};
+  for (const b of bryly) { usunBufor(b.p); usunBufor(b.n); usunBufor(b.i); }
+  bryly = [];
+  if (naManekinie() && modelManekina) {
+    for (const c of modelManekina.czesci) bryly.push(bryla(c.pozycje, c.normalne || new Float32Array(c.pozycje.length), c.indeksy, barwaCzesci(c)));
+  } else {
+    const poz = new Float32Array(awatar.pozycje.length); for (let i = 0; i < poz.length; i++) poz[i] = awatar.pozycje[i] * 0.01;
+    bryly.push(bryla(poz, Float32Array.from(awatar.normalne), awatar.indeksy16 || awatar.indeksy, BARWA_CIALA));
+  }
+  if (modelPodestu) for (const c of modelPodestu.czesci) bryly.push(bryla(c.pozycje, c.normalne || new Float32Array(c.pozycje.length), c.indeksy, barwaCzesci(c)));
 }
 let rNor = null, rKol = null, rUV = null;
 function wgrajSpodnice() {
@@ -467,7 +512,9 @@ const KAT = {przod: 0, bok: Math.PI / 2, tyl: Math.PI};
 const kam = {yaw: KAT[st.widok], pitch: 0.08, odl: 3, cel: [0, 0.8, 0], fov: 30 * Math.PI / 180};
 function ustawKadr() {
   if (!awatar) return;
-  const yT = awatar.linie.talia.y * 0.01, gora = yT + 0.32, dol = 0;
+  // od podestu (pod podłogą) do biustu figury albo do szyi manekina
+  const yT = awatar.linie.talia.y * 0.01, gora = naManekinie() && modelManekina ? modelManekina.max[1] + 0.03 : yT + 0.32;
+  const dol = modelPodestu ? modelPodestu.min[1] - 0.01 : 0;
   kam.cel[1] = (gora + dol) / 2;
   const asp = cv.clientWidth / Math.max(1, cv.clientHeight), polW = (gora - dol) / 2 * 1.08;
   const odlH = polW / Math.tan(kam.fov / 2), odlW = 0.55 / Math.tan(kam.fov / 2) / Math.max(asp, 0.01);
@@ -496,12 +543,16 @@ function scena(W, H) {
   oko[0] = kam.cel[0] + kam.odl * Math.sin(kam.yaw) * cp; oko[1] = kam.cel[1] + kam.odl * Math.sin(kam.pitch); oko[2] = kam.cel[2] + kam.odl * Math.cos(kam.yaw) * cp;
   perspektywa(mP, kam.fov, W / Math.max(H, 1), 0.25, 20); patrz(mV, oko, kam.cel); mnoz(mPV, mP, mV);
   swiatlo(l1, -0.45, 0.75, 0.65); swiatlo(l2, 0.7, 0.2, -0.5);
-  if (bufCialo) {
+  if (bryly.length) {
     const P = prog.c; gl.useProgram(P.p); gl.enable(gl.CULL_FACE);
     gl.uniformMatrix4fv(P.u.uM, false, mPV); gl.uniform3fv(P.u.uOko, oko); gl.uniform3fv(P.u.uL1, l1); gl.uniform3fv(P.u.uL2, l2);
-    gl.bindBuffer(gl.ARRAY_BUFFER, bufCialo.p); gl.enableVertexAttribArray(P.a.aP); gl.vertexAttribPointer(P.a.aP, 3, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, bufCialo.n); gl.enableVertexAttribArray(P.a.aN); gl.vertexAttribPointer(P.a.aN, 3, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufCialo.i); gl.drawElements(gl.TRIANGLES, bufCialo.ile, bufCialo.typ, 0);
+    const ak = Kolor.rgb(Kolor.plotno().linia).map((v) => v / 255);
+    for (const b of bryly) {
+      const c = b.barwa === 'akcent' ? ak : b.barwa; gl.uniform3f(P.u.uBarwa, c[0], c[1], c[2]);
+      gl.bindBuffer(gl.ARRAY_BUFFER, b.p); gl.enableVertexAttribArray(P.a.aP); gl.vertexAttribPointer(P.a.aP, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, b.n); gl.enableVertexAttribArray(P.a.aN); gl.vertexAttribPointer(P.a.aN, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.i); gl.drawElements(gl.TRIANGLES, b.ile, b.typ, 0);
+    }
     gl.disableVertexAttribArray(P.a.aN);
   }
   if (bufSp && sim) {
@@ -550,9 +601,19 @@ function odswiez() { brudny = true; if (!raf) raf = requestAnimationFrame(klatka
 let numerBudowy = 0;
 async function zbudujCialo() {
   wym = wymiary();
-  awatar = zrodloAwatara.zbuduj(wym.m);
-  await czekaj();
-  cialo = T.cialo(Object.assign({}, awatar, {reka: zrodloAwatara.reka}));
+  if (naManekinie()) {
+    // manekin z pliku: cała bryła (tułów i stojak) jako ciało do symulacji, linie z parametrów modelu
+    const s = Modele3D.scalCm(modelManekina.czesci);
+    awatar = Object.assign(s, {linie: {talia: {y: MANEKIN.talia, obwod: wym.m.waist}, biodraGorne: {y: MANEKIN.biodraGorne}, biodra: {y: MANEKIN.biodra, obwod: wym.m.seat}}});
+    await czekaj();
+    cialo = T.cialo(awatar);
+    // taśma na modelu: to, co naprawdę ma manekin (do opisu i Szczegółów)
+    awatar.zmierzone = {waist: T.obwodNaWysokosci(cialo, MANEKIN.talia), hips: T.obwodNaWysokosci(cialo, MANEKIN.biodraGorne), seat: T.obwodNaWysokosci(cialo, MANEKIN.biodra)};
+  } else {
+    awatar = zrodloAwatara.zbuduj(wym.m);
+    await czekaj();
+    cialo = T.cialo(Object.assign({}, awatar, {reka: zrodloAwatara.reka}));
+  }
   wgrajCialo(); ustawKadr();
 }
 function poziomTeraz() { return st.dokladnosc || (poziomAuto && poziomAuto.poziom) || 'zwykla'; }
@@ -597,6 +658,12 @@ function ustawSeg(id, v) { $(id).querySelectorAll('button').forEach((b) => b.set
 function pokazWymiary() {
   const p = $('wymiaryOpis'), m = wym.m, r1 = (x) => fmt(Math.round(x * 10) / 10, Number.isInteger(Math.round(x * 10) / 10) ? 0 : 1);
   p.textContent = '';
+  rysujPostacie();
+  if (wym.zrodlo === 'postac') {
+    p.textContent = wym.postac.nazwa + ': ' + wym.postac.opis.charAt(0).toLocaleLowerCase('pl-PL') + wym.postac.opis.slice(1) + ', biust ' + r1(m.chest) + ', talia ' + r1(m.waist) + ', biodra ' + r1(m.seat) + ' cm' +
+      (m.height ? ', wzrost ' + r1(m.height) + ' cm' : '') + '. Spódnica jest skrojona na te wymiary, twój profil w Wymiarach jej nie zmienia.';
+    return;
+  }
   const tx = (wym.zrodlo === 'profil' ? 'Wymiary z profilu „' + String(wym.nazwa || 'bez nazwy').slice(0, 40) + '”: ' : 'Wymiary: przykład EU 38, ') +
     'talia ' + r1(m.waist) + ', biodra ' + r1(m.seat || m.hips) + ' cm.';
   p.append(tx + ' ');
@@ -629,6 +696,11 @@ function pokazLiczby() {
       w.push(['Pod skórą manekina', fmt(pm.przenikanie) + ' z ' + fmt(pm.czastki) + ' punktów'], ['Szwy po ułożeniu', 'do ' + fmt(pm.szwyMaxMm, 1) + ' mm'],
         ['Największe rozciągnięcie', fmt((pm.rozciagniecieMax - 1) * 100, 1) + ' %']);
     }
+  }
+  if (awatar && awatar.zmierzone && naManekinie()) {
+    const z = awatar.zmierzone;
+    if (z.waist) w.push(['Talia manekina', fmt(z.waist, 1) + ' cm (tabela 70)']);
+    if (z.seat) w.push(['Biodra manekina', fmt(z.seat, 1) + ' cm (tabela 94)']);
   }
   if (awatar && awatar.odchylenia) {
     const o = awatar.odchylenia, op = (k, n) => { if (o[k] == null) return null; const v = Math.round(o[k] * 10) / 10; return [n + ' manekina', (v > 0 ? '+' : '') + fmt(v === 0 ? 0 : v, 1) + ' cm od wymiaru']; };
@@ -1072,7 +1144,7 @@ function rysuj2D() {
 
 /* ---------- PNG: ujęcie widoku robione zawczasu, po ułożeniu i po zmianie widoku ---------- */
 let gotowyPng = null, pngTimer = 0, pngNr = 0;
-function kluczPng() { return JSON.stringify([numerBudowy, st.mapa, st.wzor, Math.round(kam.yaw * 100), Math.round(kam.pitch * 100), Math.round(kam.odl * 100), karta && karta.id]); }
+function kluczPng() { return JSON.stringify([numerBudowy, st.postac, st.mapa, st.wzor, Math.round(kam.yaw * 100), Math.round(kam.pitch * 100), Math.round(kam.odl * 100), karta && karta.id]); }
 function planujPng() {
   gotowyPng = null; clearTimeout(pngTimer);
   if (!sim || symuluj) return;
@@ -1121,13 +1193,13 @@ async function zrobPng() {
   const surowy = await new Promise((r) => c.toBlob(r, 'image/png')); c.width = c.height = 0;
   if (!surowy) throw new Error('Nie udało się zrobić PNG.');
   const blob = await PngDpi.pngZDpi(surowy, 144);
-  const nazwa = 'przymierzalnia-' + st.forma + '-' + karta.id + (st.mapa !== 'brak' ? '-' + st.mapa : '') + '.png';
+  const nazwa = 'przymierzalnia-' + st.forma + '-' + karta.id + (st.postac !== 'awatar' ? '-' + st.postac : '') + (st.mapa !== 'brak' ? '-' + st.mapa : '') + '.png';
   const opis = podpisStanu();
   return {blob, nazwa, meta: {wznow: adresWznow(), opis, tagi: ['przymierzalnia']}, klucz};
 }
 // „Spódnica z koła, Denim, mapa nacisku, Grochy”: ten sam podpis w Teczce i w looku
 function podpisStanu() {
-  return nazwaFormy() + ', ' + T.krotkaNazwa(karta) + (st.mapa !== 'brak' ? ', ' + T.LEGENDA[st.mapa].tytul.toLowerCase() : '') + (st.wzor ? ', ' + (st.wzor.wzor ? WR.nazwa(st.wzor.wzor) : 'własny wzór') : '');
+  return nazwaFormy() + ', ' + T.krotkaNazwa(karta) + (postacTeraz() ? ', ' + postacTeraz().nazwa.toLocaleLowerCase('pl-PL') : '') + (st.mapa !== 'brak' ? ', ' + T.LEGENDA[st.mapa].tytul.toLowerCase() : '') + (st.wzor ? ', ' + (st.wzor.wzor ? WR.nazwa(st.wzor.wzor) : 'własny wzór') : '');
 }
 function legendaNaPlotnie(x, X, Y, W, H) {
   const SS = '"Sofia Sans", system-ui, sans-serif', lg = T.LEGENDA[st.mapa], pad = 48;
@@ -1149,6 +1221,31 @@ $('forma').addEventListener('click', (e) => {
   st.forma = b.dataset.v; ustawSeg('forma', st.forma); zapisz();
   przebudujZWymiarami();
 });
+// lista postaci: twoje wymiary i gotowe postacie z FS.POSTACIE_3D, w każdym wierszu nazwa i wymiary z tabeli
+function rysujPostacie() {
+  const box = $('postac'), r1 = (x) => fmt(Math.round(x * 10) / 10, Number.isInteger(Math.round(x * 10) / 10) ? 0 : 1);
+  if (!box.childElementCount) {
+    const wiersz = (v, nazwa, opis) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v;
+      const t = document.createElement('b'); t.textContent = nazwa; const o = document.createElement('small'); o.textContent = opis; b.append(t, o); box.append(b); };
+    wiersz('awatar', 'Twoje wymiary', 'Figura z aktywnego profilu w Wymiarach');
+    for (const p of FS.POSTACIE_3D) wiersz(p.id, p.nazwa, 'Talia ' + r1(p.m.waist) + ', biodra ' + r1(p.m.seat) + ' cm' + (p.m.height ? ', wzrost ' + r1(p.m.height) + ' cm' : ''));
+  }
+  ustawSeg('postac', st.postac);
+}
+$('postac').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || b.dataset.v === st.postac || !zrodloAwatara) return;
+  st.postac = b.dataset.v; ustawSeg('postac', st.postac); zapisz();
+  zmienPostac();
+});
+async function zmienPostac() {
+  if (naManekinie() && !modelManekina) {
+    stan('Wczytuję manekina krawieckiego…');
+    try { modelManekina = await Modele3D.wczytaj(MANEKIN.adres); }
+    catch (e) { console.warn(e); st.postac = 'awatar'; ustawSeg('postac', st.postac); zapisz(); toast('Nie wczytano manekina krawieckiego. Połącz się z internetem i wybierz go jeszcze raz.'); }
+  }
+  const o = kam.odl / (kam.odl0 || kam.odl);
+  await przebudujZWymiarami(); kam.odl = kam.odl0 * o; odswiez();
+}
 $('mapa').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   st.mapa = b.dataset.v; zapisz(); pokazMape(); przepisz(true); odswiez(); rysuj2D(); planujPng();
@@ -1183,7 +1280,7 @@ cv.addEventListener('wheel', (e) => { e.preventDefault(); kam.odl = Math.max(0.8
 ['gesturestart', 'gesturechange'].forEach((t) => cv.addEventListener(t, (e) => e.preventDefault()));
 addEventListener('resize', () => { const o = kam.odl / (kam.odl0 || kam.odl); ustawKadr(); kam.odl = kam.odl0 * o; odswiez(); rysuj2D(); });
 cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); symuluj = false; stan('Grafika 3D się zatrzymała, wznawiam…'); });
-cv.addEventListener('webglcontextrestored', () => { initGL(); bufCialo = null; bufSp = null; wgrajCialo(); wgrajSpodnice(); if (st.wzor) teksturaWzoru(); else teksturaTkaniny(); przepisz(true); if (sim && !sim.ulozona) symuluj = true; odswiez(); });
+cv.addEventListener('webglcontextrestored', () => { initGL(); bryly = []; bufSp = null; wgrajCialo(); wgrajSpodnice(); if (st.wzor) teksturaWzoru(); else teksturaTkaniny(); przepisz(true); if (sim && !sim.ulozona) symuluj = true; odswiez(); });
 
 // wysyłka: plik gotowy zawczasu (jedno dotknięcie), inaczej dwa kroki
 Aplikacje.przyciskWysylki($('png'), zrobPng, {
@@ -1198,7 +1295,7 @@ async function przebudujZWymiarami() {
   stan('Dopasowuję manekina…'); await czekaj();
   await zbudujCialo(); pokazWymiary(); await uszyj();
 }
-if (window.PomiaryStore && PomiaryStore.subscribe) PomiaryStore.subscribe(() => { if (cialo) przebudujZWymiarami(); });
+if (window.PomiaryStore && PomiaryStore.subscribe) PomiaryStore.subscribe(() => { if (cialo && st.postac === 'awatar') przebudujZWymiarami(); });
 // zwolnienie pamięci przy wyjściu (bez pamięci stron); z pamięci stron wraca jak było
 addEventListener('pagehide', (e) => {
   if (e.persisted) { symuluj = false; return; }
@@ -1221,8 +1318,16 @@ addEventListener('pageshow', (e) => { if (e.persisted && sim && !sim.ulozona) { 
   // starszy zapis bez nazwy tkaniny (albo z inną): uzupełnij, ale nie zakładaj zapisu przy pierwszym otwarciu
   if (st.tkaninaNazwa !== nazwaDoZapisu(karta)) { st.tkaninaNazwa = nazwaDoZapisu(karta); if (bylZapis) zapisz(); }
   rysujTkaniny(); pokazTkanine();
+  rysujPostacie();
+  // podest pod postacią: górą na podłodze (y = 0), więc stopy i stojak manekina stoją na nim; bez pliku scena jest bez podestu
+  const podest = Modele3D.wczytaj('modele/podstawa.glb').then((m) => { modelPodestu = Modele3D.przesun(m, 0, -m.max[1], 0); }, (e) => console.warn(e));
+  if (naManekinie()) {
+    try { modelManekina = await Modele3D.wczytaj(MANEKIN.adres); }
+    catch (e) { console.warn(e); st.postac = 'awatar'; ustawSeg('postac', st.postac); toast('Nie wczytano manekina krawieckiego, jest figura z twoimi wymiarami.'); }
+  }
   try { zrodloAwatara = await window.Awatar.wczytaj(); }
   catch (e) { pokazBlad('Nie wczytano manekina. Połącz się z internetem i odśwież stronę.'); return; }
+  await podest;
   stan('Dopasowuję manekina…'); await czekaj();
   await zbudujCialo(); pokazWymiary();
   if (st.wzor) teksturaWzoru(); else teksturaTkaniny();
@@ -1237,7 +1342,7 @@ window.Przymierzalnia = {
   get sim() { return sim; }, get awatar() { return awatar; }, get cialo() { return cialo; }, get wykroj() { return wykroj; }, get gl() { return gl; },
   get symuluj() { return symuluj; }, get czasUlozenia() { return czasUlozenia; }, get gotowyPng() { return gotowyPng; }, get poziomAuto() { return poziomAuto; },
   get kosztPomiaru() { return kosztPomiaru; }, get czasyKlatki() { return czasyKlatki.slice(); }, zasoby: GL_ZASOBY, st, kam,
-  uszyj, zrobPng, rysuj: () => { rysuj(); },
+  uszyj, zrobPng, rysuj: () => { rysuj(); }, get bryly() { return bryly.length; }, get modelManekina() { return modelManekina; }, get modelPodestu() { return modelPodestu; },
   ustawTkanine: (id) => wybierzTkanine(id), get panel2D() { return panel2D; },
 };
 </script>

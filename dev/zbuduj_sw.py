@@ -11,7 +11,7 @@
   --sw ŚCIEŻKA                       inny plik sw.js (np. kopia do próby --pisz)
 
 Co powinno być w PLIKI: "./", strony *.html z korzenia (bez stron demo i testowych), *.js z korzenia (bez sw.js),
-*.css i *.json z korzenia, manifest, ikony/*, fonty/*.woff2, tekstury/*, instalacja/* oraz pliki
+*.css i *.json z korzenia, manifest, ikony/*, fonty/*.woff2, tekstury/*, instalacja/*, modele/*.glb oraz pliki
 vendor/ wpisane dziś w sw.js. Nigdy pakiet/** ani obrazy z inspiracje/** (mają własną pamięć).
 """
 import argparse
@@ -36,6 +36,7 @@ GRUPY = [
      lambda p: fnmatch.fnmatchcase(p, 'fonty/*.woff2') and '/' not in p[6:]),
     ('tekstury', lambda p: fnmatch.fnmatchcase(p, 'tekstury/*') and '/' not in p[9:]),
     ('instalacja', lambda p: fnmatch.fnmatchcase(p, 'instalacja/*') and '/' not in p[11:]),
+    ('modele 3D Przymierzalni (manekin krawiecki i podest, glb)', lambda p: fnmatch.fnmatchcase(p, 'modele/*.glb') and '/' not in p[7:]),
 ]
 KOMENTARZ_VENDOR = ('biblioteki z vendor/ (lista ręczna: zostają te, które już są w sw.js); '
                     'PDF (ok. 2,4 MB) jest w pamięci od instalacji, żeby wykrój działał offline od pierwszego razu')

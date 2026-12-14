@@ -67,6 +67,7 @@ const PLIKI = [
   "metki-dane.js",
   "metki-kroje.js",
   "metki-silnik.js",
+  "modele-3d.js",
   "moje-wzory.js",
   "narzedzia-kalk.js",
   "narzedzia-kol.js",
@@ -155,6 +156,9 @@ const PLIKI = [
   "instalacja/procreate-warstwy.jpg",
   "instalacja/safari-do-ekranu-glownego.jpg",
   "instalacja/skupienie-ekrany.jpg",
+  // modele 3D Przymierzalni (manekin krawiecki i podest, glb)
+  "modele/manekin.glb",
+  "modele/podstawa.glb",
   // biblioteki z vendor/ (lista ręczna: zostają te, które już są w sw.js); PDF (ok. 2,4 MB) jest w pamięci od instalacji, żeby wykrój działał offline od pierwszego razu
   "vendor/freesewing/wspolne.mjs",
   "vendor/freesewing/core.mjs",

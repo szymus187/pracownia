@@ -941,7 +941,11 @@ function ustawInfo(w, stron){
    Wymiary bierze jak wymiary() w przymierzalnia.html: aktywny profil, gdy ma wszystkie pomiary formy,
    inaczej przykład EU 38, bez zmian wpisanych tutaj. Gdy to nie są wymiary formy na ekranie, mówi o tym zdanie pod przyciskiem. */
 const W_3D = ['sandy', 'penelope'];
+// gotowa postać wybrana w Przymierzalni (pole postac w pracownia-przymierzalnia, id z FS.POSTACIE_3D): spódnica szyje się na jej wymiarach
+function postac3D(){ try { const z = JSON.parse(localStorage.getItem('pracownia-przymierzalnia')); return (z && FS.POSTACIE_3D.find(p => p.id === z.postac)) || null; } catch (e) { return null; } }
 function wymiary3D(id){
+  const po = postac3D();
+  if (po) return {m: po.m, profil: null, postac: po};
   const p = profil(), potrzebne = FS.wzor(id).pomiary;
   if (p && p.wartosci && potrzebne.every(k => Number(p.wartosci[k]) > 0)) return {m: p.wartosci, profil: p};
   return {m: FS.PRZYKLAD_EU38, profil: null};
@@ -958,7 +962,8 @@ Formy.przymierz = () => {
     return isFinite(x) !== isFinite(y) || (isFinite(x) && Math.abs(x - y) > 0.05);
   });
   let t = '';
-  if (rozne && d.profil) t = `W 3D będą wymiary z profilu „${String(d.profil.nazwa || 'bez nazwy').slice(0, 40)}”` + (stan.zrodlo === 'przyklad' ? ', nie przykład EU 38.' : ', bez zmian wpisanych tutaj.');
+  if (rozne && d.postac) t = `W 3D będzie postać „${d.postac.nazwa}”: talia ${String(d.postac.m.waist).replace('.', ',')}, biodra ${String(d.postac.m.seat).replace('.', ',')} cm. Zmienisz to w Przymierzalni, w części Postać.`;
+  else if (rozne && d.profil) t = `W 3D będą wymiary z profilu „${String(d.profil.nazwa || 'bez nazwy').slice(0, 40)}”` + (stan.zrodlo === 'przyklad' ? ', nie przykład EU 38.' : ', bez zmian wpisanych tutaj.');
   else if (rozne) t = 'W 3D będzie przykład EU 38' + (stan.zrodlo === 'przyklad' ? ', bez zmian wpisanych tutaj.' : !profil() ? ': nie masz jeszcze profilu wymiarów.' : ': w profilu brakuje wymiarów do tej formy.');
   u.textContent = t; u.hidden = !t;
 };
