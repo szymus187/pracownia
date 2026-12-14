@@ -21,6 +21,13 @@ It does NOT cover third-party material, which keeps its own licence:
 - awatar.bin               body mesh, skeleton points and shape differences
                            generated from MakeHuman 1.x assets (base mesh hm08,
                            targets, default skeleton), CC0 1.0
+- modele/figura-k.glb,     mannequin figures of the 3D fitting room, generated
+  modele/figura-m.glb,     for Pracownia (own parametric sections, solid built
+  figury-3d.json           with the Sculta engine, GPL-3.0; only the output data
+                           is included, the engine is not). Measurements: women
+                           from formy-fs.js PRZYKLADY (FreeSewing models, MIT)
+                           and the Burda size chart (height); men from the Burda
+                           men's size chart and FreeSewing cisMaleAdult (MIT)
 - instalacja/              screenshots of iPadOS, Safari and Procreate that
                            illustrate the installation steps; the interfaces
                            shown belong to their makers
