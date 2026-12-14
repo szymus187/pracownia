@@ -16,9 +16,34 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* Tylko układ przeliczników. Kolory, kroje i komponenty: pracownia.css (DESIGN.md). */
+/* ---- wspólne podstron Nauki i Szuflady (fala F); propozycja do pracownia.css: fala-f-integracja.md ---- */
+.nn-gora>.nn-srodek{width:160px}
+.nn-tytul>.pasek-stan{flex:1 1 auto;display:block;white-space:normal;font-size:var(--t-s);color:var(--tekst-2)}
+.tafla>h2:first-child,.tafla>h3:first-child{margin-top:0}
+.tafla-glowa{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--o-1) var(--o-3);margin:0 0 var(--o-3)}
+.tafla-glowa>.tafla-tytul{margin:0}
+.tafla-glowa>.licznik-tafli{font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.tafla>:last-child{margin-bottom:0}
+.tafle{display:grid;gap:18px;align-items:start;min-width:0}
+.tafle>*{min-width:0}
+/* zakładki jako kontrolka segmentowa (stare role=tab zostają) */
+.tabs.jak-segment{display:inline-flex;flex-wrap:wrap;gap:0;margin:0 0 var(--o-4);padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo);max-width:100%}
+.tabs.jak-segment button,.tabs.jak-segment a{position:relative;min-height:38px;padding:0 var(--o-4);border:0;border-radius:calc(var(--r-pole) - 2px);background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);cursor:pointer}
+.tabs.jak-segment button::after,.tabs.jak-segment a::after{content:"";position:absolute;inset:-3px 0}
+.tabs.jak-segment [aria-selected="true"],.tabs.jak-segment [aria-selected="true"]:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600}
+.tabs.jak-segment button:active{background:var(--karta-2)}
+.tabs.jak-segment button:focus-visible{box-shadow:var(--fokus);z-index:1}
+@media (min-width:900px){.uklad{column-gap:18px;background:none}}
+/* ---- Przeliczniki: segment zakładek, kalkulatory w taflach po lewej, tabele w tafli po prawej ---- */
+.sekcja .card,.sekcja .praca{background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta);padding:var(--o-4);min-width:0}
+.sekcja .praca .card{border:0;padding:0}
+.card+.card{margin-top:18px}
+.card>h3:first-child,.praca>h3:first-child,.praca>.grupa:first-child{margin-top:0}
+.sekcja h3{font:800 var(--t-xl)/1.05 var(--naglowek);color:var(--akcent)}
+.uwaga{border-radius:var(--r-pole)}
+.wiersz-wyniku .wynik{color:var(--tekst)}
+.wiersz-wyniku:first-child .wynik{color:var(--akcent)}
 .sekcja>h2:first-child{margin-top:var(--o-2)}
-.card+.card{margin-top:var(--o-6)}
 .card>h3:first-child{margin-top:0}
 .pola.dwa{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pola.trzy{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -28,7 +53,7 @@
 .grupa>.seg{justify-self:start}
 /* wynik: liczba, opis, kopiuj */
 .wyniki{margin:var(--o-4) 0 0;display:grid;gap:0}
-.wiersz-wyniku{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--o-1) var(--o-3);padding:var(--o-2) 0;border-bottom:1px solid var(--nitka)}
+.wiersz-wyniku{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--o-1) var(--o-3);padding:var(--o-2) 0;border-bottom:1px solid var(--rama)}
 .wiersz-wyniku:last-child{border-bottom:0}
 .wiersz-wyniku .wynik{font-size:clamp(34px,4.4vw,48px);overflow-wrap:anywhere}
 .wiersz-wyniku .opis{grid-column:1/-1;font-size:var(--t-s);color:var(--atrament-2);margin-top:-2px}
@@ -41,7 +66,7 @@ tr.on>td,tr.on>th{background:var(--tiul)}
 .tabela-szer td:first-child,.tabela-szer th:first-child{text-align:left}
 .tabela-szer td.kol-on,.tabela-szer th.kol-on{background:var(--tiul)}
 .tabela-szer thead small{display:block;font-weight:400;font-size:var(--t-xs);color:var(--atrament-2)}
-.zrodla{margin-top:var(--o-6);padding-top:var(--o-3);border-top:var(--linia) solid var(--nitka)}
+.zrodla{margin-top:var(--o-6);padding-top:var(--o-3);border-top:1px solid var(--rama)}
 .praca .zrodla h3{margin:0 0 var(--o-2)}
 .zrodla .lista-linkow{font-size:var(--t-s);color:var(--atrament-2)}
 .zrodla .lista-linkow a{padding:var(--o-1) 0;color:var(--atrament-2);line-height:1.3}
@@ -60,13 +85,16 @@ tr.on>td,tr.on>th{background:var(--tiul)}
 </head>
 <body>
 <div class="wrap">
-<header class="pasek">
-  <a class="wroc" href="./">Pracownia</a>
-  <h1>Przeliczniki</h1>
+<header class="naglowek-narzedzia">
+  <div class="nn-gora">
+    <a class="nn-wroc" href="./" data-karta="szuflada">Szuflada</a>
+    <span class="nn-srodek" aria-hidden="true"></span>
+  </div>
+  <div class="nn-tytul"><h1>Przeliczniki</h1><p class="nn-opis">Cale, rozmiary, buty, tkaniny, igły, guziki, zamki i płótno do druku</p></div>
 </header>
 <p class="wstep" data-wstep="przeliczniki">Centymetry i cale, rozmiary ubrań i butów, tkaniny, igły, nici, guziki, zamki i piksele płótna do druku. Wpisz liczbę, wynik skopiujesz jednym dotknięciem.</p>
 
-<div class="tabs" role="tablist" aria-label="Przeliczniki">
+<div class="tabs jak-segment" role="tablist" aria-label="Przeliczniki">
   <button role="tab" id="tab-dlugosc" data-t="dlugosc" aria-controls="dlugosc" aria-selected="true">Długość</button>
   <button role="tab" id="tab-rozmiary" data-t="rozmiary" aria-controls="rozmiary" aria-selected="false">Rozmiary ubrań</button>
   <button role="tab" id="tab-buty" data-t="buty" aria-controls="buty" aria-selected="false">Buty</button>

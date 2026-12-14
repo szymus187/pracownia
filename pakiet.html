@@ -19,48 +19,68 @@
 /* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
 .wrap{padding-bottom:var(--o-1)}
 /* filtr po aplikacji: przyklejony pod paskiem, żeby zmienić go z dowolnego miejsca listy */
-.filtr{position:sticky;top:var(--pod-paskiem);z-index:30;margin:0;padding:0 0 var(--o-1);background:var(--papier)}
+.filtr{position:sticky;top:0;z-index:30;margin:0;padding:var(--o-2) 0;background:var(--tlo)}
 .filtr .seg{display:flex;width:100%}
 .filtr .seg button{gap:var(--o-2)}
 .filtr .seg .ile{font-weight:400;font-variant-numeric:tabular-nums}
 .podpowiedz{margin:var(--o-1) 0 var(--o-2);min-height:1.4em;font-size:var(--t-xs);line-height:1.4;color:var(--atrament-2);max-width:96ch}
 .podpowiedz b{color:var(--atrament)}
 .podpowiedz.blad{color:var(--blad)}
-/* grupa: nazwa i instrukcja na marginesie, wiersze obok */
-.grupa{display:grid;grid-template-columns:176px minmax(0,1fr);column-gap:var(--o-5);border-top:2px solid var(--atrament);
-  scroll-margin-top:calc(52px + var(--o-2))}
+/* ---- wspólne podstron Nauki i Szuflady (fala F); propozycja do pracownia.css: fala-f-integracja.md ---- */
+.nn-gora>.nn-srodek{width:160px}
+.nn-tytul>.pasek-stan{flex:1 1 auto;display:block;white-space:normal;font-size:var(--t-s);color:var(--tekst-2)}
+.tafla>h2:first-child,.tafla>h3:first-child{margin-top:0}
+.tafla-glowa{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--o-1) var(--o-3);margin:0 0 var(--o-3)}
+.tafla-glowa>.tafla-tytul{margin:0}
+.tafla-glowa>.licznik-tafli{font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.tafla>:last-child{margin-bottom:0}
+.tafle{display:grid;gap:18px;align-items:start;min-width:0}
+.tafle>*{min-width:0}
+/* zakładki jako kontrolka segmentowa (stare role=tab zostają) */
+.tabs.jak-segment{display:inline-flex;flex-wrap:wrap;gap:0;margin:0 0 var(--o-4);padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo);max-width:100%}
+.tabs.jak-segment button,.tabs.jak-segment a{position:relative;min-height:38px;padding:0 var(--o-4);border:0;border-radius:calc(var(--r-pole) - 2px);background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);cursor:pointer}
+.tabs.jak-segment button::after,.tabs.jak-segment a::after{content:"";position:absolute;inset:-3px 0}
+.tabs.jak-segment [aria-selected="true"],.tabs.jak-segment [aria-selected="true"]:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600}
+.tabs.jak-segment button:active{background:var(--karta-2)}
+.tabs.jak-segment button:focus-visible{box-shadow:var(--fokus);z-index:1}
+/* grupa: tafla, nazwa i instrukcja na marginesie, wiersze obok */
+#grupy{display:grid;gap:18px}
+.grupa{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:var(--o-5);padding:var(--o-4) var(--o-4) var(--o-2);
+  background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta);scroll-margin-top:var(--o-4)}
 .grupa[hidden]{display:none}
-.grupa>.etykieta{grid-column:1;padding:var(--o-2) 0 0}
-.grupa>.etykieta h2{margin:0;padding:0;border:0;font:700 var(--t-xl)/1 var(--waski)}
-.grupa>.etykieta .uwaga{margin:var(--o-2) 0 0;padding:var(--o-2) var(--o-3);font-size:var(--t-xs);line-height:1.4}
-.grupa>.etykieta .male{margin:var(--o-1) 0 0;font-size:var(--t-xs);line-height:1.4}
-.grupa>.etykieta .linki{margin-top:-8px}
+.grupa>.etykieta{grid-column:1;padding:0}
+.grupa>.etykieta h2{margin:0;padding:0;border:0;font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
+.grupa>.etykieta .uwaga{margin:var(--o-2) 0 0;padding:var(--o-2) var(--o-3);border-radius:var(--r-pole);font-size:var(--t-xs);line-height:1.4}
+.grupa>.etykieta .male{margin:var(--o-2) 0 0;font-size:var(--t-xs);line-height:1.4}
+.grupa>.etykieta .linki{margin-top:-4px}
 .grupa>.etykieta .uwaga+.linki{margin-top:0}
-.grupa>.etykieta .linki a{display:flex;align-items:center;min-height:var(--dotyk);font-size:var(--t-xs);font-weight:600;line-height:1.2}
+.grupa>.etykieta .linki a{display:flex;align-items:center;min-height:var(--dotyk);font-size:var(--t-xs);font-weight:600;line-height:1.2;color:var(--akcent-tekst)}
 .grupa>.wiersze{grid-column:2;min-width:0}
-@media (max-width:899px){.grupa{grid-template-columns:150px minmax(0,1fr);column-gap:var(--o-4)}}
+@media (max-width:899px){.grupa{grid-template-columns:160px minmax(0,1fr);column-gap:var(--o-4)}}
 @media (max-width:699px){.grupa{grid-template-columns:minmax(0,1fr)}.grupa>.wiersze{grid-column:1}
   .grupa>.etykieta{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--o-4);padding-bottom:0}
   .grupa>.etykieta .linki{display:flex;column-gap:var(--o-4)}.grupa>.etykieta .uwaga{flex-basis:100%}}
 /* wiersz pliku: pracownia.css, 8g; tu tylko przewinięcie pod pasek i filtr oraz koniec grupy */
-.poz{scroll-margin-top:calc(52px + var(--o-2))}
+.poz{scroll-margin-top:calc(52px + var(--o-2));border-bottom-color:var(--rama)}
 .poz:last-child{border-bottom:0}
 /* plik z adresu pakiet.html#p-<id> (np. z szukania na starcie): tło jak wskazane hasło w Słowniku, bez animacji */
-.poz.wskazana{background:var(--tiul);margin-inline:calc(-1 * var(--o-2));padding-inline:var(--o-2)}
+.poz.wskazana{background:var(--akcent-tlo);border-radius:var(--r-male);margin-inline:calc(-1 * var(--o-2));padding-inline:var(--o-2)}
 #aktualizacje{margin-bottom:var(--o-5)}
-footer{margin-top:var(--o-2);border-top:2px solid var(--atrament);padding-top:var(--o-2);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--o-4)}
+footer{margin-top:var(--o-5);border-top:1px solid var(--rama);padding-top:var(--o-2);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--o-4)}
 footer .male{margin:0;font-size:var(--t-xs)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="pasek">
-    <a class="wroc" href="./">Pracownia</a>
-    <h1>Pakiet na iPada</h1>
-    <p class="pasek-stan" id="pasek-stan" role="status">Wczytuję listę plików.</p>
-    <div class="pasek-akcje ukryj" id="pasek-akcje">
-      <button class="btn mala" id="kolejka-btn" type="button" data-wyslij>Wyślij zestaw startowy</button>
+  <header class="naglowek-narzedzia">
+    <div class="nn-gora">
+      <a class="nn-wroc" href="./" data-karta="szuflada">Szuflada</a>
+      <span class="nn-srodek" aria-hidden="true"></span>
+      <div class="nn-akcje ukryj" id="pasek-akcje">
+        <button class="kapsula mala" id="kolejka-btn" type="button" data-wyslij>Wyślij zestaw startowy</button>
+      </div>
     </div>
+    <div class="nn-tytul"><h1>Pakiet na iPada</h1><p class="nn-opis" id="pasek-stan" role="status">Wczytuję listę plików.</p></div>
   </header>
   <p class="wstep" data-wstep="pakiet">Pędzle, palety, szablony i ściągi prosto do Procreate, Goodnotes i Plików, bez kabla. Zacznij od zestawu startowego: pięć plików.</p>
 

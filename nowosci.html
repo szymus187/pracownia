@@ -16,28 +16,51 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
+/* ---- wspólne podstron Nauki i Szuflady (fala F); propozycja do pracownia.css: fala-f-integracja.md ---- */
+.nn-gora>.nn-srodek{width:160px}
+.nn-tytul>.pasek-stan{flex:1 1 auto;display:block;white-space:normal;font-size:var(--t-s);color:var(--tekst-2)}
+.tafla>h2:first-child,.tafla>h3:first-child{margin-top:0}
+.tafla-glowa{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--o-1) var(--o-3);margin:0 0 var(--o-3)}
+.tafla-glowa>.tafla-tytul{margin:0}
+.tafla-glowa>.licznik-tafli{font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.tafla>:last-child{margin-bottom:0}
+.tafle{display:grid;gap:18px;align-items:start;min-width:0}
+.tafle>*{min-width:0}
+/* zakładki jako kontrolka segmentowa (stare role=tab zostają) */
+.tabs.jak-segment{display:inline-flex;flex-wrap:wrap;gap:0;margin:0 0 var(--o-4);padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo);max-width:100%}
+.tabs.jak-segment button,.tabs.jak-segment a{position:relative;min-height:38px;padding:0 var(--o-4);border:0;border-radius:calc(var(--r-pole) - 2px);background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);cursor:pointer}
+.tabs.jak-segment button::after,.tabs.jak-segment a::after{content:"";position:absolute;inset:-3px 0}
+.tabs.jak-segment [aria-selected="true"],.tabs.jak-segment [aria-selected="true"]:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600}
+.tabs.jak-segment button:active{background:var(--karta-2)}
+.tabs.jak-segment button:focus-visible{box-shadow:var(--fokus);z-index:1}
+@media (min-width:900px){.uklad{column-gap:18px;background:none}}
+/* ---- Nowości: wpisy jako wiersze jednej tafli ---- */
 .podsumowanie{margin:0 0 var(--o-5);color:var(--atrament-2);font-size:var(--t-s)}
-.lista{max-width:960px;border-top:2px solid var(--atrament)}
-.wpis{display:grid;gap:var(--o-2) var(--o-6);padding:var(--o-4) 0 var(--o-3);border-bottom:1px solid var(--nitka);scroll-margin-top:var(--o-4)}
+.lista{max-width:960px;background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta);overflow:hidden}
+.lista:empty{display:none}
+.wpis{display:grid;gap:var(--o-2) var(--o-6);padding:var(--o-4) var(--o-4) var(--o-3);border-top:1px solid var(--rama);scroll-margin-top:var(--o-4)}
+.wpis:first-child{border-top:0}
 @media (min-width:700px){.wpis{grid-template-columns:150px minmax(0,1fr)}}
-.wpis:target{background:var(--tiul)}
+.wpis:target{background:var(--akcent-tlo)}
 .kiedy{margin:0;font-size:var(--t-s);line-height:1.35;font-variant-numeric:tabular-nums}
 .kiedy b{display:block;font-weight:700}
 .kiedy span{display:block;color:var(--atrament-2);font-size:var(--t-xs)}
-.wpis h2{margin:0;padding:0;border:0;font:700 var(--t-2xl)/1.05 var(--waski)}
+.wpis h2{margin:0;padding:0;border:0;font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
 .wpis .opis{margin:var(--o-2) 0 0;max-width:66ch;line-height:1.5}
 .wpis .linki{display:flex;flex-wrap:wrap;gap:0 var(--o-3);margin:var(--o-1) 0 0 calc(-1 * var(--o-2))}
 .wpis .linki .btn{min-width:var(--dotyk)}
 /* znaczek „nowe” z systemu (.znaczek), w wersji .nowe: tło --tiul */
-.wpis h2 .znaczek{margin-left:var(--o-2);vertical-align:6px;background:var(--tiul)}
+.wpis h2 .znaczek{margin-left:var(--o-2);vertical-align:6px;background:var(--akcent-tlo);border-radius:var(--r-kapsula);font:600 var(--t-xs)/1 var(--tekstowy);color:var(--tekst)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="pasek">
-    <a class="wroc" href="./">Pracownia</a>
-    <h1>Nowości</h1>
+  <header class="naglowek-narzedzia">
+    <div class="nn-gora">
+      <a class="nn-wroc" href="./" data-karta="szuflada">Szuflada</a>
+      <span class="nn-srodek" aria-hidden="true"></span>
+    </div>
+    <div class="nn-tytul"><h1>Nowości</h1><p class="nn-opis">Zmiany w kolejnych wersjach</p></div>
   </header>
   <p class="wstep" data-wstep="nowosci">Co doszło w Pracowni, od najnowszego. Wpisy od ostatniej wizyty mają znaczek „nowe”.</p>
 

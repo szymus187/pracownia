@@ -16,12 +16,31 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
+/* ---- wspólne podstron Nauki i Szuflady (fala F); propozycja do pracownia.css: fala-f-integracja.md ---- */
+.nn-gora>.nn-srodek{width:160px}
+.nn-tytul>.pasek-stan{flex:1 1 auto;display:block;white-space:normal;font-size:var(--t-s);color:var(--tekst-2)}
+.tafla>h2:first-child,.tafla>h3:first-child{margin-top:0}
+.tafla-glowa{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--o-1) var(--o-3);margin:0 0 var(--o-3)}
+.tafla-glowa>.tafla-tytul{margin:0}
+.tafla-glowa>.licznik-tafli{font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.tafla>:last-child{margin-bottom:0}
+.tafle{display:grid;gap:18px;align-items:start;min-width:0}
+.tafle>*{min-width:0}
+/* zakładki jako kontrolka segmentowa (stare role=tab zostają) */
+.tabs.jak-segment{display:inline-flex;flex-wrap:wrap;gap:0;margin:0 0 var(--o-4);padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo);max-width:100%}
+.tabs.jak-segment button,.tabs.jak-segment a{position:relative;min-height:38px;padding:0 var(--o-4);border:0;border-radius:calc(var(--r-pole) - 2px);background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);cursor:pointer}
+.tabs.jak-segment button::after,.tabs.jak-segment a::after{content:"";position:absolute;inset:-3px 0}
+.tabs.jak-segment [aria-selected="true"],.tabs.jak-segment [aria-selected="true"]:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600}
+.tabs.jak-segment button:active{background:var(--karta-2)}
+.tabs.jak-segment button:focus-visible{box-shadow:var(--fokus);z-index:1}
+@media (min-width:900px){.uklad{column-gap:18px;background:none}}
+/* ---- Kalendarz: formularz w tafli po lewej, terminy w tafli po prawej ---- */
 input[type=date]{min-width:0}
 
 .praca{min-width:0}
 @media (max-width:899px){.praca{order:-1}}
-.panel>h2:first-child{margin-top:0}
+.panel{display:grid;gap:18px}
+.panel h2,.praca .mies-nag h2{margin:0 0 var(--o-3);padding:0;border:0;font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
 .formularz{display:grid;gap:var(--o-4)}
 .formularz .seg{display:flex}
 .formularz .seg button{flex:1 1 30%;padding:0 var(--o-2)}
@@ -32,12 +51,12 @@ fieldset.przyp{border:0;margin:0;padding:0;display:grid;gap:0}
 fieldset.przyp legend{padding:0;margin-bottom:var(--o-1);font:700 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament)}
 .formularz .przyciski{margin:0}
 .formularz .potwierdz{margin:0}
-.eksport{margin-top:var(--o-7)}
+.eksport{margin-top:0}
 .eksport ol{margin:0 0 var(--o-3);padding-left:1.3em;font-size:var(--t-s);line-height:1.5}
 .eksport ol li{margin-bottom:var(--o-2)}
 
 .widok-pasek{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap}
-.widok-pasek .tabs{flex:1 1 auto;margin-bottom:0}
+.widok-pasek .tabs{margin-bottom:0}
 @media (min-width:900px){#doFormularza{display:none}}
 #doFormularza{margin-bottom:var(--o-2)}
 .widok{padding-top:var(--o-5)}
@@ -45,10 +64,10 @@ fieldset.przyp legend{padding:0;margin-bottom:var(--o-1);font:700 var(--t-s)/1.2
 .podsumowanie{margin:0 0 var(--o-2);font-size:var(--t-m);line-height:1.4}
 .podsumowanie .po{color:var(--fuksja)}
 
-.widok h2{display:flex;flex-wrap:wrap;gap:var(--o-1) var(--o-3);align-items:baseline;margin:var(--o-6) 0 0}
+.widok h2{display:flex;flex-wrap:wrap;gap:var(--o-1) var(--o-3);align-items:baseline;margin:var(--o-6) 0 0;padding:0 0 var(--o-2);border:0;font:800 var(--t-xl)/1 var(--naglowek);color:var(--tekst)}
 .widok h2:first-child{margin-top:0}
 .widok h2 small{font:400 var(--t-s)/1.2 var(--bezszeryf);color:var(--atrament-2)}
-.widok h2.po-terminie{color:var(--roz-linia);border-top-color:var(--roz-linia)}
+.widok h2.po-terminie{color:var(--akcent)}
 .wolne{margin:var(--o-5) 0 0;padding:var(--o-3) 0;border-top:1px dashed var(--nitka);color:var(--atrament-2);font-size:var(--t-s)}
 
 .terminy{list-style:none;margin:0;padding:0}
@@ -120,17 +139,21 @@ span.tytul{text-decoration:none;cursor:default}
 </head>
 <body>
 <div class="wrap">
-  <header class="pasek">
-    <a class="wroc" href="./">Pracownia</a>
-    <h1>Kalendarz</h1>
-    <div class="pasek-akcje">
-      <button class="btn alt mala" type="button" id="eWszystko" data-wyslij>Wyślij wszystko do Kalendarza</button>
+  <header class="naglowek-narzedzia">
+    <div class="nn-gora">
+      <a class="nn-wroc" href="./" data-karta="szuflada">Szuflada</a>
+      <span class="nn-srodek" aria-hidden="true"></span>
+      <div class="nn-akcje">
+        <button class="kapsula mala druga" type="button" id="eWszystko" data-wyslij>Wyślij wszystko do Kalendarza</button>
+      </div>
     </div>
+    <div class="nn-tytul"><h1>Kalendarz</h1><p class="nn-opis">Terminy zajęć, oddań i kolekcji. Wyślesz je do Kalendarza iPada.</p></div>
   </header>
   <p class="wstep" data-wstep="kalendarz">Zajęcia, oddania, przeglądy i egzaminy razem z terminami z Planu kolekcji. Wyślesz je do Kalendarza na iPadzie z przypomnieniami.</p>
 
   <div class="uklad">
     <aside class="panel" id="panel" aria-labelledby="fNaglowek">
+      <section class="tafla">
       <h2 id="fNaglowek" tabindex="-1">Dodaj termin</h2>
       <form class="formularz" id="formularz" novalidate>
         <div class="pole"><span id="fTypEt">Rodzaj</span>
@@ -156,13 +179,14 @@ span.tytul{text-decoration:none;cursor:default}
         <label class="pole"><span>Notatka</span><textarea id="fNotatka" rows="2" maxlength="2000" placeholder="Co przynieść, co ma być gotowe."></textarea></label>
         <p class="male ukryj" id="fBlad" role="alert" style="color:var(--blad);margin:0"></p>
         <div class="przyciski">
-          <button class="btn" type="submit" id="fZapisz">Dodaj termin</button>
-          <button class="btn cichy ukryj" type="button" id="fAnuluj">Anuluj zmiany</button>
-          <button class="btn cichy ukryj" type="button" id="fUsun">Usuń termin</button>
+          <button class="kapsula" type="submit" id="fZapisz">Dodaj termin</button>
+          <button class="kapsula cicha ukryj" type="button" id="fAnuluj">Anuluj zmiany</button>
+          <button class="kapsula cicha ukryj" type="button" id="fUsun">Usuń termin</button>
         </div>
       </form>
+      </section>
 
-      <section class="card eksport" aria-labelledby="eNaglowek">
+      <section class="tafla eksport" aria-labelledby="eNaglowek">
         <h2 id="eNaglowek">Do Kalendarza na iPadzie</h2>
         <p class="male" style="color:var(--atrament)">Pracownia składa plik z terminami (.ics). Kalendarz na iPadzie dodaje z niego wydarzenia razem z przypomnieniami.</p>
         <ol>
@@ -176,14 +200,14 @@ span.tytul{text-decoration:none;cursor:default}
       </section>
     </aside>
 
-    <main class="praca" id="praca">
+    <main class="praca tafla" id="praca">
       <div class="widok-pasek">
-        <div class="tabs" role="tablist" aria-label="Widok terminów">
+        <div class="tabs jak-segment" role="tablist" aria-label="Widok terminów">
           <button role="tab" id="tNajblizsze" aria-controls="vNajblizsze" aria-selected="true" data-v="najblizsze">Dziś i ten tydzień</button>
           <button role="tab" id="tTygodnie" aria-controls="vTygodnie" aria-selected="false" data-v="tygodnie" tabindex="-1">Tydzień po tygodniu</button>
           <button role="tab" id="tMiesiac" aria-controls="vMiesiac" aria-selected="false" data-v="miesiac" tabindex="-1">Miesiąc</button>
         </div>
-        <button class="btn alt mala" type="button" id="doFormularza">Dodaj termin</button>
+        <button class="kapsula mala druga" type="button" id="doFormularza">Dodaj termin</button>
       </div>
       <section class="widok" id="vNajblizsze" role="tabpanel" aria-labelledby="tNajblizsze"></section>
       <section class="widok ukryj" id="vTygodnie" role="tabpanel" aria-labelledby="tTygodnie"></section>

@@ -16,44 +16,70 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
+/* ---- wspólne podstron Nauki i Szuflady (fala F); propozycja do pracownia.css: fala-f-integracja.md ---- */
+.nn-gora>.nn-srodek{width:160px}
+.nn-tytul>.pasek-stan{flex:1 1 auto;display:block;white-space:normal;font-size:var(--t-s);color:var(--tekst-2)}
+.tafla>h2:first-child,.tafla>h3:first-child{margin-top:0}
+.tafla-glowa{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--o-1) var(--o-3);margin:0 0 var(--o-3)}
+.tafla-glowa>.tafla-tytul{margin:0}
+.tafla-glowa>.licznik-tafli{font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.tafla>:last-child{margin-bottom:0}
+.tafle{display:grid;gap:18px;align-items:start;min-width:0}
+.tafle>*{min-width:0}
+/* zakładki jako kontrolka segmentowa (stare role=tab zostają) */
+.tabs.jak-segment{display:inline-flex;flex-wrap:wrap;gap:0;margin:0 0 var(--o-4);padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo);max-width:100%}
+.tabs.jak-segment button,.tabs.jak-segment a{position:relative;min-height:38px;padding:0 var(--o-4);border:0;border-radius:calc(var(--r-pole) - 2px);background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);cursor:pointer}
+.tabs.jak-segment button::after,.tabs.jak-segment a::after{content:"";position:absolute;inset:-3px 0}
+.tabs.jak-segment [aria-selected="true"],.tabs.jak-segment [aria-selected="true"]:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600}
+.tabs.jak-segment button:active{background:var(--karta-2)}
+.tabs.jak-segment button:focus-visible{box-shadow:var(--fokus);z-index:1}
+@media (min-width:900px){.uklad{column-gap:18px;background:none}}
+/* ---- Teczka: filtry i miejsce w tafli, dni jako tafle z kaflami plików ---- */
+.narzedzia-teczki{display:grid;gap:var(--o-4)}
 .filtry{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-items:end}
 .filtry .szukaj{grid-column:1/-1}
 @media (min-width:900px){.filtry{grid-template-columns:minmax(240px,2fr) repeat(3,minmax(150px,1fr)) auto}.filtry .szukaj{grid-column:auto}}
 .filtry .pole{margin:0}
-.miejsce{display:grid;gap:var(--o-3) var(--o-6);margin:var(--o-5) 0 0}
+.filtry input,.filtry select{border-radius:var(--r-pole)}
+.miejsce{display:grid;gap:var(--o-3) var(--o-6);padding-top:var(--o-4);border-top:1px solid var(--rama)}
 @media (min-width:900px){.miejsce{grid-template-columns:minmax(0,1fr) auto;align-items:end}}
 .miejsce .przyciski{margin:0}
 .miejsce p{margin:0 0 var(--o-2)}
-.licznik{margin:var(--o-5) 0 0}
-.dzien h2{display:flex;gap:var(--o-3);align-items:baseline}
-.dzien h2 small{font:400 var(--t-s)/1 var(--bezszeryf);color:var(--atrament-2)}
-.wpisy .kafel{grid-template-columns:88px minmax(0,1fr);min-height:112px}
+.licznik{margin:var(--o-5) 0 var(--o-3)}
+#lista{display:grid;gap:18px}
+#lista>.pusto{background:var(--karta);border-radius:var(--r-karta)}
+.dzien{background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta);overflow:hidden}
+.dzien h2{display:flex;gap:var(--o-3);align-items:baseline;margin:0;padding:var(--o-4) var(--o-4) var(--o-3);border:0;font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
+.dzien h2 small{font:400 var(--t-s)/1 var(--tekstowy);color:var(--tekst-2)}
+.wpisy{gap:1px;background:var(--rama);border:0;border-top:1px solid var(--rama)}
+.wpisy .kafel{grid-template-columns:88px minmax(0,1fr);min-height:112px;border:0;background:var(--karta)}
+.wpisy .kafel:active{background:var(--karta-2)}
 .wpisy.os{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
-.wpisy .kafel b{font-size:var(--t-l);overflow-wrap:anywhere}
-.wpisy .kafel .tagi{color:var(--fuksja)}
-.wpisy.siatka{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+.wpisy .kafel b{font:600 var(--t-m)/1.25 var(--tekstowy);overflow-wrap:anywhere}
+.wpisy .kafel .tagi{color:var(--akcent-tekst)}
+.wpisy.siatka{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));border-radius:var(--r-karta);overflow:hidden;border:1px solid var(--rama)}
 .wpisy.siatka .kafel{grid-template-columns:1fr;align-items:start;align-content:start;gap:var(--o-2)}
-.wpisy.siatka .kafel b{font-size:var(--t-m)}
-.mini{display:grid;place-items:center;aspect-ratio:1;overflow:hidden;background:#fff;outline:1px solid var(--nitka)}
+.wpisy.siatka .kafel b{font-size:var(--t-s)}
+.mini{display:grid;place-items:center;aspect-ratio:1;overflow:hidden;background:#fff;border-radius:var(--r-male);outline:1px solid var(--rama)}
 .mini img{display:block;width:100%;height:100%;object-fit:contain}
 .mini.ogolna{background:transparent}
 .mini svg{width:70%;height:auto}
-.kafel .mini svg text{fill:var(--fuksja);stroke:none;font:700 15px var(--bezszeryf)}
-.podglad-duzy{display:grid;place-items:center;min-height:320px;background:#fff;outline:1px solid var(--nitka)}
+.kafel .mini svg text{fill:var(--akcent-tekst);stroke:none;font:700 15px var(--tekstowy)}
+.podglad-duzy{display:grid;place-items:center;min-height:320px;background:#fff;border-radius:var(--r-karta);overflow:hidden;outline:1px solid var(--rama)}
 .podglad-duzy img,.podglad-duzy canvas{display:block;max-width:100%;max-height:min(78vh,900px);width:auto;height:auto}
 .podglad-duzy.ogolna{background:transparent}
-.podglad-duzy svg{width:120px;height:auto;fill:none;stroke:var(--roz-linia);stroke-width:1.5}
-.podglad-duzy svg text{fill:var(--fuksja);stroke:none;font:700 15px var(--bezszeryf)}
+.podglad-duzy svg{width:120px;height:auto;fill:none;stroke:var(--akcent);stroke-width:1.5}
+.podglad-duzy svg text{fill:var(--akcent-tekst);stroke:none;font:700 15px var(--tekstowy)}
 @media (max-width:899px){.szczegol .podglad-duzy{order:-1;min-height:200px}.podglad-duzy img,.podglad-duzy canvas{max-height:48vh}}
-.szczegol h2{margin-top:0;overflow-wrap:anywhere}
+.szczegol{gap:18px}
+.szczegol h2{margin:0 0 var(--o-3);padding:0;border:0;font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent);overflow-wrap:anywhere}
 .szczegol table{margin-bottom:var(--o-4)}
 .szczegol td:first-child{width:38%}
 .tagi-edycja{display:flex;flex-wrap:wrap;gap:var(--o-2);margin:var(--o-2) 0 var(--o-3)}
-.tag{display:inline-flex;align-items:center;gap:2px;min-height:var(--dotyk);padding:0 0 0 var(--o-3);border:1px solid var(--nitka);font-size:var(--t-s)}
-.tag button{min-width:var(--dotyk);min-height:calc(var(--dotyk) - 2px);border:0;background:transparent;color:var(--atrament-2);font:400 20px/1 var(--bezszeryf);cursor:pointer}
-.tag button:active{background:var(--tiul);color:var(--fuksja)}
-@media (hover:hover){.tag button:hover{background:var(--tiul);color:var(--fuksja)}}
+.tag{display:inline-flex;align-items:center;gap:2px;min-height:var(--dotyk);padding:0 0 0 var(--o-4);border:1px solid var(--rama-mocna);border-radius:var(--r-kapsula);font-size:var(--t-s)}
+.tag button{min-width:var(--dotyk);min-height:calc(var(--dotyk) - 2px);border:0;border-radius:var(--r-kapsula);background:transparent;color:var(--tekst-2);font:400 20px/1 var(--tekstowy);cursor:pointer}
+.tag button:active{background:var(--akcent-tlo);color:var(--akcent-tekst)}
+@media (hover:hover){.tag button:hover{background:var(--akcent-tlo);color:var(--akcent-tekst)}}
 .nowy-tag{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--o-2);align-items:center}
 .szczegol textarea{width:100%;min-height:120px}
 .wroc-lista{margin:0 0 var(--o-4)}
@@ -61,16 +87,20 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="pasek">
-    <a class="wroc" href="./">Pracownia</a>
-    <h1>Teczka</h1>
-    <div class="pasek-akcje" id="akcjeListy">
-      <button class="btn alt mala" id="eksport" type="button" data-wyslij>Wyślij ZIP</button>
+  <header class="naglowek-narzedzia">
+    <div class="nn-gora">
+      <a class="nn-wroc" href="./" data-karta="szuflada">Szuflada</a>
+      <span class="nn-srodek" aria-hidden="true"></span>
+      <div class="nn-akcje" id="akcjeListy">
+        <button class="kapsula mala druga" id="eksport" type="button" data-wyslij>Wyślij ZIP</button>
+      </div>
     </div>
+    <div class="nn-tytul"><h1>Teczka</h1><p class="nn-opis">Wszystko, co wyślesz z Pracowni. Najnowsze na górze.</p></div>
   </header>
   <p class="wstep" data-wstep="teczka">Każdy plik wysłany albo pobrany z narzędzi Pracowni trafia tu sam, z datą i miniaturą. Wyślesz go jeszcze raz albo wrócisz do narzędzia w tym samym stanie.</p>
 
   <section id="widokListy">
+    <div class="tafla narzedzia-teczki">
     <div class="filtry" id="filtry">
       <label class="pole szukaj"><span>Szukaj</span><input type="search" id="szukaj" placeholder="Nazwa pliku, notatka, tag"></label>
       <label class="pole"><span>Narzędzie</span><select id="fNarzedzie"><option value="">Wszystkie</option></select></label>
@@ -90,8 +120,9 @@
         </div>
       </div>
       <div class="przyciski">
-        <button class="btn cichy mala" id="wyczysc" type="button">Usuń stare</button>
+        <button class="kapsula cicha mala" id="wyczysc" type="button">Usuń stare</button>
       </div>
+    </div>
     </div>
     <div class="tasma ukryj" id="postepZip" style="--wartosc:0" role="progressbar" aria-label="Składanie ZIP" aria-valuemin="0" aria-valuemax="100"></div>
 
@@ -100,15 +131,15 @@
   </section>
 
   <section id="widokSzczegolu" class="ukryj" aria-labelledby="sNazwa">
-    <button class="btn cichy wroc-lista" type="button" id="doListy">Wróć do Teczki</button>
+    <button class="kapsula cicha wroc-lista" type="button" id="doListy">Wróć do Teczki</button>
     <div class="uklad szczegol">
-      <div>
+      <div class="tafla">
         <h2 id="sNazwa" tabindex="-1"></h2>
         <table><tbody id="sMeta"></tbody></table>
         <div class="przyciski">
-          <button class="btn" type="button" id="sWyslij" data-wyslij>Wyślij jeszcze raz</button>
-          <a class="btn alt" id="sOtworz" href="./">Otwórz ponownie</a>
-          <button class="btn cichy" type="button" id="sUsun">Usuń</button>
+          <button class="kapsula" type="button" id="sWyslij" data-wyslij>Wyślij jeszcze raz</button>
+          <a class="kapsula druga" id="sOtworz" href="./">Otwórz ponownie</a>
+          <button class="kapsula cicha" type="button" id="sUsun">Usuń</button>
         </div>
         <p class="male ukryj" id="sBezOryginalu"></p>
 
@@ -117,7 +148,7 @@
         <form class="nowy-tag" id="fTagNowy">
           <label class="sr" for="tagNowy">Nowy tag</label>
           <input type="text" id="tagNowy" list="tagiPodpowiedzi" placeholder="np. jesień, zaliczenie" enterkeyhint="done">
-          <button class="btn alt mala" type="submit">Dodaj tag</button>
+          <button class="kapsula mala druga" type="submit">Dodaj tag</button>
         </form>
         <datalist id="tagiPodpowiedzi"></datalist>
 

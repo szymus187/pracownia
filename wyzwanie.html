@@ -17,78 +17,115 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-.zadanie .etyk{margin:0;font:600 var(--t-s)/1.3 var(--bezszeryf);color:var(--atrament-2)}
-.zadanie h2{margin:var(--o-2) 0 var(--o-4);max-width:26ch;border-top:0;padding-top:0}
-.zadanie .reszta{font-size:var(--t-l);line-height:1.5;max-width:52ch;margin:0 0 var(--o-4)}
-.zadanie .reszta span{display:block;margin-bottom:var(--o-2)}
-.kolor-dnia{display:flex;align-items:center;flex-wrap:wrap;gap:var(--o-3);margin:var(--o-4) 0}
-.kolor-dnia b{display:block;font-weight:700}
-.kolor-dnia small{display:block;color:var(--atrament-2);font-size:var(--t-xs)}
-.skladniki{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--o-3) var(--o-4);margin:var(--o-5) 0 0;padding:var(--o-4) 0 0;border-top:1px solid var(--nitka)}
+/* ---- wspólne podstron Nauki i Szuflady (fala F); propozycja do pracownia.css: fala-f-integracja.md ---- */
+.nn-gora>.nn-srodek{width:160px}
+.nn-tytul>.pasek-stan{flex:1 1 auto;display:block;white-space:normal;font-size:var(--t-s);color:var(--tekst-2)}
+.tafla>h2:first-child,.tafla>h3:first-child{margin-top:0}
+.tafla-glowa{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--o-1) var(--o-3);margin:0 0 var(--o-3)}
+.tafla-glowa>.tafla-tytul{margin:0}
+.tafla-glowa>.licznik-tafli{font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.tafla>:last-child{margin-bottom:0}
+.tafle{display:grid;gap:18px;align-items:start;min-width:0}
+.tafle>*{min-width:0}
+/* zakładki jako kontrolka segmentowa (stare role=tab zostają) */
+.tabs.jak-segment{display:inline-flex;flex-wrap:wrap;gap:0;margin:0 0 var(--o-4);padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo);max-width:100%}
+.tabs.jak-segment button,.tabs.jak-segment a{position:relative;min-height:38px;padding:0 var(--o-4);border:0;border-radius:calc(var(--r-pole) - 2px);background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);cursor:pointer}
+.tabs.jak-segment button::after,.tabs.jak-segment a::after{content:"";position:absolute;inset:-3px 0}
+.tabs.jak-segment [aria-selected="true"],.tabs.jak-segment [aria-selected="true"]:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600}
+.tabs.jak-segment button:active{background:var(--karta-2)}
+.tabs.jak-segment button:focus-visible{box-shadow:var(--fokus);z-index:1}
+/* ---- Wyzwanie dnia: zadanie na żółtej kredzie (jedyna żółć na ekranie), szczegóły i seria w taflach ---- */
+.uklad-wyzwania{display:grid;gap:18px;align-items:start}
+@media (min-width:1000px){.uklad-wyzwania{grid-template-columns:minmax(0,1fr) 320px}}
+.uklad-wyzwania>*{min-width:0}
+.glowna,.boczna{display:grid;gap:18px;min-width:0}
+.kreda{background:var(--kreda-zolta);color:var(--na-kredzie);border-radius:var(--r-karta);padding:var(--o-5) var(--o-5) var(--o-4)}
+.kreda .etyk{margin:0;font:600 var(--t-s)/1.3 var(--tekstowy);color:var(--na-kredzie)}
+.kreda h2{margin:var(--o-2) 0 var(--o-3);padding:0;border:0;max-width:24ch;font:800 clamp(34px,4vw,46px)/1 var(--naglowek);letter-spacing:-.005em;color:var(--na-kredzie)}
+.kreda .reszta{font-size:var(--t-l);line-height:1.45;max-width:52ch;margin:0 0 var(--o-4)}
+.kreda .reszta span{display:block;margin-bottom:var(--o-2)}
+.kreda .przyciski{margin:0}
+/* kapsuły na kredzie: czarne z żółtym napisem, jak na makiecie; druga jako obrys */
+.kreda .kapsula{background:var(--na-kredzie);color:var(--kreda-zolta)}
+.kreda .kapsula:active{background:#000}
+.kreda .kapsula.cicha{background:transparent;color:var(--na-kredzie);text-decoration:underline;text-underline-offset:4px}
+.kreda .kapsula:focus-visible{box-shadow:0 0 0 2px var(--kreda-zolta),0 0 0 4px var(--na-kredzie)}
+.kolor-dnia{display:flex;align-items:center;flex-wrap:wrap;gap:var(--o-3);margin:0}
+.kolor-dnia i.kolor{border-radius:var(--r-male)}
+.kolor-dnia b{display:block;font-weight:600}
+.kolor-dnia small{display:block;color:var(--tekst-2);font-size:var(--t-xs)}
+.szczegoly .przyciski{margin:var(--o-3) 0 0}
+.skladniki{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--o-3) var(--o-4);margin:var(--o-4) 0 0;padding:var(--o-4) 0 0;border-top:1px solid var(--rama)}
 .skladniki div{display:grid;gap:2px}
-.skladniki dt{font-size:var(--t-xs);color:var(--atrament-2)}
+.skladniki dt{font-size:var(--t-xs);color:var(--tekst-2)}
 .skladniki dd{margin:0;font-weight:600;font-size:var(--t-s)}
-/* stan po odhaczeniu: w pasku zamiast czarnego przycisku, ta sama wysokość */
-.pasek-akcje .znaczek{min-height:44px;padding:0 var(--o-4);font-size:var(--t-s)}
-.liczby{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-4);margin-bottom:var(--o-5)}
+.nn-akcje .znaczek{min-height:44px;padding:0 var(--o-4);font-size:var(--t-s);border-radius:var(--r-kapsula)}
+.liczby{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-4);margin-bottom:var(--o-4)}
+.liczby .wynik{color:var(--akcent)}
 .liczby .male{margin:var(--o-1) 0 0}
 .historia{display:grid;gap:0;margin:0;padding:0;list-style:none}
-.historia li{display:grid;grid-template-columns:24px 1fr;gap:var(--o-3);padding:var(--o-3) 0;border-bottom:1px solid var(--nitka)}
+.historia li{display:grid;grid-template-columns:24px 1fr;gap:var(--o-3);padding:var(--o-3) 0;border-bottom:1px solid var(--rama)}
 .historia li:last-child{border-bottom:0}
-.historia i{width:24px;height:24px;margin-top:2px;border:1px solid var(--nitka-mocna)}
-.historia small{display:block;color:var(--atrament-2);font-size:var(--t-xs);margin-bottom:2px}
+.historia i{width:24px;height:24px;margin-top:2px;border-radius:var(--r-male);border:1px solid var(--rama-mocna)}
+.historia small{display:block;color:var(--tekst-2);font-size:var(--t-xs);margin-bottom:2px}
 .historia p{margin:0;font-size:var(--t-s);line-height:1.45}
-.boczna>.card+.card{margin-top:var(--o-6)}
-/* pliki z Pakietu do wyzwania (Pakiet.wstaw; wiersz pliku: pracownia.css, 8g) */
-.pliki-wyzwania{margin:var(--o-5) 0 0}
+.historia .pusto{min-height:0}
+.pliki-wyzwania{margin:var(--o-4) 0 0}
 .pliki-wyzwania h3{margin:0 0 var(--o-2)}
-.pliki-wyzwania .pliki-lista{border-top:1px solid var(--nitka)}
-.pliki-wyzwania .poz:last-child{border-bottom:0} /* listę zamyka linia składników pod nią */
+.pliki-wyzwania .pliki-lista{border-top:1px solid var(--rama)}
+.pliki-wyzwania .poz:last-child{border-bottom:0}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="pasek">
-  <a class="wroc" href="./">Pracownia</a>
-  <h1>Wyzwanie dnia</h1>
-  <p class="pasek-stan" id="pasekStan"></p>
-  <div class="pasek-akcje">
-    <button class="btn mala" id="zrobione" type="button">Oznacz jako zrobione</button>
-    <span class="znaczek ok ukryj" id="stanZrobione">Zrobione</span>
-    <details class="menu">
-      <summary class="btn alt mala">Więcej</summary>
-      <div class="menu-lista">
-        <button type="button" data-wyslij id="udostepnij">Wyślij kartę wyzwania</button>
-        <button type="button" id="cofnij" hidden>Cofnij odhaczenie</button>
-        <p>Karta PNG 1080 × 1350 do Instagrama. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
-      </div>
-    </details>
+<header class="naglowek-narzedzia">
+  <div class="nn-gora">
+    <a class="nn-wroc" href="./" data-karta="nauka">Nauka</a>
+    <span class="nn-srodek" aria-hidden="true"></span>
+    <div class="nn-akcje">
+      <button class="kapsula mala" id="zrobione" type="button">Oznacz jako zrobione</button>
+      <span class="znaczek ok ukryj" id="stanZrobione">Zrobione</span>
+      <details class="menu">
+        <summary class="btn alt mala">Więcej</summary>
+        <div class="menu-lista">
+          <button type="button" data-wyslij id="udostepnij">Wyślij kartę wyzwania</button>
+          <button type="button" id="cofnij" hidden>Cofnij odhaczenie</button>
+          <p>Karta PNG 1080 × 1350 do Instagrama. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+        </div>
+      </details>
+    </div>
   </div>
+  <div class="nn-tytul"><h1>Wyzwanie dnia</h1><p class="nn-opis" id="pasekStan"></p></div>
 </header>
 <p class="wstep" data-wstep="wyzwanie">Codziennie nowe zadanie do szkicownika. Zrób szkic, odhacz go i buduj serię dni z rzędu.</p>
 
-<div class="uklad prawy">
-  <section class="card zadanie" aria-live="polite">
-    <p class="etyk" id="kiedy"></p>
-    <h2 id="zdanie1"></h2>
-    <p class="reszta" id="reszta"></p>
-    <div class="kolor-dnia"><i class="kolor" id="kolorProbka" aria-hidden="true"></i><span><b id="kolorNazwa"></b><small id="kolorHex"></small></span>
-      <a class="btn cichy mala" id="doHarmonii" href="kolory.html">Zobacz w Kolorach</a></div>
-    <div class="przyciski">
-      <button class="btn alt" id="losuj" type="button">Losuj inne</button>
-      <button class="btn cichy ukryj" id="dzisiejsze" type="button">Wróć do dzisiejszego</button>
-      <span id="doProcreate" data-aplikacje="procreate" style="display:contents"></span>
-    </div>
-    <section class="pliki-wyzwania" id="pliki-wyzwania" aria-labelledby="h-pliki" hidden>
-      <h3 id="h-pliki">Pliki z Pakietu</h3>
-      <div class="pliki-lista" id="pliki-lista"></div>
+<div class="uklad-wyzwania">
+  <div class="glowna">
+    <section class="kreda zadanie" aria-live="polite">
+      <p class="etyk" id="kiedy"></p>
+      <h2 id="zdanie1"></h2>
+      <p class="reszta" id="reszta"></p>
+      <div class="przyciski">
+        <button class="kapsula druga" id="losuj" type="button">Losuj inne</button>
+        <button class="kapsula cicha ukryj" id="dzisiejsze" type="button">Wróć do dzisiejszego</button>
+      </div>
     </section>
-    <dl class="skladniki" id="skladniki"></dl>
-  </section>
+    <section class="tafla szczegoly" aria-labelledby="h-szczegoly">
+      <h2 class="tafla-tytul" id="h-szczegoly">Do szkicu</h2>
+      <div class="kolor-dnia"><i class="kolor" id="kolorProbka" aria-hidden="true"></i><span><b id="kolorNazwa"></b><small id="kolorHex"></small></span>
+        <a class="kapsula cicha mala" id="doHarmonii" href="kolory.html">Zobacz w Kolorach</a></div>
+      <div class="przyciski"><span id="doProcreate" data-aplikacje="procreate" style="display:contents"></span></div>
+      <section class="pliki-wyzwania" id="pliki-wyzwania" aria-labelledby="h-pliki" hidden>
+        <h3 id="h-pliki">Pliki z Pakietu</h3>
+        <div class="pliki-lista" id="pliki-lista"></div>
+      </section>
+      <dl class="skladniki" id="skladniki"></dl>
+    </section>
+  </div>
 
   <div class="boczna">
-    <section class="card" aria-labelledby="h-seria">
-      <h3 id="h-seria">Twoja seria</h3>
+    <section class="tafla" aria-labelledby="h-seria">
+      <h2 class="tafla-tytul" id="h-seria">Twoja seria</h2>
       <div class="liczby">
         <div><div class="wynik" id="seria">0</div><p class="male" id="seriaPodpis">dni z rzędu</p></div>
         <div><div class="wynik" id="razem">0</div><p class="male" id="razemPodpis">zrobionych wyzwań</p></div>
@@ -99,8 +136,8 @@
       </div>
       <p class="male" id="miesiacPodpis" style="margin-top:var(--o-3)"></p>
     </section>
-    <section class="card" aria-labelledby="h-hist">
-      <h3 id="h-hist">Zrobione</h3>
+    <section class="tafla" aria-labelledby="h-hist">
+      <h2 class="tafla-tytul" id="h-hist">Zrobione</h2>
       <ul class="historia" id="historia"></ul>
     </section>
   </div>
@@ -108,7 +145,6 @@
 <footer><span>Pracownia, wyzwanie dnia</span><span>Wyzwanie zmienia się o północy. Postęp zostaje na tym iPadzie.</span></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
 <script src="kolory-nazwy.js"></script>
 <script src="wyzwanie-dnia.js"></script>
 <script src="aplikacje.js"></script>
@@ -188,10 +224,10 @@ function rysujSerie(){
   const t = $('tasma'); t.style.setProperty('--wartosc', w30 / 30); t.setAttribute('aria-valuenow', w30);
   $('miesiacPodpis').textContent = `W ostatnich 30 dniach: ${w30} ${odmiana(w30, 'dzień', 'dni', 'dni')} ze szkicem.`;
   const dzis = fmtData(W.klucz());
-  Arkusz.stan(dzis + (s ? ', seria ' + s + ' ' + odmiana(s, 'dzień', 'dni', 'dni') : ''));
+  $('pasekStan').textContent = dzis + (s ? ', seria ' + s + ' ' + odmiana(s, 'dzień', 'dni', 'dni') : ''); // Arkusz.stan pisze tylko do header.pasek
   przygotujKarte();
   const ul = $('historia'); ul.innerHTML = '';
-  if (!h.length){ ul.innerHTML = '<li style="display:block"><div class="pusto" style="min-height:140px"><strong>Tu pojawią się twoje szkice</strong>Zacznij od dzisiejszego wyzwania i odhacz je, gdy skończysz.</div></li>'; return; }
+  if (!h.length){ ul.innerHTML = '<li style="display:block"><div class="pusto"><strong>Tu pojawią się twoje szkice</strong>Zacznij od dzisiejszego wyzwania i odhacz je, gdy skończysz.</div></li>'; return; }
   h.slice(0, 20).forEach(x => {
     const li = document.createElement('li'), i = document.createElement('i'), sp = document.createElement('span'), sm = document.createElement('small'), p = document.createElement('p');
     i.style.background = (x.kolor && x.kolor.hex) || 'var(--tiul)';

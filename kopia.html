@@ -16,10 +16,30 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
-.kolumny{display:grid;gap:var(--o-7);margin-top:0}
-@media (min-width:900px){.kolumny{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--o-6) var(--o-7)}}
-.kolumny .card{min-width:0}
+/* ---- wspólne podstron Nauki i Szuflady (fala F); propozycja do pracownia.css: fala-f-integracja.md ---- */
+.nn-gora>.nn-srodek{width:160px}
+.nn-tytul>.pasek-stan{flex:1 1 auto;display:block;white-space:normal;font-size:var(--t-s);color:var(--tekst-2)}
+.tafla>h2:first-child,.tafla>h3:first-child{margin-top:0}
+.tafla-glowa{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--o-1) var(--o-3);margin:0 0 var(--o-3)}
+.tafla-glowa>.tafla-tytul{margin:0}
+.tafla-glowa>.licznik-tafli{font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.tafla>:last-child{margin-bottom:0}
+.tafle{display:grid;gap:18px;align-items:start;min-width:0}
+.tafle>*{min-width:0}
+/* zakładki jako kontrolka segmentowa (stare role=tab zostają) */
+.tabs.jak-segment{display:inline-flex;flex-wrap:wrap;gap:0;margin:0 0 var(--o-4);padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo);max-width:100%}
+.tabs.jak-segment button,.tabs.jak-segment a{position:relative;min-height:38px;padding:0 var(--o-4);border:0;border-radius:calc(var(--r-pole) - 2px);background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);cursor:pointer}
+.tabs.jak-segment button::after,.tabs.jak-segment a::after{content:"";position:absolute;inset:-3px 0}
+.tabs.jak-segment [aria-selected="true"],.tabs.jak-segment [aria-selected="true"]:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600}
+.tabs.jak-segment button:active{background:var(--karta-2)}
+.tabs.jak-segment button:focus-visible{box-shadow:var(--fokus);z-index:1}
+/* ---- Kopia zapasowa: zrób i przywróć w dwóch taflach, miejsce pod nimi ---- */
+.kolumny{display:grid;gap:18px;margin-top:0;align-items:start}
+@media (min-width:900px){.kolumny{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.tafla-glowa .stan-kopii{font-size:var(--t-s);font-weight:600;color:var(--akcent-tekst)}
+.zawartosc thead th{border-bottom:1px solid var(--rama)}
+.drop{border-radius:var(--r-pole)}
+.kolumny .tafla{min-width:0}
 .check{display:flex;align-items:flex-start;gap:var(--o-3);min-height:var(--dotyk);padding-top:var(--o-2);cursor:pointer}
 .check input{flex:none;margin-top:1px}
 .check small{display:block;color:var(--atrament-2);font-size:var(--t-xs);margin-top:2px}
@@ -29,7 +49,7 @@
 .gotowe .przyciski{margin:var(--o-3) 0 0}
 footer a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
 .tasma{margin:var(--o-4) 0}
-.miejsce{margin-top:var(--o-7)}
+.miejsce{margin-top:18px}
 .miejsce p{margin:0 0 var(--o-2)}
 .seg{margin:var(--o-3) 0 var(--o-2)}
 #trybOpis{min-height:3em}
@@ -41,15 +61,18 @@ footer a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
 </head>
 <body>
 <div class="wrap">
-  <header class="pasek">
-    <a class="wroc" href="./">Pracownia</a>
-    <h1>Kopia zapasowa</h1>
+  <header class="naglowek-narzedzia">
+    <div class="nn-gora">
+      <a class="nn-wroc" href="./" data-karta="szuflada">Szuflada</a>
+      <span class="nn-srodek" aria-hidden="true"></span>
+    </div>
+    <div class="nn-tytul"><h1>Kopia zapasowa</h1><p class="nn-opis">Cała praca w jednym pliku. Przywrócisz ją w razie czego.</p></div>
   </header>
   <p class="wstep" data-wstep="kopia">Zapisz całą pracę z Pracowni w jednym pliku w Plikach albo na iCloud Drive. Z tego pliku przywrócisz ją na tym albo innym iPadzie.</p>
 
   <div class="kolumny">
-    <section class="card" aria-labelledby="hZrob">
-      <h2 id="hZrob">Zrób kopię</h2>
+    <section class="tafla" aria-labelledby="hZrob">
+      <h2 class="tafla-tytul" id="hZrob">Zrób kopię</h2>
       <p id="ostatnia" class="male">Sprawdzam, co jest w Pracowni…</p>
       <table class="zawartosc" id="zawartosc" aria-label="Co trafi do kopii">
         <thead><tr><th>Narzędzie</th><th>Co trafi do kopii</th></tr></thead>
@@ -59,15 +82,15 @@ footer a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
         <span>Bez oryginałów z Teczki<small id="bezOrygOpis">Miniatury, opisy i tagi zostają. Kopia jest wtedy dużo mniejsza.</small></span></label>
       <p class="male" id="szacunek"></p>
       <div class="przyciski">
-        <button class="btn" id="zrob" type="button">Zrób kopię</button>
-        <button class="btn alt ukryj" id="zapisz" type="button">Wyślij gotową kopię</button>
+        <button class="kapsula" id="zrob" type="button">Zrób kopię</button>
+        <button class="kapsula druga ukryj" id="zapisz" type="button">Wyślij gotową kopię</button>
       </div>
       <div class="tasma ukryj" id="postepZrob" style="--wartosc:0" role="progressbar" aria-label="Składanie kopii" aria-valuemin="0" aria-valuemax="100"></div>
       <p class="male" id="wskazowka">W oknie wybierz „Zachowaj w Plikach”, a potem folder na iCloud Drive. Tam kopia przetrwa, nawet gdy Safari wyczyści dane Pracowni.</p>
     </section>
 
-    <section class="card" aria-labelledby="hPrzywroc">
-      <h2 id="hPrzywroc">Przywróć z kopii</h2>
+    <section class="tafla" aria-labelledby="hPrzywroc">
+      <h2 class="tafla-tytul" id="hPrzywroc">Przywróć z kopii</h2>
       <label class="drop" id="strefa">Dotknij, aby wybrać plik kopii<small>Plik .pracownia z Plików albo z iCloud Drive</small>
         <input type="file" id="plik"></label>
       <div class="uwaga ukryj" id="bladPliku" role="alert"></div>
@@ -89,18 +112,18 @@ footer a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
           </table>
           <div id="konflikty"></div>
         </div>
-        <div class="przyciski" id="przyciskiPrzywroc"><button class="btn" id="przywroc" type="button">Przywróć z kopii</button><button class="btn cichy" id="inny" type="button">Wybierz inny plik</button></div>
+        <div class="przyciski" id="przyciskiPrzywroc"><button class="kapsula" id="przywroc" type="button">Przywróć z kopii</button><button class="kapsula cicha" id="inny" type="button">Wybierz inny plik</button></div>
       </div>
       <div class="tasma ukryj" id="postepPrzywroc" style="--wartosc:0" role="progressbar" aria-label="Przywracanie" aria-valuemin="0" aria-valuemax="100"></div>
       <div class="uwaga gotowe ukryj" id="gotowe" role="status"></div>
     </section>
   </div>
 
-  <section class="miejsce card" aria-labelledby="hMiejsce">
-    <h2 id="hMiejsce">Miejsce na iPadzie</h2>
+  <section class="miejsce tafla" aria-labelledby="hMiejsce">
+    <h2 class="tafla-tytul" id="hMiejsce">Miejsce na iPadzie</h2>
     <p id="miejsce">Sprawdzam…</p>
     <p id="trwala" class="male"></p>
-    <div class="przyciski"><button class="btn alt mala ukryj" id="popros" type="button">Poproś o trwałą pamięć</button></div>
+    <div class="przyciski"><button class="kapsula mala druga ukryj" id="popros" type="button">Poproś o trwałą pamięć</button></div>
   </section>
   <footer><span>Kopia zostaje na tym iPadzie, dopóki jej nie wyślesz.</span><a href="diagnostyka.html">Coś nie działa</a></footer>
 </div>
@@ -265,7 +288,7 @@ footer a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
   $('inny').addEventListener('click', () => $('plik').click());
 
   // podczas przywracania czarny jest „Przywróć z kopii” (a w pytaniu „Przywróć teraz”), więc „Zrób kopię” staje się drugorzędny
-  function trybPrzywracania(tak) { $('zrob').classList.toggle('alt', !!tak); }
+  function trybPrzywracania(tak) { $('zrob').classList.toggle('druga', !!tak); }
   $('przywroc').addEventListener('click', async () => {
     const p = st.wczytana && st.wczytana.podglad; if (!p) return;
     const w = st.wczytana;

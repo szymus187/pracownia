@@ -16,19 +16,42 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
-.spis{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
-  border-top:1px solid var(--nitka);border-left:1px solid var(--nitka)}
-.spis a{display:block;min-height:64px;padding:var(--o-3) var(--o-4);border-right:1px solid var(--nitka);border-bottom:1px solid var(--nitka);
-  text-decoration:none;color:var(--atrament);height:100%}
-.spis a:active{background:var(--tiul)}
-@media (hover:hover){.spis a:hover{background:var(--tiul)}}
+/* ---- wspólne podstron Nauki i Szuflady (fala F); propozycja do pracownia.css: fala-f-integracja.md ---- */
+.nn-gora>.nn-srodek{width:160px}
+.nn-tytul>.pasek-stan{flex:1 1 auto;display:block;white-space:normal;font-size:var(--t-s);color:var(--tekst-2)}
+.tafla>h2:first-child,.tafla>h3:first-child{margin-top:0}
+.tafla-glowa{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:var(--o-1) var(--o-3);margin:0 0 var(--o-3)}
+.tafla-glowa>.tafla-tytul{margin:0}
+.tafla-glowa>.licznik-tafli{font-size:var(--t-s);color:var(--tekst-2);font-variant-numeric:tabular-nums}
+.tafla>:last-child{margin-bottom:0}
+.tafle{display:grid;gap:18px;align-items:start;min-width:0}
+.tafle>*{min-width:0}
+/* zakładki jako kontrolka segmentowa (stare role=tab zostają) */
+.tabs.jak-segment{display:inline-flex;flex-wrap:wrap;gap:0;margin:0 0 var(--o-4);padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo);max-width:100%}
+.tabs.jak-segment button,.tabs.jak-segment a{position:relative;min-height:38px;padding:0 var(--o-4);border:0;border-radius:calc(var(--r-pole) - 2px);background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);cursor:pointer}
+.tabs.jak-segment button::after,.tabs.jak-segment a::after{content:"";position:absolute;inset:-3px 0}
+.tabs.jak-segment [aria-selected="true"],.tabs.jak-segment [aria-selected="true"]:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600}
+.tabs.jak-segment button:active{background:var(--karta-2)}
+.tabs.jak-segment button:focus-visible{box-shadow:var(--fokus);z-index:1}
+@media (min-width:900px){.uklad{column-gap:18px;background:none}}
+/* ---- Jak zainstalować: spis rodzajów plików w tafli, każda instrukcja w swojej tafli ---- */
+.spis{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0;background:var(--karta);
+  border:1px solid var(--rama);border-radius:var(--r-karta);overflow:hidden}
+.spis a{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:var(--o-3) var(--o-4);background:var(--karta);
+  text-decoration:none;color:var(--tekst);height:100%;box-sizing:border-box}
+.spis a:active{background:var(--karta-2)}
+@media (hover:hover){.spis a:hover{background:var(--karta-2)}}
+.spis li{margin:0 -1px -1px 0;border-right:1px solid var(--rama);border-bottom:1px solid var(--rama)}
+.instr{margin-top:18px;padding:var(--o-4) var(--o-5) var(--o-5);background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta)}
+.instr>h2{margin:0 0 var(--o-4);padding:0;border:0;font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
+.instr:target{border-color:var(--akcent)}
+.zrzut img{border-radius:var(--r-male)}
+.niepewne{border-radius:var(--r-male)}
 footer a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
 .dalej{margin:var(--o-4) 0 0}
-.spis b{display:block;font:700 var(--t-l)/1.1 var(--waski)}
+.spis b{display:block;font:600 var(--t-m)/1.25 var(--tekstowy)}
 .spis small{display:block;margin-top:3px;color:var(--atrament-2);font-size:var(--t-xs);line-height:1.35}
 .instr{scroll-margin-top:var(--o-4)}
-.instr:target>h2{background:var(--tiul)}
 .pliki-typ{margin-top:calc(-1 * var(--o-2))}
 .instr-uklad{display:grid;gap:var(--o-5)}
 @media (min-width:900px){.instr-uklad{grid-template-columns:minmax(0,1fr) minmax(0,400px);column-gap:var(--o-7);align-items:start}}
@@ -36,7 +59,7 @@ footer a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
 .instr-tekst h3:first-child{margin-top:0}
 .kroki{margin:0 0 var(--o-4);padding-left:1.4em}
 .kroki li{margin:0 0 var(--o-3);padding-left:var(--o-1)}
-.kroki li::marker{font-weight:700;color:var(--fuksja)}
+.kroki li::marker{font-weight:700;color:var(--akcent-tekst)}
 .instr-rysunki{display:grid;gap:var(--o-5)}
 .zrzut{margin:0}
 .zrzut img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;object-position:left top}
@@ -60,9 +83,12 @@ footer a{display:inline-flex;align-items:center;min-height:var(--dotyk)}
 </head>
 <body>
 <div class="wrap">
-  <header class="pasek">
-    <a class="wroc" href="./">Pracownia</a>
-    <h1>Jak zainstalować</h1>
+  <header class="naglowek-narzedzia">
+    <div class="nn-gora">
+      <a class="nn-wroc" href="./" data-karta="szuflada">Szuflada</a>
+      <span class="nn-srodek" aria-hidden="true"></span>
+    </div>
+    <div class="nn-tytul"><h1>Jak zainstalować</h1><p class="nn-opis">Pracownia na ekranie głównym, pędzle i pliki w aplikacjach</p></div>
   </header>
   <p class="wstep" data-wstep="instalacja">Jak przenieść pliki z Pakietu do Procreate, Goodnotes, Canvy, Affinity, Zdjęć i Kalendarza na iPadzie.</p>
   <nav aria-label="Rodzaje plików" id="spis"><ul class="spis"><li><a href="#pedzle"><b>Pędzle do Procreate</b><small>Pliki .brushset (zestaw) i .brush (jeden pędzel)</small></a></li><li><a href="#palety"><b>Palety do Procreate</b><small>Pliki .swatches</small></a></li><li><a href="#psd"><b>Szablony PSD w Procreate</b><small>Pliki .psd z warstwami</small></a></li><li><a href="#modele-3d"><b>Modele 3D w Procreate</b><small>Pliki .usdz i .zip z OBJ</small></a></li><li><a href="#pdf-goodnotes"><b>Planer w Goodnotes</b><small>Plik .pdf</small></a></li><li><a href="#pdf-czytanie"><b>Ściągi i katalogi w Plikach i Książkach</b><small>Pliki .pdf do czytania</small></a></li><li><a href="#naklejki"><b>Naklejki</b><small>Pliki .pdf i .png do Goodnotes, .psd do Procreate</small></a></li><li><a href="#canva"><b>Portfolio w Canvie</b><small>Plik .pdf z portfolio</small></a></li><li><a href="#affinity"><b>Affinity: paleta i rysunki SVG</b><small>Pliki .ase (paleta) i .svg (rysunek wektorowy)</small></a></li><li><a href="#tapety"><b>Tapety</b><small>Pliki .jpg i .png</small></a></li><li><a href="#kalendarz"><b>Terminy w Kalendarzu</b><small>Pliki .ics</small></a></li><li><a href="#kopia"><b>Kopia zapasowa Pracowni</b><small>Plik .pracownia</small></a></li><li><a href="#pracownia-aktualizacja"><b>Jak Pracownia się aktualizuje</b><small>Aplikacja z ekranu głównego</small></a></li><li><a href="#wifi-pliki"><b>Gdzie leżą pliki Pakietu</b><small>Aplikacja Pliki</small></a></li></ul></nav>
