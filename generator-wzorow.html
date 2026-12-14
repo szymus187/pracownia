@@ -234,6 +234,9 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
 }
 @media (max-width:699px){.ekran{height:auto;min-height:100dvh}.praca>.inspektor{overflow:visible}}
 /* ---- koniec układu ekranu ---- */
+/* „Dodaj do looku”: z ?look= etykieta ma nazwę looku; długa nazwa kończy się wielokropkiem, pełna jest w toaście */
+[data-look-dodaj]{display:inline-block;max-width:min(320px,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:var(--przycisk-h)}
+[data-look-dodaj].mala{line-height:var(--dotyk)}
 </style>
 </head>
 <body>
@@ -310,6 +313,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
           <summary class="btn alt mala" id="naTablice">Dodaj do tablicy</summary>
           <div class="menu-lista tablice-lista" id="tabliceLista" role="group" aria-label="Tablice w Moodboardzie"></div>
         </details>
+        <button type="button" class="kapsula druga mala" id="lookDodaj" data-look-dodaj>Dodaj do looku</button>
         <a class="btn alt mala" id="doRysunku" href="rysunek-techniczny.html">Użyj w Rysunku technicznym</a>
         <a class="btn alt mala" id="doPrzymierzalni" href="przymierzalnia.html">Przymierz w 3D</a>
       </div>
@@ -1167,6 +1171,31 @@ pokazZrodlo(START_WLASNY ? 'wlasny' : 'biblioteka', false);
 </script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
+<script>
+// „Dodaj do looku” (look-dodaj.js): odnośnik, nie kopia. Własny kafelek: wpis w twoich wzorach (pracownia-moje-wzory; gdy dodanie
+// do biblioteki się nie udało, dodaje go jeszcze raz jak zwykłe wczytanie). Wzór z biblioteki: adres stanu jak „Kopiuj link do wzoru”.
+(() => {
+  const btn = $('lookDodaj');
+  if (!window.LookDodaj) { btn.hidden = true; return; }
+  const nazwaKoloru = h => (window.KoloryNazwy ? KoloryNazwy.najblizszy(h).nazwa : h);
+  LookDodaj.przycisk(btn, async () => {
+    if (zrodlo === 'wlasny') {
+      const MW = window.MojeWzory;
+      if (!window.NZ || !NZ.wzor || !NZ.wzor.klucz()) return { blad: 'Najpierw wybierz kafelek.' };
+      if (!MW) return { blad: 'Twoje wzory nie działają w tej przeglądarce. Otwórz Pracownię w Safari.' };
+      let id, r;
+      try { id = await NZ.wzor.wBibliotece(); r = await MW.wez(id); } catch (e) { return { blad: MW.komunikat(e) }; }
+      if (!r) return { blad: MW.BLEDY.brak };
+      return Looki.odnosnik.wzor(r.id, r.nazwa);
+    }
+    const h = new URLSearchParams({ k: st.k, c: kolory().map(c => c.slice(1)).join(','), p: JSON.stringify(par()) });
+    const podpis = W.P[st.k].nazwa + ': ' + [...new Set(kolory().map(nazwaKoloru))].join(', ');
+    return Looki.odnosnik.adres('generator-wzorow', 'generator-wzorow.html#' + h.toString(), podpis.slice(0, 120));
+  }, { toast });
+})();
+</script>
 <script>document.querySelectorAll('.naglowek-narzedzia [data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
 <script src="dotyk.js"></script>
 <script>Dotyk.chron(document.getElementById('scena'), {cofnij: () => { const b = document.getElementById('cofnij'); if (b && !b.disabled && !b.hidden) b.click(); }}); Dotyk.skroty({cofnij: () => { const b = document.getElementById('cofnij'); if (b && !b.disabled && !b.hidden) b.click(); }});</script>
