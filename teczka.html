@@ -139,6 +139,7 @@
         <div class="przyciski">
           <button class="kapsula" type="button" id="sWyslij" data-wyslij>Wyślij jeszcze raz</button>
           <a class="kapsula druga" id="sOtworz" href="./">Otwórz ponownie</a>
+          <button class="kapsula druga" type="button" id="sLook" data-look-dodaj>Dodaj do looku</button>
           <button class="kapsula cicha" type="button" id="sUsun">Usuń</button>
         </div>
         <p class="male ukryj" id="sBezOryginalu"></p>
@@ -441,6 +442,18 @@
   $('doListy').addEventListener('click', () => { if (history.length > 1 && st.wszedlZListy) history.back(); else { location.hash = ''; zHasha(); } });
   $('lista').addEventListener('click', (e) => { if (e.target.closest('.kafel[data-id]')) st.wszedlZListy = true; });
 
+  // „Dodaj do looku” przy każdym wpisie: odnośnik do wpisu Teczki (etap z narzędzia, z którego jest plik), więc każdy
+  // wysłany plik z dowolnego narzędzia trafi do looku. Podpinany po wczytaniu strony (arkusz.js i look-dodaj.js są niżej).
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!window.LookDodaj) return;
+    LookDodaj.przycisk($('sLook'), () => {
+      const w = st.otwarty;
+      if (!w) return { blad: 'Najpierw wybierz plik w Teczce.' };
+      if (!(Looki.ETAP_NARZEDZIA || {})[w.narzedzie]) return { blad: 'Plików z „' + (w.narzedzieNazwa || w.narzedzie) + '” nie dodasz do looku, bo to narzędzie nie należy do żadnego etapu.' };
+      return Looki.odnosnik.teczka(w);
+    }, { toast });
+  });
+
   $('sWyslij').addEventListener('click', async () => {
     const w = st.otwarty; if (!w || !st.plik) return;
     const wynik = await Aplikacje.wyslijPlik(st.plik, w.nazwa, { teczka: false }); // bez nowego wpisu
@@ -566,6 +579,8 @@
 </script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>
