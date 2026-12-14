@@ -630,7 +630,12 @@ function start(){
     spr = sprawdz(lista, poz, u);
     const ile = lista.length, poza = poz.filter(p => p.poza).length;
     const ok = ile && !poza;
-    $('tkMetry').textContent = ok ? fmt(spr.metry) + ' m' : '–';
+    // „Kup tkaniny”: wartość prosto z silnika (spr.metry); nowa liczba podmienia się kryciem 160 ms, bez odliczania (motion-plan.md)
+    const mTxt = ok ? fmt(spr.metry) + ' m' : '–', mEl = $('tkMetry');
+    if (mEl.textContent !== mTxt){
+      const bylo = mEl.textContent; mEl.textContent = mTxt;
+      if (bylo !== '–' && mEl.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) mEl.animate([{opacity: 0}, {opacity: 1}], {duration: 160, easing: 'cubic-bezier(.25,1,.5,1)'});
+    }
     $('tkDl').textContent = ile ? fmt(spr.cm) + ' cm' : '–';
     $('tkWyk').textContent = ile && spr.dl ? Math.round(spr.wykorzystanie * 100) + '%' : '–';
     $('tkIle').textContent = ile ? String(lista.reduce((s, x) => s + (x.daje - (x.zbedne || 0)), 0)) : '–';
@@ -638,7 +643,9 @@ function start(){
     porownanie(u);
     ['tkWycena', 'tkPdf', 'tkPng'].forEach(i => $(i).disabled = !ile);
     $('tkWycena').disabled = !ok || spr.bledy.size > 0;
-    if (window.Arkusz && Arkusz.stan) Arkusz.stan(ile ? `${opisFormy || 'Własne elementy'}, belka ${fmt(u.szer)} cm${ok ? `, kup ${fmt(spr.metry)} m` : ''}` : '');
+    const stanT = ile ? `${opisFormy || 'Własne elementy'}, belka ${fmt(u.szer)} cm${ok ? `, kup ${fmt(spr.metry)} m` : ''}` : '';
+    if (window.Arkusz && Arkusz.stan) Arkusz.stan(stanT);
+    if ($('tkStan')) $('tkStan').textContent = stanT; // nagłówek narzędzia (redesign) nie ma header.pasek
     uwagi(u);
     tabela();
     plotno(u, P);

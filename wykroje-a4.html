@@ -17,135 +17,183 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* układ specyficzny dla narzędzia */
-.ust h3{margin:var(--o-5) 0 var(--o-2)}
-.ust h3:first-of-type{margin-top:var(--o-5)}
-#drop{min-height:240px}
-.ust .seg{display:flex}
+/* --- ekran narzędzia (redesign, fala C): nagłówek, notka i obszar pracy na wysokość okna.
+   Te same klasy ek-* stoją w Wymiarach, Układzie i Projektorze; propozycja do pracownia.css w notatce integracyjnej. --- */
+.wrap.ek-ekran{max-width:none;display:flex;flex-direction:column;padding:12px 28px 22px;
+  height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.ek-ekran>.naglowek-narzedzia{flex:none;margin:0}
+.ek-ekran>.wstep[data-wstep]{flex:none;margin:0 0 var(--o-3);border-radius:var(--r-pole);background:var(--akcent-tlo)}
+.ek-obszar{flex:1 1 auto;min-height:0;display:flex;gap:var(--o-4)}
+.ek-stol{position:relative;flex:1 1 auto;min-width:0;min-height:0;border:1px solid var(--rama);border-radius:var(--r-karta);background:var(--karta);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ek-bok{flex:none;width:340px;min-height:0;display:flex;flex-direction:column}
+.ek-przewin{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ek-stopka{flex:none;margin:0;display:grid;gap:var(--o-2);padding:var(--o-3) var(--o-4) var(--o-4);border-top:1px solid var(--rama)}
+.ek-zrodlo{margin:0;font-size:var(--t-xs);color:var(--tekst-2)}
+.ek-bok input[type=number]{border-radius:var(--r-pole)}
+.nn-akcje .kapsula,.nn-akcje details.menu>summary.kapsula{min-height:var(--dotyk)}
+@media (max-width:899px){
+  .wrap.ek-ekran{padding:8px 20px 20px}
+  .ek-obszar{flex-direction:column}
+  .ek-stol{flex:0 0 50%}
+  .ek-bok{width:auto;flex:1 1 auto}
+}
+
+/* --- stół: mapa kartek na białym arkuszu, przed wyborem pliku strefa PDF --- */
+.a4-stol{padding:var(--o-4)}
+#pusto{height:100%;display:grid}
+#drop{min-height:240px;border-radius:var(--r-karta)}
+.mapa+.mapa{margin-top:var(--o-5)}
+.mapa h3{margin:0 0 var(--o-1);font:800 var(--t-xl)/1 var(--naglowek);color:var(--akcent)}
+.mapa svg{display:block;width:100%;height:auto;max-height:calc(100vh - 360px);max-height:calc(100dvh - 360px);background:#fff;border:1px solid var(--rama);border-radius:var(--r-male);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none}
+@media (max-width:899px){.mapa svg{max-height:calc(50dvh - 200px)}}
+.mapa .k{cursor:pointer;transform-box:fill-box;transform-origin:50% 50%}
+/* kartki na białym arkuszu: tusz płótna (te same barwy w obu trybach) */
+.mapa .strona{fill:#fff;stroke:#C9C9D0;stroke-width:1;vector-effect:non-scaling-stroke}
+.mapa .k .pole{fill:transparent;stroke:var(--plotno-fuksja);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.mapa .k .plakietka{fill:var(--plotno-fuksja)}
+.mapa .k text{fill:#fff;font-family:var(--tekstowy);font-weight:600;text-anchor:middle;dominant-baseline:central}
+.mapa .k.off .pole{stroke:#C9C9D0}
+.mapa .k.off .plakietka{fill:#5B5B66}
+.mapa .k.off text{fill:#fff}
+.mapa .kreska{stroke:#C9C9D0}
+.mapa .k:focus-visible{outline:none;box-shadow:none}
+.mapa .k:focus-visible .pole{stroke-width:4}
+.legenda{display:flex;gap:var(--o-4);flex-wrap:wrap;margin-top:var(--o-3);font-size:var(--t-xs);color:var(--tekst-2)}
+.legenda svg{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.legenda .on rect{fill:#fff;stroke:var(--plotno-fuksja);stroke-width:1.5}
+.legenda .off rect{fill:#fff;stroke:#C9C9D0;stroke-width:1.5}
+.legenda .off path{stroke:#C9C9D0;stroke-width:1}
+
+/* --- inspektor: liczba kartek, plik, papier, odstępy, znaczniki --- */
+.a4-ile{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--o-2);color:var(--akcent)}
+.a4-ile .wynik{font:800 var(--t-tytul)/1 var(--naglowek)}
+.a4-ile #ileOpis{font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
+body:has(#wynik.ukryj) .a4-podsum{display:none}
+.a4-podsum .male{margin:0}
+.ust .in-sekcja>h3{margin:0}
+.ust .uwaga{margin:0;border-radius:var(--r-pole);background:var(--akcent-tlo)}
+.ust .pola{grid-template-columns:1fr 1fr;gap:var(--o-3)}
+.ust .pola .pole{align-content:start}
+.ek-bok .segment>button{flex:1 1 auto;padding:0 10px}
 .opcje{display:grid;gap:2px;margin:0}
 .opcja{display:flex;align-items:center;gap:var(--o-3);min-height:var(--dotyk);font-size:var(--t-s);cursor:pointer}
 .opcja input{flex:none}
-.opcja small{display:block;color:var(--atrament-2);font-size:var(--t-xs);line-height:1.35}
+.opcja small{display:block;color:var(--tekst-2);font-size:var(--t-xs);line-height:1.35}
 .opcja.wyl{opacity:.5;cursor:not-allowed}
-.plik{display:flex;justify-content:space-between;align-items:center;gap:var(--o-3);margin-top:var(--o-3);font-size:var(--t-s)}
-.plik b{font-weight:500;overflow-wrap:anywhere}
+.plik{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:var(--o-3);font-size:var(--t-s)}
+.plik b{font-weight:600;overflow-wrap:anywhere}
 .strony{display:grid;gap:2px}
 .strony .opcja{justify-content:flex-start}
-/* scena: mapa kartek na górze (pionowo pierwsza, pod paskiem), pod nią liczba kartek; przewija się sama, gdy stron jest kilka */
-.podsum{display:flex;align-items:baseline;gap:var(--o-3);flex-wrap:wrap;margin-top:var(--o-3)}
-.podsum p{margin:0}
-.mapa+.mapa{margin-top:var(--o-5)}
-.mapa h3{margin:0 0 var(--o-1)}
-.mapa svg{display:block;width:100%;height:auto;max-height:calc(100vh - 300px);max-height:calc(100dvh - 300px);background:#fff;border:var(--linia) solid var(--roz-linia);
-  touch-action:manipulation;-webkit-user-select:none;user-select:none}
-@media (max-width:899px){.uklad>.scena{padding-bottom:var(--o-2)}.mapa svg{max-height:calc(46vh - 185px);max-height:calc(46dvh - 185px)}.podsum{margin-top:var(--o-2)}}
-.mapa .k{cursor:pointer}
-.mapa .strona{fill:#fff;stroke:var(--nitka-mocna);stroke-width:1;vector-effect:non-scaling-stroke}
-.mapa .k .pole{fill:transparent;stroke:var(--fuksja);stroke-width:1.5;vector-effect:non-scaling-stroke}
-.mapa .k .plakietka{fill:var(--fuksja)}
-.mapa .k text{fill:var(--na-fuksji);font-family:var(--bezszeryf);font-weight:500;text-anchor:middle;dominant-baseline:central}
-.mapa .k.off .pole{stroke:var(--nitka-mocna)}
-.mapa .k.off .plakietka{fill:var(--atrament-2)}
-.mapa .k.off text{fill:var(--biel)}
-.mapa .kreska{stroke:var(--nitka-mocna)}
-.mapa .k:focus-visible{outline:none;box-shadow:none}
-.mapa .k:focus-visible .pole{stroke-width:4}
-.legenda{display:flex;gap:var(--o-4);flex-wrap:wrap;margin-top:var(--o-2);font-size:var(--t-xs);color:var(--atrament-2)}
-.legenda svg{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}
-.legenda .on rect{fill:#fff;stroke:var(--fuksja);stroke-width:1.5}
-.legenda .off rect{fill:#fff;stroke:var(--nitka-mocna);stroke-width:1.5}
-.legenda .off path{stroke:var(--nitka-mocna);stroke-width:1}
-.postep{margin:var(--o-4) 0 var(--o-2)}
-.ust .uwaga{margin-top:var(--o-5)}
-.kroki{padding-left:22px;margin:var(--o-2) 0 0}
+.postep{margin:0 0 var(--o-2)}
+#gotowe{margin:0}
+#gotowe:empty{display:none}
+.kroki{padding-left:22px;margin:0;font-size:var(--t-s)}
 .kroki li{margin:var(--o-1) 0}
+.ek-stopka .kapsula{width:100%}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="pasek">
-  <a class="wroc" href="./">Pracownia</a>
-  <h1>Druk wykroju na A4</h1>
-  <div class="pasek-akcje">
-    <button class="btn mala" type="button" id="wyslijPdf" data-wyslij disabled>Wyślij PDF na A4</button>
-    <details class="menu">
-      <summary class="btn alt mala">Więcej</summary>
-      <div class="menu-lista">
-        <button type="button" data-otworz="goodnotes">Otwórz Goodnotes</button>
-        <button type="button" data-otworz="pliki">Otwórz Pliki</button>
-        <p>Pierwsze dotknięcie składa PDF, drugie go wysyła. W oknie wybierz Drukuj, aplikację albo Zachowaj w Plikach.</p>
-      </div>
-    </details>
+<div class="wrap ek-ekran">
+<header class="naglowek-narzedzia">
+  <div class="nn-gora">
+    <a class="nn-wroc" href="./">Praca</a>
+    <div class="nn-etap etap-4"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 4: Forma</span></div>
+    <div class="nn-akcje">
+      <details class="menu">
+        <summary class="kapsula mala druga">Więcej</summary>
+        <div class="menu-lista">
+          <button type="button" data-otworz="goodnotes">Otwórz Goodnotes</button>
+          <button type="button" data-otworz="pliki">Otwórz Pliki</button>
+          <p>Pierwsze dotknięcie składa PDF, drugie go wysyła. W oknie wybierz Drukuj, aplikację albo Zachowaj w Plikach.</p>
+          <button type="button" data-pokaz-wstep hidden>O tym narzędziu</button>
+        </div>
+      </details>
+    </div>
   </div>
+  <div class="nn-tytul"><h1>Druk wykroju na A4</h1><p class="nn-opis">PDF w dużym formacie na kartki A4 albo Letter, w skali 1:1</p></div>
 </header>
 <p class="wstep" data-wstep="wykroje-a4">Wykrój w PDF w dużym formacie, np. A0, zamienisz na kartki A4 do druku w domu: skala 1:1, mapa składania i kwadrat kontrolny.</p>
 
-<div class="uklad">
-  <div class="card ust">
-    <div class="plik ukryj" id="plikInfo"><span><b id="plikNazwa"></b><br><span class="male" id="plikOpis"></span></span>
-      <button class="btn cichy mala" id="zmien" type="button">Zmień plik</button></div>
-
-    <div id="stronyBlok" class="ukryj">
-      <h3>Strony z pliku</h3>
-      <div class="strony" id="strony"></div>
-    </div>
-
-    <h3>Papier</h3>
-    <div class="seg" role="group" aria-label="Papier" id="papier">
-      <button type="button" data-v="a4" aria-pressed="true">A4</button><button type="button" data-v="letter" aria-pressed="false">US Letter</button>
-    </div>
-
-    <h3>Kartka</h3>
-    <div class="seg" role="group" aria-label="Ułożenie kartki" id="orient">
-      <button type="button" data-v="auto" aria-pressed="true">Automatycznie</button><button type="button" data-v="p" aria-pressed="false">Pionowo</button><button type="button" data-v="l" aria-pressed="false">Poziomo</button>
-    </div>
-
-    <h3>Odstępy</h3>
-    <div class="pola">
-      <label class="pole"><span>Margines drukarki</span><input type="number" id="margines" value="10" min="0" max="30" step="1" inputmode="decimal">mm od brzegu kartki</label>
-      <label class="pole"><span>Zakładka</span><input type="number" id="zakladka" value="10" min="0" max="40" step="1" inputmode="decimal">mm do sklejenia kartek</label>
-    </div>
-
-    <h3>Na kartkach</h3>
-    <div class="opcje">
-      <label class="opcja"><input type="checkbox" id="oEtykiety" checked><span>Oznaczenia kartek<small>Rząd literą, kolumna liczbą: A1, A2, B1</small></span></label>
-      <label class="opcja"><input type="checkbox" id="oZnaczniki" checked><span>Znaczniki do sklejania<small>Linie cięcia i sklejania, połówki rombów</small></span></label>
-      <label class="opcja"><input type="checkbox" id="oInstrukcja" checked><span>Strona z instrukcją<small>Kwadrat kontrolny 10 cm i 2 cale</small></span></label>
-      <label class="opcja"><input type="checkbox" id="oMapa" checked><span>Mapa składania<small>Cały wykrój z siatką kartek</small></span></label>
-      <label class="opcja" id="oPusteL"><input type="checkbox" id="oPuste" checked><span>Pomijaj puste kartki<small id="oPusteOpis">Kartki bez linii wykroju nie trafią do PDF</small></span></label>
-    </div>
-
-    <div class="uwaga"><b>Drukuj w skali 100%.</b> W oknie drukowania wybierz „Rzeczywisty rozmiar” albo skalę 100%, bez dopasowania do strony. Najpierw wydrukuj tylko stronę 1 i zmierz kwadrat kontrolny: musi mieć 10 cm.</div>
-    <h3>Jak skleić kartki</h3>
-    <ol class="kroki">
-      <li>Przytnij każdą kartkę wzdłuż linii ciągłej po prawej i na dole.</li>
-      <li>Nałóż ją na kartkę obok aż do linii przerywanej, tak żeby połówki rombów złożyły się w całość.</li>
-      <li>Sklej taśmą najpierw rzędy (A1, A2, A3), potem rzędy ze sobą (A z B).</li>
-    </ol>
-  </div>
-
-  <div class="scena">
+<div class="ek-obszar">
+  <section class="ek-stol a4-stol" aria-label="Mapa kartek">
     <div id="pusto"><label class="drop" id="drop">Dotknij, aby wybrać wykrój w PDF<small>Tu pojawi się mapa kartek. Plik zostaje na tym urządzeniu, nic nie jest wysyłane.</small>
       <input type="file" id="plik" accept="application/pdf,.pdf"></label></div>
 
     <div id="wynik" class="ukryj">
-        <div id="mapy"></div>
-        <div class="legenda"><span class="on"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14"/></svg>Drukuje się</span><span class="off"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14"/><path d="M1 11L11 1M5 15L15 5M1 5L5 1M11 15L15 11"/></svg>Pominięta, dotknij kartki, żeby przełączyć</span></div>
-        <div class="podsum"><span class="wynik" id="ileKartek">0</span><p id="ileOpis"></p></div>
-        <p class="male" id="ileSzczegoly" style="margin:var(--o-1) 0 0"></p>
-
-        <div class="postep ukryj" id="postep">
-          <div class="tasma" id="tasma" style="--wartosc:0;--dzialki:10" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Przygotowanie PDF">
-            <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>2</i><i>4</i><i>6</i><i>8</i><i>10</i></span>
-            <span class="tasma-szpilka" aria-hidden="true"></span>
-          </div>
-        </div>
-        <p class="male" id="gotowe" aria-live="polite"></p>
+      <div id="mapy"></div>
+      <div class="legenda"><span class="on"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14"/></svg>Drukuje się</span><span class="off"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14"/><path d="M1 11L11 1M5 15L15 5M1 5L5 1M11 15L15 11"/></svg>Pominięta, dotknij kartki, żeby przełączyć</span></div>
     </div>
-  </div>
-</div>
+  </section>
 
-<footer><span>Pracownia</span><span>Pliki nie opuszczają urządzenia</span></footer>
+  <aside class="inspektor ek-bok ust" aria-label="Ustawienia druku">
+    <div class="ek-przewin">
+      <section class="in-sekcja a4-podsum" aria-live="polite">
+        <p class="a4-ile"><span class="wynik" id="ileKartek">0</span><span id="ileOpis"></span></p>
+        <p class="male" id="ileSzczegoly"></p>
+        <div class="uwaga"><b>Drukuj w skali 100%.</b> W oknie drukowania wybierz „Rzeczywisty rozmiar” albo skalę 100%, bez dopasowania do strony. Najpierw wydrukuj tylko stronę 1 i zmierz kwadrat kontrolny: musi mieć 10 cm.</div>
+      </section>
+
+      <section class="in-sekcja plik ukryj" id="plikInfo"><span><b id="plikNazwa"></b><br><span class="male" id="plikOpis"></span></span>
+        <button class="kapsula mala cicha" id="zmien" type="button">Zmień plik</button></section>
+
+      <section class="in-sekcja ukryj" id="stronyBlok">
+        <h3>Strony z pliku</h3>
+        <div class="strony" id="strony"></div>
+      </section>
+
+      <section class="in-sekcja">
+        <h3 id="papierEt">Papier</h3>
+        <div data-arkusz="1" class="segment" role="group" aria-labelledby="papierEt" id="papier">
+          <button type="button" data-v="a4" aria-pressed="true">A4</button><button type="button" data-v="letter" aria-pressed="false">US Letter</button>
+        </div>
+        <h3 id="orientEt">Kartka</h3>
+        <div data-arkusz="1" class="segment" role="group" aria-labelledby="orientEt" id="orient">
+          <button type="button" data-v="auto" aria-pressed="true">Automatycznie</button><button type="button" data-v="p" aria-pressed="false">Pionowo</button><button type="button" data-v="l" aria-pressed="false">Poziomo</button>
+        </div>
+      </section>
+
+      <section class="in-sekcja">
+        <h3>Odstępy</h3>
+        <div class="pola">
+          <label class="pole"><span>Margines drukarki</span><input type="number" id="margines" value="10" min="0" max="30" step="1" inputmode="decimal">mm od brzegu kartki</label>
+          <label class="pole"><span>Zakładka</span><input type="number" id="zakladka" value="10" min="0" max="40" step="1" inputmode="decimal">mm do sklejenia kartek</label>
+        </div>
+      </section>
+
+      <section class="in-sekcja">
+        <h3>Na kartkach</h3>
+        <div class="opcje">
+          <label class="opcja"><input type="checkbox" id="oEtykiety" checked><span>Oznaczenia kartek<small>Rząd literą, kolumna liczbą: A1, A2, B1</small></span></label>
+          <label class="opcja"><input type="checkbox" id="oZnaczniki" checked><span>Znaczniki do sklejania<small>Linie cięcia i sklejania, połówki rombów</small></span></label>
+          <label class="opcja"><input type="checkbox" id="oInstrukcja" checked><span>Strona z instrukcją<small>Kwadrat kontrolny 10 cm i 2 cale</small></span></label>
+          <label class="opcja"><input type="checkbox" id="oMapa" checked><span>Mapa składania<small>Cały wykrój z siatką kartek</small></span></label>
+          <label class="opcja" id="oPusteL"><input type="checkbox" id="oPuste" checked><span>Pomijaj puste kartki<small id="oPusteOpis">Kartki bez linii wykroju nie trafią do PDF</small></span></label>
+        </div>
+      </section>
+
+      <section class="in-sekcja">
+        <h3>Jak skleić kartki</h3>
+        <ol class="kroki">
+          <li>Przytnij każdą kartkę wzdłuż linii ciągłej po prawej i na dole.</li>
+          <li>Nałóż ją na kartkę obok aż do linii przerywanej, tak żeby połówki rombów złożyły się w całość.</li>
+          <li>Sklej taśmą najpierw rzędy (A1, A2, A3), potem rzędy ze sobą (A z B).</li>
+        </ol>
+        <p class="ek-zrodlo">Pliki nie opuszczają urządzenia.</p>
+      </section>
+    </div>
+    <div class="ek-stopka pasek-akcje">
+      <div class="postep ukryj" id="postep">
+        <div class="tasma" id="tasma" style="--wartosc:0;--dzialki:10" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Przygotowanie PDF">
+          <span class="tasma-liczby" aria-hidden="true"><i>0</i><i>2</i><i>4</i><i>6</i><i>8</i><i>10</i></span>
+          <span class="tasma-szpilka" aria-hidden="true"></span>
+        </div>
+      </div>
+      <p class="male" id="gotowe" aria-live="polite"></p>
+      <button class="kapsula" type="button" id="wyslijPdf" data-wyslij disabled>Wyślij PDF na A4</button>
+    </div>
+  </aside>
+</div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -267,7 +315,7 @@ async function wczytaj(plik) {
   $('plikOpis').textContent = stan.strony.length === 1 ? opisStrony(stan.strony[0]) : stan.strony.length + ' ' + (stan.strony.length < 5 ? 'strony' : 'stron');
   $('plikInfo').classList.remove('ukryj'); $('drop').classList.add('ukryj');
   rysujListeStron();
-  odswiez();
+  odswiez(); polozKartki();
   const moj = ++sprawdzanie; sprawdzam(true);
   podglad().catch(e => { console.warn('pdf.js', e); brakPodgladu(); }).finally(() => { if (moj === sprawdzanie) sprawdzam(false); });
 }
@@ -625,6 +673,15 @@ function stronaMapa(L, out, R, u, P, e, wiele, nr, stopka, etyk) {
   stopka(page, nr, Pw, u.m);
 }
 
+/* ---------- ruch: kartki kładą się po kolei (motion-plan.md, Druk A4); przy ograniczonym ruchu bez ruchu ---------- */
+function polozKartki() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('#mapy .k').forEach((k, i) => {
+    if (i < 12 && k.animate) k.animate([{opacity: 0, transform: 'scale(.96)'}, {opacity: 1, transform: 'none'}],
+      {duration: 180, delay: i * 20, easing: 'cubic-bezier(.25,1,.5,1)', fill: 'backwards'});
+  });
+}
+
 /* ---------- przyciski ---------- */
 function ustawPostep(v) { const t = $('tasma'); t.style.setProperty('--wartosc', v); t.setAttribute('aria-valuenow', Math.round(v * 100)); }
 // Wysyłka w dwóch krokach (Aplikacje.przyciskWysylki): pierwsze dotknięcie składa PDF, drugie otwiera arkusz
@@ -657,7 +714,7 @@ function seg(id, klucz) {
   $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     stan[klucz] = b.dataset.v; stan.strony.forEach(s => s.zmiany.clear());
-    odswiez();
+    odswiez(); if (klucz === 'papier') polozKartki();
     if (!czySprawdzam) { $('wyslijPdf').textContent = napisPdf(); Aplikacje.etykiety($('wyslijPdf')); }
   }));
 }
@@ -666,6 +723,8 @@ seg('papier', 'papier'); seg('orient', 'orient');
 ['oEtykiety', 'oZnaczniki', 'oInstrukcja', 'oMapa', 'oPuste'].forEach(id => $(id).addEventListener('change', odswiez));
 </script>
 <script src="arkusz.js"></script>
+<script>/* „O tym narzędziu” w nagłówku narzędzia (redesign): arkusz.js szuka go tylko w header.pasek */
+document.querySelectorAll('[data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { const m = b.closest('details'); if (m) m.open = false; if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
 <script>
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
