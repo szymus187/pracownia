@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Nauka</title>
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#F2F2F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
+<style>
+/* Karta Nauka (makieta Nauka): Plan na 30 dni, Ilustracja modowa, Słownik mody, Gry, wyzwanie dnia i ranga. Wartości tylko z prawdziwych zapisów. */
+/* góra kart (jak na starcie, index.html): znak, pływający pasek kart, szukanie. Propozycja wspólnych klas do pracownia.css */
+.hub{max-width:1240px;margin:0 auto;padding:12px 28px 32px}
+.gora{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--o-4);min-height:56px;margin:0 -28px;padding:4px 28px;background:var(--tlo)}
+.znak-maly{justify-self:start;display:inline-flex;align-items:center;min-height:var(--dotyk);font:800 38px/1 var(--naglowek);letter-spacing:-.008em;color:var(--akcent);text-decoration:none}
+.gora .pasek-kart{justify-self:center}
+.szukaj-pole{justify-self:end;position:relative;display:flex;align-items:center;width:240px;min-height:var(--dotyk)}
+.szukaj-pole svg{position:absolute;left:12px;top:50%;width:16px;height:16px;margin-top:-8px;fill:none;stroke:var(--tekst-2);stroke-width:2.2;pointer-events:none}
+.szukaj-pole input{width:100%;height:44px;min-height:44px;padding:0 12px 0 36px;border:0;border-radius:var(--r-kapsula);background:var(--pole-tlo);color:var(--tekst);font:400 17px/1 var(--tekstowy);-webkit-appearance:none;appearance:none}
+.szukaj-pole input::placeholder{color:var(--tekst-2)}
+.szukaj-pole input:focus-visible{box-shadow:var(--fokus)}
+.szukaj-pole input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.tytul-rzad{display:flex;align-items:baseline;gap:var(--o-4);flex-wrap:wrap;padding:6px 2px 14px}
+.tytul-rzad span{font-size:var(--t-s);color:var(--tekst-2)}
+.siatka{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 300px;gap:18px;align-items:start}
+.kolumna-hub{display:flex;flex-direction:column;gap:18px;min-width:0}
+.tafla-gora{display:flex;align-items:baseline;justify-content:space-between;gap:var(--o-3)}
+.tafla-gora .tafla-tytul{margin:0}
+.tafla-gora small{flex:none;font-size:var(--t-s);color:var(--tekst-2)}
+.tafla-gora a.tafla-tytul{display:inline-flex;align-items:center;min-height:var(--dotyk);min-width:var(--dotyk);text-decoration:none}
+.tafla-gora a.tafla-tytul:focus-visible{box-shadow:var(--fokus);border-radius:var(--r-male)}
+.opis{margin:var(--o-2) 0 var(--o-3);font-size:var(--t-s);line-height:1.35;color:var(--tekst-2)}
+.hub .tafla{overflow:hidden}
+.tafla .lista-grupowana{margin:var(--o-3) -16px -16px;border:0;border-top:1px solid var(--rama);border-radius:0}
+.tafla .lista-grupowana .lg-wiersz:first-child{border-top:0}
+@media (min-width:1001px) and (max-width:1179px){.hub{padding:10px 20px 28px}.gora{margin:0 -20px;padding:4px 20px}.szukaj-pole{width:200px}.siatka{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 270px}}
+@media (orientation:portrait),(max-width:1000px){.hub{padding:12px 24px 32px}.gora{margin:0 -24px;padding:4px 24px}.szukaj-pole{width:200px}.siatka{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.siatka>.kolumna-hub:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:700px){.hub{padding:8px 16px 24px}.gora{grid-template-columns:1fr auto;margin:0 -16px;padding:4px 16px;row-gap:4px}.znak-maly{font-size:30px}.szukaj-pole{grid-column:1/-1;width:100%}.siatka,.siatka>.kolumna-hub:last-child{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:500px){.gora .pasek-kart>a{padding:0 12px}}
+
+.linijka{display:block;width:100%;height:30px;overflow:visible;margin:var(--o-2) 0 var(--o-3)}
+.linijka .os,.linijka .dl{stroke:var(--tekst);stroke-width:1.2}
+.linijka .kr{stroke:var(--tekst-3);stroke-width:1}
+.linijka .zr{stroke:var(--akcent);stroke-width:4}
+.linijka text{font:400 14px var(--tekstowy);fill:var(--tekst-2)}
+.dol{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap}
+.dol>span{display:flex;flex-direction:column;min-width:0}
+.dol small{font-size:var(--t-xs);color:var(--tekst-2)}
+.dol b{font-weight:600;font-size:var(--t-m)}
+.lekcje{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-bottom:var(--o-4)}
+.lekcje a{display:grid;place-items:center;min-height:var(--dotyk);border:1px dashed var(--rama-mocna);border-radius:var(--r-male);color:var(--tekst-2);font:400 var(--t-xs)/1 var(--tekstowy);text-decoration:none}
+.lekcje a.zrobiona{border:1px solid var(--akcent);background:var(--akcent-tlo);color:var(--tekst);font-weight:600}
+.lekcje a.nastepna{border-color:var(--akcent);color:var(--akcent-tekst)}
+.lekcje a:focus-visible{box-shadow:var(--fokus)}
+.szukaj-hasla{position:relative;display:block;margin-bottom:var(--o-3)}
+.szukaj-hasla svg{position:absolute;left:12px;top:50%;width:16px;height:16px;margin-top:-8px;fill:none;stroke:var(--tekst-2);stroke-width:2.2;pointer-events:none}
+.szukaj-hasla input{width:100%;min-height:var(--dotyk);padding:0 12px 0 36px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo);color:var(--tekst);font:400 17px/1 var(--tekstowy)}
+.dwa{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-2)}
+.dwa .kapsula{width:100%}
+.wyzwanie{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px 26px 14px 16px;border-radius:var(--r-karta);overflow:hidden;background:var(--kreda-zolta);color:var(--na-kredzie)}
+.wyzwanie::after{content:"";position:absolute;top:0;right:0;bottom:0;width:8px;background:var(--kolor-dnia,transparent)}
+.wyzwanie .wz-etykieta{font:600 var(--t-xs)/1.2 var(--tekstowy)}
+.wyzwanie a.wz-tekst{display:block;font:800 23px/1.04 var(--naglowek);color:var(--na-kredzie);text-decoration:none}
+.wyzwanie a.wz-tekst:focus-visible{box-shadow:0 0 0 2px var(--na-kredzie);border-radius:4px}
+.wyzwanie .kapsula{background:var(--na-kredzie);color:var(--kreda-zolta)}
+.rangi{list-style:none;margin:var(--o-3) 0;padding:0;display:flex;flex-direction:column}
+.rangi li{position:relative;display:flex;align-items:center;gap:10px;min-height:28px;color:var(--tekst-2);font-size:var(--t-s)}
+.rangi li::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--tekst-3);background:var(--karta);position:relative;z-index:1}
+.rangi li+li::after{content:"";position:absolute;left:6px;top:-14px;height:16px;border-left:1.5px dashed var(--tekst-3)}
+.rangi li.zdobyta{color:var(--tekst)}
+.rangi li.zdobyta::before{border-color:var(--akcent);background:var(--akcent-tlo)}
+.rangi li.biezaca{color:var(--akcent-tekst);font-weight:600}
+.rangi li.biezaca::before{border-color:var(--akcent);background:var(--akcent)}
+.drobny{margin:0;font-size:var(--t-xs);color:var(--tekst-2)}
+@media (hover:hover){.lekcje a:hover{border-color:var(--akcent)}.wyzwanie a.wz-tekst:hover{text-decoration:underline}}
+
+</style>
+</head>
+<body>
+<div class="hub">
+  <header class="gora">
+    <a class="znak-maly" href="./" aria-label="Pracownia, start">Pracownia</a>
+    <nav class="pasek-kart" aria-label="Karty">
+      <a href="./">Praca</a><a href="nauka.html" aria-current="page">Nauka</a><a href="szuflada.html">Szuflada</a>
+      <span class="karb" aria-hidden="true"><span class="karb-lot"><span class="karb-ksztalt"></span></span><i class="karb-puls"></i></span>
+    </nav>
+    <div class="szukaj-pole" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <label class="sr" for="szukaj">Szukaj w Pracowni</label>
+      <input type="search" id="szukaj" placeholder="Szukaj" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    </div>
+  </header>
+  <main>
+    <div class="tytul-rzad"><h1 class="tytul-ekranu">Nauka</h1><span>Codziennie po trochu</span></div>
+    <div class="siatka">
+      <div class="kolumna-hub">
+        <section class="tafla" aria-labelledby="t-plan">
+          <div class="tafla-gora"><a class="tafla-tytul" id="t-plan" href="plan-30-dni.html">Plan na 30 dni</a><small id="planIle">0 z 30</small></div>
+          <p class="opis">Codziennie 20–30 minut: od sylwetki do kolekcji.</p>
+          <svg class="linijka" id="planLinijka" role="img" aria-label="Plan na 30 dni"></svg>
+          <div class="dol"><span><small id="planKiedy">Dziś, dzień 1</small><b id="planTytul">Plan na 30 dni</b></span><a class="kapsula" id="planIdz" href="plan-30-dni.html#d1">Zacznij dzień 1</a></div>
+        </section>
+        <section class="tafla" aria-labelledby="t-il">
+          <div class="tafla-gora"><a class="tafla-tytul" id="t-il" href="ilustracja.html">Ilustracja modowa</a></div>
+          <p class="opis">10 lekcji krok po kroku, od proporcji do warstw.</p>
+          <nav class="lekcje" id="lekcje" aria-label="Lekcje ilustracji"></nav>
+          <div class="dol"><span><small id="ilIle">0 z 10 lekcji</small></span><a class="kapsula druga" id="ilIdz" href="ilustracja.html">Zacznij lekcję 1</a></div>
+        </section>
+      </div>
+      <div class="kolumna-hub">
+        <section class="tafla" aria-labelledby="t-sl">
+          <div class="tafla-gora"><a class="tafla-tytul" id="t-sl" href="slownik.html">Słownik mody</a><small id="slIle"></small></div>
+          <p class="opis">Polski, angielski, francuski. Hasła i fiszki.</p>
+          <label class="szukaj-hasla"><span class="sr">Szukaj hasła w Słowniku mody</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input type="search" id="haslo" placeholder="Szukaj hasła, np. fastryga" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+          <div class="dwa"><a class="kapsula druga" href="slownik.html#fiszki">Fiszki</a><a class="kapsula druga" href="slownik.html#lista">Wszystkie</a></div>
+        </section>
+        <section class="tafla" aria-labelledby="t-gry">
+          <div class="tafla-gora"><a class="tafla-tytul" id="t-gry" href="gry.html">Gry</a><small>1–3 minuty</small></div>
+          <div class="lista-grupowana">
+            <a class="lg-wiersz" href="gry.html" data-gra-link="tkaniny"><span class="lg-tekst"><b>Materiały</b><small>rozpoznaj materiał po próbce</small></span><span class="lg-wartosc" data-gra="tkaniny"></span></a>
+            <a class="lg-wiersz" href="gry.html" data-gra-link="epoki"><span class="lg-tekst"><b>Epoki</b><small>stroje z muzeów</small></span><span class="lg-wartosc" data-gra="epoki"></span></a>
+            <a class="lg-wiersz" href="gry.html" data-gra-link="slowka"><span class="lg-tekst"><b>Słówka</b><small>pary polski, angielski, francuski</small></span><span class="lg-wartosc" data-gra="slowka"></span></a>
+            <a class="lg-wiersz" href="gry.html" data-gra-link="kolory"><span class="lg-tekst"><b>Kolory</b><small>kolor po nazwie</small></span><span class="lg-wartosc" data-gra="kolory"></span></a>
+            <a class="lg-wiersz" href="gry.html" data-gra-link="szwy"><span class="lg-tekst"><b>Szwy</b><small>nazwij technikę</small></span><span class="lg-wartosc" data-gra="szwy"></span></a>
+          </div>
+        </section>
+      </div>
+      <div class="kolumna-hub">
+        <div class="wyzwanie" id="wyzwanie">
+          <span class="wz-etykieta" id="wyzwanieEtykieta">Wyzwanie dnia</span>
+          <a class="wz-tekst" id="wyzwanieTekst" href="wyzwanie.html">Wyzwanie dnia</a>
+          <a class="kapsula mala" href="./#nowy=wyzwanie">Zrób z tego look</a>
+        </div>
+        <section class="tafla" aria-labelledby="t-ranga">
+          <div class="tafla-gora"><a class="tafla-tytul" id="t-ranga" href="gry.html">Twoja ranga</a></div>
+          <p class="opis" id="rangaOpis"></p>
+          <ol class="rangi" id="rangi"></ol>
+          <p class="drobny" id="odznaka"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="aplikacje.js"></script>
+<script src="postepy.js"></script>
+<script src="kolory-nazwy.js"></script>
+<script src="wyzwanie-dnia.js"></script>
+<script src="ilustracja-rysunki.js"></script>
+<script src="arkusz.js"></script>
+<script src="ruch.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function czytaj(k, dom) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? dom : v; } catch (e) { return dom; } }
+  function odm(n, a, b, c) { n = Math.abs(n); if (n === 1) return a; var d = n % 10, s = n % 100; return (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? b : c; }
+  function el(t, k, x) { var e = document.createElement(t); if (k) e.className = k; if (x != null) e.textContent = String(x); return e; }
+  // linijka 0–30 (jak na starcie)
+  function linijka(s, ile) {
+    var w = Math.max(120, Math.round(s.getBoundingClientRect().width) || 268), x = function (d) { return (1 + d * (w - 2) / 30).toFixed(1); }, dl = '', kr = '', t = '';
+    for (var d = 0; d <= 30; d++) { if (d % 5) kr += 'M' + x(d) + ' 2v6'; else dl += 'M' + x(d) + ' 2v12'; }
+    [0, 10, 20, 30].forEach(function (d) { t += '<text x="' + x(d) + '" y="28" text-anchor="' + (d === 0 ? 'start' : d === 30 ? 'end' : 'middle') + '">' + d + '</text>'; });
+    s.setAttribute('viewBox', '0 0 ' + w + ' 30'); s.dataset.ile = ile; s.setAttribute('aria-label', 'Plan na 30 dni: ' + ile + ' z 30 dni');
+    s.innerHTML = '<path class="os" d="M1 2H' + (w - 1) + '"/><path class="dl" d="' + dl + '"/><path class="kr" d="' + kr + '"/>' + (ile ? '<path class="zr" d="M1 2H' + x(ile) + '"/>' : '') + t;
+  }
+  addEventListener('resize', function () { var s = $('planLinijka'); if (s.dataset.ile != null) linijka(s, +s.dataset.ile); });
+
+  /* Plan na 30 dni */
+  (function () {
+    var zrob = czytaj('pracownia-plan30', {}) || {}, ile = 0, nast = 0;
+    for (var n = 1; n <= 30; n++) { if (zrob[n]) ile++; else if (!nast) nast = n; }
+    linijka($('planLinijka'), ile);
+    $('planIle').textContent = ile + ' z 30';
+    if (!nast) { $('planKiedy').textContent = 'Wszystkie dni zrobione'; $('planTytul').textContent = '30 z 30'; $('planIdz').textContent = 'Otwórz plan'; $('planIdz').href = 'plan-30-dni.html'; return; }
+    $('planKiedy').textContent = 'Dziś, dzień ' + nast; $('planIdz').textContent = (ile ? 'Dalej: dzień ' : 'Zacznij dzień ') + nast; $('planIdz').href = 'plan-30-dni.html#d' + nast;
+    fetch('plan30.json').then(function (r) { return r.json(); }).then(function (p) {
+      (p.tygodnie || []).forEach(function (t) { (t.dni || []).forEach(function (d) { if (d.dzien === nast) $('planTytul').textContent = d.tytul; }); });
+    }).catch(function () {});
+  })();
+
+  /* Ilustracja modowa: kwadrat na lekcję, zrobione z pracownia-ilustracja-v1 */
+  (function () {
+    var L = window.IlustracjaRysunki ? IlustracjaRysunki.LEKCJE : [], z = (czytaj('pracownia-ilustracja-v1', {}) || {}).zrobione || {};
+    var box = $('lekcje'), ile = 0, nast = -1;
+    L.forEach(function (l, i) {
+      var zr = !!z[l.id]; if (zr) ile++; else if (nast < 0) nast = i;
+      var a = el('a', zr ? 'zrobiona' : '', i + 1); a.href = 'ilustracja.html#lekcja-' + (i + 1);
+      a.setAttribute('aria-label', 'Lekcja ' + (i + 1) + ': ' + l.tytul + (zr ? ', zrobiona' : '')); box.appendChild(a);
+    });
+    if (nast >= 0 && box.children[nast]) box.children[nast].classList.add('nastepna');
+    $('ilIle').textContent = ile + ' z ' + L.length + ' lekcji';
+    if (nast < 0) { $('ilIdz').textContent = 'Otwórz lekcje'; $('ilIdz').href = 'ilustracja.html'; }
+    else { $('ilIdz').textContent = (ile ? 'Dalej: lekcja ' : 'Zacznij lekcję ') + (nast + 1); $('ilIdz').href = 'ilustracja.html#lekcja-' + (nast + 1); }
+  })();
+
+  /* Słownik mody: liczba haseł z slownik.json, opanowane z pracownia-slownik-umiem; hasło otwiera Słownik z tym słowem */
+  fetch('slownik.json').then(function (r) { return r.json(); }).then(function (s) {
+    var n = (s.hasla || []).length, u = czytaj('pracownia-slownik-umiem', []), um = Array.isArray(u) ? u.length : 0;
+    $('slIle').textContent = um ? um + ' z ' + n + ' umiesz' : n + ' ' + odm(n, 'hasło', 'hasła', 'haseł');
+  }).catch(function () {});
+  $('haslo').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter') return; ev.preventDefault();
+    var q = this.value.trim(); if (q) location.href = 'slownik.html#haslo=' + encodeURIComponent(q);
+  });
+
+  /* Gry: najlepszy wynik z pracownia-gry; wiersz otwiera grę (gry.html#<gra>, widok skryptu strony) */
+  (function () {
+    document.querySelectorAll('[data-gra-link]').forEach(function (a) { a.href = 'gry.html#' + a.dataset.graLink; });
+    var g = czytaj('pracownia-gry', {}) || {}, nj = g.najlepsze || {};
+    document.querySelectorAll('[data-gra]').forEach(function (s) { var v = nj[s.dataset.gra]; if (typeof v === 'number' && v > 0) s.textContent = 'najlepiej ' + v; });
+  })();
+
+  /* Wyzwanie dnia */
+  if (window.WyzwanieDnia) {
+    var w = WyzwanieDnia.dzis(), zr = WyzwanieDnia.czyZrobione(w), se = WyzwanieDnia.seria();
+    $('wyzwanieEtykieta').textContent = 'Wyzwanie dnia' + (zr ? ', zrobione' : '') + (se ? ', seria: ' + se + ' ' + (se === 1 ? 'dzień' : 'dni') : '');
+    $('wyzwanieTekst').textContent = w.zdania[0];
+    $('wyzwanie').style.setProperty('--kolor-dnia', w.czesci.kolor.hex);
+  } else $('wyzwanie').hidden = true;
+
+  /* Twoja ranga (postepy.js): siedem etapów szycia, punkty do następnego */
+  if (window.Postepy) {
+    var st = Postepy.stan(), P = Postepy.POZIOMY || [], box = $('rangi'), nr = st.poziom.nr - 1;
+    $('rangaOpis').textContent = st.nastepny ? st.poziom.nazwa + '. ' + (st.nastepny.od - st.punkty) + ' pkt do następnej rangi.' : st.poziom.nazwa + '. Najwyższa ranga.';
+    P.forEach(function (p, i) {
+      var li = el('li', i < nr ? 'zdobyta' : i === nr ? 'zdobyta biezaca' : '', p.nazwa);
+      if (i === nr) li.setAttribute('aria-current', 'step');
+      box.appendChild(li);
+    });
+    var o = st.ostatniaOdznaka;
+    $('odznaka').textContent = o ? 'Ostatnia odznaka: ' + o.nazwa + '.' : 'Pierwsza odznaka za pierwsze punkty.';
+  }
+})();
+  // szukanie z karty: tekst idzie na start (./#szukaj=…), gdzie szuka w narzędziach i zasobach
+  (function () {
+    var s = document.getElementById('szukaj');
+    function idz() { var q = s.value.trim(); if (q) location.href = './#' + new URLSearchParams({ szukaj: q }).toString(); }
+    s.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); idz(); } });
+    s.addEventListener('search', idz);
+    var nav = document.querySelector('.pasek-kart');
+    if (window.Arkusz && Arkusz.karb) Arkusz.karb(nav);
+    else if (window.Ruch && Ruch.karb) { var k = nav.querySelector('.karb'); Ruch.przygotujKarb(k); Ruch.karb(k, nav.querySelector('[aria-current]'), { natychmiast: true }); }
+  })();
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+<script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Szuflada</title>
+<link rel="icon" href="ikony/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pracownia">
+<meta name="theme-color" content="#F2F2F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="pracownia.css">
+<script src="kolor.js"></script>
+<style>
+/* Karta Szuflada (makieta Szuflada): Teczka, Pakiet na iPada, kopia zapasowa, Przeliczniki, Kalendarz i ustawienia tego iPada. */
+/* góra kart (jak na starcie, index.html): znak, pływający pasek kart, szukanie. Propozycja wspólnych klas do pracownia.css */
+.hub{max-width:1240px;margin:0 auto;padding:12px 28px 32px}
+.gora{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--o-4);min-height:56px;margin:0 -28px;padding:4px 28px;background:var(--tlo)}
+.znak-maly{justify-self:start;display:inline-flex;align-items:center;min-height:var(--dotyk);font:800 38px/1 var(--naglowek);letter-spacing:-.008em;color:var(--akcent);text-decoration:none}
+.gora .pasek-kart{justify-self:center}
+.szukaj-pole{justify-self:end;position:relative;display:flex;align-items:center;width:240px;min-height:var(--dotyk)}
+.szukaj-pole svg{position:absolute;left:12px;top:50%;width:16px;height:16px;margin-top:-8px;fill:none;stroke:var(--tekst-2);stroke-width:2.2;pointer-events:none}
+.szukaj-pole input{width:100%;height:44px;min-height:44px;padding:0 12px 0 36px;border:0;border-radius:var(--r-kapsula);background:var(--pole-tlo);color:var(--tekst);font:400 17px/1 var(--tekstowy);-webkit-appearance:none;appearance:none}
+.szukaj-pole input::placeholder{color:var(--tekst-2)}
+.szukaj-pole input:focus-visible{box-shadow:var(--fokus)}
+.szukaj-pole input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.tytul-rzad{display:flex;align-items:baseline;gap:var(--o-4);flex-wrap:wrap;padding:6px 2px 14px}
+.tytul-rzad span{font-size:var(--t-s);color:var(--tekst-2)}
+.siatka{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 300px;gap:18px;align-items:start}
+.kolumna-hub{display:flex;flex-direction:column;gap:18px;min-width:0}
+.tafla-gora{display:flex;align-items:baseline;justify-content:space-between;gap:var(--o-3)}
+.tafla-gora .tafla-tytul{margin:0}
+.tafla-gora small{flex:none;font-size:var(--t-s);color:var(--tekst-2)}
+.tafla-gora a.tafla-tytul{display:inline-flex;align-items:center;min-height:var(--dotyk);min-width:var(--dotyk);text-decoration:none}
+.tafla-gora a.tafla-tytul:focus-visible{box-shadow:var(--fokus);border-radius:var(--r-male)}
+.opis{margin:var(--o-2) 0 var(--o-3);font-size:var(--t-s);line-height:1.35;color:var(--tekst-2)}
+.hub .tafla{overflow:hidden}
+.tafla .lista-grupowana{margin:var(--o-3) -16px -16px;border:0;border-top:1px solid var(--rama);border-radius:0}
+.tafla .lista-grupowana .lg-wiersz:first-child{border-top:0}
+@media (min-width:1001px) and (max-width:1179px){.hub{padding:10px 20px 28px}.gora{margin:0 -20px;padding:4px 20px}.szukaj-pole{width:200px}.siatka{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 270px}}
+@media (orientation:portrait),(max-width:1000px){.hub{padding:12px 24px 32px}.gora{margin:0 -24px;padding:4px 24px}.szukaj-pole{width:200px}.siatka{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.siatka>.kolumna-hub:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:700px){.hub{padding:8px 16px 24px}.gora{grid-template-columns:1fr auto;margin:0 -16px;padding:4px 16px;row-gap:4px}.znak-maly{font-size:30px}.szukaj-pole{grid-column:1/-1;width:100%}.siatka,.siatka>.kolumna-hub:last-child{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:500px){.gora .pasek-kart>a{padding:0 12px}}
+
+.teczka-lista .lg-min{background:#fff}
+.teczka-lista .lg-min svg{width:24px;height:24px;fill:none;stroke:var(--plotno-linia);stroke-width:1.6}
+.pusto.w-tafli svg{width:52px;height:44px;fill:none;stroke:var(--akcent);stroke-width:1.6;flex:none}
+.pusto.w-tafli{border:1.5px dashed var(--rama-mocna);border-radius:10px;font-size:var(--t-s);line-height:1.35;color:var(--tekst-2);display:flex;align-items:center}
+.kopia-stan{font-size:var(--t-s);font-weight:600;color:var(--akcent-tekst)}
+.kopia-stan.swieza{color:var(--zielen)}
+.przyciski-kopii{display:flex;gap:var(--o-2)}
+.przyciski-kopii .kapsula:first-child{flex:1}
+.zetony a.zeton{text-decoration:none;margin:5px 0}
+.zetony a.zeton::after{content:"";position:absolute;inset:-5px 0}
+.przelicz{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:var(--o-3) 0 0}
+.przelicz b{font:800 52px/1 var(--naglowek)}
+.przelicz b.wynik-cm{color:var(--akcent)}
+.przelicz span{font-size:20px;color:var(--tekst-2)}
+.przelicz small{flex-basis:100%;font-size:var(--t-xs);color:var(--tekst-2)}
+.ustawienie{display:flex;flex-direction:column;gap:6px;margin-top:var(--o-3)}
+.ustawienie>span{font-size:var(--t-xs);color:var(--tekst-2)}
+.kolory-wybor{display:flex;gap:10px}
+.kolory-wybor button{flex:1;display:flex;align-items:center;gap:8px;min-height:var(--dotyk);padding:0 12px;border:1px solid var(--rama-mocna);border-radius:10px;background:transparent;color:var(--tekst);font:400 var(--t-s)/1 var(--tekstowy);cursor:pointer}
+.kolory-wybor button[aria-pressed="true"]{border:2px solid var(--akcent);padding:0 11px;font-weight:600}
+.kolory-wybor button:focus-visible{box-shadow:var(--fokus)}
+/* próbka to prawdziwy kolor wyboru (treść), nie token: pokazuje, jak wygląda druga opcja */
+.kolory-wybor i{width:20px;height:20px;border-radius:50%;flex:none}
+.kolory-wybor i.roz{background:#FF5CA8}
+.kolory-wybor i.tiffany{background:#81D8D0}
+.ustawienia .lista-grupowana{margin-top:var(--o-4)}
+@media (hover:hover){.kolory-wybor button:hover{border-color:var(--akcent)}}
+
+</style>
+</head>
+<body>
+<div class="hub">
+  <header class="gora">
+    <a class="znak-maly" href="./" aria-label="Pracownia, start">Pracownia</a>
+    <nav class="pasek-kart" aria-label="Karty">
+      <a href="./">Praca</a><a href="nauka.html">Nauka</a><a href="szuflada.html" aria-current="page">Szuflada</a>
+      <span class="karb" aria-hidden="true"><span class="karb-lot"><span class="karb-ksztalt"></span></span><i class="karb-puls"></i></span>
+    </nav>
+    <div class="szukaj-pole" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <label class="sr" for="szukaj">Szukaj w Pracowni</label>
+      <input type="search" id="szukaj" placeholder="Szukaj" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    </div>
+  </header>
+  <main>
+    <div class="tytul-rzad"><h1 class="tytul-ekranu">Szuflada</h1><span>Pliki, kopie i ustawienia</span></div>
+    <div class="siatka">
+      <div class="kolumna-hub">
+        <section class="tafla" aria-labelledby="t-teczka">
+          <div class="tafla-gora"><a class="tafla-tytul" id="t-teczka" href="teczka.html">Teczka</a><small id="teczkaIle"></small></div>
+          <div id="teczka" class="teczka-lista"></div>
+        </section>
+        <section class="tafla" aria-labelledby="t-pakiet">
+          <div class="tafla-gora"><a class="tafla-tytul" id="t-pakiet" href="pakiet.html">Pakiet na iPada</a><small id="pakietIle"></small></div>
+          <p class="opis">Pędzle, palety, szablony i ściągi bez kabla.</p>
+          <div class="lista-grupowana" id="pakiet">
+            <a class="lg-wiersz" href="pakiet.html#g-pedzle"><span class="lg-tekst"><b>Pędzle</b><small>do Procreate</small></span><span class="lg-wartosc" data-grupy="pedzle"></span></a>
+            <a class="lg-wiersz" href="pakiet.html#g-palety"><span class="lg-tekst"><b>Palety</b><small>do Procreate i Affinity</small></span><span class="lg-wartosc" data-grupy="palety"></span></a>
+            <a class="lg-wiersz" href="pakiet.html#g-pozy"><span class="lg-tekst"><b>Szablony sylwetek</b><small>pozy i typy figury, PSD i SVG</small></span><span class="lg-wartosc" data-grupy="pozy figury"></span></a>
+            <a class="lg-wiersz" href="pakiet.html#g-modele-3d"><span class="lg-tekst"><b>Modele 3D</b><small>USDZ do Procreate</small></span><span class="lg-wartosc" data-grupy="modele-3d"></span></a>
+            <a class="lg-wiersz" href="pakiet.html#g-procreate"><span class="lg-tekst"><b>Szablony i ściągi</b><small>Procreate, PDF</small></span><span class="lg-wartosc" data-grupy="procreate"></span></a>
+          </div>
+        </section>
+      </div>
+      <div class="kolumna-hub">
+        <section class="tafla" aria-labelledby="t-kopia">
+          <div class="tafla-gora"><a class="tafla-tytul" id="t-kopia" href="kopia.html">Kopia zapasowa</a><span class="kopia-stan" id="kopiaStan"></span></div>
+          <p class="opis">Cała praca w jednym pliku. Przywrócisz ją w razie czego.</p>
+          <div class="przyciski-kopii"><a class="kapsula" href="kopia.html#hZrob">Zrób kopię teraz</a><a class="kapsula druga" href="kopia.html#hPrzywroc">Przywróć</a></div>
+        </section>
+        <section class="tafla" aria-labelledby="t-prz">
+          <div class="tafla-gora"><a class="tafla-tytul" id="t-prz" href="przeliczniki.html">Przeliczniki</a></div>
+          <div class="zetony">
+            <a class="zeton" href="przeliczniki.html#dlugosc">Cale</a><a class="zeton" href="przeliczniki.html#rozmiary">Rozmiary</a><a class="zeton" href="przeliczniki.html#buty">Buty</a>
+            <a class="zeton" href="przeliczniki.html#igly">Igły</a><a class="zeton" href="przeliczniki.html#guziki">Guziki</a><a class="zeton" href="przeliczniki.html#plotno">Płótno i dpi</a>
+          </div>
+          <p class="przelicz" id="przelicz"><b>5/8"</b><span>=</span><b class="wynik-cm" id="cm"></b><small>Zapas na szew w wykrojach amerykańskich.</small></p>
+        </section>
+        <section class="tafla" aria-labelledby="t-kal">
+          <div class="tafla-gora"><a class="tafla-tytul" id="t-kal" href="kalendarz.html">Kalendarz</a></div>
+          <div class="lista-grupowana" id="kalendarz">
+            <a class="lg-wiersz" href="kalendarz.html"><span class="lg-tekst"><b>Terminy zajęć, oddań i kolekcji</b><small>wyślesz je do Kalendarza iPada</small></span></a>
+          </div>
+        </section>
+      </div>
+      <div class="kolumna-hub">
+        <section class="tafla ustawienia" aria-labelledby="t-ust">
+          <h2 class="tafla-tytul" id="t-ust">Ustawienia</h2>
+          <div class="ustawienie"><span id="reka-etykieta">Ręka z rysikiem</span>
+            <div class="segment" role="radiogroup" aria-labelledby="reka-etykieta" id="reka">
+              <button type="button" role="radio" aria-checked="true" value="prawa">Prawa</button><button type="button" role="radio" aria-checked="false" value="lewa">Lewa</button>
+            </div></div>
+          <div class="ustawienie"><span id="kolor-etykieta">Kolor Pracowni</span>
+            <div class="kolory-wybor" role="group" aria-labelledby="kolor-etykieta">
+              <button type="button" data-kolor-wybor="roz" aria-pressed="true"><i class="roz" aria-hidden="true"></i>Róż</button><button type="button" data-kolor-wybor="tiffany" aria-pressed="false"><i class="tiffany" aria-hidden="true"></i>Tiffany</button>
+            </div></div>
+          <div class="lista-grupowana">
+            <a class="lg-wiersz" href="instalacja.html"><span class="lg-tekst"><b>Jak zainstalować</b><small>Pracownia na ekranie głównym, pędzle w aplikacjach</small></span></a>
+            <a class="lg-wiersz" href="nowosci.html"><span class="lg-tekst"><b>Nowości</b></span></a>
+            <a class="lg-wiersz" href="diagnostyka.html"><span class="lg-tekst"><b>Coś nie działa</b><small>Diagnostyka tego iPada</small></span></a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="aplikacje.js"></script>
+<script src="kopia.js"></script>
+<script src="pakiet.js"></script>
+<script src="kolory-nazwy.js"></script>
+<script src="wyzwanie-dnia.js"></script>
+<script src="kalendarz.js"></script>
+<script src="przeliczniki-dane.js"></script>
+<script src="arkusz.js"></script>
+<script src="ruch.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function odm(n, a, b, c) { n = Math.abs(n); if (n === 1) return a; var d = n % 10, s = n % 100; return (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? b : c; }
+  function el(t, k, x) { var e = document.createElement(t); if (k) e.className = k; if (x != null) e.textContent = String(x); return e; }
+  var MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
+  function kiedy(t) { var d = new Date(t), dz = new Date(); dz.setHours(0, 0, 0, 0); var n = Math.round((dz - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return n <= 0 ? 'dziś' : n === 1 ? 'wczoraj' : n < 7 ? n + ' dni temu' : d.getDate() + ' ' + MIES[d.getMonth()]; }
+  var PLIK = '<path d="M7 4h11l5 5v15H7z"/><path d="M18 4v5h5M10 14h10M10 18h7"/>';
+
+  /* Teczka: trzy najnowsze pliki albo pusty stan */
+  (function () {
+    var box = $('teczka'), T = window.Aplikacje && Aplikacje.teczka;
+    function pusto() {
+      var p = el('div', 'pusto w-tafli');
+      p.innerHTML = '<svg viewBox="0 0 52 44" aria-hidden="true" focusable="false"><path d="M2 8h18l5 6h25v28H2z"/><path d="M14 26h24M14 32h16" stroke-dasharray="3 3"/></svg>';
+      p.appendChild(el('span', '', 'Tu trafi wszystko, co wyślesz z Pracowni: PNG, PDF, PSD. Najnowsze na górze.'));
+      box.appendChild(p); $('teczkaIle').textContent = '0 plików';
+    }
+    if (!T || !T.lista) return pusto();
+    T.lista().then(function (l) {
+      if (!l.length) return pusto();
+      $('teczkaIle').textContent = l.length + ' ' + odm(l.length, 'plik', 'pliki', 'plików');
+      var lg = el('div', 'lista-grupowana');
+      l.slice(0, 3).forEach(function (w) {
+        var a = el('a', 'lg-wiersz'); a.href = 'teczka.html#plik=' + encodeURIComponent(w.id);
+        var m = el('span', 'lg-min');
+        if (w.miniatura) { var im = el('img'); im.alt = ''; im.src = URL.createObjectURL(w.miniatura); m.appendChild(im); } else m.innerHTML = '<svg viewBox="0 0 30 28" aria-hidden="true">' + PLIK + '</svg>';
+        var t = el('span', 'lg-tekst'); t.append(el('b', '', w.opis || w.nazwa), el('small', '', (w.narzedzieNazwa || '') + (w.narzedzieNazwa ? ', ' : '') + kiedy(w.kiedy)));
+        a.append(m, t); lg.appendChild(a);
+      });
+      box.appendChild(lg);
+    }).catch(pusto);
+  })();
+
+  /* Pakiet: liczba plików w grupach z manifestu (pakiet.js) */
+  if (window.Pakiet) {
+    var pokaz = function (lista) {
+      lista = (lista || []).filter(function (p) { return p && p.plik; });
+      if (!lista.length) return;
+      $('pakietIle').textContent = lista.length + ' ' + odm(lista.length, 'plik', 'pliki', 'plików');
+      document.querySelectorAll('[data-grupy]').forEach(function (s) {
+        var g = s.dataset.grupy.split(' '), n = lista.filter(function (p) { return g.indexOf(p.grupa) >= 0; }).length;
+        s.textContent = n ? String(n) : '';
+      });
+    };
+    try { var st = Pakiet.stan && Pakiet.stan(); if (st && st.manifest) pokaz(st.manifest); } catch (e) {}
+    Pakiet.manifest().then(function (m) { pokaz(m.lista); }).catch(function () {});
+  }
+
+  /* Kopia zapasowa: kiedy ostatnia */
+  if (window.Kopia) {
+    try { var o = Kopia.ostatnia(); $('kopiaStan').textContent = o ? 'kopia ' + Kopia.kiedyTekst(o.kiedy) : 'brak kopii'; if (o && Kopia.kiedyTekst(o.kiedy) === 'dziś') $('kopiaStan').classList.add('swieza'); } catch (e) {}
+  }
+
+  /* Przeliczniki: 5/8 cala w centymetrach (1 cal = 2,54 cm) */
+  $('cm').textContent = (5 / 8 * 2.54).toFixed(2).replace('.', ',') + ' cm';
+
+  /* Kalendarz: dwa najbliższe terminy (kalendarz.js) */
+  if (window.Kalendarz && Kalendarz.najblizsze) {
+    Kalendarz.najblizsze(null, 2).then(function (l) {
+      if (!l || !l.length) return;
+      var box = $('kalendarz'); box.textContent = '';
+      l.forEach(function (w) {
+        var a = el('a', 'lg-wiersz'); a.href = 'kalendarz.html';
+        var t = el('span', 'lg-tekst'); t.append(el('b', '', w.tytul || 'Termin'), el('small', '', (w.poTerminie ? 'po terminie, ' : '') + w.dataW.slice(8) + '.' + w.dataW.slice(5, 7) + (w.calyDzien ? '' : ', ' + w.od)));
+        a.appendChild(t); box.appendChild(a);
+      });
+      var w2 = el('a', 'lg-wiersz'); w2.href = 'kalendarz.html'; var t2 = el('span', 'lg-tekst'); t2.append(el('b', '', 'Wszystkie terminy')); w2.appendChild(t2); box.appendChild(w2);
+    }).catch(function () {});
+  }
+
+  /* Ręka z rysikiem (kolor.js, Reka) */
+  var reka = $('reka');
+  function pokazReke() { var r = window.Reka ? Reka.nazwa() : 'prawa'; reka.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.value === r)); b.tabIndex = b.value === r ? 0 : -1; }); if (window.Arkusz && Arkusz.karb) Arkusz.karb(reka); }
+  // kontrolkę segmentową podpina arkusz.js (dotyk, strzałki, karb); tu tylko zapis wyboru
+  reka.addEventListener('zmiana', function (ev) { if (window.Reka && ev.detail) { Reka.ustaw(ev.detail.wartosc); pokazReke(); } });
+  if (!(window.Arkusz && Arkusz.segment)) reka.addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b && window.Reka) { Reka.ustaw(b.value); pokazReke(); } });
+  addEventListener('pracownia-reka', pokazReke); pokazReke();
+
+  /* Kolor Pracowni (kolor.js) */
+  var kolory = document.querySelectorAll('[data-kolor-wybor]');
+  function pokazKolor() { var k = window.Kolor ? Kolor.nazwa() : 'roz'; kolory.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.kolorWybor === k)); }); }
+  kolory.forEach(function (b) { b.addEventListener('click', function () { if (!window.Kolor) return; var zrob = function () { Kolor.ustaw(b.dataset.kolorWybor); pokazKolor(); };
+    // przemalowanie przez View Transition (krycie 240 ms, motion-plan.md); zapis nie może od niej zależeć
+    if (document.startViewTransition && !(window.Arkusz && Arkusz.malo && Arkusz.malo())) {
+      try { document.startViewTransition(zrob); } catch (e) { zrob(); }
+      setTimeout(function () { if (Kolor.nazwa() !== b.dataset.kolorWybor) zrob(); }, 300);
+    } else zrob(); }); });
+  addEventListener('pracownia-kolor', pokazKolor); pokazKolor();
+})();
+  // szukanie z karty: tekst idzie na start (./#szukaj=…), gdzie szuka w narzędziach i zasobach
+  (function () {
+    var s = document.getElementById('szukaj');
+    function idz() { var q = s.value.trim(); if (q) location.href = './#' + new URLSearchParams({ szukaj: q }).toString(); }
+    s.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); idz(); } });
+    s.addEventListener('search', idz);
+    var nav = document.querySelector('.pasek-kart');
+    if (window.Arkusz && Arkusz.karb) Arkusz.karb(nav);
+    else if (window.Ruch && Ruch.karb) { var k = nav.querySelector('.karb'); Ruch.przygotujKarb(k); Ruch.karb(k, nav.querySelector('[aria-current]'), { natychmiast: true }); }
+  })();
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+<script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
+</body>
+</html>
