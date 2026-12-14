@@ -26,9 +26,16 @@
 @media (min-width:900px){#pokaz-filtry{display:none}}
 @media (max-width:899px){.filtry-panel:not(.otwarte){display:none}}
 /* motyw i epoka: po jednym rzędzie, przewijane palcem w bok, żeby obrazy zaczynały się wyżej */
-.filtry-panel .zetony{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 0}
+.filtry-panel .zetony{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+  padding:2px var(--o-4) 2px 2px;scroll-snap-type:x proximity;scroll-padding-inline:2px;-webkit-overflow-scrolling:touch}
 .filtry-panel .zetony::-webkit-scrollbar{display:none}
-.filtry-panel .zetony>*{flex:none}
+.filtry-panel .zetony>*{flex:none;scroll-snap-align:start}
+/* mysz i gładzik: cienki pasek przewijania pod rzędem, żeby było widać, że rząd jedzie dalej */
+@media (pointer:fine){
+  .filtry-panel .zetony{scrollbar-width:thin;scrollbar-color:var(--rama-mocna) transparent;padding-bottom:6px}
+  .filtry-panel .zetony::-webkit-scrollbar{display:block;height:6px}
+  .filtry-panel .zetony::-webkit-scrollbar-thumb{background:var(--rama-mocna);border-radius:3px}
+}
 .filtry-panel{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 var(--o-3);align-items:baseline}
 .etykieta{font:400 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2);margin:0;padding-top:16px}
 .galeria{display:grid;gap:var(--o-4) 18px;grid-template-columns:minmax(0,1fr);align-items:start}
@@ -245,8 +252,16 @@ function chipy(el, lista, klucz) {
   }
 }
 function odswiezChipy() {
-  for (const [el, k] of [[$('motywy'), 'motyw'], [$('epoki'), 'epoka']])
+  for (const [el, k] of [[$('motywy'), 'motyw'], [$('epoki'), 'epoka']]) {
     el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === filtr[k])));
+    // wybrany żeton zawsze w polu widzenia rzędu (też po wejściu z adresu albo z Losuj)
+    const wyb = el.querySelector('[aria-pressed="true"]');
+    if (wyb && el.scrollWidth > el.clientWidth) {
+      const l = wyb.offsetLeft - el.offsetLeft, p = l + wyb.offsetWidth;
+      if (l < el.scrollLeft) el.scrollLeft = Math.max(0, l - 8);
+      else if (p > el.scrollLeft + el.clientWidth) el.scrollLeft = p - el.clientWidth + 24;
+    }
+  }
 }
 
 function filtruj() {
