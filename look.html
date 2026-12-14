@@ -236,12 +236,12 @@
   }
   // ścieg zakładek po wejściu (M1, 200 ms po wejściu); „etap zaliczony” (M2), gdy od ostatniej wizyty w tej sesji przybył etap
   function ruch() {
-    var R = window.Ruch; if (!R || !R.szyj) return;
-    var s = document.querySelectorAll('#zakladki .scieg'), klucz = 'pracownia-look-widziane', w = {};
+    var R = window.Ruch, s = document.querySelectorAll('#zakladki .scieg'), klucz = 'pracownia-look-widziane', w = {};
+    if (!window.Arkusz || !Arkusz.szyj) return;
     try { w = JSON.parse(sessionStorage.getItem(klucz)) || {}; } catch (e) {}
     var bylo = w[look.id], teraz = look.gotowe.filter(Boolean).length;
-    s.forEach(function (o, j) { R.ustaw(o, 0); R.szyj(o, { od: 0, do: 1, ms: 160, opoznienie: 200 + j * 120 }); });
-    if (bylo != null && teraz > bylo && R.etapZaliczony) {
+    s.forEach(function (o, j) { Arkusz.szyj(o, { od: 0, doK: 1, ms: 160, opoznienie: 200 + j * 120 }); });
+    if (bylo != null && teraz > bylo && R && R.etapZaliczony) {
       var z = document.querySelector('#zakladki .zakladka.teraz');
       if (z) setTimeout(function () { R.etapZaliczony({ karb: $('zakladki').querySelector('.karb'), cel: z, etykieta: z.querySelector('b') }); }, 200 + s.length * 120);
     }

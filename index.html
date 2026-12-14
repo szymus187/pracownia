@@ -420,7 +420,7 @@
   function etapTekst(l) {
     if (l.gotowe.every(Boolean)) return [ETAPY[5].nazwa, 'wszystkie etapy gotowe'];
     var e = ETAPY[l.biezacy];
-    return [e.nazwa, 'dalej ' + e.narzedzia[0].nazwa.toLowerCase()];
+    var t = e.narzedzia[0].nazwa; return [e.nazwa, 'dalej ' + t.charAt(0).toLowerCase() + t.slice(1)];
   }
   function wierszLooku(l) {
     var a = el('a', 'look-wiersz'); a.href = LM.adres(l); a.dataset.look = l.id;
@@ -461,16 +461,15 @@
     }
     szyjPaski();
   }
-  // ścieg pasków (M1): raz dziennie, looki co 60 ms, gotowe odcinki od lewej. Bez ruch.js linie stoją od razu.
+  // ścieg pasków (M1): gotowe odcinki od lewej, looki co 60 ms. Czy szyć dziś (raz dziennie) decyduje ruch.js za Arkusz.szyj;
+  // bez ruch.js Arkusz.szyj ustawia od razu stan końcowy, a bez arkusz.js linie i tak stoją całe (CSS).
   var szyte = false;
   function szyjPaski() {
-    var R = window.Ruch;
-    if (szyte || !R || !R.szyj || !R.razDziennie) return;
+    if (szyte || !window.Arkusz || !Arkusz.szyj) return;
     szyte = true;
-    if (!R.razDziennie('start-looki')) return;
     document.querySelectorAll('#looki .pasek-looku').forEach(function (p, k) {
       var s = p.querySelectorAll('.scieg'), ms = s.length ? Math.max(90, Math.round(320 / s.length)) : 0;
-      s.forEach(function (o, j) { R.ustaw(o, 0); R.szyj(o, { od: 0, do: 1, ms: ms, opoznienie: k * 60 + j * ms }); });
+      s.forEach(function (o, j) { Arkusz.szyj(o, { od: 0, doK: 1, ms: ms, opoznienie: k * 60 + j * ms, nazwa: 'start-looki' }); });
     });
   }
   function wczytajLooki() {

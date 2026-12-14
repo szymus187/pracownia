@@ -235,10 +235,10 @@
 
   /* Ręka z rysikiem (kolor.js, Reka) */
   var reka = $('reka');
-  function pokazReke() { var r = window.Reka ? Reka.nazwa() : 'prawa'; reka.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.value === r)); b.tabIndex = b.value === r ? 0 : -1; }); }
-  reka.addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b && window.Reka) { Reka.ustaw(b.value); pokazReke(); } });
+  function pokazReke() { var r = window.Reka ? Reka.nazwa() : 'prawa'; reka.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.value === r)); b.tabIndex = b.value === r ? 0 : -1; }); if (window.Arkusz && Arkusz.karb) Arkusz.karb(reka); }
+  // kontrolkę segmentową podpina arkusz.js (dotyk, strzałki, karb); tu tylko zapis wyboru
   reka.addEventListener('zmiana', function (ev) { if (window.Reka && ev.detail) { Reka.ustaw(ev.detail.wartosc); pokazReke(); } });
-  reka.addEventListener('keydown', function (ev) { if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return; ev.preventDefault(); var n = Reka.nazwa() === 'prawa' ? 'lewa' : 'prawa'; Reka.ustaw(n); pokazReke(); reka.querySelector('[value="' + n + '"]').focus(); });
+  if (!(window.Arkusz && Arkusz.segment)) reka.addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b && window.Reka) { Reka.ustaw(b.value); pokazReke(); } });
   addEventListener('pracownia-reka', pokazReke); pokazReke();
 
   /* Kolor Pracowni (kolor.js) */
