@@ -18,121 +18,193 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* panel 320 | scena (podgląd przyklejony pod paskiem); w pionie najpierw scena */
-.formy>.panel{min-width:0}
-.formy>.panel>h3:first-child{margin-top:0}
-/* scena z wysokością do dołu okna (system: .scena.pelna) */
-@media (min-width:900px){
-  /* koniec układu blisko dołu strony: przyklejona scena nie odjeżdża przy końcu przewijania */
-  .wrap{padding-bottom:var(--o-4)}
+/* ---- Ekran narzędzia (redesign, fala A). Wspólne dla Sylwetki, Form, Tkanin i Przymierzalni:
+   propozycja do pracownia.css w notatce fala-a-integracja.md (.narz, .narz-praca, .plotno-karta, .narz-inspektor). ---- */
+.narz{font-family:var(--tekstowy);color:var(--tekst);display:flex;flex-direction:column;min-height:100dvh;
+  padding:12px max(28px,env(safe-area-inset-right)) 22px max(28px,env(safe-area-inset-left))}
+.narz .naglowek-narzedzia{flex:none;margin:0}
+.narz .nn-tytul{padding:6px 2px 12px}
+.narz .nn-opis{flex:1 1 200px;min-width:0}
+.narz .wstep[data-wstep]{flex:none;margin:0 0 var(--o-3);border:0;border-radius:var(--r-karta);background:var(--akcent-tlo);color:var(--tekst);font-family:var(--tekstowy)}
+.narz-praca{flex:1 1 auto;min-height:0;display:flex;gap:var(--o-4)}
+.plotno-karta{position:relative;flex:1 1 auto;min-width:0;border:1px solid var(--rama);border-radius:var(--r-karta);overflow:hidden;
+  background-color:var(--karta);background-image:radial-gradient(circle,var(--tlo-kropka) 1.2px,transparent 1.3px);background-size:22px 22px}
+.inspektor.narz-inspektor{flex:none;width:320px;display:flex;flex-direction:column;min-height:0}
+.in-przewijane{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.in-dol{flex:none;display:flex;flex-wrap:wrap;gap:var(--o-2);padding:var(--o-3) var(--o-4) var(--o-4);border-top:1px solid var(--rama)}
+.in-dol>*{flex:1 1 auto}
+.in-sekcja>h3,.in-etyk{margin:0;font:600 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
+.in-wiersz{display:flex;align-items:baseline;justify-content:space-between;gap:var(--o-3)}
+.in-wiersz output,.in-wartosc{font:600 var(--t-m)/1 var(--tekstowy);color:var(--tekst);font-variant-numeric:tabular-nums}
+.narz .segment{width:100%}
+.narz .male{font-size:var(--t-xs);line-height:1.4;color:var(--tekst-2)}
+.narz .male a{color:var(--akcent-tekst)}
+/* eksport w nagłówku: kapsuła z ikoną udostępniania (maska, więc tekst przycisku może zmieniać skrypt) */
+.nn-akcje [data-wyslij].kapsula::before{content:"";flex:none;width:16px;height:18px;margin-left:-2px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 15V2M5.5 6.5L10 2l4.5 4.5M6 10H3v12h14V10h-3'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 15V2M5.5 6.5L10 2l4.5 4.5M6 10H3v12h14V10h-3'/%3E%3C/svg%3E") center/contain no-repeat}
+.nn-akcje [aria-busy="true"]{cursor:progress;opacity:.7}
+/* menu „Więcej formatów” jako tafla */
+.narz details.menu>summary.kapsula{gap:6px}
+.narz details.menu[open]>summary.kapsula{background:var(--rama-mocna)}
+.narz .menu-lista{top:calc(100% + 6px);border:1px solid var(--rama-mocna);border-radius:var(--r-karta);background:var(--karta);overflow:hidden}
+.narz .menu-lista>button,.narz .menu-lista>a{border-top-color:var(--rama);color:var(--tekst);font:500 var(--t-m)/1.2 var(--tekstowy)}
+.narz .menu-lista>button:active,.narz .menu-lista>a:active{background:var(--karta-2)}
+.narz .menu-lista>p{border-top-color:var(--rama);color:var(--tekst-2);font-family:var(--tekstowy)}
+/* suwak z kontraktu (tor 4 px zaokrąglony, okrągła biała główka 28 px); do usunięcia, gdy wejdzie globalnie */
+.narz input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+  background:linear-gradient(var(--akcent),var(--akcent)) 0 0/var(--wypelnienie) 100% no-repeat,var(--rama-mocna)}
+.narz input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px;border-radius:50%;border:1px solid var(--rama-mocna);background:#fff}
+.narz input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1.15)}
+.narz input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rama-mocna)}
+.narz input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--akcent)}
+.narz input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:1px solid var(--rama-mocna);background:#fff}
+.narz input[type=checkbox]{accent-color:var(--przycisk)}
+/* zwijane grupy w inspektorze */
+.narz details.grupa{border-top:1px solid var(--rama)}
+.narz details.grupa>summary{font:600 var(--t-m)/1.3 var(--tekstowy);color:var(--tekst)}
+.narz details.grupa>summary :is(small,.ile){font-family:var(--tekstowy);color:var(--tekst-2)}
+.narz .in-sekcja>details.grupa:first-child{border-top:0}
+/* pola liczb */
+.narz label.pole>span:first-child,.narz .pole>span:first-child{font:500 var(--t-s)/1.25 var(--tekstowy);color:var(--tekst)}
+.narz .pole input,.narz input[type=number],.narz input[type=text],.narz input[type=search],.narz select{border-radius:var(--r-pole);border:1px solid var(--rama-mocna);background:var(--karta);color:var(--tekst);font-family:var(--tekstowy)}
+@media (min-width:900px) and (orientation:landscape){
+  .narz{height:100dvh}
 }
-@media (max-width:899px){.formy>.scena{padding-bottom:var(--o-1)}}
+/* pion (820 × 1180) i węższe: płótno na górze, inspektor pod nim, strona się przewija */
+@media (orientation:portrait),(max-width:899px){
+  .narz-praca{flex-direction:column}
+  .plotno-karta{flex:none;height:min(60dvh,680px)}
+  .inspektor.narz-inspektor{width:auto}
+  .in-przewijane{overflow:visible}
+}
+@media (max-width:699px){.narz{padding:8px 12px 16px}}
+/* stare .btn i .seg tworzone przez skrypty narzędzia: wygląd kapsuły i segmentu (do usunięcia po przemalowaniu globalnym) */
+.narz .btn{border:0;border-radius:var(--r-kapsula);background:var(--przycisk);color:var(--na-przycisku);font-family:var(--tekstowy);font-weight:600}
+.narz .btn.alt{background:var(--pole-tlo);color:var(--tekst)}
+.narz .btn.cichy{background:transparent;color:var(--akcent-tekst);text-decoration:none}
+.narz .btn:active{background:var(--przycisk-wcisniety);color:var(--na-przycisku)}
+.narz .btn.alt:active{background:var(--rama-mocna);color:var(--tekst)}
+.narz .btn.cichy:active{background:var(--pole-tlo);color:var(--akcent-tekst)}
+.narz .seg{display:flex;flex-wrap:nowrap;gap:0;padding:3px;border-radius:var(--r-pole);background:var(--pole-tlo)}
+.narz .seg button{flex:1 1 0;min-height:38px;min-width:var(--dotyk);margin:0;padding:0 var(--o-2);border:0;border-radius:8px;background:transparent;color:var(--tekst);font:400 var(--t-s)/1 var(--tekstowy)}
+.narz .seg button:is(.on,[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]){background:var(--segment-wybrany);color:var(--tekst);font-weight:600;box-shadow:0 0 0 1px var(--rama-mocna)}
+.narz .in-stopka:empty{display:none}
+.narz .in-stopka{padding:0 var(--o-4) var(--o-3)}
+
+/* lista krojów | płótno z formą | inspektor; w pionie płótno na górze, pod nim lista w rzędzie i inspektor */
+.kroje{flex:none;width:250px;display:flex;flex-direction:column;min-height:0}
+.kroje-tytul{margin:0;padding:var(--o-4) var(--o-4) var(--o-3);border:0;font:800 var(--t-xl)/1 var(--naglowek);color:var(--akcent)}
+.formy-lista{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+.forma{display:flex;align-items:center;gap:var(--o-3);min-height:56px;margin:0;padding:6px var(--o-4);border:0;border-top:1px solid var(--rama);border-radius:0;
+  background:transparent;color:var(--tekst);font:400 var(--t-m)/1.2 var(--tekstowy);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.forma svg{flex:none;width:28px;height:28px;fill:none;stroke:var(--akcent);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.forma svg .r{stroke:var(--tekst-2)}
+.forma:active{background:var(--karta-2)}
+.forma[aria-pressed="true"]{background:var(--akcent-tlo);color:var(--akcent-tekst);font-weight:600}
+.forma:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--akcent-tekst)}
+@media (hover:hover){.forma:hover{background:var(--karta-2)}.forma[aria-pressed="true"]:hover{background:var(--akcent-tlo)}}
+.forma-opis{flex:none;margin:0;padding:var(--o-3) var(--o-4);border-top:1px solid var(--rama)}
+.forma-opis:empty{display:none}
+
+/* płótno: biała forma wypełnia taflę, pod nią opis i pełny podgląd */
+.scena{display:flex;flex-direction:column;gap:var(--o-2);padding:var(--o-3)}
+.scena .podglad{flex:1 1 auto;min-height:0;background:#fff;border:1px solid var(--rama);border-radius:var(--r-pole);overflow:hidden}
 .podglad>div{height:100%}
 .podglad svg{display:block;width:100%;height:100%}
 .podglad .pusto{height:100%;min-height:0;border:0;background:#fff;color:#5B5B5B}
 .podglad .pusto strong{color:#141414}
 .podglad .pusto a{color:#141414}
-.scena-dol{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--o-3);padding-top:var(--o-1)}
-.scena-info{flex:1 1 240px;min-width:0;min-height:var(--dotyk);display:flex;align-items:center;margin:0;font-size:var(--t-s);line-height:1.3;color:var(--atrament-2)}
-.scena-akcje{display:flex;flex-wrap:wrap;gap:var(--o-2);margin-left:auto}
+.scena-dol{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--o-3)}
+.scena-info{flex:1 1 200px;min-width:0;min-height:var(--dotyk);display:flex;align-items:center;margin:0;font-size:var(--t-xs);line-height:1.3;color:var(--tekst-2)}
 /* zdanie pod „Przymierz w 3D”, tylko gdy Przymierzalnia weźmie inne wymiary niż forma na ekranie */
-.przymierz-uwaga{flex:1 1 100%;margin:0 0 var(--o-1);font-size:var(--t-s);line-height:1.35;color:var(--atrament-2)}
-.zuzycie{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2) var(--o-3);padding:var(--o-2) 0 0;border-top:1px solid var(--nitka)}
-.zuzycie p{flex:1 1 260px;margin:0;font-size:var(--t-s);line-height:1.35}
-.zuzycie p b{font:800 var(--t-l)/1 var(--szeryf)}
+.przymierz-uwaga{flex:1 1 100%;margin:0;font-size:var(--t-xs);line-height:1.35;color:var(--tekst-2)}
+.zuzycie{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2);padding:var(--o-2) 0 0;border-top:1px solid var(--rama)}
+.zuzycie p{flex:1 1 100%;margin:0;font-size:var(--t-s);line-height:1.35}
+.zuzycie p b{font:800 var(--t-l)/1 var(--naglowek)}
+.in-dol .przyciski-2{display:flex;gap:var(--o-2);flex:1 1 100%}
+.in-dol .przyciski-2>*{flex:1 1 0}
+.in-dol>.kapsula{flex:1 1 100%}
 
-/* lista form: poziomo dwie kolumny (pod listą widać już wymiary), pionowo rząd kafli przewijany w bok */
-.formy-lista{display:grid;border-top:1px solid var(--nitka)}
-.forma{display:grid;grid-template-columns:32px minmax(0,1fr);gap:var(--o-3);align-items:center;min-height:56px;margin:0;padding:0 var(--o-3) 0 calc(var(--o-3) - 3px);
-  border:0;border-left:3px solid transparent;border-bottom:1px solid var(--nitka);border-radius:0;background:transparent;color:var(--atrament);
-  font:700 var(--t-l)/1.1 var(--waski);text-align:left;cursor:pointer}
-.forma svg{width:32px;height:32px;fill:none;stroke:var(--roz-linia);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.forma svg .r{stroke:var(--atrament)}
-.forma:active{background:var(--tiul)}
-.forma[aria-pressed="true"]{background:var(--tiul);border-left-color:var(--atrament)}
-@media (hover:hover){.forma:hover{background:var(--tiul)}}
-.forma-opis{margin:var(--o-2) 0 0}
-@media (min-width:900px){
-  .formy-lista{grid-template-columns:1fr 1fr}
-  .forma{grid-template-columns:28px minmax(0,1fr);gap:var(--o-2);min-height:60px;padding:var(--o-1) var(--o-1) var(--o-1) calc(var(--o-2) - 3px);font-size:var(--t-m)}
-  .forma svg{width:28px;height:28px}
-  .forma:nth-child(odd){border-right:1px solid var(--nitka)}
-}
-@media (max-width:899px){
-  .formy-lista{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;border-left:1px solid var(--nitka);-webkit-overflow-scrolling:touch}
-  .forma{flex:0 0 128px;grid-template-columns:1fr;grid-template-rows:32px auto;align-content:start;justify-items:start;gap:var(--o-2);
-    min-height:96px;padding:var(--o-3) var(--o-3) var(--o-2);border-left:0;border-top:3px solid transparent;border-right:1px solid var(--nitka);
-    font-size:var(--t-m);scroll-snap-align:start}
-  .forma[aria-pressed="true"]{border-top-color:var(--atrament)}
-}
-
-/* pola liczb: poziomo nazwa i pole w jednym wierszu, pionowo trzy w rzędzie; pole co najmniej 96 px */
-.formy .pola{grid-template-columns:repeat(3,minmax(0,1fr))}
-.formy label.pole{align-content:start}
-.formy label.pole input{min-width:72px}
+/* pola liczb: nazwa i pole w jednym wierszu */
+.formy .pola{grid-template-columns:1fr;gap:var(--o-3)}
+.formy label.pole{grid-template-columns:minmax(0,1fr) 88px;column-gap:var(--o-3);align-items:center;align-content:start}
+.formy label.pole>span:first-child{grid-column:1;grid-row:1}
+.formy label.pole>input{grid-column:2;grid-row:1;min-width:72px;min-height:44px;padding:0 10px}
+.formy label.pole>.jak{grid-column:1/-1}
 .formy .jak{display:block;line-height:1.35}
-.formy .opc{color:var(--atrament-2);font-weight:400}
-@media (min-width:900px){
-  .formy .pola{grid-template-columns:1fr;gap:var(--o-4)}
-  .formy label.pole{grid-template-columns:minmax(0,1fr) 96px;column-gap:var(--o-3);align-items:center}
-  .formy label.pole>span:first-child{grid-column:1;grid-row:1}
-  .formy label.pole>input{grid-column:2;grid-row:1}
-  .formy label.pole>.jak{grid-column:1/-1}
-}
-.zrodlo{display:grid;gap:var(--o-2);margin-bottom:var(--o-4)}
+.formy .opc{color:var(--tekst-2);font-weight:400}
+.zrodlo{display:grid;gap:var(--o-2)}
 .zrodlo .male{margin:0}
+.in-sekcja>h3+.segment,.in-sekcja>h3+.seg{margin-top:-4px}
+.in-sekcja .male{margin:0}
 
 /* krój: zwijany, suwaki z krokami */
-#fsKroj{margin-top:var(--o-5)}
 #fsOpcje{display:grid;gap:var(--o-4);padding:var(--o-2) 0 var(--o-2)}
-#fsOpcje .seg{justify-self:start}
-#fsOpcje .opis{display:block;font:400 var(--t-xs)/1.35 var(--bezszeryf);color:var(--atrament-2)}
+#fsOpcje .seg{justify-self:stretch}
+#fsOpcje .opis{display:block;font:400 var(--t-xs)/1.35 var(--tekstowy);color:var(--tekst-2)}
+#fsOpcje .suwak>span{font:500 var(--t-s)/1.25 var(--tekstowy);color:var(--tekst)}
+#fsOpcje .suwak output{color:var(--tekst);font-family:var(--tekstowy)}
 #fsOpcje .przyciski{margin:0}
-.fs-wiecej{border-top:1px solid var(--nitka);padding-top:var(--o-1)}
-.fs-wiecej summary{min-height:var(--dotyk);display:flex;align-items:center;cursor:pointer;font:600 var(--t-s)/1.2 var(--bezszeryf);color:var(--fuksja)}
+.fs-wiecej{border-top:1px solid var(--rama);padding-top:var(--o-1)}
+.fs-wiecej summary{min-height:var(--dotyk);display:flex;align-items:center;cursor:pointer;font:600 var(--t-s)/1.2 var(--tekstowy);color:var(--akcent-tekst)}
 .fs-wiecej[open] summary{margin-bottom:var(--o-3)}
 .fs-wiecej>div{display:grid;gap:var(--o-4)}
-
+#fsElementy{font-size:var(--t-xs)}
+#fsElementy th,#fsElementy td{padding:6px 4px}
+#fsUwagi{margin:0;border-radius:var(--r-pole);background:var(--akcent-tlo);color:var(--tekst)}
 #fsUwagi p{margin:0 0 var(--o-1)}
 #fsUwagi p:last-child{margin:0}
-.kroki{padding-left:20px;margin:var(--o-2) 0}
+.kroki{padding-left:20px;margin:0}
 .kroki li{margin:var(--o-1) 0;font-size:var(--t-s)}
-.panel footer{margin-top:var(--o-6)}
+.licencja{margin:0;font-size:var(--t-xs);line-height:1.4;color:var(--tekst-2)}
 
+@media (orientation:portrait),(max-width:899px){
+  .narz-praca{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--o-4)}
+  .scena{order:1;height:min(56dvh,640px)}
+  .kroje{order:2;width:auto}
+  .narz-inspektor{order:3}
+  .kroje-tytul{padding-bottom:var(--o-2)}
+  .formy-lista{flex-direction:row;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+  .forma{flex:0 0 132px;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:96px;padding:var(--o-3);border-top:0;border-left:1px solid var(--rama);scroll-snap-align:start;font-size:var(--t-s)}
+  .forma:first-child{border-left:0}
+}
 @media print{
-  .formy>.panel,.scena-dol{display:none!important}
-  .formy{display:block;background:none}
-  .uklad.formy>.scena.pelna{position:static;height:auto;overflow:visible;border:0}
-  .uklad.formy>.scena.pelna>.podglad,.podglad>div{height:auto;overflow:visible;border:0}
+  .kroje,.narz-inspektor,.scena-dol,.naglowek-narzedzia,.wstep{display:none!important}
+  .narz,.narz-praca{display:block;padding:0;height:auto}
+  .plotno-karta.scena{position:static;height:auto;overflow:visible;border:0;background:none;padding:0}
+  .podglad,.podglad>div{height:auto;overflow:visible;border:0}
   .podglad svg{width:100%;height:auto;max-height:95vh}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="pasek">
-  <a class="wroc" href="./">Pracownia</a>
-  <h1>Formy</h1>
-  <p class="pasek-stan" id="pasekStan"></p>
-  <div class="pasek-akcje">
-    <button class="btn mala" type="button" id="wyslijA4" data-wyslij disabled>Wyślij PDF na A4</button>
-    <details class="menu">
-      <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
-      <div class="menu-lista" id="menuLista">
-        <button type="button" id="wyslijPelny" data-wyslij disabled>Wyślij PDF w jednym arkuszu</button>
-        <button type="button" id="wyslijSvg" data-wyslij disabled>Wyślij SVG</button>
-        <button type="button" id="drukuj">Drukuj</button>
-        <p>W oknie wybierz aplikację albo Zachowaj w Plikach. PDF drukuj w skali 100%.</p>
-      </div>
-    </details>
+<div class="narz">
+<header class="naglowek-narzedzia">
+  <div class="nn-gora">
+    <a class="nn-wroc" href="./">Praca</a>
+    <div class="nn-etap etap-4"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 4: Forma</span></div>
+    <div class="nn-akcje">
+      <button class="kapsula mala druga" type="button" id="wyslijA4" data-wyslij disabled>Wyślij PDF na A4</button>
+      <details class="menu">
+        <summary class="kapsula mala druga">Więcej<span class="dl"> formatów</span></summary>
+        <div class="menu-lista" id="menuLista">
+          <button type="button" id="wyslijPelny" data-wyslij disabled>Wyślij PDF w jednym arkuszu</button>
+          <button type="button" id="wyslijSvg" data-wyslij disabled>Wyślij SVG</button>
+          <button type="button" id="drukuj">Drukuj</button>
+          <p>W oknie wybierz aplikację albo Zachowaj w Plikach. PDF drukuj w skali 100%.</p>
+        </div>
+      </details>
+    </div>
   </div>
+  <div class="nn-tytul"><h1>Formy</h1><p class="nn-opis" id="pasekStan"></p></div>
 </header>
 <p class="wstep" data-wstep="formy">Wybierz formę, weź wymiary z profilu albo wpisz własne i wyślij ją w skali 1:1 na kartki A4.</p>
 
-<div class="uklad formy">
-  <div class="panel">
-    <h3>Forma</h3>
-    <div class="formy-lista" id="fsWzory" role="group" aria-label="Forma" data-tab="wzory">
+<div class="narz-praca formy">
+  <nav class="tafla bez-odstepu kroje" aria-labelledby="krojeT">
+    <h2 class="kroje-tytul" id="krojeT">Kroje</h2>
+    <div class="formy-lista" id="fsWzory" role="group" aria-labelledby="krojeT" data-tab="wzory">
       <button class="forma" type="button" aria-pressed="false" data-id="penelope">
         <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M17 10h22l4 38H13z"/><path d="M28 40v8"/><path class="r" d="M23 10l1 11M33 10l-1 11"/></svg>
         <span>Spódnica ołówkowa</span>
@@ -179,12 +251,25 @@
       </button>
     </div>
     <p class="male forma-opis" id="formaOpis"></p>
+  </nav>
 
-    <!-- formy FreeSewing -->
-    <section id="panelFs">
+  <div class="plotno-karta scena">
+    <div class="podglad">
+      <div class="fs-podglad" id="fsPodglad"><div class="pusto"><strong>Tu pojawi się forma</strong>Wybierz formę i wpisz wymiary.</div></div>
+      <div id="spPodglad" hidden><svg id="rysunek" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spódnica prosta: tył i przód"></svg></div>
+    </div>
+    <div class="scena-dol">
+      <p class="scena-info" id="scenaInfo" aria-live="polite"></p>
+      <button class="kapsula mala cicha" type="button" id="pelnyPodglad">Pełny podgląd</button>
+    </div>
+  </div>
+
+  <aside class="inspektor narz-inspektor" aria-label="Wymiary i krój">
+   <div class="in-przewijane">
+    <section class="in-sekcja" id="panelFs">
       <h3>Wymiary</h3>
       <div class="zrodlo">
-        <div class="seg" role="group" aria-label="Skąd wziąć wymiary">
+        <div class="segment" role="group" aria-label="Skąd wziąć wymiary">
           <button type="button" aria-pressed="true" data-zrodlo="profil">Mój profil</button>
           <button type="button" aria-pressed="false" data-zrodlo="przyklad">Przykład EU 38</button>
         </div>
@@ -199,20 +284,21 @@
       </details>
 
       <h3>Zapas na szwy</h3>
-      <div class="seg" role="group" aria-label="Zapas na szwy" id="fsZapas">
-        <button type="button" aria-pressed="false" data-zapas="0">Bez zapasu</button>
+      <div class="segment" role="group" aria-label="Zapas na szwy" id="fsZapas">
+        <button type="button" aria-pressed="false" data-zapas="0">Bez</button>
         <button type="button" aria-pressed="true" data-zapas="1">1 cm</button>
         <button type="button" aria-pressed="false" data-zapas="1.5">1,5 cm</button>
       </div>
 
-      <h3>Elementy</h3>
+      <details class="grupa"><summary>Elementy formy</summary>
       <table id="fsElementy"><thead><tr><th>Nr</th><th>Element</th><th>Krojenie</th><th>Wymiar bez zapasu</th></tr></thead><tbody></tbody></table>
+      </details>
       <p class="male">Druk w skali 100% (rzeczywisty rozmiar). Na stronie 1 zmierz kwadrat kontrolny: ma mieć dokładnie 10 × 10 cm. Linia ciągła to linia szycia, przerywana to linia cięcia z zapasem.</p>
       <p class="male">Formy do nauki, liczone z twoich wymiarów. Przed krojeniem dobrej tkaniny uszyj próbę z płótna i sprawdź ją z prowadzącą.</p>
     </section>
 
     <!-- spódnica prosta (szkolna konstrukcja, liczona tutaj) -->
-    <section id="panelSp" hidden>
+    <section class="in-sekcja" id="panelSp" hidden>
       <h3>Wymiary</h3>
       <p class="male" id="spProfil" hidden></p>
       <div class="pola">
@@ -233,30 +319,23 @@
       <p class="male">Forma uproszczona do nauki, bez zapasów na szwy. Przed krojeniem dobrej tkaniny uszyj próbę z płótna i sprawdź ją z prowadzącą.</p>
     </section>
 
-    <footer><span>Spódnica ołówkowa, spódnica z koła, oba staniki i spodnie to modele FreeSewing 4.10.2 (freesewing.eu), licencja MIT. Autorzy są podani w PDF.</span></footer>
-  </div>
-
-  <div class="scena pelna">
-    <div class="podglad">
-      <div class="fs-podglad" id="fsPodglad"><div class="pusto"><strong>Tu pojawi się forma</strong>Wybierz formę i wpisz wymiary.</div></div>
-      <div id="spPodglad" hidden><svg id="rysunek" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spódnica prosta: tył i przód"></svg></div>
-    </div>
-    <div class="scena-dol">
-      <p class="scena-info" id="scenaInfo" aria-live="polite"></p>
-      <div class="scena-akcje">
-        <button class="btn cichy mala" type="button" id="pelnyPodglad">Pełny podgląd</button>
-        <a class="btn alt mala" href="uklad.html" id="ulozLink" data-tab="zuzycie">Ułóż na tkaninie</a>
-        <a class="btn alt mala" href="przymierzalnia.html" id="przymierzLink" hidden>Przymierz w 3D</a>
-        <button class="btn cichy mala" type="button" id="liczMaterial" disabled>Policz materiał</button>
-      </div>
+    <section class="in-sekcja"><p class="licencja">Spódnica ołówkowa, spódnica z koła, oba staniki i spodnie to modele FreeSewing 4.10.2 (freesewing.eu), licencja MIT. Autorzy są podani w PDF.</p></section>
+    <footer class="in-stopka"></footer>
+   </div>
+   <div class="in-dol">
+      <a class="kapsula" href="przymierzalnia.html" id="przymierzLink" hidden>Przymierz w 3D</a>
       <p class="przymierz-uwaga" id="przymierzUwaga" hidden></p>
+      <div class="przyciski-2">
+        <a class="kapsula mala druga" href="uklad.html" id="ulozLink" data-tab="zuzycie">Ułóż na tkaninie</a>
+        <button class="kapsula mala druga" type="button" id="liczMaterial" disabled>Policz materiał</button>
+      </div>
       <div class="zuzycie" id="zuzycieWynik" hidden>
         <p id="zuzycieOpis"></p>
-        <button class="btn alt mala" type="button" id="doWyceny">Przenieś do wyceny</button>
-        <a class="btn cichy mala" href="wycena.html">Otwórz wycenę</a>
+        <button class="kapsula mala druga" type="button" id="doWyceny">Przenieś do wyceny</button>
+        <a class="kapsula mala cicha" href="wycena.html">Otwórz wycenę</a>
       </div>
-    </div>
-  </div>
+   </div>
+  </aside>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -272,7 +351,7 @@
 PelnyPodglad.podepnij(document.getElementById('pelnyPodglad'), () => {
   const sp = !document.getElementById('spPodglad').hidden;
   return sp ? document.getElementById('rysunek') : document.querySelector('#fsPodglad svg');
-}, { tytul: () => { const s = document.querySelector('.pasek-stan'); return (s && s.textContent.trim()) || 'Forma'; } });
+}, { tytul: () => { const s = document.getElementById('pasekStan'); return (s && s.textContent.trim()) || 'Forma'; } });
 </script>
 <script>
 'use strict';
@@ -359,7 +438,7 @@ function odswiezScene(){
   }
   $('scenaInfo').textContent = info;
   if (Formy.przymierz) Formy.przymierz();   // moduł: „Przymierz w 3D” tylko przy spódnicach z Przymierzalni
-  if (window.Arkusz) Arkusz.stan(stan); else $('pasekStan').textContent = stan;
+  $('pasekStan').textContent = stan;
   ['wyslijA4', 'wyslijSvg', 'wyslijPelny', 'liczMaterial'].forEach(i => $(i).disabled = !gotowe);
 }
 Formy.odswiezScene = () => { if (Formy.wybor !== 'spodnica') odswiezScene(); };

@@ -17,67 +17,180 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* Próbki tkanin i schematy splotów to podglądy, więc leżą na białym tle (DESIGN.md).
+/* ---- Ekran narzędzia (redesign, fala A). Wspólne dla Sylwetki, Form, Tkanin i Przymierzalni:
+   propozycja do pracownia.css w notatce fala-a-integracja.md (.narz, .narz-praca, .plotno-karta, .narz-inspektor). ---- */
+.narz{font-family:var(--tekstowy);color:var(--tekst);display:flex;flex-direction:column;min-height:100dvh;
+  padding:12px max(28px,env(safe-area-inset-right)) 22px max(28px,env(safe-area-inset-left))}
+.narz .naglowek-narzedzia{flex:none;margin:0}
+.narz .nn-tytul{padding:6px 2px 12px}
+.narz .nn-opis{flex:1 1 200px;min-width:0}
+.narz .wstep[data-wstep]{flex:none;margin:0 0 var(--o-3);border:0;border-radius:var(--r-karta);background:var(--akcent-tlo);color:var(--tekst);font-family:var(--tekstowy)}
+.narz-praca{flex:1 1 auto;min-height:0;display:flex;gap:var(--o-4)}
+.plotno-karta{position:relative;flex:1 1 auto;min-width:0;border:1px solid var(--rama);border-radius:var(--r-karta);overflow:hidden;
+  background-color:var(--karta);background-image:radial-gradient(circle,var(--tlo-kropka) 1.2px,transparent 1.3px);background-size:22px 22px}
+.inspektor.narz-inspektor{flex:none;width:320px;display:flex;flex-direction:column;min-height:0}
+.in-przewijane{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.in-dol{flex:none;display:flex;flex-wrap:wrap;gap:var(--o-2);padding:var(--o-3) var(--o-4) var(--o-4);border-top:1px solid var(--rama)}
+.in-dol>*{flex:1 1 auto}
+.in-sekcja>h3,.in-etyk{margin:0;font:600 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
+.in-wiersz{display:flex;align-items:baseline;justify-content:space-between;gap:var(--o-3)}
+.in-wiersz output,.in-wartosc{font:600 var(--t-m)/1 var(--tekstowy);color:var(--tekst);font-variant-numeric:tabular-nums}
+.narz .segment{width:100%}
+.narz .male{font-size:var(--t-xs);line-height:1.4;color:var(--tekst-2)}
+.narz .male a{color:var(--akcent-tekst)}
+/* eksport w nagłówku: kapsuła z ikoną udostępniania (maska, więc tekst przycisku może zmieniać skrypt) */
+.nn-akcje [data-wyslij].kapsula::before{content:"";flex:none;width:16px;height:18px;margin-left:-2px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 15V2M5.5 6.5L10 2l4.5 4.5M6 10H3v12h14V10h-3'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 15V2M5.5 6.5L10 2l4.5 4.5M6 10H3v12h14V10h-3'/%3E%3C/svg%3E") center/contain no-repeat}
+.nn-akcje [aria-busy="true"]{cursor:progress;opacity:.7}
+/* menu „Więcej formatów” jako tafla */
+.narz details.menu>summary.kapsula{gap:6px}
+.narz details.menu[open]>summary.kapsula{background:var(--rama-mocna)}
+.narz .menu-lista{top:calc(100% + 6px);border:1px solid var(--rama-mocna);border-radius:var(--r-karta);background:var(--karta);overflow:hidden}
+.narz .menu-lista>button,.narz .menu-lista>a{border-top-color:var(--rama);color:var(--tekst);font:500 var(--t-m)/1.2 var(--tekstowy)}
+.narz .menu-lista>button:active,.narz .menu-lista>a:active{background:var(--karta-2)}
+.narz .menu-lista>p{border-top-color:var(--rama);color:var(--tekst-2);font-family:var(--tekstowy)}
+/* suwak z kontraktu (tor 4 px zaokrąglony, okrągła biała główka 28 px); do usunięcia, gdy wejdzie globalnie */
+.narz input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+  background:linear-gradient(var(--akcent),var(--akcent)) 0 0/var(--wypelnienie) 100% no-repeat,var(--rama-mocna)}
+.narz input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px;border-radius:50%;border:1px solid var(--rama-mocna);background:#fff}
+.narz input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1.15)}
+.narz input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rama-mocna)}
+.narz input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--akcent)}
+.narz input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:1px solid var(--rama-mocna);background:#fff}
+.narz input[type=checkbox]{accent-color:var(--przycisk)}
+/* zwijane grupy w inspektorze */
+.narz details.grupa{border-top:1px solid var(--rama)}
+.narz details.grupa>summary{font:600 var(--t-m)/1.3 var(--tekstowy);color:var(--tekst)}
+.narz details.grupa>summary :is(small,.ile){font-family:var(--tekstowy);color:var(--tekst-2)}
+.narz .in-sekcja>details.grupa:first-child{border-top:0}
+/* pola liczb */
+.narz label.pole>span:first-child,.narz .pole>span:first-child{font:500 var(--t-s)/1.25 var(--tekstowy);color:var(--tekst)}
+.narz .pole input,.narz input[type=number],.narz input[type=text],.narz input[type=search],.narz select{border-radius:var(--r-pole);border:1px solid var(--rama-mocna);background:var(--karta);color:var(--tekst);font-family:var(--tekstowy)}
+@media (min-width:900px) and (orientation:landscape){
+  .narz{height:100dvh}
+}
+/* pion (820 × 1180) i węższe: płótno na górze, inspektor pod nim, strona się przewija */
+@media (orientation:portrait),(max-width:899px){
+  .narz-praca{flex-direction:column}
+  .plotno-karta{flex:none;height:min(60dvh,680px)}
+  .inspektor.narz-inspektor{width:auto}
+  .in-przewijane{overflow:visible}
+}
+@media (max-width:699px){.narz{padding:8px 12px 16px}}
+/* stare .btn i .seg tworzone przez skrypty narzędzia: wygląd kapsuły i segmentu (do usunięcia po przemalowaniu globalnym) */
+.narz .btn{border:0;border-radius:var(--r-kapsula);background:var(--przycisk);color:var(--na-przycisku);font-family:var(--tekstowy);font-weight:600}
+.narz .btn.alt{background:var(--pole-tlo);color:var(--tekst)}
+.narz .btn.cichy{background:transparent;color:var(--akcent-tekst);text-decoration:none}
+.narz .btn:active{background:var(--przycisk-wcisniety);color:var(--na-przycisku)}
+.narz .btn.alt:active{background:var(--rama-mocna);color:var(--tekst)}
+.narz .btn.cichy:active{background:var(--pole-tlo);color:var(--akcent-tekst)}
+.narz .seg{display:flex;flex-wrap:nowrap;gap:0;padding:3px;border-radius:var(--r-pole);background:var(--pole-tlo)}
+.narz .seg button{flex:1 1 0;min-height:38px;min-width:var(--dotyk);margin:0;padding:0 var(--o-2);border:0;border-radius:8px;background:transparent;color:var(--tekst);font:400 var(--t-s)/1 var(--tekstowy)}
+.narz .seg button:is(.on,[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]){background:var(--segment-wybrany);color:var(--tekst);font-weight:600;box-shadow:0 0 0 1px var(--rama-mocna)}
+.narz .in-stopka:empty{display:none}
+.narz .in-stopka{padding:0 var(--o-4) var(--o-3)}
+
+/* Próbki tkanin i schematy splotów to podglądy, więc leżą na białym tle.
    Wewnątrz białych ramek kolory z jasnego motywu także nocą: --opis (#5B5B5B), --nic (#141414). */
-.filtry{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin:0 0 var(--o-3)}
-.filtry .szukaj{grid-column:1/-1}
-.wiersz{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:center;justify-content:space-between;margin:0 0 var(--o-5)}
-.siatka{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.tk{display:grid;grid-template-rows:auto 1fr;background:var(--biel);border:1px solid var(--nitka);overflow:hidden;color:inherit;text-decoration:none}
-.tk:active{background:var(--tiul)}
-.tk .gora{display:grid;grid-template-columns:1fr 64px;height:96px;border-bottom:1px solid var(--nitka)}
-.tk .gora .schemat{background:#fff;display:grid;place-items:center;border-left:1px solid var(--nitka)}
-.tk .gora .schemat svg{width:52px;height:52px}
-.tk .opis{padding:var(--o-3) var(--o-4) var(--o-4);display:grid;gap:4px;align-content:start}
-.tk b{font:700 var(--t-m)/1.2 var(--bezszeryf)}
-.tk small{color:var(--atrament-2);font-size:var(--t-xs);line-height:1.35}
+/* lista po lewej (tafla z szukaniem i filtrami), karta tkaniny po prawej */
+.lista-tk{flex:none;width:380px;display:flex;flex-direction:column;min-height:0}
+.lt-filtry{flex:none;display:grid;gap:var(--o-2);padding:var(--o-3) var(--o-3) var(--o-2)}
+.lt-filtry input.szukaj{min-height:44px;padding:0 12px 0 38px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo) no-repeat 12px 50%/16px 16px;color:var(--tekst);font:400 var(--t-m)/1 var(--tekstowy);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23A1A1AA' stroke-width='1.8'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l3.5 3.5'/%3E%3C/svg%3E")}
+.lt-filtry input.szukaj::placeholder{color:var(--tekst-2)}
+.lt-filtry details.grupa{border-top:0}
+.lt-filtry details.grupa>summary{min-height:var(--dotyk);font:500 var(--t-s)/1.2 var(--tekstowy)}
+.lt-selekty{display:grid;gap:var(--o-2);padding:0 0 var(--o-2)}
+.lt-selekty select{min-height:44px;width:100%}
+.lt-filtry .segment>button{padding:0 6px}
+.lt-ile{margin:0;font-size:var(--t-xs);color:var(--tekst-2)}
+.lt-wyniki{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--rama)}
+.lt-grupa{position:sticky;top:0;z-index:1;margin:0;padding:var(--o-2) var(--o-4) 6px;background:var(--karta);font:600 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2);border-top:1px solid var(--rama)}
+.lt-wyniki>.lt-grupa:first-child{border-top:0}
+.lt-wyniki .lg-wiersz{min-height:60px;content-visibility:auto;contain-intrinsic-size:auto 60px}
+.lt-wyniki .lg-tekst>b{font-weight:600;font-size:var(--t-m)}
+.lt-wyniki .lg-min{width:40px;height:40px;background:#fff}
+.lt-wyniki .lg-min .probka{width:100%;height:100%;background-size:80px 80px}
+.lt-wyniki .pusto{min-height:0;padding:var(--o-6) var(--o-4);border:0}
+
+.karta-tk{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--o-5)}
+.karta-tk>.pusto{border:0;min-height:100%}
 .probka{background-color:#ddd;background-size:160px 160px;background-repeat:repeat}
 .probka.mnoz{background-blend-mode:multiply}
 .probka.ekran{background-blend-mode:screen}
 .skala{display:inline-flex;gap:3px;vertical-align:middle;margin-right:var(--o-2)}
-.skala i{width:16px;height:8px;border:1px solid var(--atrament-2)}
-.skala i.on{background:var(--atrament-2)}
-.karta{display:grid;gap:var(--o-5)}
-@media (min-width:900px){.karta{grid-template-columns:330px 1fr;align-items:start}}
-.karta h2{margin-top:0}
-.nazwy{color:var(--atrament-2);font-size:var(--t-s);margin:calc(-1 * var(--o-2)) 0 var(--o-4)}
-.duza{height:200px;border:1px solid var(--nitka)}
-.rys{--opis:#5B5B5B;--nic:#141414;background:#fff;color:var(--nic);border:1px solid var(--nitka);padding:var(--o-4);margin:var(--o-4) 0 0}
-.rys svg{display:block;width:100%;max-width:220px;height:auto;margin:0 auto}
-.rys p{margin:var(--o-3) 0 0;font-size:var(--t-xs);color:var(--opis)}
+.skala i{width:16px;height:8px;border-radius:2px;border:1px solid var(--tekst-2)}
+.skala i.on{background:var(--tekst-2)}
+.karta{display:grid;gap:var(--o-5);grid-template-columns:220px minmax(0,1fr);align-items:start}
+.karta-lewa{display:grid;gap:var(--o-2)}
+.duza{height:140px;border-radius:var(--r-male)}
+.rys{--opis:#5B5B5B;--nic:#141414;background:#fff;color:var(--nic);border-radius:var(--r-male);padding:var(--o-3);margin:0}
+.rys svg{display:block;width:100%;height:auto;margin:0 auto}
+.rys p{margin:var(--o-3) 0 0;font-size:var(--t-xs);line-height:1.4;color:var(--opis)}
 .rys p b{font-weight:700;color:var(--nic)}
+.podpis-rys{margin:0;font-size:var(--t-xs);color:var(--tekst-2);text-align:center}
 .legenda{display:flex;flex-wrap:wrap;gap:var(--o-2) var(--o-4);margin-top:var(--o-2);font-size:var(--t-xs);color:var(--opis)}
 .legenda span{display:inline-flex;align-items:center;gap:6px}
 .legenda i{width:18px;height:8px;display:inline-block}
+.karta h2{margin:0;padding:0;border:0;font:800 clamp(34px,4vw,44px)/.95 var(--naglowek);color:var(--akcent);text-wrap:balance}
+.nazwy{color:var(--tekst-2);font-size:var(--t-s);margin:var(--o-2) 0 0}
+.fakty-siatka{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--o-5);margin:var(--o-4) 0 0}
+.fakty-siatka>div{padding:var(--o-2) 0;border-top:1px solid var(--rama)}
+.fakty-siatka dt{font-size:var(--t-xs);color:var(--tekst-2)}
+.fakty-siatka dd{margin:2px 0 0;font-size:var(--t-m);line-height:1.3}
 dl.fakty{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:var(--o-2) var(--o-4);margin:0}
-dl.fakty dt{color:var(--atrament-2);font-size:var(--t-s);padding-top:2px}
+dl.fakty dt{color:var(--tekst-2);font-size:var(--t-s);padding-top:2px}
 dl.fakty dd{margin:0}
 .sekcja{margin-top:var(--o-5)}
-.sekcja h3{margin-top:0}
+.sekcja h3,.pasuje h3{margin:0 0 var(--o-2);padding:0;border:0;font:600 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
+.sekcja p{margin:0 0 var(--o-2)}
+.pasuje{margin:var(--o-4) 0 0}
+.pasuje .zeton{border-color:var(--akcent);color:var(--akcent-tekst);margin:0 0 var(--o-2)}
+.karta-tk .uwaga{border-radius:var(--r-pole);background:var(--akcent-tlo);color:var(--tekst)}
+.karta-tk .uwaga b{color:var(--tekst)}
+.karta-dol{grid-column:1/-1}
 .pasek-nawig{display:flex;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap;margin-top:var(--o-6)}
 .opis-zakladki{max-width:66ch;font-size:var(--t-m);line-height:1.45;margin:0 0 var(--o-5)}
+.karta-tk h2.gr-splotow{margin:var(--o-5) 0 var(--o-3);padding:0;border:0;font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
 .sploty{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .splot{display:grid;grid-template-columns:96px 1fr;gap:var(--o-4);align-items:start}
-.splot .s{background:#fff;border:1px solid var(--nitka);padding:6px}
+.splot .s{background:#fff;border-radius:var(--r-male);padding:6px}
 .splot .s svg{display:block;width:100%;height:auto}
-.splot b{display:block;font:700 var(--t-m)/1.25 var(--bezszeryf);margin-bottom:4px}
-.splot p{font-size:var(--t-s);color:var(--atrament-2);margin:0}
+.splot b{display:block;font:600 var(--t-m)/1.25 var(--tekstowy);margin-bottom:4px}
+.splot p{font-size:var(--t-s);color:var(--tekst-2);margin:0}
 /* przykłady tkanin przy splocie: osobne cele 44 px zamiast linków w zdaniu */
+.lista-linkow a{color:var(--akcent-tekst);text-decoration:none}
 .splot .lista-linkow{display:flex;flex-wrap:wrap;column-gap:var(--o-3);margin-top:var(--o-1);font-size:var(--t-s)}
 .splot .lista-linkow a{min-width:var(--dotyk)}
 /* powiązania: hasło w Słowniku mody pod nazwami, szwy do tej tkaniny (dev/powiazania.py) */
-.do-slownika{margin:calc(-1 * var(--o-3)) 0 var(--o-3)}
-/* „Przymierz w 3D”: przycisk-link i jedno zdanie obok, zawijane pod przycisk */
-.przymierz{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2) var(--o-3);margin:var(--o-3) 0 0}
+.do-slownika{margin:var(--o-1) 0 0}
+/* „Przymierz w 3D”: kapsuła i jedno zdanie obok, zawijane pod przycisk */
+.przymierz{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2) var(--o-3);margin:var(--o-4) 0 0}
 .przymierz .male{margin:0}
-@media (hover:hover){
-  .tk:hover{border-color:var(--nitka-mocna)}
+#zakladki{width:300px}
+.stopka{flex:none;margin:var(--o-3) 0 0;font-size:var(--t-xs);color:var(--tekst-2)}
+@media (orientation:portrait),(max-width:899px){
+  .narz-praca{flex-direction:row}
+  .lista-tk{width:310px;max-height:calc(100dvh - 180px);position:sticky;top:12px}
+  .karta-tk{overflow:visible}
+  .karta{grid-template-columns:minmax(0,1fr)}
+  .karta-lewa{grid-template-columns:1fr 1fr}
+  .duza{align-self:start;height:180px}
+  .podpis-rys{grid-column:2}
+}
+@media (max-width:699px){
+  .narz-praca{flex-direction:column}
+  .lista-tk{width:auto;position:static;max-height:60dvh}
+  #zakladki{width:auto}
 }
 
 /* ---- wersja do druku (?druk) — PDF A4; kolory z jasnego motywu, bo to papier ---- */
 @page{size:A4;margin:11mm 11mm 12mm}
 body.druk{background:#fff;background-image:none;color:#141414}
 body.druk .wrap{max-width:none;padding:0}
+body.druk .narz{display:block;height:auto;min-height:0;padding:0;color:#141414;font-family:var(--bezszeryf)}
+body.druk #widok{overflow:visible;border:0;border-radius:0;background:none;padding:0;color:#141414}
 .d-okladka{min-height:265mm;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:16mm;break-after:page}
 .d-okladka h1{font-size:46pt;margin:0 0 6mm}
 .d-okladka p{max-width:125mm;color:#5B5B5B;font-size:12pt}
@@ -105,20 +218,31 @@ body.druk .wrap{max-width:none;padding:0}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="pasek">
-  <a class="wroc" href="./">Pracownia</a>
-  <h1>Tkaniny</h1>
+<div class="narz">
+<header class="naglowek-narzedzia">
+  <div class="nn-gora">
+    <a class="nn-wroc" href="./">Praca</a>
+    <div class="nn-etap etap-3"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 3: Materiał</span></div>
+    <div class="nn-akcje">
+      <div class="segment" id="zakladki" role="tablist" aria-label="Widok">
+        <button type="button" role="tab" aria-selected="true" data-tab="tkaniny">Tkaniny</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="sploty">Sploty i dzianiny</button>
+      </div>
+    </div>
+  </div>
+  <div class="nn-tytul"><h1>Tkaniny</h1><p class="nn-opis" id="opisAtlasu">Tkaniny i dzianiny: skład, splot, gramatura, igła, pranie</p></div>
 </header>
 <p class="wstep" data-wstep="tkaniny">Atlas tkanin i dzianin: skład, splot, gramatura, jak się układa, czym szyć i jak prać. Filtruj po włóknie, splocie i trudności.</p>
 
-<div class="tabs" role="tablist">
-  <button role="tab" aria-selected="true" data-tab="tkaniny">Tkaniny</button>
-  <button role="tab" aria-selected="false" data-tab="sploty">Sploty i dzianiny</button>
+<div class="narz-praca">
+  <aside class="tafla bez-odstepu lista-tk" id="listaPanel" aria-label="Lista tkanin">
+    <div class="lt-filtry" id="filtry"></div>
+    <nav class="lt-wyniki" id="wyniki" aria-label="Tkaniny"></nav>
+  </aside>
+  <main class="tafla karta-tk" id="widok"><div class="pusto"><strong>Wczytuję tkaniny</strong>Jeśli nic się nie pojawi, otwórz stronę raz przy włączonym internecie.</div></main>
 </div>
-<main id="widok"><div class="pusto"><strong>Wczytuję tkaniny</strong>Jeśli nic się nie pojawi, otwórz stronę raz przy włączonym internecie.</div></main>
 
-<footer><span>Gramatura i szerokości to typowe zakresy; zawsze sprawdź metkę belki. Igła, ścieg i pielęgnacja to wskazówki: zrób próbę na ścinku.</span><span>Pracownia, wersja do nauki</span></footer>
+<footer class="stopka"><span>Gramatura i szerokości to typowe zakresy; zawsze sprawdź metkę belki. Igła, ścieg i pielęgnacja to wskazówki: zrób próbę na ścinku.</span></footer>
 </div>
 
 <script src="arkusz.js"></script>
@@ -274,39 +398,49 @@ function filtruj() {
     && (!F.za || t.zast_tagi.includes(F.za)) && (!F.tr || String(t.trudnosc) === F.tr));
 }
 const opcje = (o, wsz, v) => `<option value="">${wsz}</option>` + Object.entries(o).map(([k, n]) => `<option value="${k}"${v === k ? ' selected' : ''}>${esc(n)}</option>`).join('');
+let wybrana = null;   // tkanina pokazana w karcie po prawej (z adresu albo pierwsza z listy)
 function lista() {
-  const w = document.getElementById('widok');
-  w.innerHTML = `<div class="filtry">
-    <input class="szukaj" type="search" id="q" placeholder="Szukaj: nazwa po polsku, angielsku lub francusku, skład, zastosowanie" aria-label="Szukaj" value="${esc(F.q)}">
-    <select id="wl" aria-label="Włókno">${opcje(WLOKNA, 'Każde włókno', F.wl)}</select>
-    <select id="sp" aria-label="Splot">${opcje(SPLOT_GR, 'Każdy splot', F.sp)}</select>
-    <select id="za" aria-label="Zastosowanie">${opcje(ZAST, 'Każde zastosowanie', F.za)}</select>
-   </div>
-   <div class="wiersz"><div class="seg" role="group" aria-label="Trudność szycia">${[['', 'Każda trudność'], ['1', 'Łatwe'], ['2', 'Średnie'], ['3', 'Trudne']].map(([v, n]) => `<button aria-pressed="${F.tr === v}" data-tr="${v}">${n}</button>`).join('')}</div>
-   <span class="male" id="ile"></span></div>
-   <div id="wyniki"></div>`;
+  const w = document.getElementById('filtry');
+  const ileWl = () => ['wl', 'sp', 'za'].filter(k => F[k]).length;
+  w.innerHTML = `<input class="szukaj" type="search" id="q" placeholder="Szukaj tkaniny" aria-label="Szukaj: nazwa po polsku, angielsku lub francusku, skład, zastosowanie" value="${esc(F.q)}">
+   <div class="segment" role="group" aria-label="Trudność szycia">${[['', 'Każda'], ['1', 'Łatwe'], ['2', 'Średnie'], ['3', 'Trudne']].map(([v, n]) => `<button type="button" aria-pressed="${F.tr === v}" data-tr="${v}">${n}</button>`).join('')}</div>
+   <details class="grupa" id="filtryWiecej"${ileWl() ? ' open' : ''}><summary>Włókno, splot, zastosowanie <span class="ile" id="ileFiltrow"></span></summary>
+    <div class="lt-selekty">
+     <select id="wl" aria-label="Włókno">${opcje(WLOKNA, 'Każde włókno', F.wl)}</select>
+     <select id="sp" aria-label="Splot">${opcje(SPLOT_GR, 'Każdy splot', F.sp)}</select>
+     <select id="za" aria-label="Zastosowanie">${opcje(ZAST, 'Każde zastosowanie', F.za)}</select>
+    </div></details>
+   <p class="lt-ile" id="ile"></p>`;
+  const licz = () => { const n = ileWl(); document.getElementById('ileFiltrow').textContent = n ? (n === 1 ? '1 włączony' : n + ' włączone') : ''; };
   const q = document.getElementById('q');
   q.addEventListener('input', () => { F.q = q.value; wyniki(); });
-  for (const id of ['wl', 'sp', 'za']) document.getElementById(id).addEventListener('change', e => { F[id] = e.target.value; wyniki(); });
+  for (const id of ['wl', 'sp', 'za']) document.getElementById(id).addEventListener('change', e => { F[id] = e.target.value; licz(); wyniki(); });
   w.querySelectorAll('[data-tr]').forEach(b => b.addEventListener('click', () => { F.tr = b.dataset.tr; w.querySelectorAll('[data-tr]').forEach(x => x.setAttribute('aria-pressed', x === b)); wyniki(); }));
+  licz();
   wyniki();
 }
-function karta(t) {
-  return `<a class="tk" href="#${t.id}">
-    <div class="gora">${probka(t)}<div class="schemat">${splotSVG(t.splot)}</div></div>
-    <div class="opis"><b>${esc(t.pl)}</b><small>${esc(t.en)}, ${esc(t.fr)}</small><small>${esc(splotNazwa(t.splot))}, ${gram(t)}</small><small>${trud(t.trudnosc)} szycie ${TRUD_SZ[t.trudnosc]}</small></div></a>`;
+function wiersz(t) {
+  return `<a class="lg-wiersz" href="#${t.id}" data-id="${esc(t.id)}"${wybrana === t ? ' aria-current="true"' : ''}>
+    <span class="lg-min">${probka(t)}</span>
+    <span class="lg-tekst"><b>${esc(t.pl)}</b><small>${esc(splotNazwa(t.splot).toLowerCase())}, ${TRUD_SZ[t.trudnosc]} w szyciu</small></span></a>`;
+}
+function zaznacz() {
+  document.querySelectorAll('#wyniki .lg-wiersz').forEach(a => {
+    const on = !!wybrana && a.dataset.id === wybrana.id;
+    if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  });
 }
 function wyniki() {
   const L = filtruj(), box = document.getElementById('wyniki');
-  const ileEl = document.getElementById('ile'); if (!ileEl || !box) return; // widok listy zastąpiony szczegółem tkaniny
+  const ileEl = document.getElementById('ile'); if (!ileEl || !box) return;
   ileEl.textContent = L.length === DANE.length ? `${L.length} tkanin i dzianin` : `${L.length} z ${DANE.length}`;
   if (!L.length) {
-    box.innerHTML = '<div class="pusto"><strong>Nic nie pasuje</strong>Zmień słowo albo pokaż całą listę.<button class="btn alt mala" type="button" id="wszystko">Pokaż wszystko</button></div>';
+    box.innerHTML = '<div class="pusto"><strong>Nic nie pasuje</strong>Zmień słowo albo pokaż całą listę.<button class="kapsula mala druga" type="button" id="wszystko">Pokaż wszystko</button></div>';
     document.getElementById('wszystko').addEventListener('click', () => { F = {q: '', wl: '', sp: '', za: '', tr: ''}; lista(); document.getElementById('q').focus(); });
     return;
   }
   let h = '';
-  for (const [g, n] of Object.entries(GRUPY)) { const G = L.filter(t => t.grupa === g); if (G.length) h += `<h2>${n}</h2><div class="siatka">${G.map(karta).join('')}</div>`; }
+  for (const [g, n] of Object.entries(GRUPY)) { const G = L.filter(t => t.grupa === g); if (G.length) h += `<h2 class="lt-grupa">${n}</h2>${G.map(wiersz).join('')}`; }
   box.innerHTML = h;
 }
 
@@ -316,40 +450,48 @@ function wyniki() {
 // dostałaby wartości domyślne, czyli zmyślone, więc link „Przymierz w 3D” jest tylko przy kartach z oboma polami.
 // Brak gramatury (skóra) Przymierzalnia uzupełnia medianą tkanin o tym samym drape i mówi o tym w opisie.
 const do3D = t => [1, 2, 3, 4, 5].includes(t.drape) && [0, 1, 2, 3].includes(t.rozciagliwosc);
-const przymierz = t => do3D(t) ? `<p class="przymierz"><a class="btn alt mala" href="przymierzalnia.html#t=${encodeURIComponent(t.id)}">Przymierz w 3D</a><span class="male">Spódnica z tej tkaniny na manekinie.</span></p>` : '';
+const przymierz = t => do3D(t) ? `<p class="przymierz"><a class="kapsula" href="przymierzalnia.html#t=${encodeURIComponent(t.id)}">Przymierz w 3D</a><span class="male">Spódnica z tej tkaniny na manekinie.</span></p>` : '';
 function szczegol(t) {
   const i = DANE.indexOf(t), pop = DANE[i - 1], nast = DANE[i + 1];
-  document.getElementById('widok').innerHTML = `<p><a class="wroc" href="#">Wszystkie tkaniny</a></p>
-  <div class="karta">
-   <div>${probka(t, 'duza')}
+  wybrana = t; zaznacz();
+  const w = document.getElementById('widok');
+  w.innerHTML = `<article class="karta" aria-labelledby="kt-nazwa">
+   <div class="karta-lewa">${probka(t, 'duza')}
     <div class="rys">${splotSVG(t.splot)}<p><b>${esc(splotNazwa(t.splot))}.</b> ${esc((SPLOTY[t.splot] || [, , ''])[2])}</p>${legendaSplotu(t.splot)}</div>
+    <p class="podpis-rys">Rysunek splotu, nie zdjęcie tkaniny</p>
    </div>
    <div>
-    <h2>${esc(t.pl)}</h2>
+    <h2 id="kt-nazwa">${esc(t.pl)}</h2>
     <p class="nazwy">${esc(t.en)} (ang.), ${esc(t.fr)} (fr.), ${esc(GRUPY[t.grupa])}</p>
     ${t.slownik ? `<ul class="lista-linkow do-slownika"><li><a href="slownik.html#haslo=${encodeURIComponent(t.slownik)}">${esc(krotko(t.slownik))} w Słowniku mody</a></li></ul>` : ''}
+    <dl class="fakty-siatka">
+     <div><dt>Splot</dt><dd>${esc(t.splot_opis)}</dd></div>
+     <div><dt>Gramatura</dt><dd>${gram(t)}</dd></div>
+     <div><dt>Igła</dt><dd>${esc(t.igla)}</dd></div>
+     <div><dt>Ścieg</dt><dd>${esc(t.scieg)}</dd></div>
+     <div><dt>Skład</dt><dd>${esc(t.sklad)}</dd></div>
+     <div><dt>Szerokość belki</dt><dd>${esc(t.szerokosc)}</dd></div>
+    </dl>
+    <div class="pasuje"><h3>Do czego</h3><div class="zetony">${(t.zastosowania || []).map(z => `<span class="zeton">${esc(z)}</span>`).join('')}</div>${przymierz(t)}</div>
+    ${SZWY[t.id] ? `<div class="sekcja"><h3>Szwy do tej tkaniny</h3><ul class="lista-linkow">${SZWY[t.id].map(s => `<li><a href="szwy.html#${esc(s.id)}">${esc(s.pl)}</a></li>`).join('')}</ul></div>` : ''}
+   </div>
+   <div class="karta-dol">
     <dl class="fakty">
-     <dt>Skład</dt><dd>${esc(t.sklad)}</dd>
-     <dt>Splot</dt><dd>${esc(t.splot_opis)}</dd>
-     <dt>Gramatura</dt><dd>${gram(t)}</dd>
-     <dt>Szerokość belki</dt><dd>${esc(t.szerokosc)}</dd>
      <dt>Układanie się</dt><dd>${skala(t.drape, 5)}${esc(t.drape_opis || DRAPE[t.drape])}</dd>
      <dt>Połysk</dt><dd>${skala(t.polysk, 5)}${POLYSK[t.polysk]}</dd>
      <dt>Rozciągliwość</dt><dd>${skala(t.rozciagliwosc, 3)}${esc(t.rozciagliwosc_opis || ROZC[t.rozciagliwosc])}</dd>
      <dt>Trudność szycia</dt><dd>${trud(t.trudnosc)} ${TRUD[t.trudnosc]}: ${esc(t.trudnosc_opis)}</dd>
     </dl>
-    <div class="sekcja"><h3>Do czego</h3><p>${esc((t.zastosowania || []).join(', '))}.</p>${przymierz(t)}</div>
     <div class="sekcja"><h3>Krojenie</h3><p>${esc(t.kroj)}</p></div>
-    <div class="sekcja"><h3>Szycie</h3><p>${esc(t.szycie)}</p>
-     <dl class="fakty"><dt>Igła</dt><dd>${esc(t.igla)}</dd><dt>Ścieg</dt><dd>${esc(t.scieg)}</dd></dl></div>
-    ${SZWY[t.id] ? `<div class="sekcja"><h3>Szwy do tej tkaniny</h3><ul class="lista-linkow">${SZWY[t.id].map(s => `<li><a href="szwy.html#${esc(s.id)}">${esc(s.pl)}</a></li>`).join('')}</ul></div>` : ''}
+    <div class="sekcja"><h3>Szycie</h3><p>${esc(t.szycie)}</p></div>
     <div class="sekcja"><h3>Pielęgnacja</h3><p>${esc(t.pielegnacja)}</p></div>
     ${t.rozpoznasz ? `<div class="uwaga"><b>Jak rozpoznać.</b> ${esc(t.rozpoznasz)}</div>` : ''}
+    <div class="pasek-nawig">${pop ? `<a class="kapsula mala druga" href="#${pop.id}">Poprzednia: ${esc(pop.pl)}</a>` : '<span></span>'}${nast ? `<a class="kapsula mala druga" href="#${nast.id}">Następna: ${esc(nast.pl)}</a>` : ''}</div>
    </div>
-  </div>
-  <div class="pasek-nawig">${pop ? `<a class="btn alt mala" href="#${pop.id}">Poprzednia: ${esc(pop.pl)}</a>` : '<span></span>'}${nast ? `<a class="btn alt mala" href="#${nast.id}">Następna: ${esc(nast.pl)}</a>` : ''}</div>`;
-  document.title = 'Tkaniny: ' + t.pl;
-  scrollTo(0, 0);
+  </article>`;
+  w.scrollTop = 0;
+  const wz = document.querySelector('#wyniki .lg-wiersz[aria-current]');
+  if (wz && wz.scrollIntoView) wz.scrollIntoView({block: 'nearest'});
 }
 
 function sploty() {
@@ -358,25 +500,28 @@ function sploty() {
   for (const [g, n] of Object.entries(SPLOT_GR)) {
     const K = Object.keys(SPLOTY).filter(k => SPLOTY[k][1] === g && (uzyte.has(k) || ['rips', 'jodelka'].includes(k)));
     if (!K.length) continue;
-    h += `<h2>${n}</h2><div class="sploty">` + K.map(k => `<div class="splot"><div class="s">${splotSVG(k)}</div><div><b>${esc(SPLOTY[k][0])}</b><p>${esc(SPLOTY[k][2])}</p>${uzyte.has(k) ? `<ul class="lista-linkow" aria-label="Przykłady">${DANE.filter(t => t.splot === k).slice(0, 4).map(t => `<li><a href="#${t.id}">${esc(t.pl.toLowerCase())}</a></li>`).join('')}</ul>` : ''}</div></div>`).join('') + '</div>';
+    h += `<h2 class="gr-splotow">${n}</h2><div class="sploty">` + K.map(k => `<div class="splot"><div class="s">${splotSVG(k)}</div><div><b>${esc(SPLOTY[k][0])}</b><p>${esc(SPLOTY[k][2])}</p>${uzyte.has(k) ? `<ul class="lista-linkow" aria-label="Przykłady">${DANE.filter(t => t.splot === k).slice(0, 4).map(t => `<li><a href="#${t.id}">${esc(t.pl.toLowerCase())}</a></li>`).join('')}</ul>` : ''}</div></div>`).join('') + '</div>';
   }
-  document.getElementById('widok').innerHTML = h;
+  wybrana = null; zaznacz();
+  const w = document.getElementById('widok'); w.innerHTML = h; w.scrollTop = 0;
 }
 
 let zakladka = 'tkaniny';
 function trasa() {
   const id = decodeURIComponent(location.hash.slice(1)), t = DANE.find(x => x.id === id);
-  document.querySelectorAll('.tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', !t && b.dataset.tab === zakladka));
-  if (t) return szczegol(t);
+  document.querySelectorAll('#zakladki [role=tab]').forEach(b => b.setAttribute('aria-selected', t ? b.dataset.tab === 'tkaniny' : b.dataset.tab === zakladka));
+  if (t) { zakladka = 'tkaniny'; document.title = 'Tkaniny: ' + t.pl; return szczegol(t); }
   document.title = 'Tkaniny';
-  zakladka === 'sploty' ? sploty() : lista();
+  if (zakladka === 'sploty') return sploty();
+  // bez adresu karta pokazuje pierwszą tkaninę z listy (adres zostaje pusty)
+  const L = filtruj(); szczegol(L[0] || DANE[0]);
 }
-document.querySelectorAll('.tabs [role=tab]').forEach(b => b.addEventListener('click', () => { zakladka = b.dataset.tab; if (location.hash) history.pushState(null, '', location.pathname + location.search); trasa(); }));
+document.querySelectorAll('#zakladki [role=tab]').forEach(b => b.addEventListener('click', () => { zakladka = b.dataset.tab; if (location.hash) history.pushState(null, '', location.pathname + location.search); trasa(); }));
 
 /* ---------- wersja do druku ---------- */
 function druk() {
   document.body.classList.add('druk'); document.documentElement.style.background = '#fff';
-  document.querySelectorAll('header.pasek,.wstep[data-wstep]').forEach(e => e.remove()); document.querySelector('.tabs').remove(); document.querySelector('footer').remove();
+  document.querySelectorAll('header.pasek,.wstep[data-wstep]').forEach(e => e.remove()); document.querySelector('.narz-praca').replaceWith(document.getElementById('widok')); document.querySelector('.naglowek-narzedzia') && document.querySelector('.naglowek-narzedzia').remove(); document.querySelector('footer').remove();
   const uzyte = Object.keys(SPLOTY).filter(k => DANE.some(t => t.splot === k));
   let h = `<section class="d-okladka"><h1>Tkaniny: ściąga</h1><p>${DANE.length} tkanin i dzianin: nazwy po polsku, angielsku i francusku, skład, splot, gramatura, układanie się, igła, ścieg i pielęgnacja. Gramatura i szerokość belki to typowe zakresy; zawsze sprawdź metkę. Igła, ścieg i pielęgnacja to wskazówki: zrób próbę na ścinku.</p></section>
    <section class="d-sploty"><h2>Sploty i dzianiny</h2><div class="sploty">${uzyte.map(k => `<div class="splot"><div class="s">${splotSVG(k)}</div><div><b>${esc(SPLOTY[k][0])}</b><p>${esc(SPLOTY[k][2])}</p></div></div>`).join('')}</div>
@@ -404,7 +549,7 @@ fetch('tkaniny.json').then(r => r.json()).then(d => {
   if (DRUK) return document.fonts.ready.then(druk);
   return szwyDane.then(sz => {
     SZWY = indeksSzwow(sz);
-    addEventListener('hashchange', trasa); trasa();
+    lista(); addEventListener('hashchange', trasa); trasa();
     document.documentElement.dataset.gotowe = '1';
   });
 }).catch(() => { document.getElementById('widok').innerHTML = '<div class="pusto"><strong>Nie udało się wczytać tkanin</strong>Otwórz stronę raz przy włączonym internecie. Potem działa bez sieci.</div>'; });

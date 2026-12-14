@@ -15,13 +15,87 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* scena: pasek widoków nad płótnem 3D, legenda mapy na dole białego podglądu */
-.scena-pasek{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2) var(--o-3);margin:0 0 var(--o-2)}
-.scena-pasek .seg{flex:0 0 auto}
-.scena-pasek .btn{margin-left:auto}
-#podglad{position:relative;touch-action:none}
+/* ---- Ekran narzędzia (redesign, fala A). Wspólne dla Sylwetki, Form, Tkanin i Przymierzalni:
+   propozycja do pracownia.css w notatce fala-a-integracja.md (.narz, .narz-praca, .plotno-karta, .narz-inspektor). ---- */
+.narz{font-family:var(--tekstowy);color:var(--tekst);display:flex;flex-direction:column;min-height:100dvh;
+  padding:12px max(28px,env(safe-area-inset-right)) 22px max(28px,env(safe-area-inset-left))}
+.narz .naglowek-narzedzia{flex:none;margin:0}
+.narz .nn-tytul{padding:6px 2px 12px}
+.narz .nn-opis{flex:1 1 200px;min-width:0}
+.narz .wstep[data-wstep]{flex:none;margin:0 0 var(--o-3);border:0;border-radius:var(--r-karta);background:var(--akcent-tlo);color:var(--tekst);font-family:var(--tekstowy)}
+.narz-praca{flex:1 1 auto;min-height:0;display:flex;gap:var(--o-4)}
+.plotno-karta{position:relative;flex:1 1 auto;min-width:0;border:1px solid var(--rama);border-radius:var(--r-karta);overflow:hidden;
+  background-color:var(--karta);background-image:radial-gradient(circle,var(--tlo-kropka) 1.2px,transparent 1.3px);background-size:22px 22px}
+.inspektor.narz-inspektor{flex:none;width:320px;display:flex;flex-direction:column;min-height:0}
+.in-przewijane{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.in-dol{flex:none;display:flex;flex-wrap:wrap;gap:var(--o-2);padding:var(--o-3) var(--o-4) var(--o-4);border-top:1px solid var(--rama)}
+.in-dol>*{flex:1 1 auto}
+.in-sekcja>h3,.in-etyk{margin:0;font:600 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
+.in-wiersz{display:flex;align-items:baseline;justify-content:space-between;gap:var(--o-3)}
+.in-wiersz output,.in-wartosc{font:600 var(--t-m)/1 var(--tekstowy);color:var(--tekst);font-variant-numeric:tabular-nums}
+.narz .segment{width:100%}
+.narz .male{font-size:var(--t-xs);line-height:1.4;color:var(--tekst-2)}
+.narz .male a{color:var(--akcent-tekst)}
+/* eksport w nagłówku: kapsuła z ikoną udostępniania (maska, więc tekst przycisku może zmieniać skrypt) */
+.nn-akcje [data-wyslij].kapsula::before{content:"";flex:none;width:16px;height:18px;margin-left:-2px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 15V2M5.5 6.5L10 2l4.5 4.5M6 10H3v12h14V10h-3'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 15V2M5.5 6.5L10 2l4.5 4.5M6 10H3v12h14V10h-3'/%3E%3C/svg%3E") center/contain no-repeat}
+.nn-akcje [aria-busy="true"]{cursor:progress;opacity:.7}
+/* menu „Więcej formatów” jako tafla */
+.narz details.menu>summary.kapsula{gap:6px}
+.narz details.menu[open]>summary.kapsula{background:var(--rama-mocna)}
+.narz .menu-lista{top:calc(100% + 6px);border:1px solid var(--rama-mocna);border-radius:var(--r-karta);background:var(--karta);overflow:hidden}
+.narz .menu-lista>button,.narz .menu-lista>a{border-top-color:var(--rama);color:var(--tekst);font:500 var(--t-m)/1.2 var(--tekstowy)}
+.narz .menu-lista>button:active,.narz .menu-lista>a:active{background:var(--karta-2)}
+.narz .menu-lista>p{border-top-color:var(--rama);color:var(--tekst-2);font-family:var(--tekstowy)}
+/* suwak z kontraktu (tor 4 px zaokrąglony, okrągła biała główka 28 px); do usunięcia, gdy wejdzie globalnie */
+.narz input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+  background:linear-gradient(var(--akcent),var(--akcent)) 0 0/var(--wypelnienie) 100% no-repeat,var(--rama-mocna)}
+.narz input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px;border-radius:50%;border:1px solid var(--rama-mocna);background:#fff}
+.narz input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1.15)}
+.narz input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rama-mocna)}
+.narz input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--akcent)}
+.narz input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:1px solid var(--rama-mocna);background:#fff}
+.narz input[type=checkbox]{accent-color:var(--przycisk)}
+/* zwijane grupy w inspektorze */
+.narz details.grupa{border-top:1px solid var(--rama)}
+.narz details.grupa>summary{font:600 var(--t-m)/1.3 var(--tekstowy);color:var(--tekst)}
+.narz details.grupa>summary :is(small,.ile){font-family:var(--tekstowy);color:var(--tekst-2)}
+.narz .in-sekcja>details.grupa:first-child{border-top:0}
+/* pola liczb */
+.narz label.pole>span:first-child,.narz .pole>span:first-child{font:500 var(--t-s)/1.25 var(--tekstowy);color:var(--tekst)}
+.narz .pole input,.narz input[type=number],.narz input[type=text],.narz input[type=search],.narz select{border-radius:var(--r-pole);border:1px solid var(--rama-mocna);background:var(--karta);color:var(--tekst);font-family:var(--tekstowy)}
+@media (min-width:900px) and (orientation:landscape){
+  .narz{height:100dvh}
+}
+/* pion (820 × 1180) i węższe: płótno na górze, inspektor pod nim, strona się przewija */
+@media (orientation:portrait),(max-width:899px){
+  .narz-praca{flex-direction:column}
+  .plotno-karta{flex:none;height:min(60dvh,680px)}
+  .inspektor.narz-inspektor{width:auto}
+  .in-przewijane{overflow:visible}
+}
+@media (max-width:699px){.narz{padding:8px 12px 16px}}
+/* stare .btn i .seg tworzone przez skrypty narzędzia: wygląd kapsuły i segmentu (do usunięcia po przemalowaniu globalnym) */
+.narz .btn{border:0;border-radius:var(--r-kapsula);background:var(--przycisk);color:var(--na-przycisku);font-family:var(--tekstowy);font-weight:600}
+.narz .btn.alt{background:var(--pole-tlo);color:var(--tekst)}
+.narz .btn.cichy{background:transparent;color:var(--akcent-tekst);text-decoration:none}
+.narz .btn:active{background:var(--przycisk-wcisniety);color:var(--na-przycisku)}
+.narz .btn.alt:active{background:var(--rama-mocna);color:var(--tekst)}
+.narz .btn.cichy:active{background:var(--pole-tlo);color:var(--akcent-tekst)}
+.narz .seg{display:flex;flex-wrap:nowrap;gap:0;padding:3px;border-radius:var(--r-pole);background:var(--pole-tlo)}
+.narz .seg button{flex:1 1 0;min-height:38px;min-width:var(--dotyk);margin:0;padding:0 var(--o-2);border:0;border-radius:8px;background:transparent;color:var(--tekst);font:400 var(--t-s)/1 var(--tekstowy)}
+.narz .seg button:is(.on,[aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]){background:var(--segment-wybrany);color:var(--tekst);font-weight:600;box-shadow:0 0 0 1px var(--rama-mocna)}
+.narz .in-stopka:empty{display:none}
+.narz .in-stopka{padding:0 var(--o-4) var(--o-3)}
+
+/* płótno 3D: nad nim widok i „Ułóż od nowa”, pod nim mapa; legenda mapy na dole białego podglądu */
+.scena{display:flex;flex-direction:column;gap:var(--o-3);padding:var(--o-3)}
+.scena-pasek{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--o-2) var(--o-3)}
+.scena-pasek .segment{width:auto}
+.scena .podglad{flex:1 1 auto;min-height:0;position:relative;touch-action:none;background:#fff;border:1px solid var(--rama);border-radius:var(--r-pole);overflow:hidden}
 #c3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#fff;max-width:none}
-.legenda{position:absolute;left:0;right:0;bottom:0;padding:var(--o-2) var(--o-3);background:var(--kreda);color:var(--na-kredzie);
+.legenda{position:absolute;left:0;right:0;bottom:0;padding:var(--o-2) var(--o-3);background:#fff;color:#141414;
   border-top:1px solid var(--plotno-jasny);font-size:var(--t-xs);line-height:1.3}
 .legenda b{display:block;font-weight:700;margin-bottom:var(--o-1)}
 .legenda .skala{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
@@ -30,23 +104,26 @@
 .legenda .stany{display:flex;flex-wrap:wrap;gap:var(--o-1) var(--o-4)}
 .legenda .stany span{display:inline-flex;align-items:center;gap:var(--o-2)}
 .legenda .stany i{display:inline-block;width:16px;height:16px}
-.na-scenie{position:absolute;left:var(--o-4);right:var(--o-4);top:40%;text-align:center;color:var(--na-kredzie);font-size:var(--t-m)}
-/* panel */
-.panel h3{margin:var(--o-5) 0 var(--o-2)}
-.panel h3:first-child{margin-top:0}
-.panel .seg{display:flex}
-.panel .male{margin:var(--o-2) 0 0}
-#c2d{display:block;width:100%;height:auto;margin-top:var(--o-3);background:#fff;border:var(--linia) solid var(--roz-linia);max-width:none}
-.tk-lista{display:grid;grid-template-columns:1fr;border-top:1px solid var(--nitka);border-bottom:1px solid var(--nitka);margin-top:var(--o-2);
-  max-height:340px;overflow-y:auto;overscroll-behavior:contain;position:relative}
+.na-scenie{position:absolute;left:var(--o-4);right:var(--o-4);top:40%;text-align:center;color:#141414;font-size:var(--t-m)}
+.scena-mapa{flex:none;display:grid;justify-items:center;gap:var(--o-1)}
+.scena-mapa .segment{width:auto;max-width:100%}
+.scena-mapa .segment>button,.scena-pasek .segment>button{flex:0 0 auto;padding:0 16px}
+.scena-mapa .male{margin:0;text-align:center;max-width:60ch}
+/* inspektor */
+.in-sekcja>h3.in-tytul{font:800 var(--t-xl)/1 var(--naglowek);color:var(--akcent)}
+.in-sekcja .male{margin:0}
+#c2d{display:block;width:100%;max-width:420px;height:auto;background:#fff;border-radius:var(--r-male);max-width:none}
+.tk-lista{display:grid;grid-template-columns:1fr;border:1px solid var(--rama);border-radius:var(--r-pole);
+  max-height:300px;overflow-y:auto;overscroll-behavior:contain;position:relative}
 .tk-lista button:last-child{border-bottom:0}
-.tk-lista button{display:grid;grid-template-columns:44px 1fr;gap:var(--o-3);align-items:center;width:100%;min-height:56px;padding:var(--o-1) var(--o-2);
-  border:0;border-bottom:1px solid var(--nitka);border-radius:0;background:transparent;color:var(--atrament);text-align:left;font:inherit;cursor:pointer}
-.tk-lista button:active{background:var(--tiul)}
-.tk-lista button[aria-pressed="true"]{background:var(--tiul)}
-.tk-lista b{display:block;font-weight:700;font-size:var(--t-s);line-height:1.25}
-.tk-lista small{display:block;font-size:var(--t-xs);color:var(--atrament-2);line-height:1.3}
-.probka{display:block;width:44px;height:44px;border:1px solid var(--nitka-mocna);background-size:88px 88px;background-repeat:repeat}
+.tk-lista button{display:grid;grid-template-columns:44px 1fr;gap:var(--o-3);align-items:center;width:100%;min-height:56px;padding:var(--o-1) var(--o-3);
+  border:0;border-bottom:1px solid var(--rama);border-radius:0;background:transparent;color:var(--tekst);text-align:left;font:inherit;cursor:pointer}
+.tk-lista button:active{background:var(--karta-2)}
+.tk-lista button[aria-pressed="true"]{background:var(--akcent-tlo)}
+.tk-lista button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--akcent-tekst)}
+.tk-lista b{display:block;font-weight:600;font-size:var(--t-s);line-height:1.25}
+.tk-lista small{display:block;font-size:var(--t-xs);color:var(--tekst-2);line-height:1.3}
+.probka{display:block;width:44px;height:44px;border-radius:var(--r-male);border:1px solid var(--rama-mocna);background-size:88px 88px;background-repeat:repeat}
 .probka.mnoz{background-blend-mode:multiply}
 .probka.ekran{background-blend-mode:screen}
 .tk-wybrana{display:grid;grid-template-columns:56px 1fr;gap:var(--o-3);align-items:center;margin:0}
@@ -54,56 +131,85 @@
 .tk-wybrana span{font-size:var(--t-s);line-height:1.4}
 .wz-siatka{display:grid;grid-template-columns:repeat(auto-fill,72px);gap:var(--o-2);margin:var(--o-1) 0 var(--o-2)}
 .wz-siatka button{display:grid;gap:2px;justify-items:center;align-content:start;width:72px;min-height:72px;padding:0;border:0;border-radius:0;
-  background:transparent;color:var(--atrament);font:inherit;font-size:var(--t-xs);cursor:pointer}
-.wz-siatka i{display:block;width:72px;height:72px;border:var(--linia) solid var(--nitka);background:#fff center/50% 50% repeat}
-.wz-siatka button[aria-pressed="true"] i{border-color:var(--atrament);outline:2px solid var(--atrament);outline-offset:2px}
-.wz-siatka button:active i{border-color:var(--fuksja)}
-.wz-etykieta{display:block;margin:var(--o-3) 0 0;font:700 var(--t-s)/1.2 var(--bezszeryf)}
+  background:transparent;color:var(--tekst);font:inherit;font-size:var(--t-xs);cursor:pointer}
+.wz-siatka i{display:block;width:72px;height:72px;border-radius:var(--r-male);border:1px solid var(--rama-mocna);background:#fff center/50% 50% repeat}
+.wz-siatka button[aria-pressed="true"] i{border-color:var(--akcent);outline:2px solid var(--akcent);outline-offset:2px}
+.wz-siatka button:active i{border-color:var(--akcent-tekst)}
+.wz-etykieta{display:block;margin:var(--o-3) 0 0;font:600 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
 /* twoje wzory (moje-wzory.js): miniatura z prawdziwego obrazu na kolorze tkaniny; dodawanie z Plików, Zdjęć, przeciągnięciem i wklejeniem */
-#wzDrop{min-height:96px;padding:var(--o-4);margin:var(--o-1) 0 0}
-#wzDrop small{font-size:var(--t-xs)}
+#wzDrop{min-height:96px;padding:var(--o-4);margin:var(--o-1) 0 0;border:1px dashed var(--rama-mocna);border-radius:var(--r-pole);background:transparent;color:var(--tekst);font-family:var(--tekstowy)}
+#wzDrop small{font-size:var(--t-xs);color:var(--tekst-2)}
+#wzDrop.nad,#wzDrop:active{background:var(--akcent-tlo)}
 #wzorAkcje{margin:var(--o-2) 0 0}
-details.szczegoly table{margin-top:var(--o-2)}
+#wzorUst .suwak>span{font:500 var(--t-s)/1.25 var(--tekstowy);color:var(--tekst)}
+#wzorUst .suwak output{color:var(--tekst);font-family:var(--tekstowy)}
+details.szczegoly>summary{min-height:var(--dotyk);display:flex;align-items:center;cursor:pointer;font:600 var(--t-s)/1.2 var(--tekstowy);color:var(--akcent-tekst)}
+details.szczegoly table{margin-top:var(--o-2);font-size:var(--t-xs)}
 @media (hover:hover){
-  .tk-lista button:hover{background:var(--tiul)}
-  .wz-siatka button:hover i{border-color:var(--fuksja)}
+  .tk-lista button:hover{background:var(--karta-2)}
+  .tk-lista button[aria-pressed="true"]:hover{background:var(--akcent-tlo)}
+  .wz-siatka button:hover i{border-color:var(--akcent-tekst)}
+}
+@media (orientation:portrait),(max-width:899px){
+  .plotno-karta.scena{height:min(64dvh,760px)}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="pasek">
-    <a class="wroc" href="./">Pracownia</a>
-    <h1>Przymierzalnia 3D</h1>
-    <p class="pasek-stan" id="stan" role="status">Wczytuję manekina…</p>
-    <div class="pasek-akcje">
-      <button class="btn mala" type="button" id="png" data-wyslij disabled>Wyślij PNG</button>
+<div class="narz">
+  <header class="naglowek-narzedzia">
+    <div class="nn-gora">
+      <a class="nn-wroc" href="./">Praca</a>
+      <div class="nn-etap etap-5"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 5: Przymiarka</span></div>
+      <div class="nn-akcje">
+        <button class="kapsula mala druga" type="button" id="png" data-wyslij disabled>Wyślij PNG</button>
+      </div>
     </div>
+    <div class="nn-tytul"><h1>Przymierzalnia 3D</h1><p class="nn-opis" id="stan" role="status">Wczytuję manekina…</p></div>
   </header>
   <p class="wstep" data-wstep="przymierzalnia">Wybierz spódnicę i tkaninę: uszyje się na manekinie z twoimi wymiarami. Przesuń palcem po widoku, żeby obrócić, dwoma palcami przybliżasz.</p>
-  <div class="uklad">
-    <div class="panel">
-      <h3>Spódnica</h3>
-      <div class="seg" id="forma" role="group" aria-label="Spódnica">
+  <div class="narz-praca">
+    <div class="plotno-karta scena">
+      <div class="scena-pasek">
+        <div class="segment" id="widok" role="group" aria-label="Widok">
+          <button type="button" data-v="przod" aria-pressed="true">Przód</button><button type="button" data-v="bok" aria-pressed="false">Bok</button><button type="button" data-v="tyl" aria-pressed="false">Tył</button>
+        </div>
+        <button class="kapsula mala druga" type="button" id="odNowa" disabled>Ułóż od nowa</button>
+      </div>
+      <div class="podglad" id="podglad">
+        <canvas id="c3d" aria-label="Manekin w spódnicy, widok 3D"></canvas>
+        <p class="na-scenie" id="naScenie" hidden></p>
+        <div class="legenda" id="legenda" hidden></div>
+      </div>
+      <div class="scena-mapa" role="group" aria-label="Mapa">
+      <div class="segment" id="mapa" role="group" aria-label="Mapa na ubraniu">
+        <button type="button" data-v="brak" aria-pressed="true">Bez mapy</button><button type="button" data-v="rozciagniecie" aria-pressed="false">Rozciągnięcie</button><button type="button" data-v="dopasowanie" aria-pressed="false">Dopasowanie</button><button type="button" data-v="nacisk" aria-pressed="false">Nacisk</button>
+      </div>
+      <p class="male" id="mapaOpis"></p>
+      </div>
+    </div>
+    <aside class="inspektor narz-inspektor" aria-label="Spódnica i tkanina">
+     <div class="in-przewijane">
+      <section class="in-sekcja">
+        <h3 class="in-tytul">Spódnica</h3>
+      <div class="segment" id="forma" role="group" aria-label="Spódnica">
         <button type="button" data-v="sandy" aria-pressed="true">Z koła</button><button type="button" data-v="penelope" aria-pressed="false">Ołówkowa</button>
       </div>
       <p class="male" id="wymiaryOpis"></p>
       <canvas id="c2d" width="320" height="200" role="img" aria-label="Części wykroju na płasko"></canvas>
       <p class="male" id="wykrojOpis"></p>
 
-      <h3>Tkanina</h3>
+      </section>
+      <section class="in-sekcja">
+        <h3>Tkanina</h3>
       <p class="tk-wybrana" id="tkWybrana"></p>
       <div class="tk-lista" id="tkSpodnice" role="group" aria-label="Tkaniny do spódnic"></div>
       <details class="grupa" id="tkInne"><summary>Inne tkaniny<span class="ile" id="tkInneIle"></span></summary>
         <div class="tk-lista" id="tkReszta" role="group" aria-label="Inne tkaniny"></div>
       </details>
 
-      <h3>Mapa</h3>
-      <div class="seg" id="mapa" role="group" aria-label="Mapa na ubraniu">
-        <button type="button" data-v="brak" aria-pressed="true">Bez mapy</button><button type="button" data-v="rozciagniecie" aria-pressed="false">Rozciągnięcie</button><button type="button" data-v="dopasowanie" aria-pressed="false">Dopasowanie</button><button type="button" data-v="nacisk" aria-pressed="false">Nacisk</button>
-      </div>
-      <p class="male" id="mapaOpis"></p>
-
+      </section>
+      <section class="in-sekcja">
       <details class="grupa" id="b-wzor">
         <summary>Wzór na tkaninie<span class="ile" id="ile-wzor"></span></summary>
         <div class="wz-siatka" id="wzoryWybor" role="group" aria-label="Wzór na ubraniu"></div>
@@ -122,33 +228,25 @@ details.szczegoly table{margin-top:var(--o-2)}
           </div>
           <p class="male" id="wzorOpis">Wzór leży na każdej części po nitce prostej, jak przy krojeniu.</p>
           <div class="przyciski" id="wzorAkcje">
-            <a class="btn cichy mala" id="wzorWroc" href="generator-wzorow.html">Otwórz we Wzorach</a>
-            <button class="btn cichy mala" type="button" id="wzorUsun" hidden>Usuń wzór</button>
+            <a class="kapsula mala cicha" id="wzorWroc" href="generator-wzorow.html">Otwórz we Wzorach</a>
+            <button class="kapsula mala cicha" type="button" id="wzorUsun" hidden>Usuń wzór</button>
           </div>
         </div>
       </details>
 
-      <h3>Dokładność</h3>
-      <div class="seg" id="dokladnosc" role="group" aria-label="Dokładność">
+      </section>
+      <section class="in-sekcja">
+        <h3>Dokładność</h3>
+      <div class="segment" id="dokladnosc" role="group" aria-label="Dokładność">
         <button type="button" data-v="szybka" aria-pressed="false">Szybka</button><button type="button" data-v="zwykla" aria-pressed="false">Zwykła</button><button type="button" data-v="dokladna" aria-pressed="false">Dokładna</button>
       </div>
       <p class="male" id="dokOpis"></p>
 
       <details class="szczegoly"><summary>Szczegóły</summary><table><tbody id="liczby"></tbody></table></details>
-    </div>
-    <div class="scena pelna">
-      <div class="scena-pasek">
-        <div class="seg" id="widok" role="group" aria-label="Widok">
-          <button type="button" data-v="przod" aria-pressed="true">Przód</button><button type="button" data-v="bok" aria-pressed="false">Bok</button><button type="button" data-v="tyl" aria-pressed="false">Tył</button>
-        </div>
-        <button class="btn alt mala" type="button" id="odNowa" disabled>Ułóż od nowa</button>
-      </div>
-      <div class="podglad" id="podglad">
-        <canvas id="c3d" aria-label="Manekin w spódnicy, widok 3D"></canvas>
-        <p class="na-scenie" id="naScenie" hidden></p>
-        <div class="legenda" id="legenda" hidden></div>
-      </div>
-    </div>
+      </section>
+      <footer class="in-stopka"></footer>
+     </div>
+    </aside>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -480,7 +578,7 @@ function poUlozeniu() {
   $('png').disabled = false;
 }
 function pokazBlad(t) { const p = $('naScenie'); p.textContent = t; p.hidden = !t; stan(''); }
-function stan(t) { Arkusz.stan(t); }
+function stan(t) { $('stan').textContent = t == null ? '' : String(t); }
 function nazwaFormy() { return FS.wzor(st.forma).nazwa; }
 function pokazStan() {
   if (!sim) return;
