@@ -17,130 +17,120 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* układ tej strony; kolory i kroje wyłącznie z pracownia.css */
-.praca{min-width:0}
-.praca .tabs{margin-top:0}
-.zrodla{margin:0 0 var(--o-4)}
-.zrodla label.btn{position:relative;overflow:hidden}
-.zrodla label.btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.zrodla label.btn:focus-within{box-shadow:var(--fokus)}
-.kadr{position:relative;width:min(100%, calc(max(360px, 100vh - 210px) * var(--ar, .75)));margin:0 auto;aspect-ratio:var(--ar, .75);background:#fff;
-  border:1px solid var(--nitka);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* układ redesignu: scena (zdjęcie, przed i po, poprawki) po lewej, inspektor 300 px po prawej; kolory tylko z tokenów */
+.uklad-skanu{display:grid;gap:var(--o-4);grid-template-columns:minmax(0,1fr);align-items:start}
+@media (min-width:900px){.uklad-skanu{grid-template-columns:minmax(0,1fr) 300px}}
+.scena-skanu{min-width:0;position:relative;padding:var(--o-3);border:1px solid var(--rama);border-radius:var(--r-karta);background-color:var(--karta-2);
+  background-image:radial-gradient(circle,var(--tlo-kropka) 1.2px,transparent 1.3px);background-size:22px 22px;background-position:11px 11px}
+.scena-gora{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:center;justify-content:space-between;margin:0 0 var(--o-3)}
+.zrodla{display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center}
+.zrodla label.kapsula{position:relative;overflow:hidden}
+.zrodla label.kapsula input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.zrodla label.kapsula:focus-within{box-shadow:var(--fokus)}
+#zakladki{flex:0 1 380px}
+.scena-skanu .pusto{min-height:440px;border:0;background:transparent}
+.scena-skanu .pusto .drop{margin-top:var(--o-3);min-height:96px;width:min(100%,360px);border-radius:var(--r-karta)}
+.scena-skanu .male{color:var(--tekst-2)}
+.przyciski.srodek{justify-content:center;margin:var(--o-3) 0 0}
+/* płótna białe w obu trybach */
+.kadr{position:relative;width:min(100%, calc(max(320px, 100vh - 340px) * var(--ar, .75)));margin:0 auto;aspect-ratio:var(--ar, .75);background:#fff;
+  border-radius:var(--r-male);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .kadr canvas{position:absolute;display:block}
-.kadr canvas:not(.lupa){inset:0;width:100%;height:100%}
-.lupa{width:156px;height:156px;border:var(--linia) solid var(--atrament);background:#fff;pointer-events:none}
-.porownanie{position:relative;width:min(100%, calc(max(360px, 100vh - 200px) * var(--ar, .7)));margin:0 auto;aspect-ratio:var(--ar, .7);background:#fff;
-  border:1px solid var(--nitka);touch-action:none;-webkit-user-select:none;user-select:none;cursor:ew-resize}
+.kadr canvas:not(.lupa){inset:0;width:100%;height:100%;border-radius:var(--r-male)}
+.lupa{width:156px;height:156px;border:2px solid #141414;border-radius:50%;background:#fff;pointer-events:none}
+/* przed i po: linia z okrągłym uchwytem; za palcem 1:1, bez przejścia (motion-plan.md, Skan) */
+.porownanie{position:relative;width:min(100%, calc(max(320px, 100vh - 330px) * var(--ar, .7)));margin:0 auto;aspect-ratio:var(--ar, .7);background:#fff;
+  border-radius:var(--r-male);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:ew-resize}
 .porownanie canvas{position:absolute;inset:0;width:100%;height:100%;display:block;background:#fff}
 .porownanie .po{clip-path:inset(0 0 0 var(--podzial, 50%))}
-.dzielnik{position:absolute;top:0;bottom:0;left:var(--podzial, 50%);width:2px;margin-left:-1px;background:var(--roz-linia);pointer-events:none}
-.dzielnik::after{content:"";position:absolute;top:50%;left:-11px;width:20px;height:44px;margin-top:-22px;border:var(--linia) solid var(--atrament);background:#fff}
-.podpis-l,.podpis-p{position:absolute;top:var(--o-2);padding:2px var(--o-2);background:#fff;color:#141414;font:700 var(--t-xs)/1.3 var(--bezszeryf);pointer-events:none}
+.dzielnik{position:absolute;top:0;bottom:0;left:var(--podzial, 50%);width:3px;margin-left:-1.5px;background:var(--plotno-linia);pointer-events:none}
+.dzielnik i{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--plotno-linia)}
+.dzielnik i::before,.dzielnik i::after{content:"";position:absolute;top:50%;width:8px;height:8px;margin-top:-5px;border:solid #fff;border-width:0 0 2px 2px}
+.dzielnik i::before{left:11px;transform:rotate(45deg)}
+.dzielnik i::after{right:11px;transform:rotate(-135deg)}
+.podpis-l,.podpis-p{position:absolute;top:var(--o-2);padding:2px var(--o-2);border-radius:var(--r-male);background:#fff;color:#141414;font:600 var(--t-xs)/1.3 var(--tekstowy);pointer-events:none}
 .podpis-l{left:var(--o-2)}
 .podpis-p{right:var(--o-2)}
-.pod-scena{display:flex;justify-content:space-between;align-items:center;gap:var(--o-3);flex-wrap:wrap;margin:var(--o-3) auto 0;max-width:min(100%, calc(max(360px, 100vh - 210px) * var(--ar, .75)))}
-.pod-scena .przyciski{margin:0}
-.porownaj-suwak{max-width:min(100%, calc(max(360px, 100vh - 200px) * var(--ar, .7)));margin:var(--o-2) auto 0}
-.panel .card{margin-bottom:var(--o-5)}
-.panel .card h2{margin-bottom:var(--o-3)}
-.panel .seg{display:flex;width:100%}
-.panel .suwak{margin-top:var(--o-3)}
-.panel .suwak-krok{margin-top:2px}
-.wymiary{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-3);margin-top:var(--o-3)}
-.kolor-lin{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:1px solid currentColor}
+.pod-scena{display:flex;justify-content:space-between;align-items:center;gap:var(--o-2) var(--o-3);flex-wrap:wrap;margin:var(--o-3) auto 0}
+.pod-scena .male{margin:0}
+.pod-scena .przyciski{margin:0;gap:var(--o-1)}
+.porownaj-suwak{max-width:min(100%, calc(max(320px, 100vh - 330px) * var(--ar, .7)));margin:var(--o-2) auto 0}
+#wynik-info{text-align:center;margin:var(--o-1) 0 0}
+/* inspektor */
+.inspektor .male{margin:0}
+.inspektor .suwak-krok{margin-top:2px}
+/* [−] [+] przy suwakach jako okrągłe kapsuły; kreski rysuje CSS jak w .btn.kwadrat */
+.kapsula.krok{position:relative}
+.kapsula.krok::before,.kapsula.krok::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;background:currentColor}
+.kapsula.krok::after{display:none}
+.kapsula.krok[data-krok="1"]::after{display:block;transform:rotate(90deg)}
+#format>button{padding:0 6px}
+#format>button[data-f="wlasny"]{flex-grow:2.4}
+.wymiary{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-3)}
+.kolory-linii{flex-wrap:wrap}
+.kolory-linii>button{flex:1 1 45%}
+.kolor-lin{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:50%;border:1px solid var(--rama-mocna)}
 .kolor-lin.oryg{background:#fff;border-style:dashed}
-.stan-plikow{margin:var(--o-2) 0 0}
-.pusto .drop{margin-top:var(--o-3);min-height:96px;width:min(100%,360px)}
-/* poprawki rysikiem: biała kartka w ramce, przybliżanie dwoma palcami (transformacja płótna) */
-.poprawki-pasek{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-3);margin:0 auto var(--o-3);max-width:min(100%, calc(max(360px, 100vh - 280px) * var(--ar, .7)))}
+.eksport{display:grid;gap:var(--o-2)}
+.eksport .kapsula{width:100%}
+.jak-procreate summary{display:flex;align-items:center;min-height:var(--dotyk);color:var(--akcent-tekst);font-size:var(--t-s);cursor:pointer}
+.jak-procreate summary:focus-visible{box-shadow:var(--fokus);border-radius:var(--r-male)}
+.jak-procreate p+p{margin-top:var(--o-2)}
+/* poprawki rysikiem: biała kartka, przybliżanie dwoma palcami (transformacja płótna) */
+.poprawki-pasek{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-3);margin:0 auto var(--o-3)}
+.poprawki-pasek .segment{flex:0 0 220px}
 .poprawki-pasek .suwak{flex:1 1 200px;margin:0}
 .poprawki-pasek .historia{display:flex;gap:var(--o-1)}
-.kadr-poprawki{position:relative;width:min(100%, calc(max(360px, 100vh - 280px) * var(--ar, .7)));margin:0 auto;aspect-ratio:var(--ar, .7);background:#fff;overflow:hidden;
-  border:1px solid var(--nitka);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.kadr-poprawki{position:relative;width:min(100%, calc(max(320px, 100vh - 400px) * var(--ar, .7)));margin:0 auto;aspect-ratio:var(--ar, .7);background:#fff;overflow:hidden;
+  border-radius:var(--r-male);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .kadr-poprawki canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;transform-origin:0 0;max-width:none;background:#fff}
+/* pionowo: inspektor pod sceną, pliki od razu pod nią */
 @media (max-width:899px){
-  .uklad>.praca{order:-1}
+  .inspektor{display:flex;flex-direction:column}
+  .pliki-skanu{order:-1;border-bottom:1px solid var(--rama)}
+  .in-sekcja+.in-sekcja{border-top:0}
+  .in-sekcja{border-bottom:1px solid var(--rama)}
+  .in-sekcja:last-child{border-bottom:0}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="pasek">
-    <a class="wroc" href="./">Pracownia</a>
-    <h1>Skan szkicu</h1>
-    <div class="pasek-akcje">
-      <button class="btn alt mala" type="button" id="wyslij-png" data-wyslij disabled>Wyślij PNG</button>
-      <details class="menu">
-        <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
-        <div class="menu-lista">
-          <button type="button" id="wyslij-psd" data-wyslij disabled>Wyślij PSD do Procreate</button>
-          <button type="button" id="kopiuj-png" hidden>Kopiuj PNG</button>
-          <button type="button" id="otworz-procreate">Otwórz Procreate</button>
-          <p>Pierwsze dotknięcie przygotowuje plik w pełnej rozdzielczości, drugie go wysyła. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
-        </div>
-      </details>
+  <header class="naglowek-narzedzia">
+    <div class="nn-gora">
+      <a class="nn-wroc" href="./">Praca</a>
+      <div class="nn-etap etap-2"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 2: Rysunek</span></div>
+      <div class="nn-akcje">
+        <details class="menu">
+          <summary class="kapsula mala druga">Więcej</summary>
+          <div class="menu-lista">
+            <button type="button" id="kopiuj-png" hidden>Kopiuj PNG</button>
+            <button type="button" id="otworz-procreate">Otwórz Procreate</button>
+            <p>Pierwsze dotknięcie „Wyślij” przygotowuje plik w pełnej rozdzielczości, drugie go wysyła. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+          </div>
+        </details>
+      </div>
     </div>
+    <div class="nn-tytul"><h1>Skan szkicu</h1><p class="nn-opis">zdjęcie kartki na czystą linię</p></div>
   </header>
   <p class="wstep" data-wstep="skan">Sfotografuj szkic z kartki. Dostaniesz wyprostowany, czysty rysunek: PNG 300 dpi z przezroczystym tłem i PSD z warstwami do Procreate.</p>
 
-  <div class="uklad">
-    <div class="panel">
-      <div class="card">
-        <h2>Format kartki</h2>
-        <div class="seg" role="group" aria-label="Format kartki" id="format">
-          <button aria-pressed="true" data-f="A4">A4</button><button aria-pressed="false" data-f="A5">A5</button><button aria-pressed="false" data-f="A3">A3</button><button aria-pressed="false" data-f="wlasny">Szkicownik</button>
+  <div class="uklad-skanu">
+    <section class="scena-skanu praca" aria-label="Skan">
+      <div class="scena-gora">
+        <div class="zrodla" id="zrodla">
+          <label class="kapsula mala">Zrób zdjęcie<input type="file" id="plik-aparat" accept="image/*" capture="environment"></label>
+          <label class="kapsula mala druga">Wybierz ze Zdjęć<input type="file" id="plik-zdjecia" accept="image/*"></label>
         </div>
-        <div class="wymiary ukryj" id="wymiary">
-          <label class="pole"><span>Szerokość, cm</span><input type="number" id="szer" min="5" max="60" step="0.1" value="20" inputmode="decimal"></label>
-          <label class="pole"><span>Wysokość, cm</span><input type="number" id="wys" min="5" max="60" step="0.1" value="25" inputmode="decimal"></label>
+        <div class="segment ukryj" role="tablist" id="zakladki" aria-label="Etap skanu">
+          <button role="tab" type="button" aria-selected="true" id="tab-rogi" aria-controls="etap-rogi">Rogi kartki</button>
+          <button role="tab" type="button" aria-selected="false" id="tab-wynik" aria-controls="etap-wynik">Przed i po</button>
+          <button role="tab" type="button" aria-selected="false" id="tab-poprawki" aria-controls="etap-poprawki">Poprawki</button>
         </div>
-        <div class="seg" role="group" aria-label="Ułożenie" id="orient" style="margin-top:var(--o-3)">
-          <button aria-pressed="true" data-o="pion">Pionowo</button><button aria-pressed="false" data-o="poziom">Poziomo</button>
-        </div>
-        <p class="male" id="rozmiar-info" style="margin-top:var(--o-2)">2480 × 3508 px, 300 dpi</p>
-      </div>
-
-      <div class="card">
-        <h2>Czyszczenie</h2>
-        <div class="seg" role="group" aria-label="Rodzaj linii" id="tryb">
-          <button aria-pressed="true" data-t="olowek">Ołówek</button><button aria-pressed="false" data-t="kreska">Kreska</button>
-        </div>
-        <p class="male" id="tryb-info" style="margin-top:var(--o-2)">Zostają szarości ołówka i cieniowanie.</p>
-        <div class="suwak"><span id="sila-et">Siła czyszczenia <output id="sila-w">50</output></span>
-          <div class="suwak-krok"><button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Siła czyszczenia: mniej"></button><input type="range" id="sila" min="0" max="100" step="1" value="50" aria-labelledby="sila-et"><button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Siła czyszczenia: więcej"></button></div></div>
-        <div class="suwak"><span id="grubosc-et">Grubość linii <output id="grubosc-w">0 px</output></span>
-          <div class="suwak-krok"><button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Grubość linii: mniej"></button><input type="range" id="grubosc" min="-1" max="3" step="0.5" value="0" aria-labelledby="grubosc-et"><button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Grubość linii: więcej"></button></div></div>
-        <div class="suwak"><span id="drobinki-et">Usuń drobinki <output id="drobinki-w">3</output></span>
-          <div class="suwak-krok"><button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Usuń drobinki: mniej"></button><input type="range" id="drobinki" min="0" max="10" step="1" value="3" aria-labelledby="drobinki-et"><button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Usuń drobinki: więcej"></button></div></div>
-        <h3>Kolor linii</h3>
-        <div class="seg" role="group" aria-label="Kolor linii" id="kolor">
-          <button aria-pressed="true" data-k="czarny"><span class="kolor-lin" style="background:#141414"></span>Czarny</button><button aria-pressed="false" data-k="sliwka"><span class="kolor-lin" style="background:#4B1C3F"></span>Śliwka</button><button aria-pressed="false" data-k="roz"><span class="kolor-lin" style="background:#FF2E93"></span>Róż</button><button aria-pressed="false" data-k="oryginal"><span class="kolor-lin oryg"></span>Z kartki</button>
-        </div>
-        <p class="male" style="margin-top:var(--o-2)">Z kartki: kolor kredek i tuszu zostaje, papier i tak znika.</p>
-      </div>
-
-      <div class="card">
-        <h2>Pliki</h2>
-        <p class="male">PNG z przezroczystym tłem. PSD z warstwami Szkic, Cienie (tryb Pomnóż), Kolor (pusta, pod linią) i Papier (biała, ukryta, zablokowana). Wysyłasz je z paska u góry.</p>
-        <p class="male stan-plikow" id="stan-plikow" aria-live="polite">Najpierw zrób zdjęcie kartki.</p>
-        <div id="przenies-skan"></div>
-        <div class="uwaga"><b>W Procreate.</b> PSD otwórz przez Galeria, Importuj albo ikonę Procreate w oknie wysyłania, wtedy zostają warstwy. „Wstaw plik” na otwartym płótnie spłaszcza PSD. Warstwa Kolor leży pod linią, więc malujesz pod szkicem. PNG wstawisz do otwartej pracy: Czynności, Dodaj, Wstaw plik.</div>
-      </div>
-    </div>
-
-    <div class="praca">
-      <div class="przyciski zrodla" id="zrodla">
-        <label class="btn">Zrób zdjęcie<input type="file" id="plik-aparat" accept="image/*" capture="environment"></label>
-        <label class="btn alt">Wybierz ze Zdjęć<input type="file" id="plik-zdjecia" accept="image/*"></label>
-      </div>
-
-      <div class="tabs ukryj" role="tablist" id="zakladki">
-        <button role="tab" aria-selected="true" id="tab-rogi" aria-controls="etap-rogi">Rogi kartki</button>
-        <button role="tab" aria-selected="false" id="tab-wynik" aria-controls="etap-wynik">Wynik</button>
-        <button role="tab" aria-selected="false" id="tab-poprawki" aria-controls="etap-poprawki">Poprawki</button>
       </div>
 
       <div class="pusto" id="pusto">
+        <svg class="piktogram duzy" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 15h7l3-5h12l3 5h7v23H8z"/><circle cx="24" cy="26" r="7"/></svg>
         <strong>Tu pojawi się skan</strong>
         Najpierw zrób zdjęcie kartki ze szkicem. Połóż ją na ciemniejszym blacie i fotografuj z góry, bez lampy błyskowej.
         <label class="drop">Dotknij, aby zrobić zdjęcie<small>Aparat iPada. Zdjęcie zostaje na tym urządzeniu.</small>
@@ -153,47 +143,101 @@
           <canvas id="lupa" class="lupa ukryj" width="312" height="312" aria-hidden="true"></canvas>
         </div>
         <div class="pod-scena">
-          <p class="male" id="rogi-info" style="margin:0">Przeciągnij rogi na rogi kartki.</p>
+          <p class="male" id="rogi-info">Przeciągnij rogi na rogi kartki.</p>
           <div class="przyciski">
-            <button class="btn cichy mala" id="wykryj">Wykryj kartkę ponownie</button>
-            <button class="btn cichy mala" id="cale">Zaznacz całe zdjęcie</button>
-            <button class="btn cichy mala" id="obroc">Obróć o 90°</button>
+            <button class="kapsula mala cicha" type="button" id="wykryj">Wykryj kartkę ponownie</button>
+            <button class="kapsula mala cicha" type="button" id="cale">Zaznacz całe zdjęcie</button>
+            <button class="kapsula mala cicha" type="button" id="obroc">Obróć o 90°</button>
           </div>
         </div>
-        <div class="przyciski" style="justify-content:center"><button class="btn" id="wyprostuj" type="button">Wyprostuj kartkę</button></div>
+        <div class="przyciski srodek"><button class="kapsula" id="wyprostuj" type="button">Wyprostuj kartkę</button></div>
       </section>
 
       <section id="etap-wynik" role="tabpanel" aria-labelledby="tab-wynik" class="ukryj">
         <div class="porownanie" id="porownanie">
           <canvas id="przed" aria-label="Wyprostowane zdjęcie"></canvas>
           <canvas id="po" class="po" aria-label="Czysty skan"></canvas>
-          <span class="dzielnik" aria-hidden="true"></span>
-          <span class="podpis-l" aria-hidden="true">Zdjęcie</span><span class="podpis-p" aria-hidden="true">Skan</span>
+          <span class="dzielnik" aria-hidden="true"><i></i></span>
+          <span class="podpis-l" aria-hidden="true">Zdjęcie kartki</span><span class="podpis-p" aria-hidden="true">Czysta linia</span>
         </div>
-        <label class="suwak porownaj-suwak"><span>Porównaj zdjęcie i skan <output id="porownaj-w">50%</output></span>
+        <label class="suwak porownaj-suwak"><span>Przesuń linię przed i po <output id="porownaj-w">50%</output></span>
           <input type="range" id="porownaj" min="0" max="100" step="1" value="50"></label>
-        <p class="male" id="wynik-info" style="text-align:center">Podgląd jest zmniejszony. Pliki powstają w pełnej rozdzielczości.</p>
+        <p class="male" id="wynik-info">Podgląd jest zmniejszony. Pliki powstają w pełnej rozdzielczości.</p>
       </section>
 
       <section id="etap-poprawki" role="tabpanel" aria-labelledby="tab-poprawki" class="ukryj">
         <div class="poprawki-pasek">
-          <div class="seg" role="group" aria-label="Narzędzie" id="narzedzie">
-            <button aria-pressed="true" data-n="gumka">Gumka</button><button aria-pressed="false" data-n="pedzel">Pędzel</button>
+          <div class="segment" role="group" aria-label="Narzędzie" id="narzedzie">
+            <button type="button" aria-pressed="true" data-n="gumka">Gumka</button><button type="button" aria-pressed="false" data-n="pedzel">Domaluj</button>
           </div>
           <label class="suwak"><span>Rozmiar <output id="rozmiar-w">3 mm</output></span>
             <input type="range" id="rozmiar" min="0.5" max="15" step="0.5" value="3"></label>
-          <span class="historia"><button class="btn cichy mala" id="cofnij" type="button" disabled>Cofnij</button><button class="btn cichy mala" id="ponow" type="button" disabled>Ponów</button></span>
+          <span class="historia"><button class="kapsula mala druga" id="cofnij" type="button" disabled>Cofnij</button><button class="kapsula mala druga" id="ponow" type="button" disabled>Ponów</button></span>
         </div>
         <div class="kadr-poprawki" id="poprawki-kadr"><canvas id="poprawki" aria-label="Skan do poprawek. Rysuj, żeby ścierać albo dorysować linię."></canvas></div>
         <div class="pod-scena">
-          <p class="male" id="poprawki-info" style="margin:0">Rysikiem ścierasz plamy i dorysowujesz przerwane linie, nacisk zmienia grubość. Dwa palce przybliżają, stuknięcie dwoma palcami cofa.</p>
+          <p class="male" id="poprawki-info">Rysikiem ścierasz plamy i dorysowujesz przerwane linie, nacisk zmienia grubość. Dwa palce przybliżają, stuknięcie dwoma palcami cofa.</p>
           <div class="przyciski">
-            <button class="btn cichy mala" id="widok-caly" type="button">Cały rysunek</button>
-            <button class="btn cichy mala" id="wyczysc-poprawki" type="button" disabled>Wyczyść poprawki</button>
+            <button class="kapsula mala cicha" id="widok-caly" type="button">Cały rysunek</button>
+            <button class="kapsula mala cicha" id="wyczysc-poprawki" type="button" disabled>Wyczyść poprawki</button>
           </div>
         </div>
       </section>
-    </div>
+    </section>
+
+    <aside class="inspektor panel" aria-label="Ustawienia skanu">
+      <section class="in-sekcja">
+        <h3 id="format-et">Format kartki</h3>
+        <div class="segment" role="group" aria-labelledby="format-et" id="format">
+          <button type="button" aria-pressed="true" data-f="A4">A4</button><button type="button" aria-pressed="false" data-f="A5">A5</button><button type="button" aria-pressed="false" data-f="A3">A3</button><button type="button" aria-pressed="false" data-f="wlasny">Szkicownik</button>
+        </div>
+        <div class="wymiary ukryj" id="wymiary">
+          <label class="pole"><span>Szerokość, cm</span><input type="number" id="szer" min="5" max="60" step="0.1" value="20" inputmode="decimal"></label>
+          <label class="pole"><span>Wysokość, cm</span><input type="number" id="wys" min="5" max="60" step="0.1" value="25" inputmode="decimal"></label>
+        </div>
+        <div class="segment" role="group" aria-label="Ułożenie" id="orient">
+          <button type="button" aria-pressed="true" data-o="pion">Pionowo</button><button type="button" aria-pressed="false" data-o="poziom">Poziomo</button>
+        </div>
+        <p class="male" id="rozmiar-info">2480 × 3508 px, 300 dpi</p>
+      </section>
+
+      <section class="in-sekcja">
+        <h3 id="tryb-et">Czyszczenie</h3>
+        <div class="segment" role="group" aria-labelledby="tryb-et" id="tryb">
+          <button type="button" aria-pressed="true" data-t="olowek">Ołówek</button><button type="button" aria-pressed="false" data-t="kreska">Kreska</button>
+        </div>
+        <p class="male" id="tryb-info">Zostają szarości ołówka i cieniowanie.</p>
+        <div class="suwak"><span id="sila-et">Siła czyszczenia <output id="sila-w">50</output></span>
+          <div class="suwak-krok"><button class="kapsula kwadrat druga krok" type="button" data-krok="-1" aria-label="Siła czyszczenia: mniej"></button><input type="range" id="sila" min="0" max="100" step="1" value="50" aria-labelledby="sila-et"><button class="kapsula kwadrat druga krok" type="button" data-krok="1" aria-label="Siła czyszczenia: więcej"></button></div></div>
+        <div class="suwak"><span id="grubosc-et">Grubość linii <output id="grubosc-w">0 px</output></span>
+          <div class="suwak-krok"><button class="kapsula kwadrat druga krok" type="button" data-krok="-1" aria-label="Grubość linii: mniej"></button><input type="range" id="grubosc" min="-1" max="3" step="0.5" value="0" aria-labelledby="grubosc-et"><button class="kapsula kwadrat druga krok" type="button" data-krok="1" aria-label="Grubość linii: więcej"></button></div></div>
+        <div class="suwak"><span id="drobinki-et">Usuń drobinki <output id="drobinki-w">3</output></span>
+          <div class="suwak-krok"><button class="kapsula kwadrat druga krok" type="button" data-krok="-1" aria-label="Usuń drobinki: mniej"></button><input type="range" id="drobinki" min="0" max="10" step="1" value="3" aria-labelledby="drobinki-et"><button class="kapsula kwadrat druga krok" type="button" data-krok="1" aria-label="Usuń drobinki: więcej"></button></div></div>
+      </section>
+
+      <section class="in-sekcja">
+        <h3 id="kolor-et">Kolor linii</h3>
+        <div class="segment kolory-linii" role="group" aria-labelledby="kolor-et" id="kolor">
+          <button type="button" aria-pressed="true" data-k="czarny"><span class="kolor-lin" style="background:#141414"></span>Czarny</button><button type="button" aria-pressed="false" data-k="sliwka"><span class="kolor-lin" style="background:#4B1C3F"></span>Śliwka</button><button type="button" aria-pressed="false" data-k="roz"><span class="kolor-lin" style="background:#FF2E93"></span>Róż</button><button type="button" aria-pressed="false" data-k="oryginal"><span class="kolor-lin oryg"></span>Z kartki</button>
+        </div>
+        <p class="male">Z kartki: kolor kredek i tuszu zostaje, papier i tak znika.</p>
+      </section>
+
+      <section class="in-sekcja pliki-skanu">
+        <h3>Pliki</h3>
+        <p class="male stan-plikow" id="stan-plikow" aria-live="polite">Najpierw zrób zdjęcie kartki.</p>
+        <div class="eksport">
+          <button class="kapsula" type="button" id="wyslij-png" data-wyslij disabled>Wyślij PNG</button>
+          <button class="kapsula druga" type="button" id="wyslij-psd" data-wyslij disabled>Wyślij PSD do Procreate</button>
+        </div>
+        <div id="przenies-skan"></div>
+        <details class="jak-procreate">
+          <summary>PNG, PSD i Procreate</summary>
+          <p class="male">PNG z przezroczystym tłem. PSD z warstwami Szkic, Cienie (tryb Pomnóż), Kolor (pusta, pod linią) i Papier (biała, ukryta, zablokowana).</p>
+          <p class="male">PSD otwórz w Procreate przez Galeria, Importuj albo ikonę Procreate w oknie wysyłania, wtedy zostają warstwy. „Wstaw plik” na otwartym płótnie spłaszcza PSD. Warstwa Kolor leży pod linią, więc malujesz pod szkicem. PNG wstawisz do otwartej pracy: Czynności, Dodaj, Wstaw plik.</p>
+        </details>
+      </section>
+    </aside>
   </div>
 
   <footer><span>Zdjęcia i skany są przetwarzane na tym iPadzie, bez internetu.</span><span>PNG i PSD trafiają też do Teczki.</span></footer>
@@ -315,14 +359,14 @@ function napisy(gotowe) {
     const b = $('wyslij-' + k); b.disabled = !rogi;
     b.textContent = gotowe ? NAPISY[k].replace('Wyślij ', 'Wyślij gotowy ') : NAPISY[k];
   }
-  Aplikacje.etykiety(document.querySelector('header.pasek'));
+  Aplikacje.etykiety(document.querySelector('.eksport'));
 }
 // jeden czarny przycisk w kadrze: bez zdjęcia „Zrób zdjęcie”, przy rogach „Wyprostuj kartkę”, przy wyniku eksport w pasku
 function czern() {
   const gotowe = !!pliki;
-  $('zrodla').firstElementChild.classList.toggle('alt', stan.etap !== 'brak');
-  $('wyslij-png').classList.toggle('alt', !(stan.etap === 'wynik' || stan.etap === 'poprawki' || gotowe));
-  $('wyprostuj').classList.toggle('alt', gotowe);
+  $('zrodla').firstElementChild.classList.toggle('druga', stan.etap !== 'brak');
+  $('wyslij-png').classList.toggle('druga', !(stan.etap === 'wynik' || stan.etap === 'poprawki' || gotowe));
+  $('wyprostuj').classList.toggle('druga', gotowe);
 }
 function uniewaznijPliki() {
   pliki = null;
@@ -383,7 +427,7 @@ function autoOrient() {
   if (o !== ust.orient) { ust.orient = o; $('orient').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.o === o))); pokazRozmiar(); }
 }
 for (const id of ['plik-aparat', 'plik-zdjecia', 'plik-pusto']) $(id).addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; wczytaj(f); });
-Wklej.podlacz({ obok: $('zrodla').lastElementChild, klasa: 'btn alt', naObrazy: (pl) => wczytaj(pl[0]), toast });
+Wklej.podlacz({ obok: $('zrodla').lastElementChild, klasa: 'kapsula mala druga', naObrazy: (pl) => wczytaj(pl[0]), toast });
 // przeciągnięcie pliku na stronę (Mac, Split View)
 document.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', (e) => { const f = e.dataTransfer && [...e.dataTransfer.files].find(f => /^image\//.test(f.type)); if (f) { e.preventDefault(); wczytaj(f); } });

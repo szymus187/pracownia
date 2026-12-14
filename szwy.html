@@ -23,42 +23,71 @@
 .rys,.legenda{--w-prawa:var(--plotno-linia);--w-lewa:var(--plotno-jasny);--l-prawa:#5B5B5B;--l-lewa:#C8C8C8;--nic:#141414;--opis:#5B5B5B;--pole-p:var(--plotno-tiul);--pole-l:#FFFFFF;--brzeg:var(--plotno-jasny)}
 .rys{background:#fff;border:1px solid var(--nitka);display:block;max-width:100%;height:auto;margin:0 auto}
 .rys text{font:400 9.5px/1 var(--bezszeryf);fill:var(--opis)}
-.filtry{display:flex;gap:var(--o-3);flex-wrap:wrap;align-items:center;margin:0 0 var(--o-5)}
-.filtry input[type=search]{flex:1 1 260px;max-width:420px}
-.lista{display:grid;gap:var(--o-4);grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-.szew{display:grid;gap:var(--o-3);align-content:start;padding:var(--o-4);background:var(--biel);border:1px solid var(--nitka);
-  color:inherit;text-decoration:none;min-height:var(--dotyk)}
-.szew:active{background:var(--tiul)}
-.szew b{font:700 var(--t-m)/1.25 var(--bezszeryf)}
-.miniatura svg{height:96px!important;width:100%!important}
-.szew small{color:var(--atrament-2);font-size:var(--t-s);line-height:1.35}
-.grupa-tytul{margin-top:var(--o-6)}
+/* ---- układ redesignu: spis technik po lewej (tafla), po prawej przegląd albo karta techniki ---- */
+.szwy-uklad{display:grid;gap:var(--o-4);grid-template-columns:minmax(0,1fr);align-items:start}
+@media (min-width:900px){.szwy-uklad{grid-template-columns:260px minmax(0,1fr)}}
+.spis{display:none}
+@media (min-width:900px){.spis{display:block;position:sticky;top:var(--o-4);max-height:calc(100dvh - var(--o-6));overflow:auto;overscroll-behavior:contain}}
+.spis-grupa{display:block;margin:0;padding:var(--o-3) var(--o-4) 6px;border:0;font:400 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
+.spis .lg-wiersz{min-height:var(--dotyk);font-size:var(--t-s)}
+.spis .lg-wiersz[aria-current="true"]{color:var(--akcent-tekst);font-weight:600}
+.spis .lg-wiersz:first-of-type{border-top-color:var(--rama)}
+.filtry{display:flex;gap:var(--o-3);flex-wrap:wrap;align-items:center;margin:0 0 var(--o-4)}
+.filtry input[type=search]{flex:1 1 260px;max-width:420px;border-radius:var(--r-pole)}
+.grupa-tytul{margin:var(--o-5) 0 var(--o-3);padding:0;border:0;font:800 var(--t-tytul)/1 var(--naglowek);color:var(--akcent)}
+.lista{display:grid;gap:var(--o-3);grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.szew{display:grid;gap:6px;align-content:start;padding:var(--o-3);background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta);
+  color:inherit;text-decoration:none;min-height:var(--dotyk);transition:transform var(--t-szybki) var(--k-wyjscie)}
+.szew:active{background:var(--karta-2);transform:scale(.97);transition-duration:var(--t-dotyk)}
+.szew:focus-visible{outline:none;box-shadow:var(--fokus)}
+.szew b{font:600 var(--t-m)/1.25 var(--tekstowy)}
+.miniatura{display:block;margin-bottom:4px}
+.miniatura svg{height:88px!important;width:100%!important;border-radius:var(--r-male);border-color:var(--rama)!important}
+.szew small{color:var(--tekst-2);font-size:var(--t-xs);line-height:1.35}
 /* trudność: system .trud, w wierszu na środku linii */
 .trud{vertical-align:middle}
-.legenda{display:flex;flex-wrap:wrap;gap:var(--o-2) var(--o-5);margin:var(--o-3) 0 0;font-size:var(--t-xs);color:var(--atrament-2)}
+/* rysunki na białym płótnie */
+.rys{border-radius:var(--r-male)}
+.legenda{display:flex;flex-wrap:wrap;gap:var(--o-2) var(--o-5);margin:var(--o-3) 0 0;font-size:var(--t-xs);color:var(--tekst-2)}
 .legenda span{display:inline-flex;align-items:center;gap:6px}
-.legenda svg{width:34px;height:12px;background:#fff;outline:1px solid var(--nitka)}
+.legenda svg{width:34px;height:12px;background:#fff;outline:1px solid var(--rama);border-radius:2px}
+/* karta techniki */
+.karta-szwu{padding:20px 24px;display:grid;gap:var(--o-4)}
+.ks-glowa{display:flex;align-items:baseline;justify-content:space-between;gap:var(--o-2) var(--o-4);flex-wrap:wrap}
+.ks-glowa h2{margin:0;padding:0;border:0;font:800 44px/1 var(--naglowek);letter-spacing:-.005em;color:var(--akcent)}
+.ks-meta{font-size:var(--t-s);color:var(--tekst-2);display:inline-flex;align-items:center;gap:var(--o-2)}
+.nazwy{color:var(--tekst-2);font-size:var(--t-s);margin:calc(-1 * var(--o-3)) 0 0}
 .szczegol{display:grid;gap:var(--o-5)}
-@media (min-width:900px){.szczegol{grid-template-columns:1.25fr 1fr;align-items:start}}
-.szczegol h2{margin-top:0}
-.rysunki{display:grid;gap:var(--o-4)}
+@media (min-width:1000px){.szczegol{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.rysunki{display:grid;gap:var(--o-4);align-content:start}
+.przekroj-duzy{margin:0}
+.przekroj-duzy figcaption{font-size:var(--t-xs);color:var(--tekst-2);margin-top:var(--o-2)}
 .rysunki figure{margin:0}
-.rysunki figcaption{font-size:var(--t-xs);color:var(--atrament-2);margin-top:var(--o-2)}
-.kroki{margin:0;padding-left:1.4em;display:grid;gap:var(--o-2)}
-.kroki li{padding-left:4px}
-.nazwy{color:var(--atrament-2);font-size:var(--t-s);margin:calc(-1 * var(--o-2)) 0 var(--o-4)}
-.pasek-nawig{display:flex;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap;margin-top:var(--o-5)}
-dl.fakty{display:grid;grid-template-columns:max-content 1fr;gap:var(--o-2) var(--o-4);margin:0 0 var(--o-4)}
-dl.fakty dt{color:var(--atrament-2);font-size:var(--t-s)}
+.ks-tekst>div>h3:first-child{margin-top:0}
+.rysunki figcaption{font-size:var(--t-xs);color:var(--tekst-2);margin-top:var(--o-2)}
+.ks-etykieta{display:block;margin:0 0 var(--o-1);padding:0;border:0;font:400 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
+.ks-tekst h3{margin:var(--o-4) 0 var(--o-1);font:400 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
+.ks-tekst p{margin:0}
+.kroki{margin:0 0 var(--o-2);padding:0;list-style:none;counter-reset:krok}
+.kroki li{counter-increment:krok;display:grid;grid-template-columns:30px minmax(0,1fr);gap:14px;align-items:first baseline;padding:12px 0;border-top:1px solid var(--rama);font-size:var(--t-m);line-height:1.4}
+.kroki li::before{content:counter(krok);font:800 34px/.9 var(--naglowek);color:var(--akcent)}
+.wskazowka{margin:var(--o-4) 0 0;padding:var(--o-3) var(--o-4);background:var(--akcent-tlo);border-radius:var(--r-pole);font-size:var(--t-s)}
+dl.fakty{display:grid;grid-template-columns:max-content 1fr;gap:var(--o-2) var(--o-4);margin:0}
+dl.fakty dt{color:var(--tekst-2);font-size:var(--t-s)}
 dl.fakty dd{margin:0}
+.wstecz-lista{margin:0}
+.wstecz-lista a{display:inline-flex;align-items:center;min-height:var(--dotyk);color:var(--akcent-tekst);text-decoration:none}
+@media (min-width:900px){.wstecz-lista{display:none}}
+.pasek-nawig{display:flex;justify-content:space-between;gap:var(--o-3);flex-wrap:wrap;margin-top:var(--o-4)}
 #miara{position:absolute;width:0;height:0;overflow:hidden}
 /* powiązania (dev/powiazania.py): tkaniny z „Materiałów” w rzędzie, każda osobnym celem 44 px; hasło w Słowniku mody */
-.w-tkaninach{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--o-5);margin:calc(-1 * var(--o-2)) 0 0}
-.w-tkaninach a{min-width:var(--dotyk)}
+.w-tkaninach{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--o-5);margin:var(--o-1) 0 0;padding:0;list-style:none}
+.w-tkaninach a{display:inline-flex;align-items:center;min-height:var(--dotyk);min-width:var(--dotyk);color:var(--akcent-tekst)}
 .w-tkaninach .male{display:flex;align-items:center;min-height:var(--dotyk);margin:0}
-.do-slownika{margin:calc(-1 * var(--o-3)) 0 var(--o-3)}
+.do-slownika{margin:calc(-1 * var(--o-2)) 0 0;padding:0;list-style:none}
+.do-slownika a{display:inline-flex;align-items:center;min-height:var(--dotyk);color:var(--akcent-tekst)}
 @media (hover:hover){
-  .szew:hover{border-color:var(--nitka-mocna)}
+  .szew:hover{border-color:var(--rama-mocna)}
 }
 
 /* ---- wersja do druku (?druk) — PDF A4; kolory z jasnego motywu, bo to papier ---- */
@@ -79,7 +108,10 @@ body.druk .wrap{max-width:none;padding:0}
 .d-wpis figure{margin:0 0 2mm}
 .d-wpis figcaption{font-size:8pt;color:#5B5B5B}
 .d-wpis p,.d-wpis li{font-size:9.6pt;line-height:1.38;margin:0 0 1.5mm}
-.d-wpis .kroki{gap:0}
+.d-wpis .kroki{gap:0;padding-left:1.4em;list-style:decimal}
+.d-wpis .kroki li{display:list-item;padding:0 0 0 4px;border:0;font-size:9.6pt;line-height:1.38}
+.d-wpis .kroki li::before{content:none}
+body.druk .szwy-uklad{display:block}
 .d-wpis b{font-weight:700}
 .d-grupa{font:700 11pt var(--waski);color:#5B5B5B;grid-column:1/-1;margin:0}
 .d-stopka{font-size:8pt;color:#5B5B5B;margin-top:4mm}
@@ -89,13 +121,20 @@ body.druk .legenda{color:#5B5B5B}
 </head>
 <body>
 <div class="wrap">
-<header class="pasek">
-  <a class="wroc" href="./">Pracownia</a>
-  <h1>Szwy i wykończenia</h1>
+<header class="naglowek-narzedzia">
+  <div class="nn-gora">
+    <a class="nn-wroc" href="./">Praca</a>
+    <div class="nn-etap etap-3"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 3: Materiał</span></div>
+    <div class="nn-akcje"></div>
+  </div>
+  <div class="nn-tytul"><h1>Szwy i wykończenia</h1><p class="nn-opis" id="opis-ile">Przekroje warstw i kolejność szycia</p></div>
 </header>
 <p class="wstep" data-wstep="szwy">Przekroje warstw, widok z góry i kolejność szycia dla szwów, podwinięć, brzegów, fałd i zapięć.</p>
 
-<main id="widok"><div class="pusto"><strong>Wczytuję szwy</strong>Jeśli nic się nie pojawi, otwórz stronę raz przy włączonym internecie.</div></main>
+<div class="szwy-uklad">
+  <nav class="spis lista-grupowana" id="spis" aria-label="Spis technik"></nav>
+  <main id="widok"><div class="pusto"><strong>Wczytuję szwy</strong>Jeśli nic się nie pojawi, otwórz stronę raz przy włączonym internecie.</div></main>
+</div>
 
 <footer><span>Przekrój: góra rysunku to zewnętrzna strona ubrania. Wymiary są typowe dla szycia domowego i miarowego; w dokumentacji technicznej obowiązują wartości z karty technologicznej i z normy.</span><span>Pracownia, wersja do nauki</span></footer>
 </div>
@@ -257,14 +296,14 @@ function lista(q = '', gr = '') {
   const w = document.getElementById('widok');
   const f = s => !q || (s.pl + ' ' + s.en + ' ' + s.fr + ' ' + s.kiedy + ' ' + s.tkaniny).toLowerCase().includes(q.toLowerCase());
   let html = `<div class="filtry"><input type="search" id="szukaj" placeholder="Szukaj szwu, np. francuski, zamek, podwinięcie" aria-label="Szukaj" value="${esc(q)}">
-   <div class="seg" role="group" aria-label="Grupa"><button aria-pressed="${!gr}" data-gr="">Wszystkie</button>${Object.entries(DANE.grupy).map(([k, v]) => `<button aria-pressed="${gr === k}" data-gr="${k}">${v}</button>`).join('')}</div></div>`;
+   <div class="zetony" role="group" aria-label="Grupa"><button class="zeton" type="button" aria-pressed="${!gr}" data-gr="">Wszystkie</button>${Object.entries(DANE.grupy).map(([k, v]) => `<button class="zeton" type="button" aria-pressed="${gr === k}" data-gr="${k}">${v}</button>`).join('')}</div></div>`;
   let ile = 0;
   for (const [k, v] of Object.entries(DANE.grupy)) {
     if (gr && gr !== k) continue;
     const el2 = DANE.szwy.filter(s => s.grupa === k && f(s)); if (!el2.length) continue; ile += el2.length;
     html += `<h2 class="grupa-tytul">${v}</h2><div class="lista">` + el2.map(s => `<a class="szew" href="#${s.id}" data-id="${s.id}"><span class="miniatura" data-id="${s.id}"></span><b>${esc(s.pl)}</b><small>${esc(s.en)}</small><small>${trud(s.trudnosc)} ${TRUD[s.trudnosc]}</small></a>`).join('') + '</div>';
   }
-  if (!ile) html += `<div class="pusto"><strong>Nic nie pasuje</strong>Zmień słowo albo pokaż całą listę.<button class="btn alt mala" type="button" id="wszystko">Pokaż wszystko</button></div>`;
+  if (!ile) html += `<div class="pusto"><strong>Nic nie pasuje</strong>Zmień słowo albo pokaż całą listę.<button class="kapsula mala druga" type="button" id="wszystko">Pokaż wszystko</button></div>`;
   w.innerHTML = html;
   w.querySelectorAll('.miniatura').forEach(m => { const s = DANE.szwy.find(x => x.id === m.dataset.id); const v = przekroj(s.przekroj.filter(e => !e.t && !e.g)); m.appendChild(v); dopasuj(v, null, 'mini'); v.setAttribute('aria-hidden', 'true'); });
   const sz = document.getElementById('szukaj');
@@ -285,38 +324,60 @@ function wTkaninach(s) {
 
 function szczegol(s) {
   const w = document.getElementById('widok'), i = DANE.szwy.indexOf(s), pop = DANE.szwy[i - 1], nast = DANE.szwy[i + 1];
-  w.innerHTML = `<p><a class="wroc" href="#">Wszystkie szwy</a></p>
-  <div class="szczegol">
-   <div class="rysunki">
-    <figure class="card" style="padding:var(--o-4)"><div id="r-przekroj"></div><figcaption>Przekrój warstw. Góra rysunku to zewnętrzna strona ubrania.</figcaption>${LEGENDA}</figure>
-    <figure class="card" style="padding:var(--o-4)"><div id="r-gora"></div><figcaption>Widok z góry.</figcaption>${LEGENDA_GORA}</figure>
+  w.innerHTML = `<p class="wstecz-lista"><a href="#">Wszystkie szwy</a></p>
+  <article class="tafla karta-szwu">
+   <div class="ks-glowa"><h2>${esc(s.pl)}</h2><span class="ks-meta">${DANE.grupy[s.grupa]}, ${trud(s.trudnosc)} ${TRUD[s.trudnosc]}</span></div>
+   <p class="nazwy">${esc(s.en)} (ang.), ${esc(s.fr)} (fr.)</p>
+   ${s.slownik ? `<ul class="do-slownika"><li><a href="slownik.html#haslo=${encodeURIComponent(s.slownik)}">${esc(krotko(s.slownik))} w Słowniku mody</a></li></ul>` : ''}
+   <figure class="przekroj-duzy"><div id="r-przekroj"></div><figcaption>Przekrój warstw. Góra rysunku to zewnętrzna strona ubrania.</figcaption>${LEGENDA}</figure>
+   <div class="szczegol">
+    <div class="ks-tekst">
+     <h3 class="ks-etykieta">Kolejność szycia</h3><ol class="kroki">${s.kroki.map(k => `<li><span>${esc(k)}</span></li>`).join('')}</ol>
+    </div>
+    <div class="ks-tekst rysunki">
+     <figure><div id="r-gora"></div><figcaption>Widok z góry.</figcaption>${LEGENDA_GORA}</figure>
+     <div><h3>Kiedy</h3><p>${esc(s.kiedy)}</p>
+     <h3>Materiały</h3><p>${esc(s.tkaniny)}</p>${wTkaninach(s)}
+     <p class="wskazowka"><b>Wskazówka.</b> ${esc(s.wskazowka)}</p></div>
+    </div>
    </div>
-   <div>
-    <h2>${esc(s.pl)}</h2>
-    <p class="nazwy">${esc(s.en)} (ang.), ${esc(s.fr)} (fr.)</p>
-    ${s.slownik ? `<ul class="lista-linkow do-slownika"><li><a href="slownik.html#haslo=${encodeURIComponent(s.slownik)}">${esc(krotko(s.slownik))} w Słowniku mody</a></li></ul>` : ''}
-    <dl class="fakty"><dt>Trudność</dt><dd>${trud(s.trudnosc)} ${TRUD[s.trudnosc]}</dd><dt>Grupa</dt><dd>${DANE.grupy[s.grupa]}</dd></dl>
-    <h3>Kiedy</h3><p>${esc(s.kiedy)}</p>
-    <h3>Materiały</h3><p>${esc(s.tkaniny)}</p>${wTkaninach(s)}
-    <h3>Kolejność</h3><ol class="kroki">${s.kroki.map(k => `<li>${esc(k)}</li>`).join('')}</ol>
-    <div class="uwaga"><b>Wskazówka.</b> ${esc(s.wskazowka)}</div>
-   </div>
-  </div>
-  <div class="pasek-nawig">${pop ? `<a class="btn alt mala" href="#${pop.id}">Poprzedni: ${esc(pop.pl)}</a>` : '<span></span>'}${nast ? `<a class="btn alt mala" href="#${nast.id}">Następny: ${esc(nast.pl)}</a>` : ''}</div>`;
+  </article>
+  <div class="pasek-nawig">${pop ? `<a class="kapsula mala druga" href="#${pop.id}">Poprzedni: ${esc(pop.pl)}</a>` : '<span></span>'}${nast ? `<a class="kapsula mala druga" href="#${nast.id}">Następny: ${esc(nast.pl)}</a>` : ''}</div>`;
   wstaw(document.getElementById('r-przekroj'), przekroj(s.przekroj), 'Przekrój warstw: ' + s.pl);
   wstaw(document.getElementById('r-gora'), gora(s.gora), 'Widok z góry: ' + s.pl, [0, 0, 360, 150]);
   document.title = 'Szwy i wykończenia: ' + s.pl;
+  // wybór techniki: przekrój pojawia się kryciem (motion-plan.md, Szwy), przy ograniczonym ruchu od razu
+  const r = document.querySelector('#r-przekroj svg');
+  if (r && r.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) r.animate([{opacity: 0}, {opacity: 1}], {duration: 160, easing: 'cubic-bezier(0.25, 1, 0.5, 1)'});
   scrollTo(0, 0);
+}
+
+// spis technik po lewej (od 900 px): te same grupy co w przeglądzie, bieżąca technika z aria-current
+function spis() {
+  const n = document.getElementById('spis');
+  n.innerHTML = Object.entries(DANE.grupy).map(([k, v]) => `<h2 class="spis-grupa">${v}</h2>` +
+    DANE.szwy.filter(s => s.grupa === k).map(s => `<a class="lg-wiersz bez-strzalki" href="#${s.id}" data-id="${s.id}">${esc(s.pl)}</a>`).join('')).join('');
+}
+function zaznaczWSpisie(id) {
+  const n = document.getElementById('spis');
+  let biezacy = null;
+  n.querySelectorAll('.lg-wiersz').forEach(a => { const tak = a.dataset.id === id; if (tak) { a.setAttribute('aria-current', 'true'); biezacy = a; } else a.removeAttribute('aria-current'); });
+  // przewiń tylko spis (nie stronę), żeby bieżący wiersz był widoczny
+  if (biezacy && n.scrollHeight > n.clientHeight) {
+    const g = biezacy.offsetTop, d = g + biezacy.offsetHeight;
+    if (g < n.scrollTop) n.scrollTop = g - 40; else if (d > n.scrollTop + n.clientHeight) n.scrollTop = d - n.clientHeight + 8;
+  }
 }
 
 function trasa() {
   const id = decodeURIComponent(location.hash.slice(1)), s = DANE.szwy.find(x => x.id === id);
   if (s) szczegol(s); else { document.title = 'Szwy i wykończenia'; lista(stan.q, stan.gr); }
+  zaznaczWSpisie(s ? s.id : '');
 }
 
 function druk() {
   document.body.classList.add('druk'); document.documentElement.style.background = '#fff';
-  document.querySelectorAll('header.pasek,.wstep[data-wstep]').forEach(e => e.remove()); document.querySelector('footer').remove();
+  document.querySelectorAll('.naglowek-narzedzia,.spis,.wstep[data-wstep]').forEach(e => e.remove()); document.querySelector('footer').remove();
   const w = document.getElementById('widok');
   let h = `<section class="d-okladka"><h1>Szwy i wykończenia</h1><p>${DANE.szwy.length} technik z przekrojem warstw, widokiem z góry i kolejnością szycia. Na rysunkach przekroju góra to zewnętrzna strona ubrania; fuksja to prawa strona tkaniny, jasny róż lewa. Wymiary są typowe dla szycia domowego i miarowego; w dokumentacji technicznej obowiązują wartości z karty technologicznej i z normy.</p>${LEGENDA}<p>Widok z góry:</p>${LEGENDA_GORA}</section>
   <section class="d-hasla"><h2>Spis</h2><ol>${DANE.szwy.map(s => `<li>${esc(s.pl)}</li>`).join('')}</ol></section>`;
@@ -338,7 +399,8 @@ fetch('szwy.json').then(r => r.json()).then(d => {
   if (DRUK) return document.fonts.ready.then(druk);
   return tkaninyDane.then(tk => {
     for (const t of (tk && tk.tkaniny) || []) TK[t.id] = t.pl;
-    addEventListener('hashchange', trasa); trasa();
+    document.getElementById('opis-ile').textContent = `${DANE.szwy.length} technik z przekrojem warstw i kolejnością szycia`;
+    spis(); addEventListener('hashchange', trasa); trasa();
     document.documentElement.dataset.gotowe = '1';
   });
 }).catch(() => {
