@@ -100,6 +100,7 @@ body:has(#wynik.ukryj) .a4-podsum{display:none}
     <a class="nn-wroc" href="./">Praca</a>
     <div class="nn-etap etap-4"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 4: Forma</span></div>
     <div class="nn-akcje">
+      <button class="kapsula mala druga" type="button" id="lookDodaj" data-look-dodaj>Dodaj do looku</button>
       <details class="menu">
         <summary class="kapsula mala druga">Więcej</summary>
         <div class="menu-lista">
@@ -721,9 +722,26 @@ function seg(id, klucz) {
 seg('papier', 'papier'); seg('orient', 'orient');
 ['margines', 'zakladka'].forEach(id => $(id).addEventListener('input', () => { stan.strony.forEach(s => s.zmiany.clear()); odswiez(); }));
 ['oEtykiety', 'oZnaczniki', 'oInstrukcja', 'oMapa', 'oPuste'].forEach(id => $(id).addEventListener('change', odswiez));
+
+/* „Dodaj do looku”: wczytany PDF nie ma adresu w Pracowni, więc look dostaje wpis Teczki z ostatnio wysłanym PDF
+   tego wykroju (Aplikacje.wyslijPlik zapisuje go w Teczce i ogłasza zdarzeniem „teczka” {nowy: id}). */
+let wpisTeczki = null;
+addEventListener('teczka', async e => {
+  const id = e.detail && e.detail.nowy, bajty = stan.bajty, nazwa = stan.wynikNazwa;
+  if (!id || !bajty || !nazwa) return;
+  try { const w = await Aplikacje.teczka.wpis(id); if (w && w.narzedzie === 'wykroje-a4' && w.nazwa === nazwa && stan.bajty === bajty) wpisTeczki = {id, bajty}; } catch (x) { /* bez Teczki */ }
+});
+function lookOdnosnik() {
+  if (!stan.bajty) return {blad: 'Najpierw wybierz wykrój w PDF.'};
+  if (!wpisTeczki || wpisTeczki.bajty !== stan.bajty) return {blad: 'Najpierw wyślij PDF na A4: wczytany plik nie ma adresu, a look zapamięta go z Teczki.'};
+  return Aplikacje.teczka.wpis(wpisTeczki.id).then(w => w ? Looki.odnosnik.teczka(w) : {blad: 'Tego PDF nie ma już w Teczce. Wyślij go jeszcze raz.'}, () => ({blad: 'Teczka jest teraz niedostępna. Spróbuj jeszcze raz.'}));
+}
 </script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
+<script>if (window.LookDodaj) LookDodaj.przycisk(document.getElementById('lookDodaj'), lookOdnosnik, {toast});</script>
 <script>/* „O tym narzędziu” w nagłówku narzędzia (redesign): arkusz.js szuka go tylko w header.pasek */
 document.querySelectorAll('[data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { const m = b.closest('details'); if (m) m.open = false; if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
 <script>
