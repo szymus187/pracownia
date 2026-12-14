@@ -17,15 +17,30 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* Tylko układ narzędzia. Kolory, kroje, przyciski, pasek, menu i .scena pochodzą z pracownia.css. */
-.panel{display:grid;gap:var(--o-2);grid-template-columns:minmax(0,1fr)}
+/* Tylko układ narzędzia (redesign, etap 6 Pokaz): scena z białym podglądem po lewej, inspektor 300 px po prawej,
+   eksporty przyklejone na dole kolumny. Tokeny i komponenty: pracownia.css (kontrakt redesignu). */
+.wrap{max-width:1180px}
+.metki-uklad{display:grid;gap:var(--o-4);grid-template-columns:minmax(0,1fr);align-items:start}
+.kolumna{display:flex;flex-direction:column;gap:var(--o-3);min-width:0}
+@media (min-width:900px){
+  .metki-uklad{grid-template-columns:minmax(0,1fr) 300px}
+  .metki-uklad>.scena{position:sticky;top:var(--o-3);max-height:calc(100dvh - var(--o-5));overflow:auto;overscroll-behavior:contain}
+}
+@media (max-width:899px){
+  .metki-uklad>.scena{position:sticky;top:0;z-index:5;max-height:52dvh;overflow:auto;overscroll-behavior:contain;background:var(--tlo)}
+}
+.panel{display:grid;gap:0;grid-template-columns:minmax(0,1fr)}
 /* kolumna ustawień ma stałą szerokość: nic w środku (długa nazwa marki, próbki krojów) jej nie rozpycha */
 .panel>*,.panel details>*,.panel .pole{min-width:0}
 .panel .pole>span,.panel .male,.panel .podtytul{overflow-wrap:anywhere}
-.blok{padding:var(--o-3) 0 0;border-top:1px solid var(--nitka)}
-.blok:first-child{border-top:0;padding-top:0}
+.blok{padding:var(--o-3) var(--o-4) 0;border-top:1px solid var(--rama)}
+.blok:first-child{border-top:0}
 .blok.grupa{padding-top:var(--o-1)}
 .blok.grupa:first-child{border-top:0}
+.panel details.grupa{border-top:1px solid var(--rama)}
+.panel>details.grupa:first-child{border-top:0}
+.panel details.grupa>summary{min-height:52px}
+.panel details.grupa>summary h3{font:600 var(--t-m)/1.2 var(--tekstowy);color:var(--tekst)}
 .blok h3{margin:0 0 var(--o-2)}
 .blok .podtytul{margin:var(--o-3) 0 var(--o-2)}
 .blok .seg{display:flex;width:100%}
@@ -65,14 +80,15 @@
 .ark .check{min-width:0}
 .ark input[type=number]{min-height:44px;width:100%;text-align:right}
 .ark small{grid-column:1/-1;margin:-6px 0 4px 32px;color:var(--atrament-2);font-size:var(--t-xs)}
-/* scena: pasek kompletu, widoki, biały podgląd */
-.scena{display:flex;flex-direction:column;gap:var(--o-2)}
-.komplet{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border-top:1px solid var(--nitka);border-bottom:1px solid var(--nitka)}
-.komplet button{display:grid;grid-template-rows:auto auto;gap:3px;align-content:start;min-width:0;min-height:44px;padding:6px 3px 5px;border:0;border-radius:0;background:transparent;color:var(--atrament);cursor:pointer;font:700 var(--t-xs)/1.1 var(--waski)}
-.komplet button + button{border-left:1px solid var(--nitka)}
-.komplet button[aria-selected="true"]{background:var(--tiul);box-shadow:inset 0 0 0 2px var(--atrament)}
-.komplet button:active{background:var(--tiul)}
-.komplet canvas{display:block;width:100%;height:46px;background:#fff}
+/* scena: tafla ze stołem (kropki tła prześwitują), rodzaje metek jako miniatury, widoki, biały podgląd */
+.scena{display:flex;flex-direction:column;gap:var(--o-3);padding:var(--o-3);border:1px solid var(--rama);border-radius:var(--r-karta);min-width:0}
+.komplet{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.komplet button{display:grid;grid-template-rows:auto auto;gap:4px;align-content:start;min-width:0;min-height:44px;padding:4px 4px 6px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo);color:var(--tekst);cursor:pointer;font:600 var(--t-xs)/1.1 var(--tekstowy);
+  transition:background-color var(--t-szybki) linear}
+.komplet button[aria-selected="true"]{background:var(--przycisk);color:var(--na-przycisku)}
+.komplet button:active{transform:scale(.97)}
+.komplet button:focus-visible{outline:none;box-shadow:var(--fokus)}
+.komplet canvas{display:block;width:100%;height:46px;background:#fff;border-radius:var(--r-male)}
 .komplet span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .widoki{display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center}
 .widoki .seg{flex:0 1 auto}
@@ -82,7 +98,8 @@
 .scena>.podglad{display:flex;flex-direction:column;min-height:0}
 /* iPad poziomo z klawiaturą: na czas pisania w panelu zostaje sam podgląd (rodzaj i widok wracają po schowaniu klawiatury) */
 .scena.klawiatura>.komplet,.scena.klawiatura>.widoki{display:none}
-.plotno{position:relative;overflow:auto;height:min(58dvh,560px);display:grid;place-items:center;overscroll-behavior:contain}
+.scena>.podglad{background:#fff;border:0;border-radius:var(--r-karta);overflow:hidden}
+.plotno{position:relative;overflow:auto;height:min(58dvh,560px);display:grid;place-items:center;overscroll-behavior:contain;background:#fff}
 .plotno.skala11{place-items:start}
 /* w skali 1:1 płótno ma dokładnie wyliczoną szerokość; ogólne canvas{max-width:100%} zmniejszałoby je do szerokości okna */
 .plotno.skala11 #duzy{max-width:none}
@@ -92,11 +109,19 @@
 .uwagi{display:grid;gap:var(--o-2)}
 .uwagi .uwaga{margin:0}
 .wrap{padding-bottom:var(--o-5)}
-.pasek-akcje .btn[aria-busy="true"],.menu-lista>button[aria-busy="true"]{cursor:progress;opacity:.7}
-@media (hover:hover){.komplet button:hover{background:var(--tiul)}}
+/* eksporty: na dole kolumny, przyklejone do dołu okna, gdy panel jest dłuższy niż ekran */
+.eksporty{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-2);padding:var(--o-3);
+  background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta)}
+.eksporty>.kapsula{min-width:0;white-space:normal;text-align:center;line-height:1.15}
+.eksporty>.cala{grid-column:1/-1}
+@media (min-width:900px){.eksporty{position:sticky;bottom:var(--o-3);z-index:4}}
+.eksporty-opis{margin:0;padding:0 var(--o-2);font-size:var(--t-xs);line-height:1.35;color:var(--tekst-2)}
+.eksporty .kapsula[aria-busy="true"]{cursor:progress;opacity:.7}
+@media (hover:hover){.komplet button:not([aria-selected="true"]):hover{background:var(--akcent-tlo)}}
 /* iPad pionowo: podgląd przyklejony u góry, niższy */
 @media (max-width:899px){
   .scena{gap:var(--o-1)}
+  .komplet{grid-template-columns:repeat(9,minmax(64px,1fr));overflow-x:auto}
   .komplet canvas{height:38px}
   .plotno{height:min(26dvh,320px)}
   .panel{grid-template-columns:minmax(0,1fr)}
@@ -105,26 +130,27 @@
 </head>
 <body>
 <div class="wrap">
-<header class="pasek">
-  <a class="wroc" href="./">Pracownia</a>
-  <h1>Metki</h1>
-  <p class="pasek-stan" id="pasekStan"></p>
-  <div class="pasek-akcje">
-    <button class="btn mala" id="pdfA4" type="button" data-wyslij>Wyślij PDF na A4</button>
-    <details class="menu" id="menuPliki">
-      <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
-      <div class="menu-lista">
-        <button type="button" id="png" data-wyslij>Wyślij PNG tej metki</button>
-        <button type="button" id="svg" data-wyslij>Wyślij SVG tej metki</button>
-        <button type="button" id="pdfDrukarnia" data-wyslij>Wyślij PDF dla drukarni</button>
-        <p>PDF na A4: cały komplet w skali 1:1 ze znacznikami cięcia. PNG 300 dpi tak, jak widzisz podgląd, do makiety w Procreate. SVG z literami zamienionymi na krzywe, do Affinity. PDF dla drukarni: ta metka 1:1 ze spadem i opisem. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
-      </div>
-    </details>
+<header class="naglowek-narzedzia">
+  <div class="nn-gora">
+    <a class="nn-wroc" href="./">Praca</a>
+    <div class="nn-etap etap-6"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 6: Pokaz</span></div>
+    <div class="nn-akcje"></div>
   </div>
+  <div class="nn-tytul"><h1>Metki</h1><p class="nn-opis">metka, skład z praniem, rozmiary i hangtag do druku</p></div>
 </header>
 <p class="wstep" data-wstep="marka-2">Zaprojektuj komplet oznaczeń marki: metkę główną, rozmiary, skład z praniem, hangtag i naszywkę. Wszystkie biorą nazwę, krój i kolory z zestawu marki.</p>
-<div class="uklad">
-  <aside class="card panel" id="panel" aria-label="Ustawienia metki">
+<div class="metki-uklad">
+  <div class="scena" id="scena">
+    <div class="komplet" role="tablist" aria-label="Rodzaj metki" id="komplet"></div>
+    <div class="widoki" id="widoki"></div>
+    <div class="podglad">
+      <div class="plotno" id="plotno"><canvas id="duzy" aria-label="Podgląd metki"></canvas></div>
+      <p class="podpis" id="podpis"></p>
+    </div>
+    <div class="uwagi" id="uwagi"></div>
+  </div>
+  <div class="kolumna">
+  <aside class="inspektor panel" id="panel" aria-label="Ustawienia metki">
     <details class="blok grupa" id="gMarka" open>
       <summary><h3>Marka</h3><span class="ile" id="ileMarka"></span></summary>
       <label class="pole"><span>Nazwa marki</span><input type="text" id="nazwa" maxlength="40"></label>
@@ -175,14 +201,13 @@
     </details>
     <div id="panelTypu"></div>
   </aside>
-  <div class="scena" id="scena">
-    <div class="komplet" role="tablist" aria-label="Rodzaj metki" id="komplet"></div>
-    <div class="widoki" id="widoki"></div>
-    <div class="podglad">
-      <div class="plotno" id="plotno"><canvas id="duzy" aria-label="Podgląd metki"></canvas></div>
-      <p class="podpis" id="podpis"></p>
-    </div>
-    <div class="uwagi" id="uwagi"></div>
+  <div class="eksporty" role="group" aria-label="Pliki do druku">
+    <button class="kapsula cala" id="pdfA4" type="button" data-wyslij>Wyślij PDF na A4</button>
+    <button class="kapsula mala druga" type="button" id="png" data-wyslij>Wyślij PNG</button>
+    <button class="kapsula mala druga" type="button" id="svg" data-wyslij>Wyślij SVG</button>
+    <button class="kapsula mala druga cala" type="button" id="pdfDrukarnia" data-wyslij>Wyślij PDF dla drukarni</button>
+  </div>
+  <p class="eksporty-opis">PDF na A4: cały komplet 1:1 ze znacznikami cięcia. PNG 300 dpi tej metki do Procreate, SVG z literami na krzywych do Affinity, PDF dla drukarni ze spadem. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
   </div>
 </div>
 </div>
@@ -330,7 +355,7 @@ function dataPelna(t) {
   return d.toLocaleString('pl-PL', o);
 }
 async function zapytajOLink(l) {
-  const tak = await Arkusz.potwierdz(document.querySelector('.pasek'), {
+  const tak = await Arkusz.potwierdz(document.querySelector('.naglowek-narzedzia'), {
     pytanie: l.kiedy ? `Otworzyć wersję z ${dataPelna(l.kiedy)}? Twoja nowsza praca zostanie zastąpiona.` : 'Otworzyć wersję zapisaną przy wysyłce pliku? Twoja obecna praca zostanie zastąpiona.',
     tak: 'Otwórz tę wersję', nie: 'Zostaw obecną'});
   if (!tak) return;
@@ -900,7 +925,7 @@ const PANELE = {
     const pola = [['model', 'Model'], ['rozmiar', 'Rozmiar'], ['kolor', 'Kolor'], ['sklad', 'Skład'], ['cena', 'Cena']];
     pola.forEach(([k, n]) => {
       ty.push(check(n, t.pola[k], (v) => { t.pola[k] = v; zapisz(); rysuj(); budujPanelTypu(); }));
-      if (t.tyl === 'wpisane' && t.pola[k] && k !== 'sklad') ty.push(pole(n, t.pola[k + 'T'], (v) => { t.pola[k + 'T'] = v; zapisz(); rysuj(); }, {max: 40, placeholder: {model: 'np. Sukienka Lato', rozmiar: 'np. S, M, L', kolor: 'np. ecru', cena: 'np. 349 zł'}[k]}));
+      if (t.tyl === 'wpisane' && t.pola[k] && k !== 'sklad') ty.push(pole(n, t.pola[k + 'T'], (v) => { t.pola[k + 'T'] = v; zapisz(); rysuj(); }, {max: 40, placeholder: {model: 'np. Sukienka Lato', rozmiar: 'np. S, M, L', kolor: 'np. ecru', cena: 'cena brutto'}[k]}));
       if (k === 'sklad' && t.pola.sklad) ty.push(male('Skład bierze się z metki składu: ' + (kontekst().skladKrotki || 'jeszcze pusto') + '.'));
     });
     const blad = el('p', 'male');
@@ -1297,6 +1322,11 @@ $('panel').addEventListener('input', (e) => {
   clearTimeout(pisanieTimer); pisanieTimer = setTimeout(zaplanujKlawiature, 150);
 });
 POZIOMO.addEventListener('change', zaplanujKlawiature);
+// ruch (motion-plan, Metki): po zmianie rodzaju metki podgląd pojawia się kryciem w 160 ms; przy ograniczonym ruchu od razu
+$('komplet').addEventListener('click', (e) => {
+  if (!e.target.closest('button[data-typ]') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  requestAnimationFrame(() => { const c = $('duzy'); if (c.animate) c.animate([{opacity: 0.2}, {opacity: 1}], {duration: 160, easing: 'cubic-bezier(0.25, 1, 0.5, 1)'}); });
+});
 // pdf-lib wczytany zawczasu, żeby pierwsze dotknięcie PDF nie czekało
 setTimeout(() => { pdfLib().catch(() => {}); }, 1500);
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
