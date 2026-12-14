@@ -61,6 +61,7 @@ const PLIKI = [
   "kolor.js",
   "kolory-nazwy.js",
   "kopia.js",
+  "look-dodaj.js",
   "looki-most.js",
   "looki.js",
   "metki-dane.js",
