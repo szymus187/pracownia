@@ -64,6 +64,13 @@
 .znak-etapu{flex:none;width:22px}
 .znak-etapu .linia-etapu{min-width:22px}
 .w-looku .lg-wiersz[data-wybrany]{background:var(--akcent-tlo)}
+.w-looku .czesc-odn{padding:0 0 0 var(--o-4);gap:0}
+.w-looku .czesc-link{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--o-3);min-height:48px;padding:6px var(--o-2) 6px 0;color:inherit;text-decoration:none}
+.w-looku .czesc-link:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--akcent-tekst)}
+.w-looku .usun-odn{position:relative;flex:none;margin-right:var(--o-2);color:var(--tekst-2)}
+.w-looku .usun-odn::before,.w-looku .usun-odn::after{content:"";position:absolute;width:14px;height:2px;background:currentColor}
+.w-looku .usun-odn::before{transform:rotate(45deg)}
+.w-looku .usun-odn::after{transform:rotate(-45deg)}
 .uwaga-looku{margin:0;padding:0 16px;font-size:var(--t-xs);line-height:1.35;color:var(--tekst-2)}
 .brak{margin:48px auto;max-width:520px}
 
@@ -121,6 +128,7 @@
   </main>
   <div class="pusto brak" id="brak" hidden><strong>Nie ma tego looku</strong>Mógł zostać usunięty w Planie kolekcji. Wróć do kolekcji i wybierz look jeszcze raz.<a class="kapsula mala druga" href="./">Moja kolekcja</a></div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="looki.js"></script>
 <script src="aplikacje.js"></script>
 <script src="looki-most.js"></script>
@@ -210,9 +218,32 @@
     look.czesci.forEach(function (c) {
       var a = el(c.href ? 'a' : 'div', 'lg-wiersz'); if (c.href) a.href = c.href; a.dataset.etap = c.etap;
       var z = el('span', 'znak-etapu etap-' + ETAPY[c.etap].n); z.appendChild(el('i', 'linia-etapu')); z.setAttribute('aria-hidden', 'true');
-      var t = el('span', 'lg-tekst'); t.append(el('b', '', c.co || c.rodzaj), el('small', '', c.rodzaj + ', etap ' + ETAPY[c.etap].nazwa.toLowerCase()));
-      a.append(z, t); box.appendChild(a);
+      var t = el('span', 'lg-tekst'); t.append(el('b', '', c.co || c.rodzaj), el('small', '', c.rodzaj + ', etap ' + ETAPY[c.etap].nazwa.toLowerCase() + (c.brak ? '. Zapisu już nie ma w narzędziu' : '')));
+      a.append(z, t);
+      if (!c.odnosnik) { box.appendChild(a); return; }
+      // część dodana z narzędzia: wiersz z linkiem powrotu i przyciskiem „Usuń z looku” obok (przycisk nie może być w linku)
+      var w = el('div', 'lg-wiersz czesc-odn'); w.dataset.etap = c.etap; w.dataset.odnosnik = c.odnosnik;
+      a.className = 'czesc-link bez-strzalki';
+      var u = el('button', 'kapsula kwadrat cicha usun-odn'); u.type = 'button'; u.setAttribute('aria-label', 'Usuń z looku: ' + (c.co || c.rodzaj));
+      u.addEventListener('click', function () { usunCzesc(w, c); });
+      w.append(a, u); box.appendChild(w);
     });
+  }
+  // usuwa tylko odnośnik z looku; plik, tablica czy model w narzędziu zostaje
+  function usunCzesc(w, c) {
+    if (!window.Arkusz || !Arkusz.potwierdz) return;
+    Arkusz.potwierdz(w, { pytanie: 'Usunąć „' + (c.co || c.rodzaj) + '” z looku? W narzędziu zostanie.', tak: 'Usuń z looku' }).then(function (tak) {
+      if (!tak) return;
+      return LM.usunOdnosnik(look.id, c.odnosnik).then(function () { return LM.wez(look.id); }).then(function (l) {
+        if (!l) return;
+        look = l; var i = wybrany; zakladki(); czesci(); podglad(); dalej(); wybierz(i, false);
+        komunikat('Usunięto z looku');
+      });
+    }).catch(function () { komunikat('Nie udało się usunąć z looku. Spróbuj jeszcze raz.'); });
+  }
+  function komunikat(t) {
+    var e = $('toast'); if (!e) return;
+    e.textContent = t; e.classList.add('on'); clearTimeout(komunikat.t); komunikat.t = setTimeout(function () { e.classList.remove('on'); }, 2400);
   }
   function podglad() {
     var box = $('podglad'); box.textContent = '';

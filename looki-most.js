@@ -10,8 +10,11 @@
 //   sluchaj(fn)                 fn() po zmianie looków w innej karcie albo narzędziu (gdy model to umie)
 //   adres(look, etap?)          adres widoku looku (look.html#id=…&etap=…)
 //   zKontekstem(href, look)     adres narzędzia z kontekstem looku (?look=<id>)
+//   usunOdnosnik(lookId, odnId) → Promise<bool>  usuwa odnośnik z looku (zapis w narzędziu zostaje)
+//   hrefOdnosnika(o)            adres powrotu do zapisu z odnośnika Looki ('' gdy narzędzie nie ma adresu zapisu)
 // Look: {id, nazwa, opis, gotowe:[bool×6], biezacy:0–5 (pierwszy niegotowy, 5 gdy wszystkie), zmiana:ms,
-//        miniatura: Blob|dataURL|null, czesci:[{etap:0–5, rodzaj, co, href}], ksztalt, zrodlo}
+//        miniatura: Blob|dataURL|null, czesci:[{etap:0–5, rodzaj, co, href, odnosnik?, brak?}], ksztalt, zrodlo}
+//        odnosnik: id odnośnika Looki (część dodana z narzędzia, da się ją usunąć), brak: zapisu w narzędziu już nie ma
 //
 // Źródła, w tej kolejności:
 //   1. window.Looki (looki.js, model looków). Gdy jest, warstwa tylko tłumaczy pola.
@@ -121,6 +124,22 @@
   }
 
   /* ---------------- model looków (looki.js) ---------------- */
+  // adres powrotu do rzeczy z odnośnika: narzędzie otwarte na tym zapisie (adres wprost, wpis Teczki, tablica,
+  // portfolio, twój wzór, model Wyceny, tkanina); rodzaje bez własnego adresu wracają na stronę narzędzia
+  const HREF_BAZY = { 'pracownia-teczka': 'teczka.html#plik=', 'pracownia-moodboard': 'moodboard.html#otworz=',
+    'pracownia-portfolio': 'portfolio.html#otworz=', 'pracownia-moje-wzory': 'generator-wzorow.html#wl=',
+    'pracownia-projektor': 'projektor.html#projekt=' };
+  const HREF_LISTY = { 'pracownia-wycena': 'wycena.html#otworz=', 'pracownia-pomiary': 'pomiary.html#profil=',
+    'rysunek-techniczny-v1': 'rysunek-techniczny.html#projekt=' };
+  function hrefOdnosnika(o) {
+    if (!o) return '';
+    const e = encodeURIComponent, ref = o.ref == null ? '' : String(o.ref);
+    if (o.rodzaj === 'adres' && /^[a-z0-9-]+\.html(?:[?#]\S*)?$/.test(o.adres || '')) return o.adres;
+    if (o.rodzaj === 'tkanina' && ref) return 'tkaniny.html#' + e(ref);
+    if (o.rodzaj === 'baza' && HREF_BAZY[o.baza] && ref) return HREF_BAZY[o.baza] + e(ref);
+    if (o.rodzaj === 'lista' && HREF_LISTY[o.klucz] && ref) return HREF_LISTY[o.klucz] + e(ref);
+    return '';
+  }
   const model = () => (g.Looki && typeof g.Looki.lista === 'function' ? g.Looki : null);
   const RODZAJ = { kolekcja: 'Plan kolekcji', start: 'Start looku' };
   function zModelu(l) {
@@ -128,17 +147,23 @@
     const czesci = [];
     et.forEach((e, i) => (Array.isArray(e.zrodla) ? e.zrodla : []).forEach((z) => {
       if (!z) return;
-      if (z.skad === 'odnosnik') {
-        const n = (ETAPY[i].narzedzia.find((x) => x.id === z.narzedzie) || {}).nazwa || (g.Aplikacje && Aplikacje.teczka && (Aplikacje.teczka.NARZEDZIA || {})[z.narzedzie]) || 'Narzędzie';
-        const href = (ETAPY.flatMap((x) => x.narzedzia).find((x) => x.id === z.narzedzie) || {}).href || (z.narzedzie ? z.narzedzie + '.html' : '');
-        czesci.push({ etap: i, rodzaj: n, co: String(z.podpis || n), href });
-      } else if (z.co === 'szkic') czesci.push({ etap: i, rodzaj: 'Szkic', co: 'Rysunek w Planie kolekcji', href: 'kolekcja.html#otworz=' + encodeURIComponent(l.kolekcja) });
+      if (z.skad === 'odnosnik') return; // odnośniki niżej, z l.odnosniki (także te, których zapisu już nie ma)
+      else if (z.co === 'szkic') czesci.push({ etap: i, rodzaj: 'Szkic', co: 'Rysunek w Planie kolekcji', href: 'kolekcja.html#otworz=' + encodeURIComponent(l.kolekcja) });
       else if (z.co === 'tkaniny') (l.tkaniny || []).forEach((t) => czesci.push({ etap: i, rodzaj: 'Tkanina', co: String(t), href: 'tkaniny.html' }));
       else if (z.co === 'odhaczone') czesci.push({ etap: i, rodzaj: 'Plan kolekcji', co: String(z.nazwa || '') + ': odhaczone', href: 'kolekcja.html#otworz=' + encodeURIComponent(l.kolekcja) });
       else if (z.co === 'wyzwanie') czesci.push({ etap: i, rodzaj: 'Wyzwanie dnia', co: String((l.startDane && l.startDane.data) || 'wyzwanie'), href: 'wyzwanie.html' });
       else if (z.co === 'forma') czesci.push({ etap: i, rodzaj: 'Forma', co: String((l.startDane && l.startDane.nazwa) || z.forma || ''), href: 'formy.html#wzory' });
       else czesci.push({ etap: i, rodzaj: RODZAJ[z.skad] || 'Look', co: String(z.co || ''), href: '' });
     }));
+    (Array.isArray(l.odnosniki) ? l.odnosniki : []).forEach((o) => {
+      if (!o || !(o.etap >= 1 && o.etap <= 6)) return;
+      const i = o.etap - 1, wszystkie = ETAPY.flatMap((x) => x.narzedzia);
+      const n = (wszystkie.find((x) => x.id === o.narzedzie) || {}).nazwa || (g.Aplikacje && Aplikacje.teczka && (Aplikacje.teczka.NARZEDZIA || {})[o.narzedzie]) || 'Narzędzie';
+      const strona = (wszystkie.find((x) => x.id === o.narzedzie) || {}).href || (o.narzedzie ? o.narzedzie + '.html' : '');
+      const rodzaj = o.baza === 'pracownia-teczka' ? 'Teczka' : n;
+      czesci.push({ etap: i, rodzaj, co: String(o.podpis || n), href: o.jest === false ? '' : (hrefOdnosnika(o) || strona), odnosnik: String(o.id), brak: o.jest === false });
+    });
+    czesci.sort((a, b) => a.etap - b.etap);
     const opis = (l.tkaniny && l.tkaniny[0]) || (l.start === 'wyzwanie' ? 'z wyzwania dnia' : '') || (l.ubrania && l.ubrania[0]) || '';
     return normalizuj({ id: l.id, nazwa: l.nazwa || (l.nr ? 'Look ' + l.nr : ''), opis, gotowe: et.map((e) => !!e.ma), zmiana: l.zmiana, czesci,
       ksztalt: ksztalt((l.nazwa || '') + ' ' + ((l.ubrania || []).join(' '))), zrodlo: 'looki', _szkic: l.szkic, kolekcja: l.kolekcja, uszyty: !!l.uszyty });
@@ -170,6 +195,11 @@
     const w = await model().utworz(o);
     return { look: w && w.look ? zModelu(w.look) : null, adres: w ? w.adres : null };
   }
+  // usuwa odnośnik z looku (sam zapis w narzędziu zostaje); tylko z modelem looków
+  async function usunOdnosnik(lookId, odnId) {
+    const M = model(); if (!M || typeof M.usunOdnosnik !== 'function') return false;
+    return M.usunOdnosnik(String(lookId), String(odnId));
+  }
   function sluchaj(fn) { const M = model(); if (M && typeof M.sluchaj === 'function') return M.sluchaj(fn); return () => {}; }
   const komunikat = (e) => { const M = model(); return M && M.komunikat ? M.komunikat(e) : 'Nie udało się zapisać looku. Spróbuj jeszcze raz.'; };
   function adres(look, etap) {
@@ -183,5 +213,5 @@
     return sciezka + (sciezka.includes('?') ? '&' : '?') + 'look=' + encodeURIComponent(look.id) + (hash ? '#' + hash : '');
   }
 
-  g.LookiMost = { ETAPY, lista, wez, mozeZapisac, utworz, sluchaj, komunikat, adres, zKontekstem, ksztalt };
+  g.LookiMost = { ETAPY, lista, wez, mozeZapisac, utworz, usunOdnosnik, hrefOdnosnika, sluchaj, komunikat, adres, zKontekstem, ksztalt };
 })(window);

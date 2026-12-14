@@ -48,6 +48,11 @@
       '<label class="ld-nowy" hidden><span>Nazwa nowego looku</span><input type="text" maxlength="60" autocomplete="off" enterkeyhint="done"></label>' +
       '<p class="ld-blad" role="alert" hidden></p></div>';
     document.body.appendChild(d);
+    styl();
+    return d;
+  }
+
+  function styl() {
     if (!$('ld-styl')) {
       const s = document.createElement('style'); s.id = 'ld-styl';
       s.textContent =
@@ -58,10 +63,10 @@
         '.look-dodaj .ld-opcja b{flex:1;font-weight:600}.look-dodaj .ld-opcja small{color:var(--tekst-2);font-size:var(--t-s)}' +
         '.look-dodaj .ld-nowy{display:grid;gap:var(--o-1);margin-top:var(--o-3)}.look-dodaj .ld-nowy[hidden]{display:none}' +
         '.look-dodaj .ld-nowy input{min-height:48px;padding:0 var(--o-3);border:1px solid var(--rama);border-radius:var(--r-pole);background:var(--pole-tlo);color:var(--tekst);font:inherit;font-size:17px}' +
-        '.look-dodaj .ld-blad{color:var(--blad);margin:var(--o-2) 0 0}';
+        '.look-dodaj .ld-blad{color:var(--blad);margin:var(--o-2) 0 0}' +
+        '.ld-etykieta{max-width:min(24ch,40vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
       document.head.appendChild(s);
     }
-    return d;
   }
 
   function opcja(wartosc, tytul, opis, zazn) {
@@ -115,7 +120,10 @@
 
   async function etykieta(btn) {
     const id = kontekst(); if (!id || !window.Looki) return;
-    try { const l = await Looki.wez(id); if (l) { btn.textContent = 'Dodaj do „' + nazwa(l) + '”'; btn.dataset.look = id; } } catch (e) { /* zostaje zwykła etykieta */ }
+    try {
+      const l = await Looki.wez(id);
+      if (l) { styl(); btn.dataset.etykieta = btn.dataset.etykieta || btn.textContent; btn.textContent = 'Dodaj do „' + nazwa(l) + '”'; btn.title = btn.textContent; btn.classList.add('ld-etykieta'); btn.dataset.look = id; }
+    } catch (e) { /* zostaje zwykła etykieta */ }
   }
 
   function przycisk(btn, zrob, o) {
@@ -132,7 +140,10 @@
         if (!odn) return;
         if (odn.blad) { toast(odn.blad); return; }
         let id = kontekst();
-        if (id && !(await Looki.wez(id))) id = null;
+        if (id && !(await Looki.wez(id))) {
+          id = null;
+          if (btn.dataset.etykieta) { btn.textContent = btn.dataset.etykieta; btn.removeAttribute('title'); btn.classList.remove('ld-etykieta'); }
+        }
         if (!id) id = await wybierzLook(btn);
         if (!id) return;
         const w = await Looki.dodaj(id, odn);

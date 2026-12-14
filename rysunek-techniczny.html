@@ -1332,12 +1332,20 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   }
   // „Dodaj do looku”: bieżący zapisany rysunek; niezapisany najpierw zapisuje się zwykłym zapisem (jak „Zapisz rysunek”)
   let zapisanoDoLooku = null;
-  function odnosnikLooku() {
+  async function odnosnikLooku() {
     zapisanoDoLooku = null;
     let p = st.projekty.find((x) => x.nazwa === biezacyProjekt);
     if (!takiSam(p)) p = st.projekty.find(takiSam);
     let n = p ? p.nazwa : null;
-    if (!n) { n = zapiszProjekt(); zapisanoDoLooku = n; }
+    if (!n) {
+      // zmieniony rysunek zapisuje się pod nazwą z pola, modelu albo opisu: inny rysunek o tej nazwie nie znika po cichu
+      const nowa = $('nazwa-projektu').value.trim() || st.karta.model.trim() || R.opis(st.o).split(',')[0];
+      if (st.projekty.some((x) => x.nazwa === nowa)) {
+        const tak = await Arkusz.potwierdz($('lookDodaj'), {pytanie: 'Rysunek „' + nowa + '” już jest w Zapisanych. Zastąpić go tym z ekranu? Inną nazwę wpiszesz w polu Nazwa.', tak: 'Zastąp rysunek'});
+        if (!tak) return null;
+      }
+      n = zapiszProjekt(); zapisanoDoLooku = n;
+    }
     else biezacyProjekt = n;
     return Looki.odnosnik.rysunek(n);
   }

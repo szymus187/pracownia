@@ -29,6 +29,7 @@
     pomiary: 4, formy: 4, uklad: 4, 'wykroje-a4': 4, projektor: 4,
     przymierzalnia: 5,
     kolekcja: 6, wycena: 6, marka: 6, portfolio: 6,
+    narzedzia: 1, pakiet: 2, // pliki z Teczki: stare palety i wzory, pozy i szablony z Pakietu
   };
   // dawne etapy Planu kolekcji (look.etap = ile odhaczono po kolei, 6 = uszyty) → nowy etap
   const STARE_ETAPY = [
