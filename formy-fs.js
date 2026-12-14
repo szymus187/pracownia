@@ -187,6 +187,30 @@ export const PRZYKLADY = {
   eu46: R('Przykład, rozmiar EU 46', {chest: 106, highBust: 99, highBustFront: 47.5, bustFront: 52, underbust: 90, waist: 90, waistBack: 45.5, seat: 114, seatBack: 58.5, hips: 103, bustSpan: 17.2, neck: 38, hpsToBust: 30, hpsToWaistFront: 43.8, hpsToWaistBack: 43, shoulderToShoulder: 45.5, shoulderSlope: 14, waistToArmpit: 18.6, biceps: 32, shoulderToWrist: 61.5, wrist: 18, waistToHips: 13.5, waistToSeat: 23, waistToKnee: 64.6, waistToFloor: 109.9, inseam: 78.8, crotchDepth: 29.5, waistToUpperLeg: 32.5, crossSeam: 83.5, crossSeamFront: 41.7, knee: 43.3}),
 };
 
+/* Gotowe postacie Przymierzalni 3D (wybór „Postać”, przymierzalnia.html; Formy mówią, na czym uszyje się spódnica).
+   Bez nowych danych: rozmiary to PRZYKLADY wyżej; petite i wysoka to rozmiar 38 przy wzroście figur z Pakietu
+   (158 i 180 cm, grupa „Typy figury”), z długościami w pionie przeliczonymi proporcjonalnie ze 168 cm (wzrost tabeli
+   Burdy w przeliczniki-dane.js), obwody bez zmian. Manekin krawiecki 38: modele/manekin.glb, biust, talia i biodra
+   z BURDA[38], linie z parametrów modelu (talia 105 cm nad podłogą, biodra 21 cm i biodra górne 12 cm pod talią),
+   obwód bioder górnych zmierzony na modelu. */
+const PIONOWE = ['waistToFloor', 'waistToKnee', 'waistToHips', 'waistToSeat', 'waistToUpperLeg', 'crotchDepth', 'inseam',
+  'hpsToBust', 'hpsToWaistFront', 'hpsToWaistBack', 'waistToArmpit', 'shoulderToWrist'];
+const naWzrost = (m, wzrost) => {
+  const k = wzrost / 168, o = {...m, height: wzrost};
+  for (const p of PIONOWE) if (o[p] != null) o[p] = Math.round(o[p] * k * 10) / 10;
+  delete o._etykieta; return Object.freeze(o);
+};
+const bezEtykiety = (m) => { const o = {...m}; delete o._etykieta; return Object.freeze(o); };
+export const POSTACIE_3D = Object.freeze([
+  {id: 'manekin', nazwa: 'Manekin krawiecki 38', opis: 'Forma krawiecka na stojaku', manekin: true,
+    m: Object.freeze({...bezEtykiety(PRZYKLAD_EU38), chest: 88, waist: 70, seat: 94, hips: 84.4, waistToFloor: 105, waistToSeat: 21, waistToHips: 12})},
+  {id: 'eu34', nazwa: 'Rozmiar 34', opis: 'Figura z tabeli rozmiaru EU 34', m: bezEtykiety(PRZYKLADY.eu34)},
+  {id: 'eu42', nazwa: 'Rozmiar 42', opis: 'Figura z tabeli rozmiaru EU 42', m: bezEtykiety(PRZYKLADY.eu42)},
+  {id: 'eu46', nazwa: 'Rozmiar 46', opis: 'Figura z tabeli rozmiaru EU 46', m: bezEtykiety(PRZYKLADY.eu46)},
+  {id: 'petite', nazwa: 'Petite, 158 cm', opis: 'Rozmiar 38 przy wzroście 158 cm', m: naWzrost(PRZYKLAD_EU38, 158)},
+  {id: 'wysoka', nazwa: 'Wysoka, 180 cm', opis: 'Rozmiar 38 przy wzroście 180 cm', m: naWzrost(PRZYKLAD_EU38, 180)},
+]);
+
 /* ------------------------------------------------------------------ */
 /* Opcje: polskie nazwy                                                */
 /* ------------------------------------------------------------------ */
