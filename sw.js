@@ -82,6 +82,7 @@ const PLIKI = [
   "przeliczniki-dane.js",
   "przenies.js",
   "psd.js",
+  "ruch.js",
   "rysunek-techniczny-czesci.js",
   "skan.js",
   "stan.js",
