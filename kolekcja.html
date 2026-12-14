@@ -275,6 +275,7 @@
 <script src="swatches.js"></script>
 <script src="narzedzia-wspolne.js"></script>
 <script src="procreate.js"></script>
+<script src="looki.js"></script>
 <script src="narzedzia-kol.js"></script>
 <script>if (window.NZ) NZ.start({ tylko: 'kol', narzedzie: 'kolekcja', wznow: 'kolekcja.html#lineup-rysunki' });</script>
 <script>
@@ -304,24 +305,28 @@
   const wznow = () => 'kolekcja.html#otworz=' + encodeURIComponent(C ? C.id : '');
 
   /* ---------- IndexedDB ---------- */
-  let db = null; const pamiec = { kolekcje: new Map(), obrazy: new Map() };
+  // bazaJest: IndexedDB działa (inaczej pamięć do końca sesji). Połączenie zamyka się samo, gdy inna karta albo Kopia
+  // zapasowa zmienia bazę (onversionchange), i otwiera się od nowa przy następnej operacji.
+  let db = null, bazaJest = false; const pamiec = { kolekcje: new Map(), obrazy: new Map() };
   function otworzBaze() {
     return new Promise((res, rej) => {
       if (!window.indexedDB) return rej(new Error('brak'));
       const r = indexedDB.open('pracownia-kolekcja', 1);
       r.onupgradeneeded = () => { for (const s of ['kolekcje', 'obrazy']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); };
-      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); if (db === d) db = null; }; res(d); };
+      r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('zablokowana'));
     });
   }
+  async function polaczenie() { if (!db) db = await otworzBaze(); return db; }
   function op(store, tryb, fn) {
-    if (!db) { // bez IndexedDB (tryb prywatny): pamięć do końca sesji
+    if (!bazaJest) { // bez IndexedDB (tryb prywatny): pamięć do końca sesji
       const m = pamiec[store];
       return Promise.resolve(fn({ get: id => ({ result: m.get(id) }), getAll: () => ({ result: [...m.values()] }), put: v => { m.set(v.id, v); return {}; }, delete: id => { m.delete(id); return {}; }, getAllKeys: () => ({ result: [...m.keys()] }) }).result);
     }
-    return new Promise((res, rej) => {
-      const tx = db.transaction(store, tryb); const r = fn(tx.objectStore(store));
+    return polaczenie().then(d => new Promise((res, rej) => {
+      const tx = d.transaction(store, tryb); const r = fn(tx.objectStore(store));
       tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
-    });
+    }));
   }
   const dbGet = (s, id) => op(s, 'readonly', x => x.get(id));
   const dbAll = s => op(s, 'readonly', x => x.getAll());
@@ -366,10 +371,84 @@
   const nowyLook = () => ({ id: noweId(), nazwa: '', szkic: null, ubrania: [], tkaniny: [], etap: 0, termin: '', notatka: '' });
   let zapisT = 0;
   function zapiszPozniej() { clearTimeout(zapisT); zapisT = setTimeout(zapiszTeraz, 400); }
-  async function zapiszTeraz() {
-    clearTimeout(zapisT); zapisT = 0; if (!C) return; C.zmiana = Date.now();
-    try { await dbPut('kolekcje', JSON.parse(JSON.stringify(C))); } catch (e) { toast('Nie udało się zapisać. Zwolnij miejsce na iPadzie.'); }
+  // Zapis bez gubienia cudzych zmian (looki.js, inna karta, „Dodaj do looku” z innego narzędzia): w jednej transakcji
+  // czyta rekord z bazy i scala go trójstronnie z tym, co karta zmieniła od ostatniego odczytu (Looki.scal3).
+  // bazy: id kolekcji → rekord z bazy (surowy), od którego karta liczy swoje zmiany. Zapisy idą po kolei (kolejka).
+  const kopiaJ = x => JSON.parse(JSON.stringify(x));
+  const bazy = new Map();
+  let kolejka = Promise.resolve();
+  function zapiszTeraz() {
+    clearTimeout(zapisT); zapisT = 0; if (!C) return Promise.resolve();
+    const k = C, p = kolejka.then(() => zapiszKolekcje(k));
+    kolejka = p.catch(() => {}); return p;
   }
+  async function zapiszKolekcje(k) {
+    const lokalna = kopiaJ(k);
+    if (!bazaJest || !window.Looki) {
+      k.zmiana = lokalna.zmiana = Date.now();
+      try { await dbPut('kolekcje', lokalna); bazy.set(k.id, lokalna); } catch (e) { toast('Nie udało się zapisać. Zwolnij miejsce na iPadzie.'); }
+      return;
+    }
+    let w;
+    try { w = await Looki.zmienKolekcje(k.id, zBazy => Looki.scal3(bazy.has(k.id) ? bazy.get(k.id) : null, lokalna, zBazy)); }
+    catch (e) { toast('Nie udało się zapisać. Zwolnij miejsce na iPadzie.'); return; }
+    przyjmij(k, w, lokalna);
+  }
+  // wpuszcza do karty rekord z bazy: zmiany karty od stanu `baza` zostają, reszta przychodzi z bazy
+  const bezCzasu = k => JSON.stringify(Object.assign({}, k, { zmiana: 0, looki: (k.looki || []).map(l => Object.assign({}, l, { zmiana: 0 })) }));
+  function przyjmij(k, zBazy, baza) {
+    bazy.set(k.id, kopiaJ(zBazy));
+    const teraz = kopiaJ(k), n = normKolekcja(Looki.scal3(baza, teraz, kopiaJ(zBazy)));
+    n.zmiana = zBazy.zmiana;
+    if (bezCzasu(n) === bezCzasu(teraz)) {   // nic nowego z zewnątrz: tylko czasy zapisu
+      k.zmiana = n.zmiana; const cz = new Map(n.looki.map(l => [l.id, l.zmiana]));
+      for (const l of k.looki) if (cz.get(l.id)) l.zmiana = cz.get(l.id);
+      return false;
+    }
+    for (const x of Object.keys(k)) delete k[x];
+    Object.assign(k, n);
+    if (k === C) odswiezZachowujac();
+    return true;
+  }
+  // przerysowanie po zmianie z zewnątrz bez gubienia kursora w polu, w którym właśnie piszesz
+  function odswiezZachowujac() {
+    const a = document.activeElement; let z = null;
+    if (a && a.closest && a.closest('#looki, #daneKolekcji')) {
+      const lk = a.closest('.look');
+      z = { id: a.id, look: lk && lk.dataset.id, pole: a.dataset.a, s: a.selectionStart, e: a.selectionEnd };
+    }
+    rysujKolekcje(); odswiezWidoki();
+    if (!z) return;
+    const el = z.look && z.pole ? document.querySelector('.look[data-id="' + CSS.escape(z.look) + '"] [data-a="' + z.pole + '"]') : z.id ? $(z.id) : null;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    try { if (z.s != null) el.setSelectionRange(z.s, z.e); } catch (e) { /* pole bez zaznaczenia (data) */ }
+  }
+  // zmiana zapisana gdzie indziej (kanał pracownia-kolekcja, powrót karty): najpierw własny zapis, potem rekordy z bazy
+  async function odswiezZBazy() {
+    if (!bazaJest || !window.Looki || !C) return;
+    if (zapisT) await zapiszTeraz();
+    await kolejka;
+    const wszystkie = await dbAll('kolekcje').catch(() => null); if (!wszystkie) return;
+    let lista = false; const sa = new Set();
+    for (const d of wszystkie) {
+      if (!d || typeof d.id !== 'string') continue; sa.add(d.id);
+      const k = kolekcje.find(x => x.id === d.id);
+      if (!k) { bazy.set(d.id, kopiaJ(d)); kolekcje.push(normKolekcja(d)); lista = true; continue; }
+      const b = bazy.get(d.id);
+      if (b && JSON.stringify(b) === JSON.stringify(d)) continue;
+      if (przyjmij(k, d, b || null) && k !== C) lista = true;
+    }
+    // kolekcja usunięta w innej karcie: znika z listy (otwarta zostaje, jej zapis założy ją od nowa)
+    const przed = kolekcje.length;
+    kolekcje = kolekcje.filter(k => sa.has(k.id) || k === C || !bazy.has(k.id));
+    if (lista || kolekcje.length !== przed) rysujKolekcje();
+  }
+  let odswiezT = 0;
+  const odswiezPozniej = () => { clearTimeout(odswiezT); odswiezT = setTimeout(() => { odswiezZBazy().catch(() => {}); }, 120); };
+  if (window.Looki) Looki.sluchaj(m => { if (m && (m.kolekcja || m.dodano)) odswiezPozniej(); });
+  addEventListener('pageshow', ev => { if (ev.persisted) odswiezPozniej(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') odswiezPozniej(); });
   addEventListener('pagehide', () => { if (zapisT) zapiszTeraz(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && zapisT) zapiszTeraz(); });
   function zmiana(odswiez) { zapiszPozniej(); if (odswiez !== false) odswiezWidoki(); }
@@ -417,17 +496,23 @@
   $('wyborKolekcji').addEventListener('change', async () => { await zapiszTeraz(); otworz($('wyborKolekcji').value, true); });
   $('nowaKolekcja').onclick = async () => {
     await zapiszTeraz(); const k = nowaKolekcja('Kolekcja ' + (kolekcje.length + 1)); k.looki.push(nowyLook());
-    kolekcje.push(k); await dbPut('kolekcje', k).catch(() => {}); otworz(k.id, true); toast('Utworzono kolekcję'); $('kNazwa').focus(); $('kNazwa').select();
+    kolekcje.push(k); await dbPut('kolekcje', k).then(() => bazy.set(k.id, kopiaJ(k))).catch(() => {}); otworz(k.id, true); toast('Utworzono kolekcję'); $('kNazwa').focus(); $('kNazwa').select();
   };
   $('usunKolekcje').onclick = async () => {
     if (!await potwierdz($('usunKolekcje'), { pytanie: 'Usunąć kolekcję „' + (C.nazwa || 'Bez nazwy') + '” razem ze szkicami? Najpierw możesz wysłać kolekcję JSON z menu Więcej.', tak: 'Usuń kolekcję' })) return;
-    const id = C.id; kolekcje = kolekcje.filter(k => k.id !== id); await dbDel('kolekcje', id).catch(() => {});
+    const id = C.id, usuniete = C.looki.map(l => l.id); clearTimeout(zapisT); zapisT = 0; await kolejka;
+    kolekcje = kolekcje.filter(k => k.id !== id); await dbDel('kolekcje', id).catch(() => {}); bazy.delete(id);
+    if (window.Looki) for (const l of usuniete) await Looki.usun(l).catch(() => {});
     await sprzatnij();
-    if (!kolekcje.length) { const k = nowaKolekcja(); kolekcje.push(k); await dbPut('kolekcje', k).catch(() => {}); }
+    if (!kolekcje.length) { const k = nowaKolekcja(); kolekcje.push(k); await dbPut('kolekcje', k).then(() => bazy.set(k.id, kopiaJ(k))).catch(() => {}); }
     C = null; otworz(kolekcje[0].id, true); toast('Usunięto kolekcję');
   };
   async function sprzatnij() {
-    const uzyte = new Set(); for (const k of kolekcje) for (const l of k.looki) if (l.szkic) uzyte.add(l.szkic);
+    await kolejka;
+    // szkice użyte w karcie i w bazie: look dopisany gdzie indziej może mieć szkic, którego karta jeszcze nie zna
+    const zBazy = bazaJest ? await dbAll('kolekcje').catch(() => null) : [];
+    if (!zBazy) return;
+    const uzyte = new Set(); for (const k of [...kolekcje, ...zBazy]) for (const l of (k && Array.isArray(k.looki) ? k.looki : [])) if (l && l.szkic) uzyte.add(l.szkic);
     const klucze = await op('obrazy', 'readonly', s => s.getAllKeys()).catch(() => []);
     for (const id of klucze || []) if (!uzyte.has(id)) { await dbDel('obrazy', id).catch(() => {}); if (adresy.has(id)) { URL.revokeObjectURL(adresy.get(id)); adresy.delete(id); } }
   }
@@ -551,7 +636,7 @@
       q('pozniej').onclick = () => { C.looki.splice(i + 1, 0, C.looki.splice(i, 1)[0]); zmiana(); };
       q('usun').onclick = async () => {
         if (!await potwierdz(a.querySelector('.look-gora'), { pytanie: 'Usunąć look ' + (i + 1) + (l.nazwa ? ' „' + l.nazwa + '”' : '') + '?', tak: 'Usuń look' })) return;
-        C.looki.splice(i, 1); await zapiszTeraz(); await sprzatnij(); odswiezWidoki(); toast('Usunięto look');
+        C.looki.splice(i, 1); await zapiszTeraz(); if (window.Looki) await Looki.usun(l.id).catch(() => {}); await sprzatnij(); odswiezWidoki(); toast('Usunięto look');
       };
       box.appendChild(a);
     });
@@ -771,7 +856,7 @@
       looki: k.looki.map(l => ({ id: noweId(), nazwa: String(l.nazwa || ''), szkic: l.szkic ? (mapa[l.szkic] || null) : null, ubrania: (l.ubrania || []).map(String), tkaniny: (l.tkaniny || []).map(String),
         etap: Math.max(0, Math.min(6, parseInt(l.etap, 10) || 0)), termin: /^\d{4}-\d{2}-\d{2}$/.test(l.termin || '') ? l.termin : '', notatka: String(l.notatka || '') })),
     };
-    kolekcje.push(nowa); await dbPut('kolekcje', nowa).catch(() => {});
+    kolekcje.push(nowa); await dbPut('kolekcje', nowa).then(() => bazy.set(nowa.id, kopiaJ(nowa))).catch(() => {});
     otworz(nowa.id, true); toast('Wczytano kopię „' + nowa.nazwa + '”');
   }
   $('kopiaPlik').addEventListener('change', async ev => { const f = ev.target.files[0]; if (f) await wczytajKopie(f); ev.target.value = ''; });
@@ -849,17 +934,26 @@
     (zapisT ? zapiszZaraz() : zapisWToku).then(() => { location.href = u.href; });
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && zapisT) zapiszZaraz(); });
-  /* ---------- start ---------- */
-  async function start() {
-    try { db = await otworzBaze(); } catch (e) { db = null; toast('Plan nie zapisze się w tym trybie przeglądania. Wyłącz tryb prywatny.'); }
-    kolekcje = (await dbAll('kolekcje').catch(() => [])) || [];
-    // rekordy z kopii albo starszej wersji: tylko poprawne pola (kolory przez norm, looki jako lista obiektów)
-    kolekcje = kolekcje.filter(k => k && typeof k === 'object' && typeof k.id === 'string').map(k => Object.assign(k, {
+  // rekordy z kopii, starszej wersji albo z looki.js: tylko poprawne pola (kolory przez norm, looki jako lista obiektów
+  // z id i listami); nieznane pola zostają
+  const tablicaTekstow = x => (Array.isArray(x) ? x : []).filter(v => v != null && typeof v !== 'object').map(String);
+  function normKolekcja(k) {
+    return Object.assign(k, {
       nazwa: String(k.nazwa || ''), temat: String(k.temat || ''), sezon: String(k.sezon || ''), termin: /^\d{4}-\d{2}-\d{2}$/.test(k.termin || '') ? k.termin : '',
       paleta: (Array.isArray(k.paleta) ? k.paleta : []).map(norm).filter(Boolean),
-      looki: (Array.isArray(k.looki) ? k.looki : []).filter(l => l && typeof l === 'object').map(l => Object.assign(l, { id: /^[\w-]{1,64}$/.test(String(l.id)) ? String(l.id) : noweId(), etap: Math.max(0, Math.min(6, parseInt(l.etap, 10) || 0)) })),
-    }));
-    if (!kolekcje.length) { const k = nowaKolekcja('Moja kolekcja'); k.looki.push(nowyLook()); kolekcje.push(k); await dbPut('kolekcje', k).catch(() => {}); }
+      looki: (Array.isArray(k.looki) ? k.looki : []).filter(l => l && typeof l === 'object').map(l => Object.assign(l, {
+        id: (typeof l.id === 'string' || typeof l.id === 'number') && /^[\w-]{1,64}$/.test(String(l.id)) ? String(l.id) : noweId(), etap: Math.max(0, Math.min(6, parseInt(l.etap, 10) || 0)),
+        nazwa: String(l.nazwa || ''), ubrania: tablicaTekstow(l.ubrania), tkaniny: tablicaTekstow(l.tkaniny),
+        termin: /^\d{4}-\d{2}-\d{2}$/.test(l.termin || '') ? l.termin : '', notatka: String(l.notatka || ''), szkic: l.szkic ? String(l.szkic) : null })),
+    });
+  }
+  /* ---------- start ---------- */
+  async function start() {
+    try { db = await otworzBaze(); bazaJest = true; } catch (e) { db = null; toast('Plan nie zapisze się w tym trybie przeglądania. Wyłącz tryb prywatny.'); }
+    const zBazy = ((await dbAll('kolekcje').catch(() => [])) || []).filter(k => k && typeof k === 'object' && typeof k.id === 'string');
+    for (const k of zBazy) bazy.set(k.id, kopiaJ(k));   // surowy rekord: od niego liczą się zmiany tej karty
+    kolekcje = zBazy.map(normKolekcja);
+    if (!kolekcje.length) { const k = nowaKolekcja('Moja kolekcja'); k.looki.push(nowyLook()); kolekcje.push(k); await dbPut('kolekcje', k).then(() => bazy.set(k.id, kopiaJ(k))).catch(() => {}); }
     sezony(); $('lPaleta').checked = !!ust.paleta; $('lTkaniny').checked = !!ust.tkaniny;
     await zaladowaneTkaniny;
     const zap = czytaj(LS_BIEZACA, null);
