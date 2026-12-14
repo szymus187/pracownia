@@ -17,54 +17,64 @@
 <script src="kolor.js"></script>
 <style>
 /* Układ tylko tej strony. Kolory, kroje, przyciski: pracownia.css (DESIGN.md). */
-.wrap.szeroko{max-width:1400px}
-
-/* „Zmień tablicę”: details w pasku, arkusz z listą tablic wisi pod paskiem na całą szerokość */
-header.pasek details.tablice{position:static;flex:none}
-.tablice-arkusz{position:absolute;left:0;right:0;top:100%;z-index:41;padding:var(--o-4) 0 var(--o-3);
-  background:var(--papier);border-bottom:var(--linia) solid var(--roz-linia)}
+.naglowek-narzedzia details.tablice{position:static;flex:none}
+/* „Zmień tablicę”: arkusz z listą tablic pod nagłówkiem, na całą szerokość ekranu */
+.tablice-arkusz{position:absolute;left:0;right:0;top:56px;z-index:41;padding:var(--o-4);
+  background:var(--karta);border:1px solid var(--rama-mocna);border-radius:var(--r-arkusz);box-shadow:var(--cien-arkusz)}
 .tablice-arkusz h3{margin:0 0 var(--o-3)}
 .tablice{display:flex;gap:var(--o-3);overflow-x:auto;padding:4px 4px var(--o-2);margin:-4px;-webkit-overflow-scrolling:touch}
-.tablica-kafel{flex:0 0 auto;display:grid;gap:6px;align-content:start;width:160px;padding:6px;border:1px solid var(--nitka);border-radius:0;
-  background:var(--biel);color:var(--atrament);font:600 var(--t-xs)/1.25 var(--bezszeryf);text-align:left;cursor:pointer}
-.tablica-kafel:active{background:var(--tiul)}
-.tablica-kafel[aria-current="true"]{outline:2px solid var(--atrament);outline-offset:2px}
-.tablica-kafel .min{display:grid;place-items:center;height:100px;background:var(--tiul);overflow:hidden}
+.tablica-kafel{flex:0 0 auto;display:grid;gap:6px;align-content:start;width:160px;padding:6px;border:1px solid var(--rama);border-radius:var(--r-karta);
+  background:var(--karta-2);color:var(--tekst);font:600 var(--t-xs)/1.25 var(--tekstowy);text-align:left;cursor:pointer}
+.tablica-kafel:active{background:var(--akcent-tlo)}
+.tablica-kafel[aria-current="true"]{border-color:var(--akcent);box-shadow:0 0 0 1px var(--akcent)}
+.tablica-kafel:focus-visible{outline:none;box-shadow:var(--fokus)}
+.tablica-kafel .min{display:grid;place-items:center;height:100px;background:var(--tlo);border-radius:var(--r-male);overflow:hidden}
 .tablica-kafel img{max-width:100%;max-height:100px;display:block;background:#fff}
-.tablica-kafel small{display:block;font-size:var(--t-xs);font-weight:400;color:var(--atrament-2)}
-.tablica-kafel.nowa .min{border:var(--linia) dashed var(--roz-linia);background:transparent;font:700 var(--t-s)/1.2 var(--bezszeryf)}
+.tablica-kafel small{display:block;font-size:var(--t-xs);font-weight:400;color:var(--tekst-2)}
+.tablica-kafel.nowa .min{border:1.5px dashed var(--rama-mocna);background:transparent;font:600 var(--t-s)/1.2 var(--tekstowy)}
 .nowa-forma{display:flex;flex-wrap:wrap;gap:var(--o-3);align-items:center;margin-top:var(--o-3)}
 
-/* scena: pasek dodawania i płótno; .uklad > .scena przykleja ją pod paskiem (pracownia.css, 8a) */
-.mb>*{min-width:0}
-@media (max-width:899px){.uklad.prawy{grid-template-columns:minmax(0,1fr)} .uklad.prawy>.scena{padding-bottom:var(--o-3)}}
-.scena{display:flex;flex-direction:column;gap:var(--o-2)}
+/* scena: tablica na środku tafli, pod nią pływający pasek dodawania (jak w makiecie); ulozPlotno mieści tablicę w tym, co zostaje */
+.scena{display:flex;flex-direction:column;align-items:center;gap:var(--o-2);padding:var(--o-4) 68px}
 .scena>*{flex:none}
-.narzedzia-pas{display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center}
-.narzedzia-pas>.btn,.narzedzia-pas>details>summary.btn{padding:0 var(--o-3)}
-.narzedzia-pas .historia{display:flex;gap:var(--o-1);margin-left:auto}
+.scena>.tablica-ramka{margin:auto 0}
+.narzedzia-pas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center;max-width:calc(100% + 104px);margin:0 -52px;padding:6px;
+  border:1px solid var(--rama-mocna);border-radius:var(--r-arkusz);background:var(--karta-2)}
+.narzedzia-pas>.btn.alt,.narzedzia-pas>details>summary.btn.alt{min-height:var(--dotyk);padding:0 12px;border-radius:var(--r-pole);background:transparent;color:var(--tekst);font-weight:400}
+.narzedzia-pas>.btn.alt:active,.narzedzia-pas>details>summary.btn.alt:active,.narzedzia-pas>details[open]>summary.btn.alt{background:var(--pole-tlo)}
+/* Cofnij i Ponów: dwie okrągłe kapsuły w prawym górnym rogu tafli, nad marginesem tablicy */
+.narzedzia-pas .historia{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px}
+.historia .btn.kwadrat{background:var(--karta-2);border:1px solid var(--rama-mocna);color:var(--tekst)}
+.historia .btn.kwadrat .piktogram{color:currentColor;width:22px;height:22px}
+.narzedzia-pas details.menu .menu-lista{top:auto;bottom:calc(100% + 10px);left:50%;right:auto;transform:translateX(-50%)}
+.tkaniny-pas{max-width:100%;padding:6px;border:1px solid var(--rama-mocna);border-radius:var(--r-karta);background:var(--karta-2)}
 .plik-btn{position:relative;overflow:hidden}
 .plik-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.tkaniny-pas{display:flex;gap:var(--o-2);overflow-x:auto;padding:0 0 var(--o-1);-webkit-overflow-scrolling:touch}
-.tkanina-btn{flex:0 0 auto;display:grid;gap:4px;justify-items:center;width:92px;padding:6px 4px;border:1px solid var(--nitka);border-radius:0;
-  background:var(--biel);color:var(--atrament);font:600 var(--t-xs)/1.2 var(--bezszeryf);cursor:pointer}
-.tkanina-btn:active{background:var(--tiul)}
-.tkanina-btn i{display:block;width:56px;height:56px;background-size:cover;background-color:#fff}
+.tkaniny-pas{display:flex;gap:var(--o-2);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tkanina-btn{flex:0 0 auto;display:grid;gap:4px;justify-items:center;width:92px;padding:6px 4px;border:0;border-radius:var(--r-pole);
+  background:transparent;color:var(--tekst);font:500 var(--t-xs)/1.2 var(--tekstowy);cursor:pointer}
+.tkanina-btn:active{background:var(--pole-tlo)}
+.tkanina-btn:focus-visible{outline:none;box-shadow:var(--fokus)}
+.tkanina-btn i{display:block;width:56px;height:56px;border-radius:var(--r-male);background-size:cover;background-color:#fff}
 /* pas „Wzór”: miniatury prawdziwych raportów z Wzorów (2 × 2 powtórzenia), nazwa pod spodem */
-.wzor-btn i{background-size:50% 50%;background-repeat:repeat;border:1px solid var(--nitka)}
+.wzor-btn i{background-size:50% 50%;background-repeat:repeat;border:1px solid var(--rama)}
 .wzor-btn span{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wzory-pas-link{flex:0 0 auto;align-self:center}
-.wzor-nazwa{margin:0 0 var(--o-2);font:700 var(--t-m)/1.25 var(--bezszeryf)}
+.wzor-nazwa{margin:0 0 var(--o-2);font:700 var(--t-m)/1.25 var(--tekstowy)}
 #elWzor .przyciski{margin-top:var(--o-3)}
 /* ramka = krawędź tablicy: tyle, ile płótno */
-.tablica-ramka{position:relative;flex:none;align-self:center;line-height:0}
-.tablica-ramka.nad{outline:2px solid var(--fuksja);outline-offset:2px}
+.tablica-ramka{position:relative;flex:none;align-self:center;line-height:0;border-radius:4px;box-shadow:var(--cien-arkusz)}
+.tablica-ramka.nad{outline:2px solid var(--akcent);outline-offset:3px}
+.scena>.tablica-ramka.podglad{border:0}
+#plotno{border-radius:4px}
 #plotno{display:block;max-width:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#fff}
 .tablica-ramka .pusto{position:absolute;inset:var(--o-6);min-height:0;pointer-events:none;border:0;background:transparent;line-height:1.45}
 .tablica-ramka .pusto strong{color:inherit}
 
 /* panel ustawień: zakładki Element, Warstwy, Tablica */
-.panel .tabs{margin-top:0}
+.panel{padding:var(--o-4)}
+.panel .tabs{display:flex;margin:0 0 var(--o-4)}
+.panel .tabs button{flex:1 1 0;justify-content:center}
 .panel h3{margin:var(--o-4) 0 var(--o-2)}
 .panel [role=tabpanel]>h3:first-child,.panel .kol>h3:first-child{margin-top:0}
 .panel .przyciski{margin:var(--o-3) 0 0;gap:var(--o-2)}
@@ -75,23 +85,26 @@ header.pasek details.tablice{position:static;flex:none}
 .suwak-krok+.suwak-krok{margin-top:var(--o-2)}
 .suwak-krok .suwak{min-width:0}
 .warstwy{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.warstwy button{width:100%;min-height:var(--dotyk);display:flex;gap:var(--o-2);align-items:center;padding:0 var(--o-3);border:0;border-radius:0;
-  background:transparent;color:var(--atrament);font:400 var(--t-s)/1.2 var(--bezszeryf);text-align:left;cursor:pointer}
-.warstwy button:active{background:var(--tiul)}
-.warstwy button[aria-current="true"]{background:var(--tiul);font-weight:700}
-.warstwy i{flex:0 0 auto;width:24px;height:24px;border:1px solid var(--nitka);background:#fff center/cover}
+.warstwy{gap:0}
+.warstwy li+li button{border-top:1px solid var(--rama)}
+.warstwy button{width:100%;min-height:var(--dotyk);display:flex;gap:10px;align-items:center;padding:0 var(--o-2);border:0;border-radius:0;
+  background:transparent;color:var(--tekst);font:400 var(--t-s)/1.2 var(--tekstowy);text-align:left;cursor:pointer}
+.warstwy button:active{background:var(--karta-2)}
+.warstwy button[aria-current="true"]{background:var(--akcent-tlo);font-weight:600;border-radius:var(--r-pole)}
+.warstwy button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--akcent-tekst)}
+.warstwy i{flex:0 0 auto;width:24px;height:24px;border:1px solid var(--rama);border-radius:4px;background:#fff center/cover}
 .warstwy i.t{display:grid;place-items:center;font:800 16px/1 var(--szeryf)}
 .warstwy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .paleta{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--o-2);margin-top:var(--o-3)}
-.paleta div{overflow:hidden;border:1px solid var(--nitka);background:var(--biel);font-size:var(--t-xs);line-height:1.25}
+.paleta div{overflow:hidden;border:1px solid var(--rama);border-radius:var(--r-male);background:var(--karta-2);font-size:var(--t-xs);line-height:1.25}
 .paleta i{display:block;height:44px}
-.paleta span{display:block;padding:4px 6px;color:var(--atrament);font-weight:600}
-.paleta small{display:block;padding:0 6px 6px;font-size:var(--t-xs);color:var(--atrament-2)}
+.paleta span{display:block;padding:4px 6px;color:var(--tekst);font-weight:600}
+.paleta small{display:block;padding:0 6px 6px;font-size:var(--t-xs);color:var(--tekst-2)}
 .pole-wiersz{display:flex;gap:var(--o-2);align-items:end}
 .pole-wiersz .pole{flex:1}
 .panel .pole+.pole{margin-top:var(--o-3)}
 @media (min-width:600px) and (max-width:899px){
-  /* pionowo: ustawienia w dwóch kolumnach pod płótnem */
+  /* pionowo: ustawienia w dwóch kolumnach pod tablicą */
   #elTresc,.tablica-kol{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--o-6);align-items:start}
   #elTresc>.el-blok+.el-blok{margin-top:0}
 }
@@ -101,42 +114,128 @@ header.pasek details.tablice{position:static;flex:none}
 @media (min-width:600px) and (max-width:899px){.tablica-kol>.kol+.kol{margin-top:0}}
 
 /* menu „Więcej”: jakość PNG (wybrana z różową kreską) i pole wyboru */
-.menu-lista>button[aria-pressed="true"]{background:var(--tiul);font-weight:700}
-.menu-lista>label{display:flex;align-items:center;gap:var(--o-2);min-height:48px;padding:var(--o-2) var(--o-4);border-top:1px solid var(--nitka);
-  font:600 var(--t-s)/1.3 var(--bezszeryf);color:var(--atrament);cursor:pointer}
+.menu-lista>button[aria-pressed="true"]{background:var(--akcent-tlo);font-weight:600}
+.menu-lista>label{display:flex;align-items:center;gap:var(--o-2);min-height:48px;padding:var(--o-2) var(--o-4);border-top:1px solid var(--rama);
+  font:500 var(--t-s)/1.3 var(--tekstowy);color:var(--tekst);cursor:pointer}
 /* „Trendy” w pasku dodawania: skróty do stron z trendami (otwierają się w Safari) i trzy kroki przenoszenia obrazu.
    Menu leży w .scena (overflow:auto), więc ma własną wysokość i przewija się w środku, zamiast przewijać scenę. */
 .trendy-lista{width:400px;max-width:calc(100vw - 32px);max-height:420px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .trendy-lista>a{display:grid;gap:2px;align-content:center;min-height:56px;padding:6px var(--o-4);white-space:normal}
-.trendy-lista>a b{font:700 var(--t-m)/1.2 var(--bezszeryf);color:var(--atrament);text-decoration:underline;text-decoration-color:var(--roz-linia);
+.trendy-lista>a b{font:600 var(--t-m)/1.2 var(--tekstowy);color:var(--tekst);text-decoration:underline;text-decoration-color:var(--akcent);
   text-decoration-thickness:1.5px;text-underline-offset:3px}
-.trendy-lista>a small{font:400 var(--t-xs)/1.35 var(--bezszeryf);color:var(--atrament-2)}
+.trendy-lista>a small{font:400 var(--t-xs)/1.35 var(--tekstowy);color:var(--tekst-2)}
 .trendy-lista>a[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
 .trendy-lista>a[aria-disabled="true"] b{text-decoration:none}
-.trendy-lista>ol{margin:0;padding:var(--o-3) var(--o-4) var(--o-3) calc(var(--o-4) + 22px);border-top:1px solid var(--nitka);
-  font:400 var(--t-s)/1.4 var(--bezszeryf);color:var(--atrament)}
+.trendy-lista>ol{margin:0;padding:var(--o-3) var(--o-4) var(--o-3) calc(var(--o-4) + 22px);border-top:1px solid var(--rama);
+  font:400 var(--t-s)/1.4 var(--tekstowy);color:var(--tekst)}
 .trendy-lista>ol li+li{margin-top:var(--o-1)}
-.trendy-lista>p.bez-sieci{background:var(--tiul);color:var(--atrament);font-weight:600}
+.trendy-lista>p.bez-sieci{background:var(--akcent-tlo);color:var(--tekst);font-weight:600}
 /* tablica trendów: formularz z nazwą sezonu, kafel ze szkicem układu, wybór strefy, ustawienia w zakładce Tablica */
 #nowaTrendy{align-items:end}
 #nowaTrendy .pole{flex:1 1 240px;max-width:360px;margin:0}
-.tablica-kafel.trendy-kafel .min img{border:1px solid var(--nitka)}
+.tablica-kafel.trendy-kafel .min img{border:1px solid var(--rama)}
 #strefyBox{margin:var(--o-4) 0}
 #strefyBox .seg{margin:0 0 var(--o-2)}
 #trendyUst{margin-top:var(--o-4)}
 #trendyUst h3{margin-top:0}
 #trendyUst .pole{margin-top:var(--o-3)}
 @media (hover:hover){
-  .warstwy button:hover,.tablica-kafel:hover,.tkanina-btn:hover{background:var(--tiul)}
+  .warstwy button:hover,.tkanina-btn:hover{background:var(--karta-2)}
+  .tablica-kafel:hover{border-color:var(--akcent)}
+  .narzedzia-pas>.btn.alt:hover,.narzedzia-pas>details>summary.btn.alt:hover{background:var(--pole-tlo);color:var(--tekst)}
 }
+/* ---- most redesignu (fala B): stary .btn, .seg, .tabs, pola i suwak w wyglądzie kontraktu (kapsuła, segment).
+   Do przeniesienia do pracownia.css przez integratora, potem ten blok znika. ---- */
+.btn{border:0;border-radius:var(--r-kapsula);background:var(--przycisk);color:var(--na-przycisku);font:600 var(--t-m)/1 var(--tekstowy);
+  text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform var(--t-szybki) var(--k-wyjscie),background-color var(--t-szybki) linear,opacity var(--t-szybki) linear}
+.btn:active{background:var(--przycisk-wcisniety);color:var(--na-przycisku);transform:scale(.97);transition-duration:var(--t-dotyk)}
+.btn:focus-visible{outline:none;box-shadow:var(--fokus)}
+.btn.alt,.btn.alt[aria-disabled="true"]:active{background:var(--pole-tlo);color:var(--tekst);border:0}
+.btn.alt:active{background:var(--rama-mocna);color:var(--tekst)}
+.btn.cichy,.btn.cichy[aria-disabled="true"]:active{background:transparent;color:var(--akcent-tekst);text-decoration:none;border:0}
+.btn.cichy:active{background:var(--pole-tlo);color:var(--akcent-tekst)}
+.btn.cichy.mala{padding:0 var(--o-3)}
+.btn.mala{font-size:var(--t-s)}
+.btn[aria-disabled="true"]:active{background:var(--przycisk);color:var(--na-przycisku)}
+.btn:disabled,.btn[aria-disabled="true"]{transform:none}
+.btn.na-podgladzie{background:#fff;color:#141414;border:1px solid #D4D4DA}
+.btn.na-podgladzie:active{background:var(--plotno-tiul);color:#141414}
+details.menu[open]>summary.btn.alt{background:var(--rama-mocna)}
+.menu-lista{border-radius:var(--r-karta);overflow:hidden}
+@media (prefers-reduced-motion: reduce){.btn:active{transform:none;opacity:.7}}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:var(--r-pole);background:var(--pole-tlo);min-height:var(--dotyk);box-sizing:border-box}
+.seg button{position:relative;flex:1 1 auto;min-height:38px;margin:0;padding:0 var(--o-3);border:0;border-radius:calc(var(--r-pole) - 2px);
+  background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);white-space:nowrap;transition:background-color var(--t-sredni) var(--k-sprezyna)}
+.seg button:active{background:var(--karta-2)}
+.seg button:focus-visible{outline:none;box-shadow:var(--fokus);z-index:1}
+.seg button.on,.seg button[aria-pressed="true"],.seg button[aria-selected="true"],.seg button[aria-checked="true"]{
+  background:var(--segment-wybrany);color:var(--tekst);font-weight:600;box-shadow:0 0 0 1px var(--rama-mocna)}
+.tabs{display:inline-flex;flex-wrap:nowrap;gap:2px;margin:0;padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo)}
+.tabs button,.tabs a{min-height:38px;padding:0 var(--o-4);border-radius:calc(var(--r-pole) - 2px);color:var(--tekst);font:400 var(--t-s)/1 var(--tekstowy)}
+.tabs button:active,.tabs a:active{background:var(--karta-2)}
+.tabs [aria-selected="true"],.tabs .on,.tabs [aria-selected="true"]:active,.tabs .on:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600;box-shadow:0 0 0 1px var(--rama-mocna)}
+.tabs button:focus-visible{outline:none;box-shadow:var(--fokus)}
+input[type=number],input[type=text],input[type=search],select,textarea{border-radius:var(--r-pole);border:1px solid var(--rama-mocna);background-color:var(--karta);font-family:var(--tekstowy)}
+input[type=color]{border-radius:var(--r-pole);border:1px solid var(--rama-mocna);background:var(--karta)}
+input[type=color]::-webkit-color-swatch{border-radius:calc(var(--r-pole) - 3px)}
+input[type=color]::-moz-color-swatch{border-radius:calc(var(--r-pole) - 3px)}
+input[type=checkbox],input[type=radio]{accent-color:var(--przycisk)}
+label.pole>span:first-child,.pole>span:first-child,.suwak>span{font:400 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
+.suwak output{font:600 var(--t-s)/1 var(--tekstowy);color:var(--tekst)}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+  background:linear-gradient(var(--akcent),var(--akcent)) 0 0/var(--wypelnienie) 4px no-repeat,var(--rama-mocna)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rama-mocna)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--akcent)}
+input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.3);
+  transition:transform var(--t-dotyk) var(--k-wyjscie)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.3)}
+input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1.15)}
+.drop{border-radius:var(--r-karta);border:1.5px dashed var(--rama-mocna);font-family:var(--tekstowy);font-weight:600}
+.drop.nad,.drop:active{background:var(--akcent-tlo);border-color:var(--akcent)}
+.pusto{border-radius:var(--r-karta)}
+.uwaga{border-radius:var(--r-pole)}
+.wstep[data-wstep]{margin:0 0 var(--o-3);border-radius:var(--r-pole);background:var(--akcent-tlo);font-size:var(--t-s)}
+@media (hover:hover){
+  .btn:hover{background:var(--przycisk-wcisniety);color:var(--na-przycisku)}
+  .btn.alt:hover{background:var(--rama-mocna);color:var(--tekst)}
+  .btn.cichy:hover{background:var(--pole-tlo);color:var(--akcent-tekst)}
+  .btn.na-podgladzie:hover{background:var(--plotno-tiul);color:#141414}
+  .btn:disabled:hover,.btn[aria-disabled="true"]:hover{background:var(--przycisk);color:var(--na-przycisku)}
+  .btn.alt:disabled:hover,.btn.alt[aria-disabled="true"]:hover{background:var(--pole-tlo);color:var(--tekst)}
+  .btn.cichy:disabled:hover,.btn.cichy[aria-disabled="true"]:hover{background:transparent;color:var(--akcent-tekst)}
+  .seg button:hover,.tabs button:hover{background:var(--karta-2)}
+  .seg button.on:hover,.seg button[aria-pressed="true"]:hover,.seg button[aria-selected="true"]:hover,.seg button[aria-checked="true"]:hover,
+  .tabs [aria-selected="true"]:hover{background:var(--segment-wybrany)}
+}
+/* ---- koniec mostu ---- */
+/* ---- ekran narzędzia jak w makietach (fala B): nagłówek, pod nim praca na całą wysokość okna: płótno | inspektor ---- */
+.ekran{box-sizing:border-box;display:flex;flex-direction:column;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:12px 28px 22px}
+.ekran>.naglowek-narzedzia{flex:none;margin:0;position:relative;z-index:30}
+.ekran>.wstep[data-wstep]{flex:none}
+.praca{flex:1 1 auto;min-height:0;display:flex;gap:var(--o-4)}
+.plotno-tafla{flex:1 1 auto;min-width:0;min-height:0;position:relative;overflow:hidden;border:1px solid var(--rama);border-radius:var(--r-karta);
+  background-color:var(--tlo);background-image:radial-gradient(circle,var(--tlo-kropka) 1.2px,transparent 1.3px);background-size:22px 22px;background-position:11px 11px}
+.praca>.inspektor{flex:none;width:320px;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.nn-tytul .pasek-stan{display:block;flex:1 1 0;min-width:12ch;margin:0;font-size:var(--t-s);color:var(--tekst-2)}
+.nn-akcje.pasek-akcje{margin-left:0}
+@media (max-width:899px){
+  .ekran{padding:8px 16px 16px}
+  .praca{flex-direction:column}
+  .praca>.plotno-tafla{flex:0 0 52%}
+  .praca>.inspektor{width:auto;flex:1 1 auto}
+}
+@media (max-width:699px){.ekran{height:auto;min-height:100dvh}.praca>.inspektor{overflow:visible}}
+/* ---- koniec układu ekranu ---- */
 </style>
 </head>
 <body>
-<div class="wrap szeroko">
-  <header class="pasek">
-    <a class="wroc" href="./">Pracownia</a>
-    <h1>Moodboard</h1>
-    <p class="pasek-stan" id="pasekStan"></p>
+<div class="ekran">
+  <header class="naglowek-narzedzia">
+    <div class="nn-gora">
+      <a class="nn-wroc" href="./">Praca</a>
+      <div class="nn-etap etap-1"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 1: Pomysł</span></div>
+      <div class="nn-akcje pasek-akcje">
     <details class="menu tablice" id="tabliceMenu">
       <summary class="btn cichy mala">Zmień tablicę</summary>
       <div class="tablice-arkusz" role="group" aria-labelledby="hTablice">
@@ -154,7 +253,6 @@ header.pasek details.tablice{position:static;flex:none}
         </div>
       </div>
     </details>
-    <div class="pasek-akcje">
       <button class="btn mala" id="eksport" type="button" data-wyslij>Wyślij PNG</button>
       <details class="menu">
         <summary class="btn alt mala">Więcej</summary>
@@ -165,14 +263,23 @@ header.pasek details.tablice{position:static;flex:none}
           <label><input type="checkbox" id="oryginaly"> Zachowuj oryginały zdjęć</label>
           <p><span id="eksportInfo"></span> Oryginały zdjęć dają ostrzejszy druk, ale zajmują więcej miejsca. <span id="miejsce"></span></p>
           <p>W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+          <button type="button" data-pokaz-wstep>O tym narzędziu</button>
         </div>
       </details>
+      </div>
     </div>
+    <div class="nn-tytul"><h1>Moodboard</h1><p class="nn-opis">zdjęcia, kolory i tkaniny na jednej tablicy</p><p class="pasek-stan" id="pasekStan"></p></div>
   </header>
   <p class="wstep" data-wstep="moodboard">Układaj zdjęcia, teksty, kolory i tkaniny palcem albo Pencilem. Dostaniesz PNG do druku i paletę z tablicy.</p>
 
-  <div class="uklad prawy mb">
-    <section class="scena" id="scenaKom" aria-label="Tablica">
+  <div class="praca">
+    <section class="scena plotno-tafla" id="scenaKom" aria-label="Tablica">
+      <div class="tablica-ramka podglad" id="scena">
+        <canvas id="plotno" aria-label="Tablica moodboardu" role="img"></canvas>
+        <div class="pusto" id="pusto"><strong>Tu powstanie moodboard</strong>Dodaj zdjęcie, tekst, kolor albo tkaninę. Zdjęcie możesz też wkleić albo przeciągnąć na tablicę.</div>
+      </div>
+      <div class="tkaniny-pas ukryj" id="tkaninyPas" aria-label="Próbki tkanin"></div>
+      <div class="tkaniny-pas ukryj" id="wzoryPas" aria-label="Wzory z Wzorów"></div>
       <div class="narzedzia-pas" id="narzedziaPas" role="toolbar" aria-label="Dodaj na tablicę">
         <label class="btn alt mala plik-btn">Zdjęcie<input id="plik" type="file" accept="image/*,.procreate" multiple aria-label="Dodaj zdjęcie"></label>
         <button class="btn alt mala" id="wklej" type="button" aria-label="Wklej obraz">Wklej</button>
@@ -181,6 +288,7 @@ header.pasek details.tablice{position:static;flex:none}
         <button class="btn alt mala" id="dodajTkanine" type="button" aria-label="Dodaj tkaninę" aria-expanded="false" aria-controls="tkaninyPas">Tkanina</button>
         <button class="btn alt mala" id="dodajWzor" type="button" aria-label="Dodaj wzór z Wzorów" aria-expanded="false" aria-controls="wzoryPas">Wzór</button>
         <button class="btn alt mala" id="dodajSzpilke" type="button" aria-label="Dodaj szpilkę">Szpilka</button>
+        <a class="btn alt mala" href="inspiracje.html">Z Inspiracji</a>
         <details class="menu trendy" id="trendyMenu">
           <summary class="btn alt mala">Trendy</summary>
           <div class="menu-lista trendy-lista" id="trendyLista">
@@ -198,19 +306,13 @@ header.pasek details.tablice{position:static;flex:none}
           </div>
         </details>
         <span class="historia">
-          <button class="btn cichy mala" id="cofnij" type="button" disabled>Cofnij</button>
-          <button class="btn cichy mala" id="ponow" type="button" disabled>Ponów</button>
+          <button class="btn alt kwadrat" id="cofnij" type="button" disabled aria-label="Cofnij" title="Cofnij"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+          <button class="btn alt kwadrat" id="ponow" type="button" disabled aria-label="Ponów" title="Ponów"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
         </span>
-      </div>
-      <div class="tkaniny-pas ukryj" id="tkaninyPas" aria-label="Próbki tkanin"></div>
-      <div class="tkaniny-pas ukryj" id="wzoryPas" aria-label="Wzory z Wzorów"></div>
-      <div class="tablica-ramka podglad" id="scena">
-        <canvas id="plotno" aria-label="Tablica moodboardu" role="img"></canvas>
-        <div class="pusto" id="pusto"><strong>Tu powstanie moodboard</strong>Dodaj zdjęcie, tekst, kolor albo tkaninę. Zdjęcie możesz też wkleić albo przeciągnąć na tablicę.</div>
       </div>
     </section>
 
-    <aside class="panel" aria-label="Ustawienia">
+    <aside class="panel inspektor" aria-label="Ustawienia">
       <div class="tabs" role="tablist" aria-label="Ustawienia">
         <button type="button" role="tab" id="tab-element" aria-controls="zak-element" aria-selected="true">Element</button>
         <button type="button" role="tab" id="tab-warstwy" aria-controls="zak-warstwy" aria-selected="false">Warstwy</button>
@@ -877,7 +979,7 @@ header.pasek details.tablice{position:static;flex:none}
     const cs = getComputedStyle(kom), px = v => parseFloat(v) || 0;
     const ramy = px(getComputedStyle(ramka).borderLeftWidth) * 2;
     const maxW = Math.max(200, kom.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight) - ramy);
-    let wys = px(cs.maxHeight);
+    let wys = kom.clientHeight;
     if (!(wys > 0)) wys = innerWidth >= 900 ? innerHeight - 80 : innerHeight * 0.46;
     const inne = [...kom.children].filter(c => c !== ramka && getComputedStyle(c).display !== 'none');
     for (const c of inne) wys -= c.getBoundingClientRect().height + px(cs.rowGap);
@@ -1356,12 +1458,12 @@ header.pasek details.tablice{position:static;flex:none}
     p.textContent = bez ? 'Bez internetu strony się nie otworzą. Tablica, paleta i PNG działają dalej.' : 'Źródła trendów otwierają się w Safari i potrzebują internetu. Tablica, paleta i PNG działają bez niego.';
     p.classList.toggle('bez-sieci', bez);
   }
-  // menu leży w scenie, która przewija się sama (overflow:auto): lista dostaje tyle wysokości, ile zostało w scenie
+  // menu otwiera się w górę nad paskiem dodawania w scenie: lista dostaje tyle wysokości, ile jest nad paskiem
   function ulozTrendy() {
     if (!trendyMenu.open) return;
     trendyLista.style.maxHeight = '';
-    const kom = $('scenaKom'), dol = kom.getBoundingClientRect().top + kom.clientHeight, gora = trendyLista.getBoundingClientRect().top;
-    trendyLista.style.maxHeight = Math.max(220, Math.floor(dol - gora - 8)) + 'px';
+    const gora = $('scenaKom').getBoundingClientRect().top, dol = trendyMenu.getBoundingClientRect().top;
+    trendyLista.style.maxHeight = Math.max(220, Math.floor(dol - gora - 18)) + 'px';
   }
   trendyMenu.addEventListener('toggle', () => { if (trendyMenu.open) { siecTrendow(); ulozTrendy(); } });
   trendyLista.addEventListener('click', ev => {
@@ -1568,7 +1670,7 @@ header.pasek details.tablice{position:static;flex:none}
     zatwierdz(); rysujFormat(); ulozPlotno(); pokazStan(); toast('Format: ' + SZABLONY[T.szablon].nazwa);
   };
   // stan w pasku: nazwa i format bieżącej tablicy
-  function pokazStan() { if (!T) return; const t = T.nazwa + ', ' + (T.trendy ? 'tablica trendów' : SZABLONY[T.szablon] ? SZABLONY[T.szablon].nazwa : ''); if (window.Arkusz) Arkusz.stan(t); else $('pasekStan').textContent = t; }
+  function pokazStan() { if (!T) return; const t = T.nazwa + ', ' + (T.trendy ? 'tablica trendów' : SZABLONY[T.szablon] ? SZABLONY[T.szablon].nazwa : ''); $('pasekStan').textContent = t; }
   $('nowyFormat').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; ust.format = b.dataset.v; pisz(LS_UST, ust); rysujFormat(); };
   function rysujTlo() {
     rysujKoloryPrzyciskow($('tlo'), TLA, T.tlo, hex => { T.tlo = hex; zatwierdz(); rysuj(); rysujTlo(); });
@@ -1936,13 +2038,14 @@ header.pasek details.tablice{position:static;flex:none}
     if (T && tablice.some(t => t.id === id) && id !== T.id) otworzTablice(id);
   });
   // pasek dodawania zmienia wysokość (pas tkanin, pole „Wklej”, zawinięcie): płótno układa się od nowa
-  if (window.ResizeObserver) { let poprz = ''; new ResizeObserver(() => { const k = $('narzedziaPas').offsetHeight + '|' + $('tkaninyPas').offsetHeight; if (k !== poprz) { poprz = k; if (T) ulozPlotno(); } }).observe($('narzedziaPas')); }
+  if (window.ResizeObserver) { let poprz = ''; const ro = new ResizeObserver(() => { const k = $('narzedziaPas').offsetHeight + '|' + $('tkaninyPas').offsetHeight + '|' + $('scenaKom').clientHeight + '|' + $('scenaKom').clientWidth; if (k !== poprz) { poprz = k; if (T) ulozPlotno(); } }); ro.observe($('narzedziaPas')); ro.observe($('scenaKom')); }
   // arkusz „Zmień tablicę”: zamknięty wraca do listy bez formularza nowej tablicy
   $('tabliceMenu').addEventListener('toggle', () => { if (!$('tabliceMenu').open) { $('nowaForma').classList.add('ukryj'); $('nowaTrendy').classList.add('ukryj'); } });
   start();
 })();
 </script>
 <script src="arkusz.js"></script>
+<script>document.querySelectorAll('.naglowek-narzedzia [data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
 <script src="dotyk.js"></script>
 <script src="procreate.js"></script>
 <script>Dotyk.chron(document.getElementById('plotno'), {cofnij: () => { const b = document.getElementById('cofnij'); if (b && !b.disabled && !b.hidden) b.click(); }, ponow: () => { const b = document.getElementById('ponow'); if (b && !b.disabled && !b.hidden) b.click(); }});</script>

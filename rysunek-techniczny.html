@@ -18,9 +18,9 @@
 <script src="kolor.js"></script>
 <style>
 /* Tylko układ narzędzia. Kolory, kroje, przyciski, pasek, menu i .scena pochodzą z pracownia.css. */
-.panel{display:grid;gap:var(--o-2)}
-.blok{padding:var(--o-3) 0 0;border-top:1px solid var(--nitka)}
-.blok:first-child{border-top:0;padding-top:0}
+.panel{display:block;padding:0}
+.blok{padding:var(--o-3) var(--o-4);border-top:1px solid var(--rama)}
+.blok:first-child{border-top:0}
 .blok h3{margin:0 0 var(--o-2)}
 .blok .seg{display:flex;width:100%}
 .blok .seg + .seg,.blok .seg + label,.blok label + .seg{margin-top:var(--o-2)}
@@ -28,10 +28,25 @@
 .blok select + select{margin-top:var(--o-2)}
 .blok .podtytul{margin:var(--o-3) 0 var(--o-2)}
 /* grupy opcji zwijane (system details.grupa): linię nad grupą daje .blok */
-.blok.grupa{border-top:1px solid var(--nitka);padding-top:var(--o-1)}
+.blok.grupa{border-top:1px solid var(--rama);padding-top:var(--o-1)}
 .blok.grupa:first-child{border-top:0}
+/* paleta narzędzi po lewej tafli: każde narzędzie pokazuje w inspektorze swoją grupę części (jak zakładki) */
+.paleta-narzedzi{position:absolute;left:16px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:4px;
+  max-height:calc(100% - 32px);overflow-y:auto;padding:6px;border:1px solid var(--rama-mocna);border-radius:var(--r-arkusz);background:var(--karta-2)}
+.paleta-narzedzi button{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:var(--r-karta);
+  background:transparent;color:var(--tekst);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color var(--t-szybki) linear}
+.paleta-narzedzi button .piktogram{color:currentColor}
+.paleta-narzedzi button:active{background:var(--pole-tlo)}
+.paleta-narzedzi button[aria-selected="true"]{background:var(--przycisk);color:var(--na-przycisku)}
+.paleta-narzedzi button:focus-visible{outline:none;box-shadow:var(--fokus)}
+.inspektor[data-paleta] .blok.grupa:not(.wybrana){display:none}
+.inspektor[data-paleta] .blok.grupa>summary{cursor:default}
+.inspektor[data-paleta] .blok.grupa>summary::after{display:none}
+.inspektor[data-paleta] .blok.grupa{border-top:0;padding-top:var(--o-2)}
+.inspektor[data-paleta] .blok.grupa>summary{font:800 var(--t-xl)/1.1 var(--naglowek);color:var(--akcent)}
+@media (hover:hover){.paleta-narzedzi button:hover{background:var(--pole-tlo)}.paleta-narzedzi button[aria-selected="true"]:hover{background:var(--przycisk-wcisniety)}}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--t-s);line-height:1.25;cursor:pointer}
-.check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--fuksja)}
+.check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--akcent-tekst)}
 .check.wyl{opacity:.45}
 .opcje{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--o-3)}
 .rzad{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-2);align-items:end;margin-top:var(--o-2)}
@@ -41,7 +56,7 @@
 .lista{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .lista li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;font-size:var(--t-s)}
 .lista li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lista small{display:block;font-size:var(--t-xs);color:var(--atrament-2)}
+.lista small{display:block;font-size:var(--t-xs);color:var(--tekst-2)}
 .mat{margin:0;padding-left:18px;font-size:var(--t-s)}
 .mat li{margin:2px 0}
 .zapisz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--o-2)}
@@ -51,36 +66,117 @@
 /* wzór tkaniny: miniatury prawdziwych raportów (jak we Wzorach), zaznaczona z czarnym obrysem */
 .wz-siatka{display:grid;grid-template-columns:repeat(auto-fill,72px);gap:var(--o-2);margin:var(--o-1) 0 var(--o-2)}
 .wz-siatka button{display:grid;gap:2px;justify-items:center;align-content:start;width:72px;min-height:72px;padding:0;border:0;border-radius:0;
-  background:transparent;color:var(--atrament);font:600 var(--t-xs)/1.15 var(--bezszeryf);cursor:pointer}
-.wz-siatka i{display:block;width:72px;height:72px;border:var(--linia) solid var(--nitka);background:#fff center/50% 50% repeat}
-.wz-siatka button[aria-pressed="true"] i{border-color:var(--atrament);outline:2px solid var(--atrament);outline-offset:2px}
-.wz-siatka button:active i{border-color:var(--fuksja)}
-.wz-etykieta{display:block;margin:var(--o-3) 0 0;font:700 var(--t-s)/1.2 var(--bezszeryf)}
+  background:transparent;color:var(--tekst);font:600 var(--t-xs)/1.15 var(--tekstowy);cursor:pointer}
+.wz-siatka i{display:block;width:72px;height:72px;border:1px solid var(--rama);border-radius:var(--r-pole);background:#fff center/50% 50% repeat}
+.wz-siatka button[aria-pressed="true"] i{border-color:var(--akcent);box-shadow:0 0 0 2px var(--akcent)}
+.wz-siatka button:focus-visible{outline:none}
+.wz-siatka button:focus-visible i{box-shadow:var(--fokus)}
+.wz-siatka button:active i{border-color:var(--akcent-tekst)}
+.wz-etykieta{display:block;margin:var(--o-3) 0 0;font:700 var(--t-s)/1.2 var(--tekstowy)}
 #wzorUst .suwak-krok{margin-bottom:var(--o-2)}
 #wzorUst .przyciski{margin:var(--o-2) 0 0}
-@media (hover:hover){.wz-siatka button:hover i{border-color:var(--fuksja)}}
-/* kartka A4 w scenie: cała widoczna pod paskiem */
-.scena{display:flex;justify-content:center}
-/* pod kolumną mały margines: przyklejona scena dochodzi do końca kolumny i nie ucieka w górę przy dnie strony */
-.wrap{padding-bottom:var(--o-5)}
-.kartka{aspect-ratio:210/297;width:min(100%, calc((100dvh - var(--pod-paskiem) - var(--o-3) - var(--o-5)) * 0.7071));margin:0 auto}
+@media (hover:hover){.wz-siatka button:hover i{border-color:var(--akcent-tekst)}}
+/* kartka A4 na środku tafli (biała w obu trybach, cień arkusza); nad nią Przód / Tył, z lewej paleta narzędzi */
+.scena{display:flex;align-items:center;justify-content:center;padding:66px 92px 24px}
+.kartka{height:100%;width:auto;aspect-ratio:210/297;max-width:100%;margin:0 auto;background:#fff;border-radius:4px;box-shadow:var(--cien-arkusz)}
+.scena>.kartka.podglad{border:0}
 .kartka svg{display:block;width:100%;height:100%}
-.scena{position:relative}
-.pelny-btn{position:absolute;top:var(--o-2);right:var(--o-2);z-index:1}
-/* iPad pionowo i telefon: kartka przypięta u góry (.scena), ustawienia przewijają się pod nią */
-@media (max-width:899px){
-  .scena{padding:var(--o-2) 0}
-  .kartka{width:auto;height:min(42dvh, calc((100vw - 2 * var(--o-4)) * 1.4142))}
+.pelny-btn{position:absolute;top:14px;right:14px;z-index:1}
+.scena>#widok{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:1;display:flex;flex-wrap:nowrap;width:min(320px,calc(100% - 340px))}
+.scena>#widok button{flex:1 1 0}
+@media (max-width:899px){.scena>#widok{width:min(300px,calc(100% - 320px))}}
+/* ---- most redesignu (fala B): stary .btn, .seg, .tabs, pola i suwak w wyglądzie kontraktu (kapsuła, segment).
+   Do przeniesienia do pracownia.css przez integratora, potem ten blok znika. ---- */
+.btn{border:0;border-radius:var(--r-kapsula);background:var(--przycisk);color:var(--na-przycisku);font:600 var(--t-m)/1 var(--tekstowy);
+  text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform var(--t-szybki) var(--k-wyjscie),background-color var(--t-szybki) linear,opacity var(--t-szybki) linear}
+.btn:active{background:var(--przycisk-wcisniety);color:var(--na-przycisku);transform:scale(.97);transition-duration:var(--t-dotyk)}
+.btn:focus-visible{outline:none;box-shadow:var(--fokus)}
+.btn.alt,.btn.alt[aria-disabled="true"]:active{background:var(--pole-tlo);color:var(--tekst);border:0}
+.btn.alt:active{background:var(--rama-mocna);color:var(--tekst)}
+.btn.cichy,.btn.cichy[aria-disabled="true"]:active{background:transparent;color:var(--akcent-tekst);text-decoration:none;border:0}
+.btn.cichy:active{background:var(--pole-tlo);color:var(--akcent-tekst)}
+.btn.cichy.mala{padding:0 var(--o-3)}
+.btn.mala{font-size:var(--t-s)}
+.btn[aria-disabled="true"]:active{background:var(--przycisk);color:var(--na-przycisku)}
+.btn:disabled,.btn[aria-disabled="true"]{transform:none}
+.btn.na-podgladzie{background:#fff;color:#141414;border:1px solid #D4D4DA}
+.btn.na-podgladzie:active{background:var(--plotno-tiul);color:#141414}
+details.menu[open]>summary.btn.alt{background:var(--rama-mocna)}
+.menu-lista{border-radius:var(--r-karta);overflow:hidden}
+@media (prefers-reduced-motion: reduce){.btn:active{transform:none;opacity:.7}}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:var(--r-pole);background:var(--pole-tlo);min-height:var(--dotyk);box-sizing:border-box}
+.seg button{position:relative;flex:1 1 auto;min-height:38px;margin:0;padding:0 var(--o-3);border:0;border-radius:calc(var(--r-pole) - 2px);
+  background:transparent;color:var(--tekst);font:400 var(--t-s)/1.1 var(--tekstowy);white-space:nowrap;transition:background-color var(--t-sredni) var(--k-sprezyna)}
+.seg button:active{background:var(--karta-2)}
+.seg button:focus-visible{outline:none;box-shadow:var(--fokus);z-index:1}
+.seg button.on,.seg button[aria-pressed="true"],.seg button[aria-selected="true"],.seg button[aria-checked="true"]{
+  background:var(--segment-wybrany);color:var(--tekst);font-weight:600;box-shadow:0 0 0 1px var(--rama-mocna)}
+.tabs{display:inline-flex;flex-wrap:nowrap;gap:2px;margin:0;padding:3px;border:0;border-radius:var(--r-pole);background:var(--pole-tlo)}
+.tabs button,.tabs a{min-height:38px;padding:0 var(--o-4);border-radius:calc(var(--r-pole) - 2px);color:var(--tekst);font:400 var(--t-s)/1 var(--tekstowy)}
+.tabs button:active,.tabs a:active{background:var(--karta-2)}
+.tabs [aria-selected="true"],.tabs .on,.tabs [aria-selected="true"]:active,.tabs .on:active{background:var(--segment-wybrany);color:var(--tekst);font-weight:600;box-shadow:0 0 0 1px var(--rama-mocna)}
+.tabs button:focus-visible{outline:none;box-shadow:var(--fokus)}
+input[type=number],input[type=text],input[type=search],select,textarea{border-radius:var(--r-pole);border:1px solid var(--rama-mocna);background-color:var(--karta);font-family:var(--tekstowy)}
+input[type=color]{border-radius:var(--r-pole);border:1px solid var(--rama-mocna);background:var(--karta)}
+input[type=color]::-webkit-color-swatch{border-radius:calc(var(--r-pole) - 3px)}
+input[type=color]::-moz-color-swatch{border-radius:calc(var(--r-pole) - 3px)}
+input[type=checkbox],input[type=radio]{accent-color:var(--przycisk)}
+label.pole>span:first-child,.pole>span:first-child,.suwak>span{font:400 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2)}
+.suwak output{font:600 var(--t-s)/1 var(--tekstowy);color:var(--tekst)}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+  background:linear-gradient(var(--akcent),var(--akcent)) 0 0/var(--wypelnienie) 4px no-repeat,var(--rama-mocna)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rama-mocna)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--akcent)}
+input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.3);
+  transition:transform var(--t-dotyk) var(--k-wyjscie)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.3)}
+input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1.15)}
+.drop{border-radius:var(--r-karta);border:1.5px dashed var(--rama-mocna);font-family:var(--tekstowy);font-weight:600}
+.drop.nad,.drop:active{background:var(--akcent-tlo);border-color:var(--akcent)}
+.pusto{border-radius:var(--r-karta)}
+.uwaga{border-radius:var(--r-pole)}
+.wstep[data-wstep]{margin:0 0 var(--o-3);border-radius:var(--r-pole);background:var(--akcent-tlo);font-size:var(--t-s)}
+@media (hover:hover){
+  .btn:hover{background:var(--przycisk-wcisniety);color:var(--na-przycisku)}
+  .btn.alt:hover{background:var(--rama-mocna);color:var(--tekst)}
+  .btn.cichy:hover{background:var(--pole-tlo);color:var(--akcent-tekst)}
+  .btn.na-podgladzie:hover{background:var(--plotno-tiul);color:#141414}
+  .btn:disabled:hover,.btn[aria-disabled="true"]:hover{background:var(--przycisk);color:var(--na-przycisku)}
+  .btn.alt:disabled:hover,.btn.alt[aria-disabled="true"]:hover{background:var(--pole-tlo);color:var(--tekst)}
+  .btn.cichy:disabled:hover,.btn.cichy[aria-disabled="true"]:hover{background:transparent;color:var(--akcent-tekst)}
+  .seg button:hover,.tabs button:hover{background:var(--karta-2)}
+  .seg button.on:hover,.seg button[aria-pressed="true"]:hover,.seg button[aria-selected="true"]:hover,.seg button[aria-checked="true"]:hover,
+  .tabs [aria-selected="true"]:hover{background:var(--segment-wybrany)}
 }
+/* ---- koniec mostu ---- */
+/* ---- ekran narzędzia jak w makietach (fala B): nagłówek, pod nim praca na całą wysokość okna: płótno | inspektor ---- */
+.ekran{box-sizing:border-box;display:flex;flex-direction:column;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:12px 28px 22px}
+.ekran>.naglowek-narzedzia{flex:none;margin:0;position:relative;z-index:30}
+.ekran>.wstep[data-wstep]{flex:none}
+.praca{flex:1 1 auto;min-height:0;display:flex;gap:var(--o-4)}
+.plotno-tafla{flex:1 1 auto;min-width:0;min-height:0;position:relative;overflow:hidden;border:1px solid var(--rama);border-radius:var(--r-karta);
+  background-color:var(--tlo);background-image:radial-gradient(circle,var(--tlo-kropka) 1.2px,transparent 1.3px);background-size:22px 22px;background-position:11px 11px}
+.praca>.inspektor{flex:none;width:320px;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.nn-tytul .pasek-stan{display:block;flex:1 1 0;min-width:12ch;margin:0;font-size:var(--t-s);color:var(--tekst-2)}
+.nn-akcje.pasek-akcje{margin-left:0}
+@media (max-width:899px){
+  .ekran{padding:8px 16px 16px}
+  .praca{flex-direction:column}
+  .praca>.plotno-tafla{flex:0 0 52%}
+  .praca>.inspektor{width:auto;flex:1 1 auto}
+}
+@media (max-width:699px){.ekran{height:auto;min-height:100dvh}.praca>.inspektor{overflow:visible}}
+/* ---- koniec układu ekranu ---- */
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="pasek">
-    <a class="wroc" href="./">Pracownia</a>
-    <h1>Rysunek techniczny</h1>
-    <p class="pasek-stan" id="pasekStan"></p>
-    <div class="pasek-akcje">
+<div class="ekran">
+  <header class="naglowek-narzedzia">
+    <div class="nn-gora">
+      <a class="nn-wroc" href="./">Praca</a>
+      <div class="nn-etap etap-2"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 2: Rysunek</span></div>
+      <div class="nn-akcje pasek-akcje">
       <button class="btn mala" id="png" type="button" data-wyslij>Wyślij PNG</button>
       <details class="menu" id="menu-pliki">
         <summary class="btn alt mala">Więcej<span class="dl"> formatów</span></summary>
@@ -91,14 +187,35 @@
           <button type="button" id="karta-png" data-wyslij>Wyślij kartę PNG</button>
           <button type="button" id="stemple" data-wyslij>Wyślij stemple do Plików</button>
           <p id="menu-opis">PNG: A4, 300 dpi, przezroczyste tło. SVG: warstwy Kontur, Szwy, Stębnówka, Detale. Karta: A4 z przodem i tyłem, opisanymi detalami, punktami pomiaru i materiałami. Stemple: 10 pędzli do Procreate (guziki, napa, nit, oczko, suwak zamka, kieszenie, patka, szlufka), jedno dotknięcie Pencilem stawia jeden detal; po zapisie dotknij pliku w Plikach. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
+          <button type="button" data-pokaz-wstep>O tym narzędziu</button>
         </div>
       </details>
+      </div>
     </div>
+    <div class="nn-tytul"><h1>Rysunek techniczny</h1><p class="nn-opis">flat przód i tył z gotowych części</p><p class="pasek-stan" id="pasekStan"></p></div>
   </header>
   <p class="wstep" data-wstep="rysunek-techniczny">Złóż rysunek płaski przodu i tyłu z gotowych części. Wyślesz go jako PNG 300 dpi, SVG z warstwami albo kartę techniczną PDF.</p>
 
-  <div class="uklad">
-    <aside class="card panel" aria-label="Części rysunku">
+  <div class="praca">
+    <main class="scena plotno-tafla">
+      <div class="paleta-narzedzi" id="paletaNarzedzi" role="tablist" aria-orientation="vertical" aria-label="Części rysunku">
+        <button type="button" role="tab" id="pn-ksztalt" aria-controls="b-ksztalt" aria-selected="false" tabindex="-1" aria-label="Krój i długość" title="Krój i długość"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 4-2 2 4 12H6l4-12-2-2z"/></svg></button>
+        <button type="button" role="tab" id="pn-gora" aria-controls="b-gora" aria-selected="false" tabindex="-1" aria-label="Dekolt i rękaw" title="Dekolt i rękaw"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l4 3 4-3 4 3-2 4-2-1v10H8V10l-2 1-2-4z"/></svg></button>
+        <button type="button" role="tab" id="pn-kieszenie" aria-controls="b-kieszenie" aria-selected="false" tabindex="-1" aria-label="Kieszenie" title="Kieszenie"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12v9a6 6 0 0 1-12 0z"/><path d="M6 9h12"/></svg></button>
+        <button type="button" role="tab" id="pn-zapiecie" aria-controls="b-zapiecie" aria-selected="false" tabindex="-1" aria-label="Zapięcie" title="Zapięcie"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="10" cy="10" r=".8"/><circle cx="14" cy="10" r=".8"/><circle cx="10" cy="14" r=".8"/><circle cx="14" cy="14" r=".8"/></svg></button>
+        <button type="button" role="tab" id="pn-detale" aria-controls="b-detale" aria-selected="false" tabindex="-1" aria-label="Detale" title="Detale"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c3-6 6-6 9 0s6 6 9 0" stroke-dasharray="2.5 2.5"/></svg></button>
+        <button type="button" role="tab" id="pn-wzor" aria-controls="b-wzor" aria-selected="false" tabindex="-1" aria-label="Wzór tkaniny" title="Wzór tkaniny"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></button>
+        <button type="button" role="tab" id="pn-kartka" aria-controls="b-kartka" aria-selected="false" tabindex="-1" aria-label="Na kartce" title="Na kartce"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg></button>
+        <button type="button" role="tab" id="pn-karta" aria-controls="b-karta" aria-selected="false" tabindex="-1" aria-label="Karta techniczna" title="Karta techniczna"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></button>
+        <button type="button" role="tab" id="pn-zapisane" aria-controls="b-zapisane" aria-selected="false" tabindex="-1" aria-label="Zapisane rysunki" title="Zapisane rysunki"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg></button>
+      </div>
+      <div class="seg" role="group" aria-label="Widoki na kartce" id="widok">
+          <button type="button" data-v="oba">Przód i tył</button><button type="button" data-v="przod">Przód</button><button type="button" data-v="tyl">Tył</button>
+        </div>
+      <div class="kartka podglad" id="kartka" role="img" aria-label="Podgląd rysunku technicznego na kartce A4"></div>
+      <button class="btn na-podgladzie mala pelny-btn" type="button" id="pelnyPodglad">Pełny podgląd</button>
+    </main>
+    <aside class="panel inspektor" aria-label="Części rysunku">
       <section class="blok">
         <h3 id="l-baza">Ubranie</h3>
         <div class="seg" role="group" aria-labelledby="l-baza" id="baza"></div>
@@ -160,10 +277,7 @@
       </details>
       <details class="blok grupa" id="b-kartka">
         <summary>Na kartce<span class="ile" id="ile-kartka"></span></summary>
-        <div class="seg" role="group" aria-label="Widoki na kartce" id="widok">
-          <button type="button" data-v="oba">Przód i tył</button><button type="button" data-v="przod">Przód</button><button type="button" data-v="tyl">Tył</button>
-        </div>
-        <div class="opcje" id="warstwy" style="margin-top:var(--o-2)"></div>
+        <div class="opcje" id="warstwy"></div>
         <p class="male" style="margin:var(--o-1) 0 0">Sam przód albo sam tył leży w skali 1:1 na sylwetce z Sylwetki.</p>
         <div id="przeniesRysunek"></div>
       </details>
@@ -191,10 +305,6 @@
       </details>
     </aside>
 
-    <main class="scena">
-      <div class="kartka podglad" id="kartka" role="img" aria-label="Podgląd rysunku technicznego na kartce A4"></div>
-      <button class="btn na-podgladzie mala pelny-btn" type="button" id="pelnyPodglad">Pełny podgląd</button>
-    </main>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1214,7 +1324,46 @@
   }
 })();
 </script>
+<script>
+/* Paleta narzędzi (redesign): każde narzędzie otwiera w inspektorze swoją grupę części, pozostałe grupy chowa CSS.
+   Grupa otwarta skądinąd (np. Wzór tkaniny po wejściu z Wzorów) sama wybiera swoje narzędzie. Grupa ukryta przez kreator (hidden) chowa też narzędzie. */
+(function () {
+  const pal = document.getElementById('paletaNarzedzi'), ins = document.querySelector('.inspektor');
+  if (!pal || !ins) return;
+  const przyc = [...pal.querySelectorAll('[role=tab]')];
+  const grupa = (b) => document.getElementById(b.getAttribute('aria-controls'));
+  let wybrana = null;
+  function wybierz(b, fokus) {
+    if (!b || b.hidden) return;
+    wybrana = b;
+    przyc.forEach((x) => { const on = x === b; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; const g = grupa(x); if (g) g.classList.toggle('wybrana', on); });
+    const g = grupa(b); if (g && !g.open) g.open = true;
+    if (fokus) b.focus();
+  }
+  function widoczne() { return przyc.filter((x) => !x.hidden); }
+  function synchronizuj() {
+    przyc.forEach((x) => { const g = grupa(x); x.hidden = !g || g.hidden; });
+    if (!wybrana || wybrana.hidden) wybierz(widoczne()[0]);
+  }
+  ins.setAttribute('data-paleta', '');
+  przyc.forEach((b) => {
+    b.addEventListener('click', () => wybierz(b));
+    const g = grupa(b); if (!g) return;
+    g.addEventListener('toggle', () => { if (g.open && wybrana !== b) wybierz(b); else if (!g.open && wybrana === b) g.open = true; });
+    new MutationObserver(synchronizuj).observe(g, {attributes: true, attributeFilter: ['hidden']});
+  });
+  pal.addEventListener('keydown', (e) => {
+    const k = e.key, l = widoczne(), i = l.indexOf(wybrana);
+    const n = k === 'ArrowDown' || k === 'ArrowRight' ? l[(i + 1) % l.length] : k === 'ArrowUp' || k === 'ArrowLeft' ? l[(i + l.length - 1) % l.length] : k === 'Home' ? l[0] : k === 'End' ? l[l.length - 1] : null;
+    if (n) { e.preventDefault(); wybierz(n, true); }
+  });
+  synchronizuj();
+  const otwarta = przyc.find((x) => !x.hidden && grupa(x).open);
+  wybierz(otwarta || widoczne()[0]);
+})();
+</script>
 <script src="arkusz.js"></script>
+<script>document.querySelectorAll('.naglowek-narzedzia [data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
 <script src="dotyk.js"></script>
 <script src="pelny-podglad.js"></script>
 <script>PelnyPodglad.podepnij(document.getElementById('pelnyPodglad'), () => document.querySelector('#kartka svg'), { tytul: () => { const s = document.getElementById('pasekStan'); return (s && s.textContent.trim()) || 'Rysunek techniczny'; } });</script>
