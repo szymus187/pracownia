@@ -54,6 +54,7 @@ const PLIKI = [
   "awatar.js",
   "diagnostyka.js",
   "dotyk.js",
+  "figury-3d.js",
   "formy-fs.js",
   "ilustracja-rysunki.js",
   "inspiracje-dnia.js",
@@ -108,6 +109,7 @@ const PLIKI = [
   "wyzwanie-dnia.js",
   "wzory-rysuj.js",
   // dane
+  "figury-3d.json",
   "inspiracje.json",
   "nowosci.json",
   "plan30.json",
@@ -160,6 +162,8 @@ const PLIKI = [
   "instalacja/safari-do-ekranu-glownego.jpg",
   "instalacja/skupienie-ekrany.jpg",
   // modele 3D Przymierzalni (manekin krawiecki i podest, glb)
+  "modele/figura-k.glb",
+  "modele/figura-m.glb",
   "modele/manekin.glb",
   "modele/podstawa.glb",
   // okucia: miniatury renderów modeli (Rysunek techniczny)

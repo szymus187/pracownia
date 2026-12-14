@@ -275,6 +275,7 @@ details.szczegoly table{margin-top:var(--o-2);font-size:var(--t-xs)}
 <script src="wklej.js"></script>
 <script src="tkanina.js"></script>
 <script src="awatar.js"></script>
+<script src="figury-3d.js"></script>
 <script src="modele-3d.js"></script>
 <script src="looki.js"></script>
 <script src="look-dodaj.js"></script>
@@ -367,7 +368,8 @@ let zrodloAwatara = null, awatar = null, cialo = null, wykroj = null, sim = null
 let symuluj = false, poziomAuto = null, kosztPomiaru = null, t0Ulozenia = 0, czasUlozenia = null, czasyKlatki = [];
 const GL_ZASOBY = {bufory: 0, tekstury: 0};
 
-// gotowe postacie (FS.POSTACIE_3D, formy-fs.js): rozmiary 34, 42, 46, petite, wysoka (figura z awatar.bin) i manekin krawiecki 38
+// gotowe postacie (FS.POSTACIE_3D, formy-fs.js): rozmiary 34–46, petite, wysoka i męskie 48–56 (figury z figury-3d.js),
+// „Twoje wymiary” to figura damska zmieszana z najbliższych rozmiarów (figury-3d.js; bez jej danych stary awatar.js) i manekin krawiecki 38
 // z pliku modele/manekin.glb. Linie manekina to parametry, z których zbudowano model: talia 0,625 × 168 cm nad podłogą,
 // biodra 21 cm i biodra górne 12 cm pod talią; obwody tabeli Burdy 38 (biust 88, talia 70, biodra 94 cm).
 const MANEKIN = {adres: 'modele/manekin.glb', talia: 105, biodraGorne: 93, biodra: 84};
@@ -594,9 +596,10 @@ async function zbudujCialo() {
     // taśma na modelu: to, co naprawdę ma manekin (do opisu i Szczegółów)
     awatar.zmierzone = {waist: T.obwodNaWysokosci(cialo, MANEKIN.talia), hips: T.obwodNaWysokosci(cialo, MANEKIN.biodraGorne), seat: T.obwodNaWysokosci(cialo, MANEKIN.biodra)};
   } else {
-    awatar = zrodloAwatara.zbuduj(wym.m);
+    const f = wym.postac && wym.postac.figura;
+    awatar = await zrodloAwatara.zbuduj(wym.m, f ? {plec: f.plec, rozmiar: f.rozmiar} : {plec: 'k'});
     await czekaj();
-    cialo = T.cialo(Object.assign({}, awatar, {reka: zrodloAwatara.reka}));
+    cialo = T.cialo(Object.assign({}, awatar, {reka: awatar.reka || zrodloAwatara.reka}));
   }
   wgrajCialo(); ustawKadr();
 }
@@ -648,7 +651,7 @@ function pokazWymiary() {
   p.textContent = '';
   rysujPostacie();
   if (wym.zrodlo === 'postac') {
-    p.textContent = wym.postac.nazwa + ': ' + wym.postac.opis.charAt(0).toLocaleLowerCase('pl-PL') + wym.postac.opis.slice(1) + ', biust ' + r1(m.chest) + ', talia ' + r1(m.waist) + ', biodra ' + r1(m.seat) + ' cm' +
+    p.textContent = wym.postac.nazwa + ': ' + wym.postac.opis.charAt(0).toLocaleLowerCase('pl-PL') + wym.postac.opis.slice(1) + (wym.postac.plec === 'm' ? ', klatka ' : ', biust ') + r1(m.chest) + ', talia ' + r1(m.waist) + ', biodra ' + r1(m.seat) + ' cm' +
       (m.height ? ', wzrost ' + r1(m.height) + ' cm' : '') + '. Spódnica jest skrojona na te wymiary, twój profil w Wymiarach jej nie zmienia.';
     return;
   }
@@ -1313,8 +1316,12 @@ addEventListener('pageshow', (e) => { if (e.persisted && sim && !sim.ulozona) { 
     try { modelManekina = await Modele3D.wczytaj(MANEKIN.adres); }
     catch (e) { console.warn(e); st.postac = 'awatar'; ustawSeg('postac', st.postac); toast('Nie wczytano manekina krawieckiego, jest figura z twoimi wymiarami.'); }
   }
-  try { zrodloAwatara = await window.Awatar.wczytaj(); }
-  catch (e) { pokazBlad('Nie wczytano manekina. Połącz się z internetem i odśwież stronę.'); return; }
+  try { zrodloAwatara = await window.Figury3D.wczytaj(); }
+  catch (e) {
+    console.warn(e);
+    try { zrodloAwatara = await window.Awatar.wczytaj(); }   // zapas: dawny awatar MakeHuman
+    catch (e2) { pokazBlad('Nie wczytano manekina. Połącz się z internetem i odśwież stronę.'); return; }
+  }
   await podest;
   stan('Dopasowuję manekina…'); await czekaj();
   await zbudujCialo(); pokazWymiary();

@@ -192,7 +192,13 @@ export const PRZYKLADY = {
    (158 i 180 cm, grupa „Typy figury”), z długościami w pionie przeliczonymi proporcjonalnie ze 168 cm (wzrost tabeli
    Burdy w przeliczniki-dane.js), obwody bez zmian. Manekin krawiecki 38: modele/manekin.glb, biust, talia i biodra
    z BURDA[38], linie z parametrów modelu (talia 105 cm nad podłogą, biodra 21 cm i biodra górne 12 cm pod talią),
-   obwód bioder górnych zmierzony na modelu. */
+   obwód bioder górnych zmierzony na modelu.
+   figura: {plec, rozmiar} = gotowa figura z figury-3d.js (modele/figura-k.glb, figura-m.glb); rozmiar to wiersz tabeli
+   tej figury, `m.height` inny niż w tabeli zmienia tylko wzrost (petite, wysoka).
+   Męskie (plec 'm'): tabela Burdy dla mężczyzn (BD_Sizing_Charts.pdf, HERREN, wzrost N: rozmiar, wzrost, klatka,
+   siedzenie, szyja); talii, bioder górnych i długości Burda nie podaje, więc są z modelu FreeSewing cisMaleAdult
+   (@freesewing/models 4.10.2, licencja MIT) w punkcie o tej samej klatce, a długości w pionie przeskalowane tak, żeby talia
+   leżała na 0,613 wzrostu, jak w tabeli damskiej (103 / 168). To ostatnie jest założeniem, nie liczbą z tabeli. */
 const PIONOWE = ['waistToFloor', 'waistToKnee', 'waistToHips', 'waistToSeat', 'waistToUpperLeg', 'crotchDepth', 'inseam',
   'hpsToBust', 'hpsToWaistFront', 'hpsToWaistBack', 'waistToArmpit', 'shoulderToWrist'];
 const naWzrost = (m, wzrost) => {
@@ -201,14 +207,22 @@ const naWzrost = (m, wzrost) => {
   delete o._etykieta; return Object.freeze(o);
 };
 const bezEtykiety = (m) => { const o = {...m}; delete o._etykieta; return Object.freeze(o); };
+export const MESKIE = Object.freeze({
+  48: Object.freeze({height: 174, chest: 96, seat: 98, neck: 39, waist: 78.2, hips: 80.6, hpsToWaistBack: 42.8, hpsToWaistFront: 41.9, shoulderToShoulder: 43.8, waistToArmpit: 19.2, biceps: 33.6, shoulderToWrist: 58.1, wrist: 17.2, waistToHips: 11.9, waistToSeat: 24.6, waistToKnee: 58.2, waistToFloor: 106.7, crotchDepth: 30.9, knee: 39.9}),
+  52: Object.freeze({height: 180, chest: 104, seat: 106, neck: 41, waist: 83.8, hips: 87.4, hpsToWaistBack: 45.1, hpsToWaistFront: 44.2, shoulderToShoulder: 46.2, waistToArmpit: 20.1, biceps: 36.4, shoulderToWrist: 59.7, wrist: 17.9, waistToHips: 12.4, waistToSeat: 25.9, waistToKnee: 61.5, waistToFloor: 110.3, crotchDepth: 32.7, knee: 42.1}),
+  56: Object.freeze({height: 184, chest: 112, seat: 115, neck: 43, waist: 89.3, hips: 94.1, hpsToWaistBack: 47, hpsToWaistFront: 46, shoulderToShoulder: 48.5, waistToArmpit: 21, biceps: 39.2, shoulderToWrist: 60.6, wrist: 18.6, waistToHips: 13, waistToSeat: 27, waistToKnee: 64, waistToFloor: 112.8, crotchDepth: 34, knee: 44.2}),
+});
+const meska = (r) => ({id: 'm' + r, nazwa: 'Męski rozmiar ' + r, opis: 'Figura męska z tabeli rozmiaru ' + r, plec: 'm', figura: {plec: 'm', rozmiar: String(r)}, m: MESKIE[r]});
 export const POSTACIE_3D = Object.freeze([
   {id: 'manekin', nazwa: 'Manekin krawiecki 38', opis: 'Forma krawiecka na stojaku', manekin: true,
     m: Object.freeze({...bezEtykiety(PRZYKLAD_EU38), chest: 88, waist: 70, seat: 94, hips: 84.4, waistToFloor: 105, waistToSeat: 21, waistToHips: 12})},
-  {id: 'eu34', nazwa: 'Rozmiar 34', opis: 'Figura z tabeli rozmiaru EU 34', m: bezEtykiety(PRZYKLADY.eu34)},
-  {id: 'eu42', nazwa: 'Rozmiar 42', opis: 'Figura z tabeli rozmiaru EU 42', m: bezEtykiety(PRZYKLADY.eu42)},
-  {id: 'eu46', nazwa: 'Rozmiar 46', opis: 'Figura z tabeli rozmiaru EU 46', m: bezEtykiety(PRZYKLADY.eu46)},
-  {id: 'petite', nazwa: 'Petite, 158 cm', opis: 'Rozmiar 38 przy wzroście 158 cm', m: naWzrost(PRZYKLAD_EU38, 158)},
-  {id: 'wysoka', nazwa: 'Wysoka, 180 cm', opis: 'Rozmiar 38 przy wzroście 180 cm', m: naWzrost(PRZYKLAD_EU38, 180)},
+  {id: 'eu34', nazwa: 'Rozmiar 34', opis: 'Figura z tabeli rozmiaru EU 34', figura: {plec: 'k', rozmiar: '34'}, m: bezEtykiety(PRZYKLADY.eu34)},
+  {id: 'eu38', nazwa: 'Rozmiar 38', opis: 'Figura z tabeli rozmiaru EU 38', figura: {plec: 'k', rozmiar: '38'}, m: bezEtykiety(PRZYKLAD_EU38)},
+  {id: 'eu42', nazwa: 'Rozmiar 42', opis: 'Figura z tabeli rozmiaru EU 42', figura: {plec: 'k', rozmiar: '42'}, m: bezEtykiety(PRZYKLADY.eu42)},
+  {id: 'eu46', nazwa: 'Rozmiar 46', opis: 'Figura z tabeli rozmiaru EU 46', figura: {plec: 'k', rozmiar: '46'}, m: bezEtykiety(PRZYKLADY.eu46)},
+  {id: 'petite', nazwa: 'Petite, 158 cm', opis: 'Rozmiar 38 przy wzroście 158 cm', figura: {plec: 'k', rozmiar: '38'}, m: naWzrost(PRZYKLAD_EU38, 158)},
+  {id: 'wysoka', nazwa: 'Wysoka, 180 cm', opis: 'Rozmiar 38 przy wzroście 180 cm', figura: {plec: 'k', rozmiar: '38'}, m: naWzrost(PRZYKLAD_EU38, 180)},
+  meska(48), meska(52), meska(56),
 ]);
 
 /* ------------------------------------------------------------------ */
