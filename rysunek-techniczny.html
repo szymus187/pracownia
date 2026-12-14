@@ -76,6 +76,11 @@
 #wzorUst .suwak-krok{margin-bottom:var(--o-2)}
 #wzorUst .przyciski{margin:var(--o-2) 0 0}
 @media (hover:hover){.wz-siatka button:hover i{border-color:var(--akcent-tekst)}}
+/* okucia: miniatury prawdziwych renderów modeli (guziki w skali średnicy), zaznaczona z obrysem akcentu */
+.ok-siatka i{background:#fff center/contain no-repeat}
+.ok-siatka i svg{display:block;width:100%;height:100%}
+#okOpis{margin:var(--o-1) 0 var(--o-2)}
+.ok-rodzina{display:block;margin:var(--o-2) 0 0;font-size:var(--t-xs);color:var(--tekst-2)}
 /* kartka A4 na środku tafli (biała w obu trybach, cień arkusza); nad nią Przód / Tył, z lewej paleta narzędzi */
 .scena{display:flex;align-items:center;justify-content:center;padding:66px 92px 24px}
 .kartka{height:100%;width:auto;aspect-ratio:210/297;max-width:100%;margin:0 auto;background:#fff;border-radius:4px;box-shadow:var(--cien-arkusz)}
@@ -247,6 +252,16 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
           <div class="seg" role="group" aria-label="Miejsce zapięcia" id="miejsce"></div>
           <label class="pole" id="p-guziki"><span>Liczba</span><input id="guziki" type="number" min="0" max="16" step="1" inputmode="numeric" placeholder="sama"></label>
         </div>
+        <div id="okucia">
+          <h3 class="podtytul" id="okTytul">Okucia</h3>
+          <div id="okGuzikBlok">
+            <span class="wz-etykieta" id="okGuzikEt">Guzik</span>
+            <div id="okGuzik" role="group" aria-labelledby="okGuzikEt"></div>
+          </div>
+          <span class="wz-etykieta" id="okDodatkiEt">Dodatki</span>
+          <div class="wz-siatka ok-siatka" id="okDodatki" role="group" aria-labelledby="okDodatkiEt"></div>
+          <p class="male" id="okOpis"></p>
+        </div>
       </details>
       <details class="blok grupa" id="b-detale">
         <summary>Detale<span class="ile" id="ile-detale"></span></summary>
@@ -313,6 +328,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
 <script src="aplikacje.js"></script>
 <script src="przenies.js"></script>
 <script src="png-dpi.js"></script>
+<script src="okucia-dane.js"></script>
 <script src="rysunek-techniczny-czesci.js"></script>
 <script src="wzory-rysuj.js"></script>
 <script src="moje-wzory.js"></script>
@@ -530,6 +546,50 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   checki($('detale'), O.detale, 'detale');
   $('guziki').addEventListener('input', () => { st.o.guziki = Math.max(0, Math.min(16, parseInt($('guziki').value, 10) || 0)); zmiana(true); });
 
+  /* ---------- okucia z modeli (okucia-dane.js): guzik zapięcia i dodatki, miniatury z renderów ---------- */
+  const OK = window.Okucia ? window.Okucia.LISTA : [];
+  const NAZWY_DODATKOW = {nit: 'Nity', oczko: 'Oczka', 'kolko-d': 'Kółka D', sprzaczka: 'Sprzączka', suwak: 'Suwak'};
+  const GDZIE = {nit: 'nity przy kieszeniach ciętych', oczko: 'oczka i kółka D w pasku spodni lub spódnicy', 'kolko-d': '', sprzaczka: 'sprzączka przy detalu Pasek', suwak: 'suwak przy zamku widocznym'};
+  // „Rysunkowy”: ten sam guzik, który rysunek ma bez modelu (koło z dwiema dziurkami), jako miniatura wyniku
+  const RYSUNKOWY = '<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="13" fill="#fff" stroke="#000" stroke-width="2.4"/><circle cx="31.5" cy="36" r="2" fill="#000"/><circle cx="40.5" cy="36" r="2" fill="#000"/></svg>';
+  function kafelOkucia(kont, m, podpis, aria, wybrany, fn) {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(wybrany)); b.setAttribute('aria-label', aria);
+    const i = document.createElement('i');
+    if (m) i.style.backgroundImage = 'url("' + m.mini + '")'; else i.innerHTML = RYSUNKOWY;
+    const s = document.createElement('span'); s.textContent = podpis;
+    b.append(i, s); b.addEventListener('click', fn); kont.appendChild(b);
+  }
+  function rysujOkucia() {
+    const o = st.o, dost = R.dostepne(o), g = $('okGuzik'), d = $('okDodatki');
+    g.replaceChildren(); d.replaceChildren();
+    $('okGuzikBlok').hidden = !dost.guzik;
+    // rodziny guzików w osobnych rzędach (11, 15, 20 mm), na początku rysunkowy i ze stopką
+    const rzad = (et) => { if (et) { const e = document.createElement('span'); e.className = 'ok-rodzina'; e.textContent = et; g.appendChild(e); } const r = document.createElement('div'); r.className = 'wz-siatka ok-siatka'; g.appendChild(r); return r; };
+    const guz = (r, m, podpis) => kafelOkucia(r, m, podpis, m.nazwa + ', ' + m.rozmiar, o.guzik === m.id, () => { st.o.guzik = m.id; zmiana(); });
+    const r0 = rzad('');
+    kafelOkucia(r0, null, 'Rysunkowy', 'Guzik rysunkowy, bez modelu', !o.guzik, () => { st.o.guzik = ''; zmiana(); });
+    OK.filter((m) => m.id === 'guzik-stopka').forEach((m) => guz(r0, m, 'Ze stopką'));
+    [['2d', 'plaski', '2 dziurki, płaskie'], ['2d', 'wypukly', '2 dziurki, wypukłe'], ['4d', 'plaski', '4 dziurki, płaskie'], ['4d', 'wypukly', '4 dziurki, wypukłe']].forEach(([n, k, et]) => {
+      const r = rzad(et);
+      OK.filter((m) => m.rodzaj === 'guzik' && m.id.startsWith('guzik-' + n + '-') && m.id.endsWith('-' + k)).forEach((m) => guz(r, m, m.rozmiar.replace('ø ', '')));
+    });
+    const ukryte = [];
+    Object.keys(NAZWY_DODATKOW).forEach((id) => {
+      const m = window.Okucia && window.Okucia.wez(id); if (!m) return;
+      if (!dost.okucia[id]) { if (GDZIE[id]) ukryte.push(GDZIE[id]); return; }
+      const jest = o.okucia.includes(id);
+      kafelOkucia(d, m, NAZWY_DODATKOW[id], m.nazwa + ', ' + m.rozmiar, jest, () => {
+        const s = new Set(st.o.okucia); jest ? s.delete(id) : s.add(id); st.o.okucia = [...s]; zmiana();
+      });
+    });
+    $('okDodatkiEt').hidden = !d.children.length;
+    const wybrane = (dost.guzik && o.guzik ? 1 : 0) + o.okucia.length;
+    const opis = wybrane ? 'Rysunek pokazuje okucia w prawdziwej skali, a karta wpisuje je do materiałów.' : '';
+    const reszta = ukryte.length ? ' Inne okucia: ' + ukryte.join(', ') + '.' : '';
+    $('okOpis').textContent = (opis + reszta).trim();
+    $('okucia').hidden = !OK.length;
+  }
+
   // warstwy
   R.WARSTWY.forEach(([v, n]) => {
     const l = document.createElement('label'); l.className = 'check';
@@ -565,6 +625,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
         const ok = d[i.value] !== false; i.disabled = !ok; i.parentNode.classList.toggle('wyl', !ok); i.parentNode.hidden = !ok;
       });
     });
+    rysujOkucia();
     const mat = R.materialy(o);
     $('materialy').innerHTML = mat.map((m) => '<li>' + esc(m.n) + (m.i ? ', ' + esc(m.i) : '') + '</li>').join('');
     // bieżący wybór w nagłówkach zwiniętych grup i opis w pasku
@@ -579,7 +640,8 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     $('ile-ksztalt').textContent = lacz('kroj', 'dol', 'nogawka', 'dlugosc');
     $('ile-gora').textContent = lacz('dekolt', 'rekawDl');
     $('ile-kieszenie').textContent = zazn('kieszenie');
-    $('ile-zapiecie').textContent = txt('zapiecie');
+    const mgz = R.dostepne(o).guzik && o.guzik && window.Okucia ? window.Okucia.wez(o.guzik) : null;
+    $('ile-zapiecie').textContent = [txt('zapiecie'), mgz ? mgz.rozmiar : ''].concat(o.okucia.map((id) => NAZWY_DODATKOW[id])).filter(Boolean).join(', ');
     $('ile-detale').textContent = zazn('detale');
     $('ile-kartka').textContent = txt('widok');
     $('ile-karta').textContent = st.karta.model.trim();

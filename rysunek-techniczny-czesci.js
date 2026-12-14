@@ -248,7 +248,8 @@
   var GORA = {top: 1, koszula: 1, sukienka: 1, zakiet: 1};
   function domyslne(baza) {
     var o = {baza: baza, kroj: 'prosty', dol: 'trapezowa', nogawka: 'proste', dlugosc: 'biodra', dekolt: 'okragly',
-      rekawDl: 'krotki', rekawRodzaj: 'prosty', mankiet: 'brak', kieszenie: [], zapiecie: 'brak', miejsce: 'przod', guziki: 0, detale: []};
+      rekawDl: 'krotki', rekawRodzaj: 'prosty', mankiet: 'brak', kieszenie: [], zapiecie: 'brak', miejsce: 'przod', guziki: 0, detale: [],
+      guzik: '', okucia: []};
     if (baza === 'koszula') { o.dekolt = 'koszulowy'; o.rekawDl = 'dlugi'; o.mankiet = 'koszulowy'; o.zapiecie = 'guziki'; o.kieszenie = ['piersiowa']; o.detale = ['karczek']; }
     if (baza === 'sukienka') { o.kroj = 'dopasowany'; o.dlugosc = 'kolano'; o.zapiecie = 'zamek-kryty'; o.miejsce = 'tyl'; o.detale = ['zaszewki', 'odciecie']; }
     if (baza === 'spodnica') { o.dol = 'olowkowa'; o.dlugosc = 'kolano'; o.zapiecie = 'zamek-kryty'; o.miejsce = 'tyl'; o.detale = ['zaszewki']; }
@@ -273,6 +274,11 @@
     w.kieszenie = w.kieszenie.filter(function (v) { return dost.kieszenie[v] !== false; });
     w.detale = w.detale.filter(function (v) { return dost.detale[v] !== false; });
     w.guziki = Math.max(0, Math.min(16, Math.round(+w.guziki || 0)));
+    // okucia z modeli (okucia-dane.js): guzik zapięcia i dodatki; stare zapisy ich nie mają (domyślnie rysunkowy guzik, bez dodatków)
+    var mg = typeof w.guzik === 'string' ? okucie(w.guzik) : null;
+    w.guzik = mg && mg.rodzaj === 'guzik' ? w.guzik : (!root.Okucia && /^[a-z0-9-]{1,40}$/.test(w.guzik) ? w.guzik : '');
+    dost = dostepne(w);
+    w.okucia = (Array.isArray(w.okucia) ? w.okucia : []).filter(function (v, i, a) { return DODATKI.indexOf(v) >= 0 && a.indexOf(v) === i && dost.okucia[v]; });
     return w;
   }
   function ma(lista, v) { return lista.indexOf(v) >= 0; }
@@ -283,7 +289,10 @@
       kroj: g, dol: o.baza === 'sukienka' || o.baza === 'spodnica', nogawka: o.baza === 'spodnie',
       dekolt: g, rekaw: g, mankiet: g && o.rekawDl !== 'brak',
       kieszenie: {piersiowa: g, nakladane: true, patki: true, ciete: true, tylne: !g},
-      detale: {zaszewki: true, ksiezniczki: o.baza !== 'spodnie', karczek: true, plisy: true, falbany: true, pasek: true, odciecie: o.baza === 'sukienka'}
+      detale: {zaszewki: true, ksiezniczki: o.baza !== 'spodnie', karczek: true, plisy: true, falbany: true, pasek: true, odciecie: o.baza === 'sukienka'},
+      // guzik z biblioteki: tylko gdy zapięcie ma guziki; dodatki tam, gdzie rysunek ma dla nich miejsce
+      guzik: o.zapiecie === 'guziki',
+      okucia: {nit: !g && ma(o.kieszenie || [], 'ciete'), oczko: !g, 'kolko-d': !g, sprzaczka: ma(o.detale || [], 'pasek'), suwak: o.zapiecie === 'zamek-widoczny'}
     };
   }
 
@@ -693,7 +702,12 @@
   // liczby w objaśnieniach tylko z tego, co użytkowniczka ustawia: liczba guzików lub nap (pole Liczba, 0 = sama),
   // długość zamka na całą długość przodu (wynika z wybranej długości i dekoltu). Stałe rysunku (odstęp stębnówki,
   // wysokość mankietu, wymiary kieszeni) to nie specyfikacja, więc takie objaśnienie jest bez liczby.
-  function tekstZapiecia(zap, o) { return (zap.typ === 'napy' ? 'Napy' : 'Guziki') + (o.guziki ? ' ×' + (zap.typ === 'napy' ? zap.napy : zap.guziki) : ''); }
+  function tekstZapiecia(zap, o) {
+    var m = zap.typ === 'guziki' ? guzikZapiecia(o) : null;
+    return (zap.typ === 'napy' ? 'Napy' : 'Guziki') + (o.guziki ? ' ×' + (zap.typ === 'napy' ? zap.napy : zap.guziki) : '') + (m ? ' ' + m.rozmiar : '');
+  }
+  function guzikZapiecia(o) { var m = o.zapiecie === 'guziki' ? okucie(o.guzik) : null; return m && m.rodzaj === 'guzik' ? m : null; }
+  function maOkucie(o, id) { return ma(o.okucia || [], id) && !!okucie(id); }
   function dlZamka(zap) { return zap.zDlugosci ? ' ' + zap.zamek + '\u00a0cm' : ''; } // twarda spacja: liczba nie odrywa się od jednostki
   function guzikMm(g) { var o = g.o; return o.baza === 'zakiet' ? 'ok. 20 mm' : o.baza === 'koszula' ? 'ok. 11 mm' : g.gora ? 'ok. 12 mm' : 'ok. 15 mm'; }
   function rekawG(g) { if (g.rk === undefined) g.rk = rekaw(g); return g.rk; } // rękaw liczony raz na geometrię (rysunek i punkty pomiaru)
@@ -1041,10 +1055,12 @@
     }
   }
 
-  function zamekWidoczny(W, t, b) {
+  function zamekWidoczny(W, t, b, suwak) {
     var Lz = [];
     for (var y = t + 8; y < b - 3; y += 7) Lz.push({k: 'detalCienki', pk: [P(-5, y), P(5, y)]});
     W.czesc(70, lamana([P(-9, t), P(9, t), P(9, b), P(-9, b)]).Z(), Lz, 'detale');
+    // suwak z modelu (korpus 20 mm, uchwyt w dół) w prawdziwej skali zamiast rysunkowego
+    if (suwak) { W.czesc(71, new Sc(), [], 'detale').okucia = [{m: 'suwak', c: P(0, t + 2 + 10 * PX_NA_MM)}]; return; }
     W.czesc(71, lamana([P(-8, t + 2), P(8, t + 2), P(6, t + 26), P(-6, t + 26)]).Z(), [], 'detale');
     W.czesc(72, new Sc(P(-4, t + 24)).L(P(4, t + 24)).L(P(4, t + 56)).Q(P(0, t + 62), P(-4, t + 56)).Z(), [], 'detale');
   }
@@ -1062,11 +1078,12 @@
     if (zap.typ === 'brak' || (zap.miejsce === 'przod') !== przod) return;
     var pas = ma(g.o.detale, 'pasek') && g.hemDol > TALIA + 30 ? [1150, 1212] : null; // pasek w talii (pasekTalia) leży na zapięciu
     if (zap.pozycje && (zap.typ === 'guziki' || zap.typ === 'napy')) {
-      W.czesc(70, new Sc(), [], 'detale').guziki = zap.pozycje.map(function (y) { return {c: P(0, y), r: zap.typ === 'napy' ? 9 : g.zak ? 8.7 : 7.4, napa: zap.typ === 'napy'}; });
+      var mg = zap.typ === 'guziki' && guzikZapiecia(g.o);
+      W.czesc(70, new Sc(), [], 'detale').guziki = zap.pozycje.map(function (y) { return {c: P(0, y), r: zap.typ === 'napy' ? 9 : g.zak ? 8.7 : 7.4, napa: zap.typ === 'napy', m: mg ? mg.id : ''}; });
       W.obj(tekstZapiecia(zap, g.o) + (zap.listwa ? ', listwa' : ''), kotwyGuzikow(zap.pozycje, pas), 10);
     }
     if (zap.typ === 'zamek-widoczny' && zap.zy1) {
-      zamekWidoczny(W, zap.zy0, zap.zy1);
+      zamekWidoczny(W, zap.zy0, zap.zy1, maOkucie(g.o, 'suwak'));
       W.obj((zap.rozdzielczy ? 'Zamek rozdzielczy' : 'Zamek widoczny') + dlZamka(zap), kotwyZamka(0, zap.zy0 + 30, zap.zy1 - 6, pas), 10);
     }
     if (zap.typ === 'zamek-kryty' && zap.zy1 && !zap.rozporek) {
@@ -1081,9 +1098,11 @@
     oba(L, {k: 'detalSteb', pk: [P(g.w(y0 + 7) + 8, y0 + 7), P(0, y0 + 7)]});
     oba(L, {k: 'detalSteb', pk: [P(g.w(y1 - 7) + 8, y1 - 7), P(0, y1 - 7)]});
     W.czesc(80, sym(pol), L, 'detale');
-    if (przod) { klamra(W, y0 - 7, y1 - y0 + 14); W.obj('Pasek, klamra', obie(P(g.w(y0) * 0.62, (y0 + y1) / 2)), 5); }
+    var sp = maOkucie(g.o, 'sprzaczka');
+    if (przod) { klamra(W, y0 - 7, y1 - y0 + 14, sp); W.obj(sp ? 'Pasek, sprzączka' : 'Pasek, klamra', obie(P(g.w(y0) * 0.62, (y0 + y1) / 2)), 5); }
   }
-  function klamra(W, t, h) {
+  function klamra(W, t, h, sprzaczka) {
+    if (sprzaczka) { W.czesc(83, new Sc(), [], 'detale').okucia = [{m: 'sprzaczka', c: P(0, t + h / 2)}]; return; }
     var w = 54;
     W.czesc(83, lamana([P(-w / 2, t), P(w / 2, t), P(w / 2, t + h), P(-w / 2, t + h)]).Z(), [], 'detale');
     W.czesc(84, lamana([P(-w / 2 + 9, t + 9), P(w / 2 - 9, t + 9), P(w / 2 - 9, t + h - 9), P(-w / 2 + 9, t + h - 9)]).Z(), [{k: 'detalLinia', pk: [P(-2, t + h / 2), P(w / 2 + 2, t + h / 2)]}], 'detale');
@@ -1213,21 +1232,40 @@
         var s = lamana([P(x - 8, PAS_G - 5), P(x + 8, PAS_G - 5), P(x + 8, PAS_D + 6), P(x - 8, PAS_D + 6)]).Z();
         if (x === 0) W.czesc(81, s, [], 'detale'); else W.para(81, s, [], 'detale');
       });
-      if (przod) klamra(W, PAS_G - 7, PAS_D - PAS_G + 14);
-      if (przod) W.obj('Pasek ze szlufkami, klamra', obie(P(130, (PAS_G + PAS_D) / 2)), 6);
+      if (przod) klamra(W, PAS_G - 7, PAS_D - PAS_G + 14, maOkucie(o, 'sprzaczka'));
+      if (przod) W.obj('Pasek ze szlufkami, ' + (maOkucie(o, 'sprzaczka') ? 'sprzączka' : 'klamra'), obie(P(130, (PAS_G + PAS_D) / 2)), 6);
+    }
+    // okucia z modeli: nity na końcach kieszeni ciętych, oczka w pasku przy środku przodu, kółka D na taśmie z boku paska
+    if (przod && K('ciete') && maOkucie(o, 'nit')) {
+      var nity = [P(136, PAS_D + 10), P(g.w(1346) - 9, 1346)];
+      W.czesc(64, new Sc(), [], 'detale').okucia = nity.concat(nity.map(lus)).map(function (c) { return {m: 'nit', c: c}; });
+      W.obj('Nity ×4', obie(nity[1]), 4);
+    }
+    if (przod && maOkucie(o, 'oczko')) {
+      var xo = D('pasek') ? 124 : 34, yo = (PAS_G + PAS_D) / 2;
+      W.czesc(85, new Sc(), [], 'detale').okucia = [{m: 'oczko', c: P(-xo, yo)}, {m: 'oczko', c: P(xo, yo)}];
+      W.obj('Oczka ×2', [P(xo, yo), P(-xo, yo)], 4);
+    }
+    if (przod && maOkucie(o, 'kolko-d')) {
+      var xk = D('pasek') ? -88 : -96, tw = 25 * PX_NA_MM / 2, yk0 = PAS_D + 4 + 9 * PX_NA_MM;
+      W.czesc(86, lamana([P(xk - tw, PAS_G + 6), P(xk + tw, PAS_G + 6), P(xk + tw, PAS_D + 8), P(xk - tw, PAS_D + 8)]).Z(), [{k: 'detalSteb', pk: [P(xk - tw + 5, PAS_G + 12), P(xk + tw - 5, PAS_G + 12)]}], 'detale');
+      W.czesc(87, new Sc(), [], 'detale').okucia = [{m: 'kolko-d', c: P(xk, yk0)}, {m: 'kolko-d', c: P(xk, yk0 + 4 * PX_NA_MM)}];
+      W.obj('Kółka D ×2 na taśmie', [P(xk, yk0 + 12)], 4);
     }
     // zapięcie
     if (przod && zap.rozporek) {
       W.obj('Rozporek, ' + (zap.zamek ? 'zamek' : 'guziki'), kotwyZamka(42, PAS_D + 30, 1450), 10);
-      if (!D('pasek')) W.czesc(70, new Sc(), [], 'detale').guziki = [{c: P(0, (PAS_G + PAS_D) / 2), r: 7}];
+      var mr = zap.typ === 'guziki' && guzikZapiecia(o);
+      if (!D('pasek')) W.czesc(70, new Sc(), [], 'detale').guziki = [{c: P(0, (PAS_G + PAS_D) / 2), r: 7, m: mr ? mr.id : ''}];
     } else if ((zap.miejsce === 'przod') === przod && zap.typ !== 'brak') {
       var dolL = o.baza === 'spodnie' ? 1560 : g.hemDol - 3;
       if (zap.listwa) {
         W.obj(tekstZapiecia(zap, g.o) + ', listwa', kotwyGuzikow(zap.pozycje.filter(function (y) { return !(D('pasek') && y < PAS_D + 4); })), 10);
         W.czesc(65, new Sc(), [{k: 'szew', pk: [P(16, PAS_D), P(16, dolL)]}, {k: 'steb', pk: [P(-14, PAS_D), P(-14, dolL)]}], 'detale');
-        W.czesc(70, new Sc(), [], 'detale').guziki = zap.pozycje.filter(function (y) { return !(D('pasek') && y < PAS_D + 4); }).map(function (y) { return {c: P(0, y), r: zap.typ === 'napy' ? 9 : 7, napa: zap.typ === 'napy'}; });
+        var ml = zap.typ === 'guziki' && guzikZapiecia(o);
+        W.czesc(70, new Sc(), [], 'detale').guziki = zap.pozycje.filter(function (y) { return !(D('pasek') && y < PAS_D + 4); }).map(function (y) { return {c: P(0, y), r: zap.typ === 'napy' ? 9 : 7, napa: zap.typ === 'napy', m: ml ? ml.id : ''}; });
       } else if (zap.typ === 'zamek-widoczny') {
-        zamekWidoczny(W, PAS_G, zap.zy1 || PAS_G + 230);
+        zamekWidoczny(W, PAS_G, zap.zy1 || PAS_G + 230, maOkucie(o, 'suwak'));
         W.obj('Zamek widoczny' + dlZamka(zap), kotwyZamka(0, PAS_D + 20, (zap.zy1 || PAS_G + 230) - 6), 10);
       } else if (zap.typ === 'zamek-kryty') {
         W.czesc(70, new Sc(), [{k: 'detalLinia', pk: [P(-9, zap.zy1), P(9, zap.zy1)]}], 'detale');
@@ -1246,6 +1284,7 @@
       c.sc = mapuj(c.sc, f);
       c.linie = c.linie.map(function (l) { return l.pk ? {k: l.k, pk: l.pk.map(f)} : {k: l.k, sc: mapuj(l.sc, f)}; });
       c.guziki = c.guziki.map(function (b) { var r = {}; for (var k in b) r[k] = b[k]; r.c = f(b.c); return r; });
+      if (c.okucia) c.okucia = c.okucia.map(function (b) { return {m: b.m, c: f(b.c), obr: b.obr}; });
     });
     W.ob.forEach(function (b) { b.kotwy = b.kotwy.map(f); });
     return W;
@@ -1275,7 +1314,10 @@
         if (!wyn.zmiana && l.sc) el.push({g: gr, s: st, d: dTekst(l.sc)});
         else wyn.linie.forEach(function (p) { if (dlugoscLamanej(p) > 3) el.push({g: gr, s: st, d: dTekst(lamana(p))}); });
       });
+      (c.okucia || []).forEach(function (b) { var m = okucie(b.m); if (m) rysujOkucie(m, b.c, b.obr, el); });
       c.guziki.forEach(function (b) {
+        var mg = b.m && okucie(b.m);
+        if (mg) { rysujOkucie(mg, b.c, 0, el); return; }
         el.push({g: 'detale', s: 'detal', d: kolo(b.c, b.r)});
         if (b.napa) el.push({g: 'detale', s: 'detalLinia', d: kolo(b.c, b.r * 0.42)});
         else if (b.r >= 5.5) {
@@ -1293,10 +1335,31 @@
     });
     return {el: el, bb: bb, ob: W.ob};
   }
-  function kolo(c, r) {
-    var k = 0.5523 * r, x = c[0], y = c[1];
-    return 'M ' + f1(x + r) + ' ' + f1(y) + ' C ' + [x + r, y + k, x + k, y + r, x, y + r].map(f1).join(' ') + ' C ' + [x - k, y + r, x - r, y + k, x - r, y].map(f1).join(' ') +
-      ' C ' + [x - r, y - k, x - k, y - r, x, y - r].map(f1).join(' ') + ' C ' + [x + k, y - r, x + r, y - k, x + r, y].map(f1).join(' ') + ' Z';
+  function kolo(c, r, odwrotnie) {
+    // odwrotnie: ten sam okrąg w drugą stronę (odbity w pionie), czyli otwór w konturze przy regule nonzero
+    var k = 0.5523 * r, x = c[0], y = c[1], v = odwrotnie ? -1 : 1, rv = r * v, kv = k * v;
+    return 'M ' + f1(x + r) + ' ' + f1(y) + ' C ' + [x + r, y + kv, x + k, y + rv, x, y + rv].map(f1).join(' ') + ' C ' + [x - k, y + rv, x - r, y + kv, x - r, y].map(f1).join(' ') +
+      ' C ' + [x - r, y - kv, x - k, y - rv, x, y - rv].map(f1).join(' ') + ' C ' + [x + k, y - rv, x + r, y - kv, x + r, y].map(f1).join(' ') + ' Z';
+  }
+
+  /* ---------- okucia z modeli Sculty (okucia-dane.js) ---------- */
+  // dodatki w kolejności listy w panelu; guzik zapięcia jest osobno (o.guzik)
+  var DODATKI = ['nit', 'oczko', 'kolko-d', 'sprzaczka', 'suwak'];
+  var PX_NA_MM = 1 / (CM_NA_PX * 10); // okucie w prawdziwej skali rysunku
+  function okucie(id) { return root.Okucia && id ? root.Okucia.wez(id) : null; }
+  function poleW(pk) { var a = 0; for (var i = 0; i < pk.length; i++) { var p = pk[i], q = pk[(i + 1) % pk.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
+  // elementy rysunku okucia: kontur z otworami (otwory odwrócone, więc przez oczko i kółko D widać tkaninę i jej wzór), linie, kropki dziurek
+  function rysujOkucie(m, c, obr, el) {
+    var a = (obr || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), sr = m.srodek || [0, 0];
+    function T(p) { var x = (p[0] - sr[0]) * PX_NA_MM, y = (p[1] - sr[1]) * PX_NA_MM; return [c[0] + x * ca - y * sa, c[1] + x * sa + y * ca]; }
+    function wiel(pk, znak) { var t = pk.map(T); if (poleW(t) * znak < 0) t.reverse(); return dTekst(lamana(t).Z()); }
+    m.rys.forEach(function (e) {
+      var d;
+      if (e.o) { d = kolo(T(e.o), e.o[2] * PX_NA_MM); (e.d || []).forEach(function (h) { d += ' ' + kolo(T(h), h[2] * PX_NA_MM, true); }); }
+      else if (e.w) { d = wiel(e.w, 1); (e.d || []).forEach(function (h) { d += ' ' + wiel(h, -1); }); }
+      else d = dTekst(lamana(e.l.map(T)));
+      el.push({g: 'detale', s: e.s, d: d});
+    });
   }
 
   /* ---------- sylwetka (croquis) z generatora sylwetki, przód ---------- */
@@ -1495,8 +1558,10 @@
     if (!g.gora) fl.push('pasek');
     if (g.gora && (o.dekolt === 'okragly' || o.dekolt === 'serek' || o.dekolt === 'karo' || o.dekolt === 'lodka')) fl.push('odszycie dekoltu');
     if (fl.length) m.push({n: 'Flizelina', i: fl.join(', ')});
+    var mg = guzikZapiecia(o);
     if (z.typ === 'guziki' && z.guziki) {
-      var mm = guzikMm(g);
+      // guzik z biblioteki okuć: rodzaj i prawdziwa średnica zamiast przybliżenia
+      var mm = mg ? mg.mn + ', ' + mg.rozmiar : guzikMm(g);
       m.push({n: 'Guziki ×' + z.guziki, i: (z.rozporek ? 'rozporek i pasek, ' : g.gora ? (o.miejsce === 'przod' ? 'przód, ' : 'tył, ') : '') + mm});
     }
     if (z.rozporek && z.typ !== 'guziki') m.push({n: 'Guzik ×1', i: 'pasek, ok. 17 mm'});
@@ -1508,7 +1573,8 @@
     if (z.zamek) {
       if (z.rozporek) m.push({n: 'Zamek spodniowy ' + z.zamek + ' cm', i: 'rozporek'});
       else if (z.typ === 'zamek-kryty') m.push({n: 'Zamek kryty ' + z.zamek + ' cm', i: o.miejsce === 'przod' ? 'przód' : 'tył'});
-      else m.push({n: (z.rozdzielczy ? 'Zamek rozdzielczy ' : 'Zamek widoczny, metalowy ') + z.zamek + ' cm', i: o.miejsce === 'przod' ? 'przód' : 'tył'});
+      else m.push({n: (z.rozdzielczy ? 'Zamek rozdzielczy ' : 'Zamek widoczny, metalowy ') + z.zamek + ' cm', i: (o.miejsce === 'przod' ? 'przód' : 'tył') +
+        (maOkucie(o, 'suwak') ? ', ' + okucie('suwak').mn.toLocaleLowerCase('pl') + ', ' + okucie('suwak').rozmiar : '')});
     }
     var sci = [];
     if (g.gora && o.dekolt === 'golf') sci.push('golf');
@@ -1516,7 +1582,11 @@
     if (sci.length) m.push({n: 'Dzianina ściągaczowa', i: sci.join(', ')});
     if (rek && o.rekawRodzaj === 'biskupi' && o.mankiet === 'brak') m.push({n: 'Guma 1 cm', i: 'dół rękawów'});
     if (K('ciete') || K('patki') || (K('piersiowa') && o.baza === 'zakiet')) m.push({n: 'Podszewka kieszeniowa', i: ''});
-    if (D('pasek')) m.push({n: 'Klamra ×1', i: 'pasek' + (!g.gora ? ', szlufki' : '')});
+    if (D('pasek')) m.push(maOkucie(o, 'sprzaczka') ? {n: 'Sprzączka paska ×1', i: 'pasek' + (!g.gora ? ', szlufki' : '') + ', ' + okucie('sprzaczka').rozmiar}
+      : {n: 'Klamra ×1', i: 'pasek' + (!g.gora ? ', szlufki' : '')});
+    if (!g.gora && maOkucie(o, 'nit') && K('ciete')) m.push({n: okucie('nit').mn + ' ×4', i: 'kieszenie cięte, ' + okucie('nit').rozmiar});
+    if (!g.gora && maOkucie(o, 'oczko')) m.push({n: okucie('oczko').mn + ' ×2', i: 'pasek, ' + okucie('oczko').rozmiar});
+    if (!g.gora && maOkucie(o, 'kolko-d')) m.push({n: okucie('kolko-d').mn + ' ×2', i: 'taśma z boku paska, ' + okucie('kolko-d').rozmiar});
     m.push({n: 'Nici do szycia', i: ''});
     m.push({n: 'Nici do stębnowania', i: ''});
     return m;

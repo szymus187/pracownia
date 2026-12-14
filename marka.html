@@ -104,6 +104,7 @@
 /* w skali 1:1 płótno ma dokładnie wyliczoną szerokość; ogólne canvas{max-width:100%} zmniejszałoby je do szerokości okna */
 .plotno.skala11 #duzy{max-width:none}
 #duzy{display:block;margin:auto}
+.plotno.w3d #duzy{touch-action:none;cursor:grab}
 .podpis{margin:0;padding:6px 12px 8px;font:400 var(--t-xs)/1.35 var(--bezszeryf);color:#5B5B5B;border-top:1px solid #E6E6E6}
 .podpis b{color:#141414}
 .uwagi{display:grid;gap:var(--o-2)}
@@ -208,6 +209,7 @@
     <button class="kapsula mala druga" type="button" id="png" data-wyslij>Wyślij PNG</button>
     <button class="kapsula mala druga" type="button" id="svg" data-wyslij>Wyślij SVG</button>
     <button class="kapsula mala druga cala" type="button" id="pdfDrukarnia" data-wyslij>Wyślij PDF dla drukarni</button>
+    <button class="kapsula mala druga cala" type="button" id="podglad3d" data-wyslij hidden>Wyślij podgląd metki</button>
   </div>
   <p class="eksporty-opis">PDF na A4: cały komplet 1:1 ze znacznikami cięcia. PNG 300 dpi tej metki do Procreate, SVG z literami na krzywych do Affinity, PDF dla drukarni ze spadem. W oknie wybierz aplikację albo Zachowaj w Plikach.</p>
   </div>
@@ -217,6 +219,7 @@
 <script src="metki-kroje.js"></script>
 <script src="metki-dane.js"></script>
 <script src="metki-silnik.js"></script>
+<script src="metki-3d.js"></script>
 <script src="aplikacje.js"></script>
 <script src="wklej.js"></script>
 <script src="ruch.js"></script>
@@ -283,7 +286,7 @@ function scal(z) {
   if (Number.isFinite(+z.zmiana) && +z.zmiana > 0 && typeof z.zmiana !== 'boolean') S.zmiana = Math.round(+z.zmiana);
   if (['kolo', 'kwadrat', 'romb', 'brak'].includes(z.obwodka)) S.obwodka = z.obwodka;
   if (['logo', 'monogram'].includes(z.znak)) S.znak = z.znak;
-  if (['wszyta', 'druk', 'ubranie'].includes(z.widok)) S.widok = z.widok;
+  if (['wszyta', 'druk', 'ubranie', '3d'].includes(z.widok)) S.widok = z.widok;
   if (z.typ === 'arkusz' || D.TYPY.some((t) => t.id === z.typ)) S.typ = z.typ;
   // skalaV 2: kalibracja zapisana przed poprawką 1:1 (płótno było zmniejszane do szerokości okna) jest błędna, więc wraca domyślna
   if (z.skalaV === 2 && Number.isFinite(+z.skala) && +z.skala >= SKALA_MIN && +z.skala <= SKALA_MAX) S.skala = +z.skala;
@@ -619,19 +622,35 @@ function scenaPodgladu(M) {
     if (S.strona > stronyArkusza.length - 1) { S.strona = stronyArkusza.length - 1; stronyArkusza = Mt.arkusz(M, S.arkusz, {strona: S.strona}); }
     return stronyArkusza[S.strona];
   }
-  const w = widokTypu();
+  const w = widokPlaski();
   if (w === 'ubranie') return Mt.makieta(M, typ(), S.ubranie);
   return scenaTypu(M, typ(), w);
 }
-function widokTypu() { return S.widok === 'ubranie' && !Mt.MAKIETY[typ()] ? 'wszyta' : S.widok; }
+function widokTypu() { return S.widok === 'ubranie' && !Mt.MAKIETY[typ()] ? 'wszyta' : S.widok === '3d' && !window.Metki3D ? 'wszyta' : S.widok; }
+// widok „W 3D” rysuje metkę jak wszytą, tylko w perspektywie: pliki i miniatury biorą płaski widok
+function widokPlaski() { const w = widokTypu(); return w === '3d' ? 'wszyta' : w; }
+/* ---------- podgląd 3D (metki-3d.js): jedna metka na stole, obrót palcem ---------- */
+const W3D = {az: null, el: null};
+function scena3d(M) {
+  const id = typ(), r = rozmiaryWybrane();
+  if (id === 'hangtag') return Mt.scena(M, 'hangtag', 'wszyta', {strona: 'przod'});
+  if (id === 'rozmiar') return Mt.scena(M, 'rozmiar', 'wszyta', {rozmiar: r[Math.floor((r.length - 1) / 2)] || 'M'});
+  return Mt.scena(M, id, 'wszyta', {numer: 1});
+}
+function rysuj3d(cv, W, H) {
+  const t = T() || {}, M = kontekst();
+  const w = Metki3D.rysuj(cv, scena3d(M), {naPlotnie: Mt.naPlotnie, logo: LOGO, mat: t.mat, zl: t.zl, az: W3D.az, el: W3D.el, W, H});
+  W3D.az = w.az; W3D.el = w.el;
+}
 const KARTA = [85.6, 53.98];
 let kompletTimer = 0;
 function rysujTeraz() {
   const M = kontekst(), sc = scenaPodgladu(M), tusz = Kolor.plotno();
   const box = $('plotno'), cv = $('duzy');
   const sw = sc.x1 - sc.x0, sh = sc.y1 - sc.y0, ark = typ() === 'arkusz';
-  const skala11 = S.skala11 && !ark;
-  box.classList.toggle('skala11', skala11);
+  const w3d = !ark && widokTypu() === '3d';
+  const skala11 = S.skala11 && !ark && !w3d;
+  box.classList.toggle('skala11', skala11); box.classList.toggle('w3d', w3d);
   let px, karta = skala11 && S.widok !== 'ubranie';
   const pm = ark ? 0 : 1.5; // margines w mm: krawędź metki nie styka się z brzegiem płótna
   // karta do kalibracji obok metki, a gdy obok się nie mieści, a pod spodem tak: pod metką (bez przewijania w bok)
@@ -642,14 +661,19 @@ function rysujTeraz() {
   else { const pad = ark ? 12 : 28; px = Math.min((box.clientWidth - 2 * pad) / tw, (box.clientHeight - 2 * pad) / th, ark ? 8 : 18); px = Math.max(0.5, px); }
   const P = plotnoDla(cv, tw, th, Math.round(tw * px), Math.round(th * px));
   P.ctx.fillStyle = '#fff'; P.ctx.fillRect(0, 0, cv.width, cv.height);
-  const wid = ark ? 'druk' : widokTypu();
+  const wid = ark ? 'druk' : widokPlaski();
+  if (w3d) {
+    // 3D: całe pole podglądu, metka dopasowana przez Metki3D (bez kalibracji 1:1)
+    const Q = plotnoDla(cv, 1, 1, box.clientWidth, box.clientHeight);
+    rysuj3d(cv, cv.width, cv.height); void Q;
+  }
   if (karta) {
     P.ctx.save(); P.ctx.scale(P.px, P.px); P.ctx.strokeStyle = tusz.linia; P.ctx.lineWidth = 1.5 / P.px * (window.devicePixelRatio || 1);
     // linia biegnie dokładnie po krawędzi karty 85,6 × 53,98 mm: przyłożona karta ma ją przykryć do połowy grubości
     P.ctx.setLineDash([2, 1.4]); P.ctx.strokeRect(pm, pod ? ky : (th - KARTA[1]) / 2, KARTA[0], KARTA[1]); P.ctx.restore();
   }
   if (ark) { P.ctx.save(); P.ctx.scale(P.px, P.px); P.ctx.strokeStyle = '#C9C9C9'; P.ctx.lineWidth = 1 / P.px; P.ctx.strokeRect(0, 0, sw, sh); P.ctx.restore(); }
-  Mt.naPlotnie(P.ctx, sc, {px: P.px, faktura: wid !== 'druk', pomoc: wid === 'druk', kolorPomocy: tusz.linia, kolorCiecia: tusz.linia, jakPdf: ark, minLinia: 1.2 * (window.devicePixelRatio || 1), logo: LOGO, dx: ox, dy: pod ? pm : (th - sh) / 2, obrys: wid === 'ubranie' ? null : '#C9C9C9'});
+  if (!w3d) Mt.naPlotnie(P.ctx, sc, {px: P.px, faktura: wid !== 'druk', pomoc: wid === 'druk', kolorPomocy: tusz.linia, kolorCiecia: tusz.linia, jakPdf: ark, minLinia: 1.2 * (window.devicePixelRatio || 1), logo: LOGO, dx: ox, dy: pod ? pm : (th - sh) / 2, obrys: wid === 'ubranie' ? null : '#C9C9C9'});
   // podpis pod podglądem
   const t = T();
   let podpis;
@@ -658,7 +682,7 @@ function rysujTeraz() {
     podpis = stronyArkusza.puste ? ['', 'Zaznacz w ustawieniach, co ma się znaleźć na arkuszu.'] : [`Arkusz A4, ${S.strona + 1} z ${stronyArkusza.length}.`, ` Razem ${n} ${odmiana(n, 'element', 'elementy', 'elementów')} w skali 1:1.`];
   } else {
     const prz = Mt.scena(M, typ(), 'druk', {strona: 'przod', rozmiar: rozmiaryWybrane()[0], numer: 1});
-    podpis = [nazwaTypu(typ()), ` ${prz.wymiar || ''}${prz.opis ? ', ' + prz.opis : ''}.` + (skala11 ? ' Skala 1:1.' : '')];
+    podpis = [nazwaTypu(typ()), ` ${prz.wymiar || ''}${prz.opis ? ', ' + prz.opis : ''}.` + (skala11 ? ' Skala 1:1.' : '') + (w3d ? ' Przesuń palcem po podglądzie, żeby obrócić metkę.' : '')];
   }
   $('podpis').replaceChildren(...(podpis[0] ? [el('b', null, podpis[0])] : []), podpis[1]);
   // uwagi
@@ -1013,6 +1037,7 @@ function budujKomplet() {
 function ustawKomplet() { document.querySelectorAll('#komplet button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.typ === typ()))); }
 function budujWidoki() {
   const w = $('widoki'); w.replaceChildren();
+  $('podglad3d').hidden = true;
   if (typ() === 'arkusz') {
     const n = Mt.arkusz(kontekstArkusza(), S.arkusz, {rysuj: false}).length;
     S.strona = Math.min(S.strona, n - 1);
@@ -1021,7 +1046,10 @@ function budujWidoki() {
   }
   const opcje = [['wszyta', 'Jak wszyta'], ['druk', 'Do druku']];
   if (Mt.MAKIETY[typ()]) opcje.push(['ubranie', 'Na ubraniu']);
+  if (window.Metki3D) opcje.push(['3d', 'W 3D']);
   w.append(seg('Widok', opcje, widokTypu(), (v) => { S.widok = v; zapisz(); budujWidoki(); rysuj(); }));
+  $('podglad3d').hidden = widokTypu() !== '3d';
+  if (widokTypu() === '3d') return;
   w.append(seg('Skala', [['dopasuj', 'Dopasuj'], ['11', '1:1']], S.skala11 ? '11' : 'dopasuj', (v) => { S.skala11 = v === '11'; zapisz(); budujWidoki(); rysuj(); }));
   if (widokTypu() === 'ubranie') {
     const l = el('label'); l.style.cssText = 'display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px';
@@ -1166,7 +1194,7 @@ if (window.LookDodaj) LookDodaj.przycisk($('doLooku'), () => {
 }, {toast});
 $('png').addEventListener('click', () => {
   if (typ() === 'arkusz') { toast('Arkusz A4 wyślesz jako PDF. PNG robisz z jednej metki.'); return; }
-  const M = kontekst(), w = widokTypu(), sc = w === 'ubranie' ? Mt.makieta(M, typ(), S.ubranie) : scenaTypu(M, typ(), w);
+  const M = kontekst(), w = widokPlaski(), sc = w === 'ubranie' ? Mt.makieta(M, typ(), S.ubranie) : scenaTypu(M, typ(), w);
   const px = 300 / 25.4, sw = sc.x1 - sc.x0, sh = sc.y1 - sc.y0;
   let k = 1; if (sw * px * sh * px > 16e6) k = Math.sqrt(16e6 / (sw * px * sh * px)) * 0.98;
   const cv = document.createElement('canvas'); cv.width = Math.round(sw * px * k); cv.height = Math.round(sh * px * k);
@@ -1182,6 +1210,24 @@ $('svg').addEventListener('click', () => {
   const blob = new Blob([Mt.svg(sc, {logo: LOGO, tytul: nazwaTypu(typ())})], {type: 'image/svg+xml'});
   Aplikacje.wyslijPlik(blob, nazwaPliku(typ(), 'svg'), meta(nazwaTypu(typ()) + ', SVG')).then((r) => wyslany(r, 'SVG'));
 });
+// podgląd 3D jako PNG 2400 × 1800 (to samo ujęcie co na ekranie), robiony synchronicznie w dotknięciu
+$('podglad3d').addEventListener('click', () => {
+  if (typ() === 'arkusz' || widokTypu() !== '3d') return;
+  const cv = document.createElement('canvas'); cv.width = 2400; cv.height = 1800;
+  let blob; try { rysuj3d(cv, cv.width, cv.height); blob = Mt.plotnoNaPng(cv, 144); } catch (e) { toast('Nie udało się utworzyć podglądu. Spróbuj jeszcze raz.'); return; }
+  cv.width = cv.height = 0;
+  Aplikacje.wyslijPlik(blob, nazwaPliku(typ(), 'png', '-podglad-3d'), meta(nazwaTypu(typ()) + ', podgląd 3D')).then((r) => wyslany(r, 'podgląd'));
+});
+(function obrotPalcem() {
+  const cv = $('duzy'); let start = null;
+  cv.addEventListener('pointerdown', (e) => { if (widokTypu() !== '3d' || typ() === 'arkusz') return; start = {x: e.clientX, y: e.clientY, az: W3D.az, el: W3D.el, id: e.pointerId}; try { cv.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+  cv.addEventListener('pointermove', (e) => {
+    if (!start || e.pointerId !== start.id) return;
+    W3D.az = start.az + (e.clientX - start.x) * 0.35; W3D.el = start.el + (e.clientY - start.y) * 0.25; rysuj();
+  });
+  const koniec = (e) => { if (start && e.pointerId === start.id) start = null; };
+  cv.addEventListener('pointerup', koniec); cv.addEventListener('pointercancel', koniec);
+})();
 let pdfLibGotowy = null;
 function pdfLib() {
   if (!pdfLibGotowy) pdfLibGotowy = window.PDFLib ? Promise.resolve() : new Promise((ok, zle) => {
