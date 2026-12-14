@@ -913,6 +913,7 @@ $('picker').value = stan.baza.toLowerCase(); $('hex').value = stan.baza;
 rysujPaletySel(); rysujPalete(); rysujHarmSeg(); rysujZapisane(); rysujWszystko();
 pokazZakladke(zakladkaZAdresu(), false);
 </script>
+<script src="ruch.js"></script>
 <script src="arkusz.js"></script>
 <script>document.querySelectorAll('.naglowek-narzedzia [data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>

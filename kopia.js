@@ -48,7 +48,7 @@
   const KLUCZE_DOKLADNE = ['wzory'];
   const czyKluczAplikacji = (k) => !/^pracownia-kopia-/.test(k) && (KLUCZE_DOKLADNE.includes(k) || PRZEDROSTKI.some((p) => k.startsWith(p)));
   // Bazy tej aplikacji. indexedDB.databases() znajdzie też nowe „pracownia-…”; ta lista to zapas dla przeglądarek bez databases().
-  const BAZY_ZNANE = ['pracownia-teczka', 'pracownia-moodboard', 'pracownia-kolekcja', 'pracownia-portfolio', 'pracownia-metki', 'pracownia-projektor', 'pracownia-rysunek', 'pracownia-moje-wzory'];
+  const BAZY_ZNANE = ['pracownia-teczka', 'pracownia-moodboard', 'pracownia-kolekcja', 'pracownia-portfolio', 'pracownia-metki', 'pracownia-projektor', 'pracownia-rysunek', 'pracownia-moje-wzory', 'pracownia-looki'];
   const czyBazaAplikacji = (n) => typeof n === 'string' && n.startsWith('pracownia-');
 
   /* ---------------- nazwy do wyświetlenia ---------------- */
@@ -61,12 +61,13 @@
     'pracownia-projektor': ['Projektor', { projekty: ['wykrój', 'wykroje', 'wykrojów'], pliki: ['plik PDF', 'pliki PDF', 'plików PDF'] }],
     'pracownia-rysunek': ['Rysunek techniczny', { kafle: ['kafelek', 'kafelki', 'kafelków'] }],
     'pracownia-moje-wzory': ['Wzory', { wzory: ['własny wzór', 'własne wzory', 'własnych wzorów'], obrazy: ['obraz wzoru', 'obrazy wzorów', 'obrazów wzorów'] }],
+    'pracownia-looki': ['Looki', { looki: ['look', 'looki', 'looków'] }],
   };
   // nazwy jak wiersze ekranu startowego; klucze nzp.* (dawne Narzędzia projektantki) pod stronami-gospodarzami
   const NAZWY_KLUCZY = [
     [/^pracownia-zuzycie/, 'Układ na tkaninie'], [/^pracownia-formy/, 'Formy'], [/^pracownia-start/, 'Ekran startowy'], [/^pracownia-(kolor|reka)$/, 'Ekran startowy'], [/^pracownia-projektor/, 'Projektor'], [/^pracownia-przymierzalnia/, 'Przymierzalnia 3D'],
     [/^pracownia-pakiet/, 'Pakiet na iPada'], [/^pracownia-diagnostyka/, 'Diagnostyka'], [/^pracownia-nowosci/, 'Nowości'], [/^generator-sylwetki-/, 'Sylwetka'], [/^wzory/, 'Wzory'],
-    [/^pracownia-gry/, 'Gry'], [/^pracownia-ilustracja/, 'Ilustracja modowa'], [/^pracownia-kolekcja/, 'Plan kolekcji'],
+    [/^pracownia-gry/, 'Gry'], [/^pracownia-ilustracja/, 'Ilustracja modowa'], [/^pracownia-looki/, 'Plan kolekcji'], [/^pracownia-kolekcja/, 'Plan kolekcji'], [/^pracownia-ruch/, 'Pracownia'],
     [/^pracownia-kolory/, 'Kolory'], [/^pracownia-marka/, 'Metki'], [/^pracownia-moodboard/, 'Moodboard'],
     [/^nzp\.wz/, 'Wzory'], [/^nzp\.pal/, 'Kolory'], [/^nzp\.kalk/, 'Przeliczniki'], [/^nzp\.sz/, 'Wymiary'], [/^nzp\.kol/, 'Plan kolekcji'], [/^nzp\./, 'Pracownia'],
     [/^pracownia-plan30/, 'Plan na 30 dni'], [/^pracownia-pomiary/, 'Wymiary'],
@@ -465,7 +466,7 @@
 
   // Wersje baz, które znają narzędzia (otwierają je z tym numerem na sztywno). Kopia z wyższą wersją jest odrzucana,
   // a przywracanie nigdy nie podbija wersji bazy, która już jest na iPadzie.
-  const WERSJE_BAZ = { 'pracownia-teczka': 1, 'pracownia-moodboard': 1, 'pracownia-kolekcja': 1, 'pracownia-portfolio': 1, 'pracownia-metki': 1, 'pracownia-rysunek': 1, 'pracownia-moje-wzory': 1 };
+  const WERSJE_BAZ = { 'pracownia-teczka': 1, 'pracownia-moodboard': 1, 'pracownia-kolekcja': 1, 'pracownia-portfolio': 1, 'pracownia-metki': 1, 'pracownia-rysunek': 1, 'pracownia-moje-wzory': 1, 'pracownia-looki': 1 };
 
   // Puste dokumenty, które narzędzie zakłada samym otwarciem („Moja kolekcja”, „Moodboard 1”, „Portfolio”).
   // Przy „scal” znikają, gdy kopia przynosi do tego magazynu własne rekordy (inaczej po scaleniu byłyby dwa).
@@ -514,7 +515,7 @@
     [/^pracownia-gry$/, { rodzaj: 'gry' }],
     [/^pracownia-ilustracja-v1$/, { rodzaj: 'ilustracja' }],
     [/^pracownia-zuzycie$/, { rodzaj: 'nowszy' }],
-    [/^pracownia-(pakiet|diagnostyka|nowosci|kolor|reka|rysik|projektor-kalibracja)$/, { rodzaj: 'urzadzenie' }],
+    [/^pracownia-(pakiet|diagnostyka|nowosci|kolor|reka|rysik|projektor-kalibracja|looki-biezacy|ruch-scieg-dzien)$/, { rodzaj: 'urzadzenie' }],
     [/^rysunek-techniczny-v1$/, { rodzaj: 'ustawienie', listy: { projekty: 40 } }],
     [/^wzory-v2$/, { rodzaj: 'ustawienie', listy: { ulub: 24, palety: 12 } }],
     [/^(przeliczniki-|pracownia-teczka-widok$)/, { rodzaj: 'ustawienie', tekst: true }],

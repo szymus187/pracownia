@@ -864,3 +864,13 @@ dialog.arkusz-modal.ruch-js[open],dialog.arkusz-modal.ruch-js[open]::backdrop{an
   button.zeton:hover{border-color:var(--akcent)}
   .am-anuluj:hover,.am-utworz:hover{background:var(--pole-tlo)}
 }
+
+/* ---------- 15.x Ruch (ruch.js): tor nieprzeszytego etapu, postęp eksportu ---------- */
+.scieg-okno{position:relative}
+.pasek-etapow{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--o-1)}
+.pasek-etapow>.scieg::before,.scieg.tor::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+  border-top:var(--etap-gr,3px) var(--etap-styl,solid) var(--rama-mocna)}
+.ruch-postep{position:absolute;left:var(--o-5);right:var(--o-5);bottom:2px}
+.ruch-zgoda{position:absolute;right:var(--o-3);top:50%;width:14px;height:12px;margin-top:-6px;pointer-events:none}
+.etap-teraz{color:var(--akcent-tekst)}
+::view-transition-group(look-miniatura),::view-transition-group(look-nazwa){animation-duration:var(--t-panel);animation-timing-function:var(--k-ruch)}
