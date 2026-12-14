@@ -1,5 +1,41 @@
 [
   {
+    "wersja": 59,
+    "data": "2026-12-14",
+    "tytul": "Nowy wygląd Pracowni",
+    "opis": "Start układa narzędzia w sześć etapów drogi ubrania, od pomysłu do pokazu. Każde narzędzie ma swój piktogram i nagłówek z etapem, a puste miejsca podpowiadają, od czego zacząć.",
+    "link": "./"
+  },
+  {
+    "wersja": 59,
+    "data": "2026-12-14",
+    "tytul": "Looki i „Dodaj do looku”",
+    "opis": "Look zbiera wszystko, co robisz dla jednego ubrania: tablicę, palety, sylwetkę, rysunek, tkaninę, formę, przymiarkę i wycenę. „Dodaj do looku” jest w każdym narzędziu, a widok looku prowadzi z powrotem do każdej rzeczy.",
+    "link": "kolekcja.html"
+  },
+  {
+    "wersja": 59,
+    "data": "2026-12-14",
+    "tytul": "Przymierzalnia 3D: postacie i szybsze szycie",
+    "opis": "Spódnicę przymierzysz na swoich wymiarach, na manekinie krawieckim 38 albo na gotowych figurach: rozmiar 34, 42, 46, petite i wysoka. Szycie trwa kilka sekund zamiast kilkudziesięciu, a ekran się przy tym nie zacina.",
+    "link": "przymierzalnia.html"
+  },
+  {
+    "wersja": 59,
+    "data": "2026-12-14",
+    "tytul": "Okucia w Rysunku technicznym i metki w 3D",
+    "opis": "Guziki, nity, oczka, kółka D, sprzączka i suwak rysują się w prawdziwej skali i same trafiają do materiałów na karcie technicznej. W Metkach widok „W 3D” pokazuje metkę tak, jak będzie wyglądać.",
+    "link": "rysunek-techniczny.html",
+    "linki": [{"tekst": "Rysunek techniczny", "href": "rysunek-techniczny.html"}, {"tekst": "Metki", "href": "marka.html"}]
+  },
+  {
+    "wersja": 59,
+    "data": "2026-12-14",
+    "tytul": "Rekwizyty 3D w Pakiecie",
+    "opis": "Nożyce, szpulka, naparstek, centymetr, kreda, wieszak, guziki, metka i hangtag jako modele do Procreate i Nomad Sculpt.",
+    "link": "pakiet.html"
+  },
+  {
     "wersja": 58,
     "data": "2026-12-09",
     "tytul": "Twoje wzory w Przymierzalni 3D",
