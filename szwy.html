@@ -125,7 +125,7 @@ body.druk .legenda{color:#5B5B5B}
   <div class="nn-gora">
     <a class="nn-wroc" href="./">Praca</a>
     <div class="nn-etap etap-3"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 3: Materiał</span></div>
-    <div class="nn-akcje"></div>
+    <div class="nn-akcje"><button type="button" class="kapsula mala druga" data-look-dodaj id="lookDodaj">Dodaj do looku</button></div>
   </div>
   <div class="nn-tytul"><h1>Szwy i wykończenia</h1><p class="nn-opis" id="opis-ile">Przekroje warstw i kolejność szycia</p></div>
 </header>
@@ -142,6 +142,8 @@ body.druk .legenda{color:#5B5B5B}
 
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script>
 'use strict';
 const NS = 'http://www.w3.org/2000/svg';
@@ -402,6 +404,13 @@ fetch('szwy.json').then(r => r.json()).then(d => {
     for (const t of (tk && tk.tkaniny) || []) TK[t.id] = t.pl;
     document.getElementById('opis-ile').textContent = `${DANE.szwy.length} technik z przekrojem warstw i kolejnością szycia`;
     spis(); addEventListener('hashchange', trasa); trasa();
+    // „Dodaj do looku”: odnośnik do otwartej techniki przez jej adres (#<id>)
+    const bl = document.getElementById('lookDodaj');
+    if (!window.LookDodaj) bl.hidden = true;
+    else LookDodaj.przycisk(bl, () => {
+      const s = DANE.szwy.find(x => x.id === decodeURIComponent(location.hash.slice(1)));
+      return s ? Looki.odnosnik.adres('szwy', 'szwy.html#' + encodeURIComponent(s.id), s.pl) : {blad: 'Najpierw wybierz technikę.'};
+    });
     document.documentElement.dataset.gotowe = '1';
   });
 }).catch(() => {

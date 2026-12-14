@@ -247,6 +247,8 @@ body.druk #widok{overflow:visible;border:0;border-radius:0;background:none;paddi
 
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script>
 'use strict';
 const DRUK = new URLSearchParams(location.search).has('druk');
@@ -451,7 +453,14 @@ function wyniki() {
 // dostałaby wartości domyślne, czyli zmyślone, więc link „Przymierz w 3D” jest tylko przy kartach z oboma polami.
 // Brak gramatury (skóra) Przymierzalnia uzupełnia medianą tkanin o tym samym drape i mówi o tym w opisie.
 const do3D = t => [1, 2, 3, 4, 5].includes(t.drape) && [0, 1, 2, 3].includes(t.rozciagliwosc);
-const przymierz = t => do3D(t) ? `<p class="przymierz"><a class="kapsula" href="przymierzalnia.html#t=${encodeURIComponent(t.id)}">Przymierz w 3D</a><span class="male">Spódnica z tej tkaniny na manekinie.</span></p>` : '';
+// „Dodaj do looku” stoi obok „Przymierz w 3D” (makieta Tkaniny) i zapisuje w looku odnośnik do tej karty (Looki.odnosnik.tkanina)
+const przymierz = t => `<p class="przymierz">${do3D(t) ? `<a class="kapsula" href="przymierzalnia.html#t=${encodeURIComponent(t.id)}">Przymierz w 3D</a>` : ''}<button type="button" class="kapsula druga" data-look-dodaj>Dodaj do looku</button>${do3D(t) ? '<span class="male">Spódnica z tej tkaniny na manekinie.</span>' : ''}</p>`;
+function podepnijLook() {
+  const b = document.querySelector('#widok [data-look-dodaj]');
+  if (!b) return;
+  if (!window.LookDodaj) { b.hidden = true; return; }
+  LookDodaj.przycisk(b, () => wybrana ? Looki.odnosnik.tkanina(wybrana.id, wybrana.pl) : {blad: 'Najpierw wybierz tkaninę.'});
+}
 function szczegol(t) {
   const i = DANE.indexOf(t), pop = DANE[i - 1], nast = DANE[i + 1];
   wybrana = t; zaznacz();
@@ -491,6 +500,7 @@ function szczegol(t) {
    </div>
   </article>`;
   w.scrollTop = 0;
+  podepnijLook();
   const wz = document.querySelector('#wyniki .lg-wiersz[aria-current]');
   if (wz && wz.scrollIntoView) wz.scrollIntoView({block: 'nearest'});
 }

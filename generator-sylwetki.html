@@ -164,6 +164,7 @@
     <a class="nn-wroc" href="./">Praca</a>
     <div class="nn-etap etap-2"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 2: Rysunek</span></div>
     <div class="nn-akcje">
+      <button type="button" class="kapsula mala druga" data-look-dodaj id="lookDodaj">Dodaj do looku</button>
       <button class="kapsula mala" id="png" type="button" data-wyslij>Wyślij PNG</button>
       <details class="menu" id="menu-pliki">
         <summary class="kapsula mala druga">Więcej<span class="dl"> formatów</span></summary>
@@ -622,6 +623,35 @@
     return s;
   }
   var st = sanitize(Object.assign({}, DEF, lsGet(KEY, {})));
+
+  /* ---------- stan szablonu w adresie: #glowy=9&widok=przod&zestaw=1&ramiona=1&talia=1&biodra=1&nogi=1&linia=6[&lustro=1] ---------- */
+  // ten sam adres idzie do Teczki jako wznow i do looku („Dodaj do looku”); bez opcji eksportu (siatka, jasna linia, białe tło)
+  var W_ADRES = { front: 'przod', back: 'tyl', side: 'bok' }, Z_ADRESU = { przod: 'front', tyl: 'back', bok: 'side' };
+  var KLUCZE_ADRESU = { heads: 'glowy', shoulders: 'ramiona', waist: 'talia', hips: 'biodra', legs: 'nogi', stroke: 'linia' };
+  function adresStanu() {
+    var h = new URLSearchParams();
+    h.set('glowy', String(round(st.heads, 1)));
+    h.set('widok', W_ADRES[st.view]); h.set('zestaw', st.zestaw);
+    ['shoulders', 'waist', 'hips', 'legs', 'stroke'].forEach(function (k) { h.set(KLUCZE_ADRESU[k], String(round(st[k], 2))); });
+    if (st.flip) h.set('lustro', '1');
+    return h.toString();
+  }
+  function zAdresu(hash) {
+    if (!/^#glowy=/.test(hash)) return null;
+    var h = new URLSearchParams(hash.slice(1)), o = Object.assign({}, st);
+    Object.keys(KLUCZE_ADRESU).forEach(function (k) { var v = h.get(KLUCZE_ADRESU[k]); if (v != null && v !== '' && isFinite(+v)) o[k] = +v; });
+    if (Z_ADRESU[h.get('widok')]) o.view = Z_ADRESU[h.get('widok')];
+    if (h.get('zestaw')) o.zestaw = h.get('zestaw');
+    o.flip = h.get('lustro') === '1';
+    o.mode = 'suwaki';
+    return sanitize(o);
+  }
+  var zAdresuSt = null;
+  try { zAdresuSt = zAdresu(location.hash); } catch (e) { zAdresuSt = null; }
+  if (zAdresuSt) {
+    st = zAdresuSt;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
   var favs = (lsGet(KEY_FAV, []) || []).filter(function (f) { return f && typeof f.name === 'string'; }).slice(0, 12);
   var meas = lsGet(KEY_MEAS, {}) || {};
 
@@ -1004,7 +1034,23 @@
       }));
     });
   }
-  function meta(co) { return { opis: co + ', ' + stanTekst() }; }
+  function wznow() { return location.origin + location.pathname + '#' + adresStanu(); }
+  function meta(co) { return { opis: co + ', ' + stanTekst(), wznow: wznow() }; }
+  // podpis w looku: „Sylwetka 9 głów, przód”; typ figury z nazwą, gdy proporcje to preset bez liczby głów w nazwie („Krągła”)
+  function podpisLooku() {
+    var co = st.zestaw === '3w' ? 'przód, bok i tył' : st.zestaw === '1' ? VIEW_PL[st.view]
+      : (st.zestaw === '3' ? '3 sylwetki, ' : '5 sylwetek, ') + VIEW_PL[st.view];
+    var p = PRESETS.filter(function (x) { return samePreset(x.v); })[0];
+    var typ = p ? (/\d/.test(p.name) ? '' : p.name + ', ') : '';
+    return 'Sylwetka ' + typ + fmt('heads', st.heads) + ', ' + co + (p ? '' : ', własne proporcje');
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = $('lookDodaj');
+    if (!window.LookDodaj) { b.hidden = true; return; }
+    LookDodaj.przycisk(b, function () { return Looki.odnosnik.adres('generator-sylwetki', 'generator-sylwetki.html#' + adresStanu(), podpisLooku()); },
+      { toast: function (t) { toast(t); } });
+  });
+  window.__sylwetkaAdres = { adresStanu: adresStanu, podpisLooku: podpisLooku };
 
   var pngBtn = $('png');
   function wyslijPng(b) { return wyslijTeraz(b, fileName('png'), meta('PNG'), 'PNG'); }
@@ -1116,7 +1162,7 @@
     return p;
   }
   function wyslijPsd(b) {
-    return wyslijTeraz(b, psdNazwa(), { opis: 'PSD do Procreate, ' + stanTekst() }, 'PSD', function (w) {
+    return wyslijTeraz(b, psdNazwa(), { opis: 'PSD do Procreate, ' + stanTekst(), wznow: wznow() }, 'PSD', function (w) {
       if (w === 'udostepniono') return 'Wysłano PSD. W Procreate rysuj na warstwie Szkic w grupie Ubranie.';
       if (w === 'pobrano') return Aplikacje.komunikat(w, 'PSD') + ' W Procreate: Galeria, Importuj.';
       return '';
@@ -1168,6 +1214,8 @@
 </script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>

@@ -229,6 +229,7 @@
         <div class="eksport">
           <button class="kapsula" type="button" id="wyslij-png" data-wyslij disabled>Wyślij PNG</button>
           <button class="kapsula druga" type="button" id="wyslij-psd" data-wyslij disabled>Wyślij PSD do Procreate</button>
+          <button class="kapsula druga" type="button" id="look-dodaj" data-look-dodaj>Dodaj do looku</button>
         </div>
         <div id="przenies-skan"></div>
         <details class="jak-procreate">
@@ -775,11 +776,35 @@ async function przygotujPliki(btn) {
   if (ok) napisy(true);
   return ok;
 }
+// „Dodaj do looku” dodaje wpis Teczki z ostatniego wysłania tego skanu (PNG albo PSD). Teczka zapisuje plik w tle
+// i ogłasza id zdarzeniem „teczka” ({nowy: id}); eksport.wpis czeka na nie, dopóki skan się nie zmieni.
+let eksport = null;   // { pliki, wpis: Promise<id|null> }
+function czekajNaWpis(nazwa) {
+  return new Promise((res) => {
+    const t = setTimeout(() => { removeEventListener('teczka', nasluch); res(null); }, 8000);
+    async function nasluch(e) {
+      const id = e.detail && e.detail.nowy; if (!id) return;
+      const w = await Aplikacje.teczka.wpis(id).catch(() => null);
+      if (!w || w.nazwa !== nazwa) return;
+      clearTimeout(t); removeEventListener('teczka', nasluch); res(id);
+    }
+    addEventListener('teczka', nasluch);
+  });
+}
 async function wyslij(rodzaj) {
   if (!pliki) return;
   const blob = rodzaj === 'psd' ? pliki.psd : pliki.png, nazwa = pliki.nazwa + '.' + rodzaj;
+  const wpis = czekajNaWpis(nazwa);
   const wynik = await Aplikacje.wyslijPlik(blob, nazwa, { opis: 'Skan szkicu' });
+  eksport = { pliki, wpis };
   const t = Aplikacje.komunikat(wynik, rodzaj.toUpperCase()); if (t) toast(t);
+}
+async function odnosnikLooku() {
+  const bez = { blad: 'Najpierw wyślij PNG albo PSD.' };
+  if (!eksport || !pliki || eksport.pliki !== pliki) return bez;
+  const id = await eksport.wpis;
+  const w = id ? await Aplikacje.teczka.wpis(id).catch(() => null) : null;
+  return w ? Looki.odnosnik.teczka(w) : bez;
 }
 function dotknieto(rodzaj) {
   if (pliki) { wyslij(rodzaj); return; }   // gotowy plik: arkusz w tym samym dotknięciu
@@ -807,6 +832,9 @@ window.__skan = {
 </script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="looki.js"></script>
+<script src="look-dodaj.js"></script>
+<script>if (window.LookDodaj) LookDodaj.przycisk($('look-dodaj'), odnosnikLooku, { toast }); else $('look-dodaj').hidden = true;</script>
 <script src="dotyk.js"></script>
 <script>Dotyk.chron(document.getElementById('plotno')); Dotyk.chron(document.getElementById('porownanie'));
 Dotyk.chron(document.getElementById('poprawki-kadr'), { cofnij: cofnijPoprawke, ponow: ponowPoprawke }); Dotyk.skroty({ cofnij: cofnijPoprawke, ponow: ponowPoprawke });</script>
