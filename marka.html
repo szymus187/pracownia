@@ -114,7 +114,7 @@
   background:var(--karta);border:1px solid var(--rama);border-radius:var(--r-karta)}
 .eksporty>.kapsula{min-width:0;white-space:normal;text-align:center;line-height:1.15}
 .eksporty>.cala{grid-column:1/-1}
-@media (min-width:900px){.eksporty{position:sticky;bottom:var(--o-3);z-index:4}}
+@media (min-width:900px){.eksporty{position:sticky;bottom:0;z-index:4;padding-bottom:calc(var(--o-3) + env(safe-area-inset-bottom,0px))}}
 .eksporty-opis{margin:0;padding:0 var(--o-2);font-size:var(--t-xs);line-height:1.35;color:var(--tekst-2)}
 .eksporty .kapsula[aria-busy="true"]{cursor:progress;opacity:.7}
 @media (hover:hover){.komplet button:not([aria-selected="true"]):hover{background:var(--akcent-tlo)}}

@@ -725,6 +725,8 @@ td.liczba,th.liczba{text-align:right}
 .nn-tytul{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--o-2) var(--o-4);padding:10px 2px 14px}
 .nn-tytul>h1{margin:0;font:800 var(--t-ekran)/.9 var(--naglowek);letter-spacing:-.008em;color:var(--akcent)}
 .nn-opis{margin:0;font-size:var(--t-s);color:var(--tekst-2)}
+.nn-tytul>.pasek-stan{display:block;flex:0 1 auto;font-size:var(--t-s);color:var(--tekst-2)}
+.nn-tytul>.pasek-stan:empty{display:none}
 @media (max-width:699px){.nn-gora{grid-template-columns:auto 1fr}.nn-etap{display:none}}
 
 /* ---------- 15.10 Lista grupowana ---------- */

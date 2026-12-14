@@ -72,7 +72,7 @@
       const tabela = rzad.closest('table');
       gdzie = tabela || rzad;
       if (rzad.classList.contains('menu-lista') || rzad.classList.contains('pasek-akcje')) {
-        const pasek = rzad.closest('header.pasek');
+        const pasek = rzad.closest('header.pasek, header.naglowek-narzedzia');
         if (pasek) { const w = pasek.nextElementSibling; gdzie = w && w.matches('.wstep[data-wstep]') ? w : pasek; }
         else if (rzad.classList.contains('menu-lista')) {
           // menu poza paskiem: blok idzie za całym menu (albo za jego rzędem przycisków), nie do zamkniętego details
@@ -254,14 +254,19 @@
   }
 
   /* ---------------- stan w pasku ---------------- */
+  // stary pasek (header.pasek) albo nagłówek narzędzia z redesignu (header.naglowek-narzedzia)
+  const NAGLOWEK = 'header.pasek, header.naglowek-narzedzia';
   function stan(tekst) {
-    const pasek = document.querySelector('header.pasek');
+    const pasek = document.querySelector(NAGLOWEK);
     if (!pasek) return;
-    let p = pasek.querySelector('.pasek-stan');
+    // strona może mieć własne miejsce na stan w nagłówku: .pasek-stan, #pasekStan albo [data-stan]
+    let p = pasek.querySelector('.pasek-stan, #pasekStan, [data-stan]');
     if (!p) {
       p = el('p', 'pasek-stan');
+      const tytul = pasek.querySelector('.nn-tytul');
       const h1 = pasek.querySelector('h1');
-      if (h1) h1.insertAdjacentElement('afterend', p); else pasek.append(p);
+      if (tytul) tytul.append(p);
+      else if (h1) h1.insertAdjacentElement('afterend', p); else pasek.append(p);
     }
     p.textContent = tekst == null ? '' : String(tekst);
   }
@@ -304,14 +309,14 @@
         const w = czytaj(); w[id] = Date.now(); zapisz(w);
         n.hidden = true;
         odswiezLink();
-        const cel = document.querySelector('[data-pokaz-wstep]:not([hidden])') || document.querySelector('header.pasek h1');
+        const cel = document.querySelector('[data-pokaz-wstep]:not([hidden])') || document.querySelector('header.pasek h1, header.naglowek-narzedzia h1');
         if (cel) { if (!cel.matches('button,a')) cel.tabIndex = -1; try { cel.focus({ preventScroll: true }); } catch (e) {} }
       });
       n.append(b);
     });
     if (!lista.length || document.querySelector('[data-pokaz-wstep]')) { odswiezLink(); return; }
     // „O tym narzędziu”: ostatnia pozycja menu w pasku, a bez menu cichy przycisk na dole strony
-    const ml = document.querySelector('header.pasek details.menu .menu-lista');
+    const ml = document.querySelector('header.pasek details.menu .menu-lista, header.naglowek-narzedzia details.menu .menu-lista');
     let b;
     if (ml) { b = przycisk('', 'O tym narzędziu'); ml.append(b); }
     else {

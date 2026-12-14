@@ -25,6 +25,10 @@
 .filtry-wiersz .kapsula{flex:none}
 @media (min-width:900px){#pokaz-filtry{display:none}}
 @media (max-width:899px){.filtry-panel:not(.otwarte){display:none}}
+/* motyw i epoka: po jednym rzędzie, przewijane palcem w bok, żeby obrazy zaczynały się wyżej */
+.filtry-panel .zetony{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 0}
+.filtry-panel .zetony::-webkit-scrollbar{display:none}
+.filtry-panel .zetony>*{flex:none}
 .filtry-panel{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 var(--o-3);align-items:baseline}
 .etykieta{font:400 var(--t-xs)/1.2 var(--tekstowy);color:var(--tekst-2);margin:0;padding-top:16px}
 .galeria{display:grid;gap:var(--o-4) 18px;grid-template-columns:minmax(0,1fr);align-items:start}

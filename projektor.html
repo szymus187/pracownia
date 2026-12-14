@@ -707,7 +707,7 @@ function rysujListe(){
   });
   const w = widoczne(), gotowe = w.filter(zrobiona).length;
   const stanT = projekt ? `${projekt.nazwa}, wycięte ${gotowe} z ${w.length}` : '';
-  Arkusz.stan(stanT); $('pasekStan').textContent = stanT; // nagłówek narzędzia (redesign) nie ma header.pasek
+  Arkusz.stan(stanT);
 }
 /** Mała miniatura wykroju: obrysy jego części (prawdziwy wynik zamiast ikony). */
 function miniatura(p){

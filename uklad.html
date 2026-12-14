@@ -81,10 +81,10 @@
 .tk-tkanina>.segment>button{flex:1 1 auto;padding:0 8px}
 .tk-tkanina>span{font-size:var(--t-xs);color:var(--tekst-2)}
 /* „Kup tkaniny”: jedna duża liczba z silnika układu (spr.metry), obok długość, wykorzystanie i liczba elementów */
-.tk-kup{flex:1.4 1 0;min-width:0;display:flex;align-items:center;gap:var(--o-4);padding:var(--o-3) var(--o-4);border-radius:var(--r-karta);background:var(--akcent);color:#141414}
+.tk-kup{flex:1.4 1 0;min-width:0;display:flex;align-items:center;gap:var(--o-4);padding:var(--o-3) var(--o-4);border-radius:var(--r-karta);background:var(--karta);border:1px solid var(--rama);color:var(--tekst)}
 .tk-kup-l{display:grid;gap:2px}
-.tk-kup-l>span:first-child{font-size:var(--t-xs);font-weight:600}
-.tk-kup .wynik{display:block;font:800 52px/.9 var(--naglowek);color:#141414;white-space:nowrap}
+.tk-kup-l>span:first-child{font-size:var(--t-xs);font-weight:600;color:var(--tekst-2)}
+.tk-kup .wynik{display:block;font:800 52px/.9 var(--naglowek);color:var(--akcent-tekst);white-space:nowrap}
 .tk-kup dl{margin:0 0 0 auto;display:grid;grid-template-columns:auto auto;gap:2px var(--o-3);font-size:var(--t-xs);line-height:1.25}
 .tk-kup dt{font-weight:400}
 .tk-kup dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -123,7 +123,7 @@
       </details>
     </div>
   </div>
-  <div class="nn-tytul"><h1>Układ na tkaninie</h1><p class="nn-opis" id="tkStan"></p></div>
+  <div class="nn-tytul"><h1>Układ na tkaninie</h1><p class="nn-opis" id="tkStan" data-stan></p></div>
 </header>
 <p class="wstep" data-wstep="uklad">Ułóż elementy formy na belce tkaniny z nitką prostą, złożeniem i raportem. Dostaniesz długość układu, metry do kupienia i plik do krojowni.</p>
 
