@@ -15,41 +15,63 @@
 <link rel="stylesheet" href="pracownia.css">
 <script src="kolor.js"></script>
 <style>
-/* ----- ustawienia ----- */
-.ust h3{margin:var(--o-5) 0 var(--o-2)}
-.ust h3:first-child{margin-top:0}
-.ust .seg{display:flex}
-.ust .przyciski{margin-top:var(--o-2)}
-#drop{min-height:150px}
+/* --- ekran narzędzia (redesign, fala C): nagłówek, notka i obszar pracy na wysokość okna.
+   Te same klasy ek-* stoją w Wymiarach, Układzie i Druku A4; propozycja do pracownia.css w notatce integracyjnej. --- */
+.wrap.ek-ekran{max-width:none;display:flex;flex-direction:column;padding:12px 28px 22px;
+  height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.ek-ekran>.naglowek-narzedzia{flex:none;margin:0}
+.ek-ekran>.wstep[data-wstep]{flex:none;margin:0 0 var(--o-3);border-radius:var(--r-pole);background:var(--akcent-tlo)}
+.ek-obszar{flex:1 1 auto;min-height:0;display:flex;gap:var(--o-4)}
+.ek-stol{position:relative;flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid var(--rama);border-radius:var(--r-karta);background:var(--karta);overflow:hidden}
+.ek-bok{flex:none;width:350px;min-height:0;display:flex;flex-direction:column}
+.ek-przewin{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ek-zrodlo{margin:0;font-size:var(--t-xs);color:var(--tekst-2)}
+.ek-bok select,.ek-bok input[type=number]{border-radius:var(--r-pole)}
+.ek-bok .segment>button{flex:1 1 auto;padding:0 10px}
+.nn-akcje .kapsula{min-height:var(--dotyk)}
+@media (max-width:899px){
+  .wrap.ek-ekran{padding:8px 20px 20px}
+  .ek-obszar{flex-direction:column}
+  .ek-stol{flex:0 0 46%}
+  .ek-bok{width:auto;flex:1 1 auto}
+}
+
+/* ----- inspektor: wykrój, części, mata, linie, zapisane wykroje ----- */
+.ust .in-sekcja>h3{margin:0}
+.ust .przyciski{margin:0}
+#drop{min-height:150px;border-radius:var(--r-karta)}
 .plik{display:flex;justify-content:space-between;align-items:center;gap:var(--o-3);font-size:var(--t-s)}
 .plik b{font-weight:600;overflow-wrap:anywhere}
-.warstwy{display:grid;gap:0;margin-top:var(--o-2)}
+.warstwy{display:grid;gap:0}
 .warstwy label{font-size:var(--t-s)}
 .lista{list-style:none;margin:0;padding:0}
-.lista>li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:var(--o-2);min-height:56px;border-top:1px solid var(--nitka);padding:var(--o-1) 0}
-.lista>li:last-child{border-bottom:1px solid var(--nitka)}
-.lista .nr{font:800 24px/1 var(--szeryf);color:var(--roz-linia);text-align:center}
-.lista .mini svg{display:block;width:40px;height:40px;background:#fff;border:1px solid var(--nitka)}
+.lista>li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:var(--o-2);min-height:56px;border-top:1px solid var(--rama);padding:var(--o-1) 0}
+.lista>li:last-child{border-bottom:1px solid var(--rama)}
+.lista .nr{font:800 24px/1 var(--naglowek);color:var(--akcent);text-align:center}
+.lista .mini svg{display:block;width:40px;height:40px;background:#fff;border:1px solid var(--rama);border-radius:var(--r-male)}
 .lista .mini path{fill:var(--plotno-tiul);stroke:var(--plotno-linia);stroke-width:1;vector-effect:non-scaling-stroke}
 .lista .mini .r{fill:none;stroke:var(--plotno-linia);stroke-width:1;stroke-dasharray:3 3}
 .lista .opis{min-width:0}
-.lista .opis button{display:block;max-width:100%;min-height:var(--dotyk);padding:0;border:0;background:none;color:var(--atrament);font:600 var(--t-m)/1.2 var(--bezszeryf);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
-.lista .opis small{display:block;font-size:var(--t-xs);color:var(--atrament-2);line-height:1.3}
+.lista .opis button{display:block;max-width:100%;min-height:var(--dotyk);padding:0;border:0;background:none;color:var(--tekst);font:600 var(--t-m)/1.2 var(--tekstowy);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.lista .opis small{display:block;font-size:var(--t-xs);color:var(--tekst-2);line-height:1.3}
 .lista .akcje{display:flex;align-items:center;gap:var(--o-1)}
-.lista .ile{min-width:28px;text-align:center;font:800 24px/1 var(--szeryf)}
+.lista .ile{min-width:28px;text-align:center;font:800 24px/1 var(--naglowek)}
 .lista li.wycieta .nr{color:var(--zielen)}
-.lista li.biezacy{background:var(--tiul)}
-.lista li.wyl .opis button{color:var(--atrament-2);text-decoration:line-through}
-.btn.kwadrat.znak{font:700 var(--t-l)/1 var(--bezszeryf)}
-.kal-stan{margin:0 0 var(--o-2)}
+.lista li.biezacy{background:var(--akcent-tlo);border-radius:var(--r-male)}
+.lista li.wyl .opis button{color:var(--tekst-2);text-decoration:line-through}
+.btn.kwadrat.znak{font:700 var(--t-l)/1 var(--tekstowy)}
+.kal-stan{margin:0;font-size:var(--t-s);color:var(--tekst-2)}
 .projekty .tasma{margin-top:var(--o-1)}
-/* scena: podgląd wykroju */
-.uklad>.scena.pelna>.podglad{display:grid}
+/* stół: biały podgląd wykroju (rysuje silnik na płótnie), nad nim podpis i stan krojenia */
+.pod-pasek{flex:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--o-1) var(--o-3);padding:var(--o-3) var(--o-4)}
+.pod-pasek p{margin:0}
+.pod-pasek #podpis{flex:1 1 220px}
+.pod-pasek #pasekStan{font-size:var(--t-s);color:var(--tekst-2)}
+.pod-pasek #pasekStan:empty{display:none}
+.ek-stol>.podglad{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;display:grid;margin:0 var(--o-3) var(--o-3);background:#fff;border-radius:var(--r-male)}
 #podglad{display:block;width:100%;height:100%;max-width:none;touch-action:none;-webkit-user-select:none;user-select:none}
-#pustyPodglad{position:absolute;inset:var(--o-4)}
-.pod-pasek{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-2);margin-bottom:var(--o-2)}
-.pod-pasek p{margin:0;flex:1 1 220px}
-#wczytuje{position:absolute;left:var(--o-3);bottom:var(--o-3);margin:0;padding:var(--o-2) var(--o-3);background:#fff;color:#141414;border:var(--linia) solid #141414;font-size:var(--t-s)}
+#pustyPodglad{position:absolute;inset:var(--o-4);border-radius:var(--r-pole)}
+#wczytuje{position:absolute;left:var(--o-3);bottom:var(--o-3);margin:0;padding:var(--o-2) var(--o-3);background:#fff;color:#141414;border:1px solid #141414;border-radius:var(--r-pole);font-size:var(--t-s)}
 
 /* ----- projekcja na macie: czarne tło = projektor nie świeci ----- */
 #mata{position:fixed;inset:0;z-index:200;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -79,27 +101,38 @@
 </style>
 </head>
 <body>
-<div class="wrap" id="ustawienia">
-<header class="pasek">
-  <a class="wroc" href="./">Pracownia</a>
-  <h1>Projektor</h1>
-  <p class="pasek-stan" id="pasekStan"></p>
-  <div class="pasek-akcje">
-    <button class="btn mala" type="button" id="naMate" disabled>Wyświetl na macie</button>
+<div class="wrap ek-ekran" id="ustawienia">
+<header class="naglowek-narzedzia">
+  <div class="nn-gora">
+    <a class="nn-wroc" href="./">Praca</a>
+    <div class="nn-etap etap-4"><i class="linia-etapu" aria-hidden="true"></i><span>Etap 4: Forma</span></div>
+    <div class="nn-akcje pasek-akcje">
+      <button class="kapsula mala" type="button" id="naMate" disabled>Wyświetl na macie</button>
+    </div>
   </div>
+  <div class="nn-tytul"><h1>Projektor</h1><p class="nn-opis">wykrój z PDF albo z Form na macie, w skali 1:1</p></div>
 </header>
 <p class="wstep" data-wstep="projektor">Wykrój z PDF albo z Form wyświetlisz projektorem na macie w skali 1:1. Kroisz część po części i odhaczasz wycięte.</p>
 
-<div class="uklad">
-  <div class="card ust">
+<div class="ek-obszar">
+<section class="ek-stol" aria-label="Podgląd wykroju">
+    <div class="pod-pasek"><p class="male" id="podpis">Podgląd wykroju</p><p id="pasekStan" aria-live="polite"></p></div>
+    <div class="podglad">
+      <canvas id="podglad" aria-label="Podgląd wykroju"></canvas>
+      <div class="pusto" id="pustyPodglad"><strong>Tu pojawi się wykrój</strong>Najpierw wybierz PDF albo wczytaj formę z Form.</div>
+      <p id="wczytuje" class="ukryj" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <aside class="inspektor ek-bok ust" aria-label="Wykrój i mata"><div class="ek-przewin">
+  <section class="in-sekcja">
     <h3>Wykrój</h3>
-    <div class="seg" role="group" aria-label="Skąd wykrój" id="zrodlo">
+    <div data-arkusz="1" class="segment" role="group" aria-label="Skąd wykrój" id="zrodlo">
       <button type="button" data-v="pdf" aria-pressed="true">Z pliku PDF</button><button type="button" data-v="forma" aria-pressed="false">Z Form</button>
     </div>
 
     <div id="blokPdf">
       <div class="plik ukryj" id="pdfInfo" style="margin-top:var(--o-3)"><span><b id="pdfNazwa"></b><br><span class="male" id="pdfOpis"></span></span>
-        <button class="btn cichy mala" id="pdfZmien" type="button">Zmień plik</button></div>
+        <button class="kapsula mala cicha" id="pdfZmien" type="button">Zmień plik</button></div>
       <label class="drop" id="drop" style="margin-top:var(--o-3)">Dotknij, aby wybrać wykrój w PDF<small>Najlepiej wersja do projektora albo A0. Plik zostaje na tym iPadzie.</small>
         <input type="file" id="plik" accept="application/pdf,.pdf"></label>
       <label class="pole ukryj" id="stronaPole" style="margin-top:var(--o-3)"><span>Strona</span><select id="strona"></select></label>
@@ -112,43 +145,43 @@
     <div id="blokForma" class="ukryj">
       <label class="pole" style="margin-top:var(--o-3)"><span>Forma</span><select id="wzor"></select></label>
       <p class="male" id="formaOpis"></p>
-      <div class="przyciski"><button class="btn alt mala" type="button" id="wczytajForme">Wczytaj formę</button></div>
+      <div class="przyciski"><button class="kapsula mala druga" type="button" id="wczytajForme">Wczytaj formę</button></div>
     </div>
 
+  </section>
+  <section class="in-sekcja">
     <h3>Części</h3>
     <p class="male" id="czesciPodpowiedz">Dotknij części na podglądzie, żeby ją dodać albo usunąć. Linia przerywana? Obrysuj część palcem.</p>
-    <div class="przyciski"><button class="btn alt mala" type="button" id="znajdz" disabled>Znajdź części</button></div>
+    <div class="przyciski"><button class="kapsula mala druga" type="button" id="znajdz" disabled>Znajdź części</button></div>
     <ul class="lista" id="listaCzesci"></ul>
 
+  </section>
+  <section class="in-sekcja">
     <h3>Mata</h3>
     <p class="kal-stan" id="kalStan"></p>
-    <div class="przyciski"><button class="btn alt mala" type="button" id="kalibruj">Kalibruj matę</button></div>
+    <div class="przyciski"><button class="kapsula mala druga" type="button" id="kalibruj">Kalibruj matę</button></div>
 
+  </section>
+  <section class="in-sekcja">
     <h3>Linie na macie</h3>
-    <div class="seg" role="group" aria-label="Kolor linii" id="kolor">
+    <div data-arkusz="1" class="segment" role="group" aria-label="Kolor linii" id="kolor">
       <button type="button" data-v="bialy" aria-pressed="true">Białe</button><button type="button" data-v="zolty" aria-pressed="false">Żółte</button><button type="button" data-v="akcent" aria-pressed="false" id="kolorAkcent">Różowe</button>
     </div>
-    <div class="seg" role="group" aria-label="Grubość linii" id="grubosc" style="margin-top:var(--o-2)">
+    <div data-arkusz="1" class="segment" role="group" aria-label="Grubość linii" id="grubosc" style="margin-top:var(--o-2)">
       <button type="button" data-v="0" aria-pressed="false">Cienkie</button><button type="button" data-v="1" aria-pressed="true">Średnie</button><button type="button" data-v="2" aria-pressed="false">Grube</button>
     </div>
     <label style="margin-top:var(--o-2)"><input type="checkbox" id="koloryPdf" checked><span>Kolorowe linie rozmiarów zostają w swoich kolorach</span></label>
 
+  </section>
+  <section class="in-sekcja">
     <h3>Zapisane wykroje</h3>
     <ul class="lista projekty" id="projekty"></ul>
     <p class="male ukryj" id="brakProjektow">Tu pojawi się każdy wczytany wykrój razem z postępem krojenia.</p>
-  </div>
-
-  <div class="scena pelna">
-    <div class="pod-pasek"><p class="male" id="podpis">Podgląd wykroju</p></div>
-    <div class="podglad">
-      <canvas id="podglad" aria-label="Podgląd wykroju"></canvas>
-      <div class="pusto" id="pustyPodglad"><strong>Tu pojawi się wykrój</strong>Najpierw wybierz PDF albo wczytaj formę z Form.</div>
-      <p id="wczytuje" class="ukryj" role="status" aria-live="polite"></p>
-    </div>
-  </div>
+    <p class="o-narzedziu"><button class="kapsula mala cicha" type="button" data-pokaz-wstep hidden>O tym narzędziu</button></p>
+    <p class="ek-zrodlo">Pliki nie opuszczają urządzenia.</p>
+  </section>
+  </div></aside>
 </div>
-
-<footer><span>Pracownia</span><span>Pliki nie opuszczają urządzenia</span></footer>
 </div>
 
 <section id="mata" hidden aria-label="Projekcja na macie">
@@ -211,6 +244,8 @@
 
 <script src="pomiary-store.js"></script>
 <script src="arkusz.js"></script>
+<script>/* „O tym narzędziu” w nagłówku narzędzia (redesign): arkusz.js szuka go tylko w header.pasek */
+document.querySelectorAll('[data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { const m = b.closest('details'); if (m) m.open = false; if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
 <script src="dotyk.js"></script>
 <script type="module">
 'use strict';
@@ -671,7 +706,8 @@ function rysujListe(){
     ul.appendChild(li);
   });
   const w = widoczne(), gotowe = w.filter(zrobiona).length;
-  Arkusz.stan(projekt ? `${projekt.nazwa}, wycięte ${gotowe} z ${w.length}` : '');
+  const stanT = projekt ? `${projekt.nazwa}, wycięte ${gotowe} z ${w.length}` : '';
+  Arkusz.stan(stanT); $('pasekStan').textContent = stanT; // nagłówek narzędzia (redesign) nie ma header.pasek
 }
 /** Mała miniatura wykroju: obrysy jego części (prawdziwy wynik zamiast ikony). */
 function miniatura(p){
