@@ -1,5 +1,12 @@
 [
   {
+    "wersja": 61,
+    "data": "2026-12-15",
+    "tytul": "Dodaj kolor dodaje jeden kolor",
+    "opis": "W Moodboardzie, Planie kolekcji, Kolorach i Portfolio jedno otwarcie wyboru koloru dodaje teraz jedną próbkę. Przesuwanie palcem po palecie zmienia ją, zamiast dokładać kolejne.",
+    "link": "moodboard.html"
+  },
+  {
     "wersja": 60,
     "data": "2026-12-15",
     "tytul": "Przymierzalnia 3D: nowe figury, także męskie",
