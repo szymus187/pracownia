@@ -335,6 +335,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
       <div class="narzedzia-pas" id="narzedziaPas" role="toolbar" aria-label="Dodaj na tablicę">
         <!-- dodaj treść: znak nad podpisem; tam, gdzie się da, znak to miniatura tego, co trafi na tablicę -->
         <label class="btn alt mala plik-btn narz"><svg class="piktogram" aria-hidden="true" focusable="false"><use href="ikony/piktogramy.svg#mb-zdjecie-24"></use></svg><span>Zdjęcie</span><input id="plik" type="file" accept="image/*,.procreate" multiple aria-label="Dodaj zdjęcie"></label>
+        <button class="btn alt mala narz" id="wklej" type="button" aria-label="Wklej obraz"><svg class="piktogram" aria-hidden="true" focusable="false"><use href="ikony/piktogramy.svg#mb-wklej-24"></use></svg><span>Wklej</span></button>
         <button class="btn alt mala narz" id="dodajTekst" type="button" aria-label="Dodaj tekst"><i class="znak znak-tekst" aria-hidden="true">Aa</i><span>Tekst</span></button>
         <button class="btn alt mala narz" id="dodajNotatke" type="button" aria-label="Dodaj notatkę"><i class="znak znak-notatka" aria-hidden="true"></i><span>Notatka</span></button>
         <label class="btn alt mala plik-btn narz"><i class="znak znak-kolor" id="znakKoloru" aria-hidden="true"></i><span>Kolor</span><input id="nowyKolor" type="color" value="#E8B4BC" aria-label="Dodaj kolor"></label>
@@ -345,7 +346,6 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
         <details class="menu wiecej" id="wiecejMenu">
           <summary class="btn alt mala narz" aria-label="Więcej sposobów dodawania"><svg class="piktogram" aria-hidden="true" focusable="false"><use href="ikony/piktogramy.svg#mb-wiecej-24"></use></svg><span>Więcej</span></summary>
           <div class="menu-lista" id="wiecejLista">
-            <button type="button" id="wklej" aria-label="Wklej obraz">Wklej obraz</button>
             <button type="button" id="dodajSzpilke" aria-label="Dodaj szpilkę">Dodaj szpilkę</button>
             <a href="inspiracje.html">Wybierz z Inspiracji</a>
             <details class="trendy" id="trendyMenu">
@@ -1486,9 +1486,8 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     }
   });
   // „Wklej obraz” (np. warstwa skopiowana w Procreate); zdarzenie paste obsługuje kod wyżej
-  // „Wklej obraz” stoi w menu „Więcej”, które zamyka się po dotknięciu. Gdy Safari nie da dostępu do schowka, wklej.js pokazuje
-  // pod przyciskiem pole do wklejenia, więc menu otwiera się z powrotem, żeby to pole było widać.
-  const toastWklej = m => { toast(m); setTimeout(() => { const p = $('wiecejLista').querySelector('.wklej-pole'); if (p && p.style.display !== 'none') $('wiecejMenu').open = true; }, 0); };
+  // „Wklej” stoi na pasku obok Zdjęcia; gdy Safari nie da dostępu do schowka, wklej.js pokazuje obok pole do wklejenia.
+  const toastWklej = m => toast(m);
   if (window.Wklej) Wklej.podlacz({ przycisk: $('wklej'), sluchaj: false, naObrazy: pl => importuj(pl), toast: toastWklej });
   else $('wklej').hidden = true;
   const scena = $('scena');
