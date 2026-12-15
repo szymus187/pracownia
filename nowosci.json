@@ -1,5 +1,12 @@
 [
   {
+    "wersja": 65,
+    "data": "2026-12-15",
+    "tytul": "Rysunek techniczny: rysuj po swojemu",
+    "opis": "Rysunek z części zamienisz jednym dotknięciem w linie, które poprawiasz Pencilem: lustro dorysowuje drugą połowę, punkty i uchwyty przesuwasz, cofasz dwoma palcami. Nowy rysunek zaczniesz też od zera na sylwetce albo z opisu słowami, np. „sukienka midi, dekolt w serek, bufiaste rękawy”. PNG, SVG i karta techniczna działają jak dotąd.",
+    "link": "rysunek-techniczny.html"
+  },
+  {
     "wersja": 64,
     "data": "2026-12-15",
     "tytul": "13 krojów w Moodboardzie",
