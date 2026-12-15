@@ -28,8 +28,6 @@ export const GRUPY = [
 export const LIMIT = 3;             // tyle wierszy na grupę, zanim „Pokaż wszystkie N”
 const CZEKAJ = 8000;                // źródło, które nie odpowie w tym czasie, odpada; reszta działa
 const MB = 1024 * 1024;
-// tekstury tkanin w PNG (reszta to JPG): ta sama lista co TEKST w tkaniny.html
-const TEKSTURY_PNG = new Set(['tiul', 'koronka']);
 
 export function normalizuj(t) {
   return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -79,9 +77,10 @@ async function zTkanin() {
     const g = Array.isArray(t.gramatura) ? t.gramatura[0] + '–' + t.gramatura[1] + ' g/m²' : '';
     const opis = [t.en, t.fr].filter(Boolean).join(', ') + '. ' + [wielka(t.rodzaj), g].filter(Boolean).join(', ');
     // próbka jak w Tkaninach: kolor tkaniny i jej tekstura (tylko tam, gdzie jest zdjęcie tekstury)
-    const mini = t.tekstura ? { tkanina: { kolor: /^#[0-9a-f]{3,8}$/i.test(t.kolor || '') ? t.kolor : '#ffffff',
-      obraz: url('tekstury/' + t.tekstura + (TEKSTURY_PNG.has(t.tekstura) ? '.png' : '.jpg')),
-      tryb: t.tekstura === 'satyna-blask' ? 'ekran' : TEKSTURY_PNG.has(t.tekstura) ? '' : 'mnoz' } } : null;
+    // plik i tryb mieszania tekstury z tkaniny.json (tekstury), tak samo jak w Tkaninach i Grach
+    const tx = t.tekstura && d.tekstury ? d.tekstury[t.tekstura] : null;
+    const mini = tx ? { tkanina: { kolor: /^#[0-9a-f]{3,8}$/i.test(t.kolor || '') ? t.kolor : '#ffffff',
+      obraz: url('tekstury/' + tx.plik), tryb: tx.tryb || '' } } : null;
     return pozycja(t.pl, opis, 'tkaniny.html#' + encodeURIComponent(t.id), [t.en, t.fr, t.sklad, t.splot_opis, t.zastosowania], mini);
   });
 }
