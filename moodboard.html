@@ -38,15 +38,46 @@
 .scena{display:flex;flex-direction:column;align-items:center;gap:var(--o-2);padding:var(--o-4) 68px}
 .scena>*{flex:none}
 .scena>.tablica-ramka{margin:auto 0}
-.narzedzia-pas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center;max-width:calc(100% + 128px);margin:0 -64px;padding:6px;
+/* pasek dodawania: znak 24 px nad podpisem 14 px, w trzech grupach (dodaj treść | Więcej | Ułóż) rozdzielonych kreską; zawsze jeden rząd */
+.narzedzia-pas{display:flex;flex-wrap:nowrap;justify-content:center;gap:2px;align-items:stretch;max-width:calc(100% + 128px);margin:0 -64px;padding:4px;
   border:1px solid var(--rama-mocna);border-radius:var(--r-arkusz);background:var(--karta-2)}
-.narzedzia-pas>.btn.alt,.narzedzia-pas>details>summary.btn.alt{min-height:var(--dotyk);padding:0 8px;border-radius:var(--r-pole);background:transparent;color:var(--tekst);font-weight:400}
-.narzedzia-pas>.btn.alt:active,.narzedzia-pas>details>summary.btn.alt:active,.narzedzia-pas>details[open]>summary.btn.alt{background:var(--pole-tlo)}
+.narzedzia-pas .btn.narz{flex-direction:column;gap:3px;min-width:62px;min-height:56px;height:100%;padding:5px 6px 4px;border-radius:var(--r-pole);
+  background:transparent;color:var(--tekst);font:500 var(--t-xs)/1.1 var(--tekstowy);white-space:nowrap}
+.narzedzia-pas .btn.narz:active,.narzedzia-pas details[open]>summary.btn.narz,.narzedzia-pas .btn.narz[aria-expanded="true"]{background:var(--pole-tlo);color:var(--tekst)}
+.narzedzia-pas .narz[aria-expanded="true"]>span,.narzedzia-pas details[open]>summary.narz>span{font-weight:700}
+.narzedzia-pas .btn.narz:focus-visible,.narzedzia-pas .btn.narz:has(input:focus-visible){outline:none;box-shadow:var(--fokus)}
+.narzedzia-pas details.menu>summary.narz::after{display:none}
+.narzedzia-pas .narz .piktogram{width:26px;height:26px}
+/* znak = miniatura tego, co trafi na tablicę: napis w kroju tekstu, karteczka, bieżący kolor, tkanina, bieżący wzór */
+.narz .znak{display:grid;place-items:center;box-sizing:border-box;width:26px;height:26px;font-style:normal}
+.znak-tekst{font:800 19px/1 "Sofia Sans",var(--tekstowy);color:var(--tekst);letter-spacing:-.02em}
+.narz .znak.znak-notatka{width:22px;height:25px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;padding:7px 4px 0;
+  border:1px solid var(--rama-mocna);background:#F7F1E8}
+.znak-notatka::before,.znak-notatka::after{content:"";display:block;width:12px;height:1.5px;background:#8F8A84}
+.znak-notatka::after{width:8px}
+.znak-kolor{border-radius:50%;border:1px solid var(--rama-mocna);background:var(--kolor-znaku,#E8B4BC)}
+.znak-tkanina{border-radius:4px;border:1px solid var(--rama);background:#8B5A3C url('tekstury/sztruks.jpg') center/140px;background-blend-mode:multiply}
+.znak-wzor{border-radius:4px;border:1px solid var(--rama);background-color:#fff;background-repeat:repeat}
+.znak-wzor:has(svg){border:0;background:transparent}
+.znak-wzor svg.piktogram{width:26px;height:26px}
+.pas-kreska{flex:none;align-self:center;width:1px;height:36px;margin:0 6px;background:var(--rama-mocna)}
 /* Cofnij i Ponów: dwie okrągłe kapsuły w prawym górnym rogu tafli, nad marginesem tablicy */
 .narzedzia-pas .historia{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px}
 .historia .btn.kwadrat{background:var(--karta-2);border:1px solid var(--rama-mocna);color:var(--tekst)}
 .historia .btn.kwadrat .piktogram{color:currentColor;width:22px;height:22px}
-.narzedzia-pas details.menu .menu-lista{top:auto;bottom:calc(100% + 10px);left:50%;right:auto;transform:translateX(-50%)}
+.narzedzia-pas details.menu .menu-lista{top:auto;bottom:calc(100% + 10px);left:auto;right:-8px}
+/* „Więcej” w pasku: kilka pozycji i rozwijane „Trendy sezonu”; wysokość ustawia ulozTrendy, środek przewija się sam */
+#wiecejLista{width:400px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#wiecejLista>button{white-space:normal}
+details.trendy{border-top:1px solid var(--rama)}
+details.trendy>summary{display:flex;align-items:center;gap:var(--o-2);min-height:48px;padding:0 var(--o-4);list-style:none;cursor:pointer;
+  font:400 var(--t-m)/1.2 var(--tekstowy);color:var(--tekst)}
+details.trendy>summary::-webkit-details-marker{display:none}
+details.trendy>summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+details.trendy[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
+details.trendy>summary:active{background:var(--tiul)}
+details.trendy>summary:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--akcent-tekst)}
+details.trendy[open]>summary{font-weight:600}
 .tkaniny-pas{max-width:100%;padding:6px;border:1px solid var(--rama-mocna);border-radius:var(--r-karta);background:var(--karta-2)}
 .plik-btn{position:relative;overflow:hidden}
 .plik-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
@@ -129,7 +160,12 @@ label.wybor{display:flex;align-items:center;gap:var(--o-2);min-height:var(--doty
   font:500 var(--t-s)/1.3 var(--tekstowy);color:var(--tekst);cursor:pointer}
 /* „Trendy” w pasku dodawania: skróty do stron z trendami (otwierają się w Safari) i trzy kroki przenoszenia obrazu.
    Menu leży w .scena (overflow:auto), więc ma własną wysokość i przewija się w środku, zamiast przewijać scenę. */
-.trendy-lista{width:400px;max-width:calc(100vw - 32px);max-height:420px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.trendy-lista{display:grid;border-top:1px solid var(--rama)}
+.trendy-lista>p{margin:0;padding:var(--o-3) var(--o-4);font-size:var(--t-s);line-height:1.4;color:var(--tekst-2)}
+.trendy-lista>a{border-top:1px solid var(--rama);color:var(--tekst);text-decoration:none}
+.trendy-lista>a:active,.trendy-lista>button:active{background:var(--tiul)}
+.trendy-lista>button{display:flex;align-items:center;min-height:48px;padding:0 var(--o-4);border:0;border-top:1px solid var(--rama);background:transparent;
+  color:var(--akcent-tekst);font:600 var(--t-m)/1.2 var(--tekstowy);text-align:left;cursor:pointer}
 .trendy-lista>a{display:grid;gap:2px;align-content:center;min-height:56px;padding:6px var(--o-4);white-space:normal}
 .trendy-lista>a b{font:600 var(--t-m)/1.2 var(--tekstowy);color:var(--tekst);text-decoration:underline;text-decoration-color:var(--akcent);
   text-decoration-thickness:1.5px;text-underline-offset:3px}
@@ -152,7 +188,8 @@ label.wybor{display:flex;align-items:center;gap:var(--o-2);min-height:var(--doty
 @media (hover:hover){
   .warstwy button:hover,.tkanina-btn:hover{background:var(--karta-2)}
   .tablica-kafel:hover{border-color:var(--akcent)}
-  .narzedzia-pas>.btn.alt:hover,.narzedzia-pas>details>summary.btn.alt:hover{background:var(--pole-tlo);color:var(--tekst)}
+  .narzedzia-pas .btn.narz:hover{background:var(--pole-tlo);color:var(--tekst)}
+  details.trendy>summary:hover,.trendy-lista>a:hover,.trendy-lista>button:hover{background:var(--karta-2)}
 }
 /* ---- most redesignu (fala B): stary .btn, .seg, .tabs, pola i suwak w wyglądzie kontraktu (kapsuła, segment).
    Do przeniesienia do pracownia.css przez integratora, potem ten blok znika. ---- */
@@ -296,32 +333,42 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
       <div class="tkaniny-pas ukryj" id="wzoryPas" aria-label="Wzory z Wzorów"></div>
       <div class="tkaniny-pas ukryj" id="ukladyPas" aria-label="Gotowe układy tablicy"></div>
       <div class="narzedzia-pas" id="narzedziaPas" role="toolbar" aria-label="Dodaj na tablicę">
-        <label class="btn alt mala plik-btn">Zdjęcie<input id="plik" type="file" accept="image/*,.procreate" multiple aria-label="Dodaj zdjęcie"></label>
-        <button class="btn alt mala" id="wklej" type="button" aria-label="Wklej obraz">Wklej</button>
-        <button class="btn alt mala" id="dodajTekst" type="button" aria-label="Dodaj tekst">Tekst</button>
-        <button class="btn alt mala" id="dodajNotatke" type="button" aria-label="Dodaj notatkę">Notatka</button>
-        <label class="btn alt mala plik-btn">Kolor<input id="nowyKolor" type="color" value="#E8B4BC" aria-label="Dodaj kolor"></label>
-        <button class="btn alt mala" id="dodajTkanine" type="button" aria-label="Dodaj tkaninę" aria-expanded="false" aria-controls="tkaninyPas">Tkanina</button>
-        <button class="btn alt mala" id="dodajWzor" type="button" aria-label="Dodaj wzór z Wzorów" aria-expanded="false" aria-controls="wzoryPas">Wzór</button>
-        <button class="btn alt mala" id="dodajSzpilke" type="button" aria-label="Dodaj szpilkę">Szpilka</button>
-        <a class="btn alt mala" href="inspiracje.html">Z Inspiracji</a>
-        <button class="btn alt mala" id="dodajUklad" type="button" aria-label="Ułóż elementy w gotowy układ" aria-expanded="false" aria-controls="ukladyPas">Ułóż</button>
-        <details class="menu trendy" id="trendyMenu">
-          <summary class="btn alt mala">Trendy</summary>
-          <div class="menu-lista trendy-lista" id="trendyLista">
-            <p id="trendySiec">Źródła trendów otwierają się w Safari i potrzebują internetu. Tablica, paleta i PNG działają bez niego.</p>
-            <a href="https://www.fashionfieldnotes.com" target="_blank" rel="noopener noreferrer" data-zrodlo="ffn"><b>Fashion Field Notes</b><small>Kolory i liczby z każdego tygodnia mody.</small></a>
-            <a href="https://startbywgsn.com/blog?lang=en" target="_blank" rel="noopener noreferrer" data-zrodlo="wgsn"><b>WGSN</b><small>Kierunki sezonu: nastroje, hasła i tematy.</small></a>
-            <a href="https://www.tag-walk.com/en/reports" target="_blank" rel="noopener noreferrer" data-zrodlo="tagwalk"><b>Tagwalk</b><small>Looki z wybiegów po słowie, np. tiul albo frędzle.</small></a>
-            <a href="https://tfashion.ai" target="_blank" rel="noopener noreferrer" data-zrodlo="tfashion"><b>T-Fashion</b><small>Analiza wybiegów i prognozy trendów.</small></a>
-            <ol>
-              <li>Otwórz stronę na podzielonym ekranie.</li>
-              <li>Przeciągnij obraz albo dodaj zrzut ekranu.</li>
-              <li>Wyciągnij paletę i wyślij PNG.</li>
-            </ol>
-            <button type="button" id="trendyNowa">Nowa tablica trendów sezonu</button>
+        <!-- dodaj treść: znak nad podpisem; tam, gdzie się da, znak to miniatura tego, co trafi na tablicę -->
+        <label class="btn alt mala plik-btn narz"><svg class="piktogram" aria-hidden="true" focusable="false"><use href="ikony/piktogramy.svg#mb-zdjecie-24"></use></svg><span>Zdjęcie</span><input id="plik" type="file" accept="image/*,.procreate" multiple aria-label="Dodaj zdjęcie"></label>
+        <button class="btn alt mala narz" id="dodajTekst" type="button" aria-label="Dodaj tekst"><i class="znak znak-tekst" aria-hidden="true">Aa</i><span>Tekst</span></button>
+        <button class="btn alt mala narz" id="dodajNotatke" type="button" aria-label="Dodaj notatkę"><i class="znak znak-notatka" aria-hidden="true"></i><span>Notatka</span></button>
+        <label class="btn alt mala plik-btn narz"><i class="znak znak-kolor" id="znakKoloru" aria-hidden="true"></i><span>Kolor</span><input id="nowyKolor" type="color" value="#E8B4BC" aria-label="Dodaj kolor"></label>
+        <button class="btn alt mala narz" id="dodajTkanine" type="button" aria-label="Dodaj tkaninę" aria-expanded="false" aria-controls="tkaninyPas"><i class="znak znak-tkanina" aria-hidden="true"></i><span>Tkanina</span></button>
+        <button class="btn alt mala narz" id="dodajWzor" type="button" aria-label="Dodaj wzór z Wzorów" aria-expanded="false" aria-controls="wzoryPas"><i class="znak znak-wzor" id="znakWzoru" aria-hidden="true"><svg class="piktogram" focusable="false"><use href="ikony/piktogramy.svg#n04-wzory-24"></use></svg></i><span>Wzór</span></button>
+        <i class="pas-kreska" aria-hidden="true"></i>
+        <!-- rzadziej używane: jedno „Więcej”, menu otwiera się w górę -->
+        <details class="menu wiecej" id="wiecejMenu">
+          <summary class="btn alt mala narz" aria-label="Więcej sposobów dodawania"><svg class="piktogram" aria-hidden="true" focusable="false"><use href="ikony/piktogramy.svg#mb-wiecej-24"></use></svg><span>Więcej</span></summary>
+          <div class="menu-lista" id="wiecejLista">
+            <button type="button" id="wklej" aria-label="Wklej obraz">Wklej obraz</button>
+            <button type="button" id="dodajSzpilke" aria-label="Dodaj szpilkę">Dodaj szpilkę</button>
+            <a href="inspiracje.html">Wybierz z Inspiracji</a>
+            <details class="trendy" id="trendyMenu">
+              <summary>Trendy sezonu</summary>
+              <div class="trendy-lista" id="trendyLista">
+                <p id="trendySiec">Źródła trendów otwierają się w Safari i potrzebują internetu. Tablica, paleta i PNG działają bez niego.</p>
+                <a href="https://www.fashionfieldnotes.com" target="_blank" rel="noopener noreferrer" data-zrodlo="ffn"><b>Fashion Field Notes</b><small>Kolory i liczby z każdego tygodnia mody.</small></a>
+                <a href="https://startbywgsn.com/blog?lang=en" target="_blank" rel="noopener noreferrer" data-zrodlo="wgsn"><b>WGSN</b><small>Kierunki sezonu: nastroje, hasła i tematy.</small></a>
+                <a href="https://www.tag-walk.com/en/reports" target="_blank" rel="noopener noreferrer" data-zrodlo="tagwalk"><b>Tagwalk</b><small>Looki z wybiegów po słowie, np. tiul albo frędzle.</small></a>
+                <a href="https://tfashion.ai" target="_blank" rel="noopener noreferrer" data-zrodlo="tfashion"><b>T-Fashion</b><small>Analiza wybiegów i prognozy trendów.</small></a>
+                <ol>
+                  <li>Otwórz stronę na podzielonym ekranie.</li>
+                  <li>Przeciągnij obraz albo dodaj zrzut ekranu.</li>
+                  <li>Wyciągnij paletę i wyślij PNG.</li>
+                </ol>
+                <button type="button" id="trendyNowa">Nowa tablica trendów sezonu</button>
+              </div>
+            </details>
           </div>
         </details>
+        <i class="pas-kreska" aria-hidden="true"></i>
+        <!-- układ całej tablicy: nic nie dodaje, więc stoi osobno -->
+        <button class="btn alt mala narz" id="dodajUklad" type="button" aria-label="Ułóż elementy w gotowy układ" aria-expanded="false" aria-controls="ukladyPas"><svg class="piktogram" aria-hidden="true" focusable="false"><use href="ikony/piktogramy.svg#mb-uloz-24"></use></svg><span>Ułóż</span></button>
         <span class="historia">
           <button class="btn alt kwadrat" id="cofnij" type="button" disabled aria-label="Cofnij" title="Cofnij"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
           <button class="btn alt kwadrat" id="ponow" type="button" disabled aria-label="Ponów" title="Ponów"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -1439,7 +1486,10 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     }
   });
   // „Wklej obraz” (np. warstwa skopiowana w Procreate); zdarzenie paste obsługuje kod wyżej
-  if (window.Wklej) Wklej.podlacz({ przycisk: $('wklej'), sluchaj: false, naObrazy: pl => importuj(pl), toast });
+  // „Wklej obraz” stoi w menu „Więcej”, które zamyka się po dotknięciu. Gdy Safari nie da dostępu do schowka, wklej.js pokazuje
+  // pod przyciskiem pole do wklejenia, więc menu otwiera się z powrotem, żeby to pole było widać.
+  const toastWklej = m => { toast(m); setTimeout(() => { const p = $('wiecejLista').querySelector('.wklej-pole'); if (p && p.style.display !== 'none') $('wiecejMenu').open = true; }, 0); };
+  if (window.Wklej) Wklej.podlacz({ przycisk: $('wklej'), sluchaj: false, naObrazy: pl => importuj(pl), toast: toastWklej });
   else $('wklej').hidden = true;
   const scena = $('scena');
   scena.addEventListener('dragover', ev => { ev.preventDefault(); scena.classList.add('nad'); });
@@ -1504,6 +1554,9 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     const s = T.trendy ? wStrefe('kolory', n) : null;
     dodaj(n); kolorZWyboru = n.id; toast(s ? 'Dodano kolor' + doStrefy(s) : 'Dodano kolor');
   }
+  // znak „Kolor” w pasku to kółko w kolorze, który doda następne dotknięcie
+  const znakKoloru = () => $('znakKoloru').style.setProperty('--kolor-znaku', norm($('nowyKolor').value) || '#E8B4BC');
+  znakKoloru(); $('nowyKolor').addEventListener('input', znakKoloru);
   $('nowyKolor').addEventListener('input', ev => kolorZPola(ev, false));
   $('nowyKolor').addEventListener('change', ev => kolorZPola(ev, true));
   let szpilkaKolor = SZPILKI[0][1];
@@ -1660,6 +1713,15 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     const a = document.createElement('a'); a.className = 'btn cichy mala wzory-pas-link'; a.href = 'generator-wzorow.html'; a.textContent = 'Otwórz Wzory';
     p.appendChild(a);
   }
+  // znak „Wzór” w pasku: bieżący raport z Wzorów (2 × 2 powtórzenia); bez Wzorów zostaje piktogram
+  function znakWzoru() {
+    if (!WR) return;
+    let t = null; try { const z = WR.zrodla(); if (z && z.biezacy) t = WR.tlo(z.biezacy, 26); } catch (e) { t = null; }
+    if (!t) return;
+    const i = $('znakWzoru'); i.textContent = ''; i.style.backgroundImage = t.img; i.style.backgroundSize = t.size;
+  }
+  znakWzoru();
+  addEventListener('storage', ev => { if (!ev.key || /^(wzory-v2|nzp\.wz)/.test(ev.key)) znakWzoru(); });
   addEventListener('storage', ev => { if ((!ev.key || /^(wzory-v2|nzp\.wz)/.test(ev.key)) && !$('wzoryPas').classList.contains('ukryj')) rysujWzoryPas(); });
   if (window.MojeWzory) MojeWzory.sluchaj(() => { if (!$('wzoryPas').classList.contains('ukryj')) rysujWzoryPas(); });
   let nazwyTkanin = {}, kolorTkanin = {};
@@ -1697,14 +1759,17 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     p.textContent = bez ? 'Bez internetu strony się nie otworzą. Tablica, paleta i PNG działają dalej.' : 'Źródła trendów otwierają się w Safari i potrzebują internetu. Tablica, paleta i PNG działają bez niego.';
     p.classList.toggle('bez-sieci', bez);
   }
-  // menu otwiera się w górę nad paskiem dodawania w scenie: lista dostaje tyle wysokości, ile jest nad paskiem
+  // „Trendy sezonu” rozwijają się w menu „Więcej”, które otwiera się w górę nad paskiem dodawania:
+  // lista dostaje tyle wysokości, ile jest nad paskiem, i przewija się w środku
+  const wiecejMenu = $('wiecejMenu'), wiecejLista = $('wiecejLista');
   function ulozTrendy() {
-    if (!trendyMenu.open) return;
-    trendyLista.style.maxHeight = '';
-    const gora = $('scenaKom').getBoundingClientRect().top, dol = trendyMenu.getBoundingClientRect().top;
-    trendyLista.style.maxHeight = Math.max(220, Math.floor(dol - gora - 18)) + 'px';
+    if (!wiecejMenu.open) return;
+    wiecejLista.style.maxHeight = '';
+    const gora = $('scenaKom').getBoundingClientRect().top, dol = wiecejMenu.getBoundingClientRect().top;
+    wiecejLista.style.maxHeight = Math.max(220, Math.floor(dol - gora - 18)) + 'px';
   }
-  trendyMenu.addEventListener('toggle', () => { if (trendyMenu.open) { siecTrendow(); ulozTrendy(); } });
+  wiecejMenu.addEventListener('toggle', () => { if (wiecejMenu.open) ulozTrendy(); else trendyMenu.open = false; });
+  trendyMenu.addEventListener('toggle', () => { if (trendyMenu.open) { siecTrendow(); ulozTrendy(); wiecejLista.scrollTop = Math.max(0, trendyMenu.offsetTop - 4); } });
   trendyLista.addEventListener('click', ev => {
     const a = ev.target.closest('a[data-zrodlo]');
     if (a && a.getAttribute('aria-disabled') === 'true') { ev.preventDefault(); toast('Bez internetu strona się nie otworzy. Wróć do niej, gdy będzie sieć.'); }
