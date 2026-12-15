@@ -73,7 +73,7 @@
     [/^pracownia-plan30/, 'Plan na 30 dni'], [/^pracownia-pomiary/, 'Wymiary'],
     [/^pracownia-portfolio/, 'Portfolio'], [/^pracownia-postepy/, 'Postępy'], [/^przeliczniki-/, 'Przeliczniki'],
     [/^rysunek-techniczny-/, 'Rysunek techniczny'], [/^pracownia-slownik/, 'Słownik mody'], [/^pracownia-teczka/, 'Teczka'],
-    [/^pracownia-wycena/, 'Wycena modelu'], [/^pracownia-wyzwani/, 'Wyzwanie dnia'],
+    [/^pracownia-wycena/, 'Wycena'], [/^pracownia-wyzwani/, 'Wyzwanie dnia'],
     [/^pracownia-kalendarz/, 'Kalendarz'], [/^pracownia-skan/, 'Skan szkicu'], [/^pracownia-uklad/, 'Układ na tkaninie'],
   ];
   const narzedzieKlucza = (k) => { for (const [r, n] of NAZWY_KLUCZY) if (r.test(k)) return n; return 'Pracownia'; };

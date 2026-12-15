@@ -111,7 +111,7 @@
     const w = czytaj('pracownia-wycena', null);
     const l = w && Array.isArray(w.modele) ? w.modele : [];
     return l.filter((m) => m && m.id != null && /^[\w-]{1,40}$/.test(String(m.id)) && liczba(m.zmieniono)).map((m) => ({
-      nazwa: String(m.nazwa || 'Model'), narzedzie: 'Wycena modelu', klucz: 'wycena', stan: '', kiedy: liczba(m.zmieniono),
+      nazwa: String(m.nazwa || 'Model'), narzedzie: 'Wycena', klucz: 'wycena', stan: '', kiedy: liczba(m.zmieniono),
       href: 'wycena.html#otworz=' + encodeURIComponent(m.id), miniatura: null,
     }));
   }
