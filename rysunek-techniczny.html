@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Rysunek techniczny</title>
-<meta name="description" content="Rysunek techniczny (płaski) przodu i tyłu złożony z części: SVG z warstwami, PNG 300 dpi i karta techniczna A4.">
+<meta name="description" content="Rysunek techniczny (płaski) przodu i tyłu złożony z części albo narysowany po swojemu: SVG z warstwami, PNG 300 dpi i karta techniczna A4.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikony/ikona-180.png">
@@ -15,6 +15,7 @@
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15161B" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="pracownia.css">
+<link rel="stylesheet" href="rysunek-wlasny.css">
 <script src="kolor.js"></script>
 <style>
 /* Tylko układ narzędzia. Kolory, kroje, przyciski, pasek, menu i .scena pochodzą z pracownia.css. */
@@ -87,9 +88,36 @@
 .scena>.kartka.podglad{border:0}
 .kartka svg{display:block;width:100%;height:100%}
 .pelny-btn{position:absolute;top:14px;right:14px;z-index:1}
-.scena>#widok{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:1;display:flex;flex-wrap:nowrap;width:min(320px,calc(100% - 340px))}
-.scena>#widok button{flex:1 1 0}
-@media (max-width:899px){.scena>#widok{width:min(300px,calc(100% - 320px))}}
+/* nad kartką: Z części | Własny, a obok widoki (części) albo strona, którą rysujesz (Własny); w trybie Własny przy lewym brzegu jak w makiecie M2 */
+.gora-sceny{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-wrap:nowrap;gap:var(--o-2);align-items:center}
+.gora-sceny .segment{flex:none;width:auto}
+.gora-sceny>#widok{display:flex;flex-wrap:nowrap;width:300px}
+.gora-sceny>#widok button{flex:1 1 0}
+.plotno-tafla.wlasny .gora-sceny{left:16px;transform:none}
+.plotno-tafla.wlasny .paleta-narzedzi,.plotno-tafla.wlasny>#kartka,.plotno-tafla.wlasny #widok,.plotno-tafla:not(.wlasny) #stronaWl{display:none}
+.plotno-tafla.wlasny .pelny-btn{top:auto;bottom:14px}
+.wlasny-scena{position:absolute;inset:0;z-index:1}
+.plotno-tafla:not(.wlasny) .wlasny-scena{display:none}
+.pytanie-sceny{position:absolute;top:calc(100% + 8px);left:0;width:min(420px,calc(100vw - 96px));z-index:4}
+.pytanie-sceny .potwierdz{margin:0;background:var(--karta)}
+/* inspektor: w trybie Własny edytor linii na górze, grupy części schowane, reszta jako zwykłe grupy */
+.inspektor.tryb-wlasny .tylko-czesci,.inspektor:not(.tryb-wlasny) .tylko-wlasny{display:none}
+#wlasnyInspektor{padding:0}
+#wlasnyInspektor:empty{display:none}
+.nowy-btn{margin:0 0 var(--o-3)}
+.lista li.wl span small{color:var(--akcent-tekst)}
+/* arkusz „Nowy rysunek”: wiersze z miniaturą wyniku (M1) */
+.wybor .lg-wiersz{border:0;border-top:1px solid var(--rama);background:transparent;text-align:left;font:inherit;color:var(--tekst);min-height:72px;cursor:pointer}
+.wybor .lg-wiersz:first-child{border-top-color:transparent}
+.wybor .lg-wiersz[aria-checked="true"]{background:var(--akcent-tlo)}
+.wybor .lg-min{width:56px;height:56px;background:#fff;border:1px solid var(--rama);color:var(--tekst)}
+.wybor .lg-min svg{display:block;width:100%;height:100%}
+.wybor .lg-tekst{display:flex;flex-direction:column;gap:2px}
+.wybor .lg-tekst b{font-weight:600}
+.wybor small{color:var(--tekst-2);font-size:var(--t-s)}
+.am-tresc .lista-grupowana{margin:0}
+.am-tresc>.male{margin:var(--o-3) var(--o-1) 0}
+@media (max-width:899px){.gora-sceny>#widok{width:290px}.praca>.plotno-tafla.wlasny{flex:0 0 64%}}
 /* ---- most redesignu (fala B): stary .btn, .seg, .tabs, pola i suwak w wyglądzie kontraktu (kapsuła, segment).
    Do przeniesienia do pracownia.css przez integratora, potem ten blok znika. ---- */
 .btn{border:0;border-radius:var(--r-kapsula);background:var(--przycisk);color:var(--na-przycisku);font:600 var(--t-m)/1 var(--tekstowy);
@@ -198,9 +226,9 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
       </details>
       </div>
     </div>
-    <div class="nn-tytul"><h1>Rysunek techniczny</h1><p class="nn-opis">flat przód i tył z gotowych części</p><p class="pasek-stan" id="pasekStan"></p></div>
+    <div class="nn-tytul"><h1>Rysunek techniczny</h1><p class="nn-opis">flat przód i tył, z części albo po swojemu</p><p class="pasek-stan" id="pasekStan"></p></div>
   </header>
-  <p class="wstep" data-wstep="rysunek-techniczny">Złóż rysunek płaski przodu i tyłu z gotowych części. Wyślesz go jako PNG 300 dpi, SVG z warstwami albo kartę techniczną PDF.</p>
+  <p class="wstep" data-wstep="rysunek-techniczny">Złóż rysunek płaski przodu i tyłu z gotowych części albo narysuj go po swojemu w trybie Własny. Wyślesz go jako PNG 300 dpi, SVG z warstwami albo kartę techniczną PDF.</p>
 
   <div class="praca">
     <main class="scena plotno-tafla">
@@ -215,25 +243,40 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
         <button type="button" role="tab" id="pn-karta" aria-controls="b-karta" aria-selected="false" tabindex="-1" aria-label="Karta techniczna" title="Karta techniczna"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></button>
         <button type="button" role="tab" id="pn-zapisane" aria-controls="b-zapisane" aria-selected="false" tabindex="-1" aria-label="Zapisane rysunki" title="Zapisane rysunki"><svg class="piktogram" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg></button>
       </div>
-      <div class="seg" role="group" aria-label="Widoki na kartce" id="widok">
+      <div class="gora-sceny" id="goraSceny">
+        <div class="segment" id="tryb" role="radiogroup" aria-label="Sposób rysowania" hidden>
+          <button type="button" role="radio" value="czesci" aria-checked="true">Z części</button><button type="button" role="radio" value="wlasny" aria-checked="false">Własny</button>
+        </div>
+        <div class="seg" role="group" aria-label="Widoki na kartce" id="widok">
           <button type="button" data-v="oba">Przód i tył</button><button type="button" data-v="przod">Przód</button><button type="button" data-v="tyl">Tył</button>
         </div>
+        <div class="segment" id="stronaWl" role="radiogroup" aria-label="Rysujesz stronę">
+          <button type="button" role="radio" value="przod" aria-checked="true">Przód</button><button type="button" role="radio" value="tyl" aria-checked="false">Tył</button>
+        </div>
+        <div class="pytanie-sceny"><span class="przyciski" id="kotwicaPytania" hidden></span></div>
+      </div>
       <div class="kartka podglad" id="kartka" role="img" aria-label="Podgląd rysunku technicznego na kartce A4"></div>
+      <div class="wlasny-scena" id="wlasnyScena"></div>
       <button class="btn na-podgladzie mala pelny-btn" type="button" id="pelnyPodglad">Pełny podgląd</button>
     </main>
     <aside class="panel inspektor" aria-label="Części rysunku">
-      <section class="blok">
+      <section class="tylko-wlasny" id="wlasnyInspektor" aria-label="Linie"></section>
+      <section class="blok tylko-wlasny" id="wlasnyTyl" hidden>
+        <h3>Tył</h3>
+        <button class="kapsula mala druga" type="button" id="kopiujKontur">Skopiuj kontur z przodu</button>
+      </section>
+      <section class="blok tylko-czesci">
         <h3 id="l-baza">Ubranie</h3>
         <div class="seg" role="group" aria-labelledby="l-baza" id="baza"></div>
       </section>
-      <details class="blok grupa" id="b-ksztalt" open>
+      <details class="blok grupa tylko-czesci" id="b-ksztalt" open>
         <summary>Krój i długość<span class="ile" id="ile-ksztalt"></span></summary>
         <div class="seg" role="group" aria-label="Krój" id="kroj"></div>
         <div class="seg" role="group" aria-label="Kształt dołu" id="dol"></div>
         <div class="seg" role="group" aria-label="Nogawka" id="nogawka"></div>
         <div class="seg" role="group" aria-label="Długość" id="dlugosc"></div>
       </details>
-      <details class="blok grupa" id="b-gora" open>
+      <details class="blok grupa tylko-czesci" id="b-gora" open>
         <summary>Dekolt i rękaw<span class="ile" id="ile-gora"></span></summary>
         <select id="dekolt" aria-label="Dekolt i kołnierz"></select>
         <h3 class="podtytul">Rękaw</h3>
@@ -241,11 +284,11 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
         <div class="seg" role="group" aria-label="Rodzaj rękawa" id="rekawRodzaj"></div>
         <select id="mankiet" aria-label="Mankiet" style="margin-top:var(--o-2)"></select>
       </details>
-      <details class="blok grupa" id="b-kieszenie">
+      <details class="blok grupa tylko-czesci" id="b-kieszenie">
         <summary>Kieszenie<span class="ile" id="ile-kieszenie"></span></summary>
         <div class="opcje" id="kieszenie"></div>
       </details>
-      <details class="blok grupa" id="b-zapiecie" open>
+      <details class="blok grupa tylko-czesci" id="b-zapiecie" open>
         <summary>Zapięcie<span class="ile" id="ile-zapiecie"></span></summary>
         <select id="zapiecie" aria-label="Zapięcie"></select>
         <div class="rzad">
@@ -263,7 +306,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
           <p class="male" id="okOpis"></p>
         </div>
       </details>
-      <details class="blok grupa" id="b-detale">
+      <details class="blok grupa tylko-czesci" id="b-detale">
         <summary>Detale<span class="ile" id="ile-detale"></span></summary>
         <div class="opcje" id="detale"></div>
       </details>
@@ -312,6 +355,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
       </details>
       <details class="blok grupa" id="b-zapisane">
         <summary>Zapisane rysunki<span class="ile" id="ile-zapisane"></span></summary>
+        <button class="kapsula mala druga nowy-btn" type="button" id="nowyRysunekBtn" hidden>Nowy rysunek</button>
         <form class="zapisz" id="f-zapisz">
           <input type="text" id="nazwa-projektu" maxlength="40" placeholder="Nazwa rysunku" aria-label="Nazwa rysunku">
           <button class="btn alt mala" type="submit">Zapisz rysunek</button>
@@ -325,12 +369,43 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<dialog class="arkusz-modal" id="nowyRysunek" aria-labelledby="nr-t">
+  <div class="am-pasek">
+    <button type="button" class="am-anuluj" data-wynik="anuluj">Anuluj</button>
+    <h2 id="nr-t">Nowy rysunek</h2>
+    <button type="button" class="am-utworz" data-wynik="utworz">Dalej</button>
+  </div>
+  <div class="am-tresc">
+    <div class="lista-grupowana wybor" role="radiogroup" aria-label="Jak zacząć" id="nrWybor">
+      <button class="lg-wiersz" type="button" role="radio" aria-checked="true" data-v="czesci"><span class="lg-min" data-mini="czesci"></span><span class="lg-tekst"><b>Z gotowych części</b><small>Wybierasz krój, dekolt, rękaw, kieszenie i zapięcie.</small></span></button>
+      <button class="lg-wiersz" type="button" role="radio" aria-checked="false" data-v="opis"><span class="lg-min" data-mini="opis"></span><span class="lg-tekst"><b>Z opisu</b><small>Piszesz, jakie to ubranie, a rysunek składa się z części.</small></span></button>
+      <button class="lg-wiersz" type="button" role="radio" aria-checked="false" data-v="szkic" hidden><span class="lg-min" data-mini="szkic"></span><span class="lg-tekst"><b>Ze szkicu</b><small>Zdjęcie szkicu albo PNG z Procreate zamienia się w linie do poprawienia.</small></span></button>
+      <button class="lg-wiersz" type="button" role="radio" aria-checked="false" data-v="zero"><span class="lg-min" data-mini="zero"></span><span class="lg-tekst"><b>Od zera</b><small>Pusta kartka z sylwetką do flatów i osią lustra.</small></span></button>
+    </div>
+    <p class="male">Każdy rysunek możesz potem poprawić w trybie Własny.</p>
+  </div>
+</dialog>
+<dialog class="arkusz-modal" id="zOpisu" aria-labelledby="zo-t">
+  <div class="am-pasek">
+    <button type="button" class="am-anuluj" data-wynik="anuluj">Wróć</button>
+    <h2 id="zo-t">Z opisu</h2>
+    <button type="button" class="am-utworz" data-wynik="utworz" id="zOpisuUtworz">Utwórz</button>
+  </div>
+  <div class="am-tresc" id="zOpisuTresc"></div>
+</dialog>
+
 <script src="aplikacje.js"></script>
 <script src="pdf-pl.js"></script>
 <script src="przenies.js"></script>
 <script src="png-dpi.js"></script>
 <script src="okucia-dane.js"></script>
 <script src="rysunek-techniczny-czesci.js"></script>
+<script src="flat-sciezki.js"></script>
+<script src="flat-konwersja.js"></script>
+<script src="flat-zapis.js"></script>
+<script src="dotyk.js"></script>
+<script src="rysunek-wlasny.js"></script>
+<script src="rysunek-opis.js"></script>
 <script src="wzory-rysuj.js"></script>
 <script src="moje-wzory.js"></script>
 <script>
@@ -350,9 +425,14 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   // „Otwórz ponownie” z Teczki: #o=<opcje JSON>&w=<widok>, z wzorem tkaniny jak w adresie Wzorów (k, c, p) albo kf=<kafelek z bazy>,
   // do tego cm i obr; R.popraw odrzuca wartości spoza list. „Użyj w Rysunku technicznym” we Wzorach: #k=…&c=…&p=… (wzór biblioteki)
   // albo #wlasny (własny kafelek z nzp.wzKafel): ubranie zostaje, zmienia się tylko wzór.
-  let zHasha = null, zWzorow = null, zProjektu = null;
+  let zHasha = null, zWzorow = null, zProjektu = null, zRys = null;
   try {
     const hh = location.hash;
+    // własny rysunek (Teczka, look, link z tego iPada): #rys=<id> z bazy pracownia-wlasne-rysunki
+    if (/^#rys=/.test(hh)) {
+      zRys = new URLSearchParams(hh.slice(1)).get('rys');
+      history.replaceState(null, '', location.pathname + location.search);
+    }
     // „W tym looku” (widok looku): #projekt=<nazwa> otwiera zapisany rysunek o tej nazwie
     if (/^#projekt=/.test(hh)) {
       zProjektu = new URLSearchParams(hh.slice(1)).get('projekt');
@@ -375,9 +455,17 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     wzor: poprawWypelnienie(zap.wypelnienie)
   };
   if (zWzorow && zWzorow !== 'wlasny') st.wzor = poprawWypelnienie({wzor: zWzorow, cm: st.wzor ? st.wzor.cm : WR.CM, obr: st.wzor ? st.wzor.obr : 0});
+  // w trybie Własny st.karta i st.wzor należą do własnego rysunku, a karta i wzór rysunku z części czekają w schowku
   function zapisz() {
-    try { localStorage.setItem(KLUCZ, JSON.stringify({opcje: st.o, widok: st.widok, warstwy: st.warstwy, karta: st.karta, projekty: st.projekty, wypelnienie: st.wzor})); } catch (e) {}
+    const karta = wl ? schowek.karta : st.karta, wzor = wl ? schowek.wzor : st.wzor;
+    try { localStorage.setItem(KLUCZ, JSON.stringify({opcje: st.o, widok: st.widok, warstwy: st.warstwy, karta, projekty: st.projekty, wypelnienie: wzor})); } catch (e) {}
+    if (wl) planujZapisWl();
   }
+  /* ---------- tryb Własny: stan ---------- */
+  // wl: {r (Rysunek z FlatSciezki), strona ('przod'|'tyl'), wersja (licznik zmian do kluczy plików), ed (RysunekWlasny)} albo null
+  const FS = window.FlatSciezki, FZ = window.FlatZapis, FK = window.FlatKonwersja, RW = window.RysunekWlasny, RO = window.RysunekOpis;
+  const mozeWlasny = !!(FS && FZ && FK && RW);
+  let wl = null, schowek = null, zapisWlT = 0;
 
   /* ---------- wzór tkaniny: części z tkaniny wypełnione wzorem z Wzorów ---------- */
   // st.wzor: null | {wzor:{k, kol, par}, cm, obr} | {kafel:{id, nazwa, mode, mirror, bg}, cm, obr}. Wzór biblioteki zapisuje się
@@ -447,7 +535,9 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   // kafelki, których nie używa ani rysunek, ani zapisane rysunki, znikają (12 najnowszych zostaje dla linków z Teczki)
   async function sprzatnijKafle() {
     if (!bazaP) return;
-    const uzyte = new Set([st.wzor].concat(st.projekty.map((p) => p.wypelnienie)).filter((w) => w && w.kafel).map((w) => w.kafel.id));
+    const uzyte = new Set([st.wzor, schowek && schowek.wzor].concat(st.projekty.map((p) => p.wypelnienie)).filter((w) => w && w.kafel).map((w) => w.kafel.id));
+    // kafelki własnych rysunków z bazy; gdy bazy nie da się odczytać, nic nie znika
+    if (FZ) { const zWl = await FZ.kafle().catch(() => null); if (!zWl) return; zWl.forEach((id) => uzyte.add(id)); }
     const wsz = await opKafle('readonly', (s) => s.getAll()).catch(() => null); if (!wsz) return;
     const zostaja = new Set(wsz.slice().sort((a, b) => (b.kiedy || 0) - (a.kiedy || 0)).slice(0, 12).map((r) => r.id));
     const zbedne = wsz.filter((r) => !uzyte.has(r.id) && !zostaja.has(r.id)).map((r) => r.id);
@@ -627,7 +717,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
       });
     });
     rysujOkucia();
-    const mat = R.materialy(o);
+    const mat = materialyBiezace();
     $('materialy').innerHTML = mat.map((m) => '<li>' + esc(m.n) + (m.i ? ', ' + esc(m.i) : '') + '</li>').join('');
     // bieżący wybór w nagłówkach zwiniętych grup i opis w pasku
     const txt = (id) => {
@@ -646,16 +736,25 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     $('ile-detale').textContent = zazn('detale');
     $('ile-kartka').textContent = txt('widok');
     $('ile-karta').textContent = st.karta.model.trim();
-    $('pasekStan').textContent = R.opis(o);
+    $('pasekStan').textContent = wl ? opisWl() : R.opis(o);
   }
   function esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
 
   /* ---------- podgląd ---------- */
   let scena = null;
   function ustawienia() { return {widok: st.widok, warstwy: st.warstwy}; }
+  // jedna scena dla podglądu, PNG, SVG i karty: z części albo własny rysunek (FlatSciezki.scena) w tym samym układzie na kartce
+  function scenaBiezaca(u) {
+    if (!wl) return R.scena(st.o, u);
+    const sc = R.uloz(FS.scena(wl.r, u).widoki, u);
+    sc.opcje = {rys: wl.r.id, wersja: wl.wersja};   // klucz planu karty: każda zmiana linii liczy plan od nowa
+    sc.pomiary = (wl.r.pomiary || []).slice();   // jak w części: tabela karty ma wszystkie punkty, kółka stoją na swoich widokach
+    return sc;
+  }
+  const opcjeSvg = (doPliku) => ({wzor: defsWzoru(st.wzor, doPliku), tytul: wl ? opisWl() : undefined});
   function rysuj() {
-    scena = R.scena(st.o, ustawienia());
-    $('kartka').innerHTML = R.svg(scena, {wzor: defsWzoru(st.wzor, false)});
+    scena = scenaBiezaca(ustawienia());
+    $('kartka').innerHTML = R.svg(scena, opcjeSvg(false));
   }
   function zmiana(bezKontrolek) {
     st.o = R.popraw(st.o);
@@ -775,6 +874,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   }
   // dla Teczki: adres, który otwiera ten sam rysunek (#o=opcje&w=widok)
   function teczkaMeta() {
+    if (wl) return {wznow: 'rysunek-techniczny.html#rys=' + wl.r.id, opis: opisWl() + (st.wzor ? ', wzór ' + nazwaWzoru(st.wzor) : '')};
     const h = new URLSearchParams({o: JSON.stringify(st.o), w: st.widok});
     if (st.wzor) {
       if (st.wzor.wzor) new URLSearchParams(WR.parametryAdresu(st.wzor.wzor)).forEach((v, k) => h.set(k, v)); else h.set('kf', JSON.stringify(st.wzor.kafel));
@@ -783,7 +883,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     return {wznow: 'rysunek-techniczny.html#' + h.toString(), opis: R.opis(st.o) + (st.wzor ? ', wzór ' + nazwaWzoru(st.wzor) : '')};
   }
   function nazwaPliku(ext, przed) {
-    const n = st.karta.model.trim() || ({top: 'top', koszula: 'koszula', sukienka: 'sukienka', spodnica: 'spodnica', spodnie: 'spodnie', zakiet: 'zakiet'})[st.o.baza];
+    const n = st.karta.model.trim() || (wl ? wl.r.nazwa : '') || ({top: 'top', koszula: 'koszula', sukienka: 'sukienka', spodnica: 'spodnica', spodnie: 'spodnie', zakiet: 'zakiet'})[st.o.baza];
     return (przed || 'rysunek-techniczny') + '-' + slug(n) + '.' + ext;
   }
   function plotnoNaBlob(cv) {
@@ -791,7 +891,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   }
   async function zrobPng() {
     if (document.fonts && document.fonts.load) { try { await document.fonts.load('46px Jost'); } catch (e) {} }
-    const w = st.wzor ? JSON.parse(JSON.stringify(st.wzor)) : null, sc = R.scena(st.o, ustawienia());
+    const w = st.wzor ? JSON.parse(JSON.stringify(st.wzor)) : null, sc = scenaBiezaca(ustawienia());
     const wz = await rasterWzoru(w, sc.k);   // raport w pikselach pliku (300 dpi)
     const cv = document.createElement('canvas'); cv.width = 2480; cv.height = 3508;
     R.rysujNaPlotnie(cv.getContext('2d'), sc, {wzor: wz});
@@ -799,7 +899,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     return PngDpi.pngZDpi(await plotnoNaBlob(cv), 300);
   }
   // SVG: wzór jako <pattern> w <defs> (raport biblioteki wektorowo, własny kafelek jako obraz PNG w pliku)
-  function zrobSvg() { return new Blob([R.svg(R.scena(st.o, ustawienia()), {wzor: defsWzoru(st.wzor, true)})], {type: 'image/svg+xml'}); }
+  function zrobSvg() { return new Blob([R.svg(scenaBiezaca(ustawienia()), opcjeSvg(true))], {type: 'image/svg+xml'}); }
 
   /* ---------- karta techniczna ---------- */
   const PT_W = 595.28, PT_H = 841.89;
@@ -818,17 +918,17 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     const o = JSON.parse(JSON.stringify(st.o)), k = Object.assign({}, st.karta), M = 34, SZ = PT_W - 2 * M, y = 62 + 2 * 26 + 15;
     const wz = st.wzor ? JSON.parse(JSON.stringify(st.wzor)) : null;
     const opisTkaniny = (k.tkanina ? ': ' + k.tkanina : '') + (wz ? (k.tkanina ? ', ' : ': ') + 'wzór ' + nazwaWzoru(wz) + ', raport ' + liczbaPl(wz.cm) + ' cm' : '');
-    const sc = R.scena(o, {widok: 'oba', warstwy: WARSTWY_KARTY});
+    const sc = scenaBiezaca({widok: 'oba', warstwy: WARSTWY_KARTY}), opis = wl ? opisWl(true) : R.opis(o);
     // dół karty: tabela punktów pomiaru i materiały; ich wysokość wyznacza, ile miejsca zostaje na rysunek
     const pomy = sc.pomiary, rhR = 15, tw = Math.round(SZ * 0.66), mx = M + tw + 16, mw = SZ - tw - 16;
-    const mat = R.materialy(o).map((m) => zawin(miarka, m.n + (m.i ? ', ' + m.i : '') + (m.n === 'Tkanina zasadnicza' ? opisTkaniny : ''), 8, mw - 10));
+    const mat = materialyBiezace().map((m) => zawin(miarka, m.n + (m.i ? ', ' + m.i : '') + (m.n === 'Tkanina zasadnicza' ? opisTkaniny : ''), 8, mw - 10));
     const matH = mat.reduce((a, ls) => a + ls.length * 10 + 4, 4);
     const ry = y + 2 * 11 + 2, ty = Math.max(ry + 330, PT_H - 46 - Math.max((pomy.length + 1) * rhR, matH));
-    return {o, k, wz, M, SZ, y, sc, pomy, rhR, tw, mx, mw, mat, ty, rama: {x: M, y: ry, w: SZ, h: ty - 26 - ry}};
+    return {o, k, wz, M, SZ, y, sc, opis, pomy, rhR, tw, mx, mw, mat, ty, rama: {x: M, y: ry, w: SZ, h: ty - 26 - ry}};
   }
   // układ karty (punkty, y w dół) wspólny dla PDF i PNG; b = rysownik, g = geometriaKarty(), plan = planRysunku(…)
   function ukladKarty(b, g, plan) {
-    const {o, k, M, SZ, y, pomy, rhR, tw, mx, mat, ty, rama} = g, AKC = akcent();
+    const {k, M, SZ, y, opis, pomy, rhR, tw, mx, mat, ty, rama} = g, AKC = akcent();
     b.tekst('Karta techniczna', M, 50, 19, {gruby: true, kolor: CIEMNY});
     const dzis = new Date().toLocaleDateString('pl-PL', {day: 'numeric', month: 'long', year: 'numeric'});
     b.tekst('Pracownia, rysunek techniczny', PT_W - M, 50, 8, {wyrownaj: 'prawo', kolor: SZARY});
@@ -842,7 +942,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
       b.tekst(przytnijTekst(b, String(v || ''), 9.5, kw - 10), x + 5, y + 21, 9.5, {kolor: CIEMNY});
     });
     // opis
-    zawin(b, 'Opis: ' + R.opis(o) + '.', 8.5, SZ).slice(0, 2).forEach((l, i) => b.tekst(l, M, y + i * 11, 8.5, {kolor: CIEMNY}));
+    zawin(b, 'Opis: ' + opis + '.', 8.5, SZ).slice(0, 2).forEach((l, i) => b.tekst(l, M, y + i * 11, 8.5, {kolor: CIEMNY}));
     b.prost(rama.x, rama.y, rama.w, rama.h, {grubosc: 0.6, kolor: LINIA});
     rysujPlan(b, plan, AKC);
     // tabela wymiarów: litera punktu z rysunku, opis, tolerancja i rozmiary XS–XL do wpisania (puste komórki)
@@ -1129,7 +1229,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     const g = geometriaKarty(), plan = await planRysunku(miarka, g.sc, g.rama);
     const L = await pdfLib();
     const doc = await L.PDFDocument.create();
-    PdfPl.metadane(doc, {tytul: 'Karta techniczna: ' + (g.k.model.trim() || R.opis(g.o)), tworca: 'Pracownia, kreator rysunku technicznego', producent: 'Pracownia (pdf-lib)'});
+    PdfPl.metadane(doc, {tytul: 'Karta techniczna: ' + (g.k.model.trim() || g.opis), tworca: 'Pracownia, kreator rysunku technicznego', producent: 'Pracownia (pdf-lib)'});
     const page = doc.addPage([PT_W, PT_H]);
     const miary = {z: await doc.embedFont(L.StandardFonts.Helvetica), g: await doc.embedFont(L.StandardFonts.HelveticaBold)};
     const pisma = PdfPl.pisma(L, doc);
@@ -1248,7 +1348,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   // albo od razu, gdy otworzysz menu „Więcej formatów”; plan rysunku karty liczy się kawałkami, więc dotyk nie przepada
   const gotowe = {}, wToku = {};
   let planT = 0, kartaT = 0;
-  function klucz() { return JSON.stringify([st.o, st.widok, st.warstwy, st.karta, Kolor.nazwa(), st.wzor]); } // karta ma litery w kolorze akcentu
+  function klucz() { return JSON.stringify([st.o, st.widok, st.warstwy, st.karta, Kolor.nazwa(), st.wzor, wl ? [wl.r.id, wl.wersja, wl.r.nazwa] : null]); } // karta ma litery w kolorze akcentu
   function planuj() {
     clearTimeout(planT); clearTimeout(kartaT);
     planT = setTimeout(() => pngZ().catch(() => {}), 450);
@@ -1335,19 +1435,29 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   }
 
   /* ---------- zapisane projekty ---------- */
+  // Zapisane rysunki: z części (rysunek-techniczny-v1, pole projekty) i własne (baza pracownia-wlasne-rysunki), od najnowszych
+  let wlasne = [];   // FlatZapis.lista(): {id, nazwa, zmiana, mini}
+  function odswiezWlasne() { return FZ ? FZ.lista().then((l) => { wlasne = l; rysujProjekty(); }, () => {}) : Promise.resolve(); }
   function rysujProjekty() {
     const ul = $('projekty'); ul.innerHTML = '';
-    $('projekty-pusto').hidden = st.projekty.length > 0;
-    $('ile-zapisane').textContent = st.projekty.length ? String(st.projekty.length) : '';
-    st.projekty.forEach((p) => {
-      const li = document.createElement('li');
-      li.innerHTML = '<span>' + esc(p.nazwa) + '<small>' + esc(R.opis(p.opcje) + (p.wypelnienie ? ', wzór ' + nazwaWzoru(poprawWypelnienie(p.wypelnienie)) : '')) + '</small></span>';
+    const wsz = st.projekty.map((p) => ({p, kiedy: +p.data || 0})).concat(wlasne.map((w) => ({w, kiedy: w.zmiana}))).sort((a, b) => b.kiedy - a.kiedy);
+    $('projekty-pusto').hidden = wsz.length > 0;
+    $('ile-zapisane').textContent = wsz.length ? String(wsz.length) : '';
+    wsz.forEach(({p, w: rw}) => {
+      const li = document.createElement('li'), sp = document.createElement('span'), sm = document.createElement('small');
+      sp.textContent = p ? p.nazwa : rw.nazwa;
+      sm.textContent = p ? R.opis(p.opcje) + (p.wypelnienie ? ', wzór ' + nazwaWzoru(poprawWypelnienie(p.wypelnienie)) : '') : (wl && wl.r.id === rw.id ? 'własny, otwarty' : 'własny');
+      sp.append(sm);
+      if (rw) li.className = 'wl';
       const w = document.createElement('button'); w.type = 'button'; w.className = 'btn cichy mala'; w.textContent = 'Wczytaj';
-      w.addEventListener('click', () => { wczytajProjekt(p); toast('Wczytano rysunek „' + p.nazwa + '”'); });
+      w.setAttribute('aria-label', 'Wczytaj rysunek ' + sp.firstChild.textContent);
+      if (p) w.addEventListener('click', () => { if (wl) wyjdzZWlasnego(); wczytajProjekt(p); toast('Wczytano rysunek „' + p.nazwa + '”'); });
+      else w.addEventListener('click', () => otworzZapisany(rw.id, true));
       const u = document.createElement('button'); u.type = 'button'; u.className = 'btn cichy mala'; u.textContent = 'Usuń';
-      u.setAttribute('aria-label', 'Usuń rysunek ' + p.nazwa);
-      u.addEventListener('click', () => { st.projekty = st.projekty.filter((x) => x !== p); zapisz(); rysujProjekty(); sprzatnijKafle(); toast('Usunięto rysunek „' + p.nazwa + '”'); });
-      li.append(w, u); ul.appendChild(li);
+      u.setAttribute('aria-label', 'Usuń rysunek ' + sp.firstChild.textContent);
+      if (p) u.addEventListener('click', () => { st.projekty = st.projekty.filter((x) => x !== p); zapisz(); rysujProjekty(); sprzatnijKafle(); toast('Usunięto rysunek „' + p.nazwa + '”'); });
+      else u.addEventListener('click', () => usunWlasny(rw, u));
+      li.append(sp, w, u); ul.appendChild(li);
     });
   }
   // biezacyProjekt: nazwa rysunku ostatnio wczytanego albo zapisanego (do „Dodaj do looku”)
@@ -1369,6 +1479,14 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   }
   $('f-zapisz').addEventListener('submit', (e) => {
     e.preventDefault();
+    if (wl) {
+      // własny rysunek zapisuje się sam; tu zmienia się jego nazwa
+      const n = $('nazwa-projektu').value.trim().slice(0, 40) || wl.r.nazwa;
+      wl.r = Object.assign({}, wl.r, {nazwa: n}); $('nazwa-projektu').value = '';
+      zapiszWlTeraz().then(() => toast('Zapisano rysunek „' + n + '”'));
+      odswiezKontrolki(); planuj();
+      return;
+    }
     toast('Zapisano rysunek „' + zapiszProjekt() + '”');
   });
   // ten sam rysunek co na ekranie: opcje, karta i wzór tkaniny bez zmian od zapisu
@@ -1384,6 +1502,8 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   let zapisanoDoLooku = null;
   async function odnosnikLooku() {
     zapisanoDoLooku = null;
+    // własny rysunek jest zapisany sam; look dostaje adres #rys=<id> (działa na tym iPadzie, jak #projekt=)
+    if (wl) { await zapiszWlTeraz(); return Looki.odnosnik.adres('rysunek-techniczny', 'rysunek-techniczny.html#rys=' + wl.r.id, wl.r.nazwa); }
     let p = st.projekty.find((x) => x.nazwa === biezacyProjekt);
     if (!takiSam(p)) p = st.projekty.find(takiSam);
     let n = p ? p.nazwa : null;
@@ -1409,8 +1529,239 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     }});
   });
 
+  /* ---------- tryb Własny: rysunek ze ścieżek (FlatSciezki), edytor (RysunekWlasny), zapis (FlatZapis) ---------- */
+  const NAZWY_STRON = {przod: 'przód', tyl: 'tył'};
+  const MAT_WLASNY = [{n: 'Tkanina zasadnicza', i: ''}, {n: 'Nici do szycia', i: ''}, {n: 'Nici do stębnowania', i: ''}];
+  // opcje części, z których powstał własny rysunek (karta bierze z nich materiały, powrót do części otwiera tę wersję)
+  const opcjeZrodla = () => wl && wl.r.zrodlo && wl.r.zrodlo.opcje && typeof wl.r.zrodlo.opcje === 'object' ? R.popraw(wl.r.zrodlo.opcje) : null;
+  function materialyBiezace() { if (!wl) return R.materialy(st.o); const zo = opcjeZrodla(); return zo ? R.materialy(zo) : MAT_WLASNY.slice(); }
+  function opisWl(naKarte) {
+    if (!wl) return '';
+    if (naKarte) { const zo = opcjeZrodla(); return 'własny rysunek „' + wl.r.nazwa + '”' + (zo ? ', na bazie: ' + R.opis(zo).charAt(0).toLowerCase() + R.opis(zo).slice(1) : ''); }
+    return 'Własny rysunek: ' + wl.r.nazwa + ', ' + NAZWY_STRON[wl.strona];
+  }
+  function ustawSegment(s, v) {
+    s.querySelectorAll('button').forEach((b) => { const on = b.value === v; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    if (window.Arkusz && Arkusz.karb) Arkusz.karb(s);
+  }
+  function wpiszKarte() { KARTA_POLA.forEach((k) => { $('k-' + k).value = st.karta[k] || ''; }); }
+  function planujZapisWl() { if (!wl) return; clearTimeout(zapisWlT); zapisWlT = setTimeout(zapiszWlTeraz, 600); }
+  function rysunekDoZapisu() {
+    return Object.assign({}, wl.r, {karta: Object.assign({}, st.karta), wypelnienie: st.wzor ? JSON.parse(JSON.stringify(st.wzor)) : null});
+  }
+  // zapis teraz (po 600 ms spokoju, przed wyjściem, przed dodaniem do looku); true, gdy się udał
+  async function zapiszWlTeraz() {
+    clearTimeout(zapisWlT);
+    if (!wl) return true;
+    const r = rysunekDoZapisu();
+    try {
+      await FZ.zapisz(r);
+      odswiezWlasne();
+      return true;
+    } catch (e) {
+      toast(e && e.kod === 'miejsce' ? 'Nie udało się zapisać rysunku: brak miejsca na iPadzie. Usuń stare rysunki albo zrób kopię i wyczyść Teczkę.'
+        : 'Nie udało się zapisać rysunku. Zamknij inne karty Pracowni i spróbuj jeszcze raz.', true);
+      return false;
+    }
+  }
+  function odswiezWl() {
+    $('wlasnyTyl').hidden = !wl || wl.strona !== 'tyl';
+    odswiezKontrolki();
+  }
+  function zmianaWl(r) {
+    if (!wl) return;
+    wl.r = r; wl.wersja++;
+    planujZapisWl(); planuj();
+  }
+  function trybEkranu(wlasny) {
+    $('kartka').closest('.plotno-tafla').classList.toggle('wlasny', wlasny);
+    const ins = document.querySelector('.inspektor');
+    ins.classList.toggle('tryb-wlasny', wlasny);
+    if (wlasny) ins.removeAttribute('data-paleta'); else ins.setAttribute('data-paleta', '');
+    ins.setAttribute('aria-label', wlasny ? 'Linie i karta rysunku' : 'Części rysunku');
+    ustawSegment($('tryb'), wlasny ? 'wlasny' : 'czesci');
+    $('nowyRysunekBtn').hidden = !mozeWlasny;
+  }
+  // otwiera własny rysunek w edytorze; nowy: zapis od razu (rysunek ma być w Zapisanych także bez żadnej kreski)
+  async function otworzWlasny(r, o) {
+    o = o || {};
+    if (wl) await wyjdzZWlasnego({bezZmianyCzesci: true});
+    schowek = {karta: st.karta, wzor: st.wzor};
+    wl = {r, strona: 'przod', wersja: 0, ed: null};
+    st.karta = Object.assign({model: '', kolekcja: '', rozmiar: '', tkanina: '', autor: ''}, r.karta || {});
+    st.wzor = poprawWypelnienie(r.wypelnienie);
+    wpiszKarte(); trybEkranu(true); ustawSegment($('stronaWl'), 'przod');
+    FZ.ustawBiezacy(r.id);
+    try {
+      wl.ed = RW.zamontuj($('wlasnyScena'), $('wlasnyInspektor'), {
+        rysunek: r, strona: 'przod',
+        onZmiana: (r2) => zmianaWl(r2),
+        onZaznaczenie: () => {}
+      });
+    } catch (e) { wl.ed = null; toast('Nie udało się otworzyć edytora linii. Odśwież stronę i spróbuj jeszcze raz.', true); }
+    odswiezWzor(); odswiezWl(); rysuj(); planuj();
+    if (st.wzor && st.wzor.kafel) zmianaWzoru();
+    if (o.nowy) await zapiszWlTeraz(); else odswiezWlasne();
+  }
+  // powrót do części: rysunek własny zostaje w bazie, kreator dostaje wersję z części (gdy rysunek z niej powstał)
+  async function wyjdzZWlasnego(o) {
+    if (!wl) return;
+    o = o || {};
+    await zapiszWlTeraz();
+    const zo = opcjeZrodla();
+    try { if (wl.ed) wl.ed.zniszcz(); } catch (e) {}
+    $('wlasnyScena').replaceChildren(); $('wlasnyInspektor').replaceChildren();
+    st.karta = schowek.karta; st.wzor = schowek.wzor;
+    wl = null; schowek = null;
+    FZ.ustawBiezacy(null);
+    if (zo && !o.bezZmianyCzesci) st.o = zo;
+    wpiszKarte(); trybEkranu(false); odswiezWzor();
+    $('wlasnyTyl').hidden = true;
+    zmiana(); rysujProjekty();
+  }
+  async function otworzZapisany(id, zListy) {
+    const r = await FZ.wez(id).catch(() => null);
+    if (!r) { toast('Nie ma już tego rysunku na tym iPadzie. Wybierz inny w Zapisanych rysunkach.', true); if (FZ.biezacy() === id) FZ.ustawBiezacy(null); odswiezWlasne(); return false; }
+    await otworzWlasny(r);
+    if (zListy) toast('Wczytano rysunek „' + r.nazwa + '”');
+    return true;
+  }
+  async function usunWlasny(rw, kotwica) {
+    const tak = await Arkusz.potwierdz(kotwica, {pytanie: 'Usunąć własny rysunek „' + rw.nazwa + '”? Tego nie da się cofnąć.', tak: 'Usuń rysunek'});
+    if (!tak) return;
+    if (wl && wl.r.id === rw.id) await wyjdzZWlasnego({bezZmianyCzesci: true});
+    await FZ.usun(rw.id).catch(() => {});
+    await odswiezWlasne(); sprzatnijKafle();
+    toast('Usunięto rysunek „' + rw.nazwa + '”');
+  }
+  // „Rysuj po swojemu”: bieżący rysunek z części → linie do poprawiania; wersja z części zostaje w Zapisanych
+  async function naWlasny() {
+    const tak = await Arkusz.potwierdz($('kotwicaPytania'), {pytanie: 'Rysować po swojemu? Rysunek z części zamieni się w linie do poprawiania. Wersja z części zostanie w Zapisanych rysunkach.', tak: 'Rysuj po swojemu'});
+    if (!tak) { ustawSegment($('tryb'), 'czesci'); focusTrybu(); return; }
+    if (!st.projekty.some(takiSam)) {
+      const n = $('nazwa-projektu').value.trim() || st.karta.model.trim() || R.opis(st.o).split(',')[0];
+      // inny rysunek o tej nazwie nie znika: wersja z części dostaje kolejny numer
+      let nazwa = n, i = 2; while (st.projekty.some((x) => x.nazwa === nazwa)) nazwa = n.slice(0, 36) + ' ' + i++;
+      $('nazwa-projektu').value = nazwa; zapiszProjekt();
+    }
+    let r;
+    try { r = FK.zCzesci(st.o, {nazwa: st.karta.model.trim() || R.opis(st.o).split(',')[0]}); }
+    catch (e) { ustawSegment($('tryb'), 'czesci'); toast('Nie udało się zamienić rysunku na linie. Spróbuj jeszcze raz.', true); return; }
+    r.karta = Object.assign({}, st.karta);
+    r.wypelnienie = st.wzor ? JSON.parse(JSON.stringify(st.wzor)) : null;
+    await otworzWlasny(r, {nowy: true});
+    focusTrybu();
+  }
+  async function naCzesci() {
+    const tak = await Arkusz.potwierdz($('kotwicaPytania'), {pytanie: 'Wrócić do części? Zmiany linii zostaną w tym rysunku, a kreator otworzy wersję z części.', tak: 'Wróć do części'});
+    if (!tak) { ustawSegment($('tryb'), 'wlasny'); focusTrybu(); return; }
+    await wyjdzZWlasnego();
+    focusTrybu();
+  }
+  function focusTrybu() { const b = $('tryb').querySelector('[aria-checked="true"]'); if (b) { try { b.focus({preventScroll: true}); } catch (e) {} } }
+  $('tryb').addEventListener('zmiana', (e) => { const v = e.detail && e.detail.przycisk ? e.detail.przycisk.value : ''; if (v === 'wlasny' && !wl) naWlasny(); else if (v === 'czesci' && wl) naCzesci(); });
+  $('stronaWl').addEventListener('zmiana', (e) => {
+    if (!wl) return;
+    wl.strona = e.detail && e.detail.przycisk && e.detail.przycisk.value === 'tyl' ? 'tyl' : 'przod';
+    if (wl.ed) wl.ed.strona(wl.strona);
+    odswiezWl();
+  });
+  // tył zaczyna się zwykle od konturu przodu: kopia konturu i krawędzi, szwy i detale tyłu zostają
+  const jestKonturem = (s) => s.styl === 'kontur' || s.styl === 'krawedz';
+  $('kopiujKontur').addEventListener('click', async () => {
+    if (!wl) return;
+    const btn = $('kopiujKontur'), przod = wl.r.strony.przod.sciezki.filter(jestKonturem), tyl = wl.r.strony.tyl.sciezki;
+    if (!przod.length) { toast('Na przodzie nie ma jeszcze konturu. Narysuj go najpierw na przodzie.', true); return; }
+    if (tyl.some(jestKonturem) && !(await Arkusz.potwierdz(btn, {pytanie: 'Tył ma już kontur. Zastąpić go konturem z przodu? Szwy i detale tyłu zostaną.', tak: 'Zastąp kontur'}))) return;
+    let n = 0;
+    const kopia = przod.map((s) => Object.assign(JSON.parse(JSON.stringify(s)), {id: 'k' + Date.now().toString(36) + (n++).toString(36)}));
+    const r = Object.assign({}, wl.r, {strony: Object.assign({}, wl.r.strony, {tyl: {sciezki: kopia.concat(tyl.filter((s) => !jestKonturem(s)))}})});
+    if (wl.ed) wl.ed.ustaw(r);
+    zmianaWl(r);
+    toast('Skopiowano kontur z przodu');
+  });
+
+  /* ---------- arkusz „Nowy rysunek” i „Z opisu” ---------- */
+  // miniatura wyniku: przód złożony z części albo sama sylwetka z osią (od zera), przycięty do ubrania
+  function miniSvg(sc, v) {
+    const b = v.bb, p = 40, k = v.k, x0 = v.tx + (b[0] - p) * k, y0 = v.ty + (b[1] - p) * k, w = (b[2] - b[0] + 2 * p) * k, h = (b[3] - b[1] + 2 * p) * k;
+    return R.svg(sc, {tytul: ' '}).replace(/ width="210mm" height="297mm" viewBox="[^"]*"/, ' viewBox="' + [x0, y0, w, h].map((x) => Math.round(x)).join(' ') + '" aria-hidden="true"')
+      .replace(/<title>[^<]*<\/title>/, '').replace(/ id="[^"]*"/g, '');
+  }
+  const WARSTWY_MINI = {kontur: true, szwy: true, stebnowka: true, detale: true};
+  function miniCzesci(opcje) { const sc = R.scena(opcje, {widok: 'przod', warstwy: WARSTWY_MINI}); return miniSvg(sc, sc.widoki[0]); }
+  function miniZera() {
+    const v = {strona: 'przod', el: [], bb: [R.OS - 330, 225, R.OS + 330, 3330], ob: [], pom: []};
+    // sylwetka na kartce jest bardzo jasna (20%); w miniaturze 56 px kreska musi być grubsza i ciemniejsza, żeby było ją widać
+    const sc = R.uloz([v], {croquis: true, os: true});
+    return miniSvg(sc, v).replace(/stroke-width="3"/g, 'stroke-width="18"').replace(/stroke-opacity="0.2"/g, 'stroke-opacity="0.5"').replace(/stroke-width="2"/g, 'stroke-width="10"');
+  }
+  const OPCJE_PRZYKLADU = Object.assign(R.domyslne('sukienka'), {dlugosc: 'midi', dekolt: 'serek', rekawRodzaj: 'bufka', kieszenie: ['ciete'], zapiecie: 'guziki', miejsce: 'przod'});
+  function wybierzWiersz(v) { $('nrWybor').querySelectorAll('.lg-wiersz').forEach((b) => { const on = b.dataset.v === v; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }); }
+  $('nrWybor').addEventListener('click', (e) => { const b = e.target.closest('.lg-wiersz'); if (b) wybierzWiersz(b.dataset.v); });
+  $('nrWybor').addEventListener('dblclick', (e) => { if (e.target.closest('.lg-wiersz')) $('nowyRysunek').querySelector('[data-wynik="utworz"]').click(); });
+  async function nowyRysunek(btn) {
+    const d = $('nowyRysunek');
+    d.querySelector('[data-mini="czesci"]').innerHTML = miniCzesci(st.o);
+    d.querySelector('[data-mini="opis"]').innerHTML = miniCzesci(OPCJE_PRZYKLADU);
+    d.querySelector('[data-mini="zero"]').innerHTML = miniZera();
+    d.querySelector('[data-v="opis"]').hidden = !RO;
+    wybierzWiersz(wl ? 'zero' : 'czesci');
+    if (await Arkusz.modal(d, {zrodlo: btn}) !== 'utworz') return;
+    const v = (d.querySelector('.lg-wiersz[aria-checked="true"]') || {}).dataset.v;
+    if (v === 'czesci') {
+      if (wl) await wyjdzZWlasnego({bezZmianyCzesci: true});
+      const t = $('pn-ksztalt'); if (t) t.click();
+      toast('Wybierz części w panelu obok kartki');
+    } else if (v === 'zero') {
+      const r = FS.nowy({zrodlo: {typ: 'puste'}, croquis: '9-glow'});
+      const n = 'Rysunek od zera'; let nazwa = n, i = 2; while (wlasne.some((x) => x.nazwa === nazwa)) nazwa = n + ' ' + i++;
+      r.nazwa = nazwa;
+      await otworzWlasny(r, {nowy: true});
+      toast('Utworzono rysunek „' + nazwa + '”');
+    } else if (v === 'opis') await zOpisu(btn);
+  }
+  // opis słowami → opcje części (RysunekOpis); wynik trafia do kreatora, a czego nie ma w częściach, dorysuje się w trybie Własny
+  let opisStan = null, opisGotowy = false;
+  async function zOpisu(btn) {
+    const d = $('zOpisu'), ut = $('zOpisuUtworz');
+    if (!d.dataset.gotowy) {
+      d.dataset.gotowy = '1';
+      RO.wypelnij($('zOpisuTresc'), {
+        podglad: (opcje) => miniCzesci(opcje),
+        onZmiana: (w) => { opisStan = w && w.opcje ? w.opcje : null; opisGotowy = !!(w && w.gotowe && opisStan); ut.setAttribute('aria-disabled', String(!opisGotowy)); }
+      });
+    }
+    ut.setAttribute('aria-disabled', String(!opisGotowy));
+    const w = await Arkusz.modal(d, {zrodlo: btn, sprawdz: () => opisGotowy});
+    if (w !== 'utworz' || !opisStan) return;
+    if (wl) await wyjdzZWlasnego({bezZmianyCzesci: true});
+    st.o = R.popraw(opisStan); zmiana();
+    toast('Rysunek złożony z opisu. Czego nie ma w częściach, dorysujesz w trybie Własny.');
+  }
+  $('nowyRysunekBtn').addEventListener('click', (e) => nowyRysunek(e.currentTarget));
+  // zapis przed zamknięciem karty albo przejściem do innej aplikacji (najlepiej jak się da: IndexedDB może nie zdążyć)
+  addEventListener('pagehide', () => { if (wl) zapiszWlTeraz(); });
+  document.addEventListener('visibilitychange', () => { if (wl && document.visibilityState === 'hidden') zapiszWlTeraz(); });
+  // start: #rys=<id>, a bez innego adresu ostatnio otwarty własny rysunek (pracownia-rysunek-wlasny-biezacy)
+  async function startWlasny() {
+    if (!mozeWlasny) {
+      if (zRys) toast('Ten rysunek otworzysz po odświeżeniu Pracowni.', true);
+      return;
+    }
+    $('tryb').hidden = false; $('nowyRysunekBtn').hidden = false;
+    if (window.Arkusz && Arkusz.segment) Arkusz.segment($('tryb'));
+    const innyAdres = zHasha || zProjektu != null;
+    if (innyAdres) FZ.ustawBiezacy(null);
+    const id = zRys || (innyAdres ? null : FZ.biezacy());
+    if (id) { const ok = await otworzZapisany(id, false); if (ok && zRys) toast('Otworzono rysunek „' + wl.r.nazwa + '”'); }
+    else odswiezWlasne();
+  }
+
   // dla testów i dla innych stron
-  window.KreatorRysunku = {stan: st, zmiana, zrobPng, zrobPdf, zrobKartePng, zrobSvg, ustawWzor, defsWzoru: () => defsWzoru(st.wzor, true)};
+  window.KreatorRysunku = {stan: st, zmiana, zrobPng, zrobPdf, zrobKartePng, zrobSvg, ustawWzor, defsWzoru: () => defsWzoru(st.wzor, true),
+    scenaBiezaca, odswiezKartke: () => { if (wl) rysuj(); }, wlasny: () => wl, otworzWlasny, wyjdzZWlasnego, zapiszWl: zapiszWlTeraz, nowyRysunek,
+    start: null};
 
   odswiezKontrolki(); odswiezWzor(); rysuj(); rysujProjekty(); planuj();
   if ($('b-wzor').open) odswiezMoje();
@@ -1421,7 +1772,11 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     if (p) { wczytajProjekt(p); toast('Otworzono rysunek „' + p.nazwa + '”'); }
     else toast('Nie ma już rysunku „' + zProjektu + '”. Wybierz inny w Zapisanych rysunkach.', true);
   }
+  // własny rysunek otwiera się po odczycie bazy; wzór z Wzorów trafia potem do tego, co jest na ekranie (części albo własny)
+  const wzorZWzorow = zWzorow && zWzorow !== 'wlasny' ? st.wzor : null;
+  window.KreatorRysunku.start = startWlasny().catch(() => {}).then(() => { if (wl && wzorZWzorow) ustawWzor(wzorZWzorow); zWzorowNaEkranie(); });
   // z Wzorów („Użyj w Rysunku technicznym”): grupa Wzór tkaniny otwarta i widoczna
+  function zWzorowNaEkranie() {
   if (zWzorow) {
     $('b-wzor').open = true;
     const pokaz = () => { try { $('b-wzor').scrollIntoView({block: 'nearest'}); } catch (e) {} };
@@ -1430,6 +1785,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
       ustawWzor(w); pokaz(); toast('Własny kafelek wypełnia rysunek');
     }).catch(() => toast('Nie udało się zapisać kafelka. Zwolnij miejsce na iPadzie i spróbuj jeszcze raz.', true));
     else if (st.wzor) { zapisz(); pokaz(); toast('Wzór „' + nazwaWzoru(st.wzor) + '” wypełnia rysunek'); }
+  }
   }
 })();
 </script>
@@ -1476,9 +1832,8 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
 <script src="looki.js"></script>
 <script src="look-dodaj.js"></script>
 <script>document.querySelectorAll('.naglowek-narzedzia [data-pokaz-wstep]').forEach(b => b.addEventListener('click', () => { if (window.Arkusz) Arkusz.pokazWstep(); }));</script>
-<script src="dotyk.js"></script>
 <script src="pelny-podglad.js"></script>
-<script>PelnyPodglad.podepnij(document.getElementById('pelnyPodglad'), () => document.querySelector('#kartka svg'), { tytul: () => { const s = document.getElementById('pasekStan'); return (s && s.textContent.trim()) || 'Rysunek techniczny'; } });</script>
+<script>PelnyPodglad.podepnij(document.getElementById('pelnyPodglad'), () => { if (window.KreatorRysunku) KreatorRysunku.odswiezKartke(); return document.querySelector('#kartka svg'); }, { tytul: () => { const s = document.getElementById('pasekStan'); return (s && s.textContent.trim()) || 'Rysunek techniczny'; } });</script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <script>if ("serviceWorker" in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (document.getElementById("nowa-wersja")) return; const t = document.createElement("div"); t.id = "nowa-wersja"; t.className = "toast on"; t.setAttribute("role", "status"); t.style.pointerEvents = "auto"; t.textContent = "Jest nowa wersja Pracowni. "; const b = document.createElement("button"); b.type = "button"; b.className = "btn mala"; b.textContent = "Odśwież"; b.onclick = () => location.reload(); t.append(b); document.body.append(t); });</script>
 </body>
