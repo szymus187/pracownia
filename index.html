@@ -95,9 +95,10 @@ body{--pusto-kreda:var(--akcent)}
 .zaproszenie p{margin:0 0 var(--o-4);font-size:var(--t-m);line-height:1.35;color:var(--tekst-2);max-width:42ch}
 
 .na-dzis{display:flex;flex-direction:column;gap:12px;min-width:0}
-/* wyzwanie dnia: jedyna żółć na ekranie; pasek po prawej w kolorze dnia (prawdziwy kolor zadania, treść, nie barwa aplikacji) */
-.wyzwanie{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px 26px 14px 16px;border-radius:var(--r-karta);overflow:hidden;background:var(--kreda-zolta);color:var(--na-kredzie)}
-.wyzwanie::after{content:"";position:absolute;top:0;right:0;bottom:0;width:8px;background:var(--kolor-dnia,transparent)}
+/* wyzwanie dnia: jedyna żółć na ekranie; kolor zadania jako próbka przy treści (treść, nie barwa aplikacji) */
+.wyzwanie{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:var(--r-karta);background:var(--kreda-zolta);color:var(--na-kredzie)}
+.wz-tresc{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
+.wz-probka{width:24px;height:24px;margin-top:1px;border-radius:var(--r-male);border:1px solid var(--rama-mocna);background:var(--kolor-dnia,transparent)}
 .wyzwanie .wz-etykieta{font:600 var(--t-xs)/1.2 var(--tekstowy)}
 .wyzwanie a.wz-tekst{display:block;font:800 23px/1.04 var(--naglowek);color:var(--na-kredzie);text-decoration:none}
 .wyzwanie a.wz-tekst:focus-visible{box-shadow:0 0 0 2px var(--na-kredzie);border-radius:4px}
@@ -266,7 +267,7 @@ body{--pusto-kreda:var(--akcent)}
         <aside class="na-dzis" aria-label="Na dziś">
           <div class="wyzwanie" id="wyzwanie">
             <span class="wz-etykieta" id="wyzwanieEtykieta">Wyzwanie dnia</span>
-            <a class="wz-tekst" id="wyzwanieTekst" href="wyzwanie.html">Wyzwanie dnia</a>
+            <span class="wz-tresc"><span class="wz-probka" aria-hidden="true"></span><a class="wz-tekst" id="wyzwanieTekst" href="wyzwanie.html">Wyzwanie dnia</a></span>
             <button class="kapsula mala" type="button" id="wyzwanieLook">Zrób z tego look</button>
           </div>
           <a class="tafla plan" id="plan" href="plan-30-dni.html">

@@ -214,9 +214,9 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
   background:linear-gradient(var(--akcent),var(--akcent)) 0 0/var(--wypelnienie) 4px no-repeat,var(--rama-mocna)}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rama-mocna)}
 input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--akcent)}
-input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.3);
+input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:none;border:1px solid var(--rama-mocna);box-sizing:border-box;
   transition:transform var(--t-dotyk) var(--k-wyjscie)}
-input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid var(--rama-mocna);box-sizing:border-box;box-shadow:none}
 input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1.15)}
 .drop{border-radius:var(--r-karta);border:1.5px dashed var(--rama-mocna);font-family:var(--tekstowy);font-weight:600}
 .drop.nad,.drop:active{background:var(--akcent-tlo);border-color:var(--akcent)}
@@ -762,7 +762,7 @@ function rysujKontrast(){
   $('kWynik').textContent = fmt(c, 2) + ' do 1';
   const ocena = [['zwykły tekst', c >= 4.5], ['duży napis', c >= 3]];
   $('kOcena').innerHTML = '';
-  ocena.forEach(([co, ok]) => { const s = document.createElement('span'); s.className = 'znaczek' + (ok ? ' ok' : ''); s.textContent = co + ': ' + (ok ? 'czytelne' : 'za słabe'); $('kOcena').appendChild(s); });
+  ocena.forEach(([co, ok]) => { const s = document.createElement('span'); s.className = 'znaczek'; s.textContent = co + ': ' + (ok ? 'czytelne' : 'za słabe'); $('kOcena').appendChild(s); });
   $('kRada').textContent = c >= 7 ? 'Bardzo czytelne, nawet drobnym drukiem na metce.'
     : c >= 4.5 ? 'Czytelne dla zwykłego tekstu.'
     : c >= 3 ? 'Wystarczy na duże nagłówki i logo, za słabe na drobny tekst.'

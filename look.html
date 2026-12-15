@@ -101,7 +101,7 @@
 <div class="widok">
   <header class="look-gora">
     <a class="nn-wroc" href="./">Moja kolekcja</a>
-    <div class="look-tytul"><span class="mini" id="mini" aria-hidden="true"></span><h1 id="nazwa">Look</h1><small id="opis"></small></div>
+    <div class="look-tytul"><span class="mini" id="mini" aria-hidden="true" hidden></span><h1 id="nazwa">Look</h1><small id="opis"></small></div>
     <div class="look-akcje"><a class="kapsula mala druga" id="wPlanie" href="kolekcja.html">Plan kolekcji</a></div>
   </header>
   <main id="look" hidden>
@@ -248,7 +248,7 @@
   }
   function podglad() {
     var box = $('podglad'); box.textContent = '';
-    var mini = $('mini'); mini.textContent = '';
+    var mini = $('mini'); mini.textContent = ''; mini.hidden = false;
     if (look.miniatura) {
       var u = typeof look.miniatura === 'string' ? look.miniatura : URL.createObjectURL(look.miniatura);
       var im = el('img'); im.alt = 'Szkic looku ' + look.nazwa; im.src = u; box.appendChild(im);
@@ -288,16 +288,18 @@
     $('przymierz').href = LM.zKontekstem('przymierzalnia.html', look);
     zakladki(); czesci(); podglad(); dalej();
     var e = nazwyEtapow.indexOf(p.get('etap'));
-    $('look').hidden = false;
+    $('look').hidden = false; $('brak').hidden = true;
     wybierz(e >= 0 ? e : look.biezacy, false);
     ruch();
   }
+  // bez looku nie ma miniatury: puste miejsce obok tytułu znika, zostaje zaproszenie z powrotem do kolekcji
+  function brak() { $('look').hidden = true; $('mini').hidden = true; $('brak').hidden = false; }
   function wczytaj() {
-    if (!id) { $('brak').hidden = false; return; }
+    if (!id) { brak(); return; }
     LM.wez(id).then(function (l) {
-      if (!l) { $('look').hidden = true; $('brak').hidden = false; return; }
+      if (!l) { brak(); return; }
       look = l; pokaz();
-    }).catch(function () { $('brak').hidden = false; });
+    }).catch(brak);
   }
   wczytaj();
   if (LM.sluchaj) LM.sluchaj(function () { if (look) LM.wez(look.id).then(function (l) { if (l) { look = l; var w = wybrany; zakladki(); czesci(); podglad(); dalej(); wybierz(w, false); } }); });

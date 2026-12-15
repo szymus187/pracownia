@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Wycena modelu</title>
+<title>Wycena</title>
 <meta name="description" content="Kalkulacja kosztu uszycia: tkaniny, dodatki, robocizna, koszty pośrednie, marża i VAT. Cena hurtowa i detaliczna, CSV i wydruk.">
 <link rel="icon" href="ikony/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -157,7 +157,7 @@
       </details>
     </div>
   </div>
-  <div class="nn-tytul"><h1>Wycena modelu</h1><p class="nn-opis">koszt uszycia, marża i VAT. Cena na metce</p></div>
+  <div class="nn-tytul"><h1>Wycena</h1><p class="nn-opis">koszt uszycia, marża i VAT. Cena na metce</p></div>
 </header>
 <p class="wstep" data-wstep="wycena">Policz koszt uszycia jednej sztuki i cenę sprzedaży: wpisz ceny tkanin, dodatków i godziny pracy. Wszystkie kwoty są twoje, pola zaczynają puste.</p>
 <div class="skrot" id="skrot">
@@ -405,8 +405,10 @@ function przelicz() {
     : w.mnEf < 2 ? 'Cena hurtowa to ' + pl(w.mnEf, 2) + '× kosztu. W modzie hurt to zwykle 2–2,5× kosztu wytworzenia. Sprzedając samodzielnie, nie schodź poniżej ceny detalicznej, żeby nie podcinać sklepów.'
     : 'Sprzedając samodzielnie, trzymaj się ceny detalicznej, żeby nie podcinać sklepów.';
   // skrót wyniku: w pasku (poziomo) i w pasie pod paskiem (pionowo)
-  $('d-nazwa').textContent = m.nazwa; $('d-k').textContent = zl(w.K); $('d-b').textContent = ok ? zl(w.brutto) : '–';
-  Arkusz.stan(m.nazwa + ': ' + zl(w.K) + ' koszt, ' + (ok ? zl(w.brutto) : '–') + ' brutto');
+  // bez ceny pasek mówi, czego brakuje, a skrót chowa pole brutto (kreska czytała się jak błąd)
+  $('d-nazwa').textContent = m.nazwa; $('d-k').textContent = zl(w.K); $('d-b').textContent = ok ? zl(w.brutto) : '';
+  $('d-b').parentNode.hidden = !ok;
+  Arkusz.stan(m.nazwa + ': ' + zl(w.K) + ' koszt, ' + (ok ? zl(w.brutto) + ' brutto' : 'cena brutto po wpisaniu ' + (w.K === 0 ? 'kosztów' : 'marży')));
   return w;
 }
 

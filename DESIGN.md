@@ -521,7 +521,7 @@ Aliasy (`.naglowek`, `.top`, `.lead`, `.eyebrow`, `.btn.ghost/.secondary/.quiet/
 1. **Góra kart**: znak „Pracownia”, pływający pasek kart Praca / Nauka / Szuflada z karbem, pole szukania 44 px. Szukanie filtruje narzędzia, pliki Pakietu, tkaniny, szwy, Słownik mody, Inspiracje i lekcje; pusty wynik to `.pusto` z ilustracją „brak wyników”. Adres `#szukaj=`.
 2. **Moja kolekcja**: looki bieżącej kolekcji (`LookiMost` nad `Looki.lista()`), każdy z miniaturą albo piktogramem, nazwą, tkaniną, paskiem sześciu etapów i podpowiedzią „dalej …”. Widać 3, „Wszystkie looki: N” rozwija resztę. Bez looków: zaproszenie z ilustracją „pierwszy look” i „Utwórz pierwszy look”. Paski etapów szyją się (`Ruch.startScieg`) tylko przy pierwszym otwarciu dnia, przy ograniczonym ruchu wcale.
 3. **Nowy look**: arkusz (`Arkusz.modal`) z sześcioma punktami startu z `Looki.STARTY`; adres `#nowy=<start>`.
-4. **Na dziś** (prawa kolumna, w pionie pod looki): wyzwanie dnia z paskiem w kolorze dnia i „Zrób z tego look”, Plan na 30 dni jako linijka z tytułem następnego dnia z `plan30.json`, przypomnienie o kopii i nowości tylko wtedy, gdy trzeba.
+4. **Na dziś** (prawa kolumna, w pionie pod looki): wyzwanie dnia z próbką koloru dnia przy treści i „Zrób z tego look”, Plan na 30 dni jako linijka z tytułem następnego dnia z `plan30.json`, przypomnienie o kopii i nowości tylko wtedy, gdy trzeba.
 5. **Narzędzia według drogi ubrania**: sześć kolumn etapów z linią etapu, w każdej wiersze 44 px z piktogramem 24 px (`ikony/piktogramy.svg#<id>-24`) i nazwą.
 
 Start składa skrypt spoza repo (`../pracownia-plany/uklad-dowody/B8/buduj_index.py`, tablice `ETAPY`, `NARZEDZIA`, `PIKTOGRAMY`); po zmianie uruchom go i `test_b8.py`, nie edytuj `index.html` ręcznie.
