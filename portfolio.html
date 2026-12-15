@@ -1145,6 +1145,7 @@
     sel.disabled = !kolekcjeZrodlo.length; $('dodajZKolekcji').disabled = !kolekcjeZrodlo.length;
   }
   function rysujPaleteEdytor(box, pr) {
+    const stare = box.querySelector(':scope > label[data-dodaj-kolor]');
     box.innerHTML = '';
     pr.paleta.forEach((hex, i) => {
       const d = document.createElement('span'); d.className = 'kolor-chip';
@@ -1152,10 +1153,31 @@
       d.querySelector('button').onclick = () => { pr.paleta.splice(i, 1); zmiana('tekst'); rysujPaleteEdytor(box, pr); syncPalet(pr); };
       box.appendChild(d);
     });
-    const l = document.createElement('label'); l.className = 'btn alt mala'; l.style.position = 'relative'; l.style.overflow = 'hidden';
+    // to samo pole zostaje przy przebudowie, żeby otwarty wybór koloru na iPadzie nie stracił swojego pola
+    if (stare) { box.appendChild(stare); return; }
+    const l = document.createElement('label'); l.className = 'btn alt mala'; l.style.position = 'relative'; l.style.overflow = 'hidden'; l.dataset.dodajKolor = '';
     l.innerHTML = 'Dodaj kolor<input type="color" value="#e8b4bc" aria-label="Kolor do palety" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer">';
-    l.querySelector('input').addEventListener('change', ev => { const x = norm(ev.target.value); if (x && !pr.paleta.includes(x) && pr.paleta.length < 16) { pr.paleta.push(x); zmiana('tekst'); rysujPaleteEdytor(box, pr); syncPalet(pr); toast('Dodano kolor'); } else toast('Ten kolor już jest w palecie'); });
+    const pole = l.querySelector('input');
+    pole.addEventListener('click', () => { kolorZWyboru = null; });
+    pole.addEventListener('input', ev => kolorZPola(ev, false, box, pr));
+    pole.addEventListener('change', ev => kolorZPola(ev, true, box, pr));
     box.appendChild(l);
+  }
+  // Safari na iPadzie wysyła input/change przy każdym ruchu w systemowym wyborze koloru.
+  // Jedno otwarcie wyboru = jedna próbka: pierwszy change ją dodaje, kolejne zdarzenia ją zmieniają.
+  // Sesja żyje poza DOM (id projektu i indeks koloru), bo edytor palety przebudowuje się po każdej zmianie.
+  let kolorZWyboru = null; // {pr, i, hex} dodany kolor albo {pr, i: -1} po komunikacie, że kolor już jest
+  function kolorZPola(ev, koniec, box, pr) {
+    const x = norm(ev.target.value); if (!x) return;
+    const s = kolorZWyboru && kolorZWyboru.pr === pr.id ? kolorZWyboru : null;
+    if (s && s.i >= 0 && pr.paleta[s.i] === s.hex) {
+      if (x !== s.hex && !pr.paleta.includes(x)) { pr.paleta[s.i] = x; s.hex = x; zmiana('tekst'); rysujPaleteEdytor(box, pr); syncPalet(pr); }
+      return;
+    }
+    if (!koniec && !s) return; // pierwsza próbka dopiero przy change
+    if (pr.paleta.includes(x) || pr.paleta.length >= 16) { if (!s) toast('Ten kolor już jest w palecie'); kolorZWyboru = { pr: pr.id, i: -1 }; return; }
+    pr.paleta.push(x); kolorZWyboru = { pr: pr.id, i: pr.paleta.length - 1, hex: x };
+    zmiana('tekst'); rysujPaleteEdytor(box, pr); syncPalet(pr); toast('Dodano kolor');
   }
   function syncPalet(pr) { document.querySelectorAll('[data-paleta="' + pr.id + '"]').forEach(b => { if (!b.contains(document.activeElement)) rysujPaleteEdytor(b, pr); }); }
   function rysujProjekty() {

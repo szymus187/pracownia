@@ -193,7 +193,23 @@
   $('#palList').addEventListener('click', akcja);
   $('#palRoles').addEventListener('click', akcja);
   if (document.getElementById('palPasek')) $('#palPasek').addEventListener('click', akcja);
-  $('#palAdd').addEventListener('change', e => { if (pal.img) dodajKolor(e.target.value); });
+  // Safari na iPadzie wysyła input/change przy każdym ruchu w systemowym wyborze koloru.
+  // Jedno otwarcie wyboru = jedna próbka: pierwszy change ją dodaje, kolejne zdarzenia ją zmieniają.
+  let kolorZWyboru = null; // dodany obiekt koloru albo {} po komunikacie, że kolor już jest
+  $('#palAdd').addEventListener('click', () => { kolorZWyboru = null; });
+  function kolorZPola(e, koniec) {
+    if (!pal.img) return;
+    const h = e.target.value.toUpperCase(), s = kolorZWyboru;
+    if (s && s.hex && pal.colors.includes(s)) {
+      if (h !== s.hex && !pal.colors.some(c => c.hex === h)) { s.hex = h; rysuj(); }
+      return;
+    }
+    if (!koniec && !s) return; // pierwsza próbka dopiero przy change
+    if (pal.colors.some(c => c.hex === h)) { if (!s) toast('Ten kolor już jest w palecie'); kolorZWyboru = {}; return; }
+    dodajKolor(h); kolorZWyboru = pal.colors[pal.colors.length - 1];
+  }
+  $('#palAdd').addEventListener('input', e => kolorZPola(e, false));
+  $('#palAdd').addEventListener('change', e => kolorZPola(e, true));
 
   /* ---------- eksporty: bloby przygotowane z wyprzedzeniem ---------- */
   // Napisy według słownika (DESIGN.md, „Teksty”): „Wyślij …”, na komputerze bez arkusza Aplikacje.etykiety zmienia je na „Pobierz …”.

@@ -550,7 +550,24 @@
   $('palSw').addEventListener('click', () => wyslijPalete(false));
   $('palAse').addEventListener('click', () => wyslijPalete(true));
   function dodajKolory(lista) { let n = 0; for (const h of lista) { const x = norm(h); if (x && !C.paleta.includes(x) && C.paleta.length < 16) { C.paleta.push(x); n++; } } zmiana(); return n; }
-  $('nowyKolor').addEventListener('change', () => { const n = dodajKolory([$('nowyKolor').value]); toast(n ? 'Dodano kolor' : 'Ten kolor już jest w palecie'); });
+  // Safari na iPadzie wysyła input/change przy każdym ruchu w systemowym wyborze koloru.
+  // Jedno otwarcie wyboru = jedna próbka: pierwszy change ją dodaje, kolejne zdarzenia ją zmieniają.
+  let kolorZWyboru = null; // {c, i, hex} dodana próbka albo {c, i: -1} po komunikacie, że kolor już jest
+  $('nowyKolor').addEventListener('click', () => { kolorZWyboru = null; });
+  function kolorZPola(koniec) {
+    const x = norm($('nowyKolor').value); if (!x) return;
+    const s = kolorZWyboru && kolorZWyboru.c === C ? kolorZWyboru : null;
+    if (s && s.i >= 0 && C.paleta[s.i] === s.hex) {
+      if (x !== s.hex && !C.paleta.includes(x)) { C.paleta[s.i] = x; s.hex = x; zmiana(); }
+      return;
+    }
+    if (!koniec && !s) return; // pierwsza próbka dopiero przy change
+    const n = dodajKolory([x]);
+    kolorZWyboru = n ? { c: C, i: C.paleta.length - 1, hex: x } : { c: C, i: -1 };
+    if (n || !s) toast(n ? 'Dodano kolor' : 'Ten kolor już jest w palecie');
+  }
+  $('nowyKolor').addEventListener('input', () => kolorZPola(false));
+  $('nowyKolor').addEventListener('change', () => kolorZPola(true));
   $('zKolorow').addEventListener('change', () => {
     const p = czytaj(LS_PALETY_KOLORY, [])[$('zKolorow').value]; if (!p) return;
     const n = dodajKolory(p.kolory || []); toast(n ? 'Wczytano paletę „' + p.nazwa + '”' : 'Te kolory już są w palecie');

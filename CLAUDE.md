@@ -112,4 +112,5 @@ Also:
 - Load fonts with `FontFace` / `document.fonts.load` before drawing canvas text. SVG used as an `<img>` cannot see page fonts.
 - IndexedDB: store ArrayBuffer, not Blob. localStorage can throw.
 - iOS greys out files in the picker when `accept` lists an unknown extension.
+- `input[type=color]` fires `input`/`change` on every move in the system picker, so an „add colour” field must add one swatch per opening: `click` starts a session, the first `change` adds, later events only update that swatch (`kolorZPola` in `moodboard.html`, `kolekcja.html`, `portfolio.html`, `narzedzia-paleta.js`).
 - Polish letters in PDFs use Helvetica with a `/Differences` encoding. Reuse an existing implementation, do not write a fourth one.
