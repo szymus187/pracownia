@@ -326,6 +326,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="aplikacje.js"></script>
+<script src="pdf-pl.js"></script>
 <script src="przenies.js"></script>
 <script src="png-dpi.js"></script>
 <script src="okucia-dane.js"></script>
@@ -1114,18 +1115,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   }
   function przytnijTekst(b, t, r, w) { if (b.szer(t, r) <= w) return t; while (t.length > 1 && b.szer(t + '…', r) > w) t = t.slice(0, -1); return t + '…'; }
 
-  // tekst w PDF z polskimi znakami: Helvetica z własnym kodowaniem (jak w wykroje-a4.html)
-  const PL = {'ą': 0x81, 'ć': 0x83, 'ę': 0x88, 'ł': 0x89, 'ń': 0x8A, 'ś': 0x8B, 'ź': 0x8C, 'ż': 0x8D, 'Ą': 0x8E, 'Ć': 0x8F, 'Ę': 0x90, 'Ł': 0x98, 'Ń': 0x9A, 'Ś': 0x9B, 'Ź': 0x9C, 'Ż': 0x9D};
-  const PL_BAZA = {'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ś': 's', 'ź': 'z', 'ż': 'z', 'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'};
-  const WINANSI = {'€': 0x80, '‚': 0x82, '„': 0x84, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '™': 0x99};
-  const ROZNICE = [0x81, 'aogonek', 0x83, 'cacute', 0x88, 'eogonek', 'lslash', 'nacute', 'sacute', 'zacute', 'zdotaccent', 'Aogonek', 'Cacute', 'Eogonek', 0x98, 'Lslash', 0x9A, 'Nacute', 'Sacute', 'Zacute', 'Zdotaccent'];
-  function kod(ch) {
-    if (PL[ch] !== undefined) return PL[ch];
-    if (WINANSI[ch] !== undefined) return WINANSI[ch];
-    const n = ch.charCodeAt(0);
-    if ((n >= 32 && n <= 126) || (n >= 0xA0 && n <= 0xFF)) return n;
-    return 63;
-  }
+  // tekst w PDF z polskimi znakami: wspólny moduł pdf-pl.js (Helvetica + /Differences)
   let pdfLibGotowy = null;
   function pdfLib() {
     if (!pdfLibGotowy) pdfLibGotowy = window.PDFLib ? Promise.resolve() : new Promise((ok, zle) => {
@@ -1139,13 +1129,11 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     const g = geometriaKarty(), plan = await planRysunku(miarka, g.sc, g.rama);
     const L = await pdfLib();
     const doc = await L.PDFDocument.create();
-    doc.setTitle('Karta techniczna: ' + (g.k.model.trim() || R.opis(g.o)));
-    doc.setCreator('Pracownia, kreator rysunku technicznego'); doc.setProducer('Pracownia (pdf-lib)');
+    PdfPl.metadane(doc, {tytul: 'Karta techniczna: ' + (g.k.model.trim() || R.opis(g.o)), tworca: 'Pracownia, kreator rysunku technicznego', producent: 'Pracownia (pdf-lib)'});
     const page = doc.addPage([PT_W, PT_H]);
     const miary = {z: await doc.embedFont(L.StandardFonts.Helvetica), g: await doc.embedFont(L.StandardFonts.HelveticaBold)};
-    const font = (baza) => doc.context.register(doc.context.obj({Type: 'Font', Subtype: 'Type1', BaseFont: baza,
-      Encoding: doc.context.obj({Type: 'Encoding', BaseEncoding: 'WinAnsiEncoding', Differences: ROZNICE})}));
-    const kZ = page.node.newFontDictionary('Helv', font('Helvetica')), kG = page.node.newFontDictionary('HelvB', font('Helvetica-Bold'));
+    const pisma = PdfPl.pisma(L, doc);
+    const kZ = page.node.newFontDictionary('Helv', pisma.zwykly), kG = page.node.newFontDictionary('HelvB', pisma.gruby);
     // wzór tkaniny: raport jako obraz PNG we wzorcu kafelkowym PDF (PatternType 1), jeden wzorzec na widok (macierz wzorca liczy się
     // w układzie strony: oś widoku, skala widoku, obrót); części z tkaniny wypełnia operator scn z tym wzorcem
     let wzoryPdf = null;
@@ -1167,14 +1155,14 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
         if (wzR.zwolnij) wzR.plotno.width = wzR.plotno.height = 0;
       }
     }
-    const ascii = (t) => t.replace(/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/g, (z) => PL_BAZA[z]).replace(/[^\x20-\x7E\xA0-\xFF€‚„…‘’“”•–—™]/g, '?');
+    const ascii = (t) => PdfPl.doMiary(t);
     const Y = (y) => PT_H - y;
     page.pushOperators(L.setLineJoin(L.LineJoinStyle.Round));
     const b = {
       szer: (t, r, g) => (g ? miary.g : miary.z).widthOfTextAtSize(ascii(t), r),
       tekst(t, x, y, r, o = {}) {
         const w = b.szer(t, r, o.gruby), dx = o.wyrownaj === 'srodek' ? -w / 2 : o.wyrownaj === 'prawo' ? -w : 0, kol = o.kolor || [0, 0, 0];
-        const hex = Array.from(t).map((ch) => kod(ch).toString(16).padStart(2, '0')).join('');
+        const hex = PdfPl.hex(t);
         page.pushOperators(L.pushGraphicsState(), L.beginText(), L.setFillingRgbColor(kol[0], kol[1], kol[2]), L.setFontAndSize(o.gruby ? kG : kZ, r),
           L.setTextMatrix(1, 0, 0, 1, x + dx, Y(y)), L.showText(L.PDFHexString.of(hex)), L.endText(), L.popGraphicsState());
       },

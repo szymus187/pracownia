@@ -199,6 +199,7 @@ body:has(#wynik.ukryj) .a4-podsum{display:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="aplikacje.js"></script>
+<script src="pdf-pl.js"></script>
 <script>
 'use strict';
 const PDFLIB_SRC = 'vendor/pdf-lib-2.11.1/pdf-lib.min.js';
@@ -443,29 +444,15 @@ function mapaUI(s, g, u, wiele) {
   return wrap;
 }
 
-/* ---------- tekst w PDF z polskimi znakami (Helvetica + własne kodowanie) ---------- */
-const PL = {'ą': 0x81, 'ć': 0x83, 'ę': 0x88, 'ł': 0x89, 'ń': 0x8A, 'ś': 0x8B, 'ź': 0x8C, 'ż': 0x8D, 'Ą': 0x8E, 'Ć': 0x8F, 'Ę': 0x90, 'Ł': 0x98, 'Ń': 0x9A, 'Ś': 0x9B, 'Ź': 0x9C, 'Ż': 0x9D};
-const PL_BAZA = {'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ś': 's', 'ź': 'z', 'ż': 'z', 'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'};
-const WINANSI = {'€': 0x80, '‚': 0x82, '„': 0x84, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '™': 0x99};
-const ROZNICE = [0x81, 'aogonek', 0x83, 'cacute', 0x88, 'eogonek', 'lslash', 'nacute', 'sacute', 'zacute', 'zdotaccent', 'Aogonek', 'Cacute', 'Eogonek', 0x98, 'Lslash', 0x9A, 'Nacute', 'Sacute', 'Zacute', 'Zdotaccent'];
-function kod(ch) {
-  if (PL[ch] !== undefined) return PL[ch];
-  if (WINANSI[ch] !== undefined) return WINANSI[ch];
-  const n = ch.charCodeAt(0);
-  if ((n >= 32 && n <= 126) || (n >= 0xA0 && n <= 0xFF)) return n;
-  return 63;
-}
+/* ---------- tekst w PDF z polskimi znakami: wspólny moduł pdf-pl.js (Helvetica + /Differences) ---------- */
 function nowePismo(L, out) {
-  const zrob = (bazowy) => out.context.register(out.context.obj({
-    Type: 'Font', Subtype: 'Type1', BaseFont: bazowy,
-    Encoding: out.context.obj({Type: 'Encoding', BaseEncoding: 'WinAnsiEncoding', Differences: ROZNICE})
-  }));
-  return {zwykly: zrob('Helvetica'), gruby: zrob('Helvetica-Bold'), klucze: new WeakMap()};
+  const p = PdfPl.pisma(L, out);
+  return {zwykly: p.zwykly, gruby: p.gruby, klucze: new WeakMap()};
 }
 function Rysownik(L, out, pismo, miary) {
   const {pushGraphicsState: q, popGraphicsState: Q, moveTo, lineTo, closePath, fill, stroke, setLineWidth, setStrokingRgbColor,
     setFillingRgbColor, setDashPattern, rectangle, beginText, endText, setFontAndSize, setTextMatrix, showText, PDFHexString} = L;
-  const tekstSzer = (t, rozm, gruby) => (gruby ? miary.gruby : miary.zwykly).widthOfTextAtSize(t.replace(/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/g, z => PL_BAZA[z]).replace(/[^\x20-\x7E\xA0-\xFF€‚„…‘’“”•–—™]/g, '?'), rozm);
+  const tekstSzer = (t, rozm, gruby) => (gruby ? miary.gruby : miary.zwykly).widthOfTextAtSize(PdfPl.doMiary(t), rozm);
   function klucz(page, gruby) {
     let m = pismo.klucze.get(page); if (!m) { m = {}; pismo.klucze.set(page, m); }
     const n = gruby ? 'g' : 'z';
@@ -478,7 +465,7 @@ function Rysownik(L, out, pismo, miary) {
       const w = tekstSzer(t, rozm, o.gruby);
       const k = o.kat || 0, cs = Math.cos(k), sn = Math.sin(k);
       let dx = o.wyrownaj === 'srodek' ? -w / 2 : o.wyrownaj === 'prawo' ? -w : 0;
-      const hex = Array.from(t).map(ch => kod(ch).toString(16).padStart(2, '0')).join('');
+      const hex = PdfPl.hex(t);
       const kol = o.kolor || [0.17, 0.05, 0.12];
       page.pushOperators(q(), beginText(), setFillingRgbColor(kol[0], kol[1], kol[2]), setFontAndSize(klucz(page, o.gruby), rozm),
         setTextMatrix(cs, sn, -sn, cs, x + dx * cs, y + dx * sn), showText(PDFHexString.of(hex)), endText(), Q());
@@ -518,8 +505,7 @@ async function zbuduj(postep) {
   const L = await pdfLib(), u = ustawienia();
   const src = await L.PDFDocument.load(stan.bajty, stan.haslo === undefined ? {updateMetadata: false} : {updateMetadata: false, password: stan.haslo});
   const out = await L.PDFDocument.create();
-  out.setTitle(stan.nazwa.replace(/\.pdf$/i, '') + ' na ' + PAPIER[u.papier].nazwa);
-  out.setCreator('Pracownia, Druk wykroju na A4'); out.setProducer('Pracownia (pdf-lib)');
+  PdfPl.metadane(out, {tytul: stan.nazwa.replace(/\.pdf$/i, '') + ' na ' + PAPIER[u.papier].nazwa, tworca: 'Pracownia, Druk wykroju na A4', producent: 'Pracownia (pdf-lib)'});
   const miary = {zwykly: await out.embedFont(L.StandardFonts.Helvetica), gruby: await out.embedFont(L.StandardFonts.HelveticaBold)};
   const R = Rysownik(L, out, nowePismo(L, out), miary);
   const wybrane = stan.strony.filter(s => s.wlacz);

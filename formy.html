@@ -344,6 +344,7 @@
 
 <script src="pomiary-store.js"></script>
 <script src="aplikacje.js"></script>
+<script src="pdf-pl.js"></script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
 <script src="looki.js"></script>
@@ -590,48 +591,11 @@ function plikSvg(f){
 }
 
 /* ---------- PDF (własny, wektorowy, polskie znaki w Helvetice) ---------- */
-const PL = 'ąćęłńśźżĄĆĘŁŃŚŹŻ';
-const PLN = ['aogonek','cacute','eogonek','lslash','nacute','sacute','zacute','zdotaccent','Aogonek','Cacute','Eogonek','Lslash','Nacute','Sacute','Zacute','Zdotaccent'];
-// kody 128–143 zajmują polskie litery (/Differences), więc „ (132) i … (133) zamieniamy przed kodowaniem
-const WIN = {'ó':243, 'Ó':211, '×':215, '–':150, '·':183, '→':45, '°':176, '”':148, '“':147};
-const ZAMIANY = {'„': '"', '”': '"', '…': '...'};
-function pdfTekst(s){
-  s = String(s).replace(/[„”…]/g, z => ZAMIANY[z]);
-  let o = '';
-  for (const ch of s){
-    let c = PL.indexOf(ch);
-    if (c >= 0) c += 128; else if (WIN[ch] !== undefined) c = WIN[ch]; else c = ch.charCodeAt(0);
-    if (c > 255) c = 63;
-    if (c === 40 || c === 41 || c === 92) o += '\\' + String.fromCharCode(c);
-    else if (c < 32 || c > 126) o += '\\' + c.toString(8).padStart(3, '0');
-    else o += String.fromCharCode(c);
-  }
-  return '(' + o + ')';
-}
+// polskie litery w Helvetice i zapis PDF: wspólny moduł pdf-pl.js (window.PdfPl), ten sam co w formy-fs.js
+const pdfTekst = s => PdfPl.literal(s);
 function szerTekstu(s, size){ return s.length * size * 0.52; } // przybliżenie dla wyrównania
 function budujPdf(strony){ // strony: tablica strumieni treści (string), A4 pionowo
-  const ob = [];
-  const dodaj = s => { ob.push(s); return ob.length; };
-  const enc = dodaj(`<< /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [128 ${PLN.map(n => '/' + n).join(' ')}] >>`);
-  const f1 = dodaj(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding ${enc} 0 R >>`);
-  const f2 = dodaj(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding ${enc} 0 R >>`);
-  const pagesId = ob.length + 1 + strony.length * 2;
-  const kids = [];
-  strony.forEach(tresc => {
-    const c = dodaj(`<< /Length ${tresc.length} >>\nstream\n${tresc}\nendstream`);
-    kids.push(dodaj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`));
-  });
-  dodaj(`<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`);
-  const cat = dodaj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
-  let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
-  const off = [];
-  ob.forEach((s, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${s}\nendobj\n`; });
-  const x = out.length;
-  out += `xref\n0 ${ob.length + 1}\n0000000000 65535 f \n` + off.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
-  out += `trailer\n<< /Size ${ob.length + 1} /Root ${cat} 0 R >>\nstartxref\n${x}\n%%EOF`;
-  const b = new Uint8Array(out.length);
-  for (let i = 0; i < out.length; i++) b[i] = out.charCodeAt(i) & 255;
-  return new Blob([b], {type: 'application/pdf'});
+  return new Blob([PdfPl.zbuduj(strony, {tytul: 'Spódnica prosta, forma podstawowa', tworca: 'Pracownia, Formy', producent: 'Pracownia', bezSkalowania: true})], {type: 'application/pdf'});
 }
 
 const PT = 72 / 2.54, A4W = 21, A4H = 29.7, MAR = 1, ZAK = 1;

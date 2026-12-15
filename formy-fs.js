@@ -1,7 +1,7 @@
 // formy-fs.js — formy FreeSewing (MIT) w Pracowni.
 // Moduł ES bez zależności zewnętrznych: ładuje lokalne pliki z vendor/freesewing/,
-// rysuje formę po polsku (SVG 1:1 w mm) i składa PDF 1:1 na kartkach A4 (własny zapis PDF,
-// ten sam co w formy.html: Helvetica + polskie znaki przez /Differences).
+// rysuje formę po polsku (SVG 1:1 w mm) i składa PDF 1:1 na kartkach A4 (własny zapis PDF
+// z pdf-pl.js, ten sam co w formy.html: Helvetica + polskie znaki przez /Differences).
 //
 // Jednostki: interfejs w cm, FreeSewing w mm. Wyjątek: spadek ramion (shoulderSlope) w stopniach.
 //
@@ -9,6 +9,8 @@
 //   import * as FS from './formy-fs.js'
 //   const w = await FS.draft('penelope', FS.PRZYKLAD_EU38, {lengthBonus: 0}, 1)
 //   el.innerHTML = w.svg;  FS.pobierz(FS.pdfA4(w).blob, 'penelope.pdf')
+
+import './pdf-pl.js';
 
 const VENDOR = new URL('./vendor/freesewing/', import.meta.url).href;
 export const WERSJA_FREESEWING = '4.10.2';
@@ -749,60 +751,11 @@ export function svgOryginalny(wynik){ return wynik.pattern.render(); }
 /* PDF 1:1 na A4 (port z formy.html)                                   */
 /* ------------------------------------------------------------------ */
 
-const PL = 'ąćęłńśźżĄĆĘŁŃŚŹŻ';
-const PLN = ['aogonek','cacute','eogonek','lslash','nacute','sacute','zacute','zdotaccent','Aogonek','Cacute','Eogonek','Lslash','Nacute','Sacute','Zacute','Zdotaccent'];
-// Uwaga: kody 128–143 zajmują polskie litery (/Differences), więc „ (132) i … (133) zamieniamy przed kodowaniem.
-const WIN = {'ó': 243, 'Ó': 211, '×': 215, '–': 150, '—': 151, '·': 183, '→': 45, '°': 176, '”': 148, '“': 147, '’': 146, 'é': 233, 'á': 225};
-const ZAMIANY = {'„': '"', '”': '"', '…': '...'};
-function pdfTekst(s){
-  s = String(s).replace(/[„”…]/g, z => ZAMIANY[z]);
-  let o = '';
-  for (const ch of s){
-    let c = PL.indexOf(ch);
-    if (c >= 0) c += 128; else if (WIN[ch] !== undefined) c = WIN[ch]; else c = ch.charCodeAt(0);
-    if (c > 255) c = 63;
-    if (c === 40 || c === 41 || c === 92) o += '\\' + String.fromCharCode(c);
-    else if (c < 32 || c > 126) o += '\\' + c.toString(8).padStart(3, '0');
-    else o += String.fromCharCode(c);
-  }
-  return '(' + o + ')';
-}
-// szerokości Helvetiki (1/1000 em), znaki 32–126
-const HW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
-const HW_PL = {'ą': 556, 'ć': 500, 'ę': 556, 'ł': 222, 'ń': 556, 'ó': 556, 'ś': 500, 'ź': 500, 'ż': 500, 'Ą': 667, 'Ć': 722, 'Ę': 667, 'Ł': 556, 'Ń': 722, 'Ó': 778, 'Ś': 667, 'Ź': 611, 'Ż': 611, '×': 584, '·': 278, '–': 556, '—': 1000, '°': 400, '”': 333, '“': 333};
-function szerTekstu(s, size, bold){
-  s = String(s).replace(/[„”…]/g, z => ZAMIANY[z]);
-  let w = 0;
-  for (const ch of s){ const c = ch.charCodeAt(0); w += HW_PL[ch] || (c >= 32 && c <= 126 ? HW[c - 32] : 556); }
-  return w / 1000 * size * (bold ? 1.06 : 1);
-}
-function budujPdf(strony, tytul){
-  const ob = [];
-  const dodaj = s => { ob.push(s); return ob.length; };
-  const enc = dodaj(`<< /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [128 ${PLN.map(n => '/' + n).join(' ')}] >>`);
-  const f1 = dodaj(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding ${enc} 0 R >>`);
-  const f2 = dodaj(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding ${enc} 0 R >>`);
-  const pagesId = ob.length + 1 + strony.length * 2;
-  const kids = [];
-  strony.forEach(st => {
-    const tresc = typeof st === 'string' ? st : st.tresc;
-    const mb = typeof st === 'string' ? '0 0 595.28 841.89' : `0 0 ${st.w.toFixed(2)} ${st.h.toFixed(2)}`;
-    const c = dodaj(`<< /Length ${tresc.length} >>\nstream\n${tresc}\nendstream`);
-    kids.push(dodaj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [${mb}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`));
-  });
-  dodaj(`<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`);
-  const cat = dodaj(`<< /Type /Catalog /Pages ${pagesId} 0 R /ViewerPreferences << /PrintScaling /None >> >>`);
-  const info = dodaj(`<< /Title ${pdfTekst(tytul || 'Forma')} /Producer (Pracownia + FreeSewing ${WERSJA_FREESEWING}) >>`);
-  let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
-  const off = [];
-  ob.forEach((s, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${s}\nendobj\n`; });
-  const x = out.length;
-  out += `xref\n0 ${ob.length + 1}\n0000000000 65535 f \n` + off.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
-  out += `trailer\n<< /Size ${ob.length + 1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${x}\n%%EOF`;
-  const b = new Uint8Array(out.length);
-  for (let i = 0; i < out.length; i++) b[i] = out.charCodeAt(i) & 255;
-  return b;
-}
+// Polskie litery, szerokości Helvetiki i zapis PDF: wspólny moduł pdf-pl.js (window.PdfPl), ten sam co w formy.html.
+const pdfTekst = s => globalThis.PdfPl.literal(s);
+const szerTekstu = (s, size, bold) => globalThis.PdfPl.szer(s, size, bold);
+const budujPdf = (strony, tytul) => globalThis.PdfPl.zbuduj(strony, {tytul: tytul || 'Forma', tworca: 'Pracownia, Formy',
+  producent: `Pracownia + FreeSewing ${WERSJA_FREESEWING}`, bezSkalowania: true});
 
 // wszystko w mm; y w dół (jak SVG), przeliczane na punkty PDF
 const PT = 72 / 25.4, A4W = 210, A4H = 297;
@@ -972,11 +925,9 @@ export async function pdfA4(wynik, o = {}){
   const P = planA4(wynik, o), f = wynik.forma;
   const pelny = new Uint8Array(await pdfPelny(wynik).arrayBuffer());
   const out = await L.PDFDocument.create();
-  out.setTitle(P.tytul); out.setCreator('Pracownia, Formy'); out.setProducer(`Pracownia (pdf-lib) + FreeSewing ${WERSJA_FREESEWING}`);
+  globalThis.PdfPl.metadane(out, {tytul: P.tytul, tworca: 'Pracownia, Formy', producent: `Pracownia (pdf-lib) + FreeSewing ${WERSJA_FREESEWING}`});
   const [emb] = await out.embedPdf(pelny, [0]);
-  const enc = out.context.obj({Type: 'Encoding', BaseEncoding: 'WinAnsiEncoding', Differences: [128, ...PLN]});
-  const font = b => out.context.register(out.context.obj({Type: 'Font', Subtype: 'Type1', BaseFont: b, Encoding: enc}));
-  const F1 = font('Helvetica'), F2 = font('Helvetica-Bold');
+  const {zwykly: F1, gruby: F2} = globalThis.PdfPl.pisma(L, out);
   const strona = () => {
     const page = out.addPage([A4W * PT, A4H * PT]);
     page.node.setFontDictionary(L.PDFName.of('F1'), F1);
