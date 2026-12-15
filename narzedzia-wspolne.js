@@ -95,26 +95,31 @@
   function wypelnij(r) { r.style.setProperty('--wypelnienie', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
 
   /* ---------- motywy plansz (wspólne dla palety i kolekcji) ----------
-     Wartości na sztywno, bo plansza ma wyglądać tak samo w trybie jasnym i ciemnym. Akcent i tiul idą za kolorem
-     Pracowni na tym iPadzie (Kolor.plotno() z kolor.js, czytany w chwili rysowania przez motyw()).
-     „Różowy papier” zostaje różowy: to nazwa koloru papieru, nie barwa aplikacji. */
+     Plansza wygląda tak samo w trybie jasnym i ciemnym, więc tusz to stałe wartości tokenów z DESIGN.md
+     (jasne --tekst i --tekst-2 na jasnych planszach, ciemne --tlo, --tekst, --tekst-2 na „Aksamicie”).
+     Akcent i tło „Tiulu” idą za kolorem Pracowni na tym iPadzie: rola z Kolor.plotno() (kolor.js),
+     czytana w chwili rysowania przez motyw(). „Różowy papier” zostaje różowy: to nazwa koloru papieru,
+     nie barwa aplikacji (DESIGN.md, „Kolor aplikacji”). */
+  const TUSZ = { tekst: '#141414', tekst2: '#5B5B66' };                 // --tekst, --tekst-2 (jasne)
+  const TUSZ_NOC = { tlo: '#15161B', tekst: '#FFFFFF', tekst2: '#A1A1AA' }; // --tlo, --tekst, --tekst-2 (ciemne)
   const MOTYWY = [
-    { id: 'biel', nazwa: 'Białe', tlo: '#FFFFFF', tekst: '#141414', tekst2: '#5B5B5B', akcent: '#D6006E' },   // --atrament, --atrament-2, --fuksja (jasne)
-    { id: 'papier', nazwa: 'Różowy papier', tlo: '#FBEEF2', tekst: '#141414', tekst2: '#5B5B5B', akcent: '#D6006E' }, // blady róż papieru
-    { id: 'tiul', nazwa: 'Tiul', tlo: '#FFE1EF', tekst: '#141414', tekst2: '#5B5B5B', akcent: '#D6006E' },    // tlo = --tiul (jasny)
-    { id: 'aksamit', nazwa: 'Aksamit', tlo: '#15161B', tekst: '#F4F4F4', tekst2: '#A9AAB3', akcent: '#FF5CA8' }, // ciemne --papier, --atrament, --atrament-2, --fuksja
-    { id: 'wlasne', nazwa: 'Własne', tlo: null }
+    { id: 'biel', nazwa: 'Białe', tlo: '#FFFFFF', ...TUSZ, akcentPlotno: 'fuksja' },
+    { id: 'papier', nazwa: 'Różowy papier', tlo: '#FBEEF2', ...TUSZ, akcent: '#D6006E' }, // treść: róż papieru i jego fuksja
+    { id: 'tiul', nazwa: 'Tiul', tloPlotno: 'tiul', ...TUSZ, akcentPlotno: 'fuksja' },
+    { id: 'aksamit', nazwa: 'Aksamit', ...TUSZ_NOC, akcentPlotno: 'nocLinia' },
+    { id: 'wlasne', nazwa: 'Własne' }
   ];
+  // motyw z kolorami do rysowania: {id, nazwa, tlo, tekst, tekst2, akcent}
   function wKolorze(m) {
-    if (!window.Kolor || m.id === 'papier') return m;
     const p = Kolor.plotno(), o = Object.assign({}, m);
-    if (m.id === 'aksamit') o.akcent = p.nocLinia; else o.akcent = p.fuksja;
-    if (m.id === 'tiul') o.tlo = p.tiul;
+    if (m.akcentPlotno) o.akcent = p[m.akcentPlotno];
+    if (m.tloPlotno) o.tlo = p[m.tloPlotno];
+    delete o.akcentPlotno; delete o.tloPlotno;
     return o;
   }
   function motyw(id, wlasny) {
     const m = MOTYWY.find(x => x.id === id) || MOTYWY[0];
-    if (m.tlo) return wKolorze(m);
+    if (m.id !== 'wlasne') return wKolorze(m);
     const h = (wlasny || '#FFFFFF').replace('#', ''), r = parseInt(h.slice(0, 2), 16), gg = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
     const jasne = (0.299 * r + 0.587 * gg + 0.114 * b) > 140;
     return Object.assign(wKolorze(jasne ? MOTYWY[0] : MOTYWY[3]), { id: 'wlasne', tlo: '#' + h.toUpperCase() });

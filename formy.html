@@ -570,17 +570,19 @@ function spodnica(m){
 }
 
 /* ---------- SVG ---------- */
+// tusz szkicu na białym podglądzie i w pliku SVG: jasne --tekst z DESIGN.md (podgląd zostaje biały także nocą)
+const TUSZ_SZKICU = '#141414';
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); }
 function doSvg(f, k){ // k: px na cm (podgląd) albo null = jednostki cm
   const o = [];
   f.el.forEach(e => {
     if (e.t === 'path'){
       const d = e.d.map(c => c[0] + c.slice(1).map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join(' ')).join(' ');
-      o.push(`<path d="${d}" fill="none" stroke="#111" stroke-width="${e.w}" stroke-linecap="round" stroke-linejoin="round"${e.dash ? ` stroke-dasharray="${e.dash.join(' ')}"` : ''}/>`);
+      o.push(`<path d="${d}" fill="none" stroke="${TUSZ_SZKICU}" stroke-width="${e.w}" stroke-linecap="round" stroke-linejoin="round"${e.dash ? ` stroke-dasharray="${e.dash.join(' ')}"` : ''}/>`);
     } else {
       const anchor = e.a === 'middle' ? 'middle' : e.a === 'end' ? 'end' : 'start';
       const tr = e.rot ? ` transform="rotate(${e.rot} ${e.x.toFixed(2)} ${e.y.toFixed(2)})"` : '';
-      o.push(`<text x="${e.x.toFixed(2)}" y="${e.y.toFixed(2)}" font-size="${e.size}" font-family="Helvetica, Arial, sans-serif"${e.bold ? ' font-weight="700"' : ''} text-anchor="${anchor}" fill="#111"${tr}>${esc(e.s)}</text>`);
+      o.push(`<text x="${e.x.toFixed(2)}" y="${e.y.toFixed(2)}" font-size="${e.size}" font-family="Helvetica, Arial, sans-serif"${e.bold ? ' font-weight="700"' : ''} text-anchor="${anchor}" fill="${TUSZ_SZKICU}"${tr}>${esc(e.s)}</text>`);
     }
   });
   return o.join('\n');

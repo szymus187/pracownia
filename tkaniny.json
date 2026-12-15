@@ -1,5 +1,227 @@
 {
  "wersja": 1,
+ "tekstury": {
+  "denim": {
+   "plik": "denim.jpg",
+   "tryb": "mnoz"
+  },
+  "tweed": {
+   "plik": "tweed.jpg",
+   "tryb": "mnoz"
+  },
+  "dzianina-gladka": {
+   "plik": "dzianina-gladka.jpg",
+   "tryb": "mnoz"
+  },
+  "skora": {
+   "plik": "skora.jpg",
+   "tryb": "mnoz"
+  },
+  "len": {
+   "plik": "len.jpg",
+   "tryb": "mnoz"
+  },
+  "sztruks": {
+   "plik": "sztruks.jpg",
+   "tryb": "mnoz"
+  },
+  "futro": {
+   "plik": "futro.jpg",
+   "tryb": "mnoz"
+  },
+  "satyna-blask": {
+   "plik": "satyna-blask.jpg",
+   "tryb": "ekran"
+  },
+  "tiul": {
+   "plik": "tiul.png",
+   "tryb": ""
+  },
+  "koronka": {
+   "plik": "koronka.png",
+   "tryb": ""
+  }
+ },
+ "sploty": {
+  "plocienny": {
+   "nazwa": "Splot płócienny",
+   "grupa": "plocienne",
+   "opis": "Najprostszy: nitka wątku przechodzi na przemian nad i pod jedną nitką osnowy. Tkanina jest taka sama z obu stron, mocna i matowa."
+  },
+  "panama": {
+   "nazwa": "Splot panama (koszykowy)",
+   "grupa": "plocienne",
+   "opis": "Odmiana płóciennego: po dwie (lub więcej) nitki razem, jak w koszyku. Luźniejszy i bardziej miękki."
+  },
+  "rips": {
+   "nazwa": "Splot rypsowy (ryps)",
+   "grupa": "plocienne",
+   "opis": "Płócienny z grubszą nitką w jednym kierunku: na tkaninie widać poprzeczne prążki."
+  },
+  "boucle": {
+   "nazwa": "Płócienny z przędzy pętelkowej",
+   "grupa": "plocienne",
+   "opis": "Prosty splot, ale z przędzy z pętelkami (bouclé): powierzchnia jest gruzełkowata."
+  },
+  "skosny21": {
+   "nazwa": "Splot skośny 2/1",
+   "grupa": "skosne",
+   "opis": "Osnowa przechodzi nad dwiema nitkami wątku i pod jedną; przesunięcie o jedną nitkę daje ukośny prążek."
+  },
+  "skosny22": {
+   "nazwa": "Splot skośny 2/2",
+   "grupa": "skosne",
+   "opis": "Po dwie nad i po dwie pod; prążek wyraźny i taki sam z obu stron (np. tweed, flanela)."
+  },
+  "skosny31": {
+   "nazwa": "Splot skośny 3/1",
+   "grupa": "skosne",
+   "opis": "Osnowa nad trzema nitkami wątku: z prawej strony dominuje osnowa, jak w denimie (granatowa osnowa, biały wątek)."
+  },
+  "jodelka": {
+   "nazwa": "Jodełka",
+   "grupa": "skosne",
+   "opis": "Skośny, w którym kierunek prążka odwraca się co kilka nitek, tworząc wzór jodełki."
+  },
+  "atlas": {
+   "nazwa": "Splot atłasowy (osnowowy)",
+   "grupa": "atlasowe",
+   "opis": "Na prawej stronie leżą długie nitki osnowy, które tylko raz na 5–8 nitek schodzą pod wątek. Gładko i z połyskiem, łatwo się zaciąga."
+  },
+  "satyna": {
+   "nazwa": "Splot satynowy (wątkowy)",
+   "grupa": "atlasowe",
+   "opis": "Odwrotność atłasu: na wierzchu długie nitki wątku. Typowy dla bawełnianej satyny."
+  },
+  "sztruks": {
+   "nazwa": "Sztruks (tkanina runowa wątkowa)",
+   "grupa": "wlosowe",
+   "opis": "Dodatkowy wątek tworzy długie przeploty, które się rozcina; włos układa się w prążki wzdłuż osnowy."
+  },
+  "welwet": {
+   "nazwa": "Welwet (tkanina runowa wątkowa, gładka)",
+   "grupa": "wlosowe",
+   "opis": "Jak sztruks, ale przeploty dodatkowego wątku rozcina się na całej powierzchni, bez prążków. Krótki włos na bawełnianym podłożu."
+  },
+  "aksamit": {
+   "nazwa": "Aksamit (tkanina runowa osnowowa)",
+   "grupa": "wlosowe",
+   "opis": "Krótki, gęsty włos z dodatkowej osnowy na całej powierzchni. Włos ma kierunek: kroisz wszystko w jedną stronę."
+  },
+  "zakard": {
+   "nazwa": "Żakard",
+   "grupa": "zakard",
+   "opis": "Wzór tkany na maszynie żakardowej: każdą nitką osnowy steruje się osobno, więc miesza się różne sploty."
+  },
+  "gaza": {
+   "nazwa": "Splot gazejski",
+   "grupa": "plocienne",
+   "opis": "Pary nitek osnowy krzyżują się ze sobą między nitkami wątku i je zakleszczają, tkanina jest ażurowa i stabilna."
+  },
+  "jersey": {
+   "nazwa": "Dzianina lewo-prawa (single jersey)",
+   "grupa": "dzianiny",
+   "opis": "Z prawej strony rządki oczek w kształcie V, z lewej poprzeczne łuczki. Brzegi się zwijają."
+  },
+  "interlok": {
+   "nazwa": "Interlok",
+   "grupa": "dzianiny",
+   "opis": "Podwójna dzianina prawo-prawa: oczka V po obu stronach, grubsza, nie zwija się, oczka nie puszczają."
+  },
+  "sciagacz11": {
+   "nazwa": "Ściągacz 1×1",
+   "grupa": "dzianiny",
+   "opis": "Na przemian kolumna oczek prawych i lewych. Bardzo rozciągliwy w poprzek, wraca do kształtu."
+  },
+  "sciagacz22": {
+   "nazwa": "Ściągacz 2×2",
+   "grupa": "dzianiny",
+   "opis": "Po dwie kolumny oczek prawych i lewych, wyraźniejszy prążek."
+  },
+  "petelka": {
+   "nazwa": "Pętelka",
+   "grupa": "dzianiny",
+   "opis": "Z prawej gładki jersey, z lewej nierozcięte pętelki (french terry). Lżejsza od dresówki drapanej."
+  },
+  "dresowka": {
+   "nazwa": "Dresówka drapana",
+   "grupa": "dzianiny",
+   "opis": "Pętelki z lewej strony są wyczesane w miękki meszek. Cieplejsza i grubsza."
+  },
+  "polar": {
+   "nazwa": "Polar",
+   "grupa": "dzianiny",
+   "opis": "Dzianina z poliestru drapana i strzyżona z obu stron. Nie strzępi się."
+  },
+  "osnowowa": {
+   "nazwa": "Dzianina osnowowa",
+   "grupa": "dzianiny",
+   "opis": "Oczka tworzą nitki biegnące wzdłuż (np. trykot). Stabilna, nie pruje się, rozciąga się głównie w poprzek."
+  },
+  "siatka": {
+   "nazwa": "Siatka (tiul)",
+   "grupa": "inne",
+   "opis": "Dzianina osnowowa o sześciokątnych oczkach. Nie strzępi się, brzegów nie trzeba wykańczać."
+  },
+  "koronka": {
+   "nazwa": "Koronka",
+   "grupa": "inne",
+   "opis": "Wzór na siatce: dziś głównie maszynowa, z maszyn koronkarskich Leavers, z raszli (dzianina osnowowa) albo haftowana."
+  },
+  "skora": {
+   "nazwa": "Skóra (bez splotu)",
+   "grupa": "inne",
+   "opis": "Materiał naturalny bez nitek: ma lico (prawą stronę) i mizdrę (spód). Nie strzępi się, każde wkłucie zostaje na stałe."
+  },
+  "wloknina": {
+   "nazwa": "Włóknina, filc",
+   "grupa": "inne",
+   "opis": "Włókna splątane lub sklejone bez tkania i dziania. Nie ma nitki prostej ani kierunku."
+  },
+  "runo": {
+   "nazwa": "Dzianina runowa (futro)",
+   "grupa": "dzianiny",
+   "opis": "Dzianinowe podłoże z wplecionymi długimi włóknami, które tworzą włos. Włos ma kierunek, a dzianina się nie strzępi."
+  },
+  "laminat": {
+   "nazwa": "Laminat (warstwy)",
+   "grupa": "inne",
+   "opis": "Kilka warstw połączonych klejem lub pianką: np. tkanina wierzchnia, membrana i polar."
+  }
+ },
+ "grupy_splotow": {
+  "plocienne": "Płócienne",
+  "skosne": "Skośne",
+  "atlasowe": "Atłasowe i satynowe",
+  "wlosowe": "Runowe (sztruks, welwet, aksamit)",
+  "zakard": "Żakardowe",
+  "dzianiny": "Dzianiny",
+  "inne": "Inne (siatka, skóra, włóknina)"
+ },
+ "skale": {
+  "drape": [
+   "",
+   "sztywna, trzyma formę",
+   "raczej sztywna",
+   "średnio się układa",
+   "miękko się układa",
+   "bardzo lejąca"
+  ],
+  "polysk": [
+   "",
+   "matowa",
+   "lekko matowa",
+   "delikatny połysk",
+   "wyraźny połysk",
+   "lustrzany połysk"
+  ],
+  "rozciagliwosc": [
+   "brak (tylko po skosie)",
+   "lekka",
+   "średnia",
+   "duża"
+  ]
+ },
  "tkaniny": [
   {
    "id": "popelina",

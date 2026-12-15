@@ -2,8 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<!-- CSP: Gry wykonują wycinki kodu tkanin, szwów i słownika przez new Function, stąd unsafe-eval tylko tutaj -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Gry</title>
@@ -164,7 +163,7 @@
 .rysunki figure{margin:0;background:#fff;border:1px solid var(--nitka);padding:var(--o-2)}
 .rysunki figcaption{font-size:var(--t-xs);color:#5B5B5B;padding:var(--o-1) var(--o-2) 0}
 .rys{display:block;width:100%;height:auto;background:#fff;
-  --w-prawa:var(--plotno-linia);--w-lewa:var(--plotno-jasny);--l-prawa:#5B5B5B;--l-lewa:#C8C8C8;--nic:#141414;--opis:#5B5B5B;--pole-p:var(--plotno-tiul);--pole-l:#FFFFFF;--brzeg:var(--plotno-jasny)}
+  --w-prawa:var(--plotno-linia);--w-lewa:var(--plotno-jasny);--l-prawa:#5B5B66;--l-lewa:#C9C9D0;--nic:#141414;--opis:#5B5B66;--pole-p:var(--plotno-tiul);--pole-l:#FFFFFF;--brzeg:var(--plotno-jasny)}
 .rys text{font:400 9.5px/1 var(--bezszeryf);fill:var(--opis)}
 .rysunki .przekroj .rys{max-height:min(30vh,260px)}
 .rysunki .gora-widok .rys{max-height:min(18vh,160px)}
@@ -270,6 +269,8 @@
 <script src="postepy.js"></script>
 <script src="ruch.js"></script>
 <script src="arkusz.js"></script>
+<script src="sploty.js"></script>
+<script src="szwy-rysunek.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -320,30 +321,17 @@ function przelaczDzwiek() { USTAW.dzwiek = !USTAW.dzwiek; zapiszUstaw(); documen
 $('dzwiekSpis').dataset.dzwiek = '1'; $('dzwiekSpis').onclick = przelaczDzwiek; ustawPrzyciskDzwieku($('dzwiekSpis'));
 
 /* ---------- dane: tylko odczyt plików innych narzędzi ---------- */
-// Kod rysunków bierzemy wprost ze stron, a słówka z slownik.json (te same pliki są w pamięci offline),
-// żeby gra pokazywała dokładnie to samo co tkaniny.html, szwy.html i slownik.html.
-async function wytnij(url, od, doZnacznika, zwroc, przed = '', po = '') {
-  const t = await (await fetch(url)).text();
-  const a = t.indexOf(od), b = t.indexOf(doZnacznika, a + od.length);
-  if (a < 0 || b < 0) throw new Error('Brak fragmentu w ' + url);
-  return new Function(przed + t.slice(a, b) + po + '\nreturn ' + zwroc + ';')();
-}
+// Te same pliki co Tkaniny, Szwy i Słownik mody (są w pamięci offline), więc gra pokazuje dokładnie to samo:
+// tkaniny.json (karty, sploty, skale, tekstury), szwy.json, slownik.json; rysunki splotów i szwów z sploty.js i szwy-rysunek.js.
 const DANE = {};
 const pamiec = {};
-const ZAPAS = {
-  TEKST: {denim: 'jpg', tweed: 'jpg', 'dzianina-gladka': 'jpg', skora: 'jpg', len: 'jpg', sztruks: 'jpg', futro: 'jpg', 'satyna-blask': 'jpg', tiul: 'png', koronka: 'png'},
-  DRAPE: ['', 'sztywna, trzyma formę', 'raczej sztywna', 'średnio się układa', 'miękko się układa', 'bardzo lejąca'],
-  POLYSK: ['', 'matowa', 'lekko matowa', 'delikatny połysk', 'wyraźny połysk', 'lustrzany połysk'],
-};
 function laduj(co) {
   if (pamiec[co]) return pamiec[co];
   const zadania = {
     tkaniny: async () => {
       const j = await (await fetch('tkaniny.json')).json();
-      let spl = null;
-      try { spl = await wytnij('tkaniny.html', 'const TRUD = [', 'function probka(', '{DRAPE, POLYSK, SPLOTY, splotSVG, TEKST}'); }
-      catch (e) { console.warn('Gry: schematy splotów niedostępne, zostają same kolory', e); }
-      DANE.tkaniny = j.tkaniny; DANE.splot = spl;
+      DANE.tkaniny = j.tkaniny; DANE.sploty = j.sploty || {}; DANE.tekstury = j.tekstury || {};
+      DANE.skale = Object.assign({drape: [], polysk: []}, j.skale);
     },
     epoki: async () => {
       const j = await (await fetch('inspiracje.json')).json(); DANE.epoki = j.epoki; DANE.obrazy = j.obrazy;
@@ -358,8 +346,7 @@ function laduj(co) {
     szwy: async () => {
       const j = await (await fetch('szwy.json')).json();
       DANE.szwy = j.szwy; DANE.grupySzwow = j.grupy;
-      try { DANE.rysSzwy = await wytnij('szwy.html', 'const T = 3.4', '// Dopasuj viewBox', '{przekroj, gora}', "const NS = 'http://www.w3.org/2000/svg';"); }
-      catch (e) { console.warn('Gry: rysunki szwów niedostępne, zostaje opis', e); DANE.rysSzwy = null; }
+      DANE.rysSzwy = window.SzwyRysunek || null;
     },
     kolory: async () => { if (!window.KoloryNazwy) throw new Error('Brak kolory-nazwy.js'); DANE.kolory = KoloryNazwy.lista; },
   };
@@ -392,23 +379,23 @@ function wczytajObraz(src, ms = 7000) {
 }
 
 /* ---------- próbka tkaniny (jak w tkaniny.html: kolor + szara tekstura) ---------- */
+const MIESZANIE = {mnoz: 'multiply', ekran: 'screen', '': 'normal'};   // tryb tekstury z tkaniny.json → CSS
 function stylProbki(t, kafel = 64) {
-  const TEKST = (DANE.splot && DANE.splot.TEKST) || ZAPAS.TEKST;
+  const tx = t.tekstura && DANE.tekstury && DANE.tekstury[t.tekstura];
   let obraz = 'none', tryb = 'multiply', rozm = '';
-  if (t.tekstura && TEKST[t.tekstura]) {
-    obraz = `url(tekstury/${t.tekstura}.${TEKST[t.tekstura]})`;
-    if (t.tekstura === 'satyna-blask') tryb = 'screen';
-    if (t.tekstura === 'tiul' || t.tekstura === 'koronka') tryb = 'normal';
+  if (tx) {
+    obraz = `url(tekstury/${tx.plik})`;
+    tryb = MIESZANIE[tx.tryb] || 'multiply';
     rozm = 'background-size:240px 240px;';
-  } else if (DANE.splot) {
+  } else if (window.Sploty) {
     // pojedynczy cudzysłów: wartość trafia do atrybutu style="…"
-    obraz = `url('data:image/svg+xml,${encodeURIComponent(DANE.splot.splotSVG(t.splot, true)).replace(/'/g, '%27')}')`;
+    obraz = `url('data:image/svg+xml,${encodeURIComponent(Sploty.svg(t.splot, true)).replace(/'/g, '%27')}')`;
     rozm = `background-size:${kafel}px ${kafel}px;`;
   }
   return `background-color:${esc(t.kolor)};background-image:${obraz};background-blend-mode:${tryb};${rozm}`;
 }
 
-/* ---------- rysunek szwu (kod z szwy.html) ---------- */
+/* ---------- rysunek szwu (szwy-rysunek.js, jak w szwy.html) ---------- */
 function rysujSzew(cel, spec, zOpisami, nazwa) {
   const R = DANE.rysSzwy;
   const lista = spec.filter(e => zOpisami || !(e.t || e.g)).map(e => e.t && zOpisami ? Object.assign({}, e, {t: [e.t[0], e.t[1], maskuj(e.t[2], nazwa), e.t[3]]}) : e);
@@ -445,13 +432,13 @@ const GRY = {
       const zTeks = [], tekstury = new Set();
       for (const t of tasuj(pula.filter(t => t.tekstura))) if (!tekstury.has(t.tekstura) && zTeks.length < 4) { zTeks.push(t); tekstury.add(t.tekstura); }
       const reszta = tasuj(pula.filter(t => !t.tekstura)).slice(0, N - zTeks.length);
-      const SP = DANE.splot, DRAPE = (SP && SP.DRAPE) || ZAPAS.DRAPE, POLYSK = (SP && SP.POLYSK) || ZAPAS.POLYSK;
+      const {drape: DRAPE, polysk: POLYSK} = DANE.skale;
       return tasuj([...zTeks, ...reszta]).map(t => {
         const kandydaci = tasuj(pula.filter(k => k.id !== t.id && !(t.tekstura && k.tekstura === t.tekstura) && norm(k.pl) !== norm(t.pl)))
           .map(k => ({k, w: (k.grupa === t.grupa ? 2 : 0) + (k.splot === t.splot ? 1 : 0) + Math.random() * 1.5}))
           .sort((a, b) => b.w - a.w).slice(0, 3).map(o => o.k);
         const odp = tasuj([t, ...kandydaci]);
-        let splot = SP && SP.SPLOTY[t.splot] ? SP.SPLOTY[t.splot][0] : '';
+        let splot = DANE.sploty[t.splot] ? DANE.sploty[t.splot].nazwa : '';
         if (splot && maskuj(splot, t.pl) !== splot) splot = '';
         const gram = t.gramatura ? `${t.gramatura[0]}–${t.gramatura[1]} g/m²` : '';
         const zast = maskuj((t.zastosowania || []).slice(0, 3).join(', '), t.pl);
@@ -587,7 +574,7 @@ const GRY = {
           const [f1, f2] = el.querySelectorAll('.rysunki figure');
           const ok1 = wstawSzew(f1, 'przekroj', s.przekroj, opisy, s.pl, 'Przekrój warstw do rozpoznania');
           const ok2 = wstawSzew(f2, 'gora', s.gora, opisy, s.pl, 'Widok z góry');
-          if (ok1) f1.insertAdjacentHTML('beforeend', '<figcaption>Przekrój warstw. Fuksja to prawa strona tkaniny, jasny róż lewa, kreska to nić.</figcaption>');
+          if (ok1) f1.insertAdjacentHTML('beforeend', '<figcaption>Przekrój warstw. Mocna linia to prawa strona tkaniny, jasna lewa, kreska to nić.</figcaption>');
           if (ok2) f2.insertAdjacentHTML('beforeend', '<figcaption>Widok z góry</figcaption>'); else f2.remove();
           if (!ok1) f1.innerHTML = `<p style="padding:12px;margin:0">${esc(maskuj(s.kiedy, s.pl))}</p>`;
         };
@@ -615,7 +602,7 @@ function odznakaHTML(o) { return `<div class="odznaka${o.zdobyta ? '' : ' brak'}
 function tasmaHTML(wart, dzialki, etykieta, liczby = '') {
   return `<span class="tasma" style="--wartosc:${Math.max(0, Math.min(1, wart)).toFixed(3)};--dzialki:${dzialki}" role="progressbar" aria-label="${esc(etykieta)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(wart * 100)}">${liczby}</span>`;
 }
-// miniatura szwu: rysunek z szwy.html, bez podpisów
+// miniatura szwu: rysunek jak w szwy.html (szwy-rysunek.js), bez podpisów
 function dorysujSzew(korzen) {
   const m = korzen.querySelector('.mini-szew');
   if (m && DANE.szwy && DANE.rysSzwy) { const s2 = DANE.szwy.find(x => x.id === m.dataset.szew); if (s2) { wstawSzew(m, 'przekroj', s2.przekroj, false, s2.pl, ''); m.firstChild && m.firstChild.setAttribute('aria-hidden', 'true'); } }
