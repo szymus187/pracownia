@@ -968,34 +968,12 @@ PLIKI_MENU.forEach(p => { $(p.id).onclick = () => {
   if (g && g.blob && g.sig === p.syg()) wyslijGotowy(g.blob, g.name, p.co, g.meta); else zaDuzy();
 }; });
 
-// paleta Procreate .swatches: ZIP bez kompresji z plikiem Swatches.json
-const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-function zip(nazwa, dane) {
-  const n = new TextEncoder().encode(nazwa), crc = crc32(dane), L = dane.length;
-  const lok = new DataView(new ArrayBuffer(30)), cen = new DataView(new ArrayBuffer(46)), end = new DataView(new ArrayBuffer(22));
-  [[0, 0x04034b50, 4], [4, 20, 2], [6, 0, 2], [8, 0, 2], [10, 0, 2], [12, 0x21, 2], [14, crc, 4], [18, L, 4], [22, L, 4], [26, n.length, 2], [28, 0, 2]]
-    .forEach(([o, v, s]) => s === 4 ? lok.setUint32(o, v, true) : lok.setUint16(o, v, true));
-  [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0, 2], [10, 0, 2], [12, 0, 2], [14, 0x21, 2], [16, crc, 4], [20, L, 4], [24, L, 4], [28, n.length, 2],
-    [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, 0, 4]].forEach(([o, v, s]) => s === 4 ? cen.setUint32(o, v, true) : cen.setUint16(o, v, true));
-  const cOff = 30 + n.length + L, cLen = 46 + n.length;
-  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, 1, 2], [10, 1, 2], [12, cLen, 4], [16, cOff, 4], [20, 0, 2]]
-    .forEach(([o, v, s]) => s === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
-  return new Blob([lok.buffer, n, dane, cen.buffer, n, end.buffer], { type: 'application/zip' });
-}
-function hsb(hex) {
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-  let h = 0;
-  if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  h = ((h * 60) + 360) % 360 / 360;
-  return { hue: +h.toFixed(6), saturation: mx ? +(d / mx).toFixed(6) : 0, brightness: +mx.toFixed(6), alpha: 1, colorSpace: 0 };
-}
+// paleta Procreate .swatches: Swatches.swatchesBlob (swatches.js), ZIP STORE z plikiem Swatches.json
 $('swatches').onclick = () => {
   const wszystkie = [...new Set(kolory().concat(...st.palety))], cols = wszystkie.slice(0, 30);
-  const uwaga = window.Swatches ? Swatches.uwagaLimitu(wszystkie) : '';
-  // swatches.js: ten sam format co w Harmoniach (dokładnie 30 pól, inaczej Procreate pliku nie przyjmie)
-  const plikSw = window.Swatches ? Swatches.swatchesBlob('Pracownia: ' + W.P[st.k].nazwa, cols)
-    : zip('Swatches.json', new TextEncoder().encode(JSON.stringify([{ name: 'Pracownia: ' + W.P[st.k].nazwa, swatches: cols.map(hsb).concat(Array(30).fill(null)).slice(0, 30) }])));
+  const uwaga = Swatches.uwagaLimitu(wszystkie);
+  // swatches.js: ten sam format co w Kolorach (dokładnie 30 pól, inaczej Procreate pliku nie przyjmie)
+  const plikSw = Swatches.swatchesBlob('Pracownia: ' + W.P[st.k].nazwa, cols);
   wyslijGotowy(plikSw, `paleta-${st.k}.swatches`, 'paletę do Procreate', null, uwaga);
 };
 

@@ -5,7 +5,7 @@
      <script src="swatches.js"></script>
      Swatches.swatchesBlob('Jesień', ['#E8B4BC', '#6D0F25'])   → Blob application/zip
      Swatches.aseBlob([{hex:'#E8B4BC', nazwa:'#E8B4BC pudrowy róż'}]) → Blob
-     Niżej: crc32, zipStore, hexNaHsb, swatchesJson, swatchesBajty, aseBajty.
+     Niżej: crc32, zipStore, zipBlob (jedyna pisarka ZIP: Teczka, Kopia), hexNaHsb, swatchesJson, swatchesBajty, aseBajty.
      Czytanie ZIP (np. .procreate, .brushset): spis = await Swatches.zipSpis(blob) → Map(nazwa → wpis),
        bajty = await Swatches.zipWpis(blob, spis, nazwa) → Uint8Array (STORE albo deflate, CRC sprawdzane).
        Czyta tylko potrzebne kawałki pliku (Blob.slice), bez ZIP64.
@@ -38,40 +38,92 @@
     czesci.forEach(x => { o.set(x, p); p += x.length; }); return o;
   };
 
-  /* ---------- ZIP, metoda STORE ----------
-     pliki: [{nazwa:'Swatches.json', dane:Uint8Array}] → Uint8Array (cały plik .zip) */
+  /* ---------- ZIP, metoda STORE: jedyna pisarka ZIP w Pracowni ----------
+     Bez kompresji, bez komentarzy, bez pól extra i bez ścieżek spoza podanych nazw.
+     zipStore(pliki) → Uint8Array: małe pliki w pamięci (.swatches, .brush, .brushset), stała data, plik powtarzalny.
+     zipBlob(pliki, opcje) → Promise<Blob>: duże archiwa (Teczka, Kopia); części zostają Blobami, więc oryginały
+       nie są kopiowane do jednej wielkiej tablicy. */
   const DOS_CZAS = (12 << 11);                          // 12:00:00 — stała, plik jest powtarzalny
   const DOS_DATA = ((2026 - 1980) << 9) | (1 << 5) | 1; // 2026-01-01
+  const FLAGA_UTF8 = 0x0800;
+  const LIMIT_ZIP = 0xFFFFFFF0;                         // ZIP bez ZIP64: przesunięcia 32-bitowe
+  // data DOS z czasu lokalnego (ms); lata przed 1980 dostają 1980
+  function dosCzas(t) {
+    const d = new Date(t);
+    return { czas: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), data: ((Math.max(1980, d.getFullYear()) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate() };
+  }
+  const flagaNazwy = (nazwa, utf8) => (utf8 === 'zawsze' || /[^\x20-\x7e]/.test(nazwa)) ? FLAGA_UTF8 : 0;
+  // nagłówek lokalny (30 B) i wpis spisu (46 B) jednego pliku STORE
+  function naglowki(n, crc, len, off, czas, data, flagi) {
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true);  // PK\3\4
+    lh.setUint16(4, 20, true);          // wersja potrzebna do rozpakowania
+    lh.setUint16(6, flagi, true);       // flagi (tylko UTF-8)
+    lh.setUint16(8, 0, true);           // metoda 0 = STORE
+    lh.setUint16(10, czas, true); lh.setUint16(12, data, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, len, true); lh.setUint32(22, len, true);
+    lh.setUint16(26, n.length, true); lh.setUint16(28, 0, true);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true);  // PK\1\2
+    ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, flagi, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, czas, true); ch.setUint16(14, data, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, len, true); ch.setUint32(24, len, true);
+    ch.setUint16(28, n.length, true); // dalej: extra 0, komentarz 0, dysk 0, atrybuty wewn. 0, zewn. 0
+    ch.setUint32(42, off, true);
+    return [new Uint8Array(lh.buffer), new Uint8Array(ch.buffer)];
+  }
+  function koniecSpisu(ile, rozmiarCD, offsetCD) {
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true);   // PK\5\6, bez komentarza
+    e.setUint16(8, ile, true); e.setUint16(10, ile, true);
+    e.setUint32(12, rozmiarCD, true); e.setUint32(16, offsetCD, true);
+    return new Uint8Array(e.buffer);
+  }
+
+  // pliki: [{nazwa:'Swatches.json', dane:Uint8Array}] → Uint8Array (cały plik .zip); flaga UTF-8 tylko gdy nazwa nie jest ASCII
   function zipStore(pliki) {
     const lokalne = [], centralne = []; let off = 0;
     for (const p of pliki) {
-      const n = enc.encode(p.nazwa), dane = p.dane, crc = crc32(dane), len = dane.length;
-      const utf8 = /[^\x20-\x7e]/.test(p.nazwa) ? 0x0800 : 0;   // flaga UTF-8 tylko gdy nazwa nie jest ASCII
-      const lh = new DataView(new ArrayBuffer(30));
-      lh.setUint32(0, 0x04034b50, true);  // PK\3\4
-      lh.setUint16(4, 20, true);          // wersja potrzebna do rozpakowania
-      lh.setUint16(6, utf8, true);        // flagi
-      lh.setUint16(8, 0, true);           // metoda 0 = STORE
-      lh.setUint16(10, DOS_CZAS, true); lh.setUint16(12, DOS_DATA, true);
-      lh.setUint32(14, crc, true); lh.setUint32(18, len, true); lh.setUint32(22, len, true);
-      lh.setUint16(26, n.length, true); lh.setUint16(28, 0, true);
-      lokalne.push(new Uint8Array(lh.buffer), n, dane);
-      const ch = new DataView(new ArrayBuffer(46));
-      ch.setUint32(0, 0x02014b50, true);  // PK\1\2
-      ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, utf8, true); ch.setUint16(10, 0, true);
-      ch.setUint16(12, DOS_CZAS, true); ch.setUint16(14, DOS_DATA, true);
-      ch.setUint32(16, crc, true); ch.setUint32(20, len, true); ch.setUint32(24, len, true);
-      ch.setUint16(28, n.length, true); // dalej: extra 0, komentarz 0, dysk 0, atrybuty wewn. 0, zewn. 0
-      ch.setUint32(42, off, true);
-      centralne.push(new Uint8Array(ch.buffer), n);
+      const n = enc.encode(p.nazwa), dane = p.dane, len = dane.length;
+      const [lh, ch] = naglowki(n, crc32(dane), len, off, DOS_CZAS, DOS_DATA, flagaNazwy(p.nazwa));
+      lokalne.push(lh, n, dane);
+      centralne.push(ch, n);
       off += 30 + n.length + len;
     }
     const cd = zlacz(centralne);
-    const e = new DataView(new ArrayBuffer(22));
-    e.setUint32(0, 0x06054b50, true);   // PK\5\6
-    e.setUint16(8, pliki.length, true); e.setUint16(10, pliki.length, true);
-    e.setUint32(12, cd.length, true); e.setUint32(16, off, true);
-    return zlacz([...lokalne, cd, new Uint8Array(e.buffer)]);
+    return zlacz([...lokalne, cd, koniecSpisu(pliki.length, cd.length, off)]);
+  }
+
+  /* pliki: [{nazwa, dane: Uint8Array|Blob, crc?, rozmiar?, kiedy?}] → Promise<Blob application/zip>
+     crc podany (już policzony): plik nie jest czytany drugi raz. Bez crc: Blob jest czytany, CRC liczone,
+       potem krótka przerwa (setTimeout 0), żeby strona nie zamarła.
+     opcje: {kiedy: ms dla wszystkich plików (inaczej p.kiedy, a bez obu stała data), utf8: 'zawsze' (flaga UTF-8
+       przy każdej nazwie, jak Teczka i Kopia od początku) albo domyślnie tylko przy nazwach spoza ASCII,
+       postep(0–1) po każdym pliku}.
+     Ponad 4 GB albo ponad 65535 plików: błąd z kod 'za-duza' i powod 'rozmiar' | 'pliki'. */
+  async function zipBlob(pliki, opcje) {
+    const o = opcje || {}, czesci = [], centralne = []; let off = 0;
+    for (let i = 0; i < pliki.length; i++) {
+      const p = pliki[i], n = enc.encode(p.nazwa);
+      let crc = p.crc, len = p.rozmiar;
+      if (crc === undefined) {
+        const u = p.dane instanceof Uint8Array ? p.dane : new Uint8Array(await p.dane.arrayBuffer());
+        crc = crc32(u); len = u.length;
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      if (len === undefined) len = p.dane instanceof Uint8Array ? p.dane.length : p.dane.size;
+      const kiedy = o.kiedy !== undefined ? o.kiedy : p.kiedy;
+      const { czas, data } = kiedy !== undefined ? dosCzas(kiedy) : { czas: DOS_CZAS, data: DOS_DATA };
+      const [lh, ch] = naglowki(n, crc, len, off, czas, data, flagaNazwy(p.nazwa, o.utf8));
+      czesci.push(lh, n, p.dane);
+      centralne.push(ch, n);
+      off += 30 + n.length + len;
+      if (off > LIMIT_ZIP) throw Object.assign(new Error('ZIP ma ponad 4 GB.'), { kod: 'za-duza', powod: 'rozmiar' });
+      if (o.postep) o.postep((i + 1) / pliki.length);
+    }
+    if (pliki.length > 0xFFFF) throw Object.assign(new Error('Za dużo plików w jednym ZIP.'), { kod: 'za-duza', powod: 'pliki' });
+    const rozmiarCD = centralne.reduce((a, x) => a + x.length, 0);
+    return new Blob([...czesci, ...centralne, koniecSpisu(pliki.length, rozmiarCD, off)], { type: 'application/zip' });
   }
 
   /* ---------- kolor ---------- */
@@ -183,5 +235,5 @@
     return dane;
   }
 
-  g.Swatches = { zipSpis, zipWpis, SLOTY, uwagaLimitu, crc32, zipStore, hexNaRgb, hexNaHsb, swatchesJson, swatchesBajty, swatchesBlob, aseBajty, aseBlob };
+  g.Swatches = { zipSpis, zipWpis, SLOTY, uwagaLimitu, crc32, zipStore, zipBlob, dosCzas, hexNaRgb, hexNaHsb, swatchesJson, swatchesBajty, swatchesBlob, aseBajty, aseBlob };
 })(typeof window !== 'undefined' ? window : globalThis);

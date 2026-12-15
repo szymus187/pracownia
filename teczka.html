@@ -512,37 +512,9 @@
     wczytaj();
   });
 
-  /* ---------- eksport: ZIP (metoda STORE, CRC-32 ze swatches.js) ---------- */
+  /* ---------- eksport: ZIP (Swatches.zipBlob: STORE, CRC-32, daty plików z wpisów) ---------- */
   // Części ZIP to Bloby, więc oryginały nie są kopiowane do jednej wielkiej tablicy w pamięci.
-  const enc = new TextEncoder();
-  function dosCzas(t) {
-    const d = new Date(t);
-    return { czas: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), data: ((Math.max(1980, d.getFullYear()) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate() };
-  }
-  async function zipBlob(pliki, postep) {
-    const czesci = [], centralne = []; let offset = 0;
-    for (let i = 0; i < pliki.length; i++) {
-      const p = pliki[i], nazwa = enc.encode(p.nazwa), dane = new Uint8Array(await p.blob.arrayBuffer());
-      const crc = Swatches.crc32(dane), len = dane.length, { czas, data } = dosCzas(p.kiedy);
-      const lh = new DataView(new ArrayBuffer(30));
-      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
-      lh.setUint16(10, czas, true); lh.setUint16(12, data, true); lh.setUint32(14, crc, true); lh.setUint32(18, len, true); lh.setUint32(22, len, true);
-      lh.setUint16(26, nazwa.length, true); lh.setUint16(28, 0, true);
-      const ch = new DataView(new ArrayBuffer(46));
-      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
-      ch.setUint16(12, czas, true); ch.setUint16(14, data, true); ch.setUint32(16, crc, true); ch.setUint32(20, len, true); ch.setUint32(24, len, true);
-      ch.setUint16(28, nazwa.length, true); ch.setUint32(42, offset, true);
-      czesci.push(new Uint8Array(lh.buffer), nazwa, p.blob);
-      centralne.push(new Uint8Array(ch.buffer), nazwa);
-      offset += 30 + nazwa.length + len;
-      if (postep) postep((i + 1) / pliki.length);
-      await new Promise((r) => setTimeout(r, 0));
-    }
-    const rozmiarCD = centralne.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22));
-    e.setUint32(0, 0x06054b50, true); e.setUint16(8, pliki.length, true); e.setUint16(10, pliki.length, true);
-    e.setUint32(12, rozmiarCD, true); e.setUint32(16, offset, true);
-    return new Blob([...czesci, ...centralne, new Uint8Array(e.buffer)], { type: 'application/zip' });
-  }
+  const zipBlob = (pliki, postep) => Swatches.zipBlob(pliki.map((p) => ({ nazwa: p.nazwa, dane: p.blob, kiedy: p.kiedy })), { utf8: 'zawsze', postep });
   const bezpiecznaNazwa = (s) => String(s).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').slice(0, 120) || 'plik';
   // pierwsze dotknięcie składa ZIP („Składam ZIP…” i miarka), drugie otwiera arkusz („Wyślij gotowy ZIP”); bez arkusza od razu pobiera
   async function zrobZip() {
@@ -564,6 +536,7 @@
       if (Aplikacje.mozeWyslac()) toast('ZIP gotowy: ' + st.zip.n + ' ' + odm(st.zip.n, 'plik', 'pliki', 'plików') + ', ' + rozmiar(zip.size));
       return { blob: zip, nazwa: st.zip.nazwa, meta: { teczka: false } };
     } catch (e) {
+      if (e && e.kod === 'za-duza') { toast('Teczka nie mieści się w jednym ZIP (ponad 4 GB). Wyczyść stare oryginały i spróbuj jeszcze raz.'); return null; }
       console.error(e); toast('Brak pamięci na ZIP. Zamknij inne karty albo wyczyść stare pliki.');
       return null;
     } finally { $('postepZip').classList.add('ukryj'); }
