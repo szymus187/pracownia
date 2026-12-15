@@ -1,5 +1,19 @@
 [
   {
+    "wersja": 60,
+    "data": "2026-12-15",
+    "tytul": "Przymierzalnia 3D: nowe figury, także męskie",
+    "opis": "Figury stoją prosto i mają wymiary z tabel rozmiarów: damskie 34, 38, 42, 46, petite i wysoka oraz męskie 48, 52 i 56. „Twoje wymiary” powstają z dwóch najbliższych rozmiarów, więc figura pasuje do profilu w Wymiarach.",
+    "link": "przymierzalnia.html"
+  },
+  {
+    "wersja": 60,
+    "data": "2026-12-15",
+    "tytul": "Drobne poprawki wyglądu",
+    "opis": "Wyzwanie dnia pokazuje kolor dnia jako próbkę przy treści. Wycena nazywa się wszędzie tak samo i zamiast kreski mówi, czego brakuje do ceny brutto. Widok looku bez looku prowadzi z powrotem do Mojej kolekcji.",
+    "link": "wycena.html"
+  },
+  {
     "wersja": 59,
     "data": "2026-12-14",
     "tytul": "Nowy wygląd Pracowni",
