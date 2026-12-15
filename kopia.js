@@ -95,34 +95,26 @@
   const TAB = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   function crc32(b, c) { c = c === undefined ? 0xFFFFFFFF : c; for (let i = 0; i < b.length; i++) c = TAB[(c ^ b[i]) & 255] ^ (c >>> 8); return c; }
   const crcKoniec = (c) => (c ^ 0xFFFFFFFF) >>> 0;
-  function dosCzas(t) {
-    const d = new Date(t);
-    return { czas: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), data: ((Math.max(1980, d.getFullYear()) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate() };
+  // ZIP pisze Swatches.zipBlob (jedyna pisarka ZIP); swatches.js dociąga się przy pierwszej kopii.
+  // CRC-32 i czytnik zostają tu, więc przywracanie nie zależy od innego pliku.
+  let modulZip = null;
+  function zipModul() {
+    if (window.Swatches && window.Swatches.zipBlob) return Promise.resolve(window.Swatches);
+    if (!modulZip) modulZip = new Promise((ok, zle) => {
+      const s = document.createElement('script'); s.src = 'swatches.js';
+      s.onload = () => (window.Swatches && window.Swatches.zipBlob ? ok(window.Swatches) : s.onerror());
+      s.onerror = () => { modulZip = null; zle(blad('brak-modulu', 'Nie udało się wczytać części Pracowni do kopii. Otwórz stronę raz przy włączonym internecie i spróbuj jeszcze raz.')); };
+      document.head.appendChild(s);
+    });
+    return modulZip;
   }
-  // pliki: [{nazwa, dane: Uint8Array|Blob, crc, rozmiar}] → Blob. Części zostają Blobami (bez jednej wielkiej tablicy).
-  function zipBlob(pliki, kiedy) {
-    const czesci = [], centralne = []; let offset = 0;
-    const { czas, data } = dosCzas(kiedy);
-    for (const p of pliki) {
-      const nazwa = enc.encode(p.nazwa), len = p.rozmiar;
-      const lh = new DataView(new ArrayBuffer(30));
-      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
-      lh.setUint16(10, czas, true); lh.setUint16(12, data, true); lh.setUint32(14, p.crc, true); lh.setUint32(18, len, true); lh.setUint32(22, len, true);
-      lh.setUint16(26, nazwa.length, true); lh.setUint16(28, 0, true);
-      const ch = new DataView(new ArrayBuffer(46));
-      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
-      ch.setUint16(12, czas, true); ch.setUint16(14, data, true); ch.setUint32(16, p.crc, true); ch.setUint32(20, len, true); ch.setUint32(24, len, true);
-      ch.setUint16(28, nazwa.length, true); ch.setUint32(42, offset, true);
-      czesci.push(new Uint8Array(lh.buffer), nazwa, p.dane);
-      centralne.push(new Uint8Array(ch.buffer), nazwa);
-      offset += 30 + nazwa.length + len;
-      if (offset > 0xFFFFFFF0) throw blad('za-duza', 'Kopia ma ponad 4 GB. Zaznacz „Bez oryginałów z Teczki” albo zdejmij stare oryginały w Teczce.');
+  // pliki: [{nazwa, dane: Uint8Array|Blob, crc, rozmiar}] → Promise<Blob>; jedna data (chwila kopii) dla wszystkich plików
+  async function zipBlob(pliki, kiedy) {
+    const Z = await zipModul();
+    try { return await Z.zipBlob(pliki, { kiedy, utf8: 'zawsze' }); } catch (e) {
+      if (e && e.kod === 'za-duza') throw blad('za-duza', e.powod === 'pliki' ? 'Za dużo plików w jednej kopii.' : 'Kopia ma ponad 4 GB. Zaznacz „Bez oryginałów z Teczki” albo zdejmij stare oryginały w Teczce.');
+      throw e;
     }
-    if (pliki.length > 0xFFFF) throw blad('za-duza', 'Za dużo plików w jednej kopii.');
-    const rozmiarCD = centralne.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22));
-    e.setUint32(0, 0x06054b50, true); e.setUint16(8, pliki.length, true); e.setUint16(10, pliki.length, true);
-    e.setUint32(12, rozmiarCD, true); e.setUint32(16, offset, true);
-    return new Blob([...czesci, ...centralne, new Uint8Array(e.buffer)], { type: 'application/zip' });
   }
   const NAGLOWEK_ZIP = 30 + 46; // + 2 × długość nazwy
   // czyta spis ZIP z File/Blob; → Map(nazwa → {offset, rozmiar, rozmiarSpakowany, metoda, crc})
@@ -336,6 +328,7 @@
   async function zrob(opcje) {
     const o = opcje || {}, teraz = Date.now(), postep = o.postep || (() => {});
     trwalosc(true).catch(() => {});
+    await zipModul(); // brak modułu wychodzi od razu, zanim kopia przejdzie przez bazy
     const pliki = [], doCrc = [], manifestBazy = [];
     let razemRek = 0, razemPlik = 0, razemBajty = 0;
     const lista = await listaBaz();
@@ -379,7 +372,7 @@
       razem: { rekordy: razemRek, pliki: razemPlik, bajty: razemBajty },
     };
     pliki.unshift(wpisJson('manifest.json', manifest));
-    const blob = zipBlob(pliki, teraz);
+    const blob = await zipBlob(pliki, teraz);
     postep(1);
     return { blob, nazwa: 'pracownia-kopia-' + dzienKlucz(teraz) + '.pracownia', manifest, kiedy: teraz };
   }
