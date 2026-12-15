@@ -1085,7 +1085,7 @@ function start(){
     }
   }
   // PNG i PDF powstają po await (fonty, pdf-lib), więc arkusz udostępniania otwiera drugie dotknięcie (ARCHITEKTURA.md, rozdział 7)
-  const metaWysylki = () => ({wznow: new URL(adresStanu(), location.href).href, opis: `${opisFormy || 'Układ'}: ${fmt(spr.metry)} m`});
+  const metaWysylki = () => ({wznow: adresStanu(), opis: `${opisFormy || 'Układ'}: ${fmt(spr.metry)} m`});
   // PDF w pasku, PNG w menu „Więcej formatów”. Menu zostaje otwarte, póki PNG się robi, żeby drugie dotknięcie
   // („Wyślij gotowy PNG”) trafiło w ten sam przycisk; zamyka się po wysłaniu albo po błędzie.
   const menuPng = $('tkPng').closest('details');

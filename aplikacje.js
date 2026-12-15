@@ -19,6 +19,9 @@
 //   wyslijPlik(blob, nazwa, meta?)     → Promise<'udostepniono'|'anulowano'|'pobrano'>  (to samo, wynik tekstem)
 //       Poza anulowaniem dolicza punkty i podbija licznik plików od ostatniej kopii ('pracownia-kopia-zmiany').
 //   mozeWyslac()                       → boolean  czy jest arkusz udostępniania (to samo sprawdzenie co przyciskWysylki)
+//   adresWznow(u)                      → bezpieczny adres „Otwórz ponownie” z meta.wznow ('' = brak): względny i bezwzględny
+//                                        z tej Pracowni bez zmian, bezwzględny spod innego adresu (kopia z innego hosta) przeniesiony
+//                                        tutaj, jeśli to strona Pracowni; obcy plik albo inny protokół → ''
 //   etykiety(korzen = document)        w przyciskach [data-wyslij] zamienia początkowe „Wyślij” na „Pobierz”, gdy arkusza
 //                                        nie ma (komputer). Woła się samo po DOMContentLoaded; strona woła je znowu
 //                                        po dorysowaniu przycisków. Słownik czasowników: DESIGN.md, „Teksty”.
@@ -30,7 +33,7 @@
 //   zapiszDoTeczki(blob, nazwa, meta?) → Promise<id|null>  tylko zapis w Teczce, bez arkusza i bez pobrania
 //                                        (np. dla plików, które narzędzie pobiera samo). Nigdy nie rzuca.
 //   meta (wszystko opcjonalne):
-//       wznow     adres, który otwiera narzędzie w tym samym stanie, np. 'generator-wzorow.html#k=…'
+//       wznow     adres względny, który otwiera narzędzie w tym samym stanie, np. 'generator-wzorow.html#k=…' (bez location.origin)
 //       tagi      ['jesień', 'zaliczenie']
 //       opis      krótki opis wyniku (np. „Pepitka, 3 kolory”)
 //       narzedzie identyfikator narzędzia; domyślnie nazwa pliku strony z location.pathname bez .html
@@ -72,6 +75,24 @@
     gry: "Gry", kopia: "Kopia zapasowa", diagnostyka: "Diagnostyka", projektor: "Projektor",
   };
   const BAZA = (document.currentScript && document.currentScript.src) || document.baseURI;
+
+  // Adres „Otwórz ponownie” (wznow) z wpisu Teczki. Nowe wpisy mają adres względny ('formy.html#…'); stare z Wzorów,
+  // Sylwetki, Rysunku, Form i Układu mają bezwzględny (location.origin), który po przywróceniu kopii pod innym adresem
+  // (inny host, port albo folder) wskazywałby poprzednią instalację. Taki adres, jeśli prowadzi do strony Pracowni,
+  // otwiera się względnie tutaj (ścieżka, ?, # bez zmian); obcy plik, inny protokół albo śmieci dają ''.
+  const STRONY = new Set(Object.keys(NARZEDZIA).concat(["look", "nauka", "nowosci", "slownik", "szuflada"]));
+  const KATALOG = new URL(".", BAZA);
+  function adresWznow(u) {
+    if (!u) return "";
+    let a;
+    try { a = new URL(String(u), location.href); } catch (e) { return ""; }
+    if (!/^https?:$/.test(a.protocol)) return "";
+    if (a.origin === location.origin && a.pathname.startsWith(KATALOG.pathname)) return a.href;
+    const plik = a.pathname.split("/").pop() || "index.html";
+    const m = /^([a-z0-9-]+)\.html$/.exec(plik);
+    if (!m || !STRONY.has(m[1])) return "";
+    return new URL(plik + a.search + a.hash, KATALOG).href;
+  }
 
   function otworz(id) {
     const a = LISTA[id];
@@ -459,7 +480,12 @@
     "wycena": ["wycena", 10, "Wycena"],
     "marka": ["marka", 10, "Metki"],
     "skan": ["skan", 15, "Skan szkicu"],
+    "uklad": ["uklad", 20, "Układ na tkaninie"],
+    "kalendarz": ["kalendarz", 10, "Terminy do Kalendarza"],
   };
+  // Celowo bez stawki (pliki idą do Teczki, punkty nie): Ilustracja (arkusz to pusty szablon lekcji; lekcja daje 20 pkt
+  // przy „Oznacz jako zrobioną”, postepy.js ZEWNETRZNE), Wyzwanie (karta po wykonaniu, 15 pkt z licznika wyzwań,
+  // strona i tak podaje punkty: false), Gry (karta wyniku, punkty dała już sama gra).
   // meta.punkty: false = bez punktów; liczba = tyle punktów zamiast stawki strony (np. lineup z samych rysunków: 10)
   function nalicz(meta) {
     if (meta && meta.punkty === false) return;
@@ -583,7 +609,7 @@
     get LIMIT_RAZEM() { return T.LIMIT_RAZEM; }, set LIMIT_RAZEM(v) { T.LIMIT_RAZEM = v; },
     NARZEDZIA, lista, liczba, wpis, plik, zmien, usun, zajete, limit, przytnij, wyczyscStare, miniatura, rodzaj, rozszerzenie, pdfjs,
   };
-  const api = { LISTA, otworz, wyslij, wyslijPlik, przyciskWysylki, zapiszDoTeczki, mozeWyslac, etykiety, komunikat, teczka, ostatniWynik: null };
+  const api = { LISTA, otworz, adresWznow, wyslij, wyslijPlik, przyciskWysylki, zapiszDoTeczki, mozeWyslac, etykiety, komunikat, teczka, ostatniWynik: null };
   window.Aplikacje = api;
   const start = () => { document.querySelectorAll("[data-aplikacje]").forEach(wstawPrzyciski); etykiety(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

@@ -1000,11 +1000,10 @@ $('swatches').onclick = () => {
 };
 
 // link do wzoru: ten sam adres trafia do Teczki jako „Otwórz ponownie”
-function linkDoWzoru() {
-  const h = new URLSearchParams({ k: st.k, c: kolory().map(c => c.slice(1)).join(','), p: JSON.stringify(par()) });
-  return location.origin + location.pathname + '#' + h.toString();
-}
-function teczkaMeta() { return { wznow: linkDoWzoru(), opis: W.P[st.k].nazwa + ', ' + kolory().length + ' ' + (kolory().length === 1 ? 'kolor' : kolory().length < 5 ? 'kolory' : 'kolorów') }; }
+// (w Teczce względnie: wznow bez location.origin przetrwa kopię przywróconą pod innym adresem)
+const hashWzoru = () => new URLSearchParams({ k: st.k, c: kolory().map(c => c.slice(1)).join(','), p: JSON.stringify(par()) }).toString();
+function linkDoWzoru() { return location.origin + location.pathname + '#' + hashWzoru(); }
+function teczkaMeta() { return { wznow: 'generator-wzorow.html#' + hashWzoru(), opis: W.P[st.k].nazwa + ', ' + kolory().length + ' ' + (kolory().length === 1 ? 'kolor' : kolory().length < 5 ? 'kolory' : 'kolorów') }; }
 // schowek niedostępny: pole z linkiem i „Kopiuj” w miejscu (Arkusz.pokazTekst), bez okna systemowego
 $('link').onclick = async () => {
   const adres = linkDoWzoru();
