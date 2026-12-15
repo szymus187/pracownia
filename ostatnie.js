@@ -132,6 +132,15 @@
       return { nazwa: String(p.nazwa), narzedzie: 'Rysunek techniczny', klucz: 'rysunek-techniczny', stan: 'zapisany rysunek', kiedy: liczba(p.data), href, miniatura: null };
     });
   }
+  // Własne rysunki (tryb Własny Rysunku technicznego): baza pracownia-wlasne-rysunki, tylko odczyt; z projektami z części
+  // dzielą klucz 'rysunek-techniczny', więc „Wróć do pracy” pokaże nowszy z nich
+  async function zWlasnychRysunkow() {
+    const b = await baza('pracownia-wlasne-rysunki', ['rysunki']);
+    return (b && b.rysunki || []).filter((r) => r && typeof r.id === 'string' && /^[\w-]{1,60}$/.test(r.id) && liczba(r.zmiana)).map((r) => ({
+      nazwa: String(r.nazwa || 'Własny rysunek').slice(0, 60), narzedzie: 'Rysunek techniczny', klucz: 'rysunek-techniczny', stan: 'własny rysunek',
+      kiedy: liczba(r.zmiana), href: 'rysunek-techniczny.html#rys=' + encodeURIComponent(r.id), miniatura: null,
+    }));
+  }
   // Metki: bieżący zestaw marki z pracownia-marka. Wpis Teczki niesie stan z chwili wysyłki (#m=), więc „Wróć do pracy”
   // prowadzi do zapisu, a nie do starszego linku.
   const TYPY_METEK = { glowna: 'metka główna', rozmiar: 'metka rozmiarowa', sklad: 'skład i pranie', flaga: 'metka flagowa', hangtag: 'hangtag',
@@ -184,7 +193,7 @@
     }));
   }
 
-  const zrodla = () => [zLookow(), zKolekcji(), zMoodboardu(), zPortfolio(), Promise.resolve().then(zWyceny), Promise.resolve().then(zRysunku), Promise.resolve().then(zMarki), zTeczki()]
+  const zrodla = () => [zLookow(), zKolekcji(), zMoodboardu(), zPortfolio(), Promise.resolve().then(zWyceny), Promise.resolve().then(zRysunku), zWlasnychRysunkow(), Promise.resolve().then(zMarki), zTeczki()]
     .map((p) => p.catch(() => []));
 
   async function lista(n) {
