@@ -1377,12 +1377,26 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     e.x = m.x; e.y = m.y; e.w = w * m.k; e.h = h * m.k; return s;
   }
   $('dodajTekst').onclick = () => { dodajTekst(); setTimeout(() => { $('tekst').focus(); $('tekst').select(); }, 60); };
-  $('nowyKolor').addEventListener('change', ev => {
-    const hex = norm(ev.target.value) || '#E8B4BC'; const [x, y] = miejsce();
-    const e = { id: noweId(), typ: 'kolor', hex, nazwa: nazwaKoloru(hex), x, y, w: 150, h: 195, rot: 0 };
-    const s = T.trendy ? wStrefe('kolory', e) : null;
-    dodaj(e); toast(s ? 'Dodano kolor' + doStrefy(s) : 'Dodano kolor');
-  });
+  // Safari na iPadzie wysyła input/change przy każdym ruchu w systemowym wyborze koloru.
+  // Jedno otwarcie wyboru = jedna próbka: pierwszy kolor ją dodaje, kolejne ją zmieniają.
+  let kolorZWyboru = null;
+  $('nowyKolor').addEventListener('click', () => { kolorZWyboru = null; });
+  function kolorZPola(ev, koniec) {
+    const hex = norm(ev.target.value) || '#E8B4BC';
+    const e = kolorZWyboru && el(kolorZWyboru);
+    if (e && e.typ === 'kolor') {
+      if (e.hex !== hex) { e.hex = hex; e.nazwa = nazwaKoloru(hex); rysuj(); }
+      if (koniec) zatwierdz();
+      return;
+    }
+    if (!koniec && ev.type === 'input' && !kolorZWyboru) return; // pierwsza próbka dopiero przy change
+    const [x, y] = miejsce();
+    const n = { id: noweId(), typ: 'kolor', hex, nazwa: nazwaKoloru(hex), x, y, w: 150, h: 195, rot: 0 };
+    const s = T.trendy ? wStrefe('kolory', n) : null;
+    dodaj(n); kolorZWyboru = n.id; toast(s ? 'Dodano kolor' + doStrefy(s) : 'Dodano kolor');
+  }
+  $('nowyKolor').addEventListener('input', ev => kolorZPola(ev, false));
+  $('nowyKolor').addEventListener('change', ev => kolorZPola(ev, true));
   let szpilkaKolor = SZPILKI[0][1];
   $('dodajSzpilke').onclick = () => { const [x, y] = miejsce(); dodaj({ id: noweId(), typ: 'szpilka', hex: SZPILKI.find(s => s[1] === szpilkaKolor)[0], x, y, w: 30, h: 30, rot: 0 }); };
   // pasy Tkanina i Wzór: otwarty jest najwyżej jeden
