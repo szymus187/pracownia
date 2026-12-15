@@ -155,8 +155,10 @@
       if (!w || Z_OBIEKTAMI.includes(w.narzedzie) || byly.has(w.narzedzie)) continue;
       byly.add(w.narzedzie);
       let href = '';
-      try {
-        const u = new URL(w.wznow || w.strona || (w.narzedzie + '.html'), location.href);
+      // wznow przez Aplikacje.adresWznow: stary bezwzględny adres z kopii spod innego hosta otwiera się tutaj
+      if (w.wznow && A.adresWznow) href = A.adresWznow(w.wznow);
+      if (!href) try {
+        const u = new URL(w.strona || (w.narzedzie + '.html'), location.href);
         if (u.origin === location.origin && /^https?:$/.test(u.protocol)) href = u.href;
       } catch (e) {}
       if (!href || w.narzedzie === 'narzedzia') href = w.narzedzie === 'narzedzia' ? 'narzedzia.html' : 'teczka.html';

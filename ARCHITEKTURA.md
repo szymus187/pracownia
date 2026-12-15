@@ -222,7 +222,7 @@ Dane wpisuje się raz i inne narzędzia je czytają. Każdy przepływ poniżej i
 8. **Plan na 30 dni → start, Postępy, Kalendarz.** `pracownia-plan30` czytają `index.html` (miarka, „Dzień N”), `postepy.js` (20 pkt za dzień) i `kalendarz.js` (`stanPlanu`). Tytuły dni Kalendarz bierze z `plan30.json`, tego samego pliku, z którego `plan-30-dni.html` rysuje dni: dzień N to N-ty dzień przez wszystkie tygodnie (pole `dzien` musi się z tym zgadzać, inaczej Kalendarz pokazuje dzień bez tytułu, a Plan komunikat zamiast dni).
 9. **Wyzwanie dnia → start, Postępy, Kalendarz.** Historia `pracownia-wyzwania` (pisze `wyzwanie-dnia.js`): `postepy.js` (15 pkt za wpis, daty do serii), `kalendarz.js` (`stanWyzwania`), `index.html` (`WyzwanieDnia.wstaw`, `seria()`).
 10. **Liczniki nauki → Postępy.** `postepy.js` liczy punkty na żywo z czterech cudzych kluczy: `pracownia-plan30`, `pracownia-slownik-umiem`, `pracownia-wyzwania`, `pracownia-ilustracja-v1`. Te strony nie wołają `Postepy.dodaj()` (byłoby podwójnie).
-11. **Każdy wysłany plik → Teczka → powrót do narzędzia.** `Aplikacje.wyslijPlik` zapisuje plik w `pracownia-teczka`. Gdy strona poda `meta.wznow`, „Otwórz ponownie” w Teczce wraca do narzędzia w tym samym stanie (Wzory `#k=`, Rysunek `#o=`, Formy, Układ, Kalendarz).
+11. **Każdy wysłany plik → Teczka → powrót do narzędzia.** `Aplikacje.wyslijPlik` zapisuje plik w `pracownia-teczka`. Gdy strona poda `meta.wznow`, „Otwórz ponownie” w Teczce wraca do narzędzia w tym samym stanie (Wzory `#k=`, Sylwetka, Rysunek `#o=`, Formy, Układ, Kalendarz, Ilustracja). `wznow` jest względny; stare bezwzględne linki z kopii spod innego adresu czyta `Aplikacje.adresWznow` (4.1).
 12. **Każdy wysłany plik → Postępy.** `Aplikacje.wyslijPlik` (gdy wynik ≠ `anulowano`) dolicza punkty z tabeli `PUNKTY` (rozdział 4.1) przez `Postepy.dodaj`. Gry dopisują punkty same (`Postepy.dodaj('gra-…')`).
 13. **Tkaniny, Szwy, Słownik, Inspiracje → Gry.** `gry.html` pobiera `tkaniny.json`, `szwy.json`, `inspiracje.json` i `slownik.json` (słówka: `hasla`, te same co w Słowniku) oraz **wycina kod źródłowy** z `tkaniny.html` (`const TRUD = [` … `function probka(`) i `szwy.html` (`const T = 3.4` … `// Dopasuj viewBox`), a potem wykonuje go przez `new Function`. Zmiana tych znaczników psuje grę. Kod powiązań z przepływu 21 leży poza tymi fragmentami.
 14. **Tkaniny → Moodboard i Plan kolekcji.** `tkaniny.json` (`pl`, `grupa`, `kolor`, `tekstura`) i obrazy `tekstury/*`.
@@ -280,9 +280,10 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
 - `etykiety(korzen = document)`: w elementach `[data-wyslij]` zamienia początkowe „Wyślij” na „Pobierz”, gdy `mozeWyslac()` jest fałszem (i z powrotem). Zmienia tylko pierwszy niepusty węzeł tekstu, dzieci (np. `<span class="dl">`) zostają. Woła się samo po `DOMContentLoaded`; strona woła je znowu po dorysowaniu przycisków.
 - `komunikat(wynik, co) → string`: tekst toastu po wysyłce. `'udostepniono'` → „Wysłano {co}”, `'pobrano'` → „Pobieram {co}. Plik trafi do folderu Pobrane w Plikach.”, `'anulowano'` → `''` (cisza).
 - `wyslij(blob, nazwa, meta?) → Promise<boolean>`: zgodne wstecz. `true` = arkusz się otworzył (**także po anulowaniu**), `false` = pobrano. Strona, która ma milczeć po anulowaniu, sprawdza `Aplikacje.ostatniWynik === 'anulowano'`.
+- `adresWznow(u) → string`: bezpieczny adres „Otwórz ponownie” z `wznow` (`''` = brak, wtedy strona narzędzia). Względny i bezwzględny spod tego originu i folderu Pracowni bez zmian. Bezwzględny spod innego adresu (stare wpisy Wzorów, Sylwetki, Rysunku, Form i Układu z kopii przywróconej na innym hoście, porcie albo w innym folderze) otwiera się tutaj względnie, jeśli nazwa pliku to strona Pracowni (`NARZEDZIA` oraz `look`, `nauka`, `nowosci`, `slownik`, `szuflada`); ścieżka po nazwie pliku, `?` i `#` zostają. Obcy plik, strona spoza folderu Pracowni na tym samym hoście, `javascript:`, `data:` → `''`. Czytają go Teczka („Otwórz ponownie”, `teczka.json` w ZIP), „Wróć do pracy” (`ostatnie.js`) i przez Teczkę widok looku (odnośnik `teczka.html#plik=`).
 - `zapiszDoTeczki(blob, nazwa, meta?) → Promise<id|null>`: tylko Teczka, bez arkusza, bez pobrania i **bez punktów**. Nigdy nie rzuca. Zapisy idą w kolejce, jeden po drugim.
 - `meta`:
-  - `wznow`: adres, który otwiera narzędzie w tym samym stanie. Teczka przyjmuje tylko ten sam origin (`bezpiecznyAdres`).
+  - `wznow`: adres względny (`'formy.html#…'`, bez `location.origin`), który otwiera narzędzie w tym samym stanie. Czytać tylko przez `adresWznow`.
   - `tagi`: tablica tekstów.
   - `opis`: krótki opis wyniku.
   - `narzedzie`: id narzędzia, domyślnie nazwa pliku strony bez `.html`.
@@ -316,9 +317,11 @@ Kto używa: prawie każda strona, która tworzy pliki (wyjątki w 5 i 8), oraz `
 | `kolory` | `paleta` | 10 |
 | `narzedzia` | `narzedzia` | 10 (historia; strona już nie wysyła plików) |
 | `skan` | `skan` | 15 |
+| `uklad` | `uklad` | 20 (PDF i PNG Układu na tkaninie, między Drukiem wykroju 15 a Formą 25) |
+| `kalendarz` | `kalendarz` | 10 (plik .ics, jak inne pliki pomocnicze: Wycena, Wymiary) |
 | `pomiary`, `wycena`, `marka` | `pomiary`, `wycena`, `marka` | 10 (kopia JSON, CSV, Metki: PDF, PNG, SVG) |
 
-Plan kolekcji daje 25 punktów za lineup z looków i 10 za lineup z samych rysunków (`data-punkty="10"` na `#kolPng`); CSV i kopia JSON idą z `punkty: false` (kopia JSON także z `teczka: false`). Gości dawnych Narzędzi liczy strona-gospodarz (Wzory 10, Kolory 10, Wymiary 10). Plan, Słownik, Wyzwanie i Ilustracja liczą się z własnych kluczy (4.2). Gry dopisują same. Układ, Kalendarz, Teczka, Pakiet i Kopia nie mają wpisu, więc nie dają punktów.
+Plan kolekcji daje 25 punktów za lineup z looków i 10 za lineup z samych rysunków (`data-punkty="10"` na `#kolPng`); CSV i kopia JSON idą z `punkty: false` (kopia JSON także z `teczka: false`). Gości dawnych Narzędzi liczy strona-gospodarz (Wzory 10, Kolory 10, Wymiary 10). Plan, Słownik, Wyzwanie i Ilustracja liczą się z własnych kluczy (4.2). Gry dopisują same. Celowo bez wpisu, choć z Teczką: Ilustracja (arkusz to pusty szablon lekcji, 20 pkt daje „Oznacz jako zrobioną”), Wyzwanie (karta po wykonaniu, 15 pkt z licznika, strona podaje też `punkty: false`) i Gry (karta wyniku, punkty dała gra); inaczej to samo zadanie liczyłoby się dwa razy. Teczka, Pakiet i Kopia też nie dają punktów.
 
 ### 4.1a `arkusz.js`: `window.Arkusz` (potwierdzenia, notki, menu, kroki suwaka, komponenty redesignu)
 
@@ -1037,11 +1040,9 @@ Testy na komputerze (Chromium, WebKit z Playwright) nie odtwarzają tych zachowa
 
 Pełna lista z dowodami (plik:linia) jest w notatkach audytu poza repozytorium. Najważniejsze dla każdego, kto zmienia kod:
 
-- **Pobrania bez punktów** zniknęły w przejściu „układ”: Sylwetka, Wzory, Rysunek techniczny, Druk wykroju, karta w Kolorach i PNG stron Portfolio idą przez `wyslijPlik` (T+P).
-- **Bez punktów, choć z Teczką:** Układ na tkaninie, Kalendarz, Ilustracja (arkusz), Wyzwanie (karta), Gry (karta).
+- **Pobrania bez punktów** zniknęły w przejściu „układ”: Sylwetka, Wzory, Rysunek techniczny, Druk wykroju, karta w Kolorach i PNG stron Portfolio idą przez `wyslijPlik` (T+P). Układ i Kalendarz dostały stawki w `PUNKTY`; Ilustracja, Wyzwanie i Gry zostają bez punktów za plik celowo (4.1). `wznow` jest wszędzie względny, stare bezwzględne linki z kopii czyta `Aplikacje.adresWznow`.
 - **Kruche powiązania przez tekst źródła:** Gry (`tkaniny.html`, `szwy.html`) i szukanie na starcie (`szukaj-zasoby.js` trzyma kopię listy tekstur PNG z `TEKST` w `tkaniny.html`).
 - **Cztery pisarki ZIP** (`swatches.js`, `teczka.html`, `kopia.js`, `generator-wzorow.html`).
-- **`wznow` raz bezwzględny** (z `location.origin`: Wzory, Rysunek, Formy, Układ), **raz względny** (Kalendarz). Po przywróceniu kopii pod innym adresem bezwzględne linki znikają.
 - **Zasady fontów w trzech miejscach mówią co innego** (`DESIGN.md`, komentarz w `pracownia.css`, komentarz w `sw.js`). Stan faktyczny i jedna reguła do wpisania czekają na integratora w notatce `../pracownia-plany/redesign/etapy-integracja.md`. W kodzie Bodoni Moda i Jost używają Moodboard, Portfolio (motyw Galeria), Rysunek techniczny (podpisy widoków w PNG i SVG, karta PNG), Kolory (karta „Ze zdjęcia”, `narzedzia-paleta.js` przez `NZ.SZERYF`/`BEZSZERYF`) i Metki (kontury w `metki-kroje.js`, generowane z `fonty/`). Druk wykroju na A4 ich nie używa (PDF w Helvetice).
 - **Formy FreeSewing, wyłapane przez Wykrój 3D (4.13a):** Penelope rysuje tył przed przodem (`draftOrder`), więc pętla dopasowania szwu bocznego tyłu nie widzi długości przodu: bez `waistBack`/`seatBack` boki przodu i tyłu różnią się o 3–4 mm (przy `hemBonus` −35% o ok. 2,5 mm), a `zForm` zgłasza błąd szwu bocznego. Sandy, pełne koło w jednym klinie: przy zapasie na szwy FreeSewing zwęża wycinek (1 cm: 175,4° zamiast 180°), więc talia spódnicy w Formach wychodzi 2 cm (przy 1,5 cm: 3 cm) krótsza niż pasek. Wykrój 3D rysuje bez zapasu i tego skrótu nie ma.
 - **Kalendarz zna tylko dawne etapy:** `kalendarz.js` podpisuje terminy looków „następny etap: <dawna nazwa>” z `look.etap` (Moodboard … Uszycie). Plan kolekcji pisze `etap` zgodny z ręcznymi oznaczeniami (4.24), więc „uszyty” się zgadza, ale nazwa następnego etapu nie jest etapem redesignu i nie widzi danych z narzędzi. Do przejścia na `Looki.etapyLooku`.

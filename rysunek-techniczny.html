@@ -780,7 +780,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
       if (st.wzor.wzor) new URLSearchParams(WR.parametryAdresu(st.wzor.wzor)).forEach((v, k) => h.set(k, v)); else h.set('kf', JSON.stringify(st.wzor.kafel));
       h.set('cm', String(st.wzor.cm)); h.set('obr', String(st.wzor.obr));
     }
-    return {wznow: location.origin + location.pathname + '#' + h.toString(), opis: R.opis(st.o) + (st.wzor ? ', wzór ' + nazwaWzoru(st.wzor) : '')};
+    return {wznow: 'rysunek-techniczny.html#' + h.toString(), opis: R.opis(st.o) + (st.wzor ? ', wzór ' + nazwaWzoru(st.wzor) : '')};
   }
   function nazwaPliku(ext, przed) {
     const n = st.karta.model.trim() || ({top: 'top', koszula: 'koszula', sukienka: 'sukienka', spodnica: 'spodnica', spodnie: 'spodnie', zakiet: 'zakiet'})[st.o.baza];

@@ -414,7 +414,7 @@ const podpisSp = () => { const m = wym(); return `Spódnica prosta, talia ${fmt(
 /* Plik wychodzi przez arkusz udostępniania (wołane synchronicznie w dotknięciu, z gotowym plikiem).
    Teczka: „Otwórz ponownie” wraca do tej samej formy w tym samym stanie (adresStanu). */
 function wyslijPlik(blob, nazwa, co){
-  const meta = {wznow: new URL(adresStanu(), location.href).href};
+  const meta = {wznow: adresStanu()};
   if (!window.Aplikacje){ pobierz(blob, nazwa); return Promise.resolve('pobrano'); }
   return Aplikacje.wyslijPlik(blob, nazwa, meta).then(w => { toast(Aplikacje.komunikat(w, co)); return w; });
 }

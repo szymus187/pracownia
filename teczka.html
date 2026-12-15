@@ -378,7 +378,7 @@
     $('sMeta').innerHTML = wiersze.map(([a, b]) => '<tr><td class="male">' + a + '</td><td>' + b + '</td></tr>').join('');
     $('sTagi').innerHTML = (w.tagi || []).length ? w.tagi.map((t, i) => '<span class="tag">' + esc(t) + '<button type="button" data-i="' + i + '" aria-label="Usuń tag ' + esc(t) + '">×</button></span>').join('') : '<span class="male">Bez tagów.</span>';
     if (document.activeElement !== $('sNotatka')) $('sNotatka').value = w.notatka || '';
-    const wz = bezpiecznyAdres(w.wznow), strona = bezpiecznyAdres(adresNarzedzia(w));
+    const wz = Aplikacje.adresWznow(w.wznow), strona = bezpiecznyAdres(adresNarzedzia(w));
     $('sOtworz').textContent = wz ? 'Otwórz ponownie' : 'Otwórz narzędzie';
     $('sOtworz').href = wz || strona || './';
     $('sWyslij').disabled = !w.oryginal;
@@ -556,7 +556,7 @@
         if (w.miniatura) { w.plikWZip = unikalna('miniatury/' + dzien + '/' + bezpiecznaNazwa(w.nazwa.replace(/\.[^.]*$/, '')) + '.jpg'); pliki.push({ nazwa: w.plikWZip, blob: w.miniatura, kiedy: w.kiedy }); }
       }
       const spis = wpisy.map((w) => ({ plik: w.plikWZip || null, nazwa: w.nazwa, narzedzie: w.narzedzieNazwa, kiedy: new Date(w.kiedy).toISOString(), typ: w.typ, rozmiar: w.rozmiar,
-        oryginal: !!w.oryginal, tagi: w.tagi || [], notatka: w.notatka || '', opis: w.opis || '', wznow: bezpiecznyAdres(w.wznow) || null }));
+        oryginal: !!w.oryginal, tagi: w.tagi || [], notatka: w.notatka || '', opis: w.opis || '', wznow: Aplikacje.adresWznow(w.wznow) || null }));
       pliki.push({ nazwa: 'teczka.json', blob: new Blob([JSON.stringify(spis, null, 2)], { type: 'application/json' }), kiedy: Date.now() });
       const zip = await zipBlob(pliki, (p) => $('postepZip').style.setProperty('--wartosc', p.toFixed(3)));
       st.zip = { blob: zip, nazwa: 'teczka-' + dzienKlucz(Date.now()) + '.zip', n: pliki.length - 1 };
