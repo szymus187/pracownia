@@ -1,5 +1,12 @@
 [
   {
+    "wersja": 64,
+    "data": "2026-12-15",
+    "tytul": "13 krojów w Moodboardzie",
+    "opis": "Do Sofii, Bodoni i Jost doszły Garamond, Gloock, Archivo, Big Shoulders, Poiret, Courier, Mansalva i Allura, wszystkie z polskimi literami. Nazwa każdego kroju jest napisana nim samym, więc od razu widać, jak wygląda. Kroje pobierają się przy pierwszym otwarciu listy i potem działają bez internetu.",
+    "link": "moodboard.html"
+  },
+  {
     "wersja": 63,
     "data": "2026-12-15",
     "tytul": "Czytelniejszy pasek w Moodboardzie",
