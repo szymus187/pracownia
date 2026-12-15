@@ -71,12 +71,24 @@
 .dodaj-wiersz>*:first-child{flex:1;min-width:0}
 /* etapy: pasek sześciu działek, ramki nachodzą na siebie jak w .seg */
 .etapy{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:var(--o-2);padding-left:var(--linia)}
-.etap{min-width:0;min-height:var(--dotyk);margin:0 0 0 calc(-1 * var(--linia));padding:4px 3px;border:var(--linia) solid var(--nitka-mocna);border-radius:0;
+.look-etapy{container-type:inline-size}
+.etap{display:grid;align-content:center;gap:2px;min-width:0;min-height:56px;margin:0 0 0 calc(-1 * var(--linia));padding:4px 2px;border:var(--linia) solid var(--nitka-mocna);border-radius:0;
   background:var(--biel);color:var(--atrament);font:400 var(--t-xs)/1.15 var(--bezszeryf);text-align:center;cursor:pointer;overflow-wrap:break-word;hyphens:auto}
-.etap.zrobiony{background:var(--zielen-tlo);font-weight:700}
+.etap>span{display:block;min-width:0}
+.etap .etap-stan{color:var(--atrament-2)}
+.etap.zrobiony{background:var(--zielen-tlo)}
+/* wąska kolumna (iPad poziomo 1024): dwa rzędy po trzy etapy, żeby nazwy nie łamały się w środku słowa */
+@container (max-width:470px){
+  .etapy{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .etapy .etap:nth-child(n+4){margin-top:calc(-1 * var(--linia))}
+}
+.etap.zrobiony .etap-stan{color:var(--atrament)}
+.etap:disabled{cursor:default}
 .etap.nastepny{outline:2px dashed var(--fuksja);outline-offset:-5px}
 .etap:active{background:var(--tiul)}
 .etapy-opis{margin:var(--o-1) 0 0;font-size:var(--t-xs);color:var(--atrament-2)}
+.etapy-dol{display:flex;flex-wrap:wrap;align-items:center;gap:var(--o-1) var(--o-3)}
+.etapy-dol>.etapy-opis{flex:1 1 200px}
 .look-etapy .pola{grid-template-columns:minmax(0,1fr);margin-top:var(--o-4)}
 
 /* lineup: plansza w .scena, ustawienia w panelu (pionowo pod planszą) */
@@ -158,7 +170,7 @@
       </details>
     </div>
   </header>
-  <p class="wstep" data-wstep="kolekcja">Rozpisz looki, tkaniny i terminy, odhaczaj etapy pracy. Dostaniesz lineup PNG na A3, także z samych rysunków, i tabelę CSV.</p>
+  <p class="wstep" data-wstep="kolekcja">Rozpisz looki, tkaniny i terminy. Etapy liczą się z tego, co dodasz do looku, a resztę oznaczysz ręcznie. Dostaniesz lineup PNG na A3, także z samych rysunków, i tabelę CSV.</p>
 
   <div class="kol-gora">
     <span class="kol-probki" id="probkiKolekcji" aria-hidden="true"></span>
@@ -285,7 +297,8 @@
   const K = window.KoloryNazwy || null;
   const LIMIT_PX = 16777216;  // Safari na iPadzie: płótno najwyżej 4096 × 4096 pikseli
   const MAX_BOK = 2400;
-  const ETAPY = ['Moodboard', 'Szkice', 'Rysunek techniczny', 'Forma', 'Próba', 'Uszycie'];
+  // sześć etapów redesignu (Pomysł … Pokaz) z looki.js, liczonych z danych jak na starcie i w widoku looku
+  const ETAPY = window.Looki && Looki.ETAPY ? Looki.ETAPY.map(e => e.nazwa) : ['Pomysł', 'Rysunek', 'Materiał', 'Forma', 'Przymiarka', 'Pokaz'];
   const GRUPY = { bawelna: 'Bawełna', len: 'Len', welna: 'Wełna', jedwab: 'Jedwab', dzianina: 'Dzianiny', celulozowe: 'Wiskoza i inne włókna celulozowe', syntetyczne: 'Syntetyczne', specjalne: 'Koronka, skóra i inne' };
   const UBRANIA = ['sukienka', 'spódnica', 'spodnie', 'żakiet', 'marynarka', 'płaszcz', 'kurtka', 'koszula', 'bluzka', 'top', 'gorset', 'kamizelka', 'sweter', 'kardigan', 'body', 'kombinezon', 'szorty', 'peleryna', 'trencz', 'suknia wieczorowa'];
   const LS_BIEZACA = 'pracownia-kolekcja-biezaca', LS_Z_TABLICY = 'pracownia-kolekcja-paleta-z-tablicy', LS_PALETY_KOLORY = 'pracownia-kolory-palety', LS_UST = 'pracownia-kolekcja-ust';
@@ -393,6 +406,8 @@
     try { w = await Looki.zmienKolekcje(k.id, zBazy => Looki.scal3(bazy.has(k.id) ? bazy.get(k.id) : null, lokalna, zBazy)); }
     catch (e) { toast('Nie udało się zapisać. Zwolnij miejsce na iPadzie.'); return; }
     przyjmij(k, w, lokalna);
+    // look zapisany pierwszy raz: dopiero teraz ma widok looku (Otwórz look)
+    if (k === C && C.looki.some(l => !dodatki.has(l.id))) odswiezDodatkiPozniej();
   }
   // wpuszcza do karty rekord z bazy: zmiany karty od stanu `baza` zostają, reszta przychodzi z bazy
   const bezCzasu = k => JSON.stringify(Object.assign({}, k, { zmiana: 0, looki: (k.looki || []).map(l => Object.assign({}, l, { zmiana: 0 })) }));
@@ -445,13 +460,13 @@
     if (lista || kolekcje.length !== przed) rysujKolekcje();
   }
   let odswiezT = 0;
-  const odswiezPozniej = () => { clearTimeout(odswiezT); odswiezT = setTimeout(() => { odswiezZBazy().catch(() => {}); }, 120); };
-  if (window.Looki) Looki.sluchaj(m => { if (m && (m.kolekcja || m.dodano)) odswiezPozniej(); });
+  const odswiezPozniej = () => { clearTimeout(odswiezT); odswiezT = setTimeout(() => { odswiezZBazy().catch(() => {}); }, 120); odswiezDodatkiPozniej(); };
+  if (window.Looki) Looki.sluchaj(m => { if (m && (m.kolekcja || m.dodano)) odswiezPozniej(); else odswiezDodatkiPozniej(); });
   addEventListener('pageshow', ev => { if (ev.persisted) odswiezPozniej(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') odswiezPozniej(); });
   addEventListener('pagehide', () => { if (zapisT) zapiszTeraz(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && zapisT) zapiszTeraz(); });
-  function zmiana(odswiez) { zapiszPozniej(); if (odswiez !== false) odswiezWidoki(); }
+  function zmiana(odswiez) { zapiszPozniej(); if (odswiez !== false) odswiezWidoki(); else odswiezEtapy(); }
 
   /* ---------- tkaniny z bazy (tylko odczyt) ---------- */
   let tkaniny = [];
@@ -579,6 +594,60 @@
 
   /* ---------- looki ---------- */
   const etapNazwa = i => ETAPY[i] || '';
+  // Etapy looku jak na starcie i w widoku looku (Looki.etapyLooku): pola looku z karty (także jeszcze niezapisane)
+  // plus start looku i odnośniki z narzędzi (dodatki: looki bieżącej kolekcji z Looki.lista, wczytywane w tle).
+  // Ręczne oznaczenie: look.reczne (id etapów) i zgodny look.etap dla Kalendarza i starszych kopii (Looki.reczneDoZapisu).
+  let dodatki = new Map(), dodatkiNr = 0, dodatkiT = 0;
+  function stanEtapow(l) {
+    if (window.Looki && Looki.etapyLooku) return Looki.etapyLooku(l, dodatki.get(l.id));
+    return { etapy: ETAPY.map(nazwa => ({ nazwa, ma: false, recznie: false, zDanych: false })), gotowe: 0, nastepny: 0, uszyty: l.etap === 6 };
+  }
+  function opisEtapow(s) {
+    const r = s.etapy.filter(e => e.recznie).map(e => e.nazwa.toLowerCase());
+    const t = s.uszyty ? 'Uszyty, gotowe ' + s.gotowe + ' z 6' : s.nastepny == null ? 'Wszystkie etapy gotowe' : 'Gotowe ' + s.gotowe + ' z 6, następny etap: ' + etapNazwa(s.nastepny).toLowerCase();
+    return t + '.' + (r.length ? ' Oznaczone ręcznie: ' + r.join(', ') + '.' : '');
+  }
+  function rysujEtapy(a, l) {
+    const s = stanEtapow(l);
+    a.querySelectorAll('.etapy .etap').forEach((b, k) => {
+      const e = s.etapy[k]; if (!e) return;
+      const stan = e.recznie ? 'Ręcznie' : e.ma ? 'Gotowe' : k === s.nastepny ? 'Teraz' : 'Czeka';
+      b.className = 'etap' + (e.ma ? ' zrobiony' : '') + (k === s.nastepny ? ' nastepny' : '');
+      b.querySelector('.etap-stan').textContent = stan;
+      b.setAttribute('aria-pressed', String(!!e.recznie));
+      b.setAttribute('aria-label', e.nazwa + ': ' + (e.zDanych ? 'gotowe z danych' + (e.recznie ? ' i oznaczone ręcznie' : '') : e.recznie ? 'oznaczone ręcznie' : stan.toLowerCase()));
+    });
+    const q = x => a.querySelector(`[data-a="${x}"]`);
+    q('stan-etapow').textContent = s.gotowe + ' z 6 etapów';
+    q('etapy-opis').textContent = opisEtapow(s);
+    const o = q('otworz-look'), jest = dodatki.has(l.id);
+    o.hidden = !jest; if (jest) o.href = 'look.html#' + new URLSearchParams({ id: l.id }).toString();
+  }
+  // dotknięcie etapu: ręczne oznaczenie włącza się albo zdejmuje; etap z danymi z narzędzi zostaje gotowy
+  function oznaczRecznie(l, i, k) {
+    if (!window.Looki || !Looki.reczneDoZapisu) return;
+    const s = stanEtapow(l), e = s.etapy[k], ids = s.etapy.filter(x => x.recznie).map(x => x.id);
+    Object.assign(l, Looki.reczneDoZapisu(e.recznie ? ids.filter(x => x !== e.id) : ids.concat(e.id)));
+    zmiana(false);
+    const po = stanEtapow(l), n = 'Look ' + (i + 1) + ': ';
+    if (!e.recznie) toast(k === 5 ? n + 'uszyty, etap Pokaz oznaczony ręcznie' : n + 'etap ' + e.nazwa + ' oznaczony ręcznie');
+    else toast(n + 'zdjęto ręczne oznaczenie etapu ' + e.nazwa + (po.etapy[k].ma ? ', etap ma dane z narzędzi' : ''));
+  }
+  function odswiezEtapy() {
+    if (!C) return;
+    document.querySelectorAll('#looki .look').forEach(a => { const l = C.looki.find(x => x.id === a.dataset.id); if (l) rysujEtapy(a, l); });
+    rysujPostep();
+  }
+  // start looku i odnośniki z narzędzi (tylko odczyt); looki jeszcze niezapisane liczą się z samej karty
+  async function odswiezDodatki() {
+    if (!window.Looki || !bazaJest || !C) return;
+    const nr = ++dodatkiNr, id = C.id;
+    let lista; try { lista = await Looki.lista(id); } catch (e) { return; }
+    if (nr !== dodatkiNr || !C || C.id !== id) return;
+    dodatki = new Map(lista.filter(x => x.id && x.kolekcja === id).map(x => [x.id, x]));
+    odswiezEtapy();
+  }
+  const odswiezDodatkiPozniej = () => { clearTimeout(dodatkiT); dodatkiT = setTimeout(() => { odswiezDodatki().catch(() => {}); }, 150); };
   function rysujLooki() {
     const box = $('looki'); box.innerHTML = '';
     $('lookiPusto').classList.toggle('ukryj', C.looki.length > 0);
@@ -589,7 +658,7 @@
       a.innerHTML = `
         <div class="look-gora"><span class="numer">Look ${i + 1}</span><label class="sr" for="n${esc(l.id)}">Nazwa looku ${i + 1}</label>
           <input type="text" id="n${esc(l.id)}" data-a="nazwa" maxlength="60" placeholder="Nazwa looku" value="${esc(l.nazwa)}">
-          <span class="stan">${l.etap} z 6 etapów</span>${krotko ? `<span class="stan">termin ${krotko[2]}.${krotko[1]}</span>` : ''}
+          <span class="stan" data-a="stan-etapow"></span>${krotko ? `<span class="stan">termin ${krotko[2]}.${krotko[1]}</span>` : ''}
           <details class="menu"><summary class="btn alt mala" aria-label="Więcej, look ${i + 1}">Więcej</summary>
             <div class="menu-lista">
               <button type="button" data-a="wczesniej" ${i === 0 ? 'disabled' : ''}>Przesuń wcześniej</button>
@@ -611,8 +680,8 @@
               <select data-a="tkanina" aria-label="Dodaj tkaninę do looku ${i + 1}">${opcje}</select></div>
           </div>
           <div class="look-kol look-etapy">
-            <div><span class="etykieta">Etap pracy</span><div class="etapy" role="group" aria-label="Etapy looku ${i + 1}"></div>
-              <p class="etapy-opis">${l.etap === 6 ? 'Uszyty.' : 'Gotowe ' + l.etap + ' z 6, następny etap: ' + etapNazwa(l.etap).toLowerCase() + '.'}</p>
+            <div><span class="etykieta">Etapy</span><div class="etapy" role="group" aria-label="Etapy looku ${i + 1}, dotknij, żeby oznaczyć ręcznie"></div>
+              <div class="etapy-dol"><p class="etapy-opis" data-a="etapy-opis"></p><a class="btn cichy mala" data-a="otworz-look" href="./" hidden>Otwórz look</a></div>
               <div class="pola">
                 <label class="pole"><span>Termin looku</span><input type="date" data-a="termin" value="${esc(l.termin)}"></label>
                 <label class="pole"><span>Notatka</span><textarea data-a="notatka" rows="2" maxlength="600" placeholder="Co zostało do zrobienia, uwagi z korekty.">${esc(l.notatka)}</textarea></label>
@@ -634,11 +703,13 @@
       chipy(q('tkaniny-lista'), l.tkaniny, 'Jeszcze bez tkanin.');
       const et = a.querySelector('.etapy');
       ETAPY.forEach((n, k) => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'etap' + (k < l.etap ? ' zrobiony' : '') + (k === l.etap ? ' nastepny' : '');
-        b.textContent = n; b.setAttribute('aria-pressed', String(k < l.etap));
-        b.onclick = () => { l.etap = (l.etap === k + 1) ? k : k + 1; zmiana(); toast(l.etap === 6 ? 'Look ' + (i + 1) + ' uszyty' : 'Look ' + (i + 1) + ': gotowe etapy ' + l.etap + ' z 6'); };
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'etap';
+        b.innerHTML = `<span class="etap-nazwa">${esc(n)}</span><span class="etap-stan"></span>`;
+        b.disabled = !window.Looki;
+        b.onclick = () => oznaczRecznie(l, i, k);
         et.appendChild(b);
       });
+      rysujEtapy(a, l);
       q('nazwa').addEventListener('input', ev => { l.nazwa = ev.target.value; zmiana(false); rysujLineupPozniej(); });
       const dodajUbranie = () => { const v = q('ubranie').value.trim(); if (!v) return; l.ubrania.push(v); q('ubranie').value = ''; zmiana(false); chipy(q('ubrania-lista'), l.ubrania, 'Jeszcze bez ubrań.'); q('ubranie').focus(); };
       q('dodaj-ubranie').onclick = dodajUbranie;
@@ -697,23 +768,24 @@
   }
   const nazwaLooku = (l, i) => 'Look ' + (i + 1) + (l.nazwa ? ': ' + l.nazwa : '');
   function rysujPostep() {
-    const n = C.looki.length, suma = C.looki.reduce((s, l) => s + l.etap, 0);
-    const w = n ? suma / (6 * n) : 0, uszyte = C.looki.filter(l => l.etap === 6).length;
+    const st = C.looki.map(stanEtapow);
+    const n = C.looki.length, suma = st.reduce((s, x) => s + x.gotowe, 0);
+    const w = n ? suma / (6 * n) : 0, uszyte = st.filter(x => x.uszyty).length;
     const t = $('tasma'); t.style.setProperty('--wartosc', w.toFixed(3)); t.setAttribute('aria-valuenow', Math.round(w * 100));
     const dk = dniDo(C.termin);
     $('liczby').innerHTML = `<div><span class="wynik">${Math.round(w * 100)}%</span><span class="male">całej pracy</span></div>
       <div><span class="wynik">${uszyte} z ${n}</span><span class="male">uszyte looki</span></div>` +
       (dk != null ? `<div><span class="wynik">${dk >= 0 ? dk : -dk}</span><span class="male">${dk >= 0 ? odmiana(dk, 'dzień', 'dni', 'dni') + ' do oddania kolekcji' : odmiana(dk, 'dzień', 'dni', 'dni') + ' po terminie oddania'}</span></div>` : '');
     $('etapyTabela').innerHTML = ETAPY.map((e, k) => {
-      const gotowe = C.looki.filter(l => l.etap > k).length;
-      const czeka = C.looki.map((l, i) => l.etap > k ? null : 'Look ' + (i + 1)).filter(Boolean);
+      const gotowe = st.filter(x => x.etapy[k].ma).length;
+      const czeka = st.map((x, i) => x.etapy[k].ma ? null : 'Look ' + (i + 1)).filter(Boolean);
       return `<tr><td>${e}</td><td>${gotowe} z ${n}</td><td>${czeka.length ? esc(czeka.join(', ')) : '<span style="color:var(--zielen)">wszystkie gotowe</span>'}</td></tr>`;
     }).join('');
-    const wpisy = C.looki.map((l, i) => ({ l, i, d: dniDo(l.termin) }));
+    const wpisy = C.looki.map((l, i) => ({ l, i, s: st[i], d: dniDo(l.termin) }));
     wpisy.sort((a, b) => (a.d == null) - (b.d == null) || (a.d - b.d) || (a.i - b.i));
     const ul = $('terminy'); ul.innerHTML = '';
-    const pozycje = wpisy.map(({ l, i, d }) => ({ d, html: `<li><span><b style="font-weight:500">${esc(nazwaLooku(l, i))}</b><br><span class="male">${l.etap === 6 ? 'Uszyty' : 'Następny etap: ' + etapNazwa(l.etap).toLowerCase()}</span></span>
-      <span class="kiedy">${l.termin ? dataPl(l.termin) : '<span class="male">bez terminu</span>'}<br>${d == null ? '' : l.etap === 6 ? '<span class="gotowe">gotowe</span>' : `<span class="${d < 0 ? 'po' : 'male'}">${opisDni(d)}</span>`}</span></li>` }));
+    const pozycje = wpisy.map(({ l, i, s, d }) => ({ d, html: `<li><span><b style="font-weight:500">${esc(nazwaLooku(l, i))}</b><br><span class="male">${s.uszyty ? 'Uszyty' : s.nastepny == null ? 'Wszystkie etapy gotowe' : 'Następny etap: ' + etapNazwa(s.nastepny).toLowerCase()}</span></span>
+      <span class="kiedy">${l.termin ? dataPl(l.termin) : '<span class="male">bez terminu</span>'}<br>${d == null ? '' : s.uszyty ? '<span class="gotowe">gotowe</span>' : `<span class="${d < 0 ? 'po' : 'male'}">${opisDni(d)}</span>`}</span></li>` }));
     if (C.termin) {
       const html = `<li class="koncowy"><span><b style="font-weight:500">Oddanie kolekcji</b><br><span class="male">${esc(C.nazwa || 'Kolekcja')}</span></span><span class="kiedy">${dataPl(C.termin)}<br><span class="${dk < 0 && uszyte < n ? 'po' : 'male'}">${opisDni(dk)}</span></span></li>`;
       const j = pozycje.findIndex(p => p.d == null || p.d > dk); pozycje.splice(j < 0 ? pozycje.length : j, 0, { d: dk, html });
@@ -836,8 +908,12 @@
   /* ---------- CSV ---------- */
   $('csv').onclick = () => {
     const pole = v => { const s = String(v == null ? '' : v); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const w = [['Look', 'Nazwa', 'Ubrania', 'Tkaniny', 'Gotowe etapy', 'Następny etap', 'Termin', 'Dni do terminu', 'Notatka']];
-    C.looki.forEach((l, i) => w.push([i + 1, l.nazwa, l.ubrania.join(', '), l.tkaniny.join(', '), l.etap + ' z 6', l.etap === 6 ? 'uszyty' : etapNazwa(l.etap).toLowerCase(), l.termin, l.termin ? dniDo(l.termin) : '', l.notatka]));
+    const w = [['Look', 'Nazwa', 'Ubrania', 'Tkaniny', 'Gotowe etapy', 'Następny etap', 'Termin', 'Dni do terminu', 'Notatka', 'Oznaczone ręcznie']];
+    C.looki.forEach((l, i) => {
+      const s = stanEtapow(l);
+      w.push([i + 1, l.nazwa, l.ubrania.join(', '), l.tkaniny.join(', '), s.gotowe + ' z 6', s.uszyty ? 'uszyty' : s.nastepny == null ? 'wszystkie gotowe' : etapNazwa(s.nastepny).toLowerCase(),
+        l.termin, l.termin ? dniDo(l.termin) : '', l.notatka, s.etapy.filter(e => e.recznie).map(e => e.nazwa.toLowerCase()).join(', ')]);
+    });
     // średnik i BOM: Numbers i Excel po polsku otwierają to od razu w kolumnach
     const csv = '﻿' + w.map(r => r.map(pole).join(';')).join('\r\n');
     // plik gotowy w tym samym dotknięciu: wyslijPlik woła arkusz synchronicznie
@@ -871,7 +947,8 @@
       id: noweId(), nazwa: String(k.nazwa || 'Kolekcja z kopii') + (istnieje ? ' (z kopii)' : ''), temat: String(k.temat || ''), sezon: String(k.sezon || ''),
       termin: /^\d{4}-\d{2}-\d{2}$/.test(k.termin || '') ? k.termin : '', paleta: (k.paleta || []).map(norm).filter(Boolean), utw: Date.now(), zmiana: Date.now(),
       looki: k.looki.map(l => ({ id: noweId(), nazwa: String(l.nazwa || ''), szkic: l.szkic ? (mapa[l.szkic] || null) : null, ubrania: (l.ubrania || []).map(String), tkaniny: (l.tkaniny || []).map(String),
-        etap: Math.max(0, Math.min(6, parseInt(l.etap, 10) || 0)), termin: /^\d{4}-\d{2}-\d{2}$/.test(l.termin || '') ? l.termin : '', notatka: String(l.notatka || '') })),
+        etap: Math.max(0, Math.min(6, parseInt(l.etap, 10) || 0)), termin: /^\d{4}-\d{2}-\d{2}$/.test(l.termin || '') ? l.termin : '', notatka: String(l.notatka || ''),
+        ...(Array.isArray(l.reczne) && window.Looki ? { reczne: Looki.reczneDoZapisu(l.reczne).reczne } : {}) })),
     };
     kolekcje.push(nowa); await dbPut('kolekcje', nowa).then(() => bazy.set(nowa.id, kopiaJ(nowa))).catch(() => {});
     otworz(nowa.id, true); toast('Wczytano kopię „' + nowa.nazwa + '”');
@@ -923,7 +1000,8 @@
   // nowa = świeżo wybrana przez użytkowniczkę: dane kolekcji otwarte; przy wejściu zwinięte, gdy kolekcja ma nazwę
   function otworz(id, nowa) {
     C = kolekcje.find(k => k.id === id) || kolekcje[0]; pisz(LS_BIEZACA, C.id);
-    rysujKolekcje(); odswiezWidoki();
+    if (!dodatki.size || ![...dodatki.values()].some(x => x.kolekcja === C.id)) dodatki = new Map();
+    rysujKolekcje(); odswiezWidoki(); odswiezDodatki().catch(() => {});
     daneOtwarte(nowa === true ? !$('daneKolekcji').hidden || !C.nazwa.trim() : !C.nazwa.trim());
   }
   // kotwice: #otworz=<id> (przełącza kolekcję), #lineup-rysunki, #lineup, #looki, #postep
@@ -961,7 +1039,11 @@
       looki: (Array.isArray(k.looki) ? k.looki : []).filter(l => l && typeof l === 'object').map(l => Object.assign(l, {
         id: (typeof l.id === 'string' || typeof l.id === 'number') && /^[\w-]{1,64}$/.test(String(l.id)) ? String(l.id) : noweId(), etap: Math.max(0, Math.min(6, parseInt(l.etap, 10) || 0)),
         nazwa: String(l.nazwa || ''), ubrania: tablicaTekstow(l.ubrania), tkaniny: tablicaTekstow(l.tkaniny),
-        termin: /^\d{4}-\d{2}-\d{2}$/.test(l.termin || '') ? l.termin : '', notatka: String(l.notatka || ''), szkic: l.szkic ? String(l.szkic) : null })),
+        termin: /^\d{4}-\d{2}-\d{2}$/.test(l.termin || '') ? l.termin : '', notatka: String(l.notatka || ''), szkic: l.szkic ? String(l.szkic) : null })).map(l => {
+        // ręczne oznaczenia etapów: tylko znane id; bez pola look liczy je z dawnego look.etap (looki.js)
+        if (Array.isArray(l.reczne)) l.reczne = l.reczne.filter(x => typeof x === 'string' && /^[a-z]{1,20}$/.test(x)); else delete l.reczne;
+        return l;
+      }),
     });
   }
   /* ---------- start ---------- */

@@ -19,8 +19,9 @@
 // Źródła, w tej kolejności:
 //   1. window.Looki (looki.js, model looków). Gdy jest, warstwa tylko tłumaczy pola.
 //   2. Zapas, gdy modelu nie ma (looki.js się nie wczytał): looki z Planu kolekcji (baza pracownia-kolekcja, bieżąca
-//      kolekcja), tylko odczyt. Etapy jak w looki.js: odhaczone etapy Planu kolekcji (Moodboard → 1, Szkice i Rysunek
-//      techniczny → 2, Forma → 4, Próba → 5, Uszycie → 6), szkic → 2, tkaniny → 3. Nic tu nie zapisuje.
+//      kolekcja), tylko odczyt. Etapy jak w looki.js: ręczne oznaczenia Planu kolekcji (pole reczne, a bez niego dawne
+//      odhaczenia: Moodboard → 1, Szkice i Rysunek techniczny → 2, Forma → 4, Próba → 5, Uszycie → 6), szkic → 2,
+//      tkaniny → 3. Nic tu nie zapisuje.
 (function (g) {
   'use strict';
 
@@ -64,6 +65,16 @@
   }
 
   /* ---------------- zapas: Plan kolekcji (tylko odczyt) ---------------- */
+  // ręczne oznaczenia etapów jak Looki.reczneOznaczenia: pole reczne, a bez niego dawny look.etap
+  // (1 Moodboard, 2 Szkice, 3 Rysunek techniczny, 4 Forma, 5 Próba, 6 Uszycie) → Map(indeks etapu → dawne nazwy)
+  const DAWNE = [['Moodboard', 0], ['Szkice', 1], ['Rysunek techniczny', 1], ['Forma', 3], ['Próba', 4], ['Uszycie', 5]];
+  function reczneZPlanu(l) {
+    const m = new Map();
+    if (Array.isArray(l.reczne)) { ETAPY.forEach((e, i) => { if (l.reczne.includes(e.id)) m.set(i, []); }); return m; }
+    const e = Math.max(0, Math.min(6, Math.round(liczba(l.etap))));
+    for (let k = 0; k < e; k++) { const [n, i] = DAWNE[k]; if (!m.has(i)) m.set(i, []); m.get(i).push(n); }
+    return m;
+  }
   function otworz(nazwa) {
     return new Promise((res) => {
       if (!g.indexedDB) return res(null);
@@ -100,17 +111,17 @@
       const out = [];
       for (const l of k.looki) {
         if (!l || l.id == null) continue;
-        const e = Math.max(0, Math.min(6, Math.round(liczba(l.etap))));
         const tk = Array.isArray(l.tkaniny) ? l.tkaniny.filter((t) => typeof t === 'string' && t) : [];
-        // Plan kolekcji: 1 Moodboard, 2 Szkice, 3 Rysunek techniczny, 4 Forma, 5 Próba, 6 Uszycie (jak STARE_ETAPY w looki.js)
-        const gotowe = [e >= 1, e >= 2 || l.szkic != null, tk.length > 0, e >= 4, e >= 5, e >= 6];
+        const reczne = reczneZPlanu(l), gdzie = 'kolekcja.html#otworz=' + encodeURIComponent(k.id);
+        const gotowe = ETAPY.map((_, i) => reczne.has(i) || (i === 1 && l.szkic != null) || (i === 2 && tk.length > 0));
         const czesci = [];
-        if (e >= 1) czesci.push({ etap: 0, rodzaj: 'Plan kolekcji', co: 'Moodboard gotowy', href: 'kolekcja.html#otworz=' + encodeURIComponent(k.id) });
-        if (l.szkic != null) czesci.push({ etap: 1, rodzaj: 'Szkic', co: 'Rysunek w Planie kolekcji', href: 'kolekcja.html#otworz=' + encodeURIComponent(k.id) });
+        if (l.szkic != null) czesci.push({ etap: 1, rodzaj: 'Szkic', co: 'Rysunek w Planie kolekcji', href: gdzie });
         tk.forEach((t) => czesci.push({ etap: 2, rodzaj: 'Tkanina', co: t, href: 'tkaniny.html' }));
+        reczne.forEach((dawne, i) => czesci.push({ etap: i, rodzaj: 'Plan kolekcji', co: oznaczone(dawne), href: gdzie }));
+        czesci.sort((a, b) => a.etap - b.etap);
         const nazwa = String(l.nazwa || '').trim() || 'Look ' + (k.looki.indexOf(l) + 1);
         const look = {
-          id: String(l.id), nazwa, opis: tk[0] || String(k.nazwa || ''), gotowe, zmiana: liczba(k.zmiana), czesci, zrodlo: 'kolekcja',
+          id: String(l.id), nazwa, opis: tk[0] || String(k.nazwa || ''), gotowe, zmiana: liczba(k.zmiana), czesci, zrodlo: 'kolekcja', uszyty: reczne.has(5),
           miniatura: null,
         };
         if (zMiniaturami && l.szkic != null) {
@@ -142,6 +153,8 @@
   }
   const model = () => (g.Looki && typeof g.Looki.lista === 'function' ? g.Looki : null);
   const RODZAJ = { kolekcja: 'Plan kolekcji', start: 'Start looku' };
+  // część „W tym looku” dla ręcznego oznaczenia etapu w Planie kolekcji (z dawnego odhaczenia: jego nazwy)
+  const oznaczone = (dawne) => 'Oznaczone ręcznie' + (Array.isArray(dawne) && dawne.length ? ': ' + dawne.join(', ') : '');
   function zModelu(l) {
     const et = Array.isArray(l.etapy) ? l.etapy : [];
     const czesci = [];
@@ -150,7 +163,7 @@
       if (z.skad === 'odnosnik') return; // odnośniki niżej, z l.odnosniki (także te, których zapisu już nie ma)
       else if (z.co === 'szkic') czesci.push({ etap: i, rodzaj: 'Szkic', co: 'Rysunek w Planie kolekcji', href: 'kolekcja.html#otworz=' + encodeURIComponent(l.kolekcja) });
       else if (z.co === 'tkaniny') (l.tkaniny || []).forEach((t) => czesci.push({ etap: i, rodzaj: 'Tkanina', co: String(t), href: 'tkaniny.html' }));
-      else if (z.co === 'odhaczone') czesci.push({ etap: i, rodzaj: 'Plan kolekcji', co: String(z.nazwa || '') + ': odhaczone', href: 'kolekcja.html#otworz=' + encodeURIComponent(l.kolekcja) });
+      else if (z.co === 'recznie') czesci.push({ etap: i, rodzaj: 'Plan kolekcji', co: oznaczone(z.dawne), href: 'kolekcja.html#otworz=' + encodeURIComponent(l.kolekcja) });
       else if (z.co === 'wyzwanie') czesci.push({ etap: i, rodzaj: 'Wyzwanie dnia', co: String((l.startDane && l.startDane.data) || 'wyzwanie'), href: 'wyzwanie.html' });
       else if (z.co === 'forma') czesci.push({ etap: i, rodzaj: 'Forma', co: String((l.startDane && l.startDane.nazwa) || z.forma || ''), href: 'formy.html#wzory' });
       else czesci.push({ etap: i, rodzaj: RODZAJ[z.skad] || 'Look', co: String(z.co || ''), href: '' });

@@ -36,6 +36,33 @@
     { nazwa: 'Moodboard', etap: 1 }, { nazwa: 'Szkice', etap: 2 }, { nazwa: 'Rysunek techniczny', etap: 2 },
     { nazwa: 'Forma', etap: 4 }, { nazwa: 'Próba', etap: 5 }, { nazwa: 'Uszycie', etap: 6 },
   ];
+  const ETAP_ID = new Set(ETAPY.map((e) => e.id));
+
+  /* ---------------- ręczne oznaczenia etapów ---------------- */
+  // Etap, którego nie widać w danych (np. uszycie albo przymiarka na żywo), Plan kolekcji oznacza ręcznie: pole
+  // look.reczne = [id etapu] w rekordzie kolekcji. Look bez tego pola (zapis sprzed ujednolicenia) bierze oznaczenia
+  // z dawnego look.etap przez STARE_ETAPY, więc dawne odhaczenia zostają w tych samych etapach. Przy zmianie Plan
+  // kolekcji zapisuje oba pola: reczne i zgodny z nim etap dla czytelników, którzy znają tylko look.etap
+  // (Kalendarz, starsza Pracownia, kopie): 6, gdy Pokaz jest oznaczony (uszyty), inaczej ile dawnych etapów po kolei.
+  // → [{i: indeks etapu 0–5, dawne: [nazwy dawnych etapów] (tylko z look.etap)}] w kolejności etapów
+  function reczneOznaczenia(look) {
+    if (look && Array.isArray(look.reczne)) {
+      const s = new Set(look.reczne);
+      return ETAPY.map((e, i) => (s.has(e.id) ? { i, dawne: [] } : null)).filter(Boolean);
+    }
+    const n = Math.max(0, Math.min(6, parseInt(look && look.etap, 10) || 0)), m = new Map();
+    for (let k = 0; k < n; k++) { const i = STARE_ETAPY[k].etap - 1; if (!m.has(i)) m.set(i, []); m.get(i).push(STARE_ETAPY[k].nazwa); }
+    return [...m.keys()].sort((a, b) => a - b).map((i) => ({ i, dawne: m.get(i) }));
+  }
+  // nowe ręczne oznaczenia looku (lista id etapów albo indeksów) → {reczne, etap} do wpisania w look Planu kolekcji
+  function reczneDoZapisu(ids) {
+    const s = new Set((Array.isArray(ids) ? ids : []).map((x) => (typeof x === 'number' && ETAPY[x] ? ETAPY[x].id : x)).filter((x) => ETAP_ID.has(x)));
+    const reczne = ETAPY.map((e) => e.id).filter((id) => s.has(id));
+    let etap = 0;
+    if (s.has('pokaz')) etap = 6;
+    else while (etap < 5 && s.has(ETAPY[STARE_ETAPY[etap].etap - 1].id)) etap++;
+    return { reczne, etap };
+  }
   // sześć punktów startu z arkusza „Nowy look”; adres: narzędzie, w którym zaczyna się praca
   const STARTY = [
     { id: 'sylwetka', nazwa: 'Sylwetka', opis: 'szkic na croquis 8–10 głów', etap: 2, adres: 'generator-sylwetki.html' },
@@ -139,6 +166,7 @@
     w.etap = Math.max(0, Math.min(6, parseInt(l.etap, 10) || 0));
     w.termin = DATA.test(l.termin || '') ? l.termin : '';
     w.notatka = tekst(l.notatka, 2000);
+    if (Array.isArray(l.reczne)) w.reczne = reczneDoZapisu(l.reczne).reczne; else delete w.reczne;
     return w;
   }
   function poprawKolekcje(k) {
@@ -328,7 +356,7 @@
 
   /* ---------------- etap looku ---------------- */
   // Etap liczy się z danych, nie z ręcznego wyboru: etap „ma dane”, gdy ma choć jedno źródło. Źródła:
-  //   Plan kolekcji: szkic (Rysunek), tkaniny (Materiał), odhaczone dawne etapy (STARE_ETAPY);
+  //   Plan kolekcji: szkic (Rysunek), tkaniny (Materiał), ręczne oznaczenia (reczne, a bez nich dawny look.etap);
   //   start looku: wyzwanie dnia (Pomysł), wybrana forma (Forma);
   //   odnośniki do zapisów narzędzi, które jeszcze istnieją (etap z ETAP_NARZEDZIA).
   // Kolejność jest dowolna, więc pasek pokazuje każdy etap osobno; nastepny = pierwszy etap bez danych.
@@ -336,14 +364,24 @@
     const zr = ETAPY.map(() => []);
     if (look.szkic) zr[1].push({ skad: 'kolekcja', co: 'szkic' });
     if (look.tkaniny.length) zr[2].push({ skad: 'kolekcja', co: 'tkaniny', ile: look.tkaniny.length });
-    for (let k = 0; k < look.etap && k < STARE_ETAPY.length; k++) zr[STARE_ETAPY[k].etap - 1].push({ skad: 'kolekcja', co: 'odhaczone', nazwa: STARE_ETAPY[k].nazwa });
+    const reczne = reczneOznaczenia(look);
+    for (const r of reczne) zr[r.i].push({ skad: 'kolekcja', co: 'recznie', dawne: r.dawne.slice() });
     if (rekord && rekord.start === 'wyzwanie' && rekord.startDane && rekord.startDane.tekst) zr[0].push({ skad: 'start', co: 'wyzwanie' });
     if (rekord && rekord.start === 'forma' && rekord.startDane && rekord.startDane.forma) zr[3].push({ skad: 'start', co: 'forma', forma: rekord.startDane.forma });
     for (const o of rekord ? rekord.odnosniki : []) if (!istnieje || istnieje(o)) zr[o.etap - 1].push({ skad: 'odnosnik', id: o.id, narzedzie: o.narzedzie, podpis: o.podpis });
     const et = ETAPY.map((e, i) => Object.assign({}, e, { ma: zr[i].length > 0, zrodla: zr[i] }));
     let ostatni = -1; et.forEach((e, i) => { if (e.ma) ostatni = i; });
     const nastepny = et.findIndex((e) => !e.ma);
-    return { etapy: et, gotowe: et.filter((e) => e.ma).length, ostatni, nastepny: nastepny < 0 ? null : nastepny, uszyty: look.etap === 6 };
+    const r = new Set(reczne.map((x) => x.i));
+    et.forEach((e, i) => { e.recznie = r.has(i); e.zDanych = zr[i].some((z) => z.co !== 'recznie'); });
+    return { etapy: et, gotowe: et.filter((e) => e.ma).length, ostatni, nastepny: nastepny < 0 ? null : nastepny, uszyty: r.has(5) };
+  }
+  // etapy looku z Planu kolekcji tak, jak liczy je lista: pola looku z karty (także niezapisane) + start i odnośniki
+  // z looku listy (Looki.lista / wez: start, startDane, odnosniki z polem jest); bez niego tylko pola Planu kolekcji
+  function etapyLooku(lookPlanu, zListy) {
+    const l = poprawLook(lookPlanu || {});
+    const rek = zListy ? { start: zListy.start || null, startDane: zListy.startDane || null, odnosniki: lista(zListy.odnosniki) } : null;
+    return etapy(l, rek, (o) => o.jest !== false);
   }
   function zlozLook(k, l, nr, rekord, istnieje) {
     const e = etapy(l, rekord, istnieje);
@@ -351,7 +389,7 @@
       id: l.id, kolekcja: k.id, kolekcjaNazwa: k.nazwa, nr, nazwa: l.nazwa, szkic: l.szkic, ubrania: l.ubrania.slice(), tkaniny: l.tkaniny.slice(),
       termin: l.termin, notatka: l.notatka, etapStary: l.etap, start: rekord ? rekord.start : null, startDane: rekord ? kopia(rekord.startDane) : null,
       odnosniki: rekord ? rekord.odnosniki.map((o) => Object.assign({ jest: !istnieje || istnieje(o) }, o)) : [],
-      etapy: e.etapy, gotowe: e.gotowe, ostatni: e.ostatni, nastepny: e.nastepny, uszyty: e.uszyty,
+      etapy: e.etapy, gotowe: e.gotowe, ostatni: e.ostatni, nastepny: e.nastepny, uszyty: e.uszyty, reczne: Array.isArray(l.reczne) ? l.reczne.slice() : null,
       zmiana: Math.max(Number(l.zmiana) || 0, rekord ? rekord.zmiana : 0),
     };
   }
@@ -541,7 +579,7 @@
     lista: listaLookow, wez, kolekcje, dodaj, usunOdnosnik, usun, utworz, migruj,
     biezacy, ustawBiezacy, sluchaj, odnosnik, komunikat,
     // dla Planu kolekcji i testów
-    scal3, zmienKolekcje, poprawLook, poprawOdnosnik, etapy,
+    scal3, zmienKolekcje, poprawLook, poprawOdnosnik, etapy, etapyLooku, reczneOznaczenia, reczneDoZapisu,
     ETAPY, STARTY, STARE_ETAPY, ETAP_NARZEDZIA, BLEDY, BAZA, WERSJA, BAZA_KOL, KANAL, KANAL_KOL, LS_LOOK, MAKS_ODNOSNIKOW,
   };
 })();
