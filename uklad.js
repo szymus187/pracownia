@@ -6,6 +6,8 @@
 // talia jest u góry, jak na formie.
 
 import * as FS from './formy-fs.js';
+import './pdf-pl.js';
+const PdfPl = globalThis.PdfPl;
 
 export const RASTER = 5; // mm: krok siatki przy automatycznym układaniu (zachowawczy, elementy nigdy nie nachodzą)
 const EPS = 0.05;
@@ -1021,11 +1023,7 @@ function start(){
   }
 
   /* PDF: A4 pionowo, układ w skali, opis i lista elementów (pdf-lib, Helvetica z polskimi znakami) */
-  const PL = {'ą': 0x81, 'ć': 0x83, 'ę': 0x88, 'ł': 0x89, 'ń': 0x8A, 'ś': 0x8B, 'ź': 0x8C, 'ż': 0x8D, 'Ą': 0x8E, 'Ć': 0x8F, 'Ę': 0x90, 'Ł': 0x98, 'Ń': 0x9A, 'Ś': 0x9B, 'Ź': 0x9C, 'Ż': 0x9D};
-  const PL_BAZA = {'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ś': 's', 'ź': 'z', 'ż': 'z', 'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z'};
-  const WINANSI = {'€': 0x80, '‚': 0x82, '„': 0x84, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '×': 0xD7, '°': 0xB0};
-  const ROZNICE = [0x81, 'aogonek', 0x83, 'cacute', 0x88, 'eogonek', 'lslash', 'nacute', 'sacute', 'zacute', 'zdotaccent', 'Aogonek', 'Cacute', 'Eogonek', 0x98, 'Lslash', 0x9A, 'Nacute', 'Sacute', 'Zacute', 'Zdotaccent'];
-  const kod = ch => PL[ch] ?? WINANSI[ch] ?? ((c => (c >= 32 && c <= 126) || (c >= 0xA0 && c <= 0xFF) ? c : 63)(ch.charCodeAt(0)));
+  // polskie litery w Helvetice: wspólny moduł pdf-pl.js (import na górze, window.PdfPl)
   const rgb = h => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
 
   async function zrobPdf(){
@@ -1034,18 +1032,17 @@ function start(){
       const L = await FS.pdfLib();
       const u = ust(), P = pas(u), dl0 = widokDl() - 160;
       const doc = await L.PDFDocument.create();
-      doc.setTitle('Układ na tkaninie'); doc.setCreator('Pracownia, Układ na tkaninie'); doc.setProducer('Pracownia'); doc.setAuthor('');
+      PdfPl.metadane(doc, {tytul: 'Układ na tkaninie', tworca: 'Pracownia, Układ na tkaninie', producent: 'Pracownia'});
       const miary = {z: await doc.embedFont(L.StandardFonts.Helvetica), g: await doc.embedFont(L.StandardFonts.HelveticaBold)};
-      const font = bz => doc.context.register(doc.context.obj({Type: 'Font', Subtype: 'Type1', BaseFont: bz, Encoding: doc.context.obj({Type: 'Encoding', BaseEncoding: 'WinAnsiEncoding', Differences: ROZNICE})}));
-      const FZ = font('Helvetica'), FG = font('Helvetica-Bold');
+      const {zwykly: FZ, gruby: FG} = PdfPl.pisma(L, doc);
       const PT = 72 / 25.4, A4W = 210, A4H = 297;
       const page = doc.addPage([A4W * PT, A4H * PT]);
       const kz = page.node.newFontDictionary('Helv', FZ), kg = page.node.newFontDictionary('HelvB', FG);
-      const szer = (t, r, gr) => (gr ? miary.g : miary.z).widthOfTextAtSize(t.replace(/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/g, z => PL_BAZA[z]).replace(/[^\x20-\x7E\xA0-\xFF]/g, 'x'), r);
+      const szer = (t, r, gr) => (gr ? miary.g : miary.z).widthOfTextAtSize(PdfPl.doMiary(t), r);
       const tekst = (t, xMm, yMm, r, o2 = {}) => { // y od góry strony w mm
         const w = szer(t, r, o2.gruby), dx = o2.a === 'middle' ? -w / 2 : o2.a === 'end' ? -w : 0, c = rgb(o2.kolor || KOL.atrament);
         page.pushOperators(L.pushGraphicsState(), L.beginText(), L.setFillingRgbColor(...c), L.setFontAndSize(o2.gruby ? kg : kz, r),
-          L.setTextMatrix(1, 0, 0, 1, xMm * PT + dx, (A4H - yMm) * PT), L.showText(L.PDFHexString.of(Array.from(t).map(ch => kod(ch).toString(16).padStart(2, '0')).join(''))), L.endText(), L.popGraphicsState());
+          L.setTextMatrix(1, 0, 0, 1, xMm * PT + dx, (A4H - yMm) * PT), L.showText(PdfPl.napis(L, t)), L.endText(), L.popGraphicsState());
       };
       const M = 12;
       page.pushOperators(L.setFillingRgbColor(...rgb(KOL.tusz)), L.rectangle(0, (A4H - 1.8) * PT, A4W * PT, 1.8 * PT), L.fill());

@@ -81,6 +81,7 @@ const PLIKI = [
   "okucia-dane.js",
   "ostatnie.js",
   "pakiet.js",
+  "pdf-pl.js",
   "pedzel-szablon.js",
   "pedzel.js",
   "pelny-podglad.js",

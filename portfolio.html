@@ -295,6 +295,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="kolory-nazwy.js"></script>
 <script src="aplikacje.js"></script>
+<script src="pdf-pl.js"></script>
 <script src="wklej.js"></script>
 <script>
 'use strict';
@@ -1231,18 +1232,7 @@
     zmiana('wszystko'); toast('Usunięto obraz');
   }
 
-  /* ---------- PDF: tekst z polskimi znakami (Helvetica + własne kodowanie, jak w wykroje-a4.html) ---------- */
-  const PL = { 'ą': 0x81, 'ć': 0x83, 'ę': 0x88, 'ł': 0x89, 'ń': 0x8A, 'ś': 0x8B, 'ź': 0x8C, 'ż': 0x8D, 'Ą': 0x8E, 'Ć': 0x8F, 'Ę': 0x90, 'Ł': 0x98, 'Ń': 0x9A, 'Ś': 0x9B, 'Ź': 0x9C, 'Ż': 0x9D };
-  const PL_BAZA = { 'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ś': 's', 'ź': 'z', 'ż': 'z', 'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z' };
-  const WINANSI = { '€': 0x80, '‚': 0x82, '„': 0x84, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '™': 0x99 };
-  const ROZNICE = [0x81, 'aogonek', 0x83, 'cacute', 0x88, 'eogonek', 'lslash', 'nacute', 'sacute', 'zacute', 'zdotaccent', 'Aogonek', 'Cacute', 'Eogonek', 0x98, 'Lslash', 0x9A, 'Nacute', 'Sacute', 'Zacute', 'Zdotaccent'];
-  function kod(ch) {
-    if (PL[ch] !== undefined) return PL[ch];
-    if (WINANSI[ch] !== undefined) return WINANSI[ch];
-    const n = ch.charCodeAt(0);
-    if ((n >= 32 && n <= 126) || (n >= 0xA0 && n <= 0xFF)) return n;
-    return 63;
-  }
+  /* ---------- PDF: tekst z polskimi znakami: wspólny moduł pdf-pl.js (Helvetica + /Differences) ---------- */
   function wczytajSkrypt(src) { return new Promise((ok, zle) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => zle(new Error('skrypt')); document.head.appendChild(s); }); }
   let pdfLibGotowy = null;
   function pdfLib() { if (!pdfLibGotowy) pdfLibGotowy = window.PDFLib ? Promise.resolve() : wczytajSkrypt(PDFLIB_SRC); return pdfLibGotowy.then(() => window.PDFLib); }
@@ -1253,14 +1243,13 @@
     // imię trafia do danych pliku (Title, Author) tylko wtedy, gdy zaznaczy „Wpisz imię i nazwisko jako autora”;
     // na stronach portfolio jest zawsze, bo to ona je tam wpisała
     const zAutorem = !!P.wpiszAutora && !!A.imie;
-    doc.setTitle([[A.tytul || 'Portfolio', A.rok].filter(Boolean).join(' '), zAutorem ? A.imie : ''].filter(Boolean).join(', '));
-    doc.setAuthor(zAutorem ? A.imie : '');
-    doc.setCreator('Pracownia'); doc.setProducer('Pracownia, pdf-lib'); doc.setLanguage('pl-PL');
+    PdfPl.metadane(doc, {tytul: [[A.tytul || 'Portfolio', A.rok].filter(Boolean).join(' '), zAutorem ? A.imie : ''].filter(Boolean).join(', '),
+      autor: zAutorem ? A.imie : '', tworca: 'Pracownia', producent: 'Pracownia, pdf-lib'});
+    doc.setLanguage('pl-PL');
     const miary = { s: await doc.embedFont(L.StandardFonts.Helvetica), b: await doc.embedFont(L.StandardFonts.HelveticaBold) };
-    const zrob = b => doc.context.register(doc.context.obj({ Type: 'Font', Subtype: 'Type1', BaseFont: b, Encoding: doc.context.obj({ Type: 'Encoding', BaseEncoding: 'WinAnsiEncoding', Differences: ROZNICE }) }));
-    const pisma = { s: zrob('Helvetica'), b: zrob('Helvetica-Bold') };
+    const pl = PdfPl.pisma(L, doc), pisma = { s: pl.zwykly, b: pl.gruby };
     const { pushGraphicsState: q, popGraphicsState: Q, moveTo, lineTo, stroke, fill, setLineWidth, setStrokingRgbColor, setFillingRgbColor, rectangle, beginText, endText, setFontAndSize, setTextMatrix, showText, setTextRenderingMode, PDFHexString } = L;
-    const szerPdf = (t, r, f) => miary[f].widthOfTextAtSize(t.replace(/[ąćęłńśźżĄĆĘŁŃŚŹŻ]/g, z => PL_BAZA[z]).replace(/[^\x20-\x7E\xA0-\xFF€‚„…‘’“”•–—™]/g, '?'), r);
+    const szerPdf = (t, r, f) => miary[f].widthOfTextAtSize(PdfPl.doMiary(t), r);
     const pt = v => v * k * MMPT;                   // mm układu → punkty strony
     const obrazy = new Map(); let pelny = null;     // ostatni pełny obraz (dekodowany jeden naraz)
     const T = MOTYWY[P.motyw];
@@ -1270,7 +1259,7 @@
       const fontKey = f => klucze[f] || (klucze[f] = page.node.newFontDictionary(f === 'b' ? 'HelvB' : 'Helv', pisma[f]));
       const tekstPdf = (t, x, y, r, f, kol, wyr, ex) => {
         const sx = (ex && ex.sx) || 1, wd = szerPdf(t, r, f) * sx, dx = wyr === 'c' ? -wd / 2 : wyr === 'r' ? -wd : 0;
-        const hex = Array.from(t).map(ch => kod(ch).toString(16).padStart(2, '0')).join('');
+        const hex = PdfPl.hex(t);
         const ops = [q(), beginText()];
         if (ex && ex.niewidoczny) ops.push(setTextRenderingMode(3));
         ops.push(setFillingRgbColor(...rgb(kol)), setFontAndSize(fontKey(f), r), setTextMatrix(sx, 0, 0, 1, x + dx, y), showText(PDFHexString.of(hex)), endText(), Q());
