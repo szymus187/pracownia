@@ -1,5 +1,26 @@
 [
   {
+    "wersja": 62,
+    "data": "2026-12-15",
+    "tytul": "Moodboard: Ułóż, kadr i kolory ze zdjęcia",
+    "opis": "„Ułóż” rozkłada zdjęcia w siatkę, kolaż, rzędy albo kolumny, a miniatury pokazują twoją tablicę po ułożeniu. Zdjęcie przytniesz do 1:1, 4:5, 2:3 albo 16:9, przybliżysz, przesuniesz w ramce i zmienisz w koło albo łuk. Jedno dotknięcie dodaje do pięciu kolorów ze zdjęcia. Doszły notatki-karteczki i „Zablokuj na miejscu”.",
+    "link": "moodboard.html"
+  },
+  {
+    "wersja": 62,
+    "data": "2026-12-15",
+    "tytul": "Plan kolekcji liczy te same etapy co start",
+    "opis": "Karta looku pokazuje sześć etapów od Pomysłu do Pokazu, liczonych z tego, co dodasz do looku. Resztę oznaczysz ręcznie dotknięciem etapu, a dawne odhaczenia zostały.",
+    "link": "kolekcja.html"
+  },
+  {
+    "wersja": 62,
+    "data": "2026-12-15",
+    "tytul": "Porządki pod spodem",
+    "opis": "PDF-y z Form, Druku wykroju, Rysunku, Portfolio i Układu mają poprawne polskie tytuły. Układ i Kalendarz dają punkty za wysłany plik. „Otwórz ponownie” w Teczce działa też po przywróceniu kopii. Legendy szwów i splotów zgadzają się w kolorze tiffany.",
+    "link": "teczka.html"
+  },
+  {
     "wersja": 61,
     "data": "2026-12-15",
     "tytul": "Dodaj kolor dodaje jeden kolor",
