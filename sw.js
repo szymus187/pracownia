@@ -48,6 +48,7 @@ const PLIKI = [
   "manifest-tiffany.webmanifest",
   "manifest.webmanifest",
   "pracownia.css",
+  "rysunek-wlasny.css",
   // skrypty
   "aplikacje.js",
   "arkusz.js",
@@ -97,6 +98,7 @@ const PLIKI = [
   "ruch.js",
   "rysunek-opis.js",
   "rysunek-techniczny-czesci.js",
+  "rysunek-wlasny.js",
   "skan.js",
   "sploty.js",
   "stan.js",

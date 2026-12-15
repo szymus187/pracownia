@@ -1,0 +1,67 @@
+/* Edytor ścieżek „Własny” (rysunek-wlasny.js). Tylko układ edytora; kolory i kroje z tokenów pracownia.css.
+   Gospodarz daje taflę (position:relative, overflow:hidden) i panel inspektora; wszystko tu ma przedrostek rw-. */
+.rw-scena{position:relative;overflow:hidden}
+.rw-kartka{position:absolute;left:0;top:0;z-index:0;background:#fff;border-radius:4px;box-shadow:var(--cien-arkusz);pointer-events:none}
+.rw-svg{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;overflow:hidden;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.rw-scena[data-rw-narzedzie="olowek"] .rw-svg,.rw-scena[data-rw-narzedzie="krzywa"] .rw-svg{cursor:crosshair}
+.rw-kreska{position:absolute;left:0;top:0;z-index:2;pointer-events:none}
+
+/* Cofnij i Ponów w prawym górnym rogu tafli (jak w Moodboardzie) */
+.rw-historia{position:absolute;top:12px;right:12px;z-index:3;display:flex;flex-direction:column;gap:6px}
+.rw-kw{display:grid;place-items:center;width:var(--dotyk);height:var(--dotyk);padding:0;border:1px solid var(--rama-mocna);border-radius:50%;
+  background:var(--karta-2);color:var(--tekst);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.rw-kw .piktogram{width:22px;height:22px;color:currentColor}
+.rw-kw:active{background:var(--rama-mocna)}
+.rw-kw:disabled{opacity:.4;cursor:default}
+.rw-kw:focus-visible{outline:none;box-shadow:var(--fokus)}
+
+/* pasek narzędzi pod kartką: znak nad podpisem; wybrane narzędzie to biała pigułka z obrysem (nie fuksja) */
+.rw-pas{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;display:flex;flex-wrap:nowrap;gap:2px;align-items:stretch;
+  max-width:calc(100% - 24px);padding:4px;border:1px solid var(--rama-mocna);border-radius:var(--r-arkusz);background:var(--karta-2)}
+.rw-narz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:62px;min-height:56px;padding:5px 6px 4px;
+  border:0;border-radius:var(--r-pole);background:transparent;color:var(--tekst);font:500 var(--t-xs)/1.1 var(--tekstowy);white-space:nowrap;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.rw-narz[hidden]{display:none}
+.rw-narz .piktogram{width:26px;height:26px;color:var(--tekst)}
+.rw-narz:active{background:var(--pole-tlo)}
+.rw-narz:focus-visible{outline:none;box-shadow:var(--fokus)}
+.rw-narz[aria-pressed="true"]{background:var(--segment-wybrany);box-shadow:inset 0 0 0 1px var(--rama-mocna);font-weight:700}
+.rw-narz[aria-pressed="true"] .piktogram{color:var(--akcent)}
+.rw-przel[aria-pressed="true"]{background:var(--akcent-tlo);box-shadow:none}
+.rw-pas-kreska{flex:none;align-self:center;width:1px;height:36px;margin:0 6px;background:var(--rama-mocna)}
+
+/* pusty stan nad paskiem, znika przy pierwszym dotknięciu płótna */
+.rw-pusto{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:2;width:calc(100% - 48px);max-width:400px;box-sizing:border-box;
+  padding:var(--o-3) var(--o-4);background:var(--karta);border:1.5px dashed var(--rama-mocna);border-radius:var(--r-karta);text-align:center;pointer-events:none}
+.rw-pusto[hidden]{display:none}
+.rw-pusto strong{display:block;margin-bottom:4px;font:800 var(--t-xl)/1.1 var(--naglowek);color:var(--akcent)}
+.rw-pusto span{color:var(--tekst-2);font-size:var(--t-s);line-height:1.45}
+
+/* inspektor */
+.rw-rodzaje .lg-wiersz{border:0;border-top:1px solid var(--rama);background:transparent;text-align:left;font:inherit;color:var(--tekst);cursor:pointer}
+.rw-rodzaje .lg-wiersz:first-child{border-top-color:transparent}
+.rw-rodzaje .lg-wiersz[aria-checked="true"]{background:var(--akcent-tlo)}
+.rw-probka{flex:none;width:64px;height:24px;color:var(--tekst)}
+.rw-lg-tekst{display:flex;flex-direction:column;min-width:0}
+.rw-lg-tekst b{font-weight:600}
+.rw-lg-tekst small{color:var(--tekst-2);font-size:var(--t-xs)}
+.rw-wiersz{display:flex;align-items:center;justify-content:space-between;gap:var(--o-3);min-height:var(--dotyk)}
+.rw-wiersz>span{font-size:var(--t-s)}
+.rw-wiersz .segment{flex:none}
+.rw-przyciski{display:flex;flex-wrap:wrap;gap:var(--o-2);align-items:center}
+.rw-uwaga{margin:0;color:var(--tekst-2);font-size:var(--t-s);line-height:1.45}
+
+@media (hover:hover){
+  .rw-narz:hover{background:var(--pole-tlo)}
+  .rw-narz[aria-pressed="true"]:hover{background:var(--segment-wybrany)}
+  .rw-przel[aria-pressed="true"]:hover{background:var(--akcent-tlo)}
+  .rw-kw:not(:disabled):hover{background:var(--rama-mocna)}
+}
+@media (max-width:899px){
+  .rw-narz{min-width:56px}
+  .rw-rodzaje{display:grid;grid-template-columns:1fr 1fr}
+  .rw-rodzaje .lg-wiersz:nth-child(2){border-top-color:transparent}
+  .rw-rodzaje .lg-wiersz:nth-child(even){border-left:1px solid var(--rama)}
+}
+.rw-pusto-in>h3{font:800 var(--t-xl)/1.1 var(--naglowek);color:var(--akcent)}
