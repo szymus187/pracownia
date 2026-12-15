@@ -55,6 +55,7 @@ const PLIKI = [
   "diagnostyka.js",
   "dotyk.js",
   "figury-3d.js",
+  "flat-sciezki.js",
   "formy-fs.js",
   "ilustracja-rysunki.js",
   "inspiracje-dnia.js",
