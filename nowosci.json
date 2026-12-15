@@ -1,5 +1,12 @@
 [
   {
+    "wersja": 63,
+    "data": "2026-12-15",
+    "tytul": "Czytelniejszy pasek w Moodboardzie",
+    "opis": "Przyciski mają rysunek nad podpisem, a Kolor, Tkanina i Wzór pokazują to, co trafi na tablicę. Wklej obraz z Procreate jest zaraz obok Zdjęcia. Szpilka, Inspiracje i Trendy są w „Więcej”, a „Ułóż” stoi osobno. Pasek mieści się w jednym rzędzie także na mniejszym iPadzie.",
+    "link": "moodboard.html"
+  },
+  {
     "wersja": 62,
     "data": "2026-12-15",
     "tytul": "Moodboard: Ułóż, kadr i kolory ze zdjęcia",
