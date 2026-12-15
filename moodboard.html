@@ -38,9 +38,9 @@
 .scena{display:flex;flex-direction:column;align-items:center;gap:var(--o-2);padding:var(--o-4) 68px}
 .scena>*{flex:none}
 .scena>.tablica-ramka{margin:auto 0}
-.narzedzia-pas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center;max-width:calc(100% + 104px);margin:0 -52px;padding:6px;
+.narzedzia-pas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;align-items:center;max-width:calc(100% + 128px);margin:0 -64px;padding:6px;
   border:1px solid var(--rama-mocna);border-radius:var(--r-arkusz);background:var(--karta-2)}
-.narzedzia-pas>.btn.alt,.narzedzia-pas>details>summary.btn.alt{min-height:var(--dotyk);padding:0 12px;border-radius:var(--r-pole);background:transparent;color:var(--tekst);font-weight:400}
+.narzedzia-pas>.btn.alt,.narzedzia-pas>details>summary.btn.alt{min-height:var(--dotyk);padding:0 8px;border-radius:var(--r-pole);background:transparent;color:var(--tekst);font-weight:400}
 .narzedzia-pas>.btn.alt:active,.narzedzia-pas>details>summary.btn.alt:active,.narzedzia-pas>details[open]>summary.btn.alt{background:var(--pole-tlo)}
 /* Cofnij i Ponów: dwie okrągłe kapsuły w prawym górnym rogu tafli, nad marginesem tablicy */
 .narzedzia-pas .historia{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px}
@@ -62,6 +62,15 @@
 .wzory-pas-link{flex:0 0 auto;align-self:center}
 .wzor-nazwa{margin:0 0 var(--o-2);font:700 var(--t-m)/1.25 var(--tekstowy)}
 #elWzor .przyciski{margin-top:var(--o-3)}
+/* pas „Ułóż”: miniatury tej tablicy po ułożeniu (prawdziwy wynik, nie ikona) */
+.uklad-btn{width:136px}
+.uklad-btn canvas{display:block;max-width:none;border:1px solid var(--rama);background:#fff}
+.uklady-pusto{margin:0;padding:var(--o-2) var(--o-3);align-self:center;font-size:var(--t-s);color:var(--tekst-2)}
+label.wybor{display:flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);margin-top:var(--o-2);font:400 var(--t-s)/1.3 var(--tekstowy);color:var(--tekst)}
+#elObraz .pole{margin:0 0 var(--o-3)}
+#elObraz .suwak-krok{margin-bottom:var(--o-2)}
+#kadrPodpowiedz{margin:var(--o-2) 0 var(--o-3)}
+#kadrPrzesun[aria-pressed="true"]{background:var(--akcent-tlo);color:var(--tekst);box-shadow:inset 0 0 0 1.5px var(--akcent)}
 /* ramka = krawędź tablicy: tyle, ile płótno */
 .tablica-ramka{position:relative;flex:none;align-self:center;line-height:0;border-radius:4px;box-shadow:var(--cien-arkusz)}
 .tablica-ramka.nad{outline:2px solid var(--akcent);outline-offset:3px}
@@ -95,6 +104,7 @@
 .warstwy i{flex:0 0 auto;width:24px;height:24px;border:1px solid var(--rama);border-radius:4px;background:#fff center/cover}
 .warstwy i.t{display:grid;place-items:center;font:800 16px/1 var(--szeryf)}
 .warstwy span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.warstwy small.blok{margin-left:auto;flex:none;font-size:var(--t-xs);color:var(--tekst-2)}
 .paleta{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--o-2);margin-top:var(--o-3)}
 .paleta div{overflow:hidden;border:1px solid var(--rama);border-radius:var(--r-male);background:var(--karta-2);font-size:var(--t-xs);line-height:1.25}
 .paleta i{display:block;height:44px}
@@ -284,15 +294,18 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
       </div>
       <div class="tkaniny-pas ukryj" id="tkaninyPas" aria-label="Próbki tkanin"></div>
       <div class="tkaniny-pas ukryj" id="wzoryPas" aria-label="Wzory z Wzorów"></div>
+      <div class="tkaniny-pas ukryj" id="ukladyPas" aria-label="Gotowe układy tablicy"></div>
       <div class="narzedzia-pas" id="narzedziaPas" role="toolbar" aria-label="Dodaj na tablicę">
         <label class="btn alt mala plik-btn">Zdjęcie<input id="plik" type="file" accept="image/*,.procreate" multiple aria-label="Dodaj zdjęcie"></label>
         <button class="btn alt mala" id="wklej" type="button" aria-label="Wklej obraz">Wklej</button>
         <button class="btn alt mala" id="dodajTekst" type="button" aria-label="Dodaj tekst">Tekst</button>
+        <button class="btn alt mala" id="dodajNotatke" type="button" aria-label="Dodaj notatkę">Notatka</button>
         <label class="btn alt mala plik-btn">Kolor<input id="nowyKolor" type="color" value="#E8B4BC" aria-label="Dodaj kolor"></label>
         <button class="btn alt mala" id="dodajTkanine" type="button" aria-label="Dodaj tkaninę" aria-expanded="false" aria-controls="tkaninyPas">Tkanina</button>
         <button class="btn alt mala" id="dodajWzor" type="button" aria-label="Dodaj wzór z Wzorów" aria-expanded="false" aria-controls="wzoryPas">Wzór</button>
         <button class="btn alt mala" id="dodajSzpilke" type="button" aria-label="Dodaj szpilkę">Szpilka</button>
         <a class="btn alt mala" href="inspiracje.html">Z Inspiracji</a>
+        <button class="btn alt mala" id="dodajUklad" type="button" aria-label="Ułóż elementy w gotowy układ" aria-expanded="false" aria-controls="ukladyPas">Ułóż</button>
         <details class="menu trendy" id="trendyMenu">
           <summary class="btn alt mala">Trendy</summary>
           <div class="menu-lista trendy-lista" id="trendyLista">
@@ -332,7 +345,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
             <div class="seg" role="group" aria-label="Strefa dla nowych zdjęć" id="strefaWybor"></div>
             <p class="male">Albo dotknij pustego miejsca w strefie. Przeciągnięty obraz ląduje tam, gdzie go upuścisz. Kolory, tkaniny i hasła mają swoje strefy.</p>
           </div>
-          <p class="male">Jednym palcem albo Pencilem przesuwasz element. Dwoma palcami powiększasz i obracasz. Kółko w rogu zmienia rozmiar, kółko nad elementem obraca. Linie pomocnicze przyciągają do środka i krawędzi.</p>
+          <p class="male">Jednym palcem albo Pencilem przesuwasz element. Dwoma palcami powiększasz i obracasz. Kółko w rogu zmienia rozmiar, kółko nad elementem obraca. Linie pomocnicze przyciągają do środka i krawędzi. Ułóż rozkłada zdjęcia w gotowy układ.</p>
         </div>
         <div id="elTresc" class="ukryj">
           <div class="el-blok">
@@ -365,7 +378,22 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
               </div>
             </div>
             <div id="elObraz" class="ukryj">
-              <label><input type="checkbox" id="ramka"> Biała ramka z cieniem</label>
+              <div class="pole"><span>Kadr</span><div class="seg" role="group" aria-label="Proporcje kadru" id="kadrProp"></div></div>
+              <label class="suwak" for="kadrZoom"><span>Przybliżenie <output id="kadrZoomWyj">100%</output></span></label>
+              <div class="suwak-krok">
+                <button class="btn alt kwadrat" type="button" data-krok="-1" aria-label="Oddal"></button>
+                <input type="range" id="kadrZoom" min="100" max="400" step="5" value="100" aria-label="Przybliżenie">
+                <button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Przybliż"></button>
+              </div>
+              <div class="przyciski"><button class="btn alt mala" type="button" id="kadrPrzesun" aria-pressed="false">Przesuń zdjęcie w kadrze</button></div>
+              <p class="male" id="kadrPodpowiedz"></p>
+              <div class="pole"><span>Kształt</span><div class="seg" role="group" aria-label="Kształt zdjęcia" id="maska">
+                <button type="button" data-v="" aria-pressed="true">Prostokąt</button>
+                <button type="button" data-v="kolo" aria-pressed="false">Koło</button>
+                <button type="button" data-v="luk" aria-pressed="false">Łuk</button>
+              </div></div>
+              <label class="wybor"><input type="checkbox" id="ramka"> Biała ramka z cieniem</label>
+              <div class="przyciski"><button class="btn alt mala" type="button" id="koloryZdjecia">Dodaj kolory ze zdjęcia</button></div>
               <div id="elZrodlo" class="ukryj">
                 <p class="male" id="zrodloOpis"></p>
                 <a class="btn alt mala" id="zrodloLink" href="inspiracje.html">Otwórz w Inspiracjach</a>
@@ -382,6 +410,10 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
                 <button class="btn alt kwadrat" type="button" data-krok="1" aria-label="Więcej raportów"></button>
               </div>
               <div class="przyciski"><a class="btn alt mala" id="wzorLink" href="generator-wzorow.html">Otwórz we Wzorach</a></div>
+            </div>
+            <div id="elNotatka" class="ukryj">
+              <label class="pole"><span>Treść</span><textarea id="notatkaTekst" rows="4"></textarea></label>
+              <div class="pole"><span>Papier</span><div class="kolory-wybor" id="notatkaPapier" role="group" aria-label="Kolor papieru"></div></div>
             </div>
             <div id="elSzpilka" class="ukryj">
               <div class="kolory-wybor" id="kolorSzpilki" role="group" aria-label="Kolor łebka"></div>
@@ -406,6 +438,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
               <button class="btn alt mala" type="button" data-warstwa="wyzej">Wyżej</button>
               <button class="btn alt mala" type="button" data-warstwa="nizej">Niżej</button>
             </div>
+            <label class="wybor"><input type="checkbox" id="blok"> Zablokuj na miejscu</label>
             <div class="przyciski">
               <button class="btn alt mala" type="button" id="duplikuj">Duplikuj</button>
               <button class="btn cichy mala" type="button" id="usun">Usuń element</button>
@@ -491,6 +524,10 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   const TLA = [['#FFFFFF', 'Biel'], ['#F7F1E8', 'Kość słoniowa'], ['#FBEEF2', 'Różowy papier'], ['#E9E4DE', 'Len'], ['#5B5B5B', 'Grafit'], ['#111111', 'Czerń']];
   const KOLORY_TEKSTU = [['#141414', 'Czerń'], ['#5B5B5B', 'Grafit'], ['#FFFFFF', 'Biel'], ['#B0125B', 'Fuksja']];
   const KOLOR_TEKSTU = '#141414', KROJ_TEKSTU = 'arkusz'; // nowy tekst: Sofia Sans, czerń Arkusza (DESIGN.md)
+  // notatka-karteczka: kolory papieru (treść tablicy, nie kolor aplikacji)
+  const PAPIERY = [['#F7F1E8', 'Kość słoniowa'], ['#F6D5DC', 'Pudrowy róż'], ['#DCE3D3', 'Szałwia'], ['#D6E4F0', 'Błękit'], ['#FFFFFF', 'Biel']];
+  // proporcje kadru zdjęcia: [id, napis, szerokość / wysokość]; „Całe” = bez kadru
+  const PROPORCJE = [['', 'Całe', 0], ['1:1', '1:1', 1], ['4:5', '4:5', 4 / 5], ['2:3', '2:3', 2 / 3], ['16:9', '16:9', 16 / 9]];
   const SZPILKI = [['#C8175E', 'Fuksja'], ['#F3EEE6', 'Perła'], ['#C9A44C', 'Złoto'], ['#1E1A1C', 'Czerń'], ['#2F6FB0', 'Błękit']];
   // [id, plik, nazwa, kolor domyślny]; tekstury są szare i mieszają się z kolorem jak w tkaniny.html
   const TEKSTURY = [
@@ -604,6 +641,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   let tablice = [];   // wszystkie tablice
   let T = null;       // bieżąca
   let zazn = null;    // id zaznaczonego elementu
+  let kadrujeId = null;  // id zdjęcia w trybie kadrowania (palec przesuwa zdjęcie w ramce); tylko w pamięci strony
   let historia = [], przyszlosc = [];
   const wym = () => ({ W: LW, H: Math.round(LW / SZABLONY[T.szablon].ratio) });
   const el = id => T.el.find(e => e.id === id);
@@ -731,6 +769,9 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     return out;
   }
   function przeliczTekst(e) { const n = linieTekstu(mctx, e).length; e.h = Math.round(n * e.rozmiar * 1.22 + e.rozmiar * 0.35); }
+  // notatka: te same zasady łamania co tekst, w szerokości kartki bez marginesów; wysokość rośnie z treścią
+  const linieNotatki = (ctx, e) => linieTekstu(ctx, { tekst: e.tekst, kroj: 'bezszeryf', rozmiar: e.rozmiar, w: e.w - 2 * e.rozmiar * 0.9 });
+  function przeliczNotatke(e) { const n = linieNotatki(mctx, e).length; e.h = Math.round(Math.max(e.w * 0.62, n * e.rozmiar * 1.3 + e.rozmiar * 2.1)); }
 
   /* ---------- rysowanie (to samo dla ekranu, miniatury i PNG do druku) ---------- */
   function cien(ctx, k, blur, dy, a) { ctx.shadowColor = `rgba(40,10,25,${a})`; ctx.shadowBlur = blur * k; ctx.shadowOffsetY = dy * k; ctx.shadowOffsetX = 0; }
@@ -750,16 +791,43 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     while (r > 6 && ctx.measureText(t).width > maxW) { r -= 0.5; ctx.font = font(r); }
     ctx.fillText(t, x, y);
   }
+  // kształt zdjęcia: prostokąt, koło (elipsa w ramce) albo łuk (półkole u góry, prosto u dołu)
+  function sciezkaMaski(ctx, m, x, y, w, h) {
+    ctx.beginPath();
+    if (m === 'kolo') ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+    else if (m === 'luk') { const r = Math.min(w / 2, h); ctx.moveTo(x, y + h); ctx.lineTo(x, y + r); ctx.ellipse(x + w / 2, y + r, w / 2, r, 0, Math.PI, Math.PI * 2); ctx.lineTo(x + w, y + h); ctx.closePath(); }
+    else ctx.rect(x, y, w, h);
+  }
+  // Wycinek zdjęcia (kadr w ułamkach obrazu) na prostokąt celu. Wycinek przycięty do obrazu i cel tak samo:
+  // WebKit nie rysuje nic, gdy wycinek choć o ułamek piksela wychodzi poza obraz (ARCHITEKTURA.md 7.5).
+  function rysujKadr(ctx, src, kd, x, y, w, h) {
+    const iw = src.width || src.naturalWidth || 0, ih = src.height || src.naturalHeight || 0;
+    if (!kd || !iw || !ih) { ctx.drawImage(src, x, y, w, h); return; }
+    const sx = kd.x * iw, sy = kd.y * ih, sw = kd.w * iw, sh = kd.h * ih;
+    const x0 = Math.max(0, sx), y0 = Math.max(0, sy), x1 = Math.min(iw, sx + sw), y1 = Math.min(ih, sy + sh);
+    if (x1 - x0 < 0.5 || y1 - y0 < 0.5) return;
+    ctx.drawImage(src, x0, y0, x1 - x0, y1 - y0, x + (x0 - sx) / sw * w, y + (y0 - sy) / sh * h, (x1 - x0) / sw * w, (y1 - y0) / sh * h);
+  }
   function rysujElement(ctx, e, k, zrodlo) {
     ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.rot || 0);
     const w = e.w, h = e.h;
     if (e.typ === 'obraz') {
       if (e.ramka) {
         const p = Math.min(w, h) * 0.045;
-        cien(ctx, k, 14, 4, 0.22); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-w / 2 - p, -h / 2 - p, w + 2 * p, h + 2 * p); bezCienia(ctx);
+        cien(ctx, k, 14, 4, 0.22); ctx.fillStyle = '#FFFFFF'; sciezkaMaski(ctx, e.maska, -w / 2 - p, -h / 2 - p, w + 2 * p, h + 2 * p); ctx.fill(); bezCienia(ctx);
       }
-      if (zrodlo) ctx.drawImage(zrodlo, -w / 2, -h / 2, w, h);
+      ctx.save();
+      if (e.maska) { sciezkaMaski(ctx, e.maska, -w / 2, -h / 2, w, h); ctx.clip(); }
+      if (zrodlo) rysujKadr(ctx, zrodlo, e.kadr, -w / 2, -h / 2, w, h);
       else { ctx.fillStyle = '#EDE6EA'; ctx.fillRect(-w / 2, -h / 2, w, h); }
+      ctx.restore();
+    } else if (e.typ === 'notatka') {
+      // karteczka: papier, pasek taśmy u góry, tekst Jost z odstępem od krawędzi
+      const pad = e.rozmiar * 0.9, lh = e.rozmiar * 1.3;
+      cien(ctx, k, 10, 3, 0.16); ctx.fillStyle = e.papier || PAPIERY[0][0]; ctx.fillRect(-w / 2, -h / 2, w, h); bezCienia(ctx);
+      ctx.save(); ctx.rotate(-0.035); ctx.fillStyle = 'rgba(196,184,172,0.55)'; ctx.fillRect(-w * 0.17, -h / 2 - e.rozmiar * 0.45, w * 0.34, e.rozmiar * 0.95); ctx.restore();
+      ctx.fillStyle = '#141414'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      linieNotatki(ctx, e).forEach((l, i) => ctx.fillText(l, -w / 2 + pad, -h / 2 + pad + e.rozmiar * 0.95 + i * lh));
     } else if (e.typ === 'tekst') {
       const linie = linieTekstu(ctx, e), lh = e.rozmiar * 1.22;
       ctx.fillStyle = e.kolor || KOLOR_TEKSTU; ctx.textBaseline = 'alphabetic'; ctx.textAlign = e.wyr === 'center' ? 'center' : 'left';
@@ -899,7 +967,8 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     const { W, H } = wym();
     ctx.save(); ctx.scale(k, k);
     if (!bezTla) { ctx.fillStyle = T.tlo; ctx.fillRect(0, 0, W, H); if (T.trendy) rysujSzablon(ctx, tryb || 'plik', 1 / skala); }
-    for (const e of T.el) rysujElement(ctx, e, k, zrodloPodgladu(e, k));
+    // paleta (bezTla) liczy się bez notatek: kolor kartki to papier, nie kolor kolekcji
+    for (const e of T.el) if (!(bezTla && e.typ === 'notatka')) rysujElement(ctx, e, k, zrodloPodgladu(e, k));
     ctx.restore();
   }
   // Kolory szablonu zależą od tła tablicy: na jasnym nazwa sezonu atramentem, podpisy i miarka tuszem Pracowni (róż albo tiffany).
@@ -1004,14 +1073,24 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     pctx.strokeStyle = f; pctx.lineWidth = 1 / skala;
     for (const p of prowadnice) { pctx.beginPath(); if (p.x != null) { pctx.moveTo(p.x, 0); pctx.lineTo(p.x, H); } else { pctx.moveTo(0, p.y); pctx.lineTo(W, p.y); } pctx.stroke(); }
     const e = zazn && el(zazn);
+    if (e && kadrujeId === e.id && e.typ === 'obraz' && e.kadr && obrazy.get(e.img)) {
+      // kadrowanie: całe zdjęcie przygaszone pod ramką, w ramce ostro; palec przesuwa zdjęcie
+      const o = obrazy.get(e.img), kd = e.kadr, pw = e.w / kd.w, ph = e.h / kd.h;
+      pctx.save(); pctx.translate(e.x, e.y); pctx.rotate(e.rot || 0); pctx.globalAlpha = 0.35;
+      pctx.drawImage(o.src, -e.w / 2 - kd.x * pw, -e.h / 2 - kd.y * ph, pw, ph); pctx.restore();
+      rysujElement(pctx, e, k, o.src);
+    }
     if (e) {
       const u = 1 / skala; const hw = Math.max(e.w, 20 * u) / 2, hh = Math.max(e.h, 20 * u) / 2;
       pctx.translate(e.x, e.y); pctx.rotate(e.rot || 0);
-      pctx.setLineDash([6 * u, 4 * u]); pctx.lineWidth = 1.5 * u; pctx.strokeStyle = f;
+      pctx.setLineDash(e.blok ? [2 * u, 4 * u] : [6 * u, 4 * u]); pctx.lineWidth = (kadrujeId === e.id ? 2.5 : 1.5) * u; pctx.strokeStyle = f;
       pctx.strokeRect(-hw - 4 * u, -hh - 4 * u, hw * 2 + 8 * u, hh * 2 + 8 * u); pctx.setLineDash([]);
-      pctx.beginPath(); pctx.moveTo(0, -hh - 4 * u); pctx.lineTo(0, -hh - 30 * u); pctx.stroke();
-      for (const [x, y] of [[hw + 4 * u, hh + 4 * u], [0, -hh - 34 * u]]) {
-        pctx.beginPath(); pctx.arc(x, y, 11 * u, 0, Math.PI * 2); pctx.fillStyle = '#FFFFFF'; pctx.fill(); pctx.lineWidth = 2 * u; pctx.stroke();
+      // zablokowany element i kadrowanie: bez uchwytów rozmiaru i obrotu
+      if (!e.blok && kadrujeId !== e.id) {
+        pctx.beginPath(); pctx.moveTo(0, -hh - 4 * u); pctx.lineTo(0, -hh - 30 * u); pctx.stroke();
+        for (const [x, y] of [[hw + 4 * u, hh + 4 * u], [0, -hh - 34 * u]]) {
+          pctx.beginPath(); pctx.arc(x, y, 11 * u, 0, Math.PI * 2); pctx.fillStyle = '#FFFFFF'; pctx.fill(); pctx.lineWidth = 2 * u; pctx.stroke();
+        }
       }
     }
     pctx.restore();
@@ -1034,7 +1113,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     return null;
   }
   function uchwyt(x, y) {
-    const e = zazn && el(zazn); if (!e) return null;
+    const e = zazn && el(zazn); if (!e || e.blok || kadrujeId === e.id) return null;
     const u = 1 / skala, [lx, ly] = lokalnie(e, x, y), hw = Math.max(e.w, 20 * u) / 2, hh = Math.max(e.h, 20 * u) / 2, r = 24 * u;
     if (Math.hypot(lx - (hw + 4 * u), ly - (hh + 4 * u)) < r) return 'skala';
     if (Math.hypot(lx, ly + hh + 34 * u) < r) return 'obrot';
@@ -1070,13 +1149,21 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     const e = zazn && el(zazn);
     const u = uchwyt(p[0], p[1]);
     if (u && e) { gest = { tryb: u, e, x0: e.x, y0: e.y, w0: e.w, h0: e.h, r0: e.rozmiar, rot0: e.rot || 0, d0: Math.hypot(p[0] - e.x, p[1] - e.y), a0: Math.atan2(p[1] - e.y, p[0] - e.x) }; return; }
+    // kadrowanie: palec na kadrowanym zdjęciu przesuwa zdjęcie w ramce; dotknięcie obok kończy kadrowanie
+    const kz = kadrujeId && kadrujeId === zazn ? el(kadrujeId) : null;
+    if (kadrujeId && !kz) kadrujeId = null;
+    if (kz && trafiony(p[0], p[1]) === kz && kz.kadr) { gest = { tryb: 'kadr', e: kz, px: p[0], py: p[1], kx: kz.kadr.x, ky: kz.kadr.y }; return; }
+    if (kz) zakonczKadr();
     const t = trafiony(p[0], p[1]);
     if (t) {
-      const teraz = performance.now();
-      if (ostatnieDotkniecie.id === t.id && teraz - ostatnieDotkniecie.t < 380 && t.typ === 'tekst') { zaznacz(t.id); setTimeout(() => $('tekst').focus(), 50); }
+      const teraz = performance.now(), dwa = ostatnieDotkniecie.id === t.id && teraz - ostatnieDotkniecie.t < 380;
+      if (dwa && t.typ === 'tekst') { zaznacz(t.id); setTimeout(() => $('tekst').focus(), 50); }
+      if (dwa && t.typ === 'notatka') { zaznacz(t.id); setTimeout(() => $('notatkaTekst').focus(), 50); }
       ostatnieDotkniecie = { id: t.id, t: teraz };
       if (zazn !== t.id) zaznacz(t.id);
-      gest = { tryb: 'ruch', e: t, px: p[0], py: p[1], x0: t.x, y0: t.y };
+      // podwójne dotknięcie zdjęcia: kadrowanie (jak w Procreate i Canvie)
+      if (dwa && t.typ === 'obraz' && !t.blok) { zacznijKadr(t); gest = null; return; }
+      gest = t.blok ? null : { tryb: 'ruch', e: t, px: p[0], py: p[1], x0: t.x, y0: t.y };
     } else {
       if (zazn) zaznacz(null); gest = null;
       if (T.trendy) {
@@ -1094,7 +1181,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     const [a, b] = [...palce.values()];
     let e = zazn && el(zazn);
     if (!e) { e = trafiony((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) || trafiony(a[0], a[1]) || trafiony(b[0], b[1]); if (e) zaznacz(e.id); }
-    if (!e) { gest = null; return; }
+    if (!e || e.blok || kadrujeId === e.id) { gest = null; return; }
     gest = { tryb: 'dwa', e, x0: e.x, y0: e.y, w0: e.w, h0: e.h, r0: e.rozmiar, rot0: e.rot || 0,
       d0: Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])), a0: Math.atan2(b[1] - a[1], b[0] - a[0]), mx0: (a[0] + b[0]) / 2, my0: (a[1] + b[1]) / 2 };
   }
@@ -1102,7 +1189,9 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     const minW = e.typ === 'szpilka' ? 12 : 24;
     s = Math.max(minW / g.w0, Math.min(s, 3000 / g.w0));
     e.w = g.w0 * s;
-    if (e.typ === 'tekst') { e.rozmiar = Math.max(6, g.r0 * s); przeliczTekst(e); } else e.h = g.h0 * s;
+    if (e.typ === 'tekst') { e.rozmiar = Math.max(6, g.r0 * s); przeliczTekst(e); }
+    else if (e.typ === 'notatka') { e.rozmiar = Math.max(8, g.r0 * s); przeliczNotatke(e); }
+    else e.h = g.h0 * s;
   }
   plotno.addEventListener('pointerdown', ev => {
     ev.preventDefault(); try { plotno.setPointerCapture(ev.pointerId); } catch (x) {}
@@ -1115,7 +1204,12 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     ev.preventDefault(); palce.set(ev.pointerId, punkt(ev));
     if (!gest) return;
     const e = gest.e;
-    if (gest.tryb === 'ruch' && palce.size === 1) {
+    if (gest.tryb === 'kadr' && palce.size === 1) {
+      // przesunięcie palca w układzie zdjęcia (obrót elementu) zamienione na ułamki obrazu
+      const p = palce.get(ev.pointerId), c = Math.cos(-(e.rot || 0)), s = Math.sin(-(e.rot || 0));
+      const dx = p[0] - gest.px, dy = p[1] - gest.py, lx = dx * c - dy * s, ly = dx * s + dy * c, kd = e.kadr;
+      kd.x = Math.min(1 - kd.w, Math.max(0, gest.kx - lx * kd.w / e.w)); kd.y = Math.min(1 - kd.h, Math.max(0, gest.ky - ly * kd.h / e.h));
+    } else if (gest.tryb === 'ruch' && palce.size === 1) {
       const p = palce.get(ev.pointerId); e.x = gest.x0 + p[0] - gest.px; e.y = gest.y0 + p[1] - gest.py; przyciagnij(e);
     } else if (gest.tryb === 'dwa' && palce.size >= 2) {
       const [a, b] = [...palce.values()];
@@ -1132,7 +1226,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   function koniec(ev) {
     if (!palce.has(ev.pointerId)) return;
     palce.delete(ev.pointerId);
-    if (palce.size === 1 && gest && gest.tryb === 'dwa') {
+    if (palce.size === 1 && gest && gest.tryb === 'dwa' && !gest.e.blok) {
       const p = [...palce.values()][0]; gest = { tryb: 'ruch', e: gest.e, px: p[0], py: p[1], x0: gest.e.x, y0: gest.e.y };
     } else if (palce.size === 0) {
       gest = null; prowadnice = [];
@@ -1152,6 +1246,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     const e = zazn && el(zazn);
     if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); ev.shiftKey ? ponow() : cofnij(); return; }
     if (!e) return;
+    if (e.blok) return;
     const krok = ev.shiftKey ? 10 : 1;
     const ruch = { ArrowLeft: [-krok, 0], ArrowRight: [krok, 0], ArrowUp: [0, -krok], ArrowDown: [0, krok] }[ev.key];
     if (ruch) { ev.preventDefault(); e.x += ruch[0]; e.y += ruch[1]; zatwierdz(); rysuj(); }
@@ -1166,10 +1261,14 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     const m = migawka(); if (m === ostatnia) return;
     historia.push(ostatnia); if (historia.length > 60) historia.shift(); przyszlosc = []; ostatnia = m;
     odswiezHistorie(); zapiszPozniej(); rysujWarstwy();
+    // otwarty pas „Ułóż” pokazuje miniatury tej tablicy, więc po zmianie rysuje je od nowa (z opóźnieniem, nie przy każdym kroku)
+    if (!$('ukladyPas').classList.contains('ukryj')) { clearTimeout(ukladyT); ukladyT = setTimeout(rysujUkladyPas, 250); }
   }
+  let ukladyT = 0;
   function przywroc(m) {
     const d = JSON.parse(m); T.el = d.el; T.tlo = d.tlo; T.szablon = d.szablon; ostatnia = m;
     if (zazn && !el(zazn)) zazn = null;
+    if (kadrujeId && !el(kadrujeId)) kadrujeId = null;
     Promise.all(T.el.map(wczytajZrodlo)).then(rysuj);
     ulozPlotno(); rysujPanel(); rysujWarstwy(); rysujFormat(); rysujTlo(); odswiezHistorie(); zapiszPozniej();
   }
@@ -1376,6 +1475,16 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     const s = strefaId(idStrefy), [w, h] = rozmiarWStrefie(s, e.typ), m = miejsceWStrefie(s, w, h);
     e.x = m.x; e.y = m.y; e.w = w * m.k; e.h = h * m.k; return s;
   }
+  function dodajNotatke() {
+    const e = { id: noweId(), typ: 'notatka', tekst: 'Notatka', papier: PAPIERY[0][0], rozmiar: 22, x: 0, y: 0, w: 260, h: 0, rot: 0 };
+    if (T.trendy) {
+      // tablica trendów: notatka w „Nastroju i hasłach”, na szerokość strefy
+      const s = strefaId('nastroj'), r = tresc(s); e.w = r.w; e.rozmiar = 18; przeliczNotatke(e);
+      const m = miejsceWStrefie(s, e.w, e.h, null, true); e.x = m.x; e.y = m.y;
+    } else { [e.x, e.y] = miejsce(); przeliczNotatke(e); }
+    dodaj(e); setTimeout(() => { $('notatkaTekst').focus(); $('notatkaTekst').select(); }, 60);
+  }
+  $('dodajNotatke').onclick = dodajNotatke;
   $('dodajTekst').onclick = () => { dodajTekst(); setTimeout(() => { $('tekst').focus(); $('tekst').select(); }, 60); };
   // Safari na iPadzie wysyła input/change przy każdym ruchu w systemowym wyborze koloru.
   // Jedno otwarcie wyboru = jedna próbka: pierwszy kolor ją dodaje, kolejne ją zmieniają.
@@ -1402,11 +1511,123 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   // pasy Tkanina i Wzór: otwarty jest najwyżej jeden
   function pokazPas(id, btn) {
     const p = $(id), ukr = p.classList.toggle('ukryj'); btn.setAttribute('aria-expanded', String(!ukr));
-    for (const [inny, b] of [['tkaninyPas', 'dodajTkanine'], ['wzoryPas', 'dodajWzor']]) if (inny !== id && !ukr) { $(inny).classList.add('ukryj'); $(b).setAttribute('aria-expanded', 'false'); }
+    for (const [inny, b] of [['tkaninyPas', 'dodajTkanine'], ['wzoryPas', 'dodajWzor'], ['ukladyPas', 'dodajUklad']]) if (inny !== id && !ukr) { $(inny).classList.add('ukryj'); $(b).setAttribute('aria-expanded', 'false'); }
     if (!ukr && id === 'wzoryPas') rysujWzoryPas();
+    if (!ukr && id === 'ukladyPas') rysujUkladyPas();
     ulozPlotno();
   }
   $('dodajTkanine').onclick = () => pokazPas('tkaninyPas', $('dodajTkanine'));
+  $('dodajUklad').onclick = () => pokazPas('ukladyPas', $('dodajUklad'));
+
+  /* ---------- Ułóż: gotowe układy całej tablicy ---------- */
+  // Zdjęcia idą do pola pracy, napisy na górę, próbki (kolory, tkaniny, wzory, notatki) w rząd na dole.
+  // Zablokowane elementy i szpilki zostają na miejscu. Wszystko jednym krokiem historii, więc Cofnij wraca do poprzedniego.
+  const UKLADY = [['siatka', 'Siatka', 'równe okna, zdjęcia przycięte'], ['kolaz', 'Kolaż', 'jedno duże, reszta obok'], ['rzedy', 'Rzędy', 'całe zdjęcia, równa wysokość'], ['kolumny', 'Kolumny', 'całe zdjęcia jak na Pintereście']];
+  const NA_DOLE = ['kolor', 'tkanina', 'wzor', 'notatka'];
+  function ukladaj(typ, elementy) {
+    const { W, H } = wym(), M = Math.round(W * 0.04), G = 16, wolne = elementy.filter(e => !e.blok && e.typ !== 'szpilka');
+    const zdj = wolne.filter(e => e.typ === 'obraz'), napisy = wolne.filter(e => e.typ === 'tekst'), dol = wolne.filter(e => NA_DOLE.includes(e.typ));
+    const wybrane = zdj.find(e => e.id === zazn); if (wybrane) { zdj.splice(zdj.indexOf(wybrane), 1); zdj.unshift(wybrane); }  // kolaż: duże jest zaznaczone zdjęcie
+    for (const e of wolne) e.rot = 0;
+    // napisy: jeden pod drugim od lewego górnego rogu
+    let y = M;
+    for (const e of napisy) { e.w = Math.min(Math.max(e.w, 120), W - 2 * M); przeliczTekst(e); e.x = M + e.w / 2; e.y = y + e.h / 2; y += e.h + 6; }
+    const gora = napisy.length ? y + G - 6 : M;
+    // próbki: jeden albo dwa rzędy równej wysokości na dole
+    let dolH = 0;
+    if (dol.length) {
+      const prop = e => e.typ === 'notatka' ? 1 / 0.62 : e.w / e.h || 0.77, szer = W - 2 * M;
+      const rzedy = dol.length > 8 ? 2 : 1, naRzad = Math.ceil(dol.length / rzedy);
+      let h = Math.min(H * 0.17, 200);
+      for (let r = 0; r < rzedy; r++) { const cz = dol.slice(r * naRzad, (r + 1) * naRzad), suma = cz.reduce((a, e) => a + prop(e), 0); h = Math.min(h, (szer - G * (cz.length - 1)) / suma); }
+      for (let r = rzedy - 1, yy = H - M; r >= 0; r--) {
+        const cz = dol.slice(r * naRzad, (r + 1) * naRzad); let x = M;
+        for (const e of cz) {
+          if (e.typ === 'notatka') { const s = h * prop(e) / e.w; e.w *= s; e.rozmiar = Math.max(8, e.rozmiar * s); przeliczNotatke(e); } else { e.w = h * prop(e); e.h = h; }
+          e.x = x + e.w / 2; e.y = yy - h / 2; x += e.w + G;
+        }
+        yy -= h + G; dolH += h + G;
+      }
+    }
+    const A = { x: M, y: gora, w: W - 2 * M, h: H - gora - M - dolH };
+    if (!zdj.length || A.h < 60) return;
+    // okna siatki dopasowane do typowego zdjęcia (mediana proporcji), żeby kadr ucinał jak najmniej
+    const cel = (() => { const a = zdj.map(e => proporcjaObrazu(e)).sort((x, y) => x - y); return a[Math.floor(a.length / 2)] || 1; })();
+    const okna = (n, r) => {   // siatka n okien w prostokącie r: tyle kolumn, żeby proporcje okna były najbliżej typowego zdjęcia
+      let naj = null;
+      for (let c = 1; c <= n; c++) { const rz = Math.ceil(n / c), w = (r.w - G * (c - 1)) / c, h = (r.h - G * (rz - 1)) / rz, ocena = Math.abs(Math.log(w / h / cel)) + (c * rz - n) * 0.3; if (w > 20 && h > 20 && (!naj || ocena < naj.ocena)) naj = { c, rz, w, h, ocena }; }
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const rz = Math.floor(i / naj.c), wRz = Math.min(naj.c, n - rz * naj.c), x0 = r.x + (r.w - (wRz * naj.w + (wRz - 1) * G)) / 2;
+        out.push({ x: x0 + (i % naj.c) * (naj.w + G), y: r.y + rz * (naj.h + G), w: naj.w, h: naj.h });
+      }
+      return out;
+    };
+    const wOknie = (e, o) => { kadrPokryj(e, o.w, o.h); e.x = o.x + o.w / 2; e.y = o.y + o.h / 2; };
+    if (typ === 'siatka') okna(zdj.length, A).forEach((o, i) => wOknie(zdj[i], o));
+    else if (typ === 'kolaz') {
+      if (zdj.length === 1) { wOknie(zdj[0], A); return; }
+      const lw = Math.round((A.w - G) * (zdj.length > 3 ? 0.55 : 0.6));
+      wOknie(zdj[0], { x: A.x, y: A.y, w: lw, h: A.h });
+      okna(zdj.length - 1, { x: A.x + lw + G, y: A.y, w: A.w - lw - G, h: A.h }).forEach((o, i) => wOknie(zdj[i + 1], o));
+    } else if (typ === 'rzedy') {
+      // rzędy jak w Milanote: wysokość wierszy tak dobrana, żeby całe zdjęcia (z obecnym kadrem) wypełniły pole
+      const a = zdj.map(e => e.w / e.h);
+      const rzedyDla = rh => {
+        const rz = []; let cur = [], suma = 0;
+        a.forEach((v, i) => { cur.push(i); suma += v; if (suma * rh + G * (cur.length - 1) >= A.w) { rz.push({ i: cur, h: (A.w - G * (cur.length - 1)) / suma }); cur = []; suma = 0; } });
+        if (cur.length) rz.push({ i: cur, h: Math.min(rh, (A.w - G * (cur.length - 1)) / suma) });
+        return rz;
+      };
+      const wysokosc = rz => rz.reduce((x, r) => x + r.h, 0) + G * (rz.length - 1);
+      // wysokość docelowa przeglądana co krok (zależność nie jest monotoniczna): wygrywa ułożenie, które mieści się w polu
+      // i daje zdjęciom najwięcej miejsca
+      const pole = rz => rz.reduce((x, r) => x + r.h * r.h * r.i.reduce((y, i) => y + a[i], 0), 0);
+      // za wysokie ułożenie maleje w całości (rzędy węższe, na środku); liczy się pole po zmniejszeniu
+      const skala = r => { const h0 = wysokosc(r); return h0 > A.h ? (A.h - G * (r.length - 1)) / (h0 - G * (r.length - 1)) : 1; };
+      let rz = rzedyDla(20), naj = -1;
+      for (let k = 0; k <= 80; k++) { const r = rzedyDla(20 + (A.h - 20) * k / 80), f = skala(r), o = pole(r) * f * f; if (f > 0 && o > naj) { naj = o; rz = r; } }
+      const h0 = wysokosc(rz), f = skala(rz);
+      let yy = A.y + Math.max(0, (A.h - Math.min(h0, A.h)) / 2);
+      for (const r of rz) {
+        const rh = r.h * f, szer = r.i.reduce((x, i) => x + a[i] * rh, 0) + G * (r.i.length - 1);
+        let x = A.x + (A.w - szer) / 2;
+        for (const i of r.i) { const e = zdj[i]; e.h = rh; e.w = rh * a[i]; e.x = x + e.w / 2; e.y = yy + rh / 2; x += e.w + G; }
+        yy += rh + G;
+      }
+    } else if (typ === 'kolumny') {
+      // kolumny jak na Pintereście: każde zdjęcie do najkrótszej kolumny; liczba kolumn ta, przy której zdjęcia są największe
+      const a = zdj.map(e => e.w / e.h);
+      let naj = null;
+      for (let c = 2; c <= Math.min(5, Math.max(2, zdj.length)); c++) {
+        let cw = (A.w - G * (c - 1)) / c; const uloz = w => { const h = new Array(c).fill(0), poz = []; a.forEach(v => { const j = h.indexOf(Math.min(...h)); poz.push([j, h[j]]); h[j] += w / v + G; }); return { h: Math.max(...h) - G, poz }; };
+        let u = uloz(cw); if (u.h > A.h) { cw *= A.h / u.h; u = uloz(cw); }
+        if (!naj || cw > naj.cw) naj = { c, cw, u };
+      }
+      const x0 = A.x + (A.w - (naj.c * naj.cw + (naj.c - 1) * G)) / 2, y0 = A.y + Math.max(0, (A.h - naj.u.h) / 2);
+      zdj.forEach((e, i) => { const [j, yy] = naj.u.poz[i]; e.w = naj.cw; e.h = naj.cw / a[i]; e.x = x0 + j * (naj.cw + G) + e.w / 2; e.y = y0 + yy + e.h / 2; });
+    }
+  }
+  // miniatury w pasie: ta tablica po ułożeniu, narysowana tym samym kodem co PNG
+  function rysujUkladyPas() {
+    const p = $('ukladyPas'); p.textContent = '';
+    const zdjec = T.el.filter(e => e.typ === 'obraz' && !e.blok).length;
+    if (zdjec < 2) { const t = document.createElement('p'); t.className = 'uklady-pusto'; t.textContent = 'Dodaj co najmniej dwa zdjęcia, a ułożę je w siatkę, kolaż, rzędy albo kolumny.'; p.append(t); return; }
+    const { W, H } = wym(), mw = 120, s = mw / W, oryg = T.el;
+    for (const [id, nazwa, opis] of UKLADY) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tkanina-btn uklad-btn'; b.dataset.uklad = id;
+      b.setAttribute('aria-label', 'Ułóż: ' + nazwa + ', ' + opis); b.title = opis;
+      const c = document.createElement('canvas'); c.width = Math.round(mw * 2); c.height = Math.round(H * s * 2); c.style.width = mw + 'px'; c.style.height = Math.round(H * s) + 'px';
+      const klon = JSON.parse(JSON.stringify(oryg)); T.el = klon;
+      try { ukladaj(id, klon); rysujWszystko(c.getContext('2d'), s * 2); } finally { T.el = oryg; }
+      const sp = document.createElement('span'); sp.textContent = nazwa; b.append(c, sp);
+      b.onclick = () => {
+        zakonczKadr(true); ukladaj(id, T.el); zazn = null; zatwierdz(); rysujPanel(); rysuj(); rysujUkladyPas();
+        toast('Ułożono: ' + nazwa + '. Cofnij wraca do poprzedniego.');
+      };
+      p.append(b);
+    }
+  }
   $('dodajWzor').onclick = () => pokazPas('wzoryPas', $('dodajWzor'));
   // Wzory z Wzorów (tylko odczyt): bieżący wzór, twoje wzory (moje-wzory.js: kafelki z Wzorów i wzory z Przymierzalni 3D;
   // bez biblioteki ostatni własny kafelek) i ulubione; miniatura to prawdziwy raport albo prawdziwy obraz
@@ -1502,8 +1723,101 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   }
   document.querySelector('.panel .tabs').addEventListener('click', ev => { const b = ev.target.closest('[role=tab]'); if (b) pokazZakladke(b.id.slice(4)); });
   // zaznaczenie na tablicy przenosi z „Tablicy” do „Elementu” (lista warstw zostaje otwarta)
-  function zaznacz(id) { zazn = id; if (id && zakladka === 'tablica') pokazZakladke('element'); rysujPanel(); rysujWarstwy(); rysuj(); }
-  const NAZWY_TYPOW = { obraz: 'Zdjęcie', tekst: 'Tekst', kolor: 'Próbka koloru', tkanina: 'Próbka tkaniny', szpilka: 'Szpilka', wzor: 'Wzór' };
+  function zaznacz(id) { if (kadrujeId && kadrujeId !== id) zakonczKadr(true); zazn = id; if (id && zakladka === 'tablica') pokazZakladke('element'); rysujPanel(); rysujWarstwy(); rysuj(); }
+  const NAZWY_TYPOW = { obraz: 'Zdjęcie', tekst: 'Tekst', kolor: 'Próbka koloru', tkanina: 'Próbka tkaniny', szpilka: 'Szpilka', wzor: 'Wzór', notatka: 'Notatka' };
+
+  /* ---------- kadr i kształt zdjęcia ---------- */
+  // kadr: {x, y, w, h} w ułamkach obrazu (0–1); bez kadru zdjęcie jest całe. Proporcje ramki = (kadr.w · szer.) / (kadr.h · wys.).
+  const proporcjaObrazu = e => { const o = obrazy.get(e.img); return o && o.w && o.h ? o.w / o.h : (e.kadr ? (e.w / e.h) * e.kadr.h / e.kadr.w : e.w / e.h); };
+  // największy wycinek o proporcjach a przy przybliżeniu z, ze środkiem jak najbliżej (cx, cy)
+  function wycinek(ia, a, z, cx, cy) {
+    const r = a / ia; let w = r >= 1 ? 1 : r, h = r >= 1 ? 1 / r : 1; w /= z; h /= z;
+    return { x: Math.min(1 - w, Math.max(0, cx - w / 2)), y: Math.min(1 - h, Math.max(0, cy - h / 2)), w, h };
+  }
+  const przyblizenie = e => { if (!e.kadr) return 1; const r = (e.w / e.h) / proporcjaObrazu(e); return Math.max(1, (r >= 1 ? 1 : r) / e.kadr.w); };
+  const srodekKadru = e => e.kadr ? [e.kadr.x + e.kadr.w / 2, e.kadr.y + e.kadr.h / 2] : [0.5, 0.5];
+  // ramka o proporcjach a (0 = całe zdjęcie) mieści się w dotychczasowej, więc nie wchodzi na sąsiadów; środek zostaje
+  function ustawProporcje(e, a, z) {
+    const ia = proporcjaObrazu(e), [cx, cy] = srodekKadru(e), w0 = e.w, h0 = e.h;
+    if (!a) { a = ia; if ((z || 1) <= 1) delete e.kadr; else e.kadr = wycinek(ia, a, z, cx, cy); }
+    else e.kadr = wycinek(ia, a, z || 1, cx, cy);
+    if (a >= w0 / h0) { e.w = w0; e.h = w0 / a; } else { e.h = h0; e.w = h0 * a; }
+  }
+  // kadr wypełniający ramkę w × h (do gotowych układów): środek kadru zostaje
+  function kadrPokryj(e, w, h) {
+    const [cx, cy] = srodekKadru(e), z = e.kadr ? przyblizenie(e) : 1;
+    e.kadr = wycinek(proporcjaObrazu(e), w / h, z, cx, cy); e.w = w; e.h = h;
+    if (e.kadr.w > 0.999 && e.kadr.h > 0.999) delete e.kadr;
+  }
+  function zacznijKadr(e) {
+    if (!e || e.typ !== 'obraz') return;
+    if (!e.kadr) { ustawProporcje(e, e.w / e.h, 1.25); zatwierdz(); }  // całe zdjęcie: lekkie przybliżenie, żeby było co przesuwać
+    kadrujeId = e.id; rysujPanel(); rysuj();
+    toast('Przesuń zdjęcie palcem w ramce. Dotknij obok, żeby skończyć.');
+  }
+  function zakonczKadr(cicho) { if (!kadrujeId) return; kadrujeId = null; if (!cicho) { rysujPanel(); rysuj(); } }
+  function rysujPanelKadru(e) {
+    const sg = $('kadrProp');
+    if (!sg.children.length) for (const [id, napis] of PROPORCJE) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = id; b.textContent = napis; sg.appendChild(b); }
+    const a = e.w / e.h, wyb = !e.kadr ? '' : (PROPORCJE.find(p => p[2] && Math.abs(p[2] - a) < 0.01) || [null])[0];
+    sg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === wyb)));
+    const z = Math.round(przyblizenie(e) * 100); $('kadrZoom').value = Math.min(400, z); $('kadrZoomWyj').textContent = z + '%'; wypelnij($('kadrZoom'));
+    const kadruje = kadrujeId === e.id;
+    $('kadrPrzesun').setAttribute('aria-pressed', String(kadruje)); $('kadrPrzesun').textContent = kadruje ? 'Zakończ kadrowanie' : 'Przesuń zdjęcie w kadrze';
+    $('kadrPodpowiedz').textContent = kadruje ? 'Przesuń zdjęcie palcem w ramce. Dotknij obok, żeby skończyć.' : 'Albo dotknij zdjęcia dwa razy.';
+    seg($('maska'), e.maska || '');
+  }
+  $('kadrProp').onclick = ev => {
+    const b = ev.target.closest('button'), e = el(zazn); if (!b || !e || e.typ !== 'obraz') return;
+    const p = PROPORCJE.find(x => x[0] === b.dataset.v);
+    ustawProporcje(e, p[2], p[2] ? przyblizenie(e) : 1); bazowyRozmiar = null;
+    if (!e.kadr) zakonczKadr(true);
+    zatwierdz(); rysujPanel(); rysuj(); toast(p[2] ? 'Kadr ' + p[1] : 'Całe zdjęcie');
+  };
+  $('kadrZoom').addEventListener('input', () => {
+    const e = el(zazn); if (!e || e.typ !== 'obraz') return;
+    const z = +$('kadrZoom').value / 100, [cx, cy] = srodekKadru(e);
+    if (z <= 1.001 && !e.kadr) return;
+    e.kadr = wycinek(proporcjaObrazu(e), e.w / e.h, z, cx, cy);
+    $('kadrZoomWyj').textContent = $('kadrZoom').value + '%'; wypelnij($('kadrZoom')); rysuj();
+  });
+  $('kadrZoom').addEventListener('change', () => zatwierdz());
+  $('kadrPrzesun').onclick = () => { const e = el(zazn); if (!e) return; if (kadrujeId === e.id) zakonczKadr(); else zacznijKadr(e); };
+  $('maska').onclick = ev => {
+    const b = ev.target.closest('button'), e = el(zazn); if (!b || !e || e.typ !== 'obraz') return;
+    if (b.dataset.v) e.maska = b.dataset.v; else delete e.maska;
+    // koło i łuk wyglądają najlepiej w ramce bliskiej kwadratu albo pionowej: proponujemy je, gdy zdjęcie jest całe
+    if (b.dataset.v === 'kolo' && !e.kadr) ustawProporcje(e, 1, 1);
+    if (b.dataset.v === 'luk' && !e.kadr) ustawProporcje(e, 3 / 4, 1);
+    bazowyRozmiar = null; zatwierdz(); rysujPanel(); rysuj();
+  };
+
+  /* ---------- kolory ze zdjęcia: próbki obok zdjęcia jednym dotknięciem ---------- */
+  function koloryZdjecia(e) {
+    const o = obrazy.get(e.img); if (!o) return [];
+    const s = 240 / Math.max(e.w, e.h), c = document.createElement('canvas'); c.width = Math.max(8, Math.round(e.w * s)); c.height = Math.max(8, Math.round(e.h * s));
+    const ctx = c.getContext('2d', { willReadFrequently: true }); rysujKadr(ctx, o.src, e.kadr, 0, 0, c.width, c.height);
+    const wynik = bezPowtorek(kolorZPlotna(c, ctx)).slice(0, 5); c.width = c.height = 0;
+    return wynik;
+  }
+  $('koloryZdjecia').onclick = () => {
+    const e = el(zazn); if (!e || e.typ !== 'obraz') return;
+    const kol = koloryZdjecia(e); if (!kol.length) { toast('Nie udało się policzyć kolorów. Spróbuj jeszcze raz za chwilę.'); return; }
+    const nowe = kol.map(k => ({ id: noweId(), typ: 'kolor', hex: k.hex, nazwa: nazwaKoloru(k.hex), x: 0, y: 0, w: 0, h: 0, rot: 0 }));
+    if (T.trendy) { let s = null; for (const n of nowe) { s = wStrefe('kolory', n); T.el.push(n); } zatwierdz(); rysuj(); toast('Dodano kolory ze zdjęcia' + doStrefy(s, nowe.length)); return; }
+    // rząd próbek pod zdjęciem (nad nim, gdy pod spodem brak miejsca), w granicach tablicy
+    const { W, H } = wym(), b = obwiednia(e), g = 10, w = Math.max(56, Math.min(110, (b.r - b.l - g * (nowe.length - 1)) / nowe.length)), h = w * 1.3;
+    const szer = nowe.length * w + (nowe.length - 1) * g, x0 = Math.min(W - 12 - szer, Math.max(12, e.x - szer / 2));
+    // miejsce: pod zdjęciem, nad nim, z prawej albo z lewej; wygrywa to, które najmniej zasłania inne elementy
+    const ile = nowe.length, wiersz = (x, y) => ({ l: x, t: y, r: x + szer, b: y + h, pion: false }), slupek = (x, y) => ({ l: x, t: y, r: x + w, b: y + ile * h + (ile - 1) * g, pion: true });
+    const wys = ile * h + (ile - 1) * g, cy = Math.min(H - 8 - wys, Math.max(8, e.y - wys / 2));
+    const kandydaci = [wiersz(x0, b.b + 14), wiersz(x0, b.t - 14 - h), slupek(b.r + 14, cy), slupek(b.l - 14 - w, cy), wiersz(x0, Math.min(H - 8 - h, b.b - h))];
+    const inne = T.el.filter(o => o !== e).map(obwiednia);
+    const kara = k => (k.l < 0 || k.t < 0 || k.r > W || k.b > H ? 1e9 : 0) + inne.reduce((s, o) => s + Math.max(0, Math.min(k.r, o.r) - Math.max(k.l, o.l)) * Math.max(0, Math.min(k.b, o.b) - Math.max(k.t, o.t)), 0);
+    const naj = kandydaci.reduce((a, k) => kara(k) < kara(a) ? k : a);
+    nowe.forEach((n, i) => { Object.assign(n, naj.pion ? { x: naj.l + w / 2, y: naj.t + h / 2 + i * (h + g), w, h } : { x: naj.l + w / 2 + i * (w + g), y: naj.t + h / 2, w, h }); T.el.push(n); });
+    zatwierdz(); rysuj(); toast('Dodano kolory ze zdjęcia: ' + nowe.length);
+  };
   function seg(kont, v) { kont.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
   // obraz dodany w Inspiracjach („Dodaj do tablicy”) ma zrodlo {typ:'inspiracje', id, tytul, data, tworca, muzeum, licencja, …};
   // dane mogą przyjść z kopii, więc tylko tekst i id w adresie przez encodeURIComponent
@@ -1521,12 +1835,16 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     $('elPusto').classList.toggle('ukryj', !!e); $('elTresc').classList.toggle('ukryj', !e); rysujStrefyWybor();
     $('elTytul').textContent = e ? (zInspiracji(e) ? 'Obraz z Inspiracji' : NAZWY_TYPOW[e.typ]) : 'Zaznaczony element';
     rysujZrodlo(e);
-    for (const [typ, box] of [['tekst', 'elTekst'], ['kolor', 'elKolor'], ['tkanina', 'elTkanina'], ['obraz', 'elObraz'], ['szpilka', 'elSzpilka'], ['wzor', 'elWzor']]) $(box).classList.toggle('ukryj', !e || e.typ !== typ);
+    for (const [typ, box] of [['tekst', 'elTekst'], ['kolor', 'elKolor'], ['tkanina', 'elTkanina'], ['obraz', 'elObraz'], ['szpilka', 'elSzpilka'], ['wzor', 'elWzor'], ['notatka', 'elNotatka']]) $(box).classList.toggle('ukryj', !e || e.typ !== typ);
     if (!e) return;
+    // zablokowany element: zaznaczysz go i zmienisz treść, ale nie przesuniesz, nie powiększysz i nie obrócisz
+    $('blok').checked = !!e.blok;
+    for (const x of document.querySelectorAll('#elTresc .el-blok:last-child .suwak-krok button, #rozmiar, #obrot')) x.disabled = !!e.blok;
+    if (e.typ === 'notatka') { if (document.activeElement !== $('notatkaTekst')) $('notatkaTekst').value = e.tekst; rysujKoloryPrzyciskow($('notatkaPapier'), PAPIERY, e.papier, hex => { e.papier = hex; zatwierdz(); rysuj(); rysujPanel(); rysujWarstwy(); }); }
     if (e.typ === 'tekst') { if (document.activeElement !== $('tekst')) $('tekst').value = e.tekst; seg($('kroj'), e.kroj); seg($('wyrownanie'), e.wyr); rysujKoloryTekstu(e); }
     if (e.typ === 'kolor') { $('kolorHex').value = e.hex; $('kolorWybor').value = e.hex.toLowerCase(); if (document.activeElement !== $('kolorNazwa')) $('kolorNazwa').value = e.nazwa; podpowiedzKoloru(e.hex); }
     if (e.typ === 'tkanina') { if (document.activeElement !== $('tkaninaPodpis')) $('tkaninaPodpis').value = e.podpis || ''; $('tkaninaKolor').value = (e.kolor || '#DDDDDD').toLowerCase(); }
-    if (e.typ === 'obraz') $('ramka').checked = !!e.ramka;
+    if (e.typ === 'obraz') { $('ramka').checked = !!e.ramka; rysujPanelKadru(e); }
     if (e.typ === 'wzor') rysujPanelWzoru(e);
     if (e.typ === 'szpilka') rysujKoloryPrzyciskow($('kolorSzpilki'), SZPILKI, e.hex, hex => { e.hex = hex; szpilkaKolor = SZPILKI.find(s => s[0] === hex)[1]; zatwierdz(); rysuj(); rysujPanel(); });
     odswiezSuwaki();
@@ -1611,6 +1929,13 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   $('tkaninaPodpis').addEventListener('change', () => zatwierdz());
   $('tkaninaKolor').addEventListener('input', () => { const e = el(zazn); if (e) { e.kolor = $('tkaninaKolor').value.toUpperCase(); rysuj(); } });
   $('tkaninaKolor').addEventListener('change', () => zatwierdz());
+  $('notatkaTekst').addEventListener('input', () => { const e = el(zazn); if (!e || e.typ !== 'notatka') return; e.tekst = $('notatkaTekst').value; przeliczNotatke(e); rysuj(); rysujWarstwy(); });
+  $('notatkaTekst').addEventListener('change', () => zatwierdz());
+  $('blok').addEventListener('change', () => {
+    const e = el(zazn); if (!e) return;
+    if ($('blok').checked) { e.blok = true; if (kadrujeId === e.id) zakonczKadr(true); } else delete e.blok;
+    zatwierdz(); rysujPanel(); rysujWarstwy(); rysuj(); toast(e.blok ? 'Zablokowano na miejscu' : 'Odblokowano');
+  });
   $('ramka').addEventListener('change', () => { const e = el(zazn); if (e) { e.ramka = $('ramka').checked; zatwierdz(); rysuj(); } });
   $('wzorGest').addEventListener('input', () => { const e = el(zazn); if (!e || e.typ !== 'wzor') return; e.gest = +$('wzorGest').value; $('wzorGestWyj').textContent = String(e.gest).replace('.', ','); wypelnij($('wzorGest')); rysuj(); });
   $('wzorGest').addEventListener('change', () => zatwierdz());
@@ -1620,7 +1945,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     T.el.splice(j, 0, e); zatwierdz(); rysuj(); rysujWarstwy();
   });
   $('duplikuj').onclick = () => { const e = el(zazn); if (!e) return; const d = JSON.parse(JSON.stringify(e)); d.id = noweId(); d.x += 24; d.y += 24; dodaj(d); toast('Zduplikowano'); };
-  function usunElement() { const e = el(zazn); if (!e) return; T.el.splice(T.el.indexOf(e), 1); zazn = null; zatwierdz(); rysujPanel(); rysuj(); toast('Usunięto element'); }
+  function usunElement() { const e = el(zazn); if (!e) return; T.el.splice(T.el.indexOf(e), 1); zazn = null; if (kadrujeId === e.id) kadrujeId = null; zatwierdz(); rysujPanel(); rysuj(); toast('Usunięto element'); }
   $('usun').onclick = usunElement;
 
   function rysujWarstwy() {
@@ -1634,10 +1959,12 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
       if (e.typ === 'obraz') { const o = obrazy.get(e.img); if (o) { try { ik.style.backgroundImage = `url('${miniObrazu(e.img, o)}')`; } catch (x) {} } }
       if (e.typ === 'wzor' && e.wzor) { const t = WR.tlo(e.wzor, 24); ik.style.backgroundImage = t.img; ik.style.backgroundSize = t.size; ik.style.backgroundRepeat = 'repeat'; }
       if (e.typ === 'wzor' && e.kafel) { const o = obrazy.get(e.kafel.img); ik.style.backgroundColor = e.kafel.bg; if (o) { try { ik.style.backgroundImage = `url('${miniObrazu(e.kafel.img, o)}')`; } catch (x) {} } }
+      if (e.typ === 'notatka') ik.style.background = e.papier;
       if (e.typ === 'tekst') { ik.className = 't'; ik.style.background = T.tlo; ik.style.color = (parseInt(T.tlo.slice(1, 3), 16) > 140) ? '#141414' : '#FFFFFF'; ik.textContent = 'T'; }
-      sp.textContent = e.typ === 'tekst' ? (e.tekst || '').split('\n')[0].slice(0, 40) || 'Tekst' : e.typ === 'kolor' ? (e.nazwa || e.hex) : e.typ === 'tkanina' ? (e.podpis || 'Tkanina') : e.typ === 'wzor' ? 'Wzór: ' + (e.nazwa || 'wzór')
+      sp.textContent = e.typ === 'tekst' ? (e.tekst || '').split('\n')[0].slice(0, 40) || 'Tekst' : e.typ === 'notatka' ? 'Notatka: ' + ((e.tekst || '').split('\n')[0].slice(0, 36) || 'pusta') : e.typ === 'kolor' ? (e.nazwa || e.hex) : e.typ === 'tkanina' ? (e.podpis || 'Tkanina') : e.typ === 'wzor' ? 'Wzór: ' + (e.nazwa || 'wzór')
         : zInspiracji(e) ? (tekstPola(zInspiracji(e).tytul).slice(0, 60) || NAZWY_TYPOW[e.typ]) : NAZWY_TYPOW[e.typ];
-      b.append(ik, sp); if (e.id === zazn) b.setAttribute('aria-current', 'true');
+      b.append(ik, sp); if (e.blok) { const z = document.createElement('small'); z.className = 'blok'; z.textContent = 'zablokowany'; b.append(z); }
+      if (e.id === zazn) b.setAttribute('aria-current', 'true');
       b.onclick = () => zaznacz(e.id);
       li.appendChild(b); ol.appendChild(li);
     }
@@ -1787,7 +2114,10 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   async function otworzTablice(id) {
     if (T && T.id !== id && zapisT) await zapiszTeraz();  // zapis tylko, gdy czeka niezapisana zmiana
     const t = tablice.find(x => x.id === id); if (!t) return;
-    T = t; zazn = null; historia = []; przyszlosc = [];
+    T = t; zazn = null; kadrujeId = null; historia = []; przyszlosc = [];
+    // tablica trendów układa elementy w strefach, więc gotowych układów tam nie ma
+    $('dodajUklad').hidden = !!T.trendy;
+    if (T.trendy && !$('ukladyPas').classList.contains('ukryj')) { $('ukladyPas').classList.add('ukryj'); $('dodajUklad').setAttribute('aria-expanded', 'false'); }
     // obrazy dodane w Inspiracjach, gdy tablica była zamknięta: miejsce jak dla nowego zdjęcia, zapis bez kroku w historii
     const dopisane = T.el.filter(e => e.uloz); for (const e of dopisane) ulozDopisany(e);
     if (dopisane.length) zapiszPozniej();
@@ -2014,11 +2344,28 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   window.matchMedia && matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rysuj);
   // tablica z kopii, z nowszej wersji albo z innej karty: nieznany szablon i zły element nie wywracają strony;
   // pole trendy sprowadzone do znanego kształtu, format zawsze A3; zły kształt = zwykła tablica
+  // pola dodane w rozbudowie (kadr, kształt, blokada, notatka): zły kształt pola znika, element zostaje
+  function poprawNowe(e) {
+    if (e.blok !== true) delete e.blok;
+    if (e.typ === 'obraz') {
+      const k = e.kadr, ok = k && typeof k === 'object' && ['x', 'y', 'w', 'h'].every(p => typeof k[p] === 'number' && isFinite(k[p]));
+      if (ok) { k.w = Math.min(1, Math.max(0.02, k.w)); k.h = Math.min(1, Math.max(0.02, k.h)); k.x = Math.min(1 - k.w, Math.max(0, k.x)); k.y = Math.min(1 - k.h, Math.max(0, k.y)); e.kadr = { x: k.x, y: k.y, w: k.w, h: k.h }; }
+      else delete e.kadr;
+      if (e.maska !== 'kolo' && e.maska !== 'luk') delete e.maska;
+    }
+    if (e.typ === 'notatka') {
+      e.tekst = String(e.tekst == null ? '' : e.tekst).slice(0, 2000); e.papier = /^#[0-9a-f]{6}$/i.test(e.papier || '') ? e.papier : PAPIERY[0][0];
+      e.rozmiar = Math.min(200, Math.max(8, +e.rozmiar || 22));
+      if (!(+e.w > 0)) e.w = 260;
+      przeliczNotatke(e);
+    }
+    return true;
+  }
   function popraw(t) {
     Object.assign(t, {
       szablon: Object.prototype.hasOwnProperty.call(SZABLONY, t.szablon) ? t.szablon : 'a3', nazwa: String(t.nazwa || 'Moodboard'),
       tlo: /^#[0-9a-f]{6}$/i.test(t.tlo || '') ? t.tlo : '#FFFFFF', zmiana: +t.zmiana || 0,
-      el: (Array.isArray(t.el) ? t.el : []).filter(e => e && typeof e === 'object' && ['obraz', 'tekst', 'kolor', 'tkanina', 'szpilka', 'wzor'].includes(e.typ) && (e.typ !== 'wzor' || poprawWzor(e))),
+      el: (Array.isArray(t.el) ? t.el : []).filter(e => e && typeof e === 'object' && ['obraz', 'tekst', 'kolor', 'tkanina', 'szpilka', 'wzor', 'notatka'].includes(e.typ) && (e.typ !== 'wzor' || poprawWzor(e)) && poprawNowe(e)),
     });
     if (t.trendy && typeof t.trendy === 'object' && !Array.isArray(t.trendy)) {
       t.trendy = { v: Math.max(1, Math.floor(+t.trendy.v) || 1), sezon: String(t.trendy.sezon == null ? '' : t.trendy.sezon).slice(0, 60), podpisy: t.trendy.podpisy !== false };
@@ -2052,7 +2399,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     await otworzTablice(id);
     pokazMiejsce();
     await fontyGotowe(); rysuj();
-    window.__moodboard = { stan: () => T, rozmiarEksportu, zaznaczony: () => zazn, skala: () => skala, strefy: () => STREFY, strefaCel: () => strefaCel, paleta: () => paleta };
+    window.__moodboard = { stan: () => T, rozmiarEksportu, zaznaczony: () => zazn, skala: () => skala, strefy: () => STREFY, strefaCel: () => strefaCel, paleta: () => paleta, kadruje: () => kadrujeId, ukladaj: (typ) => { const k = JSON.parse(JSON.stringify(T.el)); const o = T.el; T.el = k; try { ukladaj(typ, k); } finally { T.el = o; } return k; } };
   }
   // Inspiracje dają znać na kanale po dopisaniu obrazu; po powrocie do karty (inna karta, gest wstecz) baza mogła się zmienić bez wiadomości
   let kanal = null;
