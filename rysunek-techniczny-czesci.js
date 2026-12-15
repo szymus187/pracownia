@@ -4,7 +4,8 @@
    Łączenia: rękaw kończy się dokładnie na krzywej pachy korpusu, kołnierz na linii dekoltu,
    pasek spódnicy na górnej krawędzi korpusu. Linie wewnętrzne (szwy, stębnówka, fałdy) są przycinane
    do swojej części i do części leżących wyżej, więc nie wchodzą pod kołnierz ani poza obrys.
-   API: RysunekCzesci.scena(opcje, ustawienia) → {widoki, ...}; .svg(scena), .rysujNaPlotnie(ctx, scena),
+   API: RysunekCzesci.scena(opcje, ustawienia) → {widoki, ...}; .uloz(widoki, ustawienia) → scena (sam układ na kartce,
+        także dla własnego rysunku z FlatSciezki.scena); .svg(scena), .rysujNaPlotnie(ctx, scena),
         .materialy(opcje), .pomiary(opcje), .opis(opcje), .domyslne(baza), .OPCJE. */
 (function (root) {
   'use strict';
@@ -1398,6 +1399,17 @@
     });
     var pom = punktyPomiaru(g, zap);
     widoki.forEach(function (v) { v.pom = pom.filter(function (p) { return p.strona === v.strona; }); });
+    var sc = uloz(widoki, warstwy);
+    sc.opcje = o; sc.zap = zap; sc.pomiary = pom;
+    return sc;
+  }
+
+  // układ widoków na kartce (wspólny dla rysunku z części i własnego rysunku z FlatSciezki.scena):
+  // widoki [{strona, el, bb, ob, pom}] w jednostkach kartki z osią x = OS; dopisuje każdemu tx, ty, k, podpisY, cx.
+  // u: warstwy albo {warstwy}; bez nich kontur, szwy, stębnówka, detale i podpisy
+  function uloz(widoki, u) {
+    var warstwy = u && typeof u.warstwy === 'object' && u.warstwy ? u.warstwy : u && typeof u === 'object' && !('widok' in u) && !('warstwy' in u) ? u : null;
+    if (!warstwy) warstwy = {kontur: true, szwy: true, stebnowka: true, detale: true, opisy: true};
     // układ na kartce: jeden widok w skali 1:1 na osi sylwetki, dwa obok siebie
     var M = 120, ODST = 150, PODPIS = warstwy.opisy ? 120 : 0;
     var bb = [1e9, 1e9, -1e9, -1e9];
@@ -1414,7 +1426,7 @@
       v.podpisY = Math.min(STRONA_H - 60, v.ty + (bb[3] + 10) * k + 80);
       v.cx = v.tx + OS * k;
     });
-    return {opcje: o, widoki: widoki, warstwy: warstwy, k: k, zap: zap, W: STRONA_W, H: STRONA_H, pomiary: pom};
+    return {widoki: widoki, warstwy: warstwy, k: k, W: STRONA_W, H: STRONA_H};
   }
 
   // linie w zmniejszonym widoku tylko trochę cieńsze (czytelność)
@@ -1650,7 +1662,7 @@
 
   root.RysunekCzesci = {
     OPCJE: OPCJE, WARSTWY: WARSTWY, domyslne: domyslne, popraw: popraw, dostepne: dostepne,
-    scena: scena, svg: svg, rysujNaPlotnie: rysujNaPlotnie, opis: opis, materialy: materialy, pomiary: pomiary,
+    scena: scena, uloz: uloz, svg: svg, rysujNaPlotnie: rysujNaPlotnie, opis: opis, materialy: materialy, pomiary: pomiary,
     STYL: STYL, grubosc: grubosc, OS: OS, CM_NA_PX: CM_NA_PX
   };
 })(typeof window !== 'undefined' ? window : this);
