@@ -134,13 +134,22 @@ const PLIKI = [
   "ikony/ikona-maska-512.png",
   "ikony/piktogramy.svg",
   "ikony/puste.svg",
-  // fonty (Bodoni Moda i Jost: kroje wystawowe tylko w treści pracy, opcjonalne przy instalacji; DESIGN.md, „Krój pisma”)
+  // fonty (Sofia Sans: interfejs; pozostałe to kroje wystawowe tylko w treści pracy, opcjonalne przy instalacji; DESIGN.md, „Krój pisma”)
+  "fonty/allura.woff2",
+  "fonty/archivo-expanded.woff2",
+  "fonty/big-shoulders-display.woff2",
   "fonty/bodoni-moda-latin-ext-opsz-italic.woff2",
   "fonty/bodoni-moda-latin-ext-opsz-normal.woff2",
   "fonty/bodoni-moda-latin-opsz-italic.woff2",
   "fonty/bodoni-moda-latin-opsz-normal.woff2",
+  "fonty/courier-prime.woff2",
+  "fonty/eb-garamond-italic.woff2",
+  "fonty/eb-garamond.woff2",
+  "fonty/gloock.woff2",
   "fonty/jost-latin-ext-wght-normal.woff2",
   "fonty/jost-latin-wght-normal.woff2",
+  "fonty/mansalva.woff2",
+  "fonty/poiret-one.woff2",
   "fonty/sofia-sans-condensed.woff2",
   "fonty/sofia-sans-extra-condensed.woff2",
   "fonty/sofia-sans.woff2",
@@ -221,7 +230,7 @@ self.addEventListener('install', e => {
   // addAll jest atomowe: jeden zły plik = brak nowej pamięci, a stara wersja działa dalej bez zmian.
   // Duże pliki potrzebne tylko w eksportach (biblioteki PDF, kroje do PNG, zrzuty instrukcji) są osobno: ich błąd
   // (np. 503 na pdf.worker) nie blokuje nowej wersji, dociągną się przy pierwszym użyciu. Nieudana instalacja sprząta pustą pamięć.
-  const opcjonalny = u => /^(vendor\/pdf|fonty\/(bodoni|jost)|instalacja\/)/.test(u);
+  const opcjonalny = u => /^(vendor\/pdf|fonty\/(?!sofia-sans)|instalacja\/)/.test(u); // wszystkie kroje poza Sofia Sans (interfejs)
   const zadanie = u => new Request(u, { cache: 'reload' });
   e.waitUntil(caches.open(WERSJA).then(c => c.addAll(PLIKI.filter(u => !opcjonalny(u)).map(zadanie))
     .then(() => Promise.all(PLIKI.filter(opcjonalny).map(u => fetch(zadanie(u)).then(r => (dobra(r) ? c.put(u, r) : null)).catch(() => null)))))

@@ -97,6 +97,14 @@ details.trendy[open]>summary{font-weight:600}
 .uklad-btn{width:136px}
 .uklad-btn canvas{display:block;max-width:none;border:1px solid var(--rama);background:#fff}
 .uklady-pusto{margin:0;padding:var(--o-2) var(--o-3);align-self:center;font-size:var(--t-s);color:var(--tekst-2)}
+/* lista krojów: siatka próbek, nazwa każdego kroju napisana nim samym */
+.kroje{display:grid;grid-template-columns:1fr 1fr;gap:var(--o-2)}
+.kroje button{display:flex;align-items:center;min-width:0;min-height:var(--przycisk-h);padding:var(--o-1) 10px;border:1px solid var(--rama);border-radius:var(--r-pole);
+  background:var(--karta);color:var(--tekst);text-align:left;cursor:pointer;overflow:hidden}
+.kroje button span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kroje button:active{background:var(--karta-2)}
+.kroje button[aria-pressed="true"]{background:var(--akcent-tlo);border-color:var(--akcent);box-shadow:inset 0 0 0 1px var(--akcent)}
+@media (hover:hover){.kroje button:hover{background:var(--karta-2)}.kroje button[aria-pressed="true"]:hover{background:var(--akcent-tlo)}}
 label.wybor{display:flex;align-items:center;gap:var(--o-2);min-height:var(--dotyk);margin-top:var(--o-2);font:400 var(--t-s)/1.3 var(--tekstowy);color:var(--tekst)}
 #elObraz .pole{margin:0 0 var(--o-3)}
 #elObraz .suwak-krok{margin-bottom:var(--o-2)}
@@ -398,12 +406,8 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
           <div class="el-blok">
             <div id="elTekst" class="ukryj">
               <label class="pole"><span>Treść</span><textarea id="tekst" rows="3"></textarea></label>
-              <div class="seg" role="group" aria-label="Krój" id="kroj" style="margin-top:var(--o-3)">
-                <button type="button" data-v="arkusz" aria-pressed="true">Sofia</button>
-                <button type="button" data-v="szeryf" aria-pressed="false">Bodoni</button>
-                <button type="button" data-v="kursywa" aria-pressed="false">Kursywa</button>
-                <button type="button" data-v="bezszeryf" aria-pressed="false">Jost</button>
-              </div>
+              <h3 id="krojTytul">Krój</h3>
+              <div class="kroje" role="group" aria-labelledby="krojTytul" id="kroj"></div>
               <div class="seg" role="group" aria-label="Wyrównanie" id="wyrownanie" style="margin-top:var(--o-2)">
                 <button type="button" data-v="left" aria-pressed="true">Do lewej</button>
                 <button type="button" data-v="center" aria-pressed="false">Do środka</button>
@@ -798,10 +802,28 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   /* ---------- tekst ---------- */
   const mctx = document.createElement('canvas').getContext('2d');
   const SOFIA = '"Sofia Sans", system-ui, sans-serif';
+  // Kroje napisów: [wartość w danych, nazwa w podglądzie, styl i grubość, rodzina z zapasem systemowym iPada, wielkość podglądu w px,
+  // pełna nazwa dla czytnika ekranu, gdy podgląd ma krótszą]. Kursywy stoją w rzędzie obok swojego kroju prostego.
+  // Pierwsze cztery są w tablicach sprzed listy krojów: ich zapis na płótnie nie może się zmienić. Nieznana wartość rysuje się jak Bodoni.
+  const KROJE = [
+    ['arkusz', 'Sofia', '800', `"Sofia Sans Extra Condensed", ${SOFIA}`, 26],
+    ['bezszeryf', 'Jost', '', 'Jost, "Avenir Next", sans-serif', 22],
+    ['szeryf', 'Bodoni', '400', '"Bodoni Moda", "Bodoni 72", Didot, serif', 23],
+    ['kursywa', 'Kursywa', 'italic 400', '"Bodoni Moda", "Bodoni 72", Didot, serif', 23, 'Bodoni kursywa'],
+    ['garamond', 'Garamond', '400', '"EB Garamond", Garamond, Baskerville, serif', 24],
+    ['garamond-kursywa', 'Kursywa', 'italic 400', '"EB Garamond", Garamond, Baskerville, serif', 24, 'Garamond kursywa'],
+    ['gloock', 'Gloock', '400', 'Gloock, "Bodoni 72", Didot, serif', 23],
+    ['szeroki', 'Archivo', '700', '"Archivo Expanded", "Helvetica Neue", Helvetica, sans-serif', 18],
+    ['waski', 'Big Shoulders', '800', '"Big Shoulders Display", "Avenir Next Condensed", "Arial Narrow", sans-serif', 21],
+    ['deco', 'Poiret', '400', '"Poiret One", "Avenir Next", sans-serif', 26],
+    ['maszyna', 'Courier', '400', '"Courier Prime", "American Typewriter", Courier, monospace', 20],
+    ['pedzel', 'Mansalva', '400', 'Mansalva, "Marker Felt", cursive', 24],
+    ['pismo', 'Allura', '400', 'Allura, "Snell Roundhand", cursive', 30],
+  ];
+  const krojDane = v => KROJE.find(k => k[0] === v) || KROJE[2];
   function fontTekstu(e) {
-    if (e.kroj === 'arkusz') return `800 ${e.rozmiar}px "Sofia Sans Extra Condensed", ${SOFIA}`;
-    if (e.kroj === 'bezszeryf') return `${e.waga || 400} ${e.rozmiar}px Jost, "Avenir Next", sans-serif`;
-    return `${e.kroj === 'kursywa' ? 'italic ' : ''}400 ${e.rozmiar}px "Bodoni Moda", "Bodoni 72", Didot, serif`;
+    const k = krojDane(e.kroj);
+    return `${k[0] === 'bezszeryf' ? e.waga || 400 : k[2]} ${e.rozmiar}px ${k[3]}`;
   }
   function linieTekstu(ctx, e) {
     ctx.font = fontTekstu(e); const out = [];
@@ -1905,7 +1927,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     $('blok').checked = !!e.blok;
     for (const x of document.querySelectorAll('#elTresc .el-blok:last-child .suwak-krok button, #rozmiar, #obrot')) x.disabled = !!e.blok;
     if (e.typ === 'notatka') { if (document.activeElement !== $('notatkaTekst')) $('notatkaTekst').value = e.tekst; rysujKoloryPrzyciskow($('notatkaPapier'), PAPIERY, e.papier, hex => { e.papier = hex; zatwierdz(); rysuj(); rysujPanel(); rysujWarstwy(); }); }
-    if (e.typ === 'tekst') { if (document.activeElement !== $('tekst')) $('tekst').value = e.tekst; seg($('kroj'), e.kroj); seg($('wyrownanie'), e.wyr); rysujKoloryTekstu(e); }
+    if (e.typ === 'tekst') { if (document.activeElement !== $('tekst')) $('tekst').value = e.tekst; zaznaczKroj(e.kroj); seg($('wyrownanie'), e.wyr); rysujKoloryTekstu(e); }
     if (e.typ === 'kolor') { $('kolorHex').value = e.hex; $('kolorWybor').value = e.hex.toLowerCase(); if (document.activeElement !== $('kolorNazwa')) $('kolorNazwa').value = e.nazwa; podpowiedzKoloru(e.hex); }
     if (e.typ === 'tkanina') { if (document.activeElement !== $('tkaninaPodpis')) $('tkaninaPodpis').value = e.podpis || ''; $('tkaninaKolor').value = (e.kolor || '#DDDDDD').toLowerCase(); }
     if (e.typ === 'obraz') { $('ramka').checked = !!e.ramka; rysujPanelKadru(e); }
@@ -1976,7 +1998,26 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
   for (const id of ['rozmiar', 'obrot']) $(id).addEventListener('change', () => zatwierdz());
   $('tekst').addEventListener('input', () => { const e = el(zazn); if (!e) return; e.tekst = $('tekst').value; przeliczTekst(e); rysuj(); rysujWarstwy(); });
   $('tekst').addEventListener('change', () => zatwierdz());
-  $('kroj').onclick = ev => { const b = ev.target.closest('button'); const e = el(zazn); if (!b || !e) return; e.kroj = b.dataset.v; przeliczTekst(e); seg($('kroj'), e.kroj); zatwierdz(); rysuj(); };
+  // lista krojów: każda nazwa napisana swoim krojem (podgląd to treść pracy, DESIGN.md „Krój pisma”).
+  // Przyciski powstają przy pierwszym pokazaniu panelu tekstu, więc pliki krojów pobierają się dopiero wtedy.
+  function zaznaczKroj(v) {
+    const kont = $('kroj');
+    if (!kont.firstChild) {
+      for (const [w, nazwa, styl, rodzina, px, pelna] of KROJE) {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.v = w; if (pelna) b.setAttribute('aria-label', pelna);
+        const sp = document.createElement('span'); sp.textContent = nazwa; sp.style.font = `${styl || '400'} ${px}px/1.1 ${rodzina}`;
+        b.append(sp); kont.append(b);
+      }
+      if (document.fonts && document.fonts.load) for (const [, nazwa, styl, rodzina] of KROJE) document.fonts.load(`${styl || '400'} 24px ${rodzina}`, nazwa + 'ąę').catch(() => {});
+    }
+    seg(kont, krojDane(v)[0]);
+  }
+  // krój wczytany po pierwszym rysowaniu: płótno nie przerysowuje się samo, więc po wczytaniu jeszcze raz łamanie i rysunek
+  function poWczytaniuKroju(e) {
+    if (!document.fonts || !document.fonts.load) return;
+    document.fonts.load(fontTekstu(e), e.tekst || 'Aa').then(() => { if (!T || !T.el.includes(e)) return; const h = e.h; przeliczTekst(e); if (e.h !== h) zapiszPozniej(); rysuj(); }).catch(() => {});
+  }
+  $('kroj').onclick = ev => { const b = ev.target.closest('button'); const e = el(zazn); if (!b || !e) return; e.kroj = b.dataset.v; przeliczTekst(e); zaznaczKroj(e.kroj); zatwierdz(); rysuj(); poWczytaniuKroju(e); };
   $('wyrownanie').onclick = ev => { const b = ev.target.closest('button'); const e = el(zazn); if (!b || !e) return; e.wyr = b.dataset.v; seg($('wyrownanie'), e.wyr); zatwierdz(); rysuj(); };
   function ustawKolorProbki(hex, zmienNazwe) {
     const e = el(zazn); if (!e || e.typ !== 'kolor') return;
@@ -2191,6 +2232,8 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     rysujFormat(); rysujTlo(); rysujPanel(); rysujWarstwy(); rysujListe(); odswiezHistorie(); ulozPlotno(); pokazStan();
     await Promise.all(T.el.map(wczytajZrodlo));
     rysuj(); rysujWarstwy();
+    // napisy w krojach z listy: płótno nie przerysuje się samo po wczytaniu pliku kroju
+    if (T.el.some(e => e.typ === 'tekst' && !['arkusz', 'szeryf', 'kursywa', 'bezszeryf'].includes(e.kroj))) fontyGotowe().then(() => { if (T && T.id === id) rysuj(); });
   }
 
   /* ---------- paleta z tablicy ---------- */
@@ -2344,7 +2387,9 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     if (!document.fonts) return;
     if (!fontySofia) fontySofia = window.FontFace ? Promise.all([['Sofia Sans', 'sofia-sans'], ['Sofia Sans Extra Condensed', 'sofia-sans-extra-condensed']]
       .map(([r, p]) => { const f = new FontFace(r, `url(fonty/${p}.woff2)`, { weight: '100 900' }); document.fonts.add(f); return f.load().catch(() => {}); })) : Promise.resolve();
-    await Promise.all([fontySofia, ...(document.fonts.load ? ['400 40px "Bodoni Moda"', 'italic 400 40px "Bodoni Moda"', '400 40px Jost', '500 40px Jost'].map(f => document.fonts.load(f, 'AaĄąŻż').catch(() => {})) : [])]);
+    // kroje z listy, których używa bieżąca tablica (pozostałe pobierają się dopiero przy wyborze)
+    const naTablicy = T ? [...new Set(T.el.filter(e => e.typ === 'tekst' && !['arkusz', 'szeryf', 'kursywa', 'bezszeryf'].includes(e.kroj)).map(e => fontTekstu({ kroj: e.kroj, rozmiar: 40 })))] : [];
+    await Promise.all([fontySofia, ...(document.fonts.load ? ['400 40px "Bodoni Moda"', 'italic 400 40px "Bodoni Moda"', '400 40px Jost', '500 40px Jost', ...naTablicy].map(f => document.fonts.load(f, 'AaĄąŻż').catch(() => {})) : [])]);
   }
   async function renderuj(w, h) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
