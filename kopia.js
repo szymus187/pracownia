@@ -464,7 +464,7 @@
   // Puste dokumenty, które narzędzie zakłada samym otwarciem („Moja kolekcja”, „Moodboard 1”, „Portfolio”).
   // Przy „scal” znikają, gdy kopia przynosi do tego magazynu własne rekordy (inaczej po scaleniu byłyby dwa).
   const pustyTekst = (x) => x == null || String(x).trim() === '';
-  const pustyLook = (l) => !l || (pustyTekst(l.nazwa) && !l.szkic && !(l.ubrania || []).length && !(l.tkaniny || []).length && !l.etap && pustyTekst(l.termin) && pustyTekst(l.notatka));
+  const pustyLook = (l) => !l || (pustyTekst(l.nazwa) && !l.szkic && !(l.ubrania || []).length && !(l.tkaniny || []).length && !l.etap && !(Array.isArray(l.reczne) && l.reczne.length) && pustyTekst(l.termin) && pustyTekst(l.notatka));
   const PUSTE_REKORDY = {
     'pracownia-kolekcja/kolekcje': (k) => k && pustyTekst(k.temat) && pustyTekst(k.sezon) && pustyTekst(k.termin) && !(k.paleta || []).length && (k.looki || []).every(pustyLook),
     'pracownia-moodboard/tablice': (t) => t && !(t.el || []).length && !t.trendy,

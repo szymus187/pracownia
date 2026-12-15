@@ -32,7 +32,7 @@ GRUPY = [
     ('dane', lambda p: '/' not in p and p.endswith('.json')),
     ('dane binarne (siatka awatara Przymierzalni)', lambda p: '/' not in p and p.endswith('.bin')),
     ('ikony', lambda p: fnmatch.fnmatchcase(p, 'ikony/*') and '/' not in p[6:]),
-    ('fonty (Bodoni Moda i Jost: tylko do eksportu PNG na canvas, nie do interfejsu)',
+    ('fonty (Bodoni Moda i Jost: kroje wystawowe tylko w treści pracy, opcjonalne przy instalacji; DESIGN.md, „Krój pisma”)',
      lambda p: fnmatch.fnmatchcase(p, 'fonty/*.woff2') and '/' not in p[6:]),
     ('tekstury', lambda p: fnmatch.fnmatchcase(p, 'tekstury/*') and '/' not in p[9:]),
     ('instalacja', lambda p: fnmatch.fnmatchcase(p, 'instalacja/*') and '/' not in p[11:]),
