@@ -1,5 +1,19 @@
 [
   {
+    "wersja": 66,
+    "data": "2026-12-16",
+    "tytul": "Kolor w Moodboardzie bez niespodzianek",
+    "opis": "Gdy kręcisz kołem kolorów, panel obok tablicy pokazuje ten sam kolor co próbka, a nie pierwszy z otwarcia.",
+    "link": "moodboard.html"
+  },
+  {
+    "wersja": 66,
+    "data": "2026-12-16",
+    "tytul": "Diagnostyka: próby nowych funkcji",
+    "opis": "W Diagnostyce jest nowa sekcja z 14 próbami na iPadzie: własny rysunek Pencilem, postacie w Przymierzalni i kroje w Moodboardzie. Dotknij próby, zaznacz, czy działa, i wyślij raport.",
+    "link": "diagnostyka.html#nowe-v65"
+  },
+  {
     "wersja": 65,
     "data": "2026-12-15",
     "tytul": "Rysunek techniczny: rysuj po swojemu",
