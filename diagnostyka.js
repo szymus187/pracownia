@@ -16,13 +16,13 @@
      urzadzenie()        → Promise<{grupy:[{nazwa, pary:[[klucz, wartość]]}], skrot}> sama część „Urządzenie i aplikacja”
      raport()            → string, pełny raport tekstowy (to samo, co „Kopiuj raport”)
      odpowiedz(id, stan, szczegol, uwaga)  zapis odpowiedzi z próby ręcznej ('tak' | 'nie' | 'nie-wiem' | 'pomin' | null;
-                         'pomin' w raporcie to „nie dotyczy”, w grupie v55 napis z pola pomin); stan undefined zostawia
-                         odpowiedź i zapisuje tylko szczegół; uwaga (grupa v55) to tekst z pola „Co było inaczej?”
+                         'pomin' w raporcie to „nie dotyczy”, w grupach v55 i v65 napis z pola pomin); stan undefined zostawia
+                         odpowiedź i zapisuje tylko szczegół; uwaga (grupy v55 i v65) to tekst z pola „Co było inaczej?”
      pedzel(lit, stan)   zapis odpowiedzi o pędzlu testowym ('A'|'B'|'C', 'tak'|'nie'|'nie-zaimportowal'|'nie-sprawdzalam')
      stan()              → zapisany stan (kopia)
      strona()            uruchamia stronę diagnostyka.html
      TESTY, RECZNE       definicje testów automatycznych i prób ręcznych. Karta RECZNE: {id, skrot, tytul, opis, pytanie,
-                         grupa: 'podstawy' | 'v50' | 'v55', przycisk?, link?: {href, tekst}, typ?: 'kopiuj' | 'uchwyt' | 'plik',
+                         grupa: 'podstawy' | 'v50' | 'v55' | 'v65', przycisk?, link?: {href, tekst}, typ?: 'kopiuj' | 'uchwyt' | 'plik',
                          akcja?: 'procreate' | 'tablica', pomin?: tekst dodatkowej odpowiedzi („nie dotyczy”),
                          aplikacja?: true (próba ma sens tylko w Pracowni z ekranu początkowego)}
 
@@ -803,12 +803,29 @@
     { id: 'slownik-wstecz', grupa: 'v55', skrot: 'Słownik i powrót gestem', tytul: 'Ze Słownika do Tkanin i z powrotem', opis: 'Przy haśle flizelina dotknij Wkład klejowy w Tkaninach, a potem wróć, przesuwając palcem od lewej krawędzi ekranu.', link: { href: 'slownik.html#haslo=flizelina', tekst: 'Otwórz hasło flizelina' }, pytanie: 'Czy powrót pokazał wiersz flizeliny?', aplikacja: true },
     { id: 'szukanie', grupa: 'v55', skrot: 'szukanie na starcie', tytul: 'Szukanie na starcie', opis: 'Wpisz w pole Szukaj słowo flizelina, dotknij Szukaj na klawiaturze, potem wyniku Wkład klejowy z Tkanin i wróć, przesuwając palcem od lewej krawędzi.', link: { href: 'index.html', tekst: 'Otwórz ekran startowy' }, pytanie: 'Czy otworzyła się karta Wkład klejowy, a powrót pokazał te same wyniki?', aplikacja: true },
     { id: 'ilustracja-ramka', grupa: 'v55', skrot: 'tytuł lekcji bez ramki', tytul: 'Lekcja w Ilustracji', opis: 'Na liście lekcji dotknij dowolnej lekcji.', link: { href: 'ilustracja.html', tekst: 'Otwórz Ilustrację' }, pytanie: 'Czy tytuł lekcji jest bez różowej ramki?' },
+    // Nowe w wersjach 59–65: Rysunek techniczny w trybie Własny (Pencil), Przymierzalnia i Moodboard. Odpowiedź: Działa, Nie działa, Nie wiem.
+    // Kolejność idzie po narzędziach. Rysunek: przy każdej próbie najpierw kartka od zera (Nowy rysunek, Od zera, Dalej), jeśli jeszcze jej nie ma.
+    { id: 'wlasny-lustro', grupa: 'v65', skrot: 'lustro przy kresce', tytul: 'Lustro przy kresce Pencilem', opis: 'Dotknij Nowy rysunek, wybierz Od zera i Dalej. Przy włączonym Lustrze narysuj Pencilem kilka kresek po lewej stronie osi, szybko i wolno.', link: { href: 'rysunek-techniczny.html', tekst: 'Otwórz Rysunek techniczny' }, pytanie: 'Czy druga połowa rysuje się sama, a kreska nie skacze pod rysikiem?' },
+    { id: 'wlasny-dlon', grupa: 'v65', skrot: 'dłoń w rysunku', tytul: 'Dłoń oparta o ekran przy rysowaniu', opis: 'W Rysunku technicznym, w trybie Własny, oprzyj dłoń o ekran i rysuj Pencilem.', link: { href: 'rysunek-techniczny.html', tekst: 'Otwórz Rysunek techniczny' }, pytanie: 'Czy dłoń nic nie narysowała i nie przesunęła kartki?' },
+    { id: 'wlasny-cofanie', grupa: 'v65', skrot: 'cofanie w rysunku', tytul: 'Cofanie i ponawianie palcami', opis: 'Narysuj trzy kreski. Dotknij ekranu dwoma palcami naraz, a potem trzema. Jeśli iPadOS pokaże pasek edycji, odpowiedz Nie działa.', link: { href: 'rysunek-techniczny.html', tekst: 'Otwórz Rysunek techniczny' }, pytanie: 'Czy dwa palce cofnęły kreskę, a trzy ją przywróciły?' },
+    { id: 'wlasny-przyblizanie', grupa: 'v65', skrot: 'przybliżanie rysunku', tytul: 'Przybliżanie i przesuwanie kartki', opis: 'Dwoma palcami przybliż kartkę, potem odsuń. Po narysowaniu kreski rysikiem przesuń kartkę jednym palcem.', link: { href: 'rysunek-techniczny.html', tekst: 'Otwórz Rysunek techniczny' }, pytanie: 'Czy kartka przybliża się i jeden palec ją przesuwa, a rysik nadal rysuje?' },
+    { id: 'wlasny-rekaw', grupa: 'v65', skrot: 'punkt rękawa', tytul: 'Punkt rękawa po zamianie sukienki', opis: 'W trybie Z części złóż sukienkę, dotknij Własny i potwierdź Rysuj po swojemu. Przeciągnij Pencilem punkt konturu rękawa.', link: { href: 'rysunek-techniczny.html', tekst: 'Otwórz Rysunek techniczny' }, pytanie: 'Czy rusza się też odbicie po drugiej stronie i nic nie zacina?' },
+    { id: 'wlasny-z-czesci', grupa: 'v65', skrot: 'Z części i Własny', tytul: 'Przełącznik Z części i Własny', opis: 'Na sukience z części dotknij Własny i potwierdź. Potem otwórz Zapisane rysunki i dotknij Z części.', link: { href: 'rysunek-techniczny.html', tekst: 'Otwórz Rysunek techniczny' }, pytanie: 'Czy wersja z części jest w Zapisanych, a powrót do niej działa?' },
+    { id: 'wlasny-zapis', grupa: 'v65', skrot: 'zapis po zamknięciu', tytul: 'Zapis po zamknięciu Pracowni', opis: 'Narysuj kreskę, od razu otwórz przełącznik aplikacji i zamknij Pracownię. Otwórz ją ponownie i wróć do tego rysunku.', link: { href: 'rysunek-techniczny.html', tekst: 'Otwórz Rysunek techniczny' }, pytanie: 'Czy ostatnia kreska jest na rysunku?' },
+    { id: 'wlasny-png', grupa: 'v65', skrot: 'PNG własnego rysunku', tytul: 'PNG własnego rysunku w Procreate', opis: 'W trybie Własny dotknij Wyślij PNG i wybierz Procreate. W Procreate sprawdź kolor linii i tło.', link: { href: 'rysunek-techniczny.html', tekst: 'Otwórz Rysunek techniczny' }, pytanie: 'Czy linie są czarne, a tło przezroczyste?' },
+    { id: 'wlasny-pdf', grupa: 'v65', skrot: 'karta PDF własnego rysunku', tytul: 'Karta PDF własnego rysunku', opis: 'W trybie Własny otwórz menu Więcej formatów, dotknij Wyślij kartę techniczną PDF, zachowaj ją w Plikach i otwórz ją tam.', link: { href: 'rysunek-techniczny.html', tekst: 'Otwórz Rysunek techniczny' }, pytanie: 'Czy na karcie jest twój rysunek przodu i tyłu?' },
+    { id: 'przymierzalnia-postacie', grupa: 'v65', skrot: '11 postaci', tytul: 'Postacie w Przymierzalni', opis: 'W panelu Postać dotknij po kolei każdej z postaci, od Twoich wymiarów do ostatniej męskiej. Przy kilku z nich zmień też spódnicę.', link: { href: 'przymierzalnia.html', tekst: 'Otwórz Przymierzalnię' }, pytanie: 'Czy każda postać się wczytała, a zmiana rozmiaru jest płynna?' },
+    { id: 'moodboard-kolor', grupa: 'v65', skrot: 'jeden kolor z koła', tytul: 'Dodaj kolor w systemowym kole', opis: 'Dotknij Kolor na pasku Dodaj na tablicę i w kole przesuwaj palcem po różnych barwach. Zamknij koło.', link: { href: 'moodboard.html', tekst: 'Otwórz Moodboard' }, pytanie: 'Czy na tablicy pojawiła się jedna próbka koloru?' },
+    { id: 'moodboard-pasek', grupa: 'v65', skrot: 'pasek Moodboardu', tytul: 'Pasek dodawania na tablicy', opis: 'Obejrzyj pasek Dodaj na tablicę pod tablicą, najpierw w pionie, potem w poziomie.', link: { href: 'moodboard.html', tekst: 'Otwórz Moodboard' }, pytanie: 'Czy pasek stoi w jednym rzędzie w obu ustawieniach?' },
+    { id: 'moodboard-kroje', grupa: 'v65', skrot: '13 krojów', tytul: 'Kroje napisów', opis: 'Dotknij Tekst na pasku, a w panelu elementu przewiń listę Krój. Dotknij kilku krojów.', link: { href: 'moodboard.html', tekst: 'Otwórz Moodboard' }, pytanie: 'Czy jest 13 krojów i każda nazwa jest napisana swoim krojem?' },
+    { id: 'moodboard-kroje-offline', grupa: 'v65', skrot: 'kroje bez internetu', tytul: 'Kroje bez internetu', opis: 'Włącz tryb samolotowy, zamknij Pracownię i otwórz ją z ikony. W Moodboardzie dodaj tekst i dotknij kilku krojów.', link: { href: 'moodboard.html', tekst: 'Otwórz Moodboard' }, pytanie: 'Czy kroje wyglądają tak samo jak z internetem?' },
   ];
   // odpowiedź w próbie ręcznej: 'tak', 'nie', 'nie-wiem' (grupa v55), 'pomin' (karta z polem pomin, np. „Nie mam projektora”) albo null
   const ODP_RAPORT = { tak: 'zadziałało', nie: 'nie zadziałało', 'nie-wiem': 'nie wiem', pomin: 'nie dotyczy' };
   const ODP_KROTKO = { tak: 'tak', nie: 'nie', 'nie-wiem': 'nie wiem', pomin: 'nie dotyczy' };   // krotko() i sekcja „Rysik i Procreate”
   const ODP_V55 = { tak: 'działa', nie: 'nie działa', 'nie-wiem': 'nie wiem' };                  // sekcja „Nowe w wersjach 52–55”
   const GRUPA_V55 = 'Nowe w wersjach 52–55';
+  const GRUPA_V65 = 'Nowe w wersjach 59–65';
   const MAKS_UWAGI = 300;
   const PEDZLE = ['A', 'B', 'C'];
   const OPIS_PEDZLA = { tak: 'tak', nie: 'nie', 'nie-zaimportowal': 'nie zaimportował się', 'nie-sprawdzalam': 'nie sprawdzono' };
@@ -847,11 +864,13 @@
     return serwer ? serwer + ' (z serwera, strona nie jest w pamięci offline)' : 'nieznana';
   }
   // Sekcja „Nowe w wersjach 52–55”: wersja, tryb okna i jeden wiersz na próbę (skrot: odpowiedź (szczegół; tryb; uwaga))
-  function sekcjaV55(s) {
-    const tr = trybOkna(), L = [GRUPA_V55];
+  // Sekcja „Nowe w wersjach 59–65” ma ten sam kształt (grupa v65, bez prób z gestem wstecz)
+  function sekcjaV55(s, grupa, tytul) {
+    grupa = grupa || 'v55'; tytul = tytul || GRUPA_V55;
+    const tr = trybOkna(), L = [tytul];
     L.push('  Wersja: ' + opisWersji(s));
     L.push('  Uruchomiona: ' + tr.opis + ' (navigator.standalone: ' + (tr.st === undefined ? 'brak' : String(tr.st)) + ', display-mode: ' + tr.dm + ')');
-    RECZNE.filter((r) => r.grupa === 'v55').forEach((r) => {
+    RECZNE.filter((r) => r.grupa === grupa).forEach((r) => {
       const a = (s.odpowiedzi || {})[r.id] || {};
       const pomin = r.pomin || 'nie dotyczy', st = a.stan === 'pomin' ? pomin.charAt(0).toLowerCase() + pomin.slice(1) : ODP_V55[a.stan] || 'bez odpowiedzi';
       const dop = [a.szczegol || ''];
@@ -881,6 +900,7 @@
       }
     }
     // nowe próby na górze raportu: to je czyta się najpierw, a testy automatyczne bywają długie
+    L.push(''); sekcjaV55(s, 'v65', GRUPA_V65).forEach((x) => L.push(x));
     L.push(''); sekcjaV55(s).forEach((x) => L.push(x));
     if (o && o.urz) {
       o.urz.grupy.forEach((g) => { L.push(''); L.push(g.nazwa); g.pary.forEach(([k, v]) => L.push('  ' + k + ': ' + v)); });
@@ -1122,8 +1142,8 @@
       const blok = r.typ === 'uchwyt' ? '<div class="uchwyt-proby"></div>'
         : r.typ === 'plik' ? '<label class="drop">Dotknij, aby wybrać plik .procreate<small>Albo przeciągnij go tutaj z Plików.</small><input type="file" accept="image/*,.procreate"></label>'
           : '<div class="przyciski">' + akcja + '</div>';
-      // grupa v55: Działa, Nie działa, Nie wiem (i pomin) oraz pole „Co było inaczej?” zapisywane razem z odpowiedzią
-      const nowa = r.grupa === 'v55';
+      // grupy v55 i v65: Działa, Nie działa, Nie wiem (i pomin) oraz pole „Co było inaczej?” zapisywane razem z odpowiedzią
+      const nowa = r.grupa === 'v55' || r.grupa === 'v65';
       const odp = (nowa ? [['tak', 'Działa'], ['nie', 'Nie działa'], ['nie-wiem', 'Nie wiem']] : [['tak', 'Zadziałało'], ['nie', 'Nie zadziałało']])
         .concat(r.pomin ? [['pomin', r.pomin]] : [])
         .map(([v, t]) => '<button type="button" aria-pressed="false" data-odp="' + v + '">' + esc(t) + '</button>').join('');
@@ -1133,8 +1153,8 @@
         '<p class="pytanie">' + esc(r.pytanie) + '</p>' +
         '<div class="seg" role="group" aria-label="' + esc(r.pytanie) + '">' + odp + '</div>' + uwagaProby + '</div>';
     }
-    const karty = $('reczne'), kartyV50 = $('reczne-v50'), kartyV55 = $('reczne-v55');
-    [[karty, 'podstawy'], [kartyV50, 'v50'], [kartyV55, 'v55']].forEach(([el, g]) => { if (el) el.innerHTML = RECZNE.filter((r) => r.grupa === g).map(kartaHtml).join(''); });
+    const karty = $('reczne'), kartyV50 = $('reczne-v50'), kartyV55 = $('reczne-v55'), kartyV65 = $('reczne-v65');
+    [[karty, 'podstawy'], [kartyV50, 'v50'], [kartyV55, 'v55'], [kartyV65, 'v65']].forEach(([el, g]) => { if (el) el.innerHTML = RECZNE.filter((r) => r.grupa === g).map(kartaHtml).join(''); });
     const karta = (id) => document.querySelector('.reczna[data-id="' + id + '"]');
     function odswiezKarte(id) {
       const el = karta(id), a = stan().odpowiedzi[id] || {};
@@ -1179,20 +1199,20 @@
         });
       }
     };
-    [karty, kartyV50, kartyV55].forEach((el) => { if (el) el.addEventListener('click', klikKarty); });
+    [karty, kartyV50, kartyV55, kartyV65].forEach((el) => { if (el) el.addEventListener('click', klikKarty); });
     // pole „Co było inaczej?” w grupie v55: zapis po chwili od ostatniej litery, od razu przy zmianie i przy wyjściu ze strony
     const czasyUwag = {};
     const zapiszUwage = (u) => { const id = u.closest('.reczna').dataset.id; clearTimeout(czasyUwag[id]); delete czasyUwag[id]; odpowiedz(id, undefined, undefined, u.value); rysujRaport(); };
-    if (kartyV55) {
-      kartyV55.addEventListener('input', (e) => {
+    [kartyV55, kartyV65].forEach((kont) => { if (!kont) return;
+      kont.addEventListener('input', (e) => {
         const u = e.target.closest('[data-uwaga]'); if (!u) return;
         const id = u.closest('.reczna').dataset.id;
         clearTimeout(czasyUwag[id]); czasyUwag[id] = setTimeout(() => zapiszUwage(u), 400);
       });
-      kartyV55.addEventListener('change', (e) => { const u = e.target.closest('[data-uwaga]'); if (u) zapiszUwage(u); });
-      kartyV55.addEventListener('keydown', (e) => { const u = e.target.closest('[data-uwaga]'); if (u && e.key === 'Enter') { e.preventDefault(); u.blur(); } });
-      addEventListener('pagehide', () => kartyV55.querySelectorAll('[data-uwaga]').forEach((u) => { const id = u.closest('.reczna').dataset.id; if (czasyUwag[id]) zapiszUwage(u); }));
-    }
+      kont.addEventListener('change', (e) => { const u = e.target.closest('[data-uwaga]'); if (u) zapiszUwage(u); });
+      kont.addEventListener('keydown', (e) => { const u = e.target.closest('[data-uwaga]'); if (u && e.key === 'Enter') { e.preventDefault(); u.blur(); } });
+      addEventListener('pagehide', () => kont.querySelectorAll('[data-uwaga]').forEach((u) => { const id = u.closest('.reczna').dataset.id; if (czasyUwag[id]) zapiszUwage(u); }));
+    });
     // Pracownia z ekranu początkowego albo w karcie Safari: próby z gestem wstecz mają sens tylko w pierwszym trybie
     const trybEl = $('tryb-v55');
     if (trybEl) {
