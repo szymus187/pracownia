@@ -13,17 +13,20 @@ It does NOT cover third-party material, which keeps its own licence:
 - vendor/freesewing/       FreeSewing 4.10.2, MIT, with bezier-js, hooks and
                            lodash, MIT (LICENSE-*.txt next to the files)
 - vendor/color-thief-3.5.0/ Color Thief, MIT (LICENSE next to the file)
-- fonty/                   Sofia Sans, Bodoni Moda, Jost: SIL Open Font
-                           License 1.1 (OFL-*.txt next to the fonts)
+- fonty/                   Sofia Sans, Bodoni Moda, Jost, EB Garamond, Gloock,
+                           Archivo, Big Shoulders Display, Courier Prime,
+                           Poiret One, Allura, Mansalva: SIL Open Font License
+                           1.1 (OFL-*.txt next to the fonts)
 - inspiracje/              images from open museum collections, Public Domain
                            Mark 1.0 or CC0 1.0; the source and licence of each
                            image are listed in inspiracje.json
 - awatar.bin               body mesh, skeleton points and shape differences
                            generated from MakeHuman 1.x assets (base mesh hm08,
                            targets, default skeleton), CC0 1.0
-- modele/figura-k.glb,     mannequin figures of the 3D fitting room, generated
-  modele/figura-m.glb,     for Pracownia (own parametric sections, solid built
-  figury-3d.json           with the Sculta engine, GPL-3.0; only the output data
+- modele/, okucia/,        mannequins, stand and fastener thumbnails of the 3D
+  figury-3d.json           fitting room and Rysunek techniczny, generated for
+                           Pracownia (own parametric sections, solid built
+                           with the Sculta engine, GPL-3.0; only the output data
                            is included, the engine is not). Measurements: women
                            from formy-fs.js PRZYKLADY (FreeSewing models, MIT)
                            and the Burda size chart (height); men from the Burda
