@@ -1,185 +1,134 @@
+Pracownia to aplikacja na iPada do projektowania ubioru: od moodboardu i rysunku płaskiego, przez formę na miarę i przymiarkę 3D, po lineup całej kolekcji.
+
+**[Otwórz Pracownię](https://szymus187.github.io/pracownia/)** w Safari na iPadzie. Działa bez internetu i bez konta.
+
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/baner-ciemny.webp">
-  <img src="docs/baner.webp" alt="Pracownia: szkicownik, krojownia i ściągi do projektowania ubioru na iPadzie. Działa w Safari, bez internetu i bez konta." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/zrzuty/start-ciemny.webp">
+  <img src="docs/zrzuty/start.webp" alt="Ekran startowy na iPadzie poziomo: looki kolekcji z paskiem sześciu etapów, wyzwanie dnia, Plan na 30 dni i narzędzia w sześciu kolumnach, od Pomysłu do Pokazu" width="100%">
 </picture>
 
-Pracownia to szkicownik, krojownia i ściągi do projektowania ubioru w jednej aplikacji na iPada. Otwierasz ją w Safari, dodajesz do ekranu głównego i pracujesz bez internetu. Jest dla osób, które uczą się projektowania ubioru i rysują w Procreate.
+## Narzędzia
 
-**Otwórz:** [szymus187.github.io/pracownia](https://szymus187.github.io/pracownia/)
+Ekran startowy układa 19 narzędzi według drogi ubrania, w sześciu etapach. Każdy look z kolekcji ma pasek tych samych etapów i sam się odhacza, gdy dodasz do niego szkic, tkaninę albo formę. Kolejnych 11 narzędzi jest na kartach Nauka i Szuflada.
 
-**Spis:** [Jak wygląda](#jak-wygląda), [Jak zainstalować](#jak-zainstalować), [Co potrafi](#co-potrafi), [Pliki w innych aplikacjach](#pliki-w-innych-aplikacjach), [Twoje dane](#twoje-dane), [Dla programisty](#dla-programisty), [Źródła i licencje](#źródła-i-licencje)
+### 1. Pomysł
 
-## Jak wygląda
+- **Inspiracje.** 201 sukni, detali i rycin z otwartych zbiorów czterech muzeów, z filtrami po motywach i epokach.
+- **Moodboard.** Zdjęcia, kolory, tkaniny, wzory i notatki na jednej tablicy A3, z gotowymi układami.
+- **Kolory.** Harmonie, paleta ze zdjęcia i zapisane palety do Procreate i Affinity.
+- **Wzory.** Pepitka, kratki, paski, jodełka albo własny kafelek, na płasko albo na ubraniu.
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/ekran-startowy-ciemny.webp">
-        <img src="docs/ekran-startowy.webp" alt="Ekran startowy na iPadzie poziomo: wyzwanie dnia, plan na 30 dni, szukanie, przypięte narzędzia i spis w grupach" width="100%">
-      </picture>
-      <br><b>Ekran startowy.</b> Wyzwanie dnia, szukanie, cztery przypięte narzędzia i spis w pięciu grupach.
-    </td>
-    <td width="50%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/rysunek-techniczny-ciemny.webp">
-        <img src="docs/rysunek-techniczny.webp" alt="Rysunek techniczny: przód i tył sukienki z krótkim rękawem, obok ustawienia kroju, długości, dekoltu i rękawa" width="100%">
-      </picture>
-      <br><b>Rysunek techniczny.</b> Przód i tył ubrania złożone z gotowych części, do SVG, PNG i karty technicznej.
-    </td>
-  </tr>
-</table>
+<img src="docs/zrzuty/moodboard.webp" alt="Moodboard: sześć obrazów z Inspiracji ułożonych w siatkę na tablicy A3, pod spodem cztery gotowe układy" width="100%">
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/wzory-ciemny.webp">
-        <img src="docs/wzory.webp" alt="Wzory: biblioteka szesnastu wzorów i sukienka w pepitkę" width="100%">
-      </picture>
-      <br><b>Wzory.</b> Pepitka na sukience, a obok biblioteka 16 wzorów bez widocznych łączeń.
-    </td>
-    <td width="50%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/formy-ciemny.webp">
-        <img src="docs/formy.webp" alt="Formy: lista jedenastu form i forma spódnicy ołówkowej, przód i tył, z wymiarów przykładowych EU 38" width="100%">
-      </picture>
-      <br><b>Formy.</b> Spódnica ołówkowa z wymiarów EU 38, gotowa do druku 1:1 na kartkach A4.
-    </td>
-  </tr>
-</table>
+### 2. Rysunek
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/inspiracje-ciemny.webp">
-        <img src="docs/inspiracje.webp" alt="Inspiracje: filtry motywów i epok, płaszcz wieczorowy w kratę jako inspiracja dnia i obok dwa kolejne obrazy z muzeów" width="100%">
-      </picture>
-      <br><b>Inspiracje.</b> Obrazy z otwartych zbiorów muzeów, z filtrami po motywach i epokach.
-    </td>
-    <td width="50%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/metki-ciemny.webp">
-        <img src="docs/metki.webp" alt="Metki: hangtag marki, przód i tył, obok ustawienia nazwy, kroju pisma i kolorów" width="100%">
-      </picture>
-      <br><b>Metki.</b> Hangtag z przodu i z tyłu, jeden z ośmiu rodzajów metek z tego samego zestawu marki.
-    </td>
-  </tr>
-</table>
+- **Sylwetka.** Croquis 8–10 głów z przodu, z tyłu i z boku, z suwakami proporcji.
+- **Skan szkicu.** Zdjęcie kartki zamienione na czystą linię, w PNG 300 dpi albo PSD.
+- **Rysunek techniczny.** Przód i tył ubrania z gotowych części albo narysowany Pencilem po swojemu, z kartą techniczną A4.
 
-## Jak zainstalować
+<img src="docs/zrzuty/rysunek-techniczny.webp" alt="Rysunek techniczny: przód i tył dopasowanej sukienki do kolan z krótkim rękawem, obok wybór ubrania, kroju i długości" width="100%">
 
-1. Otwórz [szymus187.github.io/pracownia](https://szymus187.github.io/pracownia/) w Safari na iPadzie.
-2. Dotknij Udostępnij, a potem Do ekranu głównego.
-3. Otwórz Pracownię z nowej ikony: przy pierwszym otwarciu zapisuje się w pamięci iPada i od tej pory działa bez internetu.
+### 3. Materiał
 
-Nowa wersja pobiera się sama, gdy iPad jest w sieci. Kolor Pracowni, róż albo tiffany, wybierasz w stopce spisu na ekranie startowym.
-
-## Co potrafi
-
-Ekran startowy ma 27 narzędzi w pięciu grupach i szukanie, które rozumie też słowa takie jak „croquis”, „dpi” czy „hangtag”. Każde narzędzie ma u góry ten sam pasek z powrotem, nazwą i wysyłką pliku.
-
-### Rysunek i kolor
-
-- **Sylwetka.** Croquis 8–10 głów z przodu, z tyłu i z boku, z suwakami proporcji, do PNG, SVG i PSD z warstwami.
-- **Rysunek techniczny.** Rysunek płaski przodu i tyłu z gotowych części oraz karta techniczna A4 z objaśnieniami, punktami pomiaru i tabelą rozmiarów XS–XL.
-- **Skan szkicu.** Zdjęcie kartki zamienione na czystą linię na przezroczystym tle, w PNG 300 dpi albo PSD.
-- **Wzory.** 16 wzorów bez widocznych łączeń i własny kafelek, na płasko albo na ubraniu, także jako pędzel do Procreate.
-- **Kolory.** 6 harmonii z proporcjami na stroju, paleta ze zdjęcia od 4 do 12 kolorów i zapisane palety do Procreate i Affinity.
-
-### Krój i szyj
-
-- **Formy.** 11 konstrukcji z twoich wymiarów (spódnice, spodnie, T-shirt, koszula, sukienka i staniki), z wydrukiem 1:1 na kartkach A4.
-- **Układ na tkaninie.** Elementy formy rozłożone na belce materiału, z długością tkaniny do kupienia.
-- **Druk wykroju na A4.** Duży PDF z wykrojem podzielony na kartki A4 w skali 1:1, ze znacznikami do sklejania.
-- **Wymiary.** Profile z 36 wymiarami, rysunek, gdzie mierzyć, i tabela rozmiarów z własnymi skokami.
-- **Tkaniny.** Atlas 65 tkanin i dzianin ze splotem, gramaturą, igłą i praniem.
+- **Tkaniny.** 65 tkanin i dzianin: splot, gramatura, igła i pranie.
 - **Szwy i wykończenia.** 31 technik z przekrojem warstw i kolejnością szycia.
-- **Przeliczniki.** Cale, rozmiary ubrań i butów, tkaniny, igły i nici, guziki, zamki oraz płótno i dpi.
 
-### Kolekcja
+### 4. Forma
 
-- **Inspiracje.** 201 obrazów sukni, detali i rycin z czterech muzeów, z filtrami po motywach i epokach i wysyłką jednym dotknięciem.
-- **Moodboard.** Zdjęcia, kolory i tkaniny na jednej tablicy, do PNG w formacie A3.
+- **Wymiary.** Profile wymiarów, rysunek, gdzie mierzyć, i tabela rozmiarów z własnymi skokami.
+- **Formy.** Spódnice, spodnie, koszula i sukienka z twoich wymiarów.
+- **Układ na tkaninie.** Elementy formy na belce materiału i ile tkaniny kupić.
+- **Druk wykroju na A4.** Duży PDF podzielony na kartki A4 w skali 1:1, ze znacznikami do sklejania.
+- **Projektor.** Wykrój z PDF albo z Form wyświetlony na macie w skali 1:1.
+
+### 5. Przymiarka
+
+- **Przymierzalnia 3D.** Spódnica z Form uszyta z wybranej tkaniny na manekinie z twoich wymiarów, z mapą rozciągnięcia i nacisku.
+
+<img src="docs/zrzuty/przymierzalnia.webp" alt="Przymierzalnia 3D: spódnica z koła z popeliny na manekinie, obok wykrój z ponumerowanymi szwami i wybór postaci" width="100%">
+
+### 6. Pokaz
+
 - **Plan kolekcji.** Looki, tkaniny, etapy i terminy, z lineupem A3 z looków albo z samych rysunków.
-- **Portfolio.** Kolekcje, moodboardy i rysunki złożone w jeden PDF na A4 albo A3.
-- **Wycena modelu.** Koszt uszycia, marża i VAT, z ceną hurtową i detaliczną.
-- **Metki.** 8 rodzajów metek marki, od metki głównej po hangtag z kodem EAN-13, w PDF z liniami cięcia, PDF dla drukarni, SVG i PNG 300 dpi.
-- **Kalendarz.** Zajęcia, oddania i terminy kolekcji, z wysyłką do Kalendarza na iPadzie.
+- **Wycena.** Koszt uszycia, marża i VAT, z ceną hurtową i detaliczną.
+- **Metki.** Metka główna, skład z praniem, rozmiary i hangtag z kodem EAN-13, do druku.
+- **Portfolio.** Kolekcje, moodboardy i rysunki złożone w jeden PDF.
+
+<img src="docs/zrzuty/plan-kolekcji.webp" alt="Lineup z Planu kolekcji: kolekcja Krata i wełna, cztery rysunki płaskie z Rysunku technicznego obok siebie, paleta sześciu kolorów i tkaniny pod lookami" width="100%">
+
+Lineup prosto z Planu kolekcji: rysunki z Rysunku technicznego, paleta i tkaniny, w PNG na A3.
 
 ### Nauka
 
 - **Ilustracja modowa.** 10 lekcji krok po kroku, od proporcji do warstw w Procreate.
 - **Plan na 30 dni.** Codziennie 20–30 minut rysowania, od sylwetki do kolekcji.
-- **Słownik mody.** 179 haseł po polsku, angielsku i francusku, z fiszkami.
-- **Gry.** 5 krótkich gier o materiałach, epokach, słówkach, kolorach i szwach.
+- **Wyzwanie dnia.** Nowe zadanie do szkicownika każdego dnia, z którego jednym dotknięciem zrobisz look.
+- **Słownik mody.** Hasła po polsku, angielsku i francusku, z fiszkami.
+- **Gry.** Materiały, epoki, słówka, kolory i szwy w 1–3 minuty.
 
-### Pliki i iPad
+### Szuflada
 
-- **Teczka.** Każdy wysłany plik z miniaturą, tagami i powrotem do narzędzia w tym samym stanie.
-- **Pakiet na iPada.** 50 plików do pobrania bez kabla: pędzle, palety, szablony PSD, planer do Goodnotes, ściągi, tapety i naklejki.
-- **Kopia zapasowa.** Cała praca w jednym pliku w Plikach albo na iCloud Drive, z przypomnieniem, gdy kopia ma ponad tydzień.
-- **Jak zainstalować.** Instrukcje krok po kroku dla Procreate, Goodnotes, Affinity, Canvy, Zdjęć i Kalendarza.
+- **Teczka.** Każdy wysłany plik z miniaturą i powrotem do narzędzia w tym samym stanie.
+- **Pakiet na iPada.** Pędzle, palety, szablony PSD, planer do Goodnotes i ściągi do pobrania bez kabla.
+- **Kopia zapasowa.** Cała praca w jednym pliku w Plikach albo na iCloud Drive.
+- **Kalendarz.** Zajęcia, oddania i terminy kolekcji, do wysłania do Kalendarza na iPadzie.
+- **Przeliczniki.** Cale, rozmiary ubrań i butów, igły, guziki, płótno i dpi.
+- **Jak zainstalować.** Pracownia na ekranie głównym oraz pędzle i palety w Procreate, Goodnotes i Affinity.
 
-Poza spisem są jeszcze Wyzwanie dnia, Nowości i Diagnostyka, która sprawdza, co działa na danym iPadzie.
+Pliki wychodzą z Pracowni przez systemowe okno udostępniania: PNG i PSD z warstwami prosto do Procreate, PDF do druku, SVG do Affinity.
 
-## Pliki w innych aplikacjach
+## Na iPadzie
 
-Plik wychodzi z Pracowni przez systemowe okno udostępniania: wybierasz w nim aplikację albo Zachowaj w Plikach.
+1. Otwórz [szymus187.github.io/pracownia](https://szymus187.github.io/pracownia/) w Safari.
+2. Dotknij Udostępnij, a potem Do ekranu głównego.
+3. Otwórz Pracownię z nowej ikony. Przy pierwszym otwarciu zapisuje się w pamięci iPada i od tej pory działa bez internetu.
 
-- **Procreate.** PNG i PSD z warstwami wysyłasz prosto do Procreate, a pędzle i palety zachowujesz w Plikach i dotykasz pliku, żeby Procreate je wgrał.
-- **Goodnotes.** Planer z Pakietu trafia do Goodnotes jako notes z zakładkami, a ściągi do Plików albo Książek, więc nie zajmują notesów w darmowej wersji.
-- **Affinity.** Paletę `.ase` wczytujesz w panelu Swatches poleceniem Import Palette…, a SVG z rysunków i metek otwierasz jako dokument wektorowy.
-- **Druk.** Formy i wykroje drukujesz w skali 1:1 na kartkach A4, a metki na arkuszu A4 z liniami cięcia.
+Nowa wersja pobiera się sama, gdy iPad jest w sieci. Obrazy z Inspiracji i pliki z Pakietu pobierają się dopiero wtedy, gdy ich użyjesz. Kolor aplikacji, róż albo tiffany, zmienisz w Szufladzie.
 
-## Twoje dane
+## Prywatność
 
-- **Bez internetu.** Po pierwszym otwarciu Pracownia działa offline, a obrazy inspiracji i pliki z Pakietu pobierają się dopiero wtedy, gdy ich użyjesz.
-- **Bez konta i bez serwera.** Wymiary, tablice, kolekcje i cała reszta pracy zostają na iPadzie, a zdjęcia wrzucone do narzędzi nigdzie nie wychodzą.
-- **Bez śledzenia.** Strona nie ma analityki i wczytuje wyłącznie własne pliki, bez fontów i skryptów z innych serwerów.
-- **Kopia w twoich rękach.** Kopia zapasowa to jeden plik, z którego przywrócisz pracę, gdyby Safari wyczyściło dane.
+- Bez analityki, bez konta i bez serwera. Strona wczytuje wyłącznie własne pliki, bez fontów i skryptów z innych adresów.
+- Wymiary, tablice, kolekcje, zdjęcia i rysunki zostają na iPadzie. Wychodzą tylko wtedy, gdy sama je wyślesz albo pobierzesz.
+- Kopia zapasowa to jeden plik w twoich rękach, z którego przywrócisz pracę, gdyby Safari wyczyściło dane.
 
 ## Dla programisty
 
 Zwykły HTML, CSS i JavaScript, bez budowania, bez npm i bez frameworka. GitHub Pages podaje pliki prosto z gałęzi `main`.
 
-- **Strony.** Każde narzędzie to jeden plik `*.html` w katalogu głównym, wygląd jest w `pracownia.css`, a wspólne moduły w plikach `*.js` obok.
-- **Dane.** Treści są w `tkaniny.json`, `szwy.json`, `inspiracje.json` i `nowosci.json`, obrazy w `inspiracje/`, Pakiet w `pakiet/`, biblioteki w `vendor/`, fonty w `fonty/`.
-- **Pamięć offline.** `sw.js` ma listę `PLIKI` i numer `WERSJA`: listę przepisuje `python dev/zbuduj_sw.py --pisz`, a wersję podbija tylko wydanie na `main`, bo dopiero nowa wersja każe iPadowi pobrać zmienione pliki.
-- **Sprawdzenie.** `python dev/sprawdz.py` sprawdza listę offline, linki, prywatność i każdą stronę w Chromium i WebKit, a publikować można tylko przy wyniku „można publikować”.
+Uruchomienie lokalnie:
 
-Zasady pracy i prywatności są w [CLAUDE.md](CLAUDE.md), mapa stron, pamięci i modułów w [ARCHITEKTURA.md](ARCHITEKTURA.md), wygląd i teksty w [DESIGN.md](DESIGN.md), a skrypty w [dev/README.md](dev/README.md).
+```sh
+python3 -m http.server 8000
+```
 
-## Źródła i licencje
+i adres `http://localhost:8000/` w przeglądarce. Pamięć offline (`sw.js`) działa też na `localhost`.
 
-Kod i pliki zrobione dla Pracowni, także tekstury w `tekstury/` i Pakiet w `pakiet/`, są na licencji MIT ([LICENSE](LICENSE)). Cudze materiały mają własne licencje, a ich pełne teksty leżą obok plików. Co jest cudze, wylicza plik [NOTICE](NOTICE), łącznie ze zrzutami iPadOS, Safari i Procreate w `instalacja/`. Dziękujemy autorkom i autorom bibliotek oraz fontów, a także muzeom, które otwierają swoje zbiory.
+Sprawdzenie przed wypchnięciem: `python3 dev/sprawdz.py`. Skrypt sprawdza listę plików offline, linki, prywatność i każdą stronę w Chromium i WebKit, w obu orientacjach i obu motywach. Opis skryptów jest w [dev/README.md](dev/README.md), mapa stron, pamięci i modułów w [ARCHITEKTURA.md](ARCHITEKTURA.md), a wygląd i teksty w [DESIGN.md](DESIGN.md).
 
-### Biblioteki
+| Gdzie | Co |
+|:---|:---|
+| `*.html` | strony: każde narzędzie to jeden plik, adresy są stałe, bo zapisują się w Teczce i w „Wróć do pracy” |
+| `*.js`, `pracownia.css`, `rysunek-wlasny.css` | moduły wspólne i wygląd „Arkusz” |
+| `*.json`, `awatar.bin` | dane: tkaniny, szwy, słownik, inspiracje, plan na 30 dni, figury do Przymierzalni |
+| `sw.js`, `manifest*.webmanifest` | pamięć offline i instalacja na ekranie głównym |
+| `ikony/`, `fonty/`, `tekstury/`, `modele/`, `okucia/`, `instalacja/` | zasoby w pamięci offline |
+| `inspiracje/`, `pakiet/` | obrazy z muzeów i pliki do pobrania, ładowane dopiero na żądanie |
+| `vendor/` | biblioteki z licencjami obok plików |
+| `dev/` | sprawdzenia, testy, serwer testowy i haki gita |
+| `docs/` | zrzuty do tego pliku i obrazek do linków |
+| `proby/` | strona próbna Przymierzalni, poza aplikacją i poza pamięcią offline |
 
-| Nazwa | Do czego | Licencja |
-|:---|:---|:---|
-| [pdf-lib](https://github.com/Hopding/pdf-lib) 2.11.1 | składanie PDF | MIT, © 2019 Andrew Dillon |
-| [pdf.js](https://github.com/mozilla/pdf.js) 6.5.438 | podgląd PDF i miniatury | Apache 2.0, © Mozilla Foundation |
-| [FreeSewing](https://freesewing.org) 4.10.2 | 10 z 11 konstrukcji w Formach: Penelope, Sandy, Sarah, Waralee, Titan, Teagan, Simone, Sasha, Bella i Breanna | MIT, © 2017 Joost De Cock and contributors |
-| bezier-js 6.1.4, hooks 0.3.2, lodash 4 | zależności FreeSewing | MIT |
-| [Color Thief](https://github.com/lokesh/color-thief) 3.5.0 | paleta ze zdjęcia | MIT, © 2015 Lokesh Dhakar |
+## Licencje
 
-### Fonty
+Kod i pliki zrobione dla Pracowni są na licencji MIT ([LICENSE](LICENSE)). Cudze materiały mają własne licencje, a pełne teksty leżą obok plików. Pełna lista jest w [NOTICE](NOTICE).
 
-| Nazwa | Do czego | Licencja |
-|:---|:---|:---|
-| [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) | interfejs i pliki PNG z narzędzi | SIL OFL 1.1, © 2019 The Sofia Sans Project Authors |
-| [Bodoni Moda](https://github.com/indestructible-type/Bodoni) | napisy na moodboardzie i na metkach | SIL OFL 1.1, © 2020 The Bodoni Moda Project Authors |
-| [Jost](https://github.com/indestructible-type/Jost) | napisy na moodboardzie i na metkach | SIL OFL 1.1, © 2020 The Jost Project Authors |
+| Co | Licencja |
+|:---|:---|
+| [pdf-lib](https://github.com/Hopding/pdf-lib), [FreeSewing](https://freesewing.org) (konstrukcje w Formach) z bezier-js, hooks i lodash, [Color Thief](https://github.com/lokesh/color-thief) | MIT |
+| [pdf.js](https://github.com/mozilla/pdf.js) | Apache 2.0 |
+| Fonty: Sofia Sans, Bodoni Moda, Jost, EB Garamond, Gloock, Archivo, Big Shoulders Display, Courier Prime, Poiret One, Allura, Mansalva | SIL Open Font License 1.1 |
+| Obrazy w Inspiracjach: Rijksmuseum, The Metropolitan Museum of Art, Smithsonian (NMAAHC i Cooper Hewitt) | Public Domain Mark 1.0 i CC0 1.0, źródło każdego obrazu w `inspiracje.json` |
+| Siatka awatara `awatar.bin` z zasobów MakeHuman 1.x | CC0 1.0 |
+| Manekiny, podest i okucia w `modele/` i `okucia/`, zrobione dla Pracowni silnikiem Sculta (GPL-3.0). W repo są tylko gotowe pliki, bez silnika | szczegóły w NOTICE |
 
-### Obrazy w Inspiracjach
-
-| Muzeum | Obrazów | Licencja |
-|:---|:---|:---|
-| Rijksmuseum, Amsterdam | 81 | Public Domain Mark 1.0 |
-| National Museum of African American History and Culture (Smithsonian) | 72 | CC0 1.0, Smithsonian Open Access |
-| The Metropolitan Museum of Art | 45 | CC0 1.0, Met Open Access |
-| Cooper Hewitt, Smithsonian Design Museum | 3 | CC0 1.0, Smithsonian Open Access |
-
-Obrazy leżą w `inspiracje/`. Przy każdym są tytuł, data, muzeum, link do strony obiektu i licencja, w aplikacji i w `inspiracje.json`.
+Dziękujemy autorkom i autorom bibliotek oraz fontów, a także muzeom, które otwierają swoje zbiory.
