@@ -1565,7 +1565,7 @@ input[type=range]:active::-webkit-slider-thumb{background:#fff;transform:scale(1
     const hex = norm(ev.target.value) || '#E8B4BC';
     const e = kolorZWyboru && el(kolorZWyboru);
     if (e && e.typ === 'kolor') {
-      if (e.hex !== hex) { e.hex = hex; e.nazwa = nazwaKoloru(hex); rysuj(); }
+      if (e.hex !== hex) { e.hex = hex; e.nazwa = nazwaKoloru(hex); rysuj(); if (zazn === e.id) rysujPanel(); }
       if (koniec) zatwierdz();
       return;
     }
